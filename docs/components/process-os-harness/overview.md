@@ -34,9 +34,9 @@ ProcessOS Harness builds a solution: BPMN models, DMN tables, Camunda Forms, and
 
 Changes to ProcessOS Harness do not affect solutions you have already built.
 
-## What are the main components of ProcessOS Harness
+## Understand the main components
 
-The main components of ProcessOS Harness are: an AI coding agent, a Camunda cluster for the governance process, a Camunda target cluster to test the generated solution, and a Git project.
+ProcessOS Harness has four main components. These are an AI coding agent, a governance cluster, a target cluster, and a Git project.
 
 ![The builder directs the AI coding agent. The AI coding agent reads and commits files in the Git project. It reaches the governance cluster with the governance profile and the target cluster with the target profile. The governance cluster and the target cluster can be the same cluster.](img/process-os-project-parts.excalidraw.svg)
 

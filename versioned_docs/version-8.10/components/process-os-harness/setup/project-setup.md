@@ -56,7 +56,7 @@ Involve your SMEs early. ProcessOS Harness changes their role from main contribu
 
 Several builders can work on one ProcessOS project when they share one governance cluster and one Git remote.
 
-ProcessOS Harness has no separate team feature. Use the setup in this section as the recommended practice. For the components of a project, see [the main components of ProcessOS Harness](../overview.md#what-are-the-main-components-of-processos-harness).
+ProcessOS Harness has no separate team feature. Use the setup in this section as the recommended practice. For the components of a project, see [the main components of ProcessOS Harness](../overview.md#understand-the-main-components).
 
 | Component          | Working alone                                          | Working as a team                                                                                                                                                  |
 | ------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -77,7 +77,7 @@ ProcessOS Harness has no separate team feature. Use the setup in this section as
 
 Don't commit client secrets or `.env` files to the repository. Credentials stay in `c8ctl`.
 
-### Know what the governance cluster shares
+### Understand what the governance cluster shares
 
 The governance cluster shares the project state with every builder: the current phase, milestones, and open jobs. SMEs answer review questions in Camunda Tasklist.
 
