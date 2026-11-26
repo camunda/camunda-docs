@@ -27,7 +27,7 @@ The agent that does the work reports its own usage. ProcessOS Harness validates 
 ProcessOS Harness records one `job` entry for each [builder task](builder-task.md). You don't need to do anything.
 
 - The entry covers the window from the activation of the task to its completion or failure.
-- The entry is stored in the **Record usage** step of task completion and is committed with the task's output.
+- The entry is stored when the task completes and is committed with the task's output.
 - The completion report includes a `Usage:` line.
 - If the agent runs several builder tasks in one session, each task gets its own entry, and no stretch of the session is counted twice.
 - Recording never blocks a task. If the agent can't produce a valid entry, the task still completes, and the report states why no usage was stored.
@@ -63,12 +63,12 @@ The skill never asks you for the phase. An entry without a phase appears in the 
 - Log the session in the session that did the work, before you close it. The agent reads only its own current session's usage, so a new session logs only itself.
 - Don't log a builder task's work manually. It's already recorded.
 
-No stretch of a session is stored twice. The store matches the entries of one session by the agent's session ID:
+If an entry has a session ID, no stretch of that session is stored twice. The store matches the entries of one session by the agent's session ID. An entry without a session ID skips these checks, so logging the same session again creates a duplicate. The checks work as follows:
 
-- Logging the same session again without `--since` replaces the session's earlier one-off entry.
+- Logging the same session again without `--since` replaces the session's earlier one-off entries.
 - To add only later work beside an earlier entry, set `--since` to the time the earlier window ended.
 - If the new window partly overlaps a stored one, the skill asks which of the two start times to use.
-- If the session also ran a builder task, the skill logs only the work after the task ended.
+- If the session also ran a builder task, the skill logs only the work after the last builder task ended.
 
 ## View the summary
 
@@ -89,13 +89,13 @@ The numbers are approximate. Each entry states how the agent obtained its values
 | `confidence` | `measured`, `estimated`, `unavailable`             | Whether the agent read the numbers from its own recorded usage, estimated them, or had no data.                       |
 | `costBasis`  | `agent-reported`, `list-price-estimate`, or `null` | Whether the agent recorded the cost itself or estimated it from published list prices. `null` if `costUsd` is `null`. |
 
-- If the agent's harness doesn't record a cost, the agent estimates it from the published list prices of the models and names the prices in the entry's `notes` field.
-- ProcessOS Harness stores an unknown value as `null`, never as `0`.
+- If the AI coding agent doesn't record a cost, the agent estimates it from the published list prices of the models and names the prices in the entry's `notes` field.
+- The agent records an unknown value as `null`, never as `0`. ProcessOS Harness doesn't enforce this rule.
 - A total that includes a `null` value is marked `(partial)`. Read it as a lower bound. A total with no known value is marked `unknown`.
 
 ## Privacy
 
-An entry holds counts, timestamps, model names, effort labels, the agent's session ID, and an optional builder pseudonym. It never contains prompts, transcript content, real names, or email addresses.
+An entry holds counts, timestamps, model names, effort labels, the agent's session ID, and an optional builder pseudonym. It also has the free-text `notes` and `source` fields. The agent is instructed to never put prompts, transcript content, real names, or email addresses in an entry. ProcessOS Harness doesn't validate this, so review each entry before you commit it.
 
 ProcessOS Harness never reads an agent's session files. The agent reads its own recorded usage and reports it. ProcessOS Harness stores entries only in `.camunda/usage/` in your project and sends them nowhere itself. Because you commit them, pushing the repository shares them with everyone who can read it. The drafts the agent writes before recording are gitignored, so they never end up in a commit.
 
