@@ -55,8 +55,6 @@ The runtime sends an HTTP `GET` request without custom headers, and returns the 
 
 This issue only affects Self-Managed installations. On Camunda 8 SaaS, the connector runtime sends these requests through an egress proxy that denies loopback, link-local, and private addresses, so Camunda 8 SaaS is not affected.
 
-Severity: Medium (CVSS 6.3) for Camunda Connectors 8.8 and 8.9, and High (CVSS 8.3) for Camunda Connectors 8.10 and later.
-
 ### How to determine if the installation is affected
 
 Your Self-Managed installation is affected if you use one of these component versions:
