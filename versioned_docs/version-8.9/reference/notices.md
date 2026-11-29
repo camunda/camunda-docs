@@ -41,15 +41,15 @@ November 29, 2026
 
 ### Products affected
 
-- Camunda 8 SaaS: API client credentials managed in Camunda Console
+- Camunda 8 SaaS: API client credentials managed in Camunda Hub
 
 ### Impact
 
-On Camunda 8 SaaS, an API client credential that was revoked in Camunda Console could keep working for some time. You revoke a credential by deleting the API client or rotating its secret. Console showed the credential as revoked, but the old credential could keep issuing new access tokens for the Camunda API for up to about 24 hours. Each token issued during that time was valid for 24 hours.
+On Camunda 8 SaaS, an API client credential that was revoked in Camunda Hub could keep working for some time. You revoke a credential by deleting the API client or rotating its secret. Hub showed the credential as revoked, but the old credential could keep issuing new access tokens for the Camunda API for up to about 24 hours. Each token issued during that time was valid for 24 hours.
 
 An unauthorized party could therefore keep access to a Camunda environment after the revocation, for up to 48 hours in the worst case.
 
-An attacker could only use this vulnerability if they already held the API client credentials (client ID and secret) from before the deletion or rotation, for example a leaked secret. Access to Camunda Console was not needed.
+An attacker could only use this vulnerability if they already held the API client credentials (client ID and secret) from before the deletion or rotation, for example a leaked secret. Access to Camunda Hub was not needed.
 
 This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
 
