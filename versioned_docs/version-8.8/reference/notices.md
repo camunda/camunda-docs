@@ -141,30 +141,32 @@ If you can't upgrade immediately, prevent untrusted access to the worker API thr
 
 November 27, 2026
 
+_Updated on November 29, 2026: clarified the impact, the affected component, and the recommendation._
+
 ### Products affected
 
-- Camunda Orchestration Cluster (Zeebe, Operate, Tasklist)
+- Camunda Orchestration Cluster: only the gRPC API
 
 ### Impact
 
-On Camunda 8 SaaS, the gRPC API of the Orchestration Cluster accepted access tokens that were issued for another cluster, including clusters of other organizations. The REST API was not affected.
+On Camunda 8 SaaS, the gRPC API of the Orchestration Cluster allowed authentication with access tokens that were issued for another cluster, including clusters of other organizations. The REST API, Operate, and Tasklist were not affected.
 
 In affected versions, the gRPC API did not check that a token was issued for its cluster. Anyone with client credentials for any SaaS cluster could authenticate on the gRPC API of another SaaS cluster. The attacker needs the ID of the target cluster.
 
 The impact depends on the authorization settings of the target cluster:
 
-- If authorizations are disabled, the attacker has full access to the gRPC API. For example, they can deploy resources, start and cancel process instances, and activate and complete jobs. Activating jobs exposes process variables.
-- If authorizations are enabled, the attacker has no permissions. Commands are rejected, but the topology request still returns the cluster version and partition layout.
+- If authorizations are disabled, the attacker has full access to the gRPC API. For example, they can deploy resources, start and cancel process instances, and activate and complete jobs. Activating jobs exposes process variables and the values of secrets that the jobs reference.
+- If authorizations are enabled, the attacker has no permissions by default. The attacker only gets permissions that the target cluster grants to the client ID of the attacker, or through a mapping rule that matches the token of the attacker. Without such permissions, commands are rejected, but the topology request still returns the cluster version and partition layout.
 
 This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
 
-Camunda is not aware of any exploitation.
+Camunda is not aware of any exploitation of this vulnerability.
 
 Severity: High.
 
 ### How to determine if the installation is affected
 
-Only Camunda 8 SaaS clusters that ran one of these versions were affected:
+A Camunda 8 SaaS cluster was vulnerable if it ran one of these versions before the fix was deployed:
 
 - Camunda 8.10.0-alpha3, 8.10.0-alpha4, and 8.10.0-alpha5.1
 - Camunda 8.10.0 to 8.10.11
@@ -184,11 +186,13 @@ The fix was deployed to Camunda 8 SaaS with a forced update rollout:
 - Clusters on Camunda 8.11.0-alpha1: November 26, 2026, 23:08 UTC
 - Clusters on Camunda 8.10: November 27, 2026, 00:53 UTC
 
-Clusters on Camunda 8.10.0-alpha3, 8.10.0-alpha4, and 8.10.0-alpha5.1 don't get the fix. Camunda suspended all of these clusters and will remove them within one week.
+Clusters on Camunda 8.10.0-alpha3, 8.10.0-alpha4, and 8.10.0-alpha5.1 don't get the fix. Camunda suspended all of these clusters and will remove them by December 4, 2026.
 
 No action is required to apply the fix on Camunda 8 SaaS.
 
 **Recommendation**: Review your clusters for unexpected deployments, process instances, or job activity. If you find any, contact Camunda support.
+
+By default, the [audit log](/versioned_docs/version-8.10/components/audit-log/overview.md) doesn't record operations of clients. It records them only if you selected client operations on the [Audit Log tab of the cluster](/versioned_docs/version-8.10/components/saas/clusters/configure-audit-log.md). It never records job activations or the topology request. If the audit log shows no unexpected activity, this doesn't prove that no access occurred.
 
 ## Notice 91
 
