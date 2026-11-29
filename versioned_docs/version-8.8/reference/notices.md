@@ -55,7 +55,7 @@ Severity: High (CVSS 4.0 score 7.5).
 
 ### How to determine if the installation is affected
 
-All Camunda 8 SaaS clusters were affected before the fix was deployed. Check whether you deleted an API client or rotated its secret because of a suspected leak within the 24 hours before the fix deployment time, November 26, 2026, 14:29 UTC.
+All Camunda 8 SaaS clusters were affected before the fix was deployed. Check whether you deleted an API client or rotated its secret because of a suspected leak before the fix deployment time, November 26, 2026, 14:29 UTC, including actions more than 24 hours before deployment.
 
 ### Solution
 
