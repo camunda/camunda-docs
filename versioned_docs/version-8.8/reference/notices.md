@@ -54,8 +54,6 @@ An attacker must be able to do one of the following:
 
 No evidence of exploitation was found.
 
-Severity: High (CVSS v4.0 7.1) for Self-Managed. Critical (CVSS v4.0 9.2) for Camunda 8 SaaS.
-
 ### How to determine if the installation is affected
 
 You are using one of these component versions:
@@ -112,8 +110,6 @@ An attacker must be able to do one of the following:
 The attacker also needs a Kafka broker or schema registry that they control and that the connector runtime can reach.
 
 No evidence of exploitation was found.
-
-Severity: High (CVSS v4.0 7.1) for Self-Managed. Critical (CVSS v4.0 9.2) for Camunda 8 SaaS.
 
 ### How to determine if the installation is affected
 
@@ -182,8 +178,6 @@ An attacker must be able to do one of the following:
 - On Camunda Connectors 8.10 and later: validate a SQL Database credential in Camunda Hub, if credential validation is turned on. The validation opens a connection to the database server in the credential.
 
 This vulnerability was exploited on Camunda 8 SaaS.
-
-Severity: High (CVSS v4.0 7.1) for Self-Managed. Critical (CVSS v4.0 9.2) for Camunda 8 SaaS.
 
 ### How to determine if the installation is affected
 
