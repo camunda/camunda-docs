@@ -289,35 +289,6 @@ On Camunda 8 SaaS, this fix is included automatically unless you've opted out of
 - Before untrusted data reaches a connector field, reject or remove values that contain the `camunda.function.type` key.
 - If a process may be affected, review which documents its connectors could reach, and delete documents whose public links may have been shared.
 
-## Notice 89
-
-### Publication date
-
-November 26, 2026
-
-### Products affected
-
-- Camunda Web Modeler SaaS
-
-### Impact
-
-An internal endpoint that processes Auth0 log events in Web Modeler SaaS did not enforce its intended authorization.
-Any authenticated user or API client could send events to this endpoint, instead of only Auth0.
-The events could change user records, including those of users in other organizations.
-
-This issue only affects Camunda 8 SaaS. Self-Managed installations do not include or expose this endpoint and are not affected.
-
-Camunda is not aware of any known exploitation.
-
-### How to determine if the installation is affected
-
-Only Camunda 8 SaaS was affected. Self-Managed installations are not affected.
-
-### Solution
-
-The fix was deployed to Web Modeler SaaS on July 20, 2026, 13:57 UTC.
-No action is required.
-
 ## Notice 88
 
 ### Publication date
