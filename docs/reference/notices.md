@@ -53,8 +53,6 @@ An attacker could only use this vulnerability if they already held the API clien
 
 This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
 
-Severity: High (CVSS 4.0 score 7.5).
-
 ### How to determine if the installation is affected
 
 All Camunda 8 SaaS clusters were affected before the fix was deployed on November 26, 2026, 14:29 UTC. Check whether you deleted an API client or rotated its secret because of a suspected leak before that time, including actions more than 24 hours before deployment.
@@ -200,8 +198,6 @@ This issue only affects Camunda 8 SaaS. Self-Managed installations are not affec
 
 Camunda is not aware of any exploitation of this vulnerability.
 
-Severity: High.
-
 ### How to determine if the installation is affected
 
 A Camunda 8 SaaS cluster was vulnerable if it ran one of these versions before the fix was deployed:
@@ -251,8 +247,6 @@ Git sync with Azure DevOps isn't affected.
 
 This issue affects Camunda 8 SaaS and Self-Managed.
 
-Severity: Critical.
-
 ### How to determine if the installation is affected
 
 Your installation is affected if all of these conditions are true:
@@ -297,8 +291,6 @@ November 26, 2026
 - That process variable is passed into a connector field, for example an HTTP request body or an email body.
 - The attacker knows a reference to the document (its document ID, store ID, and content hash), for example because document references appear in process variables they can see.
 - The connector's destination is one the attacker controls or can observe, or the attacker can influence it through another process variable.
-
-Severity: Critical.
 
 ### How to determine if the installation is affected
 
