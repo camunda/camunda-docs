@@ -323,6 +323,36 @@ On Camunda 8 SaaS, this fix is included automatically unless you've opted out of
 - Before untrusted data reaches a connector field, reject or remove values that contain the `camunda.function.type` key.
 - If a process may be affected, review which documents its connectors could reach, and delete documents whose public links may have been shared.
 
+## Notice 89
+
+### Publication date
+
+November 26, 2026
+
+### Products affected
+
+- Camunda 8 SaaS
+
+### Impact
+
+On Camunda 8 SaaS, an authenticated user or API client could trigger changes to user records without being authorized to do so.
+This could include deleting users or modifying user accounts, including those in other organizations.
+
+This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
+
+Camunda is not aware of any known exploitation.
+
+### How to determine if the installation is affected
+
+Only Camunda 8 SaaS was affected. Self-Managed installations are not affected.
+
+Review your organization's users for accounts that were deleted or changed in a way you did not expect.
+
+### Solution
+
+The fix was deployed to Camunda 8 SaaS on July 20, 2026, 13:57 UTC.
+No upgrade is required. If you find unexpected changes to users in your organization, contact Camunda support.
+
 ## Notice 88
 
 ### Publication date
