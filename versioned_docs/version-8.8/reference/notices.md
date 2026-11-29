@@ -192,7 +192,7 @@ No action is required to apply the fix on Camunda 8 SaaS.
 
 **Recommendation**: Review your clusters for unexpected deployments, process instances, or job activity. If you find any, contact Camunda support.
 
-By default, the [audit log](https://docs.camunda.io/docs/components/audit-log/overview/) doesn't record operations of clients. It records them only if you selected client operations on the [Audit Log tab of the cluster](https://docs.camunda.io/docs/components/saas/clusters/configure-audit-log/). It never records job activations or the topology request. If the audit log shows no unexpected activity, this doesn't prove that no access occurred.
+By default, the [audit log](/docs/components/audit-log/overview/) doesn't record operations of clients. It records them only if you selected client operations on the [Audit Log tab of the cluster](/docs/components/saas/clusters/configure-audit-log/). It never records job activations or the topology request. If the audit log shows no unexpected activity, this doesn't prove that no access occurred.
 
 ## Notice 91
 
