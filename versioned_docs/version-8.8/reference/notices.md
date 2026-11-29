@@ -31,6 +31,42 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 96
+
+### Publication date
+
+November 29, 2026
+
+### Products affected
+
+- Camunda 8 SaaS: API client credentials managed in Camunda Console
+
+### Impact
+
+On Camunda 8 SaaS, an API client credential that was revoked in Camunda Console could keep working for some time. You revoke a credential by deleting the API client or rotating its secret. Console showed the credential as revoked, but the old credential could keep issuing new access tokens for the Camunda API for up to about 24 hours. Each token issued during that time was valid for 24 hours.
+
+An unauthorized party could therefore keep access to a Camunda environment after the revocation, for up to 48 hours in the worst case.
+
+An attacker could only use this vulnerability if they already held the API client credentials (client ID and secret) from before the deletion or rotation, for example a leaked secret. Access to Camunda Console was not needed.
+
+This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
+
+Severity: High (CVSS 4.0 score 7.5).
+
+### How to determine if the installation is affected
+
+All Camunda 8 SaaS clusters were affected before the fix was deployed. Check whether you deleted an API client or rotated its secret because of a suspected leak within the 24 hours before the fix deployment time, November 26, 2026, 14:29 UTC.
+
+### Solution
+
+Camunda found this vulnerability in internal security testing on November 25, 2026, and deployed the fix to all Camunda 8 SaaS environments on November 26, 2026, 14:29 UTC.
+
+After the fix, a deleted or rotated API client credential stops issuing new tokens within about 10 minutes. Tokens that the credential already issued remain valid until they expire, at most 24 hours.
+
+No action is required to apply the fix on Camunda 8 SaaS.
+
+**Recommendation**: Review API credentials that you deleted or rotated because of a suspected leak within the 24 hours before the fix deployment time (November 26, 2026, 14:29 UTC). Treat those credentials as possibly still active, and review activity on your Camunda clusters from that point on. For credentials deleted or rotated earlier, review activity for the 48 hours after that action. If you find activity you don't recognize, contact Camunda support.
+
 ## Notice 95
 
 ### Publication date
