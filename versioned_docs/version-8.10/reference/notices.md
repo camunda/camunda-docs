@@ -186,7 +186,7 @@ Camunda has provided the following releases that contain the fix:
 The fix was deployed to Camunda 8 SaaS with a forced update rollout:
 
 - Clusters on Camunda 8.11.0-alpha1: November 26, 2026, 23:08 UTC
-- Clusters on Camunda 8.10: November 27, 2026, 00:53 UTC
+- Clusters on Camunda 8.10.0 to 8.10.11, updated to 8.10.12: November 27, 2026, 00:53 UTC
 
 Clusters on Camunda 8.10.0-alpha3, 8.10.0-alpha4, and 8.10.0-alpha5.1 don't get the fix. Camunda suspended all of these clusters and will remove them by December 4, 2026.
 
