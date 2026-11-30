@@ -31,6 +31,18 @@ Authenticate with a reusable ElevenLabs credential or an API key, and choose the
 
 <p class="link-arrow">[ElevenLabs connector](/components/connectors/out-of-the-box-connectors/elevenlabs.md)</p>
 
+#### Snowflake connector
+
+<!-- https://github.com/camunda/connectors/issues/10897 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The new Snowflake connector runs SQL statements on Snowflake from your processes, so you can look up data before a decision or write a process result back to a table. Pass process variables as bind variables, and read the result of long-running statements asynchronously.
+
+Authenticate with a reusable Snowflake credential, which holds the account URL and access token, or with a programmatic access token or External OAuth access token on the task.
+
+<p class="link-arrow">[Snowflake connector](/components/connectors/out-of-the-box-connectors/snowflake.md)</p>
+
 ### Orchestration Cluster
 
 #### Resolve secrets from environment variables
