@@ -2,6 +2,8 @@ import React from "react";
 import clsx from "clsx";
 import Link from "@docusaurus/Link";
 import { useActiveVersion } from "@docusaurus/plugin-content-docs/client";
+import IconRunLocally from "@site/docs/components/assets/icon-run-locally.svg";
+import IconSaasTrial from "@site/docs/components/assets/icon-saas-trial.svg";
 import styles from "./styles.module.css";
 
 /**
@@ -16,6 +18,8 @@ import styles from "./styles.module.css";
  * so the version prefix is not added.
  * Pass overlay (card data) to float a second card over the bottom-right
  * corner of the main card. It is part of the same link as the main card.
+ * Pass badge="cloud" (SaaS) or badge="local" (Self-Managed) to float a round icon badge over the bottom edge of
+ * the main card (badgeCorner="top-right" moves it to the top-right corner) (decorative, part of the same link).
  * Cards can set icon to show a small icon by the title: "agent" (purple AI
  * agent badge), "java" or "kubernetes". All are inline SVG.
  * Card kinds: "notes", "table", "flow", "request", "code", "modeler", "adhoc", "hub".
@@ -482,7 +486,7 @@ function Hub({ card }) {
     <>
       <div className={styles.hubHead}>
         <span className={styles.cardTitle}>{card.title}</span>
-        <span className={styles.hubCreate}>{card.action}</span>
+        {card.action && <span className={styles.hubCreate}>{card.action}</span>}
       </div>
       <ul className={styles.hubList}>
         {card.workspaces.map((w) => (
@@ -501,6 +505,29 @@ function Hub({ card }) {
   );
 }
 
+// Round badge floated over the card's bottom edge. The icons are the ones on
+// the Build with Camunda page cards.
+function badgeFor(Icon) {
+  return function Badge({ corner }) {
+    return (
+      <span
+        className={clsx(
+          styles.badge,
+          corner === "top-right" && styles.badgeTopRight
+        )}
+        aria-hidden="true"
+      >
+        <Icon role="img" aria-hidden="true" />
+      </span>
+    );
+  };
+}
+
+const BADGES = {
+  cloud: badgeFor(IconSaasTrial),
+  local: badgeFor(IconRunLocally),
+};
+
 const KINDS = {
   hub: Hub,
   notes: Notes,
@@ -518,8 +545,11 @@ export default function LandingHero({
   ariaLabel,
   unversioned,
   overlay,
+  badge,
+  badgeCorner,
   children,
 }) {
+  const Badge = badge && BADGES[badge];
   const Body = KINDS[card.kind];
   const OverlayBody = overlay && KINDS[overlay.kind];
   const version = useActiveVersion();
@@ -537,6 +567,7 @@ export default function LandingHero({
       <div className={styles.card}>
         <Body card={card} />
       </div>
+      {Badge && <Badge corner={badgeCorner} />}
       {OverlayBody && (
         <div className={clsx(styles.card, styles.overlay)} aria-hidden="true">
           <OverlayBody card={overlay} />
