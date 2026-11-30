@@ -80,8 +80,8 @@ You will:
 
 In this section, you'll set up a local Camunda 8 environment with the following components:
 
-- [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md) – A simplified, single-application Camunda configuration for a local development environment.
-- [Desktop Modeler](/components/modeler/desktop-modeler/index.md) – An application for modeling BPMN, DMN, and Forms.
+- [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md): A simplified, single-application Camunda configuration for a local development environment.
+- [Desktop Modeler](/components/modeler/desktop-modeler/index.md): An application for modeling BPMN, DMN, and Forms.
 
 <Tabs groupId="local-setup" defaultValue="cli" values={
 [

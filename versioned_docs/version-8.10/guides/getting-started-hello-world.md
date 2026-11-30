@@ -71,7 +71,9 @@ The setup downloads and starts Camunda 8 Run, installs Desktop Modeler, and crea
 
 ## Step 2: Deploy and run your model
 
-If you used `c8ctl setup`, your model is already deployed and running. You can still follow these steps to start more instances from Desktop Modeler.
+:::note
+If you set up your local Camunda 8 environment using the Camunda CLI, your model is already deployed and running. You can still follow these steps to start more instances from Desktop Modeler.
+:::
 
 1. Open Desktop Modeler.
 2. Click **File**, then **Open File** to open the process model `rocket-launch.bpmn`. With `c8ctl setup`, it's in the `rocket-launch` folder. With the manual setup, it's in the `1-rocket-launch` folder of the extracted example projects.
