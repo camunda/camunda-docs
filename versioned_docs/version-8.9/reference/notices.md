@@ -33,6 +33,59 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 97
+
+### Publication date
+
+November 30, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+A connector input can reference an [external document](/components/document-handling/upload-document-to-bpmn-process.md#upload-a-document-when-using-any-connector) by URL. The connector runtime downloads the document when it binds the connector's input. In affected versions, the runtime downloaded the document from any URL, including URLs that point to the runtime itself or to hosts in its internal network. The runtime treats such a reference as an external document wherever it appears in the input, including when it comes from a process variable instead of the process model.
+
+Under the following conditions, an attacker may be able to make the connector runtime send requests to hosts that only the runtime can reach, and read the responses:
+
+- Untrusted input reaches a process variable, for example through an inbound connector such as a webhook, a message payload, or the response of another connector. With an inbound webhook that doesn't require authentication, no credentials are needed.
+- That process variable is passed into a connector field, for example an HTTP request body or an email body.
+- The connector runtime can reach internal hosts, for example other services in its Kubernetes cluster or a cloud instance metadata endpoint.
+
+The runtime sends an HTTP `GET` request without custom headers, and returns the response body as the value of the connector field. If the connector's destination is one the attacker controls or can observe, the attacker can read the response. Instance credentials from a cloud metadata endpoint are only exposed where that endpoint accepts such requests, for example AWS with IMDSv1 enabled.
+
+This issue only affects Self-Managed installations. On Camunda 8 SaaS, the connector runtime sends these requests through an egress proxy that denies loopback, link-local, and private addresses, so Camunda 8 SaaS is not affected.
+
+### How to determine if the installation is affected
+
+Your Self-Managed installation is affected if you use one of these component versions:
+
+- Camunda Connectors ≤ 8.10.8, ≤ 8.9.22, or ≤ 8.8.29
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+and your processes match the conditions above. Camunda Connectors 8.7 and earlier don't support external documents and aren't affected.
+
+### Solution
+
+Camunda has released a host check for external documents. Before it downloads an external document, the connector runtime resolves the host of the URL and checks every address it resolves to. The runtime only downloads `http` and `https` URLs whose host resolves to public addresses. It refuses loopback, link-local, private, and other reserved or special-use addresses, and doesn't follow redirects. The check is enabled by default.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.9, 8.9.23, 8.8.30
+
+The fix will also be part of the next 8.11 alpha release.
+
+After the upgrade, connectors fail with the error `The external document URL is not allowed` when they reference an external document on a host in your internal network. This also happens if the connector runtime can't resolve external host names itself, for example because all outbound traffic goes through a forward proxy. If you need to download external documents from such hosts, you can [disable the check](/self-managed/components/connectors/connectors-configuration.md#external-document-host-validation). With the check disabled, restrict the outbound traffic of the connector runtime as described under interim mitigation.
+
+**Known limitation**: The check doesn't yet deny some deprecated IPv6 address forms that embed an IPv4 address. Requests to these addresses only reach an IPv4 host if the network of the connector runtime translates them to IPv4, which standard Kubernetes networks don't do. Restricting outbound traffic as described below also covers these addresses.
+
+**Interim mitigation**:
+
+- Restrict the outbound traffic of the connector runtime, for example with a Kubernetes network policy or an egress proxy that denies loopback, link-local, and private addresses.
+- Require authentication on inbound webhooks, for example HMAC or an authorization header.
+- Before untrusted data reaches a connector field, reject or remove values that contain the `camunda.document.type` key.
+
 ## Notice 96
 
 ### Publication date
