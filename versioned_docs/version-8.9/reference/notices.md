@@ -37,7 +37,7 @@ To check whether your Helm deployment is affected:
 
 ### Publication date
 
-December 1, 2026
+November 30, 2026
 
 ### Products affected
 
@@ -60,7 +60,7 @@ No evidence of exploitation was found.
 
 You are using one of these component versions:
 
-- Camunda Connectors ≤ 8.10.10, ≤ 8.9.24, ≤ 8.8.31, or ≤ 8.7.36
+- Camunda Connectors ≤ 8.10.9, ≤ 8.9.23, ≤ 8.8.30, or ≤ 8.7.35
 - Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
 
 Camunda Connectors 8.6 doesn't include the IDP connector and isn't affected.
@@ -71,7 +71,7 @@ Camunda has released a fix: the IDP connector now accepts only Google credential
 
 Camunda has provided the following releases which contain the fix:
 
-- Camunda Connectors 8.10.11, 8.9.25, 8.8.32, 8.7.37
+- Camunda Connectors 8.10.10, 8.9.24, 8.8.31, 8.7.36
 
 The fix will also be part of the next 8.11 alpha release.
 
@@ -92,7 +92,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
 
 ### Publication date
 
-December 1, 2026
+November 30, 2026
 
 ### Products affected
 
@@ -117,7 +117,7 @@ No evidence of exploitation was found.
 
 You are using one of these component versions:
 
-- Camunda Connectors ≤ 8.10.10, ≤ 8.9.24, ≤ 8.8.31, ≤ 8.7.36, or ≤ 8.6.40
+- Camunda Connectors ≤ 8.10.9, ≤ 8.9.23, ≤ 8.8.30, ≤ 8.7.35, or ≤ 8.6.39
 - Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
 
 Earlier versions, which are no longer supported, are also affected.
@@ -139,7 +139,7 @@ This is a breaking change: a process that uses one of the rejected properties fa
 
 Camunda has provided the following releases which contain the fix:
 
-- Camunda Connectors 8.10.11, 8.9.25, 8.8.32, 8.7.37, 8.6.41
+- Camunda Connectors 8.10.10, 8.9.24, 8.8.31, 8.7.36, 8.6.40
 
 The fix will also be part of the next 8.11 alpha release.
 
@@ -150,7 +150,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
 **Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade. They reduce the risk but don't remove the vulnerability.
 
 - Start the connector runtime with the JVM system property `-Dorg.apache.kafka.automatic.config.providers=none`, for example through `JAVA_TOOL_OPTIONS`. The Kafka client then refuses all config providers. This blocks the config provider path, but not the loading of classes through other properties. Don't set it if other code in the same runtime uses Kafka config providers.
-- On Camunda Connectors 8.6.13 to 8.6.40 and 8.7.3 to 8.7.36, also set `-Dorg.apache.kafka.sasl.oauthbearer.allowed.urls=https://localhost/none`. Without it, an OAuth login configured through additional properties can still read a local file through a `file:` URL. Earlier 8.6 and 8.7 patch releases don't support this setting. Upgrade those first. Camunda Connectors 8.8 and later block these URLs by default.
+- On Camunda Connectors 8.6.13 to 8.6.39 and 8.7.3 to 8.7.35, also set `-Dorg.apache.kafka.sasl.oauthbearer.allowed.urls=https://localhost/none`. Without it, an OAuth login configured through additional properties can still read a local file through a `file:` URL. Earlier 8.6 and 8.7 patch releases don't support this setting. Upgrade those first. Camunda Connectors 8.8 and later block these URLs by default.
 - Only allow trusted users to deploy processes, and don't map untrusted input into the additional properties of a Kafka connector.
 - If you don't use the Kafka connectors, turn them off:
   - Camunda Connectors 8.8 and later: set `CONNECTOR_OUTBOUND_DISABLED=io.camunda:connector-kafka:1` and `CONNECTOR_INBOUND_DISABLED=io.camunda:connector-kafka-inbound:1`.
@@ -161,7 +161,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
 
 ### Publication date
 
-December 1, 2026
+November 30, 2026
 
 ### Products affected
 
@@ -185,7 +185,7 @@ This vulnerability was exploited on Camunda 8 SaaS.
 
 You are using one of these component versions:
 
-- Camunda Connectors ≤ 8.10.10, ≤ 8.9.24, ≤ 8.8.31, ≤ 8.7.36, or ≤ 8.6.40
+- Camunda Connectors ≤ 8.10.9, ≤ 8.9.23, ≤ 8.8.30, ≤ 8.7.35, or ≤ 8.6.39
 - Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
 
 ### Solution
@@ -198,7 +198,7 @@ Camunda has released a fix: the SQL Database connector now opens MariaDB and MyS
 
 Camunda has provided the following releases which contain the fix:
 
-- Camunda Connectors 8.10.11, 8.9.25, 8.8.32, 8.7.37, 8.6.41
+- Camunda Connectors 8.10.10, 8.9.24, 8.8.31, 8.7.36, 8.6.40
 
 The fix will also be part of the next 8.11 alpha release.
 
