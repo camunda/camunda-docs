@@ -33,6 +33,132 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 104
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+The connector runtime evaluates some [FEEL](/components/modeler/feel/what-is-feel.md) expressions itself: the [result expression](/components/connectors/use-connectors/index.md#result-expression) and the [error expression](/components/connectors/use-connectors/index.md#error-expression) of outbound connectors, and the [activation condition](/components/connectors/use-connectors/index.md#activation-condition) and the [correlation](/components/connectors/use-connectors/index.md#correlation) expressions of inbound connectors. In affected versions, the runtime passed values that aren't JSON, such as binary data, into these expressions as Java objects. FEEL can access the properties and methods of such objects. An attacker can write an expression that goes from such a value to the class loader of the runtime and runs arbitrary code in the connector runtime.
+
+Binary values come, for example, from Amazon DynamoDB binary attributes, RabbitMQ message headers, Kafka messages with Avro `bytes` fields, and binary columns read by the SQL Database connector.
+
+Code that runs in the connector runtime has the permissions of the runtime. It can read, for example, the runtime's environment variables, connector secrets, and files, and the credentials the runtime uses to connect to the Camunda cluster. On Self-Managed, this can include Kubernetes service account tokens and the tokens of a cloud identity the runtime runs with.
+
+An attacker must be able to do both of the following:
+
+- Deploy a process with a connector whose result expression, error expression, activation condition, or correlation expression they write.
+- Make that connector receive binary data, for example from a data source they can write to.
+
+Camunda is not aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Connectors ≤ 8.10.10, ≤ 8.9.24, ≤ 8.8.31, ≤ 8.7.36, or ≤ 8.6.40
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+Earlier versions, which are no longer supported, are also affected.
+
+### Solution
+
+Camunda has released a fix: the connector runtime now passes only JSON values to the FEEL expressions it evaluates: strings, numbers, booleans, `null`, lists, maps, and documents. Binary data becomes its Base64 string, which is the value it already has once it's stored as a process variable. Any other Java object becomes `null`. FEEL expressions can no longer access the properties or methods of Java objects.
+
+This is a behavior change: an expression that reads binary data from a connector response or an inbound event now gets a Base64 string instead of an object. Expressions that work on JSON values give the same result as before.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.11, 8.9.25, 8.8.32, 8.7.37, 8.6.41
+
+The fix will also be part of the next 8.11 alpha release.
+
+On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a hot patch of the connector runtime, completed on November 27, 2026, 23:14 UTC. You don't need to do anything to get the fix on Camunda 8 SaaS.
+
+**Recommendation** for Self-Managed: Upgrade to one of the releases above. This is the only complete fix.
+
+**Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade. They reduce the risk but don't remove the vulnerability.
+
+- Only allow trusted users to deploy processes.
+- Review the result expressions, error expressions, activation conditions, and correlation expressions of your deployed processes, in particular on connectors that receive binary data.
+- Run the connector runtime with as few permissions as it needs: don't give it credentials, files, or a cloud identity that it doesn't use, and restrict its outbound network traffic.
+
+## Notice 103
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+The [SQL Database connector](/components/connectors/out-of-the-box-connectors/sql.md) uses the Microsoft JDBC Driver for SQL Server to connect to Microsoft SQL Server databases. The connection URL and the driver properties of the connector are passed to this driver. In affected versions, the connector didn't restrict driver options that act on the connector runtime itself:
+
+- With Always Encrypted and secure enclaves turned on, the driver fetches an attestation URL. This URL can point to a local file. A database server can make the driver read that file, and the file content then appears in the error message of the connector job.
+- Some authentication modes use the identity of the connector runtime instead of the credentials in the connection, for example managed identity, default, and integrated authentication. The driver then sends a token of the runtime's identity to the database server.
+- Other options make the driver read local files, such as key stores, trust stores, and certificates, or load classes by name.
+
+An attacker can point the connector at a database server they control and use these options. On Self-Managed, this can expose files that the connector runtime can read, for example Kubernetes service account tokens, keys, and configuration files, and tokens of the runtime's Azure identity if it has one.
+
+An attacker must be able to do one of the following:
+
+- Deploy a process that uses the SQL Database connector.
+- Control the connection details of a SQL Database connector through a process variable.
+
+This vulnerability is a variant of [notice 97](#notice-97), through another database driver. The fix for notice 97 doesn't cover it.
+
+Camunda is not aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Connectors ≤ 8.10.10, ≤ 8.9.24, ≤ 8.8.31, ≤ 8.7.36, or ≤ 8.6.40
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+Earlier versions, which are no longer supported, are also affected.
+
+### Solution
+
+Camunda has released a fix: the SQL Database connector now checks SQL Server driver options before it connects, whatever the connection URL or driver properties say. The connector rejects these options unless they keep their default value:
+
+- Always Encrypted and enclave attestation: `columnEncryptionSetting`, `enclaveAttestationUrl`, `enclaveAttestationProtocol`, and all `keyStore*` and `keyVaultProvider*` options
+- the runtime's own identity: `integratedSecurity`, `authenticationScheme`, `useDefaultGSSCredential`, `jaasConfigurationName`, `useDefaultJaasConfig`, and `msiClientId`
+- class names: `socketFactoryClass`, `socketFactoryConstructorArg`, `trustManagerClass`, `trustManagerConstructorArg`, and `accessTokenCallbackClass`
+- local files: `trustStore`, `serverCertificate`, `clientCertificate`, and `clientKey`
+
+The `authentication` option only accepts `NotSpecified`, `SqlPassword`, `ActiveDirectoryPassword`, and `ActiveDirectoryServicePrincipal`, which use the credentials in the connection.
+
+This is a breaking change: a SQL Server connection that uses one of these options fails with an error that names the option. This includes connections that use Always Encrypted, and managed identity, default, integrated, interactive, or service principal certificate authentication.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.11, 8.9.25, 8.8.32, 8.7.37, 8.6.41
+
+The fix will also be part of the next 8.11 alpha release.
+
+On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a hot patch of the connector runtime, completed on November 27, 2026, 23:14 UTC. You don't need to do anything to get the fix on Camunda 8 SaaS. However, the breaking change described above also applies there: processes that use an option the fix now rejects fail and must be changed.
+
+**Recommendation** for Self-Managed: Upgrade to one of the releases above. This is the only complete fix.
+
+**Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade. They reduce the risk but don't remove the vulnerability.
+
+- Only allow trusted users to deploy processes, and don't map untrusted input into the connection details of the SQL Database connector.
+- If you don't use the SQL Database connector, turn it off:
+  - Camunda Connectors 8.8 and later: set `CONNECTOR_OUTBOUND_DISABLED=io.camunda:connector-jdbc:1`.
+  - Camunda Connectors 8.6 and 8.7: set `CONNECTOR_SQL_DATABASE_CONNECTOR_TYPE` to an unused job type. Jobs of the SQL Database connector are then no longer processed.
+- Restrict outbound network traffic from the connector runtime to the database servers it needs.
+- If the connector runtime runs with an Azure managed identity or workload identity, limit the permissions of that identity to what the runtime needs.
+
 ## Notice 102
 
 ### Publication date
