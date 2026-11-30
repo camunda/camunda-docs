@@ -243,6 +243,7 @@ RewriteRule ^docs/next/components/modeler/web-modeler/git-sync/?$ /docs/next/com
 RewriteRule ^docs/next/components/modeler/web-modeler/play-your-process/?$ /docs/next/components/hub/workspace/modeler/validation/test-your-process/ [R=301,L]
 RewriteRule ^docs/next/components/modeler/web-modeler/process-applications/git-sync/?$ /docs/next/components/hub/workspace/manage-projects/git-sync/ [R=301,L]
 RewriteRule ^docs/next/components/modeler/web-modeler/save-and-deploy/?$ /docs/next/components/hub/workspace/manage-projects/deploy-project/ [R=301,L]
+RewriteRule ^docs/next/components/admin/mcp-processes/?$ /docs/self-managed/components/orchestration-cluster/admin/mcp-processes/ [R=301,L]
 
 # Element template links still pointing at /next
 
