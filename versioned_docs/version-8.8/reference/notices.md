@@ -76,7 +76,7 @@ The Send Message connector now always uses the tenant of the job. Element templa
 
 No configuration workaround is available.
 
-On Camunda 8 SaaS, [TODO: confirm per generation before publishing. 8.10 clusters run the fixed version. For 8.8 and 8.9 clusters, confirm whether the fix is in the deployed connectors image.]
+On Camunda 8 SaaS, clusters on 8.10 run the fixed version. Camunda 8.8 and 8.9 SaaS clusters with multi-tenancy enabled may run connectors images that don't include the fix. [TODO: decision needed: what Camunda is doing for 8.8 and 8.9 SaaS clusters, and whether customers need to act.]
 
 ## Notice 87
 
