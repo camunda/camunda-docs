@@ -70,7 +70,7 @@ Camunda Hub derives a status for every catalog asset from the versions currently
 | **Unused**           | The asset is published and not deprecated, but it is not used in any diagram.                                                                                                                    |
 | **Retired**          | The asset is unpublished or its latest version is deprecated, and it is not used in any diagram.                                                                                                 |
 
-The same values are used in the usage table and the usage drawer. **Unused** and **Retired** only apply to the organization view, because a project only lists the assets it uses.
+These values appear in the usage table and the usage drawer. A project lists only the assets it uses, so **Unused** and **Retired** appear only in the organization view.
 
 :::note
 **Deprecated** takes priority over the version comparison. An unpublished asset that is still in use is reported as **Deprecated**, even if some diagrams already use its latest version.
@@ -135,12 +135,12 @@ Use the toolbar above the table to narrow the list:
 - **Clear filters** appears while a search term or status is applied. It resets both and returns focus to the search box.
 - **Sort by** offers sorting options:
 
-| Sort option | Description                                                                                                                 |
-| :---------- | :-------------------------------------------------------------------------------------------------------------------------- |
-| Name (A-Z)  | **(Default)** Order assets by name in ascending order (A-Z)                                                                 |
-| Name (Z-A)  | Order assets by name in descending order (Z-A)                                                                              |
-| Newest      | Order assets by last updated date, newest first                                                                             |
-| Status      | Order assets by urgency: **Deprecated**, then **Update available**, then **Up to date**, then **Unused**, then **Retired**. |
+| Sort option | Description                                                                                                                               |
+| :---------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| Name (A-Z)  | Order assets by name in ascending order (A-Z)                                                                                             |
+| Name (Z-A)  | Order assets by name in descending order (Z-A)                                                                                            |
+| Newest      | Order assets by last updated date, newest first                                                                                           |
+| Status      | **(Default)** Order assets by urgency: **Deprecated**, then **Update available**, then **Up to date**, then **Unused**, then **Retired**. |
 
 </TabItem>
 
