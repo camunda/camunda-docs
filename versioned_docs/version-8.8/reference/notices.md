@@ -31,6 +31,44 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 97
+
+### Publication date
+
+November 30, 2026
+
+### Products affected
+
+- Camunda 8 Self-Managed: Zeebe, Operate, Tasklist, Identity, and Optimize 8.6, 8.7, and 8.8
+
+### Impact
+
+[CVE-2026-59409](https://www.cve.org/CVERecord?id=CVE-2026-59409) is an information exposure vulnerability in Spring Boot Actuator. When the `heapdump` endpoint is called on a HotSpot JVM, Spring Boot writes the heap dump to an `.hprof` file in the shared temporary directory (usually `/tmp`). Other local users on the host can read this file while it exists. A heap dump can contain credentials, session tokens, keys, and other sensitive values.
+
+Severity: High.
+
+Exploitation requires both of the following:
+
+- The `heapdump` actuator endpoint is reachable and is called.
+- An attacker has a low-privilege account on the same host and can read the temporary directory.
+
+The default configuration of all Camunda applications is not exploitable. The `heapdump` endpoint is turned off: default properties set `management.endpoints.access.default=none`, and only an allowlist of endpoints is enabled (`health`, `prometheus`, `loggers`, `configprops`, `info`, and Camunda-specific endpoints). `heapdump` isn't on this list. The web-exposed endpoints of Optimize are `metrics`, `health`, `info`, `prometheus`, and `backups`, and Identity exposes only `health` and `prometheus`, so `heapdump` isn't reachable on either component.
+
+### How to determine if the installation is affected
+
+You are using Zeebe, Operate, Tasklist, Identity, or Optimize 8.6, 8.7, or 8.8, which include an affected Spring Boot version (3.5.x), and both of the following are true:
+
+- You explicitly enabled the `heapdump` actuator endpoint and it is reachable.
+- Untrusted local users have access to the host and can read the temporary directory where the heap dump is written.
+
+Camunda 8.9 and 8.10 use Spring Boot 4.0.x and 4.1.x respectively, and are not affected.
+
+### Solution
+
+Camunda isn't publishing a dedicated patch release for this vulnerability, because the default configuration isn't exploitable. Camunda updates the affected Spring Boot version through its regular dependency updates.
+
+**Recommendation**: If you enabled the `heapdump` endpoint, disable it or restrict access to it. Make sure that untrusted local users can't read the temporary directory of the host or container. Upgrade to a Camunda release that includes the updated Spring Boot version when it is available.
+
 ## Notice 96
 
 ### Publication date
