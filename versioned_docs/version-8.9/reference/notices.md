@@ -33,6 +33,53 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 88
+
+### Publication date
+
+November 30, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+The Send Message connector (`camunda-message`) could publish or correlate messages into a tenant other than the tenant of the process that runs it. Two conditions caused this when multi-tenancy was enabled:
+
+- The connector accepted an optional `tenantId` input and used it as the target tenant, instead of the tenant of the job.
+- The connector sent with the runtime's client identity, which can be assigned to several tenants, and when `tenantId` was empty it used the client's default tenant.
+
+A process author, or anyone who can influence the `tenantId` input, could use this to start or resume process instances in another tenant, or to learn which message names and correlation keys exist in other tenants.
+
+In Camunda 8.10 with physical tenants and more than one client configured, the connector could also resolve the wrong physical tenant's client. Camunda 8.9 and earlier don't have physical tenants.
+
+Multi-tenancy isn't enabled by default, so installations without it aren't affected by the tenant issue.
+
+### How to determine if the installation is affected
+
+Your installation is affected if all of these conditions are true:
+
+- You use Camunda Connectors ≤ 8.10.8, ≤ 8.9.22, ≤ 8.8.29, or ≤ 8.7.34. Camunda 8.6 isn't affected because it doesn't include the Send Message connector.
+- Multi-tenancy is enabled.
+- A process contains a Send Message connector element.
+
+The physical tenant issue additionally applies only to Camunda 8.10 with physical tenants and more than one `camunda.clients.*` configured.
+
+### Solution
+
+Camunda has provided the following releases, which contain the fix:
+
+- Camunda Connectors 8.10.9, 8.9.23, 8.8.30, 8.7.35
+
+The fix for the physical tenant issue is included from 8.10.9.
+
+The Send Message connector now always uses the tenant of the job. Element templates from version 2 no longer offer the Tenant ID field. Existing processes with a `tenantId` value still run, but the value is only checked: an empty value or the job's own tenant is accepted, and any other value fails the job with an incident.
+
+No configuration workaround is available.
+
+On Camunda 8 SaaS, [TODO: confirm per generation before publishing. 8.10 clusters run the fixed version. For 8.8 and 8.9 clusters, confirm whether the fix is in the deployed connectors image.]
+
 ## Notice 87
 
 ### Publication date
