@@ -1,6 +1,6 @@
 ---
 id: no-loop
-title: Infinite Loop
+title: Infinite loop
 description: Reference for the `no-loop` rule.
 ---
 
@@ -19,9 +19,13 @@ To fix this problem, add a timer, user task, or external event (e.g., message ca
 
 ![Straight-through processing loop](./img/no-loop/wrong.png)
 
-## <MarkerGuideline.Valid /> Controlled Loop
+The exclusive gateway sends the flow back to the **Process** task without waiting for a user, a timer, or a message. The process runs the loop automatically on every pass, so it never reaches the end event. The modeler reports this as an error.
 
-![Controlled Loop](./img/no-loop/right.png)
+## <MarkerGuideline.Valid /> Controlled loop
+
+![Controlled loop](./img/no-loop/right.png)
+
+The loop returns through a timer event. The process waits at the timer before it runs the **Process** task again, so the loop pauses on every pass and runs under control. The modeler reports no problems.
 
 ## Review loops
 
