@@ -35,7 +35,7 @@ To check whether your Helm deployment is affected:
 
 ### Publication date
 
-November 30, 2026
+December 1, 2026
 
 ### Products affected
 
@@ -90,7 +90,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
 
 ### Publication date
 
-November 30, 2026
+December 1, 2026
 
 ### Products affected
 
@@ -159,7 +159,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
 
 ### Publication date
 
-November 30, 2026
+December 1, 2026
 
 ### Products affected
 
