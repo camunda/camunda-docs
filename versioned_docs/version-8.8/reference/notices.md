@@ -31,6 +31,131 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 98
+
+### Publication date
+
+November 30, 2026
+
+### Products affected
+
+- Camunda 8 Self-Managed: Zeebe, Operate, Tasklist, Identity, and Optimize 8.6, 8.7, and 8.8
+
+### Impact
+
+[CVE-2026-59409](https://www.cve.org/CVERecord?id=CVE-2026-59409) is an information exposure vulnerability in Spring Boot Actuator. When the `heapdump` endpoint is called on a HotSpot JVM, Spring Boot writes the heap dump to an `.hprof` file in the shared temporary directory (usually `/tmp`). Other local users on the host can read this file while it exists. A heap dump can contain credentials, session tokens, keys, and other sensitive values.
+
+Severity: High.
+
+Exploitation requires both of the following:
+
+- The `heapdump` actuator endpoint is reachable and is called.
+- An attacker has a low-privilege account on the same host and can read the temporary directory.
+
+The default configuration of all Camunda applications is not exploitable. The `heapdump` endpoint is turned off: default properties set `management.endpoints.access.default=none`, and only an allowlist of endpoints is enabled (`health`, `prometheus`, `loggers`, `configprops`, `info`, and Camunda-specific endpoints). `heapdump` isn't on this list. The web-exposed endpoints of Optimize are `metrics`, `health`, `info`, `prometheus`, and `backups`, and Identity exposes only `health` and `prometheus`, so `heapdump` isn't reachable on either component.
+
+### How to determine if the installation is affected
+
+You are using Zeebe, Operate, Tasklist, Identity, or Optimize 8.6, 8.7, or 8.8, which include an affected Spring Boot version (3.5.x), and both of the following are true:
+
+- You explicitly enabled the `heapdump` actuator endpoint and it is reachable.
+- Untrusted local users have access to the host and can read the temporary directory where the heap dump is written.
+
+Camunda 8.9 and 8.10 use Spring Boot 4.0.x and 4.1.x respectively, and are not affected.
+
+### Solution
+
+Camunda isn't publishing a dedicated patch release for this vulnerability, because the default configuration isn't exploitable. Camunda updates the affected Spring Boot version through its regular dependency updates.
+
+**Recommendation**: If you enabled the `heapdump` endpoint, disable it or restrict access to it. Make sure that untrusted local users can't read the temporary directory of the host or container. Upgrade to a Camunda release that includes the updated Spring Boot version when it is available.
+
+## Notice 97
+
+### Publication date
+
+November 30, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+A connector input can reference an [external document](/components/document-handling/upload-document-to-bpmn-process.md#upload-a-document-when-using-any-connector) by URL. The connector runtime downloads the document when it binds the connector's input. In affected versions, the runtime downloaded the document from any URL, including URLs that point to the runtime itself or to hosts in its internal network. The runtime treats such a reference as an external document wherever it appears in the input, including when it comes from a process variable instead of the process model.
+
+Under the following conditions, an attacker may be able to make the connector runtime send requests to hosts that only the runtime can reach, and read the responses:
+
+- Untrusted input reaches a process variable, for example through an inbound connector such as a webhook, a message payload, or the response of another connector. With an inbound webhook that doesn't require authentication, no credentials are needed.
+- That process variable is passed into a connector field, for example an HTTP request body or an email body.
+- The connector runtime can reach internal hosts, for example other services in its Kubernetes cluster or a cloud instance metadata endpoint.
+
+The runtime sends an HTTP `GET` request without custom headers, and returns the response body as the value of the connector field. If the connector's destination is one the attacker controls or can observe, the attacker can read the response. Instance credentials from a cloud metadata endpoint are only exposed where that endpoint accepts such requests, for example AWS with IMDSv1 enabled.
+
+This issue only affects Self-Managed installations. On Camunda 8 SaaS, the connector runtime sends these requests through an egress proxy that denies loopback, link-local, and private addresses, so Camunda 8 SaaS is not affected.
+
+### How to determine if the installation is affected
+
+Your Self-Managed installation is affected if you use one of these component versions:
+
+- Camunda Connectors ≤ 8.10.8, ≤ 8.9.22, or ≤ 8.8.29
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+and your processes match the conditions above. Camunda Connectors 8.7 and earlier don't support external documents and aren't affected.
+
+### Solution
+
+Camunda has released a host check for external documents. Before it downloads an external document, the connector runtime resolves the host of the URL and checks every address it resolves to. The runtime only downloads `http` and `https` URLs whose host resolves to public addresses. It refuses loopback, link-local, private, and other reserved or special-use addresses, and doesn't follow redirects. The check is enabled by default.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.9, 8.9.23, 8.8.30
+
+The fix will also be part of the next 8.11 alpha release.
+
+After the upgrade, connectors fail with the error `The external document URL is not allowed` when they reference an external document on a host in your internal network. This also happens if the connector runtime can't resolve external host names itself, for example because all outbound traffic goes through a forward proxy. If you need to download external documents from such hosts, you can [disable the check](/self-managed/components/connectors/connectors-configuration.md#external-document-host-validation). With the check disabled, restrict the outbound traffic of the connector runtime as described under interim mitigation.
+
+**Known limitation**: The check doesn't yet deny some deprecated IPv6 address forms that embed an IPv4 address. Requests to these addresses only reach an IPv4 host if the network of the connector runtime translates them to IPv4, which standard Kubernetes networks don't do. Restricting outbound traffic as described below also covers these addresses.
+
+**Interim mitigation**:
+
+- Restrict the outbound traffic of the connector runtime, for example with a Kubernetes network policy or an egress proxy that denies loopback, link-local, and private addresses.
+- Require authentication on inbound webhooks, for example HMAC or an authorization header.
+- Before untrusted data reaches a connector field, reject or remove values that contain the `camunda.document.type` key.
+
+## Notice 96
+
+### Publication date
+
+November 29, 2026
+
+### Products affected
+
+- Camunda 8 SaaS: API client credentials managed in Camunda Hub
+
+### Impact
+
+On Camunda 8 SaaS, an API client credential that was revoked in Camunda Hub could keep working for some time. You revoke a credential by deleting the API client or rotating its secret. Hub showed the credential as revoked, but the old credential could keep issuing new access tokens for the Camunda API for up to about 24 hours. Each token issued during that time was valid for 24 hours.
+
+An unauthorized party could therefore keep access to a Camunda environment after the revocation, for up to 48 hours in the worst case.
+
+An attacker could only use this vulnerability if they already held the API client credentials (client ID and secret) from before the deletion or rotation, for example a leaked secret. Access to Camunda Hub was not needed.
+
+This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
+
+### How to determine if the installation is affected
+
+All Camunda 8 SaaS clusters were affected before the fix was deployed. Check whether you deleted an API client or rotated its secret because of a suspected leak before the fix deployment time, November 26, 2026, 14:29 UTC, including actions more than 24 hours before deployment.
+
+### Solution
+
+Camunda found this vulnerability in internal security testing on November 25, 2026, and deployed the fix to all Camunda 8 SaaS environments on November 26, 2026, 14:29 UTC.
+
+After the fix, a deleted or rotated API client credential stops issuing new tokens within about 10 minutes. Tokens that the credential already issued remain valid until they expire, at most 24 hours.
+
+No action is required to apply the fix on Camunda 8 SaaS.
+
+**Recommendation**: Review API credentials that you deleted or rotated because of a suspected leak within the 24 hours before the fix deployment time (November 26, 2026, 14:29 UTC). Treat those credentials as possibly still active, and review activity on your Camunda clusters from that point on. For credentials deleted or rotated earlier, review activity for the 48 hours after that action. If you find activity you don't recognize, contact Camunda support.
+
 ## Notice 95
 
 ### Publication date
@@ -141,30 +266,30 @@ If you can't upgrade immediately, prevent untrusted access to the worker API thr
 
 November 27, 2026
 
+_Updated on November 29, 2026: clarified the impact, the affected component, and the recommendation._
+
 ### Products affected
 
-- Camunda Orchestration Cluster (Zeebe, Operate, Tasklist)
+- Camunda Orchestration Cluster: only the gRPC API
 
 ### Impact
 
-On Camunda 8 SaaS, the gRPC API of the Orchestration Cluster accepted access tokens that were issued for another cluster, including clusters of other organizations. The REST API was not affected.
+On Camunda 8 SaaS, the gRPC API of the Orchestration Cluster allowed authentication with access tokens that were issued for another cluster, including clusters of other organizations. The REST API, Operate, and Tasklist were not affected.
 
 In affected versions, the gRPC API did not check that a token was issued for its cluster. Anyone with client credentials for any SaaS cluster could authenticate on the gRPC API of another SaaS cluster. The attacker needs the ID of the target cluster.
 
 The impact depends on the authorization settings of the target cluster:
 
-- If authorizations are disabled, the attacker has full access to the gRPC API. For example, they can deploy resources, start and cancel process instances, and activate and complete jobs. Activating jobs exposes process variables.
-- If authorizations are enabled, the attacker has no permissions. Commands are rejected, but the topology request still returns the cluster version and partition layout.
+- If authorizations are disabled, the attacker has full access to the gRPC API. For example, they can deploy resources, start and cancel process instances, and activate and complete jobs. Activating jobs exposes process variables and the values of secrets that the jobs reference.
+- If authorizations are enabled, the attacker has no permissions by default. The attacker only gets permissions that the target cluster grants to the client ID of the attacker, or through a mapping rule that matches the token of the attacker. Without such permissions, commands are rejected, but the topology request still returns the cluster version and partition layout.
 
 This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
 
-Camunda is not aware of any exploitation.
-
-Severity: High.
+Camunda is not aware of any exploitation of this vulnerability.
 
 ### How to determine if the installation is affected
 
-Only Camunda 8 SaaS clusters that ran one of these versions were affected:
+A Camunda 8 SaaS cluster was vulnerable if it ran one of these versions before the fix was deployed:
 
 - Camunda 8.10.0-alpha3, 8.10.0-alpha4, and 8.10.0-alpha5.1
 - Camunda 8.10.0 to 8.10.11
@@ -182,13 +307,15 @@ Camunda has provided the following releases that contain the fix:
 The fix was deployed to Camunda 8 SaaS with a forced update rollout:
 
 - Clusters on Camunda 8.11.0-alpha1: November 26, 2026, 23:08 UTC
-- Clusters on Camunda 8.10: November 27, 2026, 00:53 UTC
+- Clusters on Camunda 8.10.0 to 8.10.11, updated to 8.10.12: November 27, 2026, 00:53 UTC
 
-Clusters on Camunda 8.10.0-alpha3, 8.10.0-alpha4, and 8.10.0-alpha5.1 don't get the fix. Camunda suspended all of these clusters and will remove them within one week.
+Clusters on Camunda 8.10.0-alpha3, 8.10.0-alpha4, and 8.10.0-alpha5.1 don't get the fix. Camunda suspended all of these clusters and will remove them by December 4, 2026.
 
 No action is required to apply the fix on Camunda 8 SaaS.
 
 **Recommendation**: Review your clusters for unexpected deployments, process instances, or job activity. If you find any, contact Camunda support.
+
+By default, the [audit log](/versioned_docs/version-8.10/components/audit-log/overview.md) doesn't record operations of clients. It records them only if you selected client operations on the [Audit Log tab of the cluster](/versioned_docs/version-8.10/components/saas/clusters/configure-audit-log.md). It never records job activations or the topology request. If the audit log shows no unexpected activity, this doesn't prove that no access occurred.
 
 ## Notice 91
 
@@ -208,8 +335,6 @@ Git sync sent requests to a user-configured API base URL without validating it. 
 Git sync with Azure DevOps isn't affected.
 
 This issue affects Camunda 8 SaaS and Self-Managed.
-
-Severity: Critical.
 
 ### How to determine if the installation is affected
 
@@ -256,8 +381,6 @@ November 26, 2026
 - The attacker knows a reference to the document (its document ID, store ID, and content hash), for example because document references appear in process variables they can see.
 - The connector's destination is one the attacker controls or can observe, or the attacker can influence it through another process variable.
 
-Severity: Critical.
-
 ### How to determine if the installation is affected
 
 You are using one of these component versions:
@@ -291,15 +414,14 @@ November 26, 2026
 
 ### Products affected
 
-- Camunda Web Modeler SaaS
+- Camunda 8 SaaS
 
 ### Impact
 
-An internal endpoint that processes Auth0 log events in Web Modeler SaaS did not enforce its intended authorization.
-Any authenticated user or API client could send events to this endpoint, instead of only Auth0.
-The events could change user records, including those of users in other organizations.
+On Camunda 8 SaaS, an authenticated user or API client could trigger changes to user records without being authorized to do so.
+This could include deleting users or modifying user accounts, including those in other organizations.
 
-This issue only affects Camunda 8 SaaS. Self-Managed installations do not include or expose this endpoint and are not affected.
+This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
 
 Camunda is not aware of any known exploitation.
 
@@ -307,10 +429,12 @@ Camunda is not aware of any known exploitation.
 
 Only Camunda 8 SaaS was affected. Self-Managed installations are not affected.
 
+Review your organization's users for accounts that were deleted or changed in a way you did not expect.
+
 ### Solution
 
-The fix was deployed to Web Modeler SaaS on July 20, 2026, 13:57 UTC.
-No action is required.
+The fix was deployed to Camunda 8 SaaS on July 20, 2026, 13:57 UTC.
+No upgrade is required. If you find unexpected changes to users in your organization, contact Camunda support.
 
 ## Notice 88
 
