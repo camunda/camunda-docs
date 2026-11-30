@@ -232,8 +232,6 @@ orchestration:
 </TabItem>
 <TabItem value="mariadb">
 
-**MariaDB**
-
 Starting with Camunda 8.11, the bundled MariaDB driver connects with TLS by default and verifies the server certificate. You don't need to add SSL parameters to the JDBC URL if the server has TLS enabled and uses a certificate from a trusted certificate authority:
 
 ```yaml
@@ -263,8 +261,6 @@ orchestration:
       rdbms:
         url: jdbc:mariadb://hostname:3306/camunda?sslMode=disable
 ```
-
-**MySQL**
 
 MySQL enables SSL via the JDBC URL:
 
