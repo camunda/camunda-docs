@@ -217,6 +217,7 @@ The following key changes were also released as part of an 8.10.x patch release 
 | [8.10.9](https://github.com/camunda/camunda/releases/tag/8.10.9)   | Core     | Breaking change | [`GET /v2/authentication/me` answers a caller without credentials on an unprotected API](#anonymous-current-user)                         |
 | [8.10.10](https://github.com/camunda/camunda/releases/tag/8.10.10) | Core     | Breaking change | [Events contain only the actor in the authorization data](#event-authorization-actor-only)                                                |
 | [8.10.11](https://github.com/camunda/camunda/releases/tag/8.10.11) | Core     | Breaking change | [Rejections and engine commands contain only the actor in the authorization data](#event-authorization-actor-only)                        |
+| [8.10.12](https://github.com/camunda/camunda/releases/tag/8.10.12) | Core     | Regression      | [Camunda Spring Boot Starter now uses the application's Jackson 2 `ObjectMapper` by default](#spring-boot-starter-jackson2-object-mapper) |
 
 ## Agentic orchestration
 
@@ -503,6 +504,45 @@ Starting with Camunda 8.10, the default [Camunda Spring Boot Starter](/apis-tool
 </div>
 </div>
 
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Regression</span>
+</div>
+<div className="release-announcement-content">
+
+#### Camunda Spring Boot Starter now uses the application's Jackson 2 `ObjectMapper` by default {#spring-boot-starter-jackson2-object-mapper}
+
+**Affected versions:** 8.10.0 to 8.10.11. **Fixed in:** 8.10.12.
+
+In the setups listed below, the [Camunda Spring Boot Starter](/apis-tools/camunda-spring-boot-starter/getting-started.md)
+has ignored an auto-configured Jackson 2 `ObjectMapper` and used the default Camunda JSON mapper instead, so
+`java.time` values in job variables fail to serialize ([camunda/camunda#70033](https://github.com/camunda/camunda/issues/70033)).
+8.9.31 and 8.10.12 fix this regression: the starter uses a copy of the application's `ObjectMapper` by default, as in 8.8.
+
+This fix can be a breaking change if you rely on the default mapper's output. For example:
+
+- `java.util.Date` values are written as ISO strings (`"2026-11-19T00:00:00.000+00:00"`) instead of epoch
+  milliseconds (`1795046400000`). FEEL and DMN expressions that compare them as numbers evaluate to `null`.
+  Variables that are already stored keep their format.
+- Your `spring.jackson.*` (Spring Boot 3) or `spring.jackson2.*` (Spring Boot 4) properties, customizer beans, and
+  Jackson `Module` beans now apply to the client's JSON: job variables and REST requests to the cluster.
+
+You're affected if you use one of the following and don't define your own `JsonMapper` or `ObjectMapper` bean:
+
+- Spring Boot 4 applications with `spring-boot-jackson2`, and applications that get a Jackson 2 `ObjectMapper`
+  from a library.
+- Spring Boot 3 applications on 8.10 only. On 8.9 they already use Spring Boot's `ObjectMapper`.
+
+Spring Boot 4 applications that use only Jackson 3 aren't affected.
+
+**Action:** To keep the earlier behavior, set `camunda.client.use-bare-object-mapper=true`. This property is
+deprecated, logs a warning, is only supported in 8.9 and 8.10, and is removed in 8.11.
+
+<p className="link-arrow">[Keep the default Camunda JSON mapper](/apis-tools/camunda-spring-boot-starter/configuration.md#keep-the-default-camunda-json-mapper)</p>
+
+</div>
+</div>
+
 ## Connectors
 
 <div className="release-announcement-row">
@@ -764,6 +804,23 @@ Camunda no longer produces the following individual component Docker images in C
 #### Operate and Tasklist health indicators replaced by a unified schema readiness check
 
 Camunda 8.10 removes the Operate- and Tasklist-specific Elasticsearch/OpenSearch health indicators (`indicesCheck` and `searchEngineCheck`). A single `schemaReadinessCheck` now backs the gateways readiness probe; it is set once at startup, after the schema is initialized and the cluster reports green or yellow. `searchEngineStatus` reflects the current health status of Elasticsearch/OpenSearch and can be fetched via `/actuator/health` (it is not part of the readiness probe group).
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Single-tenant RDBMS nodes no longer fail startup on an unreachable database {#single-tenant-rdbms-startup-retry}
+
+From 8.10.1, an RDBMS node with exactly one Physical Tenant uses the same retrying schema initialization as a node with several Physical Tenants. If the database is unreachable at startup, the node no longer exits. It holds startup and retries the connection, with an unlimited number of retries by default. Only failures that retrying cannot fix still abort startup.
+
+To detect a node that is held at startup, look for warnings such as `Schema initialization for physical tenant '<id>' failed on attempt <n>, retrying in <ms>ms` in the application log, and a node that never becomes ready. While startup is held, the management port does not answer. The schema manager retry settings control how long it retries.
+
+<p className="link-arrow">[Secondary storage failures during startup and runtime](/self-managed/concepts/physical-tenants/storage-isolation.md#startup-behavior)</p>
 
 </div>
 </div>
