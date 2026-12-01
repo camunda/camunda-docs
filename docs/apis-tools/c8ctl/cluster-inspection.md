@@ -171,7 +171,10 @@ c8 modify pi 2251799813685249 --instructions @instructions.json
 {
   "moveInstructions": [
     {
-      "sourceElementInstruction": { "sourceType": "byId", "sourceElementId": "Task_Charge" },
+      "sourceElementInstruction": {
+        "sourceType": "byId",
+        "sourceElementId": "Task_Charge"
+      },
       "targetElementId": "Task_Review",
       "ancestorScopeInstruction": { "ancestorScopeType": "sourceParent" },
       "variableInstructions": [{ "variables": { "approved": false } }]
