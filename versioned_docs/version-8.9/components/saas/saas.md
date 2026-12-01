@@ -7,25 +7,19 @@ description: "Learn about Camunda 8 SaaS, the fully managed cloud-based service 
 import SaasComplianceImg from './img/saas-compliance.png';
 import AoGrid from '../react-components/\_ao-card';
 import { RocketIcon, BriefcaseIcon, FileStackIcon, BoxesIcon, BuildingComplexIcon, KeyRoundIcon, ServerIcon, MonitorCloudIcon, PencilRulerIcon } from "@site/docs/components/assets/hub-icons";
-import OverviewImg from './img/hero-saas.png';
+import LandingHero from '@site/src/components/LandingHero';
+import { saasHero, saasClustersOverlay } from './react-components/_hero-data';
 import AoGetStartedBanner from '../react-components/\_ao-get-started-banner';
 
 <h3 class="subheading">Get started with Camunda 8 as a fully managed, cloud-based service.</h3>
 
-<div class="double-column-container" style={{marginBottom: '50px'}}>
-<div class="double-column-left"  style={{marginRight: '50px', flex: '1.35'}}>
+<LandingHero card={saasHero} overlay={saasClustersOverlay} badge="cloud" badgeCorner="top-right" href="/components/console/manage-plan/create-account/" ariaLabel="Create an account">
 
 No technical setup or installation is needed. Camunda handles maintenance, updates, and scaling, so you can focus on building and running your processes.
 
-<a class="button button--outline button--secondary button--md button--hero--topic" title="Create an account" href="../console/manage-plan/create-account/" style={{marginBottom: '30px', marginTop: '20px'}}>Create an account</a>
+<p class="link-button">[Get started with SaaS](../console/manage-plan/create-account.md)</p>
 
-</div>
-<div class="double-column-right" style={{flex: '1'}}>
-
-<img src={OverviewImg} alt="Image showing Camunda 8 SaaS components and features" title="Run Camunda 8 as a fully managed, cloud-based service" class="img-noborder img-600 img-transparent hero-topic" style={{marginTop: '0', marginBottom: '0'}}/>
-
-</div>
-</div>
+</LandingHero>
 
 :::tip[Self-Managed or SaaS?]
 Use [Camunda 8 Self-Managed](/self-managed/about-self-managed.md) if you want to deploy and manage Camunda on your own infrastructure, with responsibility for updates, security, and scaling.
