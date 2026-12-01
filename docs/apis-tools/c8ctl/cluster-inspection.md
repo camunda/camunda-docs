@@ -645,10 +645,10 @@ c8 publish msg order-placed --correlationKey=order-12345 --timeToLive=3600000
 
 ### Correlate a message
 
-Use `correlate` to correlate a message synchronously to a waiting process instance. It is a separate command from `publish` (`POST /messages/correlation` instead of `POST /messages/publication`) and accepts a `--correlationKey` and optional `--variables`:
+Use `correlate` to correlate a message synchronously. It is a separate command from `publish` (`POST /messages/correlation` instead of `POST /messages/publication`) and accepts a `--correlationKey` and optional `--variables`:
 
-- The message is correlated immediately and the command prints the `processInstanceKey` it correlated to, together with the `messageKey`.
-- If no process instance is waiting for the message, the command fails instead of buffering it.
+- The message is correlated immediately and the command prints the `messageKey` and the `processInstanceKey` of one affected instance (a started instance if a message start event matched, which takes priority over existing subscriptions); the message may have correlated to further instances whose keys are not returned.
+- If no subscription matches the message, the command fails instead of buffering it.
 - `--timeToLive` is not supported. To buffer a message until a subscription opens, use `c8 publish msg` with a positive `--timeToLive` in milliseconds instead (the default TTL is 0, so without it the message is not buffered).
 
 ```bash
