@@ -171,7 +171,10 @@ c8 modify pi 2251799813685249 --instructions @instructions.json
 {
   "moveInstructions": [
     {
-      "sourceElementInstruction": { "sourceType": "byId", "sourceElementId": "Task_Charge" },
+      "sourceElementInstruction": {
+        "sourceType": "byId",
+        "sourceElementId": "Task_Charge"
+      },
       "targetElementId": "Task_Review",
       "ancestorScopeInstruction": { "ancestorScopeType": "sourceParent" },
       "variableInstructions": [{ "variables": { "approved": false } }]
@@ -642,7 +645,11 @@ c8 publish msg order-placed --correlationKey=order-12345 --timeToLive=3600000
 
 ### Correlate a message
 
-Use `correlate` to correlate a message to waiting process instances. It is a separate command from `publish` and, like `publish`, accepts a `--correlationKey` and optional `--variables`:
+Use `correlate` to correlate a message synchronously to a waiting process instance. It is a separate command from `publish` (`POST /messages/correlation` instead of `POST /messages/publication`) and accepts a `--correlationKey` and optional `--variables`:
+
+- The message is correlated immediately and the command prints the `processInstanceKey` it correlated to, together with the `messageKey`.
+- If no process instance is waiting for the message, the command fails instead of buffering it.
+- `--timeToLive` is not supported. To buffer a message until a subscription opens, use `c8 publish msg` with a positive `--timeToLive` in milliseconds instead (the default TTL is 0, so without it the message is not buffered).
 
 ```bash
 c8 correlate msg payment-received --correlationKey=order-12345 --variables='{"amount":250.00}'
