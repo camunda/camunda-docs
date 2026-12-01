@@ -945,6 +945,12 @@ See the experimental section of the [broker.yaml.template](https://github.com/ca
 
 Be aware that all configurations which are part of the experimental section are subject to change and can be dropped at any time.
 
+#### zeebe.broker.experimental.engine.bpmn
+
+| Field                     | Description                                                                                                                                                                                                                                                                                                                 | Example value |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| followSchemaLocationHints | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off once they're fixed. This setting can also be overridden using the environment variable `ZEEBE_BROKER_EXPERIMENTAL_ENGINE_BPMN_FOLLOWSCHEMALOCATIONHINTS`. Available in 8.6.44+. | false         |
+
 ### Multitenancy configuration
 
 For an embedded gateway setup, any gateway property can be passed along to the `StandaloneBroker` by prefixing `zeebe.broker`.
