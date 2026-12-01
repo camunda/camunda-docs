@@ -17,6 +17,11 @@ To delete a process definition from the **Processes** page, take the following s
 :::note
 Make sure the selected process definition version has no running instances, otherwise it is not possible to delete a process definition.
 You can [cancel or resolve running process instances](/components/operate/userguide/basic-operate-navigation.md) from the process instances list or from the process instance detail page.
+
+From 8.7.48, a process definition that was deleted while it still had running instances (for example, using the [delete
+resource command](/apis-tools/zeebe-api/gateway-service.md#deleteresource-rpc)) is
+[draining](../../concepts/resource-deletion.md#draining). It is removed automatically once its last instance finishes.
+Operate doesn't show the draining state.
 :::
 
 2. Click the **Delete** button at the top right.

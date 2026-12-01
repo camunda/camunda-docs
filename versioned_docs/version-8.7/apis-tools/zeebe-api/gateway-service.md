@@ -407,6 +407,11 @@ Returned if:
 
 ## `DeleteResource` RPC
 
+From 8.7.48, deleting a process definition that still has running instances no longer fails. The definition starts
+draining: new instances are blocked immediately, running instances continue to completion, and the definition is removed
+automatically once its last instance finishes. See [resource
+deletion](/components/concepts/resource-deletion.md#draining).
+
 ### Input `DeleteResourceRequest`
 
 ```protobuf
@@ -437,7 +442,8 @@ Returned if:
 
 Returned if:
 
-- The deleted resource is a process definition, and there are running instances for this process definition.
+- On patches before 8.7.48: the deleted resource is a process definition with running instances.
+- From 8.7.48: the deleted resource is a process definition that is already being deleted.
 
 ## `DeployResource` RPC
 
