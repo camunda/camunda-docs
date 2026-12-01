@@ -27,6 +27,10 @@ In this guide, you’ll deploy and run a **Rocket Launch** BPMN process where yo
 
 After completing this guide, you will have a BPMN process running locally in Camunda 8 and understand how basic concepts, such as variables, DMN, and FEEL expressions, work together in an automated BPMN workflow.
 
+## Prerequisites
+
+To set up Camunda 8 locally with the Camunda CLI (recommended), install [Node.js](https://nodejs.org/en/download) 22.18 or later.
+
 ## Step 1: Set up Camunda 8 locally
 
 In this step, you'll set up a local Camunda 8 environment with the following components:
@@ -152,8 +156,6 @@ You can now stop your Camunda 8 Run local environment:
 ```bash
 c8ctl cluster stop
 ```
-
-To remove everything the setup installed, run `c8ctl setup --remove`. It lists what it will remove and asks you to confirm.
 
 </TabItem>
 <TabItem value="manual">

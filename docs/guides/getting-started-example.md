@@ -43,6 +43,10 @@ You will:
 
 ## Prerequisites
 
+To set up Camunda 8 locally with the Camunda CLI (recommended), install [Node.js](https://nodejs.org/en/download) 22.18 or later.
+
+To run the example project, install the tools for your language:
+
 <Tabs groupId="language" defaultValue="javaspring" values={
 [
 { label: 'Java + Spring', value: 'javaspring', },
@@ -59,7 +63,7 @@ You will:
   </TabItem>
   <TabItem value="nodejs">
 <ul>
-    <li>[Node.js](https://nodejs.org/en) 20+</li>
+    <li>[Node.js](https://nodejs.org/en) 20+ (22.18+ if you use the Camunda CLI)</li>
     <li>NPM 11+</li>
 </ul>
   </TabItem>
