@@ -1161,8 +1161,6 @@
         },
         {
           "Manage your plan": [
-            "components/console/manage-plan/create-account",
-            "components/console/manage-plan/available-plans",
             "components/console/manage-plan/upgrade-to-enterprise-plan",
             "components/console/manage-plan/update-billing-reservations"
           ]
@@ -2801,9 +2799,17 @@
   ],
   "SaaS": [
     "components/saas/saas",
+    {
+      "type": "category",
+      "label": "Get started",
+      "items": [
+        "components/console/manage-plan/create-account",
+        "components/console/manage-plan/available-plans",
+        "components/saas/camunda-help-center"
+      ]
+    },
     "components/concepts/clusters",
     "components/saas/auto-updates",
-    "components/saas/camunda-help-center",
     {
       "type": "category",
       "label": "Security",

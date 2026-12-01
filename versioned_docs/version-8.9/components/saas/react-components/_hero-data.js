@@ -1,13 +1,15 @@
 // Card content for the landing page hero (src/components/LandingHero).
 // Illustrative content only.
 export const saasHero = {
-  kind: "table",
-  title: "Console",
-  meta: "Organization",
-  rows: [
-    ["Clusters", { status: "ok", label: "2 active" }],
-    ["Members", { status: "ok", label: "4 members" }],
-    ["Connector secrets", { status: "ok", label: "3 secrets" }],
+  kind: "hub",
+  title: "Hub",
+  workspaces: [
+    {
+      name: "Workspace",
+      role: "Admin",
+      status: "ok",
+      counts: "4 members · 2 projects",
+    },
   ],
 };
 
