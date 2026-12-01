@@ -64,7 +64,7 @@ function aiChatUrl(provider, mdUrl, versionLabel) {
  * @param {boolean} args.isLast whether this is the latest released version
  * @param {string} args.versionLabel label of the version being viewed
  * @param {{canonicalUrlRoot?: string, currentVersion?: string, nextVersion?: string}} args.customFields
- * @returns {{key: string, label: string, description: string, url: string}[]}
+ * @returns {{key: string, label: string, badge: string, description: string, url: string}[]}
  */
 function pageLinkOptions({
   pathname,
@@ -88,13 +88,15 @@ function pageLinkOptions({
     return [
       {
         key: "versioned",
-        label: `Copy page link (${customFields.currentVersion})`,
+        label: "Copy page link",
+        badge: customFields.currentVersion,
         description: pinned,
         url: `${root}${swap("", `${customFields.currentVersion}/`)}`,
       },
       {
         key: "rolling",
-        label: "Copy page link (latest)",
+        label: "Copy page link",
+        badge: "latest",
         description:
           "Always shows the latest release page version. Page content changes with each minor release.",
         url: `${root}${pathname}`,
@@ -106,13 +108,15 @@ function pageLinkOptions({
     return [
       {
         key: "versioned",
-        label: `Copy page link (${customFields.nextVersion})`,
+        label: "Copy page link",
+        badge: customFields.nextVersion,
         description: pinned,
         url: `${root}${swap("next/", `${customFields.nextVersion}/`)}`,
       },
       {
         key: "rolling",
-        label: "Copy page link (next)",
+        label: "Copy page link",
+        badge: "next",
         description:
           "Always shows the next (unreleased) page version. Page content changes with each minor release.",
         url: `${root}${pathname}`,
@@ -123,7 +127,8 @@ function pageLinkOptions({
   return [
     {
       key: "versioned",
-      label: `Copy page link (${versionLabel})`,
+      label: "Copy page link",
+      badge: versionLabel,
       description: pinned,
       url: `${root}${pathname}`,
     },

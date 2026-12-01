@@ -107,13 +107,25 @@
   line-height: 1.35;
 }
 
+.doc-page-action__menu-item-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: 0.05em;
+  color: var(--ifm-color-primary-darker, var(--ifm-color-primary));
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: 999px;
+}
+
+/* Wrap the full URL so the version segment is never cut off. */
 .doc-page-action__menu-item-url {
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.72rem;
   color: var(--ifm-color-emphasis-600);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  direction: rtl;
+  overflow-wrap: anywhere;
+  white-space: normal;
   text-align: left;
 }

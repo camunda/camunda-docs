@@ -101,7 +101,8 @@ describe("pageLinkOptions", () => {
       "https://docs.camunda.io/docs/8.10/components/foo/"
     );
     expect(rolling.url).toBe("https://docs.camunda.io/docs/components/foo/");
-    expect(rolling.label).toBe("Copy page link (latest)");
+    expect(rolling.label).toBe("Copy page link");
+    expect(rolling.badge).toBe("latest");
   });
 
   it("offers a pinned and a rolling link on next", () => {
@@ -132,7 +133,8 @@ describe("pageLinkOptions", () => {
     expect(options[0].url).toBe(
       "https://docs.camunda.io/docs/8.9/components/foo/"
     );
-    expect(options[0].label).toBe("Copy page link (8.9)");
+    expect(options[0].label).toBe("Copy page link");
+    expect(options[0].badge).toBe("8.9");
   });
 
   it("respects a /pr-123/ base URL", () => {

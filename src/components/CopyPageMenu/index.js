@@ -258,6 +258,7 @@ export default function CopyPageMenu() {
         key: o.key,
         icon: linkIcon,
         label: o.label,
+        badge: o.badge,
         description: o.description,
         url: o.url,
         onClick: () => handleCopyText(o.url, "copiedLink"),
@@ -380,6 +381,11 @@ export default function CopyPageMenu() {
                 <span className="doc-page-action__menu-item-body">
                   <span className="doc-page-action__menu-item-label">
                     {item.label}
+                    {item.badge && (
+                      <span className="doc-page-action__menu-item-badge">
+                        {item.badge}
+                      </span>
+                    )}
                   </span>
                   {item.description && (
                     <span className="doc-page-action__menu-item-desc">

@@ -42,8 +42,8 @@
   top: calc(100% + 0.35rem);
   z-index: 50;
   /* Stay inside the viewport (minus content padding) on narrow screens. */
-  min-width: min(20rem, calc(100vw - 2rem));
-  max-width: min(28rem, calc(100vw - 2rem));
+  min-width: min(26rem, calc(100vw - 2rem));
+  max-width: min(34rem, calc(100vw - 2rem));
   margin: 0;
   padding: 0.25rem 0;
   list-style: none;
