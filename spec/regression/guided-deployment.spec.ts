@@ -37,7 +37,7 @@ test("a change clears later choices and says why", async ({ page }) => {
   await expect(page.locator("#guided-compute-ec2")).toBeChecked();
   await page.goto(`${BASE}cloud-provider/`);
   await page.locator("#guided-regions-2").check();
-  await expect(page.locator("[data-guided-cleared]")).toContainText(
+  await expect(page.locator('[data-guided-cleared~="regions"]')).toContainText(
     'Compute: "Amazon EC2" was cleared. Requires a single region.'
   );
   await page.goto(`${BASE}compute/`);

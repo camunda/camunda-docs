@@ -315,7 +315,11 @@ function ClearedNotice({ questionIds }: { questionIds: string[] }) {
     changed !== undefined &&
     questionIds.includes(changed);
   return (
-    <div role="status" aria-live="polite" data-guided-cleared="">
+    <div
+      role="status"
+      aria-live="polite"
+      data-guided-cleared={questionIds.join(" ")}
+    >
       {visible && (
         <div className={clsx("alert alert--warning", styles.notice)}>
           <p>Your change cleared later choices that no longer apply:</p>
