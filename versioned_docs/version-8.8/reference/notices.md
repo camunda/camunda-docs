@@ -31,6 +31,56 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 106
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (Zeebe, Operate, Tasklist)
+
+### Impact
+
+In certain Self-Managed configurations, the Orchestration Cluster REST API did not enforce authentication or authorization, even when the configuration specified a protected API (`camunda.security.authentication.unprotected-api: false`). The REST API accepted requests without credentials. The gRPC API is not affected.
+
+Camunda 8 SaaS is not affected.
+
+### How to determine if the installation is affected
+
+You are using:
+
+- Camunda Orchestration Cluster 8.8.0 to 8.8.48, 8.9.0 to 8.9.30, or 8.10.0 to 8.10.12, on Self-Managed
+
+and the following conditions apply:
+
+- The REST API is enabled (the default), and the API is configured as protected (`camunda.security.authentication.unprotected-api: false`, the default).
+- Spring profiles are set explicitly (`SPRING_PROFILES_ACTIVE` or `spring.profiles.active`), the list does not include `consolidated-auth`, and `camunda.security.authentication.method` is set.
+
+Helm deployments are not affected.
+
+To check a node, send a request without credentials to its REST port (`8080` by default):
+
+```shell
+curl -i http://<host>:8080/v2/topology
+```
+
+A `401 Unauthorized` response means the node is not affected. A `200 OK` response means the node is affected, unless you intentionally run with `unprotected-api: true`.
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.13, 8.9.31, 8.8.49
+
+**Interim mitigation**:
+
+- Add `consolidated-auth` to the explicit profile list on each affected node, for example `SPRING_PROFILES_ACTIVE=broker,operate,tasklist,admin,consolidated-auth`, or remove the explicit profile setting so the default profiles apply.
+- If this isn't possible, restrict network access to the REST port to trusted clients.
+
+After applying a mitigation, repeat the check above and confirm the response is `401 Unauthorized`.
+
 ## Notice 98
 
 ### Publication date
