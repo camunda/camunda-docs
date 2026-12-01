@@ -218,13 +218,13 @@ Keep the default segment size of 128 MB. A larger segment does not improve throu
 The cost of a larger segment depends on the preallocation strategy and the disk’s write speed, measured in bytes written per second:
 
 - **`FILL`:** The broker writes zeros throughout the new segment and flushes it before use. The time this takes increases with segment size and is limited by disk write speed. This write burst occurs only when a segment is allocated, so it is separate from the steady-state IOPS requirements described in [Disk IOPS](#disk-iops). On a slower disk, large segments cause long allocation pauses, resulting in slow commits, longer tail latency, and, in tests, lower throughput.
-- **`POSIX_OR_FILL`:** The broker reserves the segment using `fallocate` without writing data. Allocation is fast and does not depend on segment size or disk write speed. The broker falls back to `FILL` if the file system does not support `fallocate`.
+- **`POSIX_OR_FILL`:** The broker reserves the segment using `fallocate` without writing data. Allocation is fast and does not depend on segment size or disk write speed. The broker falls back to `FILL` if the file system does not support `fallocate`. The file system marks the reserved blocks as unwritten, so the first write to each block also changes file system metadata. On some file systems this adds device writes to every flush, which raises the steady-state IOPS needs described in [Disk IOPS](#disk-iops).
 
-`POSIX_OR_FILL` is the default. Configure the strategy using `camunda.cluster.raft.segment-preallocation-strategy` (`CAMUNDA_CLUSTER_RAFT_SEGMENTPREALLOCATIONSTRATEGY`).
+`FILL` is the default. You can enable `POSIX_OR_FILL` with `zeebe.broker.experimental.raft.segmentPreallocationStrategy` (`ZEEBE_BROKER_EXPERIMENTAL_RAFT_SEGMENTPREALLOCATIONSTRATEGY`).
 
-Neither strategy is better in every situation. `fallocate` avoids the cost of zero-filling in many setups, but on some combinations of file system and volume type, such as `ext4` on network-attached cloud volumes, it has been observed to increase flush, commit, and processing latency.
+Neither strategy is better in every situation. In our tests on Google Cloud persistent disks, `fallocate` generally gave better results than zero-filling. On AWS EBS `gp3` volumes with `ext4`, it has been observed to increase flush, commit, and processing latency instead.
 
-Compare both strategies under a representative load on your platform and volume type before changing the default. Change one broker first, and monitor segment allocation time, flush time, and commit latency.
+Compare both strategies under a representative load on your platform and volume type before changing the default. Compare the segment allocation, flush, and commit latency with the metrics `atomix_segment_allocation_time_seconds`, `atomix_journal_flush_time_seconds`, and `zeebe_log_appender_commit_latency_seconds`. If you change one broker first, compare its flush time with an unchanged broker and the commit latency of the partitions it leads. A commit needs only a quorum, so a changed follower that is not needed for the quorum does not change the commit latency.
 
 ### Event log
 
