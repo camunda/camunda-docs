@@ -644,12 +644,17 @@ camunda:
         revocation-endpoint-uri: https://<YOUR_IDP>/oauth2/revoke
 ```
 
-Two consequences are worth planning for once revocation is enabled:
+Three consequences are worth planning for once revocation is enabled:
 
 - Logout now makes an outbound call from Camunda to the identity provider, so the provider must be
-  reachable from the Camunda deployment. The call is bounded at roughly three seconds and fails
-  soft: if the provider is unreachable or rejects the request, the user is still logged out locally
-  and a warning is logged.
+  reachable from the Camunda deployment. Each request is bounded at roughly three seconds, and
+  logout can send two requests (see the next point). The call fails soft: if the provider is
+  unreachable or rejects the request, the user is still logged out locally and a warning is logged.
+- If the client authenticates with `private_key_jwt`, identity providers differ in the audience they
+  accept in the client assertion. Camunda first sends the revocation endpoint as the audience, which
+  Okta requires. If the provider answers `invalid_client`, Camunda sends the request once more with
+  the issuer as the audience, which Keycloak and Auth0 accept. With Keycloak, the first request is
+  therefore logged as a failed client authentication on every logout.
 - Microsoft Entra ID publishes no revocation endpoint, so refresh tokens are not revoked there even
   with revocation enabled. Entra deployments are otherwise unaffected.
 
