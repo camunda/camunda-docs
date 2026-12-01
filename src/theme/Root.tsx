@@ -169,6 +169,61 @@ function VersionNotification() {
   );
 }
 
+// Docusaurus does not scroll the sidebar to the active item, so on long,
+// deeply nested sidebars (such as the API specifications) the current page can
+// be off-screen. Scroll only the sidebar container, never the page.
+function getScrollParent(el: HTMLElement): HTMLElement | null {
+  let node = el.parentElement;
+  while (node) {
+    const { overflowY } = window.getComputedStyle(node);
+    if (
+      (overflowY === "auto" || overflowY === "scroll") &&
+      node.scrollHeight > node.clientHeight
+    ) {
+      return node;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function SidebarScrollToActive() {
+  const location = useLocation();
+
+  useEffect(() => {
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const scroll = () => {
+      const link = document.querySelector<HTMLElement>(
+        ".theme-doc-sidebar-container .theme-doc-sidebar-menu .menu__link--active:not(.menu__link--sublist)"
+      );
+      const container = link && getScrollParent(link);
+      if (!link || !container) {
+        // The sidebar may not be rendered or expanded yet.
+        if (attempts++ < 10) timer = setTimeout(scroll, 100);
+        return;
+      }
+      const linkRect = link.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      const isVisible =
+        linkRect.top >= containerRect.top &&
+        linkRect.bottom <= containerRect.bottom;
+      if (!isVisible) {
+        container.scrollTop +=
+          linkRect.top -
+          containerRect.top -
+          (container.clientHeight - linkRect.height) / 2;
+      }
+    };
+
+    timer = setTimeout(scroll, 0);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
+
+  return null;
+}
+
 export default function Root({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -190,6 +245,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <a href="/llms.txt">llms.txt</a>.
       </div>
       <VersionNotification />
+      <SidebarScrollToActive />
       {children}
     </>
   );
