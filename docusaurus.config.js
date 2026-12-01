@@ -97,6 +97,8 @@ module.exports = {
       },
     ],
     "./static/plugins/bpmn-js",
+    // Generates the partials and the published model of the guided deployment.
+    "./static/plugins/guided-deployment",
     [
       // Operate API docs generation
       "@camunda8/docusaurus-plugin-openapi-docs",

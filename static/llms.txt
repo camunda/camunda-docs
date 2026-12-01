@@ -17,6 +17,14 @@ For detailed content, use these section-level indexes:
 - [Self-Managed](/llms-self-managed.txt): Deployment, configuration, and operations for Self-Managed installations.
 - [Reference](/llms-reference.txt): Release notes, glossary, licenses, and supported environments.
 
+## Guided deployment on AWS
+
+The guided deployment of Camunda 8 Self-Managed on AWS as data, generated from the model that its pages use:
+
+- [Guided deployment model](/guided-deployment/model.json): Every step, page, question, option, default, and rule, with rule IDs, reasons, the link format, and worked examples with their bill of materials and Mermaid diagram.
+- [Guided deployment choices schema](/guided-deployment/choices.schema.json): JSON Schema of a choices document, the same keys and values as a link to the Your architecture page.
+- [Guided deployment overview](/docs/self-managed/reference-architecture/guided/guided-deployment.md): The steps, and how to link to an architecture.
+
 ## Full content
 
 For RAG pipelines and offline indexing only, not suitable for in-context reading, use:

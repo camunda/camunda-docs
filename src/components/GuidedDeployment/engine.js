@@ -76,6 +76,34 @@ function describeCondition(condition) {
 }
 
 /**
+ * Why a requirement disables an option: its own reason, or "Requires <option
+ * labels>".
+ *
+ * @param {import("./model").Requirement} requirement
+ */
+function requirementReason(requirement) {
+  if (requirement.reason) return requirement.reason;
+  const needs = `requires ${describeCondition(requirement.needs)}`;
+  return requirement.when
+    ? `With ${describeCondition(requirement.when)}, ${needs}`
+    : `R${needs.slice(1)}`;
+}
+
+/**
+ * Says which choices content applies to: "Amazon EKS or Amazon EC2, with
+ * Aurora PostgreSQL (RDBMS)".
+ *
+ * @param {Condition} condition
+ */
+function describeApplies(condition) {
+  return Object.entries(condition)
+    .map(([questionId, allowed]) =>
+      allowed.map((id) => findOption(questionId, id)?.label ?? id).join(" or ")
+    )
+    .join(", with ");
+}
+
+/**
  * Why an option is disabled, given the answers to the questions before it.
  * An empty list means the option is enabled.
  *
@@ -90,9 +118,7 @@ function disabledReasons(question, option, earlier) {
   for (const requirement of option.requires ?? []) {
     if (!holds(requirement.when, earlier, "strict")) continue;
     if (!holds(requirement.needs, earlier, "lenient")) {
-      reasons.push(
-        requirement.reason ?? `Requires ${describeCondition(requirement.needs)}`
-      );
+      reasons.push(requirementReason(requirement));
     }
   }
   for (const [questionId, value] of Object.entries(earlier)) {
@@ -102,6 +128,31 @@ function disabledReasons(question, option, earlier) {
     }
   }
   return reasons;
+}
+
+/**
+ * The state of an applicable question that the reader hasn't answered: its
+ * options, and the answer that applies anyway, which is the default if it's
+ * enabled, or else the only option left.
+ *
+ * @param {Question} question
+ * @param {Record<string, string>} earlier Answers that apply to earlier questions.
+ * @returns {{ options: OptionState[], value: string | undefined, source: Source }}
+ */
+function fallbackAnswer(question, earlier) {
+  const options = question.options.map((option) => {
+    const reasons = disabledReasons(question, option, earlier);
+    return { option, enabled: reasons.length === 0, reasons };
+  });
+  const enabled = options.filter((o) => o.enabled);
+  const byDefault = enabled.find((o) => o.option.default);
+  if (byDefault) {
+    return { options, value: byDefault.option.id, source: "default" };
+  }
+  if (enabled.length === 1) {
+    return { options, value: enabled[0].option.id, source: "only" };
+  }
+  return { options, value: undefined, source: "unset" };
 }
 
 /**
@@ -148,11 +199,8 @@ function resolve(choices) {
       continue;
     }
 
-    const options = question.options.map((option) => {
-      const reasons = disabledReasons(question, option, values);
-      return { option, enabled: reasons.length === 0, reasons };
-    });
-    const enabled = options.filter((o) => o.enabled);
+    const fallback = fallbackAnswer(question, values);
+    const { options } = fallback;
 
     /** @type {string | undefined} */
     let value;
@@ -173,15 +221,9 @@ function resolve(choices) {
         });
       }
     }
-    if (value === undefined) {
-      const fallback = enabled.find((o) => o.option.default);
-      if (fallback) {
-        value = fallback.option.id;
-        source = "default";
-      } else if (enabled.length === 1) {
-        value = enabled[0].option.id;
-        source = "only";
-      }
+    if (value === undefined && fallback.value !== undefined) {
+      value = fallback.value;
+      source = fallback.source;
     }
     if (value !== undefined) values[questionId] = value;
     questions[questionId] = { question, applicable, options, value, source };
@@ -420,6 +462,11 @@ function billOfMaterials(resolution) {
 module.exports = {
   holds,
   findOption,
+  describeCondition,
+  describeApplies,
+  requirementReason,
+  disabledReasons,
+  fallbackAnswer,
   resolve,
   choose,
   describeCleared,

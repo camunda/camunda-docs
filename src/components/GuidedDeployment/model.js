@@ -107,6 +107,11 @@
  * @property {string} title
  * @property {string=} step
  * @property {Condition=} shownWhen The flow skips the page unless the condition holds.
+ * @typedef {object} Example
+ * @property {string} id
+ * @property {string} title
+ * @property {string} description
+ * @property {Record<string, string>} choices
  */
 
 /** @type {Step[]} */
@@ -1020,6 +1025,43 @@ const questions = [
 ];
 
 /**
+ * Worked examples of common architectures. Each lists only the choices that
+ * differ from the defaults, or that have no default. The "Your architecture"
+ * page and the published model describe them, generated from these choices.
+ *
+ * @type {Example[]}
+ */
+const examples = [
+  {
+    id: "ecs-single-region",
+    title: "Run on Amazon ECS in one region",
+    description:
+      "The Orchestration Cluster on Amazon ECS with Fargate in one region, with Aurora PostgreSQL as secondary storage. The Terraform of the guided deployment deploys it.",
+    choices: { compute: "ecs", storage: "aurora" },
+  },
+  {
+    id: "eks-single-region",
+    title: "Run on Amazon EKS in one region",
+    description:
+      "The Orchestration Cluster on Amazon EKS with the Helm chart in one region, with Amazon OpenSearch Service as secondary storage, which Optimize requires.",
+    choices: { compute: "eks", storage: "opensearch" },
+  },
+  {
+    id: "eks-dual-region-management-plane",
+    title: "Run on Amazon EKS in two regions with the management plane",
+    description:
+      "The Orchestration Cluster on Amazon EKS in two regions, with Elasticsearch or OpenSearch as secondary storage, OIDC sign-in, and Camunda Hub and Management Identity in the first region.",
+    choices: {
+      regions: "2",
+      compute: "eks",
+      storage: "opensearch",
+      auth: "oidc",
+      managementPlane: "deploy",
+    },
+  },
+];
+
+/**
  * Quick lookups and the global order of the questions, which is the order of
  * the steps and, inside a step, the order of its questions.
  */
@@ -1040,6 +1082,7 @@ module.exports = {
   groups,
   base,
   questions,
+  examples,
   questionOrder,
   questionsById,
   stepsById,

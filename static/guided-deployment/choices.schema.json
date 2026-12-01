@@ -1,0 +1,852 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "/guided-deployment/choices.schema.json",
+  "title": "Choices of the guided deployment of Camunda 8 Self-Managed on AWS",
+  "description": "An object from question id to option id, the same keys and values as the query string of a link to the Your architecture page. Leave out a question to take its default. The schema accepts exactly the choices that the guided deployment keeps. Each rule in allOf names its id in the model (/guided-deployment/model.json) in $comment.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "cloud": {
+      "title": "Which cloud provider do you deploy to?",
+      "description": "aws: Amazon Web Services (AWS).",
+      "type": "string",
+      "enum": [
+        "aws"
+      ],
+      "default": "aws"
+    },
+    "regions": {
+      "title": "How many regions do you need?",
+      "description": "1: One region. 2: Two regions. 3: Three or more regions.",
+      "type": "string",
+      "enum": [
+        "1",
+        "2",
+        "3"
+      ],
+      "default": "1"
+    },
+    "vpc": {
+      "title": "Where does the VPC come from?",
+      "description": "create: Create a VPC. existing: Use an existing VPC.",
+      "type": "string",
+      "enum": [
+        "create",
+        "existing"
+      ],
+      "default": "create"
+    },
+    "link": {
+      "title": "How do the regions connect?",
+      "description": "peering: VPC peering. tgw: Transit gateway.",
+      "type": "string",
+      "enum": [
+        "peering",
+        "tgw"
+      ],
+      "default": "peering"
+    },
+    "compute": {
+      "title": "Where does the Orchestration Cluster run?",
+      "description": "eks: Amazon EKS. ecs: Amazon ECS with Fargate. ec2: Amazon EC2.",
+      "type": "string",
+      "enum": [
+        "eks",
+        "ecs",
+        "ec2"
+      ]
+    },
+    "storage": {
+      "title": "Which secondary storage does the cluster use?",
+      "description": "aurora: Aurora PostgreSQL (RDBMS). opensearch: Amazon OpenSearch Service or Elasticsearch.",
+      "type": "string",
+      "enum": [
+        "aurora",
+        "opensearch"
+      ]
+    },
+    "dbClass": {
+      "title": "Which Aurora instance class do you start with?",
+      "description": "t3: db.t3.medium. r6g: db.r6g.large or another r-class. serverless: db.serverless.",
+      "type": "string",
+      "enum": [
+        "t3",
+        "r6g",
+        "serverless"
+      ],
+      "default": "t3"
+    },
+    "backup": {
+      "title": "Do you create a backup bucket?",
+      "description": "create: Create a backup bucket (recommended). none: No backup bucket.",
+      "type": "string",
+      "enum": [
+        "create",
+        "none"
+      ],
+      "default": "create"
+    },
+    "tls": {
+      "title": "How do users reach the web applications?",
+      "description": "http: Plain HTTP on port 80. https: HTTPS with your certificate and DNS name.",
+      "type": "string",
+      "enum": [
+        "http",
+        "https"
+      ],
+      "default": "http"
+    },
+    "raftNlb": {
+      "title": "Do you create the internal load balancer for broker traffic?",
+      "description": "yes: Create it from the start. no: Not now.",
+      "type": "string",
+      "enum": [
+        "yes",
+        "no"
+      ],
+      "default": "yes"
+    },
+    "auth": {
+      "title": "How do users and clients sign in?",
+      "description": "basic: Basic: built-in users. oidc: OIDC: an identity provider.",
+      "type": "string",
+      "enum": [
+        "basic",
+        "oidc"
+      ],
+      "default": "basic"
+    },
+    "zones": {
+      "title": "How are brokers and replicas laid out over zones?",
+      "description": "1-zone: One zone: three brokers, three replicas. 3-3: Two zones: 3-3. 3-3-1: Three zones: 3-3-1. 2-2-1: Three zones: 2-2-1.",
+      "type": "string",
+      "enum": [
+        "1-zone",
+        "3-3",
+        "3-3-1",
+        "2-2-1"
+      ]
+    },
+    "managementPlane": {
+      "title": "Do you deploy Camunda Hub and Management Identity?",
+      "description": "none: No management plane. deploy: Deploy the management plane.",
+      "type": "string",
+      "enum": [
+        "none",
+        "deploy"
+      ],
+      "default": "none"
+    },
+    "idp": {
+      "title": "Which OIDC provider do the management plane and the clusters use?",
+      "description": "guide: Deploy the identity provider of this guide. own: Use your own provider.",
+      "type": "string",
+      "enum": [
+        "guide",
+        "own"
+      ],
+      "default": "guide"
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "link.appliesWhen",
+      "description": "Only with two or more regions",
+      "if": {
+        "required": [
+          "link"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.2"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.3"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "link.peering.requires.regions",
+      "description": "Requires two regions: three regions use a transit gateway",
+      "if": {
+        "required": [
+          "link"
+        ],
+        "properties": {
+          "link": {
+            "const": "peering"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.2"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "compute.ecs.excludes.storage",
+      "description": "Not available with Amazon ECS with Fargate",
+      "if": {
+        "required": [
+          "storage"
+        ],
+        "properties": {
+          "storage": {
+            "enum": [
+              "opensearch"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "$ref": "#/definitions/answer.compute.ecs"
+        }
+      }
+    },
+    {
+      "$comment": "compute.ec2.requires.regions",
+      "description": "Requires a single region",
+      "if": {
+        "required": [
+          "compute"
+        ],
+        "properties": {
+          "compute": {
+            "const": "ec2"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.1"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "compute.ec2.excludes.storage",
+      "description": "Not available with Amazon EC2",
+      "if": {
+        "required": [
+          "storage"
+        ],
+        "properties": {
+          "storage": {
+            "enum": [
+              "aurora"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "$ref": "#/definitions/answer.compute.ec2"
+        }
+      }
+    },
+    {
+      "$comment": "storage.opensearch.requires.regions",
+      "description": "Requires one or two regions: three regions use relational secondary storage",
+      "if": {
+        "required": [
+          "storage"
+        ],
+        "properties": {
+          "storage": {
+            "const": "opensearch"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.1"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.2"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "dbClass.appliesWhen",
+      "description": "Only with Aurora PostgreSQL",
+      "if": {
+        "required": [
+          "dbClass"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.storage.aurora"
+          },
+          {
+            "$ref": "#/definitions/answer.storage.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "dbClass.t3.requires.regions",
+      "description": "Requires a single region: Aurora Global Databases don't support db.t3",
+      "if": {
+        "required": [
+          "dbClass"
+        ],
+        "properties": {
+          "dbClass": {
+            "const": "t3"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.1"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "raftNlb.appliesWhen",
+      "description": "Only with Amazon ECS",
+      "if": {
+        "required": [
+          "raftNlb"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.compute.ecs"
+          },
+          {
+            "$ref": "#/definitions/answer.compute.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "raftNlb.no.requires.regions",
+      "description": "Requires a single region: brokers of the other regions join through it",
+      "if": {
+        "required": [
+          "raftNlb"
+        ],
+        "properties": {
+          "raftNlb": {
+            "const": "no"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.1"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "zones.1-zone.requires.regions",
+      "description": "Requires one region",
+      "if": {
+        "required": [
+          "zones"
+        ],
+        "properties": {
+          "zones": {
+            "const": "1-zone"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.1"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "zones.3-3.requires.regions",
+      "description": "Requires two regions",
+      "if": {
+        "required": [
+          "zones"
+        ],
+        "properties": {
+          "zones": {
+            "const": "3-3"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.2"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "zones.3-3-1.requires.regions",
+      "description": "Requires three regions",
+      "if": {
+        "required": [
+          "zones"
+        ],
+        "properties": {
+          "zones": {
+            "const": "3-3-1"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.3"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "zones.2-2-1.requires.regions",
+      "description": "Requires three regions",
+      "if": {
+        "required": [
+          "zones"
+        ],
+        "properties": {
+          "zones": {
+            "const": "2-2-1"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.3"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "managementPlane.deploy.requires.auth",
+      "description": "Requires OIDC sign-in: Camunda Hub and Management Identity need an OIDC provider",
+      "if": {
+        "required": [
+          "managementPlane"
+        ],
+        "properties": {
+          "managementPlane": {
+            "const": "deploy"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.auth.oidc"
+          },
+          {
+            "$ref": "#/definitions/answer.auth.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "managementPlane.deploy.requires.compute",
+      "description": "Camunda Hub isn't supported on Amazon EC2",
+      "if": {
+        "required": [
+          "managementPlane"
+        ],
+        "properties": {
+          "managementPlane": {
+            "const": "deploy"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.compute.eks"
+          },
+          {
+            "$ref": "#/definitions/answer.compute.ecs"
+          },
+          {
+            "$ref": "#/definitions/answer.compute.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "managementPlane.deploy.requires.regions.when.compute",
+      "description": "With Amazon ECS, requires a single region",
+      "if": {
+        "allOf": [
+          {
+            "required": [
+              "managementPlane"
+            ],
+            "properties": {
+              "managementPlane": {
+                "const": "deploy"
+              }
+            }
+          },
+          {
+            "$ref": "#/definitions/answer.compute.ecs"
+          }
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.regions.1"
+          },
+          {
+            "$ref": "#/definitions/answer.regions.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "idp.appliesWhen",
+      "description": "Only with the management plane",
+      "if": {
+        "required": [
+          "idp"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.managementPlane.deploy"
+          },
+          {
+            "$ref": "#/definitions/answer.managementPlane.unset"
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": {
+    "answer.regions.2": {
+      "required": [
+        "regions"
+      ],
+      "properties": {
+        "regions": {
+          "const": "2"
+        }
+      }
+    },
+    "answer.regions.3": {
+      "required": [
+        "regions"
+      ],
+      "properties": {
+        "regions": {
+          "const": "3"
+        }
+      }
+    },
+    "answer.regions.unset": false,
+    "answer.compute.ecs": {
+      "required": [
+        "compute"
+      ],
+      "properties": {
+        "compute": {
+          "const": "ecs"
+        }
+      }
+    },
+    "answer.regions.1": {
+      "anyOf": [
+        {
+          "required": [
+            "regions"
+          ],
+          "properties": {
+            "regions": {
+              "const": "1"
+            }
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "regions"
+            ]
+          }
+        }
+      ]
+    },
+    "answer.compute.ec2": {
+      "required": [
+        "compute"
+      ],
+      "properties": {
+        "compute": {
+          "const": "ec2"
+        }
+      }
+    },
+    "answer.storage.aurora": {
+      "anyOf": [
+        {
+          "required": [
+            "storage"
+          ],
+          "properties": {
+            "storage": {
+              "const": "aurora"
+            }
+          }
+        },
+        {
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "storage"
+                ]
+              }
+            },
+            {
+              "anyOf": [
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.regions.1"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.compute.ecs"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.regions.2"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.compute.ecs"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.regions.3"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.compute.eks"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.regions.3"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.compute.ecs"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.regions.3"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.compute.unset"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.regions.unset"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.compute.ecs"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "answer.compute.eks": {
+      "required": [
+        "compute"
+      ],
+      "properties": {
+        "compute": {
+          "const": "eks"
+        }
+      }
+    },
+    "answer.compute.unset": {
+      "not": {
+        "required": [
+          "compute"
+        ]
+      }
+    },
+    "answer.storage.unset": {
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "storage"
+            ]
+          }
+        },
+        {
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.regions.1"
+                },
+                {
+                  "$ref": "#/definitions/answer.compute.eks"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.regions.1"
+                },
+                {
+                  "$ref": "#/definitions/answer.compute.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.regions.2"
+                },
+                {
+                  "$ref": "#/definitions/answer.compute.eks"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.regions.2"
+                },
+                {
+                  "$ref": "#/definitions/answer.compute.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.regions.3"
+                },
+                {
+                  "$ref": "#/definitions/answer.compute.ec2"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.regions.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.compute.eks"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.regions.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.compute.unset"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "answer.auth.oidc": {
+      "required": [
+        "auth"
+      ],
+      "properties": {
+        "auth": {
+          "const": "oidc"
+        }
+      }
+    },
+    "answer.auth.unset": false,
+    "answer.managementPlane.deploy": {
+      "required": [
+        "managementPlane"
+      ],
+      "properties": {
+        "managementPlane": {
+          "const": "deploy"
+        }
+      }
+    },
+    "answer.managementPlane.unset": false
+  }
+}

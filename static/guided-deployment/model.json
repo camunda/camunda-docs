@@ -1,0 +1,1694 @@
+{
+  "title": "Guided deployment of Camunda 8 Self-Managed on AWS: model",
+  "description": "Every step, page, question, option, default, and rule of the guided deployment, generated from the model that the interactive pages use. Validate choices with the choices schema, and open them with a link to the Your architecture page.",
+  "version": 1,
+  "source": "https://github.com/camunda/camunda-docs/blob/main/src/components/GuidedDeployment/model.js",
+  "docs": "/docs/next/self-managed/reference-architecture/guided/guided-deployment/",
+  "choicesSchema": "/guided-deployment/choices.schema.json",
+  "link": {
+    "page": "your-architecture",
+    "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/",
+    "keys": [
+      "cloud",
+      "regions",
+      "vpc",
+      "link",
+      "compute",
+      "storage",
+      "dbClass",
+      "backup",
+      "tls",
+      "raftNlb",
+      "auth",
+      "zones",
+      "managementPlane",
+      "idp"
+    ],
+    "example": "/docs/next/self-managed/reference-architecture/guided/your-architecture/?compute=ecs&storage=aurora"
+  },
+  "semantics": [
+    "Choices are an object from question id to option id. The question id is also the query string key of a link, and the option id its value.",
+    "The engine resolves the questions in questionOrder. A rule only looks at the answers to earlier questions.",
+    "An answer applies when it is chosen, or else when it's the default of an enabled option, or else when it's the only enabled option. A question without such an answer is unset.",
+    "appliesWhen: the question is asked only when the condition holds. An unset question in a condition counts as holding.",
+    "requires: the option is disabled unless `needs` holds. With `when`, only while `when` holds, and an unset question in `when` counts as not holding. An unset question in `needs` counts as holding.",
+    "excludes: while this option applies, the named options of a later question are disabled.",
+    "unavailable: the option can't be chosen in the guided deployment.",
+    "A chosen option that is disabled, or that belongs to a question that isn't asked, is dropped with its reason. Unknown keys and values are ignored."
+  ],
+  "questionOrder": [
+    "cloud",
+    "regions",
+    "vpc",
+    "link",
+    "compute",
+    "storage",
+    "dbClass",
+    "backup",
+    "tls",
+    "raftNlb",
+    "auth",
+    "zones",
+    "managementPlane",
+    "idp"
+  ],
+  "steps": [
+    {
+      "id": "cloud-provider",
+      "title": "Cloud provider",
+      "page": "cloud-provider",
+      "questions": [
+        "cloud",
+        "regions"
+      ]
+    },
+    {
+      "id": "network",
+      "title": "Network",
+      "page": "network",
+      "questions": [
+        "vpc",
+        "link"
+      ]
+    },
+    {
+      "id": "compute",
+      "title": "Compute",
+      "page": "compute",
+      "questions": [
+        "compute"
+      ]
+    },
+    {
+      "id": "secondary-storage",
+      "title": "Secondary storage",
+      "page": "secondary-storage",
+      "questions": [
+        "storage",
+        "dbClass"
+      ]
+    },
+    {
+      "id": "object-storage",
+      "title": "Object storage",
+      "page": "object-storage",
+      "questions": [
+        "backup"
+      ]
+    },
+    {
+      "id": "exposure",
+      "title": "Exposure",
+      "page": "exposure",
+      "questions": [
+        "tls",
+        "raftNlb"
+      ]
+    },
+    {
+      "id": "identity",
+      "title": "Identity",
+      "page": "identity",
+      "questions": [
+        "auth"
+      ]
+    },
+    {
+      "id": "orchestration-cluster",
+      "title": "Orchestration Cluster",
+      "page": "orchestration-cluster",
+      "questions": [
+        "zones"
+      ]
+    },
+    {
+      "id": "management-plane",
+      "title": "Management plane",
+      "page": "management-plane",
+      "questions": [
+        "managementPlane",
+        "idp"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Guided deployment",
+      "url": "/docs/next/self-managed/reference-architecture/guided/guided-deployment/"
+    },
+    {
+      "id": "cloud-provider",
+      "title": "Cloud provider",
+      "url": "/docs/next/self-managed/reference-architecture/guided/cloud-provider/",
+      "step": "cloud-provider"
+    },
+    {
+      "id": "network",
+      "title": "Network",
+      "url": "/docs/next/self-managed/reference-architecture/guided/network/",
+      "step": "network"
+    },
+    {
+      "id": "compute",
+      "title": "Compute",
+      "url": "/docs/next/self-managed/reference-architecture/guided/compute/",
+      "step": "compute"
+    },
+    {
+      "id": "secondary-storage",
+      "title": "Secondary storage",
+      "url": "/docs/next/self-managed/reference-architecture/guided/secondary-storage/",
+      "step": "secondary-storage"
+    },
+    {
+      "id": "object-storage",
+      "title": "Object storage",
+      "url": "/docs/next/self-managed/reference-architecture/guided/object-storage/",
+      "step": "object-storage"
+    },
+    {
+      "id": "exposure",
+      "title": "Exposure",
+      "url": "/docs/next/self-managed/reference-architecture/guided/exposure/",
+      "step": "exposure"
+    },
+    {
+      "id": "identity",
+      "title": "Identity",
+      "url": "/docs/next/self-managed/reference-architecture/guided/identity/",
+      "step": "identity"
+    },
+    {
+      "id": "orchestration-cluster",
+      "title": "Orchestration Cluster",
+      "url": "/docs/next/self-managed/reference-architecture/guided/orchestration-cluster/overview/",
+      "step": "orchestration-cluster"
+    },
+    {
+      "id": "oc-zones",
+      "title": "Zones and brokers",
+      "url": "/docs/next/self-managed/reference-architecture/guided/orchestration-cluster/zones-and-brokers/",
+      "step": "orchestration-cluster"
+    },
+    {
+      "id": "management-plane",
+      "title": "Management plane",
+      "url": "/docs/next/self-managed/reference-architecture/guided/management-plane/overview/",
+      "step": "management-plane"
+    },
+    {
+      "id": "identity-provider",
+      "title": "Identity provider",
+      "url": "/docs/next/self-managed/reference-architecture/guided/management-plane/identity-provider/",
+      "step": "management-plane",
+      "shownWhen": {
+        "managementPlane": [
+          "deploy"
+        ],
+        "idp": [
+          "guide"
+        ]
+      },
+      "rule": "page.identity-provider.shownWhen"
+    },
+    {
+      "id": "management-identity",
+      "title": "Management Identity",
+      "url": "/docs/next/self-managed/reference-architecture/guided/management-plane/management-identity/",
+      "step": "management-plane",
+      "shownWhen": {
+        "managementPlane": [
+          "deploy"
+        ]
+      },
+      "rule": "page.management-identity.shownWhen"
+    },
+    {
+      "id": "camunda-hub",
+      "title": "Camunda Hub",
+      "url": "/docs/next/self-managed/reference-architecture/guided/management-plane/camunda-hub/",
+      "step": "management-plane",
+      "shownWhen": {
+        "managementPlane": [
+          "deploy"
+        ]
+      },
+      "rule": "page.camunda-hub.shownWhen"
+    },
+    {
+      "id": "your-architecture",
+      "title": "Your architecture",
+      "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/"
+    }
+  ],
+  "questions": [
+    {
+      "id": "cloud",
+      "queryKey": "cloud",
+      "step": "cloud-provider",
+      "page": "cloud-provider",
+      "label": "Which cloud provider do you deploy to?",
+      "default": "aws",
+      "options": [
+        {
+          "id": "aws",
+          "label": "Amazon Web Services (AWS)",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "openshift",
+          "label": "Red Hat OpenShift on AWS",
+          "default": false,
+          "unavailable": "Not part of the guided deployment",
+          "rules": [
+            "cloud.openshift.unavailable"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "azure",
+          "label": "Microsoft Azure",
+          "default": false,
+          "unavailable": "Not part of the guided deployment",
+          "rules": [
+            "cloud.azure.unavailable"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "gcp",
+          "label": "Google Cloud",
+          "default": false,
+          "unavailable": "Not part of the guided deployment",
+          "rules": [
+            "cloud.gcp.unavailable"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "regions",
+      "queryKey": "regions",
+      "step": "cloud-provider",
+      "page": "cloud-provider",
+      "label": "How many regions do you need?",
+      "default": "1",
+      "options": [
+        {
+          "id": "1",
+          "label": "One region",
+          "description": "Three availability zones. Survives the loss of a zone; restore from backups after the loss of a region.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "2",
+          "label": "Two regions",
+          "description": "Recovery in about 15 minutes after a region loss, with a manual failover.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "3",
+          "label": "Three or more regions",
+          "description": "Processing continues through the loss of a region. Requires relational secondary storage, which excludes Optimize.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "vpc",
+      "queryKey": "vpc",
+      "step": "network",
+      "page": "network",
+      "label": "Where does the VPC come from?",
+      "default": "create",
+      "options": [
+        {
+          "id": "create",
+          "label": "Create a VPC",
+          "description": "You have no network yet, or you're evaluating.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "existing",
+          "label": "Use an existing VPC",
+          "description": "You deploy into an existing AWS landing zone, with its own address plan, routing, and egress.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "link",
+      "queryKey": "link",
+      "step": "network",
+      "page": "network",
+      "label": "How do the regions connect?",
+      "appliesWhen": {
+        "regions": [
+          "2",
+          "3"
+        ]
+      },
+      "notApplicableReason": "Only with two or more regions",
+      "rule": "link.appliesWhen",
+      "default": "peering",
+      "options": [
+        {
+          "id": "peering",
+          "label": "VPC peering",
+          "description": "Two regions, and no cross-region network in place yet. Simpler to manage.",
+          "default": true,
+          "rules": [
+            "link.peering.requires.regions"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "tgw",
+          "label": "Transit gateway",
+          "description": "Three or more regions, an existing transit gateway, or a hub-and-spoke topology. Hourly and per-GB charges.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "compute",
+      "queryKey": "compute",
+      "step": "compute",
+      "page": "compute",
+      "label": "Where does the Orchestration Cluster run?",
+      "default": null,
+      "options": [
+        {
+          "id": "eks",
+          "label": "Amazon EKS",
+          "description": "Kubernetes and the Helm chart, with the full platform. Block storage for each broker.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "ecs",
+          "label": "Amazon ECS with Fargate",
+          "description": "Containers without operating Kubernetes. Shared Amazon EFS storage for the brokers, manual scaling.",
+          "default": false,
+          "rules": [
+            "compute.ecs.excludes.storage"
+          ],
+          "disabledBy": [],
+          "billOfMaterials": [
+            {
+              "step": "object-storage",
+              "text": "Required with Amazon ECS: one node ID lease bucket for each zone, in the region of the zone"
+            }
+          ]
+        },
+        {
+          "id": "ec2",
+          "label": "Amazon EC2",
+          "description": "The Camunda single application on virtual machines. One instance in each of three availability zones.",
+          "default": false,
+          "rules": [
+            "compute.ec2.requires.regions",
+            "compute.ec2.excludes.storage"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "queryKey": "storage",
+      "step": "secondary-storage",
+      "page": "secondary-storage",
+      "label": "Which secondary storage does the cluster use?",
+      "default": null,
+      "options": [
+        {
+          "id": "aurora",
+          "label": "Aurora PostgreSQL (RDBMS)",
+          "description": "Relational operations and moderate query workloads. The guided storage stage creates it.",
+          "default": false,
+          "rules": [],
+          "disabledBy": [
+            "compute.ec2.excludes.storage"
+          ]
+        },
+        {
+          "id": "opensearch",
+          "label": "Amazon OpenSearch Service or Elasticsearch",
+          "description": "Search-heavy, filter-heavy, and analytics-heavy workloads. Required by Optimize.",
+          "default": false,
+          "rules": [
+            "storage.opensearch.requires.regions"
+          ],
+          "disabledBy": [
+            "compute.ecs.excludes.storage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dbClass",
+      "queryKey": "dbClass",
+      "step": "secondary-storage",
+      "page": "secondary-storage",
+      "label": "Which Aurora instance class do you start with?",
+      "appliesWhen": {
+        "storage": [
+          "aurora"
+        ]
+      },
+      "notApplicableReason": "Only with Aurora PostgreSQL",
+      "rule": "dbClass.appliesWhen",
+      "default": "t3",
+      "options": [
+        {
+          "id": "t3",
+          "label": "db.t3.medium",
+          "description": "A demonstration in one region. No Global Database.",
+          "default": true,
+          "rules": [
+            "dbClass.t3.requires.regions"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "r6g",
+          "label": "db.r6g.large or another r-class",
+          "description": "A deployment that grows to a second region.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "serverless",
+          "label": "db.serverless",
+          "description": "A deployment with a varying load.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "queryKey": "backup",
+      "step": "object-storage",
+      "page": "object-storage",
+      "label": "Do you create a backup bucket?",
+      "default": "create",
+      "options": [
+        {
+          "id": "create",
+          "label": "Create a backup bucket (recommended)",
+          "description": "One bucket for the whole cluster, in the first region. Camunda writes its backups here and restores from here.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "none",
+          "label": "No backup bucket",
+          "description": "Camunda runs without backups, so you can't restore after losing data or a region.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "tls",
+      "queryKey": "tls",
+      "step": "exposure",
+      "page": "exposure",
+      "label": "How do users reach the web applications?",
+      "default": "http",
+      "options": [
+        {
+          "id": "http",
+          "label": "Plain HTTP on port 80",
+          "description": "Open to the internet. Suited to a demonstration.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "https",
+          "label": "HTTPS with your certificate and DNS name",
+          "description": "A certificate in AWS Certificate Manager and a DNS name that you control. Port 80 redirects to 443.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "raftNlb",
+      "queryKey": "raftNlb",
+      "step": "exposure",
+      "page": "exposure",
+      "label": "Do you create the internal load balancer for broker traffic?",
+      "appliesWhen": {
+        "compute": [
+          "ecs"
+        ]
+      },
+      "notApplicableReason": "Only with Amazon ECS",
+      "rule": "raftNlb.appliesWhen",
+      "default": "yes",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Create it from the start",
+          "description": "Brokers of another region join through it. Adding it later can replace the ECS service.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "no",
+          "label": "Not now",
+          "description": "A single region that you don't plan to grow.",
+          "default": false,
+          "rules": [
+            "raftNlb.no.requires.regions"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "queryKey": "auth",
+      "step": "identity",
+      "page": "identity",
+      "label": "How do users and clients sign in?",
+      "default": "basic",
+      "options": [
+        {
+          "id": "basic",
+          "label": "Basic: built-in users",
+          "description": "A standalone cluster, or an evaluation. Passwords are generated and stored in Secrets Manager.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "oidc",
+          "label": "OIDC: an identity provider",
+          "description": "Your own provider, or the identity provider of the management plane. Required by Camunda Hub.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "zones",
+      "queryKey": "zones",
+      "step": "orchestration-cluster",
+      "page": "oc-zones",
+      "label": "How are brokers and replicas laid out over zones?",
+      "default": null,
+      "options": [
+        {
+          "id": "1-zone",
+          "label": "One zone: three brokers, three replicas",
+          "description": "A single region. Replication factor 3.",
+          "default": false,
+          "rules": [
+            "zones.1-zone.requires.regions"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "3-3",
+          "label": "Two zones: 3-3",
+          "description": "Each region holds a full copy. Replication factor 6. Losing a region stops processing until you remove the failed zone.",
+          "default": false,
+          "rules": [
+            "zones.3-3.requires.regions"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "3-3-1",
+          "label": "Three zones: 3-3-1",
+          "description": "Replication factor 7. Processing continues when one region fails. A small third region carries a vote.",
+          "default": false,
+          "rules": [
+            "zones.3-3-1.requires.regions"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "2-2-1",
+          "label": "Three zones: 2-2-1",
+          "description": "Replication factor 5. Follows the same rule: no zone holds half of the replicas.",
+          "default": false,
+          "rules": [
+            "zones.2-2-1.requires.regions"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "managementPlane",
+      "queryKey": "managementPlane",
+      "step": "management-plane",
+      "page": "management-plane",
+      "label": "Do you deploy Camunda Hub and Management Identity?",
+      "default": "none",
+      "options": [
+        {
+          "id": "none",
+          "label": "No management plane",
+          "description": "The Orchestration Cluster and Connectors only.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "deploy",
+          "label": "Deploy the management plane",
+          "description": "Camunda Hub and Management Identity, once for several Orchestration Clusters, each with its own database.",
+          "default": false,
+          "rules": [
+            "managementPlane.deploy.requires.auth",
+            "managementPlane.deploy.requires.compute",
+            "managementPlane.deploy.requires.regions.when.compute"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "idp",
+      "queryKey": "idp",
+      "step": "management-plane",
+      "page": "identity-provider",
+      "label": "Which OIDC provider do the management plane and the clusters use?",
+      "appliesWhen": {
+        "managementPlane": [
+          "deploy"
+        ]
+      },
+      "notApplicableReason": "Only with the management plane",
+      "rule": "idp.appliesWhen",
+      "default": "guide",
+      "options": [
+        {
+          "id": "guide",
+          "label": "Deploy the identity provider of this guide",
+          "description": "An OIDC provider in the management plane, with a client for each cluster and component.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "own",
+          "label": "Use your own provider",
+          "description": "Such as Microsoft Entra ID or Okta.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "cloud.openshift.unavailable",
+      "kind": "unavailable",
+      "question": "cloud",
+      "option": "openshift",
+      "reason": "Not part of the guided deployment"
+    },
+    {
+      "id": "cloud.azure.unavailable",
+      "kind": "unavailable",
+      "question": "cloud",
+      "option": "azure",
+      "reason": "Not part of the guided deployment"
+    },
+    {
+      "id": "cloud.gcp.unavailable",
+      "kind": "unavailable",
+      "question": "cloud",
+      "option": "gcp",
+      "reason": "Not part of the guided deployment"
+    },
+    {
+      "id": "link.appliesWhen",
+      "kind": "appliesWhen",
+      "question": "link",
+      "condition": {
+        "regions": [
+          "2",
+          "3"
+        ]
+      },
+      "reason": "Only with two or more regions"
+    },
+    {
+      "id": "link.peering.requires.regions",
+      "kind": "requires",
+      "question": "link",
+      "option": "peering",
+      "needs": {
+        "regions": [
+          "2"
+        ]
+      },
+      "reason": "Requires two regions: three regions use a transit gateway"
+    },
+    {
+      "id": "compute.ecs.excludes.storage",
+      "kind": "excludes",
+      "question": "compute",
+      "option": "ecs",
+      "excludes": {
+        "storage": [
+          "opensearch"
+        ]
+      },
+      "reason": "Not available with Amazon ECS with Fargate"
+    },
+    {
+      "id": "compute.ec2.requires.regions",
+      "kind": "requires",
+      "question": "compute",
+      "option": "ec2",
+      "needs": {
+        "regions": [
+          "1"
+        ]
+      },
+      "reason": "Requires a single region"
+    },
+    {
+      "id": "compute.ec2.excludes.storage",
+      "kind": "excludes",
+      "question": "compute",
+      "option": "ec2",
+      "excludes": {
+        "storage": [
+          "aurora"
+        ]
+      },
+      "reason": "Not available with Amazon EC2"
+    },
+    {
+      "id": "storage.opensearch.requires.regions",
+      "kind": "requires",
+      "question": "storage",
+      "option": "opensearch",
+      "needs": {
+        "regions": [
+          "1",
+          "2"
+        ]
+      },
+      "reason": "Requires one or two regions: three regions use relational secondary storage"
+    },
+    {
+      "id": "dbClass.appliesWhen",
+      "kind": "appliesWhen",
+      "question": "dbClass",
+      "condition": {
+        "storage": [
+          "aurora"
+        ]
+      },
+      "reason": "Only with Aurora PostgreSQL"
+    },
+    {
+      "id": "dbClass.t3.requires.regions",
+      "kind": "requires",
+      "question": "dbClass",
+      "option": "t3",
+      "needs": {
+        "regions": [
+          "1"
+        ]
+      },
+      "reason": "Requires a single region: Aurora Global Databases don't support db.t3"
+    },
+    {
+      "id": "raftNlb.appliesWhen",
+      "kind": "appliesWhen",
+      "question": "raftNlb",
+      "condition": {
+        "compute": [
+          "ecs"
+        ]
+      },
+      "reason": "Only with Amazon ECS"
+    },
+    {
+      "id": "raftNlb.no.requires.regions",
+      "kind": "requires",
+      "question": "raftNlb",
+      "option": "no",
+      "needs": {
+        "regions": [
+          "1"
+        ]
+      },
+      "reason": "Requires a single region: brokers of the other regions join through it"
+    },
+    {
+      "id": "zones.1-zone.requires.regions",
+      "kind": "requires",
+      "question": "zones",
+      "option": "1-zone",
+      "needs": {
+        "regions": [
+          "1"
+        ]
+      },
+      "reason": "Requires one region"
+    },
+    {
+      "id": "zones.3-3.requires.regions",
+      "kind": "requires",
+      "question": "zones",
+      "option": "3-3",
+      "needs": {
+        "regions": [
+          "2"
+        ]
+      },
+      "reason": "Requires two regions"
+    },
+    {
+      "id": "zones.3-3-1.requires.regions",
+      "kind": "requires",
+      "question": "zones",
+      "option": "3-3-1",
+      "needs": {
+        "regions": [
+          "3"
+        ]
+      },
+      "reason": "Requires three regions"
+    },
+    {
+      "id": "zones.2-2-1.requires.regions",
+      "kind": "requires",
+      "question": "zones",
+      "option": "2-2-1",
+      "needs": {
+        "regions": [
+          "3"
+        ]
+      },
+      "reason": "Requires three regions"
+    },
+    {
+      "id": "managementPlane.deploy.requires.auth",
+      "kind": "requires",
+      "question": "managementPlane",
+      "option": "deploy",
+      "needs": {
+        "auth": [
+          "oidc"
+        ]
+      },
+      "reason": "Requires OIDC sign-in: Camunda Hub and Management Identity need an OIDC provider"
+    },
+    {
+      "id": "managementPlane.deploy.requires.compute",
+      "kind": "requires",
+      "question": "managementPlane",
+      "option": "deploy",
+      "needs": {
+        "compute": [
+          "eks",
+          "ecs"
+        ]
+      },
+      "reason": "Camunda Hub isn't supported on Amazon EC2"
+    },
+    {
+      "id": "managementPlane.deploy.requires.regions.when.compute",
+      "kind": "requires",
+      "question": "managementPlane",
+      "option": "deploy",
+      "when": {
+        "compute": [
+          "ecs"
+        ]
+      },
+      "needs": {
+        "regions": [
+          "1"
+        ]
+      },
+      "reason": "With Amazon ECS, requires a single region"
+    },
+    {
+      "id": "idp.appliesWhen",
+      "kind": "appliesWhen",
+      "question": "idp",
+      "condition": {
+        "managementPlane": [
+          "deploy"
+        ]
+      },
+      "reason": "Only with the management plane"
+    },
+    {
+      "id": "page.identity-provider.shownWhen",
+      "kind": "shownWhen",
+      "page": "identity-provider",
+      "condition": {
+        "managementPlane": [
+          "deploy"
+        ],
+        "idp": [
+          "guide"
+        ]
+      },
+      "reason": "The flow skips this page unless you choose Deploy the management plane, and Deploy the identity provider of this guide"
+    },
+    {
+      "id": "page.management-identity.shownWhen",
+      "kind": "shownWhen",
+      "page": "management-identity",
+      "condition": {
+        "managementPlane": [
+          "deploy"
+        ]
+      },
+      "reason": "The flow skips this page unless you choose Deploy the management plane"
+    },
+    {
+      "id": "page.camunda-hub.shownWhen",
+      "kind": "shownWhen",
+      "page": "camunda-hub",
+      "condition": {
+        "managementPlane": [
+          "deploy"
+        ]
+      },
+      "reason": "The flow skips this page unless you choose Deploy the management plane"
+    }
+  ],
+  "defaults": {
+    "choices": {},
+    "answers": {
+      "cloud": "aws",
+      "regions": "1",
+      "vpc": "create",
+      "dbClass": "t3",
+      "backup": "create",
+      "tls": "http",
+      "raftNlb": "yes",
+      "auth": "basic",
+      "zones": "1-zone",
+      "managementPlane": "none"
+    },
+    "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/",
+    "billOfMaterials": [
+      {
+        "step": "cloud-provider",
+        "title": "Cloud provider",
+        "answers": [
+          {
+            "question": "cloud",
+            "label": "Which cloud provider do you deploy to?",
+            "value": "aws",
+            "answer": "Amazon Web Services (AWS)",
+            "source": "default"
+          },
+          {
+            "question": "regions",
+            "label": "How many regions do you need?",
+            "value": "1",
+            "answer": "One region",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "network",
+        "title": "Network",
+        "answers": [
+          {
+            "question": "vpc",
+            "label": "Where does the VPC come from?",
+            "value": "create",
+            "answer": "Create a VPC",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "compute",
+        "title": "Compute",
+        "answers": [
+          {
+            "question": "compute",
+            "label": "Where does the Orchestration Cluster run?",
+            "value": null,
+            "answer": null,
+            "source": "unset"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "secondary-storage",
+        "title": "Secondary storage",
+        "answers": [
+          {
+            "question": "storage",
+            "label": "Which secondary storage does the cluster use?",
+            "value": null,
+            "answer": null,
+            "source": "unset"
+          },
+          {
+            "question": "dbClass",
+            "label": "Which Aurora instance class do you start with?",
+            "value": "t3",
+            "answer": "db.t3.medium",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "object-storage",
+        "title": "Object storage",
+        "answers": [
+          {
+            "question": "backup",
+            "label": "Do you create a backup bucket?",
+            "value": "create",
+            "answer": "Create a backup bucket (recommended)",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "exposure",
+        "title": "Exposure",
+        "answers": [
+          {
+            "question": "tls",
+            "label": "How do users reach the web applications?",
+            "value": "http",
+            "answer": "Plain HTTP on port 80",
+            "source": "default"
+          },
+          {
+            "question": "raftNlb",
+            "label": "Do you create the internal load balancer for broker traffic?",
+            "value": "yes",
+            "answer": "Create it from the start",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "identity",
+        "title": "Identity",
+        "answers": [
+          {
+            "question": "auth",
+            "label": "How do users and clients sign in?",
+            "value": "basic",
+            "answer": "Basic: built-in users",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "orchestration-cluster",
+        "title": "Orchestration Cluster",
+        "answers": [
+          {
+            "question": "zones",
+            "label": "How are brokers and replicas laid out over zones?",
+            "value": "1-zone",
+            "answer": "One zone: three brokers, three replicas",
+            "source": "only"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "management-plane",
+        "title": "Management plane",
+        "answers": [
+          {
+            "question": "managementPlane",
+            "label": "Do you deploy Camunda Hub and Management Identity?",
+            "value": "none",
+            "answer": "No management plane",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      }
+    ],
+    "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and clients\"]):::external\n  subgraph aws[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"S3 backup bucket\")]\n      subgraph vpc_a[\"New VPC, three availability zones\"]\n        web_a[\"Load balancer\"]\n        subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n          brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n          webapps_a[\"Operate, Tasklist, and Admin\"]\n          connectors_a[\"Connectors\"]\n        end\n      end\n    end\n  end\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  oc_a -.->|\"Backups\"| backup_a\n  users -->|\"HTTP 80\"| web_a"
+  },
+  "examples": [
+    {
+      "id": "ecs-single-region",
+      "title": "Run on Amazon ECS in one region",
+      "description": "The Orchestration Cluster on Amazon ECS with Fargate in one region, with Aurora PostgreSQL as secondary storage. The Terraform of the guided deployment deploys it.",
+      "choices": {
+        "compute": "ecs",
+        "storage": "aurora"
+      },
+      "answers": {
+        "cloud": "aws",
+        "regions": "1",
+        "vpc": "create",
+        "compute": "ecs",
+        "storage": "aurora",
+        "dbClass": "t3",
+        "backup": "create",
+        "tls": "http",
+        "raftNlb": "yes",
+        "auth": "basic",
+        "zones": "1-zone",
+        "managementPlane": "none"
+      },
+      "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/?compute=ecs&storage=aurora",
+      "billOfMaterials": [
+        {
+          "step": "cloud-provider",
+          "title": "Cloud provider",
+          "answers": [
+            {
+              "question": "cloud",
+              "label": "Which cloud provider do you deploy to?",
+              "value": "aws",
+              "answer": "Amazon Web Services (AWS)",
+              "source": "default"
+            },
+            {
+              "question": "regions",
+              "label": "How many regions do you need?",
+              "value": "1",
+              "answer": "One region",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "network",
+          "title": "Network",
+          "answers": [
+            {
+              "question": "vpc",
+              "label": "Where does the VPC come from?",
+              "value": "create",
+              "answer": "Create a VPC",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "compute",
+          "title": "Compute",
+          "answers": [
+            {
+              "question": "compute",
+              "label": "Where does the Orchestration Cluster run?",
+              "value": "ecs",
+              "answer": "Amazon ECS with Fargate",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "secondary-storage",
+          "title": "Secondary storage",
+          "answers": [
+            {
+              "question": "storage",
+              "label": "Which secondary storage does the cluster use?",
+              "value": "aurora",
+              "answer": "Aurora PostgreSQL (RDBMS)",
+              "source": "chosen"
+            },
+            {
+              "question": "dbClass",
+              "label": "Which Aurora instance class do you start with?",
+              "value": "t3",
+              "answer": "db.t3.medium",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "object-storage",
+          "title": "Object storage",
+          "answers": [
+            {
+              "question": "backup",
+              "label": "Do you create a backup bucket?",
+              "value": "create",
+              "answer": "Create a backup bucket (recommended)",
+              "source": "default"
+            }
+          ],
+          "notes": [
+            "Required with Amazon ECS: one node ID lease bucket for each zone, in the region of the zone"
+          ]
+        },
+        {
+          "step": "exposure",
+          "title": "Exposure",
+          "answers": [
+            {
+              "question": "tls",
+              "label": "How do users reach the web applications?",
+              "value": "http",
+              "answer": "Plain HTTP on port 80",
+              "source": "default"
+            },
+            {
+              "question": "raftNlb",
+              "label": "Do you create the internal load balancer for broker traffic?",
+              "value": "yes",
+              "answer": "Create it from the start",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "identity",
+          "title": "Identity",
+          "answers": [
+            {
+              "question": "auth",
+              "label": "How do users and clients sign in?",
+              "value": "basic",
+              "answer": "Basic: built-in users",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "orchestration-cluster",
+          "title": "Orchestration Cluster",
+          "answers": [
+            {
+              "question": "zones",
+              "label": "How are brokers and replicas laid out over zones?",
+              "value": "1-zone",
+              "answer": "One zone: three brokers, three replicas",
+              "source": "only"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "management-plane",
+          "title": "Management plane",
+          "answers": [
+            {
+              "question": "managementPlane",
+              "label": "Do you deploy Camunda Hub and Management Identity?",
+              "value": "none",
+              "answer": "No management plane",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and clients\"]):::external\n  subgraph aws[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      lease_a[(\"S3 lease bucket, zone-a\")]\n      backup_a[(\"S3 backup bucket\")]\n      secrets_a[\"Secrets Manager, generated passwords\"]\n      subgraph vpc_a[\"New VPC, three availability zones\"]\n        efs_a[(\"Amazon EFS (broker data)\")]\n        web_a[\"Application Load Balancer\"]\n        grpc_a[\"Network Load Balancer, gRPC 26500\"]\n        db_a[(\"Aurora PostgreSQL\")]\n        raft_a[\"Internal Network Load Balancer, brokers 26502\"]\n        subgraph compute_a[\"Amazon ECS cluster (Fargate)\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n            connectors_a[\"Connectors\"]\n          end\n        end\n      end\n    end\n  end\n  brokers_a -->|\"Broker data\"| efs_a\n  brokers_a -.->|\"Node ID lease\"| lease_a\n  web_a -->|\"REST, web applications\"| oc_a\n  grpc_a -->|\"gRPC\"| brokers_a\n  users -->|\"gRPC 26500\"| grpc_a\n  oc_a -->|\"Secondary storage\"| db_a\n  oc_a -.->|\"Backups\"| backup_a\n  users -->|\"HTTP 80\"| web_a\n  raft_a -->|\"Raft\"| brokers_a\n  oc_a -.-> secrets_a"
+    },
+    {
+      "id": "eks-single-region",
+      "title": "Run on Amazon EKS in one region",
+      "description": "The Orchestration Cluster on Amazon EKS with the Helm chart in one region, with Amazon OpenSearch Service as secondary storage, which Optimize requires.",
+      "choices": {
+        "compute": "eks",
+        "storage": "opensearch"
+      },
+      "answers": {
+        "cloud": "aws",
+        "regions": "1",
+        "vpc": "create",
+        "compute": "eks",
+        "storage": "opensearch",
+        "backup": "create",
+        "tls": "http",
+        "auth": "basic",
+        "zones": "1-zone",
+        "managementPlane": "none"
+      },
+      "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/?compute=eks&storage=opensearch",
+      "billOfMaterials": [
+        {
+          "step": "cloud-provider",
+          "title": "Cloud provider",
+          "answers": [
+            {
+              "question": "cloud",
+              "label": "Which cloud provider do you deploy to?",
+              "value": "aws",
+              "answer": "Amazon Web Services (AWS)",
+              "source": "default"
+            },
+            {
+              "question": "regions",
+              "label": "How many regions do you need?",
+              "value": "1",
+              "answer": "One region",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "network",
+          "title": "Network",
+          "answers": [
+            {
+              "question": "vpc",
+              "label": "Where does the VPC come from?",
+              "value": "create",
+              "answer": "Create a VPC",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "compute",
+          "title": "Compute",
+          "answers": [
+            {
+              "question": "compute",
+              "label": "Where does the Orchestration Cluster run?",
+              "value": "eks",
+              "answer": "Amazon EKS",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "secondary-storage",
+          "title": "Secondary storage",
+          "answers": [
+            {
+              "question": "storage",
+              "label": "Which secondary storage does the cluster use?",
+              "value": "opensearch",
+              "answer": "Amazon OpenSearch Service or Elasticsearch",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "object-storage",
+          "title": "Object storage",
+          "answers": [
+            {
+              "question": "backup",
+              "label": "Do you create a backup bucket?",
+              "value": "create",
+              "answer": "Create a backup bucket (recommended)",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "exposure",
+          "title": "Exposure",
+          "answers": [
+            {
+              "question": "tls",
+              "label": "How do users reach the web applications?",
+              "value": "http",
+              "answer": "Plain HTTP on port 80",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "identity",
+          "title": "Identity",
+          "answers": [
+            {
+              "question": "auth",
+              "label": "How do users and clients sign in?",
+              "value": "basic",
+              "answer": "Basic: built-in users",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "orchestration-cluster",
+          "title": "Orchestration Cluster",
+          "answers": [
+            {
+              "question": "zones",
+              "label": "How are brokers and replicas laid out over zones?",
+              "value": "1-zone",
+              "answer": "One zone: three brokers, three replicas",
+              "source": "only"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "management-plane",
+          "title": "Management plane",
+          "answers": [
+            {
+              "question": "managementPlane",
+              "label": "Do you deploy Camunda Hub and Management Identity?",
+              "value": "none",
+              "answer": "No management plane",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and clients\"]):::external\n  subgraph aws[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"S3 backup bucket\")]\n      subgraph vpc_a[\"New VPC, three availability zones\"]\n        web_a[\"Ingress (load balancer)\"]\n        ebs_a[(\"Amazon EBS volume for each broker\")]\n        db_a[(\"Elasticsearch or OpenSearch\")]\n        subgraph compute_a[\"Amazon EKS cluster\"]\n          optimize_a[\"Optimize\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n            connectors_a[\"Connectors\"]\n          end\n        end\n      end\n    end\n  end\n  brokers_a -->|\"Broker data\"| ebs_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  oc_a -->|\"Secondary storage\"| db_a\n  optimize_a --> db_a\n  oc_a -.->|\"Backups\"| backup_a\n  users -->|\"HTTP 80\"| web_a"
+    },
+    {
+      "id": "eks-dual-region-management-plane",
+      "title": "Run on Amazon EKS in two regions with the management plane",
+      "description": "The Orchestration Cluster on Amazon EKS in two regions, with Elasticsearch or OpenSearch as secondary storage, OIDC sign-in, and Camunda Hub and Management Identity in the first region.",
+      "choices": {
+        "regions": "2",
+        "compute": "eks",
+        "storage": "opensearch",
+        "auth": "oidc",
+        "managementPlane": "deploy"
+      },
+      "answers": {
+        "cloud": "aws",
+        "regions": "2",
+        "vpc": "create",
+        "link": "peering",
+        "compute": "eks",
+        "storage": "opensearch",
+        "backup": "create",
+        "tls": "http",
+        "auth": "oidc",
+        "zones": "3-3",
+        "managementPlane": "deploy",
+        "idp": "guide"
+      },
+      "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/?regions=2&compute=eks&storage=opensearch&auth=oidc&managementPlane=deploy",
+      "billOfMaterials": [
+        {
+          "step": "cloud-provider",
+          "title": "Cloud provider",
+          "answers": [
+            {
+              "question": "cloud",
+              "label": "Which cloud provider do you deploy to?",
+              "value": "aws",
+              "answer": "Amazon Web Services (AWS)",
+              "source": "default"
+            },
+            {
+              "question": "regions",
+              "label": "How many regions do you need?",
+              "value": "2",
+              "answer": "Two regions",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "network",
+          "title": "Network",
+          "answers": [
+            {
+              "question": "vpc",
+              "label": "Where does the VPC come from?",
+              "value": "create",
+              "answer": "Create a VPC",
+              "source": "default"
+            },
+            {
+              "question": "link",
+              "label": "How do the regions connect?",
+              "value": "peering",
+              "answer": "VPC peering",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "compute",
+          "title": "Compute",
+          "answers": [
+            {
+              "question": "compute",
+              "label": "Where does the Orchestration Cluster run?",
+              "value": "eks",
+              "answer": "Amazon EKS",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "secondary-storage",
+          "title": "Secondary storage",
+          "answers": [
+            {
+              "question": "storage",
+              "label": "Which secondary storage does the cluster use?",
+              "value": "opensearch",
+              "answer": "Amazon OpenSearch Service or Elasticsearch",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "object-storage",
+          "title": "Object storage",
+          "answers": [
+            {
+              "question": "backup",
+              "label": "Do you create a backup bucket?",
+              "value": "create",
+              "answer": "Create a backup bucket (recommended)",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "exposure",
+          "title": "Exposure",
+          "answers": [
+            {
+              "question": "tls",
+              "label": "How do users reach the web applications?",
+              "value": "http",
+              "answer": "Plain HTTP on port 80",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "identity",
+          "title": "Identity",
+          "answers": [
+            {
+              "question": "auth",
+              "label": "How do users and clients sign in?",
+              "value": "oidc",
+              "answer": "OIDC: an identity provider",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "orchestration-cluster",
+          "title": "Orchestration Cluster",
+          "answers": [
+            {
+              "question": "zones",
+              "label": "How are brokers and replicas laid out over zones?",
+              "value": "3-3",
+              "answer": "Two zones: 3-3",
+              "source": "only"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "management-plane",
+          "title": "Management plane",
+          "answers": [
+            {
+              "question": "managementPlane",
+              "label": "Do you deploy Camunda Hub and Management Identity?",
+              "value": "deploy",
+              "answer": "Deploy the management plane",
+              "source": "chosen"
+            },
+            {
+              "question": "idp",
+              "label": "Which OIDC provider do the management plane and the clusters use?",
+              "value": "guide",
+              "answer": "Deploy the identity provider of this guide",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and clients\"]):::external\n  subgraph aws[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"S3 backup bucket\")]\n      subgraph vpc_a[\"New VPC, three availability zones\"]\n        web_a[\"Ingress (load balancer)\"]\n        ebs_a[(\"Amazon EBS volume for each broker\")]\n        db_a[(\"Elasticsearch or OpenSearch\")]\n        subgraph compute_a[\"Amazon EKS cluster\"]\n          optimize_a[\"Optimize\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n            connectors_a[\"Connectors\"]\n          end\n          subgraph mp_a[\"Management plane\"]\n            hub_a[\"Camunda Hub\"]\n            mi_a[\"Management Identity\"]\n            mpdb_a[(\"Databases of the management plane\")]\n            idp_a[\"OIDC provider\"]\n          end\n        end\n      end\n    end\n    subgraph region_b[\"Region B\"]\n      subgraph vpc_b[\"New VPC, three availability zones\"]\n        web_b[\"Ingress (load balancer)\"]\n        ebs_b[(\"Amazon EBS volume for each broker\")]\n        db_b[(\"Elasticsearch or OpenSearch\")]\n        subgraph compute_b[\"Amazon EKS cluster\"]\n          optimize_b[\"Optimize\"]\n          subgraph oc_b[\"Orchestration Cluster, zone-b\"]\n            brokers_b[\"Zeebe brokers zone-b_0 to zone-b_2\"]\n            webapps_b[\"Operate, Tasklist, and Admin\"]\n            connectors_b[\"Connectors\"]\n          end\n        end\n      end\n    end\n  end\n  vpc_a <-->|\"VPC peering\"| vpc_b\n  brokers_a -->|\"Broker data\"| ebs_a\n  brokers_b -->|\"Broker data\"| ebs_b\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  web_b -->|\"REST, gRPC, web applications\"| oc_b\n  oc_a -->|\"Secondary storage\"| db_a\n  oc_b -->|\"Secondary storage\"| db_b\n  optimize_a --> db_a\n  optimize_b --> db_b\n  oc_a -.->|\"Backups\"| backup_a\n  oc_b -.->|\"Backups\"| backup_a\n  users -->|\"HTTP 80\"| web_a\n  users -->|\"HTTP 80\"| web_b\n  oc_a -.->|\"OIDC sign-in\"| idp_a\n  oc_b -.->|\"OIDC sign-in\"| idp_a\n  users -->|\"Design and manage\"| hub_a\n  hub_a -->|\"Roles\"| mi_a\n  hub_a -->|\"REST, gRPC, health\"| oc_a\n  hub_a -->|\"REST, gRPC, health\"| oc_b\n  hub_a --> mpdb_a\n  mi_a --> mpdb_a\n  hub_a -.->|\"Sign-in\"| idp_a\n  mi_a -.->|\"Sign-in\"| idp_a"
+    }
+  ]
+}
