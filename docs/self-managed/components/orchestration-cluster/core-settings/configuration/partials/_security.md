@@ -52,9 +52,9 @@ Disabling CSRF protection is not recommended for production environments as it l
 
 ### `camunda.security.bpmn`
 
-| Property                                             | Description                                                                                                                                                                                   | Default value | Overridable per Physical Tenant |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------- |
-| `camunda.security.bpmn.follow-schema-location-hints` | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off once they're fixed. Available from 8.11.0-alpha2. | `false`       | No                              |
+| Property                                             | Description                                                                                                                                                                                                                                  | Default value | Overridable per Physical Tenant |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------- |
+| `camunda.security.bpmn.follow-schema-location-hints` | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off only once no stored version of those models still needs the hints. Available from 8.11.0-alpha2. | `false`       | No                              |
 
 ### `camunda.security.http-headers`
 
@@ -446,9 +446,9 @@ Client assertion settings are configured per identity provider. Each provider su
 
 ### `CAMUNDA_SECURITY_BPMN`
 
-| Property                                          | Description                                                                                                                                                                                   | Default value | Overridable per Physical Tenant |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------- |
-| `CAMUNDA_SECURITY_BPMN_FOLLOWSCHEMALOCATIONHINTS` | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off once they're fixed. Available from 8.11.0-alpha2. | `false`       | No                              |
+| Property                                          | Description                                                                                                                                                                                                                                  | Default value | Overridable per Physical Tenant |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------- |
+| `CAMUNDA_SECURITY_BPMN_FOLLOWSCHEMALOCATIONHINTS` | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off only once no stored version of those models still needs the hints. Available from 8.11.0-alpha2. | `false`       | No                              |
 
 ### `CAMUNDA_SECURITY_HTTPHEADERS`
 
