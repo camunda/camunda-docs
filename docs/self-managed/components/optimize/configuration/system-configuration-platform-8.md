@@ -11,7 +11,7 @@ Optimize imports process, variable, incident, and user task data from the Zeebe 
 - [Elasticsearch exporter](/self-managed/components/orchestration-cluster/zeebe/exporters/elasticsearch-exporter.md).
 - [OpenSearch exporter](/self-managed/components/orchestration-cluster/zeebe/exporters/opensearch-exporter.md).
 
-The settings below control how Optimize connects to and paginates this exporter data.
+The settings below control how Optimize connects to and paginates this exporter data, and how it parses BPMN models.
 
 | YAML path                       | Default value | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
