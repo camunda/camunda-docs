@@ -20,6 +20,8 @@ Use the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-r
 
 ## Compare the protocols
 
+Use the following table to compare and understand the capabilities and transport details of the Orchestration Cluster REST API and the Zeebe gRPC API.
+
 | Capability                                                     | REST (Orchestration Cluster API) | gRPC (Zeebe API)            |
 | :------------------------------------------------------------- | :------------------------------- | :-------------------------- |
 | Deploy resources, create, cancel, and modify process instances | Yes                              | Yes                         |
@@ -33,6 +35,8 @@ Use the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-r
 
 ## Choose a protocol for your scenario
 
+Use the following table to choose the recommended protocol for your integration scenario, and understand the reason behind each recommendation.
+
 | Scenario                                                             | Use                                       | Why                                                                                                                                                                           |
 | :------------------------------------------------------------------- | :---------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | New integration in any language                                      | REST                                      | Every official client defaults to REST, and REST covers everything except job streaming.                                                                                      |
@@ -44,7 +48,9 @@ Use the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-r
 | Network allows only HTTP/1.1, or port 26500 is not reachable         | REST only                                 | gRPC requires HTTP/2 end to end.                                                                                                                                              |
 | Migrating from `ZeebeClient` with gRPC-dependent behavior            | Either                                    | `ZeebeClient` preferred gRPC, while `CamundaClient` prefers REST. Set `preferRestOverGrpc` to `false` to keep gRPC as the default.                                            |
 
+:::note REST fallback
 If gRPC can't reach your cluster, stay on REST and tune long polling. Job streaming is the only capability you give up.
+:::
 
 ## Streaming or polling
 
@@ -68,6 +74,8 @@ Benchmark results are sensitive to small changes, so treat them as directional, 
 
 ### Tune your workers
 
+Apply the following recommendations to get the best throughput from your job workers without overloading the cluster.
+
 - **Scale CPU-bound handlers by adding processes, not workers.** Adding workers within one process doesn't increase throughput when the handler is CPU-bound.
 - **Don't add processes beyond what the cluster can take.** Once the cluster is at its limit, each extra process only adds connections and activation requests.
 - **Share a worker name across small groups of workers.** The gateway aggregates streams that target the same job type, worker name, timeout, and fetch variables. See [how job streaming works](/components/concepts/job-workers.md#how-it-works).
@@ -75,6 +83,8 @@ Benchmark results are sensitive to small changes, so treat them as directional, 
 - **Check how your client handles `RESOURCE_EXHAUSTED`.** Many Camunda SDKs back off automatically and let you tune the backpressure response profile. Consult the documentation and source code of your client. See also [technical error handling](/apis-tools/zeebe-api/technical-error-handling.md).
 
 ## Choose a client
+
+Use the following table to compare the default protocol, gRPC support, and job streaming support of each Camunda client.
 
 | Client                                                                                    | Default protocol | gRPC                                                      | Job streaming                                |
 | :---------------------------------------------------------------------------------------- | :--------------- | :-------------------------------------------------------- | :------------------------------------------- |
@@ -100,7 +110,10 @@ The community-maintained [`zeebe-client-go`](https://github.com/camunda-communit
 
 ## Configure the protocol in the Java client and Spring Boot Starter
 
-Two settings decide the protocol: `prefer-rest-over-grpc` for commands and `stream-enabled` for job delivery.
+Configure two settings to define the protocol:
+
+- `prefer-rest-over-grpc` for commands.
+- `stream-enabled` for job delivery.
 
 | Setup                             | `prefer-rest-over-grpc` | `stream-enabled`  | gRPC address needed |
 | :-------------------------------- | :---------------------- | :---------------- | :------------------ |
@@ -108,7 +121,7 @@ Two settings decide the protocol: `prefer-rest-over-grpc` for commands and `stre
 | REST commands, gRPC job streaming | `true`                  | `true`            | Yes                 |
 | gRPC by default                   | `false`                 | `true` or `false` | Yes                 |
 
-Spring Boot Starter, REST commands with gRPC job streaming:
+**Example:** Spring Boot Starter, REST commands with gRPC job streaming:
 
 ```yaml
 camunda:
@@ -121,7 +134,7 @@ camunda:
         stream-enabled: true # streams jobs over gRPC
 ```
 
-Java client, the same setup:
+**Example:** Java client, the same setup:
 
 ```java
 CamundaClient client = CamundaClient.newClientBuilder()
@@ -136,13 +149,15 @@ client.newWorker()
     .open();
 ```
 
+:::note
 Addresses must include the scheme (`http://` or `https://`).
+:::
 
 To migrate from `ZeebeClient`, see [REST vs gRPC selection](/apis-tools/migration-manuals/migrate-to-camunda-java-client.md#protocol-and-connection-rest-vs-grpc-selection). For all client settings, see the [Java client](/apis-tools/java-client/job-worker.md#job-streaming) and [Spring Boot Starter](/apis-tools/camunda-spring-boot-starter/configuration.md) documentation.
 
 ## REST job activation limitations
 
-If any of these limitations affect you, use gRPC for job activation, or work around them as described.
+If any of these limitations affect you, use gRPC for job activation, or work around them as follows:
 
 | Limitation                              | Effect                                                                                                                                      | Mitigation                                                                                                                                               |
 | :-------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
