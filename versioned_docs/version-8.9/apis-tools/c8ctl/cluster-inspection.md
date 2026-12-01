@@ -153,7 +153,7 @@ An instruction flag without a value, for example `--activate "$TARGET"` with `TA
 
 Camunda 8.8 supports only `--activate` and `--terminate <elementInstanceKey>` on a single instance. Moving and terminating by element ID require Camunda 8.9 or later; on 8.8, use `--activate <target>` together with `--terminate <elementInstanceKey>` instead.
 
-To find the element instance keys of the elements an instance is waiting on, use `c8 search ws --processInstanceKey <key>` (see [Search wait states](#search-wait-states)).
+To find the element instance keys of the elements an instance is waiting on, use the [Search element instances API](/apis-tools/orchestration-cluster-api-rest/specifications/search-element-instances.api.mdx) with a `processInstanceKey` filter.
 
 ```bash
 c8 modify pi 2251799813685249 --move Task_Charge=Task_Review
@@ -497,22 +497,6 @@ c8 search variables --name=orderPayload --fullValue
 ```
 
 By default, long variable values are truncated. Truncated values show a `✓` in the "Truncated" column. Use `--fullValue` to see complete values.
-
-### Search wait states
-
-Wait states are the points where a process instance is waiting — an open job, a message subscription, a timer, a condition, a user task, or a signal. Use `search wait-state` (alias `ws`) to find them:
-
-```bash
-# All wait states for a process instance
-c8 search ws --processInstanceKey=2251799813685249
-
-# Filter by wait state type (JOB, MESSAGE, TIMER, CONDITION, USER_TASK, SIGNAL)
-c8 search ws --waitStateType=JOB
-
-# Filter by BPMN element type, or by element ID (supports wildcards)
-c8 search ws --elementType=SERVICE_TASK
-c8 search ws --elementId='*Approve*'
-```
 
 ## Variables
 
