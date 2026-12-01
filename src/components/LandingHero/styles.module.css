@@ -179,6 +179,40 @@
   }
 }
 
+/* Round badge over the main card's bottom edge, left of centre. */
+.badge {
+  position: absolute;
+  bottom: -44px;
+  left: 22%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--hero-card-bg);
+  border: 1px solid var(--hero-card-line);
+  box-shadow: var(--hero-card-shadow);
+  color: var(--hero-heading);
+}
+.badgeTopRight {
+  top: -22px;
+  right: -24px;
+  bottom: auto;
+  left: auto;
+  transform: none;
+}
+@media (max-width: 996px) {
+  .badgeTopRight {
+    right: 0;
+  }
+}
+.badge svg {
+  width: 68px;
+  height: 68px;
+}
+
 /* Hub overlay */
 .hubHead {
   display: flex;
