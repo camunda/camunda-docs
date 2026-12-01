@@ -11,7 +11,7 @@
 - **Reference is a folder** for reference pages. There is no reference page template.
 - **Optional Get started page** at the root of the feature folder. Write it with the how-to guide template.
 - Omit a folder if it would be empty. Do not create folders with a single page unless more are planned.
-- **One page, one type**, named by the title pattern in the [framework](../README.md#1-content-types-diátaxis-adapted).
+- **One page, one type**, named by the title pattern for its content type in the framework proposal ([#568](https://github.com/camunda/documentation-team/issues/568)).
 - **Co-located assets**: images and diagrams live in `img/` beside the pages that use them (see the [repo instructions](../../../.github/instructions/repo.instructions.md)).
 - **Reusable snippets** live in `react-components/` with a leading underscore (for example, `_prerequisites.md`).
 - **Kebab-case file names** that match the page title.
@@ -41,15 +41,15 @@ docs/<area>/<feature>/
 
 ## Page inventory (minimum viable feature docs)
 
-| Page                       | Type         | Template     | Required?                                         | Notes                                     |
-| -------------------------- | ------------ | ------------ | ------------------------------------------------- | ----------------------------------------- |
-| `<feature>.md`             | Landing page | landing-page | Yes                                               | Entry point and sidebar category link     |
-| `about/about-<feature>.md` | Landing page | landing-page | Yes, if the feature has concept pages             | Landing page of the About folder          |
-| `about/<concept-name>.md`  | Concept      | concept      | At least one                                      | Shared definition. Link from everywhere   |
-| `about/<concept-group>/*`  | Concept      | concept      | Optional                                          | Subfolder for a concept with sub-concepts |
-| `get-started-with-*.md`    | How-to       | how-to-guide | Optional                                          | Skip if the feature is trivial            |
-| `<verb>-<object>.md`       | How-to       | how-to-guide | Yes                                               | At least one per primary user goal        |
-| `reference/<name>.md`      | Reference    | None         | If the feature has options, limits, or properties | Follows the reference rules in the README |
+| Page                       | Type         | Template     | Required?                                         | Notes                                       |
+| -------------------------- | ------------ | ------------ | ------------------------------------------------- | ------------------------------------------- |
+| `<feature>.md`             | Landing page | landing-page | Yes                                               | Entry point and sidebar category link       |
+| `about/about-<feature>.md` | Landing page | landing-page | Yes, if the feature has concept pages             | Landing page of the About folder            |
+| `about/<concept-name>.md`  | Concept      | concept      | At least one                                      | Shared definition. Link from everywhere     |
+| `about/<concept-group>/*`  | Concept      | concept      | Optional                                          | Subfolder for a concept with sub-concepts   |
+| `get-started-with-*.md`    | How-to       | how-to-guide | Optional                                          | Skip if the feature is trivial              |
+| `<verb>-<object>.md`       | How-to       | how-to-guide | Yes                                               | At least one per primary user goal          |
+| `reference/<name>.md`      | Reference    | None         | If the feature has options, limits, or properties | Follows the reference rules in the proposal |
 
 ## Sidebar mapping
 
@@ -100,7 +100,7 @@ Mirror the structure in `sidebars.js` (and the versioned sidebars when releasing
 
 Do not restructure existing features as part of adopting templates. When an existing feature is next substantially edited:
 
-1. Classify each page by type using the [decision guide](../README.md#which-type-is-my-page).
+1. Classify each page by type using the decision guide in the framework proposal ([#568](https://github.com/camunda/documentation-team/issues/568)).
 2. Split mixed-type pages.
 3. Move pages into the tree and add [redirects](../../../.github/instructions/repo.instructions.md) to `static/.htaccess`.
 
