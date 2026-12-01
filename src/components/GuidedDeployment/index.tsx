@@ -17,8 +17,11 @@
  * holds all content and search indexes it. The Markdown export of a page (for
  * LLMs and agents) holds the generated partials that the page passes as
  * children, and the tags become text (`exportMarkdown` in `artifacts.js`).
+ *
+ * Inputs, buttons, and links carry stable ids and `data-guided-*` attributes,
+ * so browser automation doesn't depend on the layout.
  */
-import React, { useEffect, useId, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import Link from "@docusaurus/Link";
 import { useHistory, useLocation } from "@docusaurus/router";
@@ -91,11 +94,12 @@ function useUrlSync() {
 function ShareButton({ base }: { base: string }) {
   const { choices } = useGuided();
   const [copied, setCopied] = useState(false);
+  const href = `${pageUrl(base, "your-architecture")}${engine.searchWithChoices(
+    "",
+    choices
+  )}`;
   const onClick = async () => {
-    const url = `${window.location.origin}${pageUrl(
-      base,
-      "your-architecture"
-    )}${engine.searchWithChoices("", choices)}`;
+    const url = `${window.location.origin}${href}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -110,6 +114,8 @@ function ShareButton({ base }: { base: string }) {
         type="button"
         className="button button--sm button--secondary"
         onClick={onClick}
+        data-guided-action="share"
+        data-guided-share-url={href}
       >
         Copy link to your architecture
       </button>
@@ -120,22 +126,98 @@ function ShareButton({ base }: { base: string }) {
   );
 }
 
+/**
+ * Clears every choice after an in-page confirmation, which keyboard, screen
+ * reader, and browser automation users reach like any other control.
+ */
 function ResetButton() {
   const { choices } = useGuided();
   const empty = Object.keys(choices).length === 0;
+  const [confirming, setConfirming] = useState(false);
+  const [done, setDone] = useState(false);
+  const resetRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const statusRef = useRef<HTMLSpanElement>(null);
+  // Where the focus goes once the confirmation closes.
+  const focusAfter = useRef<"reset" | "status" | undefined>(undefined);
+
+  useEffect(() => {
+    if (confirming) {
+      cancelRef.current?.focus();
+    } else if (focusAfter.current) {
+      (focusAfter.current === "reset" ? resetRef : statusRef).current?.focus();
+      focusAfter.current = undefined;
+    }
+  }, [confirming]);
+
+  const cancel = () => {
+    focusAfter.current = "reset";
+    setConfirming(false);
+  };
+
+  if (confirming) {
+    return (
+      <div
+        role="group"
+        aria-labelledby="guided-reset-question"
+        className={styles.confirm}
+        data-guided-reset-confirmation=""
+        onKeyDown={(event) => {
+          if (event.key === "Escape") cancel();
+        }}
+      >
+        <span id="guided-reset-question">
+          Clear every choice of the guided deployment?
+        </span>
+        <button
+          type="button"
+          className="button button--sm button--danger"
+          data-guided-action="reset-confirm"
+          onClick={() => {
+            reset();
+            focusAfter.current = "status";
+            setConfirming(false);
+            setDone(true);
+          }}
+        >
+          Clear every choice
+        </button>
+        <button
+          ref={cancelRef}
+          type="button"
+          className="button button--sm button--secondary"
+          data-guided-action="reset-cancel"
+          onClick={cancel}
+        >
+          Cancel
+        </button>
+      </div>
+    );
+  }
   return (
-    <button
-      type="button"
-      className="button button--sm button--outline button--secondary"
-      onClick={() => {
-        if (window.confirm("Clear every choice of the guided deployment?")) {
-          reset();
-        }
-      }}
-      disabled={empty}
-    >
-      Reset choices
-    </button>
+    <>
+      <button
+        ref={resetRef}
+        type="button"
+        className="button button--sm button--outline button--secondary"
+        data-guided-action="reset"
+        onClick={() => {
+          setDone(false);
+          setConfirming(true);
+        }}
+        disabled={empty}
+      >
+        Reset choices
+      </button>
+      <span
+        ref={statusRef}
+        role="status"
+        tabIndex={-1}
+        className={styles.status}
+      >
+        {done && empty ? "Every choice was cleared" : ""}
+      </span>
+    </>
   );
 }
 
@@ -159,7 +241,11 @@ export function GuidedProgress() {
   const done = decisions.filter((s) => s.status === "done").length;
 
   return (
-    <nav className={styles.progress} aria-label="Guided deployment progress">
+    <nav
+      className={styles.progress}
+      aria-label="Guided deployment progress"
+      data-guided-progress=""
+    >
       <div className={styles.progressHeader}>
         <strong>Your guided deployment</strong>
         <span>
@@ -229,7 +315,7 @@ function ClearedNotice({ questionIds }: { questionIds: string[] }) {
     changed !== undefined &&
     questionIds.includes(changed);
   return (
-    <div role="status" aria-live="polite">
+    <div role="status" aria-live="polite" data-guided-cleared="">
       {visible && (
         <div className={clsx("alert alert--warning", styles.notice)}>
           <p>Your change cleared later choices that no longer apply:</p>
@@ -241,6 +327,7 @@ function ClearedNotice({ questionIds }: { questionIds: string[] }) {
           <button
             type="button"
             className="button button--sm button--secondary"
+            data-guided-action="dismiss"
             onClick={dismissCleared}
           >
             Dismiss
@@ -252,7 +339,8 @@ function ClearedNotice({ questionIds }: { questionIds: string[] }) {
 }
 
 function Question({ questionId }: { questionId: string }) {
-  const id = useId();
+  // Stable, because each question is asked on one page only.
+  const id = `guided-${questionId}`;
   const { resolution } = useGuided();
   const state = resolution.questions[questionId];
   const { question } = state;
@@ -260,8 +348,11 @@ function Question({ questionId }: { questionId: string }) {
   if (!state.applicable) {
     return (
       <fieldset
+        id={id}
         className={clsx(styles.question, styles.notApplicable)}
         disabled
+        data-guided-question={questionId}
+        data-guided-applicable="false"
       >
         <legend>{question.label}</legend>
         <p className={styles.reason}>
@@ -272,7 +363,14 @@ function Question({ questionId }: { questionId: string }) {
   }
 
   return (
-    <fieldset className={styles.question}>
+    <fieldset
+      id={id}
+      className={styles.question}
+      data-guided-question={questionId}
+      data-guided-applicable="true"
+      data-guided-value={state.value ?? ""}
+      data-guided-source={state.source}
+    >
       <legend>{question.label}</legend>
       <div className={styles.options}>
         {state.options.map(({ option, enabled, reasons }) => {
@@ -292,8 +390,9 @@ function Question({ questionId }: { questionId: string }) {
               <input
                 type="radio"
                 id={inputId}
-                name={`${id}-${questionId}`}
+                name={id}
                 value={option.id}
+                data-guided-option={option.id}
                 checked={checked}
                 disabled={!enabled}
                 aria-describedby={reasons.length ? reasonId : undefined}
@@ -335,6 +434,7 @@ function Question({ questionId }: { questionId: string }) {
         <button
           type="button"
           className={clsx("button button--sm button--link", styles.clear)}
+          data-guided-action="clear"
           onClick={() => choose(questionId, undefined)}
         >
           Clear this choice
@@ -570,6 +670,10 @@ export function GuidedNext() {
         <Link
           className="pagination-nav__link pagination-nav__link--prev"
           to={`${pageUrl(base, previous.id)}${search}`}
+          rel="prev"
+          aria-label={`Previous step: ${previous.title}`}
+          data-guided-nav="previous"
+          data-guided-page={previous.id}
         >
           <div className="pagination-nav__sublabel">Previous step</div>
           <div className="pagination-nav__label">{previous.title}</div>
@@ -581,6 +685,12 @@ export function GuidedNext() {
         <Link
           className="pagination-nav__link pagination-nav__link--next"
           to={`${pageUrl(base, next.id)}${search}`}
+          rel="next"
+          aria-label={`Next step: ${next.title}${
+            open ? " (this one isn't decided yet)" : ""
+          }`}
+          data-guided-nav="next"
+          data-guided-page={next.id}
         >
           <div className="pagination-nav__sublabel">
             {open ? "Next step (this one isn't decided yet)" : "Next step"}
@@ -632,7 +742,7 @@ export function YourArchitecture({ children }: { children?: React.ReactNode }) {
           choices as text.
         </figcaption>
       </figure>
-      <table className={styles.bom}>
+      <table className={styles.bom} data-guided-bom="">
         <caption>Bill of materials</caption>
         <thead>
           <tr>
@@ -677,7 +787,7 @@ export function YourArchitecture({ children }: { children?: React.ReactNode }) {
       <details className={styles.details}>
         <summary>Mermaid source of the diagram</summary>
         <pre>
-          <code>{diagram}</code>
+          <code data-guided-mermaid="">{diagram}</code>
         </pre>
       </details>
       {children && (

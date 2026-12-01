@@ -30,7 +30,7 @@ The diagram shows the regions, the network, the compute, the storage, the bucket
 
 The choices live in the query string of the page, so a link reproduces the same architecture. Use **Copy link to your architecture**, or copy the address of the page. A link wins over the choices stored in your browser.
 
-To change a choice, open its step from the bill of materials or the progress above. A change can rule out a later choice: the step clears it and tells you why. **Reset choices** clears every choice.
+To change a choice, open its step from the bill of materials or the progress above. A change can rule out a later choice: the step clears it and tells you why. **Reset choices** clears every choice after you confirm it in the page.
 
 ## See every option
 
