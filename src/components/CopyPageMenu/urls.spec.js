@@ -220,4 +220,11 @@ describe("hasMarkdown", () => {
       )
     ).toBe(false);
   });
+
+  it("only excludes specifications under apis-tools, like the plugin", () => {
+    expect(hasMarkdown("/docs/components/specifications/foo/")).toBe(true);
+    expect(
+      hasMarkdown("/docs/8.9/apis-tools/zeebe-api-rest/specifications/foo/")
+    ).toBe(false);
+  });
 });

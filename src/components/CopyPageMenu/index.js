@@ -200,24 +200,13 @@ export default function CopyPageMenu() {
     }
   };
 
-  const handleCopyText = async (text, status = "copiedLink") => {
+  const handleCopyText = async (text, status) => {
     setOpen(false);
     try {
       await navigator.clipboard.writeText(text);
       flash(status);
     } catch (err) {
       console.error("Failed to copy:", err);
-      flash("error");
-    }
-  };
-
-  const handleCopyLink = async (url) => {
-    setOpen(false);
-    try {
-      await navigator.clipboard.writeText(url);
-      flash("copiedLink");
-    } catch (err) {
-      console.error("Failed to copy link:", err);
       flash("error");
     }
   };
@@ -271,7 +260,7 @@ export default function CopyPageMenu() {
         label: o.label,
         description: o.description,
         url: o.url,
-        onClick: () => handleCopyLink(o.url),
+        onClick: () => handleCopyText(o.url, "copiedLink"),
       }))
     : [];
 
@@ -282,7 +271,9 @@ export default function CopyPageMenu() {
     description: o.description,
     separator: o.key === "mcp",
     onClick: () =>
-      o.action === "open" ? openExternal(o.value) : handleCopyText(o.value),
+      o.action === "open"
+        ? openExternal(o.value)
+        : handleCopyText(o.value, "copiedText"),
   }));
 
   const menuItems = [

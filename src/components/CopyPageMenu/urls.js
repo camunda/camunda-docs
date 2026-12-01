@@ -20,7 +20,9 @@ function markdownUrlFor(pathname, origin) {
  * @param {string} pathname
  */
 function hasMarkdown(pathname) {
-  return !/\/specifications\/[^/]+/.test(pathname);
+  // Keep in sync with the `ignore` option of the page-markdown plugin in
+  // docusaurus.config.js ("apis-tools/*/specifications/*").
+  return !/\/apis-tools\/[^/]+\/specifications\/[^/]+/.test(pathname);
 }
 
 /**
