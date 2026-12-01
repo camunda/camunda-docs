@@ -65,7 +65,18 @@ c8ctl setup --remove                        # preview what would be removed
 c8ctl setup --remove --yes                  # remove without prompting
 ```
 
-Confirm in the interactive prompt or pass `--yes` in non-interactive use; `--json` and `--dry-run` print only the removal preview. `--remove` cannot be combined with `--modeler`, `--no-modeler`, or `--docs-mcp`. Removal delegates to the owning commands — `c8ctl cluster stop --purge` followed by `c8ctl cluster purge`/`delete` per installed version (the cluster is stopped, and its runtime data and downloaded binaries are deleted — setup-deployed process state goes with the runtime data), `c8ctl mcp uninstall`, `c8ctl skills uninstall`, and `c8ctl modeler uninstall`. Local edits in skill folders and listed blueprint files are removed; untracked blueprint files are kept. The cluster step removes every cached Camunda 8 Run installation — including versions downloaded before or outside setup — together with their runtime data. Removal exits `0` when every requested action succeeds and `1` if any action fails; the other removal actions still run.
+Confirm the removal in the interactive prompt, or pass `--yes` for non-interactive use. With `--json` or `--dry-run`, the command prints only a preview of what would be removed.
+
+You cannot combine `--remove` with `--modeler`, `--no-modeler`, or `--docs-mcp`.
+Removal delegates to the relevant commands:
+
+- **Cluster:** Runs `c8ctl cluster stop --purge`, then `c8ctl cluster purge` or `c8ctl cluster delete`, depending on the installed version. This stops the cluster and deletes all cached Camunda 8 Run installations—including versions downloaded before or outside setup—and their runtime data and downloaded binaries. Process state deployed by setup is deleted with the runtime data.
+- **MCP:** Runs `c8ctl mcp uninstall`.
+- **Skills:** Runs `c8ctl skills uninstall`. Local edits in skill folders are removed.
+- **Modeler:** Runs `c8ctl modeler uninstall`.
+- **Blueprints:** Removes the listed blueprint files. Untracked blueprint files are kept.
+
+The command exits with `0` if all requested actions succeed, or `1` if any action fails. It continues with the remaining removal actions if one fails.
 
 ## Manage Camunda Desktop Modeler
 

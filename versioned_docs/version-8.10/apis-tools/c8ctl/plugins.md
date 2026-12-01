@@ -117,7 +117,7 @@ Built-in commands always take precedence over plugin commands, and the first plu
 
 ## The c8ctl version a plugin needs
 
-The plugin runtime grows over time — `c8ctl.npm()`, for instance, does not exist in every published c8ctl. A plugin that uses a newer runtime API declares the floor it needs in its own `package.json`:
+The plugin runtime grows over time. For example, `c8ctl.npm()` is not available in every published c8ctl version. A plugin that uses a newer runtime API declares the minimum version it requires in its own `package.json`:
 
 ```json
 {
@@ -128,7 +128,7 @@ The plugin runtime grows over time — `c8ctl.npm()`, for instance, does not exi
 }
 ```
 
-The field is optional — a plugin that declares nothing is treated exactly as it was before. When it _is_ declared and this c8ctl does not satisfy it:
+The field is optional. Plugins that do not declare it behave exactly as before. If a plugin declares it and this version of c8ctl does not meet the requirement:
 
 - `c8 load plugin`, `c8 upgrade plugin`, and `c8 downgrade plugin` **fail** instead of reporting success. The plugin is still installed; what you don't get is a green exit code on an install that cannot work. (Pinning an older release is the likeliest way to land on one built for an older c8ctl, so `downgrade` matters most here.)
 - The plugin still loads and still appears in `c8 help`, but every one of its commands refuses to run and prints which c8ctl it needs. A visible command that explains itself beats a missing one that reads as a typo.
