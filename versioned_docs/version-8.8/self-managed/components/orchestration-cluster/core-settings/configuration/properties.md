@@ -638,6 +638,12 @@ Installations of Camunda 8 Self-Managed that require a license can provide their
 Disabling CSRF protection is not recommended for production environments as it leaves your application vulnerable to cross-site request forgery attacks.
 :::
 
+### `camunda.security.bpmn`
+
+| Property                                             | Description                                                                                                                                                                           | Default value |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `camunda.security.bpmn.follow-schema-location-hints` | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off once they're fixed. Available in 8.8.49+. | `false`       |
+
 ### `camunda.security.http-headers`
 
 | Property                                                                  | Description                                                                                                                                                      | Related Header                                                                                                                                                                                                                                           | Default value                     |
@@ -961,6 +967,12 @@ Client assertion settings are configured per identity provider. Each provider su
 | Property                        | Description                                                                                                                                                                                   | Default value |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | `CAMUNDA_SECURITY_CSRF_ENABLED` | Enables or disables CSRF protection. Disabling CSRF protection is not recommended for production environments as it leaves your application vulnerable to cross-site request forgery attacks. | `true`        |
+
+### `CAMUNDA_SECURITY_BPMN`
+
+| Property                                          | Description                                                                                                                                                                           | Default value |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `CAMUNDA_SECURITY_BPMN_FOLLOWSCHEMALOCATIONHINTS` | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off once they're fixed. Available in 8.8.49+. | `false`       |
 
 ### `CAMUNDA_SECURITY_HTTPHEADERS`
 
