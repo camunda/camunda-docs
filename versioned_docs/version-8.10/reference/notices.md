@@ -33,6 +33,71 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 106
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+Camunda Connectors 8.10 added [credential validation](/self-managed/components/connectors/connectors-configuration.md#enable-credential-validation): Camunda Hub calls `POST /configurations/validate` on the connector runtime to test a stored credential. To run the test, the runtime resolves the secrets the credential references and connects to the system named in it, for example a database server.
+
+In affected versions, every connector runtime built on the Camunda Connectors Spring Boot starter registered this route, including the `camunda/connectors` image and custom runtimes. Only the `camunda/connectors-bundle` image protects the route. In the other runtimes, the route requires no authentication. An attacker who can send HTTP requests to the runtime can submit a credential that references a secret and names a server they control. The runtime then resolves the secret and sends it to that server.
+
+The route is served on the same port as inbound webhooks. A runtime that receives webhooks from outside your network is therefore also reachable on this route.
+
+An attacker must be able to send HTTP requests to a connector runtime that runs one of the following:
+
+- the `camunda/connectors` image
+- a custom runtime built on `spring-boot-starter-camunda-connectors`
+- the `camunda/connectors-bundle` image with `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`, which turns on credential validation without authentication
+
+With the `camunda/connectors-bundle` image and its default configuration, the route is turned off and answers `404`.
+
+The default Self-Managed deployments aren't affected. The Camunda Helm chart and the Docker Compose files deploy the `camunda/connectors-bundle` image, not the `camunda/connectors` image, and don't turn on credential validation without authentication.
+
+Camunda 8 SaaS isn't affected: the route requires a Camunda Console login.
+
+Camunda is not aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Connectors 8.10.0 to 8.10.8
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+and you run one of the runtimes listed above. Camunda Connectors 8.9 and earlier don't have this route and aren't affected.
+
+If you deploy Connectors with the Camunda Helm chart or the Docker Compose files, you aren't affected, unless you replaced the connectors image with the `camunda/connectors` image or a custom runtime, or set `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`.
+
+To check a running runtime, send `POST /configurations/validate` to it. A `404` response means the route isn't available.
+
+### Solution
+
+Camunda has released a fix: only the `camunda/connectors-bundle` image registers the route, behind its authentication. The `camunda/connectors` image and custom runtimes built on the starter no longer register it. A custom runtime that needs credential validation must import it explicitly and protect it itself.
+
+The `camunda/connectors-bundle` image is unchanged. If you turned on credential validation without authentication (`CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`), the route stays open after the upgrade. Use this mode only if network controls ensure that nothing untrusted can reach the runtime. Otherwise, use [authenticated credential validation](/self-managed/components/connectors/connectors-configuration.md#enable-authenticated-credential-validation) with `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_ISSUER` and `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_AUDIENCE`.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.9 and later
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation** for Self-Managed: Upgrade to one of the releases above.
+
+**Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade.
+
+- `camunda/connectors-bundle` image: remove `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`, or replace it with authenticated credential validation.
+- `camunda/connectors` image and custom runtimes: affected versions have no setting that turns off the route. Block `/configurations/` in the ingress or reverse proxy in front of the runtime, and don't expose the runtime to untrusted networks.
+- Review the secrets the connector runtime can resolve, and rotate those that may have been exposed.
+
 ## Notice 104
 
 ### Publication date
