@@ -41,6 +41,10 @@ Clients can be updated according to your requirements and environment, for examp
 
 For disaster recovery, you may want to take [backups](/self-managed/operational-guides/backup-restore/backup-and-restore.md) before the update.
 
+Don't delete process definitions during a rolling update. From 8.7.TBD, deleting a process definition with running
+instances writes [draining](/components/concepts/resource-deletion.md#draining) records that brokers on an older patch
+cannot process. Wait until all brokers run the new version.
+
 If you plan to immediately update again, wait to give all brokers a chance to take new snapshots.
 The snapshot period is five minutes by default but is [configurable via `snapshotPeriod`](../configuration/broker.md#zeebebrokerdata).
 

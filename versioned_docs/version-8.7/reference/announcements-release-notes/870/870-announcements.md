@@ -50,16 +50,39 @@ Collectively, these changes consolidate overlapping functionality, align configu
 
 The following key changes were also released as part of an 8.7.x patch release.
 
-| Patch release                                                       | Artifact   | Type            | Key change                                                                                                       |
-| :------------------------------------------------------------------ | :--------- | :-------------- | :--------------------------------------------------------------------------------------------------------------- |
-| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)    | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)  |
-| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)    | Core       | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                   |
-| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)    | Core       | Regression      | [Multi-instance sub-process output mapping variable scope regression](#multi-instance-output-mapping-regression) |
-| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)    | Core       | Regression      | [Output mapping behavior change for object variables](#output-mapping-behavior-change)                           |
-| [8.7.28](https://github.com/camunda/connectors/releases/tag/8.7.28) | Connectors | Breaking change | [Intrinsic function allow-list](#connector-intrinsic-function-allow-list)                                        |
-| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)    | Core       | Breaking change | [`getMessageKeys()` removed from the exporter record](#getmessagekeys-removed-from-the-exporter-record)          |
-| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)    | Core       | Change          | [Message TTL cleanup batch size pacing change](#message-ttl-cleanup-batch-size-pacing-change)                    |
-| [8.7.25](https://github.com/camunda/connectors/releases/tag/8.7.25) | Connectors | Breaking change | [Connector secret filter](#connector-secret-filter)                                                              |
+| Patch release                                                       | Artifact   | Type            | Key change                                                                                                        |
+| :------------------------------------------------------------------ | :--------- | :-------------- | :---------------------------------------------------------------------------------------------------------------- |
+| [8.7.TBD](https://github.com/camunda/camunda/releases/tag/8.7.TBD)  | Core       | Known issue     | [Process definition draining deletion requires an 8.8.TBD+ upgrade target](#draining-deletion-upgrade-constraint) |
+| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)    | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)   |
+| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)    | Core       | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                    |
+| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)    | Core       | Regression      | [Multi-instance sub-process output mapping variable scope regression](#multi-instance-output-mapping-regression)  |
+| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)    | Core       | Regression      | [Output mapping behavior change for object variables](#output-mapping-behavior-change)                            |
+| [8.7.28](https://github.com/camunda/connectors/releases/tag/8.7.28) | Connectors | Breaking change | [Intrinsic function allow-list](#connector-intrinsic-function-allow-list)                                         |
+| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)    | Core       | Breaking change | [`getMessageKeys()` removed from the exporter record](#getmessagekeys-removed-from-the-exporter-record)           |
+| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)    | Core       | Change          | [Message TTL cleanup batch size pacing change](#message-ttl-cleanup-batch-size-pacing-change)                     |
+| [8.7.25](https://github.com/camunda/connectors/releases/tag/8.7.25) | Connectors | Breaking change | [Connector secret filter](#connector-secret-filter)                                                               |
+
+### Process definition draining deletion requires an 8.8.TBD+ upgrade target {#draining-deletion-upgrade-constraint}
+
+Before 8.7.TBD, deleting a process definition that still had running instances stalled the cluster-wide deployment
+distribution queue. No further process deployments or deletions were distributed until those instances finished running.
+
+From 8.7.TBD, the definition drains asynchronously so deployments are no longer held up, as it is marked for deletion
+immediately and removed once its instances finish. See [resource
+deletion](/components/concepts/resource-deletion.md#draining). As a result, this draining introduces new records that
+older 8.8 patches cannot replay.
+
+**Safe upgrade targets:** 8.8.TBD or later.
+
+- This constraint primarily affects Self-Managed operators, who choose their own target patch.
+- Camunda 8 SaaS is not affected as its upgrade path is gated to safe targets.
+
+**Action:**
+
+- When upgrading a Self-Managed cluster from 8.7 to 8.8, target **8.8.TBD or later**.
+- Don't delete process definitions during a [rolling
+  update](/self-managed/zeebe-deployment/operations/update-zeebe.md#rolling-update) to 8.7.TBD. Brokers on an older
+  patch cannot process the draining records.
 
 ### Connector secret filter {#connector-secret-filter}
 
