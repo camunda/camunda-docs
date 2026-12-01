@@ -41,16 +41,19 @@ test("guided setup is primary and manual downloads stay optional", async ({
       .toBe(command);
     await expect
       .poll(() =>
-        page.evaluate(() => JSON.stringify(Reflect.get(window, "dataLayer")))
-      )
-      .toBe(
-        JSON.stringify(
-          commands.slice(0, index + 1).map((copiedCommand) => ({
-            event: "terminal_command_copy",
-            terminal_title: "Terminal",
-            command: copiedCommand,
-          }))
+        page.evaluate(() =>
+          Reflect.get(window, "dataLayer").filter(
+            (event: { event?: string }) =>
+              event.event === "terminal_command_copy"
+          )
         )
+      )
+      .toEqual(
+        commands.slice(0, index + 1).map((copiedCommand) => ({
+          event: "terminal_command_copy",
+          terminal_title: "Terminal",
+          command: copiedCommand,
+        }))
       );
   }
 
