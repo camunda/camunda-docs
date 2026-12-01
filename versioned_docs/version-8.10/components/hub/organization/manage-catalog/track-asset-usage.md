@@ -150,12 +150,12 @@ Use the toolbar above the table to narrow the list:
 - **Status** opens a checkbox list. Select any combination of **Up to date**, **Update available**, **Deprecated**, and **Unused**. Matching assets for any selected status are shown, and the trigger displays a count badge while a filter is active.
 - **Sort by** offers sorting options:
 
-| Sort option | Description                                                                                               |
-| :---------- | :-------------------------------------------------------------------------------------------------------- |
-| Name (A-Z)  | **(Default)** Order assets by name in ascending order (A-Z)                                               |
-| Name (Z-A)  | Order assets by name in descending order (Z-A)                                                            |
-| Newest      | Order assets by last updated date, newest first                                                           |
-| Status      | Order assets by urgency: **Deprecated**, then **Update available**, then **Up to date**, then **Unused**. |
+| Sort option | Description                                                                                                             |
+| :---------- | :---------------------------------------------------------------------------------------------------------------------- |
+| Name (A-Z)  | Order assets by name in ascending order (A-Z)                                                                           |
+| Name (Z-A)  | Order assets by name in descending order (Z-A)                                                                          |
+| Newest      | Order assets by last updated date, newest first                                                                         |
+| Status      | **(Default)** Order assets by urgency: **Deprecated**, then **Update available**, then **Up to date**, then **Unused**. |
 
 </TabItem>
 
