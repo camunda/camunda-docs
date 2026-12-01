@@ -14,7 +14,7 @@ In Self-Managed environments, you can configure connectors to route HTTP request
 | Configuration type                                                                        | Scope                                                                                                                                                  | Example                                                                                                                                                                            |
 | :---------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [JVM properties](https://docs.oracle.com/javase/8/docs/technotes/guides/net/proxies.html) | JVM, **the whole runtime** will be affected. **Any HTTP client** used internally (for example, in a connector, or the Zeebe client) might be affected. | `-Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.nonProxyHosts=OTHER_DOMAIN`                                                    |
-| Environment variables                                                                     | Connector-scoped, **only supported connectors** such as the REST connector will be affected                                                            | `CONNECTOR_HTTP_PROXY_HOST=proxy; CONNECTOR_HTTP_PROXY_PORT=3128; CONNECTOR_HTTPS_PROXY_HOST=proxy; CONNECTOR_HTTPS_PROXY_PORT=3128; CONNECTOR_HTTP_NON_PROXY_HOSTS=OTHER_DOMAIN;` |
+| Environment variables                                                                     | Connector-scoped, **only supported connectors** will be affected. See [supported connectors](#supported-connectors).                                   | `CONNECTOR_HTTP_PROXY_HOST=proxy; CONNECTOR_HTTP_PROXY_PORT=3128; CONNECTOR_HTTPS_PROXY_HOST=proxy; CONNECTOR_HTTPS_PROXY_PORT=3128; CONNECTOR_HTTP_NON_PROXY_HOSTS=OTHER_DOMAIN;` |
 
 ## HTTP/HTTPS properties
 
@@ -91,6 +91,12 @@ There is no plain variant of `NON_PROXY_HOSTS`. The standard `CONNECTOR_HTTP_NON
 
 The following connectors support plain proxy variables:
 
+- [Amazon Web Services connectors](/components/connectors/out-of-the-box-connectors/amazon-s3.md), for example Amazon S3, SQS, SNS, Lambda, EventBridge, DynamoDB, Textract, Comprehend, SageMaker and Bedrock
+- [Azure Blob Storage connector](/components/connectors/out-of-the-box-connectors/azure-blob-storage.md)
+- [Google Drive connector](/components/connectors/out-of-the-box-connectors/googledrive.md), [Google Sheets connector](/components/connectors/out-of-the-box-connectors/google-sheets.md) and [Google Cloud Storage connector](/components/connectors/out-of-the-box-connectors/google-cloud-storage.md)
+- [Kafka connector](/components/connectors/out-of-the-box-connectors/kafka.md) (schema registry requests only)
+- [Slack connector](/components/connectors/out-of-the-box-connectors/slack.md)
+- [SOAP connector](/components/connectors/protocol/soap.md)
 - [AI Agent connector](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent.md)
 - [MCP Client connector](/components/connectors/out-of-the-box-connectors/agentic-ai-mcp-client.md)
 - [A2A Client connector](/components/early-access/alpha/a2a-client/a2a-client.md)
@@ -99,6 +105,18 @@ The following connectors support plain proxy variables:
 Not all providers within each connector support proxy configuration. Refer to the individual connector documentation for details on unsupported providers.
 
 The [REST connector](/components/connectors/protocol/rest.md) and the core SDK HTTP client use only the standard proxy variables.
+
+## Supported connectors
+
+The connector-scoped environment variables apply to the [REST connector](/components/connectors/protocol/rest.md), the [GraphQL connector](/components/connectors/protocol/graphql.md), the [Box connector](/components/connectors/out-of-the-box-connectors/box.md), and the connectors listed under [plain proxy variables](#plain-proxy-variables). Other connectors ignore them; use JVM properties for those.
+
+## Limitations
+
+- **Raw TCP connections:** Kafka broker, RabbitMQ, JDBC, and email (SMTP, IMAP, POP3) connections do not use HTTP and never go through the proxy.
+- **TLS proxy:** The connectors listed under [plain proxy variables](#plain-proxy-variables), except Amazon Web Services, cannot connect to a proxy served over TLS (`CONNECTOR_HTTP(S)_PROXY_SCHEME=https`). Configure the plain proxy variables with a plain HTTP listener of the proxy. Otherwise, their requests fail.
+- **Proxy authentication:**
+  - The Kafka schema registry client cannot authenticate to a proxy.
+  - The SOAP and Google connectors use the JDK `HttpURLConnection`, which disables Basic authentication for HTTPS proxy tunnels by default. Start the connector runtime with `-Djdk.http.auth.tunneling.disabledSchemes=` to allow it. Requests to plain `http://` endpoints through an authenticated proxy are not supported for these connectors.
 
 ## How proxy configuration works
 
