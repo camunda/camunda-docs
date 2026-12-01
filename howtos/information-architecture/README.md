@@ -79,12 +79,10 @@ Decide and update the templates once these are resolved.
 
 Framework questions, tracked in the epic's sub-issues:
 
-- Do landing pages need metadata? ([#570](https://github.com/camunda/documentation-team/issues/570))
-- Can metadata point to prior context ("before reading this page, read that one")? Which Docusaurus metadata options can implement it? ([#570](https://github.com/camunda/documentation-team/issues/570))
-- What is the ideal page-size threshold for agents? ([#572](https://github.com/camunda/documentation-team/issues/572))
-- Does the About page stand alone as text in the concept template? ([#568](https://github.com/camunda/documentation-team/issues/568))
-- Can concepts span more than one folder? ([#568](https://github.com/camunda/documentation-team/issues/568))
-- What pattern can be extracted from the existing Install pages? ([#569](https://github.com/camunda/documentation-team/issues/569))
+- What is the optimal page-size threshold for agents? ([#572](https://github.com/camunda/documentation-team/issues/572))
+- In the concept template, should the first section be titled "About", "Overview", "About <concept>", or something else? ([#568](https://github.com/camunda/documentation-team/issues/568))
+- Can metadata point to prior context ("before reading this page, read that one")? ([#570](https://github.com/camunda/documentation-team/issues/570))
+- Which Docusaurus metadata options can implement the metadata schema? ([#570](https://github.com/camunda/documentation-team/issues/570))
 
 Hackathon topics with no consensus:
 

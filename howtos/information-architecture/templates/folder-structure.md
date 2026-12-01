@@ -6,7 +6,7 @@
 
 - **One folder per feature.** The folder name is the feature name in kebab-case.
 - **One landing page per feature**, named after the folder, as the sidebar category link.
-- **About is a folder** with its own landing page. It holds the concept pages.
+- **About is a folder** with its own landing page. It holds the concept pages. A concept that groups several sub-concepts and pages can live in a subfolder within About.
 - **How-tos are not a folder.** How-to pages sit in the feature folder and are grouped as "How-tos" in the sidebar.
 - **Reference is a folder** for reference pages. There is no reference page template.
 - **Optional Get started page** at the root of the feature folder. Write it with the how-to guide template.
@@ -25,7 +25,10 @@ docs/<area>/<feature>/
 ├── about/                               # About: a folder with its own landing page
 │   ├── about-<feature>.md               # About landing page
 │   ├── <concept-name>.md                # Concept (concept.md template)
-│   └── <concept-name>.md                # One page per concept
+│   ├── <concept-name>.md                # One page per concept
+│   └── <concept-group>/                 # Optional subfolder for a concept with sub-concepts
+│       ├── <concept-name>.md            # The concept that groups the others
+│       └── <sub-concept-name>.md        # Sub-concepts and related pages
 ├── install-<feature>.md                 # How-to: install or enable (if applicable)
 ├── configure-<feature>.md               # How-to: configure
 ├── <verb>-<object>.md                   # How-to: one file per user task
@@ -43,6 +46,7 @@ docs/<area>/<feature>/
 | `<feature>.md`             | Landing page | landing-page | Yes                                               | Entry point and sidebar category link     |
 | `about/about-<feature>.md` | Landing page | landing-page | Yes, if the feature has concept pages             | Landing page of the About folder          |
 | `about/<concept-name>.md`  | Concept      | concept      | At least one                                      | Shared definition. Link from everywhere   |
+| `about/<concept-group>/*`  | Concept      | concept      | Optional                                          | Subfolder for a concept with sub-concepts |
 | `get-started-with-*.md`    | How-to       | how-to-guide | Optional                                          | Skip if the feature is trivial            |
 | `<verb>-<object>.md`       | How-to       | how-to-guide | Yes                                               | At least one per primary user goal        |
 | `reference/<name>.md`      | Reference    | None         | If the feature has options, limits, or properties | Follows the reference rules in the README |
@@ -62,7 +66,17 @@ Mirror the structure in `sidebars.js` (and the versioned sidebars when releasing
       type: "category",
       label: "About",
       link: { type: "doc", id: "<area>/<feature>/about/about-<feature>" },
-      items: ["<area>/<feature>/about/<concept-name>"],
+      items: [
+        "<area>/<feature>/about/<concept-name>",
+        {
+          type: "category",
+          label: "<Concept group>",
+          items: [
+            "<area>/<feature>/about/<concept-group>/<concept-name>",
+            "<area>/<feature>/about/<concept-group>/<sub-concept-name>",
+          ],
+        },
+      ],
     },
     {
       type: "category",
