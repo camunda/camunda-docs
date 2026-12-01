@@ -31,7 +31,7 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
-## Notice 101
+## Notice 102
 
 ### Publication date
 
@@ -86,7 +86,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
   - Camunda Connectors 8.7: set `CONNECTOR_IDP_EXTRACTION_OUTBOUND_CONNECTOR_TYPE` to an unused job type. Jobs of the IDP connector are then no longer processed.
 - Restrict outbound network traffic from the connector runtime to the hosts it needs, and block access to cloud metadata endpoints.
 
-## Notice 100
+## Notice 101
 
 ### Publication date
 
@@ -155,7 +155,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
   - Camunda Connectors 8.6 and 8.7: set `CONNECTOR_KAFKA_PRODUCER_TYPE` and `CONNECTOR_KAFKA_CONSUMER_TYPE` to unused types.
 - Restrict outbound network traffic from the connector runtime to the Kafka brokers and schema registries it needs.
 
-## Notice 99
+## Notice 100
 
 ### Publication date
 
@@ -212,6 +212,56 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
   - Camunda Connectors 8.6 and 8.7: set `CONNECTOR_SQL_DATABASE_CONNECTOR_TYPE` to an unused job type. Jobs of the SQL Database connector are then no longer processed.
 - On Camunda Connectors 8.10 and later, turning off the connector doesn't turn off credential validation. If you turned credential validation on, turn it off until you upgrade: leave `camunda.connector.configuration.validation.unsecured` unset or `false`, and remove `camunda.connector.auth.self-managed.issuer` and `camunda.connector.auth.self-managed.audience`. The endpoint then answers `404`. If you also use these two properties to secure the management API, restrict network access to the `/configurations` endpoint to Camunda Hub instead.
 - Restrict outbound network traffic from the connector runtime to the database servers it needs.
+
+## Notice 99
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (Zeebe, Operate, Tasklist)
+
+### Impact
+
+In certain Self-Managed configurations, the Orchestration Cluster REST API did not enforce authentication or authorization, even when the configuration specified a protected API (`camunda.security.authentication.unprotected-api: false`). The REST API accepted requests without credentials. The gRPC API is not affected.
+
+Camunda 8 SaaS is not affected.
+
+### How to determine if the installation is affected
+
+You are using:
+
+- Camunda Orchestration Cluster 8.8.0 to 8.8.48, 8.9.0 to 8.9.30, or 8.10.0 to 8.10.12, on Self-Managed
+
+and the following conditions apply:
+
+- The REST API is enabled (the default), and the API is configured as protected (`camunda.security.authentication.unprotected-api: false`, the default).
+- Spring profiles are set explicitly (`SPRING_PROFILES_ACTIVE` or `spring.profiles.active`), the list does not include `consolidated-auth`, and `camunda.security.authentication.method` is set.
+
+Helm deployments are not affected.
+
+To check a node, send a request without credentials to its REST port (`8080` by default):
+
+```shell
+curl -i http://<host>:8080/v2/topology
+```
+
+A `401 Unauthorized` response means the node is not affected. A `200 OK` response means the node is affected, unless you intentionally run with `unprotected-api: true`.
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.13, 8.9.31, 8.8.49
+
+**Interim mitigation**:
+
+- Add `consolidated-auth` to the explicit profile list on each affected node, for example `SPRING_PROFILES_ACTIVE=broker,operate,tasklist,admin,consolidated-auth`, or remove the explicit profile setting so the default profiles apply.
+- If this isn't possible, restrict network access to the REST port to trusted clients.
+
+After applying a mitigation, repeat the check above and confirm the response is `401 Unauthorized`.
 
 ## Notice 98
 
