@@ -74,7 +74,15 @@ export default function TerminalWindow({ title, children, copyable = true }) {
     Promise.resolve()
       .then(() => navigator.clipboard.writeText(value))
       .then(
-        () => report(id, "Copied to clipboard"),
+        () => {
+          report(id, "Copied to clipboard");
+          // GTM is loaded only in production builds; dataLayer is absent otherwise
+          window.dataLayer?.push({
+            event: "terminal_command_copy",
+            terminal_title: title,
+            command: value,
+          });
+        },
         () => report(null, "Copy failed. Select the text and copy it manually.")
       );
   };

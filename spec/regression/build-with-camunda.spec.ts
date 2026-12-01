@@ -4,6 +4,13 @@ test("guided setup is primary and manual downloads stay optional", async ({
   page,
   context,
 }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "dataLayer", {
+      configurable: true,
+      value: [],
+      writable: true,
+    });
+  });
   await page.goto("/build-with-camunda/", { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("heading", { name: "Free SaaS trial", exact: true })
@@ -32,6 +39,19 @@ test("guided setup is primary and manual downloads stay optional", async ({
     await expect
       .poll(() => page.evaluate(() => navigator.clipboard.readText()))
       .toBe(command);
+    await expect
+      .poll(() =>
+        page.evaluate(() => JSON.stringify(Reflect.get(window, "dataLayer")))
+      )
+      .toBe(
+        JSON.stringify(
+          commands.slice(0, index + 1).map((copiedCommand) => ({
+            event: "terminal_command_copy",
+            terminal_title: "Terminal",
+            command: copiedCommand,
+          }))
+        )
+      );
   }
 
   const manual = setup.locator("details");
