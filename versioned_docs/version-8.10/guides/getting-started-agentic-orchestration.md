@@ -42,7 +42,7 @@ To build your first AI agent, see the prerequisites below depending on:
 To run your agent, you must have Camunda 8 (version 8.8 or newer) running, using either:
 
 - [Camunda 8 SaaS](/components/saas/saas.md). For example, [sign up for a free SaaS trial account](https://accounts.cloud.camunda.io/signup).
-- [Camunda 8 Self-Managed](/self-managed/about-self-managed.md). For example, start [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md) locally by running `c8ctl cluster start` with the [Camunda CLI](/apis-tools/c8ctl/getting-started.md), which requires [Node.js](https://nodejs.org/en/download) 22.18 or later.
+- [Camunda 8 Self-Managed](/self-managed/about-self-managed.md). For example, start [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md) locally by running `c8ctl cluster start` with the [Camunda CLI](/apis-tools/c8ctl/getting-started.md) (this requires [Node.js](https://nodejs.org/en/download) 22.18 or later).
 
 ### Supported models
 

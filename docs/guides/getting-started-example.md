@@ -45,7 +45,7 @@ You will:
 
 To set up Camunda 8 locally with the Camunda CLI (recommended), install [Node.js](https://nodejs.org/en/download) 22.18 or later.
 
-To run the example project, install the tools for your language:
+To run the example project, install the tools required for your programming language:
 
 <Tabs groupId="language" defaultValue="javaspring" values={
 [
