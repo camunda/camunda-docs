@@ -949,9 +949,9 @@ Be aware that all configurations which are part of the experimental section are 
 
 #### zeebe.broker.experimental.engine.bpmn
 
-| Field                     | Description                                                                                                                                                                                                                                                                                                                 | Example value |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| followSchemaLocationHints | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off once they're fixed. This setting can also be overridden using the environment variable `ZEEBE_BROKER_EXPERIMENTAL_ENGINE_BPMN_FOLLOWSCHEMALOCATIONHINTS`. Available in 8.7.47+. | false         |
+| Field                     | Description                                                                                                                                                                                                                                                                                                                                                                | Example value |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| followSchemaLocationHints | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off only once no stored version of those models still needs the hints. This setting can also be overridden using the environment variable `ZEEBE_BROKER_EXPERIMENTAL_ENGINE_BPMN_FOLLOWSCHEMALOCATIONHINTS`. Available in 8.7.47+. | false         |
 
 ### Multitenancy configuration
 
