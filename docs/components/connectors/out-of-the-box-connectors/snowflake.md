@@ -139,7 +139,7 @@ Cancels a running statement, for example when it takes longer than your process 
 
 ### Request ID
 
-Snowflake answers a request ID it has seen before with the earlier result, and doesn't run the statement again. Leave **Request ID** empty, or use a new ID for every statement you submit, also across tasks and loop iterations. Reuse a request ID only to retry the same submission.
+Snowflake skips a statement it already ran only if the resubmitted request also sets the [`retry=true`](https://docs.snowflake.com/en/developer-guide/sql-api/submitting-requests#resubmitting-a-request-to-execute-sql-statements) parameter. The connector doesn't send `retry=true`, so reusing a request ID doesn't stop Snowflake from running the statement again. Leave **Request ID** empty, or use a new ID for every statement you submit, also across tasks and loop iterations.
 
 ## Output
 
@@ -149,12 +149,12 @@ The result rows are in `response.body.data`, a list of rows where each row is a 
 
 The following result expressions show common mappings:
 
-| Operation            | Result expression                                                    |
-| :------------------- | :------------------------------------------------------------------- |
-| Run SQL statement    | `={customerName: response.body.data[1][1], status: response.status}` |
-| Run SQL statement    | `={handle: response.body.statementHandle, status: response.status}`  |
-| Get statement status | `={rows: response.body.data, status: response.status}`               |
-| Cancel statement     | `={cancelMessage: response.body.message}`                            |
+| Operation                        | Result expression                                                    |
+| :------------------------------- | :------------------------------------------------------------------- |
+| Run SQL statement (synchronous)  | `={customerName: response.body.data[1][1], status: response.status}` |
+| Run SQL statement (asynchronous) | `={handle: response.body.statementHandle, status: response.status}`  |
+| Get statement status             | `={rows: response.body.data, status: response.status}`               |
+| Cancel statement                 | `={cancelMessage: response.body.message}`                            |
 
 ## Example: run a statement asynchronously
 
