@@ -7,13 +7,16 @@
  * - `ChoicePanel`: the questions of a step, or one question.
  * - `ChoiceSummary`: the choices of a step that other pages ask.
  * - `GuidedWhen`: content that applies only to some choices.
+ * - `ChosenNote`: a sentence for readers who made some choices.
  * - `FollowsFromChoices`: what a step without a decision needs.
  * - `GuidedNext`: the previous and next page of the flow.
  * - `YourArchitecture`: the diagram and the bill of materials of the choices.
  * - `AllOptions`: the diagram of every option and rule.
  *
  * Every component renders the default view on the server, so the static HTML
- * holds all content and search indexes it.
+ * holds all content and search indexes it. The Markdown export of a page (for
+ * LLMs and agents) holds the generated partials that the page passes as
+ * children, and the tags become text (`exportMarkdown` in `artifacts.js`).
  */
 import React, { useEffect, useId, useMemo, useState } from "react";
 import clsx from "clsx";
@@ -343,14 +346,17 @@ function Question({ questionId }: { questionId: string }) {
 
 /**
  * The choice panel of a step (`step="network"`) or of one question
- * (`question="auth"`).
+ * (`question="auth"`). Its children are the generated options and rules of the
+ * question, as text: shown collapsed, and part of the Markdown export.
  */
 export function ChoicePanel({
   step,
   question,
+  children,
 }: {
   step?: string;
   question?: string;
+  children?: React.ReactNode;
 }) {
   const questionIds = question
     ? [question]
@@ -370,7 +376,23 @@ export function ChoicePanel({
         <Question key={id} questionId={id} />
       ))}
       <ClearedNotice questionIds={questionIds} />
+      {children && (
+        <details className={styles.details} data-guided-rules="">
+          <summary>Options and rules</summary>
+          {children}
+        </details>
+      )}
     </section>
+  );
+}
+
+/** Reads a condition from component props: `compute="ecs"` or a list. */
+function toCondition(props: Record<string, unknown>) {
+  return Object.fromEntries(
+    Object.entries(props).map(([key, value]) => [
+      key,
+      Array.isArray(value) ? value.map(String) : [String(value)],
+    ])
   );
 }
 
@@ -379,48 +401,83 @@ export function ChoicePanel({
  * an option id or a list of them: `<GuidedWhen compute="ecs">` or
  * `<GuidedWhen compute={["eks", "ec2"]}>`. Unanswered questions show the
  * content, with a note that says which choices it applies to, so the static
- * HTML holds everything.
- *
- * With `chosenOnly`, the content shows only once the reader has made the
- * choices, for sentences such as "You chose no management plane".
+ * HTML holds everything. The Markdown export states the same choices.
  */
 export function GuidedWhen({
   children,
-  chosenOnly = false,
   ...conditions
 }: {
   children: React.ReactNode;
-  chosenOnly?: boolean;
-  [questionId: string]: React.ReactNode | boolean | string | string[];
+  [questionId: string]: React.ReactNode | string | string[];
 }) {
   const { chosen } = useGuided().resolution;
-  const condition = Object.fromEntries(
-    Object.entries(conditions).map(([key, value]) => [
-      key,
-      Array.isArray(value) ? value.map(String) : [String(value)],
-    ])
-  );
+  const condition = toCondition(conditions);
   const open = Object.keys(condition).filter(
     (key) => chosen[key] === undefined
   );
-  if (chosenOnly && open.length > 0) return null;
   if (!engine.contentApplies(condition, chosen)) return null;
+  const openCondition = Object.fromEntries(
+    open.map((key) => [key, condition[key]])
+  );
   return (
     <div className={clsx(open.length > 0 && styles.when)}>
       {open.length > 0 && (
         <p className={styles.whenNote}>
-          Applies to{" "}
-          {open
-            .map((key) =>
-              condition[key]
-                .map((id) => engine.findOption(key, id)?.label ?? id)
-                .join(" or ")
-            )
-            .join(", with ")}
+          Applies to {engine.describeApplies(openCondition)}
         </p>
       )}
       {children}
     </div>
+  );
+}
+
+/**
+ * A sentence for readers who made the choices in its props, such as "You chose
+ * no management plane". The text is a prop, not children, so it never reaches
+ * the Markdown export or the default view, where nothing is chosen yet.
+ * `continueTo` adds a link to a page of the guide, with the page title or
+ * `continueText`.
+ */
+export function ChosenNote({
+  text,
+  continueTo,
+  continueText,
+  ...conditions
+}: {
+  text: string;
+  continueTo?: string;
+  continueText?: string;
+  [questionId: string]: string | string[] | undefined;
+}) {
+  const { base } = useGuidedLocation();
+  const { chosen } = useGuided().resolution;
+  const condition = toCondition(
+    Object.fromEntries(
+      Object.entries(conditions).filter(([, value]) => value !== undefined)
+    )
+  );
+  const made = Object.keys(condition).every((key) => chosen[key] !== undefined);
+  if (!made || !engine.contentApplies(condition, chosen)) return null;
+  const page = continueTo ? model.pagesById[continueTo] : undefined;
+  return (
+    <p data-guided-note="">
+      {text}
+      {page && (
+        <>
+          {" "}
+          Continue with{" "}
+          <Link
+            to={`${pageUrl(base, page.id)}${engine.searchWithChoices(
+              "",
+              chosen
+            )}`}
+          >
+            {continueText ?? page.title}
+          </Link>
+          .
+        </>
+      )}
+    </p>
   );
 }
 
@@ -537,9 +594,11 @@ export function GuidedNext() {
 
 /**
  * The architecture of the reader's choices: a diagram, the bill of
- * materials, and the Mermaid source.
+ * materials, and the Mermaid source. Its children are the generated
+ * architecture of the defaults, as text: shown collapsed, and part of the
+ * Markdown export.
  */
-export function YourArchitecture() {
+export function YourArchitecture({ children }: { children?: React.ReactNode }) {
   const { base } = useGuidedLocation();
   const { choices, resolution } = useGuided();
   const diagram = useMemo(
@@ -621,12 +680,21 @@ export function YourArchitecture() {
           <code>{diagram}</code>
         </pre>
       </details>
+      {children && (
+        <details className={styles.details}>
+          <summary>The architecture of the defaults, as text</summary>
+          {children}
+        </details>
+      )}
     </div>
   );
 }
 
-/** Every option of the guide and the rules between them, as a diagram. */
-export function AllOptions() {
+/**
+ * Every option of the guide and the rules between them, as a diagram. Its
+ * children are the generated list of rules, as text.
+ */
+export function AllOptions({ children }: { children?: React.ReactNode }) {
   const diagram = useMemo(() => diagrams.allOptionsDiagram(), []);
   return (
     <details className={styles.details}>
@@ -640,6 +708,7 @@ export function AllOptions() {
         the guided deployment.
       </p>
       <Mermaid value={diagram} />
+      {children}
     </details>
   );
 }

@@ -8,6 +8,7 @@ pagination_next: null
 ---
 
 import { ChoicePanel, GuidedNext, GuidedProgress } from "@site/src/components/GuidedDeployment";
+import OptionsCompute from "./_generated/_options-compute.md";
 
 The compute stage decides where the Orchestration Cluster runs. Choose Amazon EKS if you run Kubernetes or need the full platform, Amazon ECS with Fargate if you want containers without operating Kubernetes, and Amazon EC2 if you run the Camunda single application on virtual machines.
 
@@ -55,7 +56,11 @@ Choose Amazon EC2 if all of these apply:
 
 If you're unsure, start with the option your team already operates. Each option is a reference architecture: it shows how the components fit together and isn't production-ready as it is.
 
-<ChoicePanel question="compute" />
+<ChoicePanel question="compute">
+
+<OptionsCompute />
+
+</ChoicePanel>
 
 ## See what changes with the choice
 

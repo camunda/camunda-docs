@@ -8,6 +8,8 @@ pagination_next: null
 ---
 
 import { ChoicePanel, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import OptionsVpc from "./_generated/_options-vpc.md";
+import OptionsLink from "./_generated/_options-link.md";
 
 The network stage provides the VPC and subnets that every other stage uses and, when you run more than one region, the link between the regions. You make two decisions: where the VPC comes from, and how regions connect.
 
@@ -22,7 +24,11 @@ The network stage provides the VPC and subnets that every other stage uses and, 
 
 Creating a VPC is the default. Using an existing VPC doesn't change anything else in the deployment: the stage validates your values and publishes them as the same outputs.
 
-<ChoicePanel question="vpc" />
+<ChoicePanel question="vpc">
+
+<OptionsVpc />
+
+</ChoicePanel>
 
 ## Choose how regions connect
 
@@ -35,7 +41,11 @@ You need a link between regions only when you grow beyond one region. Each regio
 
 Neither option encrypts traffic at the network stage. Raft replication between brokers crosses the AWS backbone in cleartext unless you add encryption, for example IPsec on a transit gateway attachment or TLS on the broker channel. Evaluate this before you choose, especially for regulated workloads.
 
-<ChoicePanel question="link" />
+<ChoicePanel question="link">
+
+<OptionsLink />
+
+</ChoicePanel>
 
 The VPC CIDR blocks of the regions must not overlap. See [grow to two regions](./grow/single-to-dual-region.md) and [grow to three regions](./grow/dual-to-three-regions.md).
 

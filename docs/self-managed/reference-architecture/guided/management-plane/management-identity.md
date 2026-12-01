@@ -7,17 +7,13 @@ pagination_prev: null
 pagination_next: null
 ---
 
-import { GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import { ChosenNote, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
 
 The Management Identity stage deploys Management Identity, the permission model that Camunda Hub resolves its authorization through. Deploy it once, in the management plane, with the [identity provider](./identity-provider.md) that it signs in against.
 
 <GuidedProgress />
 
-<GuidedWhen managementPlane="none" chosenOnly>
-
-You chose no management plane, so this page doesn't apply to your deployment. Continue with [your architecture](../your-architecture.md).
-
-</GuidedWhen>
+<ChosenNote managementPlane="none" text="You chose no management plane, so this page doesn't apply to your deployment." continueTo="your-architecture" continueText="your architecture" />
 
 <GuidedWhen compute="eks" managementPlane="deploy">
 

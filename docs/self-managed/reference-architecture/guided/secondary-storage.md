@@ -8,6 +8,8 @@ pagination_next: null
 ---
 
 import { ChoicePanel, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import OptionsStorage from "./_generated/_options-storage.md";
+import OptionsDbClass from "./_generated/_options-dbClass.md";
 
 The Orchestration Cluster stores the data that its web applications and APIs query in secondary storage. In the guided deployment, the secondary storage stage creates an Aurora PostgreSQL cluster, seeds its database users, and publishes the connection settings that the Camunda stage reads.
 
@@ -26,7 +28,11 @@ Choose one family for each deployment. You can't migrate between families in pla
 
 Choose a document store if you need Optimize or heavy search workloads. Choose Aurora PostgreSQL otherwise. If you need Optimize with relational storage, plan for both backends. See [compare Elasticsearch/OpenSearch and RDBMS](/self-managed/reference-architecture/reference-architecture.md#compare-elasticsearchopensearch-and-rdbms) and the [secondary storage overview](/self-managed/concepts/secondary-storage/index.md).
 
-<ChoicePanel question="storage" />
+<ChoicePanel question="storage">
+
+<OptionsStorage />
+
+</ChoicePanel>
 
 <GuidedWhen compute={["eks", "ec2"]}>
 
@@ -48,7 +54,11 @@ The stage runs one Aurora instance by default. The instance class decides whethe
 
 Aurora Global Databases don't support `db.t3` or `db.t4g` instances. If you start on `db.t3.medium` and later need a second region, set `db_instance_class` to an r-class instance first. The resize is in place, and search is unavailable for a few minutes while the single instance restarts. See [grow to two regions](./grow/single-to-dual-region.md).
 
-<ChoicePanel question="dbClass" />
+<ChoicePanel question="dbClass">
+
+<OptionsDbClass />
+
+</ChoicePanel>
 
 </GuidedWhen>
 

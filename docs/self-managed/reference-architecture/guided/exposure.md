@@ -8,6 +8,8 @@ pagination_next: null
 ---
 
 import { ChoicePanel, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import OptionsRaftNlb from "./_generated/_options-raftNlb.md";
+import OptionsTls from "./_generated/_options-tls.md";
 
 The exposure stage creates the load balancers that users and clients reach, and nothing else: it creates no routing rules. The components attach their own path rules to the listeners that the stage publishes.
 
@@ -42,7 +44,11 @@ The management endpoint on 9600 is unauthenticated. The Camunda stage leaves its
 
 The internal load balancer carries the traffic between brokers on 26502. A single region doesn't use it. Brokers of a second region join the cluster through it, and adding it later can make Terraform replace the Orchestration Cluster ECS service. Set `enable_raft_nlb = true` and, in the Camunda stage, `enable_raft_listener = true`. The examples set both.
 
-<ChoicePanel question="raftNlb" />
+<ChoicePanel question="raftNlb">
+
+<OptionsRaftNlb />
+
+</ChoicePanel>
 
 </GuidedWhen>
 
@@ -50,7 +56,11 @@ The internal load balancer carries the traffic between brokers on 26502. A singl
 
 TLS is opt-in. You bring a certificate and a DNS name, and the stage serves HTTPS.
 
-<ChoicePanel question="tls" />
+<ChoicePanel question="tls">
+
+<OptionsTls />
+
+</ChoicePanel>
 
 <GuidedWhen compute="ecs" tls="https">
 

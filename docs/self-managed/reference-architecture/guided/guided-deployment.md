@@ -8,6 +8,8 @@ pagination_next: null
 ---
 
 import { AllOptions, GuidedNext, GuidedProgress } from "@site/src/components/GuidedDeployment";
+import LinkKeys from "./_generated/_link-keys.md";
+import Rules from "./_generated/_rules.md";
 
 A guided deployment is a step-by-step reference architecture for Camunda 8 Self-Managed on AWS. Each page covers one decision, in the order you make them, and ends with the Terraform steps that deploy it. You can use every step on its own, skip steps you already have, such as a network, and grow from one region to more without a rebuild.
 
@@ -53,7 +55,11 @@ Each decision constrains the next: the cloud limits the network, the network lim
 
 The steps share one model of every option and the rules between them. Open it to see which choice enables or rules out which option:
 
-<AllOptions />
+<AllOptions>
+
+<Rules />
+
+</AllOptions>
 
 Every step publishes outputs that the next steps take as inputs:
 
@@ -77,5 +83,27 @@ After the deployment runs, you can grow it without rebuilding it. These pages de
 | Two regions to three regions | [Grow to three regions](./grow/dual-to-three-regions.md) |
 
 Growing relies on two choices that you make on day one: zone-aware brokers, and an internal load balancer for broker traffic. Both are covered in the pages above.
+
+## Use the guide from a tool or an agent
+
+The guided deployment is also published as data, for scripts, tools, and AI agents that design a deployment with you. Both files are generated from the model that these pages use:
+
+- The [model](pathname:///guided-deployment/model.json) lists every step, page, question, option, default, and rule, with a rule ID and the reason that the guide shows. It also holds the bill of materials and the Mermaid source of the defaults and of the examples.
+- The [choices schema](pathname:///guided-deployment/choices.schema.json) is a JSON Schema of a choices document: an object from question key to option value. It accepts exactly the choices that the guide keeps.
+
+Each step page lists its options and rules as text under **Options and rules**, and [your architecture](./your-architecture.md#start-from-an-example) has worked examples.
+
+### Link to an architecture
+
+A link to [your architecture](./your-architecture.md) with choices in its query string opens that architecture. Each key of the query string is a question, and each value is one of its options:
+
+<LinkKeys />
+
+The guide reads a link this way:
+
+- A question that the link leaves out takes its default, or the only option that's left. A link only needs the choices that differ from the defaults.
+- The guide ignores unknown keys and values, and keeps other query string parameters.
+- The guide applies the choices in the order of the table. It drops a choice that an earlier choice rules out, or a choice for a question that doesn't apply, and keeps the others. For example, `?regions=2&compute=ec2` opens two regions without a compute choice, because Amazon EC2 requires a single region.
+- A link wins over the choices stored in the browser. The address then shows the choices that the guide kept.
 
 <GuidedNext />

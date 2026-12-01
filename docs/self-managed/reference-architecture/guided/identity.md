@@ -8,6 +8,7 @@ pagination_next: null
 ---
 
 import { ChoicePanel, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import OptionsAuth from "./_generated/_options-auth.md";
 
 The identity stage decides how users and clients sign in to an Orchestration Cluster: with built-in users, or with an OIDC provider. Both produce the same output, so the Camunda stage doesn't know which one is behind it.
 
@@ -22,7 +23,11 @@ The identity stage decides how users and clients sign in to an Orchestration Clu
 
 Camunda Hub and Management Identity need an OIDC provider, so a cluster that Camunda Hub manages uses `oidc`. If you plan to deploy the [management plane](./management-plane/overview.md), choose `oidc`: with `basic`, the management plane isn't available. See [Camunda Hub](./management-plane/camunda-hub.md).
 
-<ChoicePanel question="auth" />
+<ChoicePanel question="auth">
+
+<OptionsAuth />
+
+</ChoicePanel>
 
 <GuidedWhen compute={["eks", "ec2"]}>
 

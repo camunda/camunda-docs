@@ -8,6 +8,7 @@ pagination_next: null
 ---
 
 import { ChoicePanel, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import OptionsZones from "../_generated/_options-zones.md";
 
 The zones of an Orchestration Cluster decide how many brokers it has, how many replicas each partition keeps, and where partition leaders run. This page covers the settings, and how to choose them so that you can add regions later.
 
@@ -23,7 +24,11 @@ See [zone-aware clusters](/self-managed/components/orchestration-cluster/zeebe/c
 
 ## Set zones, brokers, and replicas
 
-<ChoicePanel question="zones" />
+<ChoicePanel question="zones">
+
+<OptionsZones />
+
+</ChoicePanel>
 
 <GuidedWhen compute="ecs">
 

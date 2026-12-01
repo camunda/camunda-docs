@@ -7,7 +7,8 @@ pagination_prev: null
 pagination_next: null
 ---
 
-import { ChoicePanel, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import { ChoicePanel, ChosenNote, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import OptionsManagementPlane from "../_generated/_options-managementPlane.md";
 
 The management plane is the part of a Camunda 8 deployment that you use to design and manage processes and clusters. It consists of [Camunda Hub](/components/hub/index.md) and [Management Identity](/self-managed/components/management-identity/overview.md), and serves one or more Orchestration Clusters. You deploy it once for the whole estate, such as your development, integration, and production clusters. See the [deployment topology](/self-managed/reference-architecture/reference-architecture.md#deployment-topology) for how it relates to the clusters.
 
@@ -17,13 +18,13 @@ Camunda Hub uses Management Identity, which is a separate deployment from the Ad
 
 <GuidedProgress />
 
-<ChoicePanel question="managementPlane" />
+<ChoicePanel question="managementPlane">
 
-<GuidedWhen managementPlane="none" chosenOnly>
+<OptionsManagementPlane />
 
-You chose no management plane, so the pages of this step don't apply to your deployment. Continue with [your architecture](../your-architecture.md).
+</ChoicePanel>
 
-</GuidedWhen>
+<ChosenNote managementPlane="none" text="You chose no management plane, so the pages of this step don't apply to your deployment." continueTo="your-architecture" continueText="your architecture" />
 
 <GuidedWhen compute="eks" managementPlane="deploy">
 

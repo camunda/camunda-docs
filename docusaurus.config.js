@@ -550,8 +550,10 @@ module.exports = {
     // excluding the content of code blocks and optionally excluding content from imports.
     // The plugin also generates a root-level llms.md file that lists all docs with links, which can be used as a single source of truth for the documentation content.
     // Explicit local opt-out: it re-reads and re-processes every doc in postBuild.
+    // The wrapper runs docusaurus-plugin-llms with these options, then turns the
+    // components of the guided deployment pages into text.
     !skipLlmsTxt && [
-      "docusaurus-plugin-llms",
+      "./static/plugins/guided-deployment/llms",
       {
         generateLLMsTxt: false,
         generateLLMsFullTxt: true,

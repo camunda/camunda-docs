@@ -34,6 +34,26 @@ describe("guided pages", () => {
     }
   });
 
+  it("show the generated options and rules inside every choice panel", () => {
+    for (const page of model.pages) {
+      const source = read(page.path);
+      for (const [, id] of source.matchAll(
+        /<ChoicePanel question="([^"]+)"/g
+      )) {
+        const name = `Options${id.charAt(0).toUpperCase()}${id.slice(1)}`;
+        const folder = page.path.includes("/")
+          ? "../_generated"
+          : "./_generated";
+        expect(source).toContain(
+          `import ${name} from "${folder}/_options-${id}.md";`
+        );
+        expect(source).toContain(
+          `<ChoicePanel question="${id}">\n\n<${name} />\n\n</ChoicePanel>`
+        );
+      }
+    }
+  });
+
   it("replace the sidebar pagination with the guided flow", () => {
     for (const page of model.pages) {
       const source = read(page.path);

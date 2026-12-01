@@ -8,12 +8,17 @@ pagination_next: null
 ---
 
 import { ChoicePanel, FollowsFromChoices, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import OptionsBackup from "./_generated/_options-backup.md";
 
 A guided deployment on Amazon ECS needs one node ID lease bucket for each zone, and a backup bucket for the whole cluster is optional but recommended. With Amazon EKS or Amazon EC2, you need no lease bucket, and the backup bucket is optional but recommended as well. The object storage stage creates the buckets, and the Camunda stage reads their names.
 
 <GuidedProgress />
 
-<ChoicePanel question="backup" />
+<ChoicePanel question="backup">
+
+<OptionsBackup />
+
+</ChoicePanel>
 
 <FollowsFromChoices step="object-storage" />
 

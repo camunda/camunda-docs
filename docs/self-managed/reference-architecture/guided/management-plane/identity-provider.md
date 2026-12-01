@@ -7,25 +7,22 @@ pagination_prev: null
 pagination_next: null
 ---
 
-import { ChoicePanel, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import { ChoicePanel, ChosenNote, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import OptionsIdp from "../_generated/_options-idp.md";
 
 The identity provider step deploys an OIDC provider on Amazon ECS that Management Identity, Camunda Hub, and every Orchestration Cluster sign in against. Skip it if you run your own provider, such as Entra ID or Okta: describe it in the [identity step](../identity.md) instead.
 
 <GuidedProgress />
 
-<ChoicePanel question="idp" />
+<ChoicePanel question="idp">
 
-<GuidedWhen managementPlane="none" chosenOnly>
+<OptionsIdp />
 
-You chose no management plane, so this page doesn't apply to your deployment. Continue with [your architecture](../your-architecture.md).
+</ChoicePanel>
 
-</GuidedWhen>
+<ChosenNote managementPlane="none" text="You chose no management plane, so this page doesn't apply to your deployment." continueTo="your-architecture" continueText="your architecture" />
 
-<GuidedWhen idp="own" chosenOnly>
-
-You chose your own provider, so skip this page. Describe the provider in the [identity step](../identity.md).
-
-</GuidedWhen>
+<ChosenNote idp="own" text="You chose your own provider, so skip this page and describe the provider in the identity step." continueTo="management-identity" />
 
 <GuidedWhen compute="eks" managementPlane="deploy">
 

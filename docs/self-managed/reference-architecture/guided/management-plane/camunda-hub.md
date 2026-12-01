@@ -7,17 +7,13 @@ pagination_prev: null
 pagination_next: null
 ---
 
-import { GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
+import { ChosenNote, GuidedNext, GuidedProgress, GuidedWhen } from "@site/src/components/GuidedDeployment";
 
 The Camunda Hub stage deploys one Camunda Hub for the whole estate and connects it to every Orchestration Cluster that you list. Adding a cluster adds an entry to the stage. It never adds another Hub.
 
 <GuidedProgress />
 
-<GuidedWhen managementPlane="none" chosenOnly>
-
-You chose no management plane, so this page doesn't apply to your deployment. Continue with [your architecture](../your-architecture.md).
-
-</GuidedWhen>
+<ChosenNote managementPlane="none" text="You chose no management plane, so this page doesn't apply to your deployment." continueTo="your-architecture" continueText="your architecture" />
 
 <GuidedWhen compute="eks" managementPlane="deploy">
 
