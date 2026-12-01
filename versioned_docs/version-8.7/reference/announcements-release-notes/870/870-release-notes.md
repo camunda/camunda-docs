@@ -13,6 +13,18 @@ keywords:
 
 These release notes identify the new features included in 8.7, including [alpha feature releases](/components/early-access/alpha/alpha-features.md).
 
+## 8.7.48
+
+### Draining deletion of process definitions
+
+You can now delete a process definition that still has running instances. Instead of rejecting the deletion, Zeebe
+blocks new instances immediately, lets running instances complete, and removes the definition once its last instance
+finishes. The deletion no longer holds up the cluster-wide deployment distribution queue.
+
+If you use draining, upgrade to 8.8.38 or later. See the
+[8.8 upgrade target known issue](./870-announcements.md#draining-deletion-upgrade-constraint) and
+[resource deletion](../../../components/concepts/resource-deletion.md#draining).
+
 ## 8.7.38
 
 ### Spring Zeebe SDK - Spring Boot 4.1 support
