@@ -31,6 +31,50 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 106
+
+### Publication date
+
+December 2, 2026
+
+### Products affected
+
+- Orchestration Cluster 8.9 and 8.10, when PostgreSQL is used as secondary storage (RDBMS)
+- Management Identity Self-Managed 8.7 to 8.10, when PostgreSQL is used as the Identity database
+
+### Impact
+
+[CVE-2026-134842](https://www.cve.org/CVERecord?id=CVE-2026-134842) is a SQL injection vulnerability in the PostgreSQL JDBC Driver (`org.postgresql:postgresql` before 42.7.15). When the driver runs with the non-default setting `preferQueryMode=simple`, it inlines parameter values into the SQL text itself. If the PostgreSQL setting `standard_conforming_strings` is turned off during a session (for example, by a statement, trigger, or configuration reload), or if `allowEncodingChanges=true` is combined with the EUC_JP or SJIS client encoding, a parameter value containing a backslash and a quote can end the string literal early, and the rest of the value runs as SQL.
+
+The default configuration is not exploitable. In the default `extended` query mode, parameters are sent separately from the SQL text and the flaw can't be triggered:
+
+- The Orchestration Cluster doesn't set `preferQueryMode`, so the driver uses `extended`.
+- Management Identity explicitly sets `preferQueryMode` to `extended` for its database connection.
+
+An installation is only exposed if the query mode is changed to `simple`, for example in the JDBC URL or through datasource properties.
+
+Installations that use Elasticsearch, OpenSearch, or another relational database are not affected. Optimize is not affected.
+
+### How to determine if the installation is affected
+
+Your installation is affected if all of these conditions are true:
+
+- You run one of the following Camunda products on a version earlier than the fixed versions listed in the solution:
+  - Orchestration Cluster 8.9 or 8.10 with PostgreSQL or Amazon Aurora PostgreSQL as secondary storage
+  - Management Identity 8.7 to 8.10 with PostgreSQL as its database
+- The query mode is set to `simple`:
+  - Orchestration Cluster: the JDBC URL in `camunda.data.secondary-storage.rdbms.url` sets `preferQueryMode=simple`.
+  - Management Identity: `SPRING_DATASOURCE_URL` sets `preferQueryMode=simple`, or `SPRING_DATASOURCE_HIKARI_DATASOURCEPROPERTIES_PREFERQUERYMODE` is set to `simple`.
+
+### Solution
+
+Camunda has provided the following releases which contain the fix (driver version 42.7.15):
+
+- Orchestration Cluster: 8.10.12, 8.9.31
+- Management Identity: 8.10.6, 8.9.16, 8.8.24, 8.7.31
+
+**Recommendation**: Upgrade to a release that contains the fix. If you can't upgrade yet, remove the `simple` query mode setting so the driver uses the default `extended` query mode.
+
 ## Notice 105
 
 ### Publication date
