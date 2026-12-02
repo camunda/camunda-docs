@@ -33,7 +33,13 @@ With archiving by ID, archiving moves documents in small, targeted batches inste
 
 The core archiving concept is unchanged: data still moves to the same dated destination indices (for example, `operate-variable_2020-01-01`). Archiving by ID uses fewer resources, which improves stability.
 
-`rolloverBatchSize` controls how many process instances are selected per run, and `reindexBatchSize` controls how many individual Elasticsearch/OpenSearch documents are archived in each targeted batch. With archiving by ID, `rolloverBatchSize` defaults to 500, and without it to 100. With archiving by ID, keep `rolloverBatchSize` at 500 or higher. The Helm chart sets `rolloverBatchSize` to 100, so set `orchestration.history.rolloverBatchSize` to 500 or higher.
+`rolloverBatchSize` controls how many process instances are selected per run, and `reindexBatchSize` controls how many individual Elasticsearch/OpenSearch documents are archived in each targeted batch. The default of `rolloverBatchSize` depends on the 8.8 patch:
+
+- 8.8.28 and earlier: 100.
+- 8.8.29 to 8.8.42: 500 with archiving by ID, and 100 without it.
+- 8.8.43 and later: 500.
+
+With archiving by ID, keep `rolloverBatchSize` at 500 or higher. On 8.8.23 to 8.8.28, set it explicitly. The Helm chart sets `rolloverBatchSize` to 100, so set `orchestration.history.rolloverBatchSize` to 500 or higher.
 
 See [history archiving settings](/self-managed/components/orchestration-cluster/zeebe/exporters/camunda-exporter.md?configuration=history#options) for the full configuration reference.
 
