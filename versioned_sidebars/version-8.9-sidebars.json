@@ -3206,7 +3206,8 @@
               ]
             }
           ]
-        }
+        },
+        "apis-tools/choose-between-rest-and-grpc"
       ]
     },
     {

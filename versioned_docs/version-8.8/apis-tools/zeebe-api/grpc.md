@@ -11,6 +11,8 @@ You can use [gRPC](https://grpc.io/) — a high-performance, cross-platform remo
 
 ## Why use gRPC?
 
+For guidance on when to use gRPC, REST, or both, see [choose between REST and gRPC](/apis-tools/choose-between-rest-and-grpc.md).
+
 Using this API may be beneficial if your use-case requires low-latency or high-throughput communication.
 
 Benefits of gRPC include:
