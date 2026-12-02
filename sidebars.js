@@ -1893,6 +1893,7 @@ module.exports = {
             id: "self-managed/reference-architecture/guided/guided-deployment",
           },
           items: [
+            "self-managed/reference-architecture/guided/questionnaire",
             "self-managed/reference-architecture/guided/cloud-provider",
             "self-managed/reference-architecture/guided/network",
             "self-managed/reference-architecture/guided/compute",

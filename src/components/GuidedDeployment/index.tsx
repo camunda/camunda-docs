@@ -3,6 +3,7 @@
  * same model (`model.js`) through the rules engine (`engine.js`), and the same
  * choices through the store (`store.ts`).
  *
+ * - `Questionnaire`: one question at a time, then the recommended architecture.
  * - `GuidedProgress`: the steps, what is chosen, a share link, and reset.
  * - `ChoicePanel`: the questions of a step, or one question.
  * - `ChoiceSummary`: the choices of a step that other pages ask.
@@ -57,6 +58,43 @@ function useGuidedLocation() {
 function pageUrl(base: string, pageId: string) {
   const page = model.pagesById[pageId];
   return `${base}${page.path}/`;
+}
+
+/** The URL of the reference explainer of a question, if it has one. */
+function helpUrl(
+  base: string,
+  question: { help?: { page: string; anchor?: string } }
+) {
+  if (!question.help) return undefined;
+  const { page, anchor } = question.help;
+  return `${pageUrl(base, page)}${anchor ? `#${anchor}` : ""}`;
+}
+
+/** Opens the explainer of a question in a new tab, so the answers stay here. */
+function HelpLink({
+  base,
+  question,
+  children,
+  className = "button button--sm button--link",
+}: {
+  base: string;
+  question: { help?: { page: string; anchor?: string } };
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const url = helpUrl(base, question);
+  if (!url) return null;
+  return (
+    <Link
+      className={className}
+      to={url}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {children}
+      <span className={styles.srOnly}> (opens in a new tab)</span>
+    </Link>
+  );
 }
 
 /**
@@ -248,8 +286,73 @@ function ClearedNotice({ questionIds }: { questionIds: string[] }) {
   );
 }
 
-function Question({ questionId }: { questionId: string }) {
+/** The radio buttons of a question, with why an option is off. */
+function OptionList({ questionId }: { questionId: string }) {
   const id = useId();
+  const { resolution } = useGuided();
+  const state = resolution.questions[questionId];
+  return (
+    <div className={styles.options}>
+      {state.options.map(({ option, enabled, reasons }) => {
+        const inputId = `${id}-${option.id}`;
+        const reasonId = `${inputId}-reason`;
+        const checked = state.value === option.id;
+        return (
+          <label
+            key={option.id}
+            htmlFor={inputId}
+            className={clsx(
+              styles.option,
+              checked && styles.checked,
+              !enabled && styles.disabled
+            )}
+          >
+            <input
+              type="radio"
+              id={inputId}
+              name={`${id}-${questionId}`}
+              value={option.id}
+              checked={checked}
+              disabled={!enabled}
+              aria-describedby={reasons.length ? reasonId : undefined}
+              onChange={() => choose(questionId, option.id)}
+              // A default is already checked, so selecting it fires no
+              // change: a click confirms it as the reader's choice.
+              onClick={() => {
+                if (checked && state.source !== "chosen") {
+                  choose(questionId, option.id);
+                }
+              }}
+            />
+            <span className={styles.optionText}>
+              <span className={styles.optionLabel}>
+                {option.label}
+                {checked && state.source === "default" && (
+                  <span className={styles.badge}>Default</span>
+                )}
+                {checked && state.source === "only" && (
+                  <span className={styles.badge}>Only option</span>
+                )}
+              </span>
+              {option.description && (
+                <span className={styles.optionDescription}>
+                  {option.description}
+                </span>
+              )}
+              {reasons.length > 0 && (
+                <span id={reasonId} className={styles.reason}>
+                  {reasons.join(". ")}
+                </span>
+              )}
+            </span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+function Question({ questionId }: { questionId: string }) {
   const { resolution } = useGuided();
   const state = resolution.questions[questionId];
   const { question } = state;
@@ -271,63 +374,7 @@ function Question({ questionId }: { questionId: string }) {
   return (
     <fieldset className={styles.question}>
       <legend>{question.label}</legend>
-      <div className={styles.options}>
-        {state.options.map(({ option, enabled, reasons }) => {
-          const inputId = `${id}-${option.id}`;
-          const reasonId = `${inputId}-reason`;
-          const checked = state.value === option.id;
-          return (
-            <label
-              key={option.id}
-              htmlFor={inputId}
-              className={clsx(
-                styles.option,
-                checked && styles.checked,
-                !enabled && styles.disabled
-              )}
-            >
-              <input
-                type="radio"
-                id={inputId}
-                name={`${id}-${questionId}`}
-                value={option.id}
-                checked={checked}
-                disabled={!enabled}
-                aria-describedby={reasons.length ? reasonId : undefined}
-                onChange={() => choose(questionId, option.id)}
-                // A default is already checked, so selecting it fires no
-                // change: a click confirms it as the reader's choice.
-                onClick={() => {
-                  if (checked && state.source !== "chosen") {
-                    choose(questionId, option.id);
-                  }
-                }}
-              />
-              <span className={styles.optionText}>
-                <span className={styles.optionLabel}>
-                  {option.label}
-                  {checked && state.source === "default" && (
-                    <span className={styles.badge}>Default</span>
-                  )}
-                  {checked && state.source === "only" && (
-                    <span className={styles.badge}>Only option</span>
-                  )}
-                </span>
-                {option.description && (
-                  <span className={styles.optionDescription}>
-                    {option.description}
-                  </span>
-                )}
-                {reasons.length > 0 && (
-                  <span id={reasonId} className={styles.reason}>
-                    {reasons.join(". ")}
-                  </span>
-                )}
-              </span>
-            </label>
-          );
-        })}
-      </div>
+      <OptionList questionId={questionId} />
       {state.source === "chosen" && (
         <button
           type="button"
@@ -641,5 +688,225 @@ export function AllOptions() {
       </p>
       <Mermaid value={diagram} />
     </details>
+  );
+}
+
+/**
+ * The questionnaire: one question at a time, requirements first. "Why is this
+ * important?" opens the reasoning behind a question. Once every question is
+ * answered, it shows the recommended architecture and why each part of it
+ * follows from the answers.
+ */
+export function Questionnaire() {
+  useUrlSync();
+  const id = useId();
+  const { base } = useGuidedLocation();
+  const { choices, resolution } = useGuided();
+  const flow = useMemo(() => engine.questionnaire(resolution), [resolution]);
+  const diagram = useMemo(
+    () => diagrams.architectureDiagram(choices),
+    [choices]
+  );
+  const [review, setReview] = useState<string | undefined>();
+  const [whyOpen, setWhyOpen] = useState(false);
+
+  const shown = review && flow.asked.includes(review) ? review : flow.current;
+  useEffect(() => {
+    setWhyOpen(false);
+  }, [shown]);
+
+  if (shown) {
+    const state = resolution.questions[shown];
+    const { question } = state;
+    const index = flow.asked.indexOf(shown);
+    const previous = index > 0 ? flow.asked[index - 1] : undefined;
+    const whyId = `${id}-why`;
+    const canContinue = state.value !== undefined;
+    return (
+      <section
+        className={styles.panel}
+        aria-label="Guided deployment questionnaire"
+      >
+        <p className={styles.optionDescription}>
+          {question.phase === "preferences"
+            ? "Your preferences"
+            : "Your requirements"}
+          {" · "}Question {index + 1} of {flow.asked.length}
+        </p>
+        <fieldset className={styles.question}>
+          <legend>{question.label}</legend>
+          <OptionList questionId={shown} />
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className="button button--sm button--link"
+              aria-expanded={whyOpen}
+              aria-controls={whyId}
+              onClick={() => setWhyOpen((open) => !open)}
+            >
+              Why is this important?
+            </button>
+            <HelpLink base={base} question={question}>
+              Help me choose
+            </HelpLink>
+          </div>
+          {whyOpen && (
+            <div id={whyId} role="region" className={styles.details}>
+              <p>{question.why}</p>
+              {question.page !== "questionnaire" && (
+                <p>
+                  Read more on{" "}
+                  <Link to={pageUrl(base, question.page)}>
+                    {model.pagesById[question.page].title}
+                  </Link>
+                  .
+                </p>
+              )}
+            </div>
+          )}
+        </fieldset>
+        <div className={styles.actions}>
+          {previous && (
+            <button
+              type="button"
+              className="button button--secondary"
+              onClick={() => setReview(previous)}
+            >
+              Back
+            </button>
+          )}
+          <button
+            type="button"
+            className="button button--primary"
+            disabled={!canContinue}
+            onClick={() => {
+              if (state.source !== "chosen" && state.value !== undefined) {
+                choose(shown, state.value);
+              }
+              setReview(undefined);
+            }}
+          >
+            Continue
+          </button>
+        </div>
+        <ClearedNotice questionIds={flow.asked} />
+      </section>
+    );
+  }
+
+  return (
+    <section
+      className={styles.architecture}
+      aria-label="Your recommended architecture"
+    >
+      <ClearedNotice questionIds={flow.asked} />
+      <h2>Based on your preferences</h2>
+      <ul>
+        {flow.decided
+          .filter((d) => d.asked)
+          .map(({ question, option }) => (
+            <li key={question.id}>
+              {question.label} <strong>{option?.label}</strong>
+            </li>
+          ))}
+      </ul>
+      <h2>Camunda recommends this reference architecture</h2>
+      <figure className={styles.figure}>
+        <Mermaid value={diagram} />
+        <figcaption>The recommended architecture for your answers.</figcaption>
+      </figure>
+      <h2>Why each option was selected</h2>
+      <p>
+        This recommendation is based on the following constraints. Your answers
+        rule some options out, and Camunda picks the best of the options that
+        remain. You can change a decision that nothing else depends on right
+        here. To change one that other decisions depend on, change your answer
+        and the rest follows.
+      </p>
+      <table className={styles.bom}>
+        <caption>The reasoning behind every decision</caption>
+        <thead>
+          <tr>
+            <th scope="col">Decision</th>
+            <th scope="col">Selected</th>
+            <th scope="col">Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          {flow.decided.map((d) => {
+            const { question } = d;
+            const enabled = resolution.questions[question.id].options.filter(
+              (o) => o.enabled
+            );
+            return (
+              <tr key={question.id}>
+                <td>
+                  {question.label}{" "}
+                  <HelpLink base={base} question={question}>
+                    Learn more
+                  </HelpLink>
+                </td>
+                <td>
+                  {d.option?.label}
+                  {d.independent && enabled.length > 1 ? (
+                    <details>
+                      <summary>Change</summary>
+                      <OptionList questionId={question.id} />
+                    </details>
+                  ) : (
+                    d.asked && (
+                      <>
+                        {" "}
+                        <button
+                          type="button"
+                          className="button button--sm button--link"
+                          onClick={() => setReview(question.id)}
+                        >
+                          Change your answer
+                        </button>
+                      </>
+                    )
+                  )}
+                </td>
+                <td>
+                  <p>{d.reason}</p>
+                  {d.affects.length > 0 && (
+                    <p>
+                      This decides: {d.affects.join("; ")}. Changing it changes
+                      those too.
+                    </p>
+                  )}
+                  {d.ruledOut.length > 0 && (
+                    <>
+                      <p>Not available for you:</p>
+                      <ul>
+                        {d.ruledOut.map((o) => (
+                          <li key={o.label}>
+                            {o.label}: {o.reasons.join(". ")}.
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {d.alternatives.length > 0 && (
+                    <p>Also possible: {d.alternatives.join("; ")}.</p>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div className={styles.actions}>
+        <ShareButton base={base} />
+        <ResetButton />
+        <Link
+          className="button button--sm button--secondary"
+          to={`${pageUrl(base, "your-architecture")}${engine.searchWithChoices("", choices)}`}
+        >
+          See the full bill of materials
+        </Link>
+      </div>
+    </section>
   );
 }

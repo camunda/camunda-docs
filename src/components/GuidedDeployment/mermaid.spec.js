@@ -154,7 +154,7 @@ describe("all options diagram", () => {
   it("keeps the steps in the order of the guide", () => {
     expect(all[0]).toBe("flowchart TB");
     expect(all).toContain(
-      "step_cloud_provider ~~~ step_network ~~~ step_compute ~~~ step_secondary_storage ~~~ step_object_storage ~~~ step_exposure ~~~ step_identity ~~~ step_orchestration_cluster ~~~ step_management_plane"
+      "step_requirements ~~~ step_cloud_provider ~~~ step_network ~~~ step_compute ~~~ step_secondary_storage ~~~ step_object_storage ~~~ step_exposure ~~~ step_identity ~~~ step_orchestration_cluster ~~~ step_management_plane"
     );
   });
 
@@ -163,7 +163,7 @@ describe("all options diagram", () => {
     expect(all).toContain('compute__ecs -- "excludes" --x storage__opensearch');
     expect(all).toContain('storage__aurora -. "asks" .-> q_dbClass');
     expect(all).toContain(
-      'managementPlane__deploy -. "with Amazon ECS with Fargate, requires" .-> regions__1'
+      'compute__ecs -. "with Deploy the management plane, requires" .-> regions__1'
     );
     expect(all).toContain(
       'storage__opensearch -. "requires one of" .-> regions__2'

@@ -80,6 +80,8 @@
  * @property {string} label
  * @property {string=} description
  * @property {boolean=} default
+ * @property {Condition=} defaultWhen The option applies until the reader chooses, when the condition holds. Wins over `default`.
+ * @property {string=} because Finishes "Recommended because ...": why the engine recommends this option.
  * @property {string=} unavailable
  * @property {Requirement[]=} requires
  * @property {Condition=} excludes
@@ -93,6 +95,9 @@
  * @property {string} step
  * @property {string} label
  * @property {string} page The page that holds the choice panel of the question.
+ * @property {"requirements" | "preferences"=} phase Asked in the questionnaire. Without a phase, the answer follows from the others.
+ * @property {string=} why The text behind "Why is this important?" in the questionnaire.
+ * @property {{ page: string, anchor?: string }=} help The reference page, and the heading on it, that explains the options: "Help me choose" opens it.
  * @property {Condition=} appliesWhen
  * @property {string=} notApplicableReason
  * @property {Option[]} options
@@ -111,6 +116,12 @@
 
 /** @type {Step[]} */
 const steps = [
+  {
+    id: "requirements",
+    title: "Requirements",
+    page: "questionnaire",
+    questions: ["purpose", "optimize", "kubernetes"],
+  },
   {
     id: "cloud-provider",
     title: "Cloud provider",
@@ -175,6 +186,12 @@ const steps = [
  */
 const pages = [
   { id: "overview", path: "guided-deployment", title: "Guided deployment" },
+  {
+    id: "questionnaire",
+    path: "questionnaire",
+    title: "Requirements",
+    step: "requirements",
+  },
   {
     id: "cloud-provider",
     path: "cloud-provider",
@@ -301,14 +318,92 @@ const base = {
 
 /** @type {Question[]} */
 const questions = [
+  // Requirements: what the reader needs. These come first because they rule
+  // out options of the questions after them.
+  {
+    id: "purpose",
+    step: "requirements",
+    page: "questionnaire",
+    phase: "requirements",
+    label: "What is this deployment for?",
+    why: "Production needs TLS, backups, and database headroom. An evaluation doesn't, and skipping them is faster. This answer sets the defaults of the exposure, backup, and database questions.",
+    options: [
+      {
+        id: "evaluation",
+        label: "Evaluation or demonstration",
+        description: "You want to try Camunda quickly. Nothing depends on it.",
+      },
+      {
+        id: "production",
+        label: "Production",
+        description:
+          "Real workloads that need encryption in transit, backups, and room to grow.",
+      },
+    ],
+  },
+  {
+    id: "optimize",
+    step: "requirements",
+    page: "questionnaire",
+    help: { page: "secondary-storage", anchor: "choose-a-storage-family" },
+    phase: "requirements",
+    label: "Do you need Optimize?",
+    why: "Optimize needs search-based secondary storage. That rules out Amazon ECS with Fargate, which uses relational storage, and three or more regions, which require relational storage. It's asked before the number of regions for that reason.",
+    options: [
+      {
+        id: "no",
+        label: "No",
+        description: "Operate, Tasklist, and the APIs are enough.",
+        default: true,
+      },
+      {
+        id: "yes",
+        label: "Yes",
+        description: "Reporting and analytics on your processes.",
+      },
+    ],
+  },
+  {
+    id: "kubernetes",
+    step: "requirements",
+    page: "questionnaire",
+    help: { page: "compute", anchor: "compare-the-options" },
+    phase: "preferences",
+    label: "Does your team operate Kubernetes?",
+    why: "Amazon EKS gives the full platform and follows your Kubernetes tooling. Amazon ECS with Fargate runs containers without Kubernetes, with manual scaling. Your answer sets the recommended compute option; the earlier answers may already rule some out.",
+    options: [
+      {
+        id: "yes",
+        label: "Yes",
+        description: "You run Kubernetes and want Camunda to follow it.",
+      },
+      {
+        id: "no",
+        label: "No",
+        description: "You'd rather not operate Kubernetes.",
+      },
+      {
+        id: "any",
+        label: "No preference",
+        description: "Recommend whatever fits the requirements best.",
+      },
+    ],
+  },
+
   // Cloud provider
   {
     id: "cloud",
     step: "cloud-provider",
     page: "cloud-provider",
+    help: { page: "cloud-provider", anchor: "supported-cloud-providers" },
     label: "Which cloud provider do you deploy to?",
     options: [
-      { id: "aws", label: "Amazon Web Services (AWS)", default: true },
+      {
+        id: "aws",
+        label: "Amazon Web Services (AWS)",
+        default: true,
+        because: "the guided deployment covers AWS",
+      },
       {
         id: "openshift",
         label: "Red Hat OpenShift on AWS",
@@ -330,7 +425,13 @@ const questions = [
     id: "regions",
     step: "cloud-provider",
     page: "cloud-provider",
-    label: "How many regions do you need?",
+    help: {
+      page: "cloud-provider",
+      anchor: "decide-how-many-regions-you-need",
+    },
+    phase: "requirements",
+    label: "What must happen if a whole AWS region is lost?",
+    why: "Regions are the costliest decision to change later. This answer sets how many regions you run, and with that the zone layout and how the regions connect. Three regions need relational storage, which excludes Optimize.",
     options: [
       {
         id: "1",
@@ -353,6 +454,13 @@ const questions = [
         description:
           "Processing continues through the loss of a region. Requires relational secondary storage, which excludes Optimize.",
         regionCount: 3,
+        requires: [
+          {
+            needs: { optimize: ["no"] },
+            reason:
+              "Not available with Optimize: three regions use relational secondary storage",
+          },
+        ],
       },
     ],
   },
@@ -362,7 +470,10 @@ const questions = [
     id: "vpc",
     step: "network",
     page: "network",
+    help: { page: "network", anchor: "choose-the-vpc-source" },
+    phase: "requirements",
     label: "Where does the VPC come from?",
+    why: "An existing VPC has its own address plan, routing, and egress, which the deployment has to fit. If you have no network yet, the guide creates one.",
     options: [
       {
         id: "create",
@@ -386,12 +497,14 @@ const questions = [
     id: "link",
     step: "network",
     page: "network",
+    help: { page: "network", anchor: "choose-how-regions-connect" },
     label: "How do the regions connect?",
     appliesWhen: { regions: ["2", "3"] },
     notApplicableReason: "Only with two or more regions",
     options: [
       {
         id: "peering",
+        because: "two regions connect most simply with VPC peering",
         label: "VPC peering",
         description:
           "Two regions, and no cross-region network in place yet. Simpler to manage.",
@@ -441,6 +554,7 @@ const questions = [
     id: "compute",
     step: "compute",
     page: "compute",
+    help: { page: "compute", anchor: "compare-the-options" },
     label: "Where does the Orchestration Cluster run?",
     options: [
       {
@@ -448,6 +562,8 @@ const questions = [
         label: "Amazon EKS",
         description:
           "Kubernetes and the Helm chart, with the full platform. Block storage for each broker.",
+        defaultWhen: { kubernetes: ["yes", "any"] },
+        because: "you run Kubernetes or have no preference",
         diagram: {
           groups: [{ id: "compute", label: "Amazon EKS cluster" }],
           nodes: [
@@ -471,6 +587,20 @@ const questions = [
         description:
           "Containers without operating Kubernetes. Shared Amazon EFS storage for the brokers, manual scaling.",
         excludes: { storage: ["opensearch"] },
+        requires: [
+          {
+            needs: { optimize: ["no"] },
+            reason:
+              "Optimize isn't available with Amazon ECS: it uses relational secondary storage",
+          },
+          {
+            when: { managementPlane: ["deploy"] },
+            needs: { regions: ["1"] },
+            reason: "With the management plane, requires a single region",
+          },
+        ],
+        defaultWhen: { kubernetes: ["no"] },
+        because: "you'd rather not operate Kubernetes",
         diagram: {
           groups: [{ id: "compute", label: "Amazon ECS cluster (Fargate)" }],
           nodes: [
@@ -523,7 +653,13 @@ const questions = [
             needs: { regions: ["1"] },
             reason: "Requires a single region",
           },
+          {
+            needs: { managementPlane: ["none"] },
+            reason: "Camunda Hub isn't supported on Amazon EC2",
+          },
         ],
+        defaultWhen: { kubernetes: ["no"] },
+        because: "you'd rather not operate Kubernetes and need one region",
         excludes: { storage: ["aurora"] },
         diagram: {
           groups: [
@@ -555,13 +691,24 @@ const questions = [
     id: "storage",
     step: "secondary-storage",
     page: "secondary-storage",
+    help: { page: "secondary-storage", anchor: "choose-a-storage-family" },
+    phase: "preferences",
     label: "Which secondary storage does the cluster use?",
+    why: "Aurora PostgreSQL suits relational operations and moderate query loads. OpenSearch or Elasticsearch suits search-heavy and analytics-heavy workloads, and Optimize requires it.",
     options: [
       {
         id: "aurora",
         label: "Aurora PostgreSQL (RDBMS)",
         description:
           "Relational operations and moderate query workloads. The guided storage stage creates it.",
+        requires: [
+          {
+            needs: { optimize: ["no"] },
+            reason: "Optimize requires OpenSearch or Elasticsearch",
+          },
+        ],
+        defaultWhen: { optimize: ["no"] },
+        because: "your workload doesn't need search-heavy storage",
         diagram: {
           nodes: [
             {
@@ -647,6 +794,10 @@ const questions = [
     id: "dbClass",
     step: "secondary-storage",
     page: "secondary-storage",
+    help: {
+      page: "secondary-storage",
+      anchor: "choose-the-instance-class-before-you-grow",
+    },
     label: "Which Aurora instance class do you start with?",
     appliesWhen: { storage: ["aurora"] },
     notApplicableReason: "Only with Aurora PostgreSQL",
@@ -656,6 +807,7 @@ const questions = [
         label: "db.t3.medium",
         description: "A demonstration in one region. No Global Database.",
         default: true,
+        because: "this is an evaluation",
         requires: [
           {
             needs: { regions: ["1"] },
@@ -668,6 +820,8 @@ const questions = [
         id: "r6g",
         label: "db.r6g.large or another r-class",
         description: "A deployment that grows to a second region.",
+        defaultWhen: { purpose: ["production"] },
+        because: "this is a production deployment",
       },
       {
         id: "serverless",
@@ -682,6 +836,10 @@ const questions = [
     id: "backup",
     step: "object-storage",
     page: "object-storage",
+    help: {
+      page: "object-storage",
+      anchor: "understand-why-there-are-two-kinds",
+    },
     label: "Do you create a backup bucket?",
     options: [
       {
@@ -690,6 +848,7 @@ const questions = [
         description:
           "One bucket for the whole cluster, in the first region. Camunda writes its backups here and restores from here.",
         default: true,
+        because: "backups let you restore after losing data or a region",
         diagram: {
           nodes: [
             {
@@ -710,6 +869,8 @@ const questions = [
         label: "No backup bucket",
         description:
           "Camunda runs without backups, so you can't restore after losing data or a region.",
+        defaultWhen: { purpose: ["evaluation"], regions: ["1"] },
+        because: "this is a single-region evaluation",
       },
     ],
   },
@@ -719,6 +880,7 @@ const questions = [
     id: "tls",
     step: "exposure",
     page: "exposure",
+    help: { page: "exposure", anchor: "add-tls" },
     label: "How do users reach the web applications?",
     options: [
       {
@@ -726,6 +888,7 @@ const questions = [
         label: "Plain HTTP on port 80",
         description: "Open to the internet. Suited to a demonstration.",
         default: true,
+        because: "this is an evaluation",
         diagram: {
           edges: [{ from: "users", to: "web", label: "HTTP 80" }],
         },
@@ -735,6 +898,8 @@ const questions = [
         label: "HTTPS with your certificate and DNS name",
         description:
           "A certificate in AWS Certificate Manager and a DNS name that you control. Port 80 redirects to 443.",
+        defaultWhen: { purpose: ["production"] },
+        because: "production traffic needs encryption in transit",
         diagram: {
           nodes: [
             {
@@ -767,13 +932,19 @@ const questions = [
     id: "raftNlb",
     step: "exposure",
     page: "exposure",
-    label: "Do you create the internal load balancer for broker traffic?",
+    help: {
+      page: "exposure",
+      anchor: "create-the-internal-load-balancer-from-the-start",
+    },
+    phase: "preferences",
+    label: "Do you plan to add regions later?",
+    why: "Brokers of another region join through an internal load balancer. Adding it later can replace the Amazon ECS service, so creating it from the start avoids the disruption.",
     appliesWhen: { compute: ["ecs"] },
     notApplicableReason: "Only with Amazon ECS",
     options: [
       {
         id: "yes",
-        label: "Create it from the start",
+        label: "Yes, or I'm not sure: create the load balancer from the start",
         description:
           "Brokers of another region join through it. Adding it later can replace the ECS service.",
         default: true,
@@ -800,7 +971,7 @@ const questions = [
       },
       {
         id: "no",
-        label: "Not now",
+        label: "No, I stay in a single region",
         description: "A single region that you don't plan to grow.",
         requires: [
           {
@@ -818,7 +989,10 @@ const questions = [
     id: "auth",
     step: "identity",
     page: "identity",
+    help: { page: "identity", anchor: "choose-an-authentication-mode" },
+    phase: "requirements",
     label: "How do users and clients sign in?",
+    why: "Built-in users suit a standalone cluster or an evaluation. Camunda Hub and Management Identity need an external OIDC provider, so they require OIDC sign-in.",
     options: [
       {
         id: "basic",
@@ -826,6 +1000,12 @@ const questions = [
         description:
           "A standalone cluster, or an evaluation. Passwords are generated and stored in Secrets Manager.",
         default: true,
+        requires: [
+          {
+            needs: { managementPlane: ["none"] },
+            reason: "Camunda Hub and Management Identity need an OIDC provider",
+          },
+        ],
         diagram: {
           nodes: [
             {
@@ -869,6 +1049,7 @@ const questions = [
     id: "zones",
     step: "orchestration-cluster",
     page: "oc-zones",
+    help: { page: "oc-zones", anchor: "set-zones-brokers-and-replicas" },
     label: "How are brokers and replicas laid out over zones?",
     options: [
       {
@@ -922,7 +1103,10 @@ const questions = [
     id: "managementPlane",
     step: "management-plane",
     page: "management-plane",
-    label: "Do you deploy Camunda Hub and Management Identity?",
+    help: { page: "management-plane", anchor: "decide-what-you-deploy" },
+    phase: "requirements",
+    label: "Do you need Camunda Hub and Management Identity?",
+    why: "The management plane adds components and prerequisites: OIDC sign-in, and Amazon EKS or Amazon ECS (not Amazon EC2). With Amazon ECS it also requires a single region. Answering now keeps you from choosing something it rules out.",
     options: [
       {
         id: "none",
@@ -935,22 +1119,6 @@ const questions = [
         label: "Deploy the management plane",
         description:
           "Camunda Hub and Management Identity, once for several Orchestration Clusters, each with its own database.",
-        requires: [
-          {
-            needs: { auth: ["oidc"] },
-            reason:
-              "Requires OIDC sign-in: Camunda Hub and Management Identity need an OIDC provider",
-          },
-          {
-            needs: { compute: ["eks", "ecs"] },
-            reason: "Camunda Hub isn't supported on Amazon EC2",
-          },
-          {
-            when: { compute: ["ecs"] },
-            needs: { regions: ["1"] },
-            reason: "With Amazon ECS, requires a single region",
-          },
-        ],
         diagram: {
           groups: [
             {
@@ -994,7 +1162,10 @@ const questions = [
     id: "idp",
     step: "management-plane",
     page: "identity-provider",
+    help: { page: "identity-provider" },
+    phase: "requirements",
     label: "Which OIDC provider do the management plane and the clusters use?",
+    why: "Using your own provider means integrating it with each component. Deploying the provider of this guide adds a component to run, with a client already set up for each cluster.",
     appliesWhen: { managementPlane: ["deploy"] },
     notApplicableReason: "Only with the management plane",
     options: [
@@ -1020,10 +1191,32 @@ const questions = [
 ];
 
 /**
- * Quick lookups and the global order of the questions, which is the order of
- * the steps and, inside a step, the order of its questions.
+ * Quick lookups and the global order of the questions. Requirements come first
+ * because rules only look backwards: a requirement can rule out options of any
+ * later question, which the reader then never sees as a dead end. This order is
+ * independent of the order of the steps, which only groups the progress.
  */
-const questionOrder = steps.flatMap((step) => step.questions);
+const questionOrder = [
+  // Requirements: what rules options out.
+  "cloud",
+  "purpose",
+  "optimize",
+  "managementPlane",
+  "regions",
+  "auth",
+  "idp",
+  "vpc",
+  "link",
+  // Preferences and what follows from the requirements.
+  "kubernetes",
+  "compute",
+  "storage",
+  "dbClass",
+  "backup",
+  "tls",
+  "raftNlb",
+  "zones",
+];
 
 /** @type {Record<string, Question>} */
 const questionsById = Object.fromEntries(questions.map((q) => [q.id, q]));

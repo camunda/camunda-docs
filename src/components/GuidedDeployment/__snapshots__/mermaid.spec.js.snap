@@ -6,9 +6,9 @@ exports[`architecture diagram draws ECS in a single region 1`] = `
   users(["Users and clients"]):::external
   subgraph aws["AWS"]
     subgraph region_a["Region A"]
+      secrets_a["Secrets Manager, generated passwords"]
       lease_a[("S3 lease bucket, zone-a")]
       backup_a[("S3 backup bucket")]
-      secrets_a["Secrets Manager, generated passwords"]
       subgraph vpc_a["New VPC, three availability zones"]
         efs_a[("Amazon EFS (broker data)")]
         web_a["Application Load Balancer"]
@@ -25,6 +25,7 @@ exports[`architecture diagram draws ECS in a single region 1`] = `
       end
     end
   end
+  oc_a -.-> secrets_a
   brokers_a -->|"Broker data"| efs_a
   brokers_a -.->|"Node ID lease"| lease_a
   web_a -->|"REST, web applications"| oc_a
@@ -33,8 +34,7 @@ exports[`architecture diagram draws ECS in a single region 1`] = `
   oc_a -->|"Secondary storage"| db_a
   oc_a -.->|"Backups"| backup_a
   users -->|"HTTP 80"| web_a
-  raft_a -->|"Raft"| brokers_a
-  oc_a -.-> secrets_a"
+  raft_a -->|"Raft"| brokers_a"
 `;
 
 exports[`architecture diagram draws EKS in a single region 1`] = `
@@ -116,6 +116,16 @@ exports[`architecture diagram draws EKS in two regions with the management plane
       end
     end
   end
+  users -->|"Design and manage"| hub_a
+  hub_a -->|"Roles"| mi_a
+  hub_a -->|"REST, gRPC, health"| oc_a
+  hub_a -->|"REST, gRPC, health"| oc_b
+  hub_a --> mpdb_a
+  mi_a --> mpdb_a
+  hub_a -.->|"Sign-in"| idp_a
+  mi_a -.->|"Sign-in"| idp_a
+  oc_a -.->|"OIDC sign-in"| idp_a
+  oc_b -.->|"OIDC sign-in"| idp_a
   vpc_a <-->|"VPC peering"| vpc_b
   brokers_a -->|"Broker data"| ebs_a
   brokers_b -->|"Broker data"| ebs_b
@@ -132,15 +142,5 @@ exports[`architecture diagram draws EKS in two regions with the management plane
   users -->|"HTTPS 443"| web_a
   users -->|"HTTPS 443"| web_b
   cert_a -.->|"TLS"| web_a
-  cert_b -.->|"TLS"| web_b
-  oc_a -.->|"OIDC sign-in"| idp_a
-  oc_b -.->|"OIDC sign-in"| idp_a
-  users -->|"Design and manage"| hub_a
-  hub_a -->|"Roles"| mi_a
-  hub_a -->|"REST, gRPC, health"| oc_a
-  hub_a -->|"REST, gRPC, health"| oc_b
-  hub_a --> mpdb_a
-  mi_a --> mpdb_a
-  hub_a -.->|"Sign-in"| idp_a
-  mi_a -.->|"Sign-in"| idp_a"
+  cert_b -.->|"TLS"| web_b"
 `;

@@ -174,7 +174,12 @@ function resolve(choices) {
       }
     }
     if (value === undefined) {
-      const fallback = enabled.find((o) => o.option.default);
+      const fallback =
+        enabled.find(
+          (o) =>
+            o.option.defaultWhen &&
+            holds(o.option.defaultWhen, values, "strict")
+        ) ?? enabled.find((o) => o.option.default);
       if (fallback) {
         value = fallback.option.id;
         source = "default";
@@ -417,7 +422,94 @@ function billOfMaterials(resolution) {
   });
 }
 
+/**
+ * The questionnaire: the questions to ask, in order, and what is decided
+ * without asking. A question is asked when it has a phase, it applies, and at
+ * least two of its options are still enabled. The current question is the
+ * first one that the reader hasn't answered; once there is none, the
+ * questionnaire is done and `decided` holds the recommendation.
+ *
+ * @param {Resolution} resolution
+ */
+function questionnaire(resolution) {
+  const states = model.questionOrder.map((id) => resolution.questions[id]);
+  const asked = states.filter(
+    (s) =>
+      s.question.phase &&
+      s.applicable &&
+      s.options.filter((o) => o.enabled).length > 1
+  );
+  const current = asked.find((s) => s.source !== "chosen");
+  const decided = states
+    .filter((s) => s.applicable && s.value !== undefined)
+    .filter((s) => !asked.includes(s) || s.source === "chosen")
+    .map((s) => {
+      const option = findOption(s.question.id, s.value);
+      const affects = dependents(resolution, s.question.id);
+      return {
+        question: s.question,
+        option,
+        source: s.source,
+        asked: asked.includes(s),
+        /** The main reason, in a sentence. */
+        reason:
+          s.source === "chosen"
+            ? "You chose this."
+            : s.source === "only"
+              ? "The only option that fits your answers."
+              : option?.because
+                ? `Recommended because ${option.because}.`
+                : "The default of this guide.",
+        /** Options that your answers rule out, and why. */
+        ruledOut: s.options
+          .filter((o) => !o.enabled)
+          .map((o) => ({ label: o.option.label, reasons: o.reasons })),
+        /** Options that fit your answers too. */
+        alternatives: s.options
+          .filter((o) => o.enabled && o.option.id !== s.value)
+          .map((o) => o.option.label),
+        /** The decisions that change if this one changes. */
+        affects,
+        /** Whether the reader can change it without changing anything else. */
+        independent: affects.length === 0,
+      };
+    });
+  return {
+    asked: asked.map((s) => s.question.id),
+    current: current?.question.id,
+    done: current === undefined,
+    decided,
+  };
+}
+
+/**
+ * The decisions that change, or that stop holding, when a decision takes any
+ * of its other enabled options. Empty means the decision is independent.
+ *
+ * @param {Resolution} resolution
+ * @param {string} questionId
+ * @returns {string[]} Labels of the questions that change.
+ */
+function dependents(resolution, questionId) {
+  const state = resolution.questions[questionId];
+  /** @type {Set<string>} */
+  const changed = new Set();
+  for (const { option, enabled } of state.options) {
+    if (!enabled || option.id === state.value) continue;
+    const next = resolve(
+      choose(resolution.chosen, questionId, option.id).choices
+    );
+    for (const [id, value] of Object.entries(resolution.values)) {
+      if (id !== questionId && next.values[id] !== value) changed.add(id);
+    }
+  }
+  return model.questionOrder
+    .filter((id) => changed.has(id))
+    .map((id) => model.questionsById[id].label);
+}
+
 module.exports = {
+  questionnaire,
   holds,
   findOption,
   resolve,

@@ -139,62 +139,104 @@ describe("option filtering", () => {
     expect(engine.resolve({ regions: "2" }).values.zones).toBe("3-3");
   });
 
-  it("applies the management plane rules", () => {
+  it("applies the management plane rules to the options that follow it", () => {
     const ecsDual = optionStates(
-      { regions: "2", compute: "ecs", auth: "oidc" },
-      "managementPlane"
+      { regions: "2", managementPlane: "deploy" },
+      "compute"
     );
-    expect(ecsDual.deploy.reasons).toEqual([
-      "With Amazon ECS, requires a single region",
+    expect(ecsDual.ecs.reasons).toEqual([
+      "With the management plane, requires a single region",
     ]);
-    const eksDual = optionStates(
-      { regions: "2", compute: "eks", auth: "oidc" },
-      "managementPlane"
-    );
-    expect(eksDual.deploy.enabled).toBe(true);
-    const ec2 = optionStates(
-      { compute: "ec2", auth: "oidc" },
-      "managementPlane"
-    );
-    expect(ec2.deploy.reasons).toEqual([
+    expect(ecsDual.eks.enabled).toBe(true);
+    const ec2 = optionStates({ managementPlane: "deploy" }, "compute");
+    expect(ec2.ec2.reasons).toEqual([
       "Camunda Hub isn't supported on Amazon EC2",
     ]);
+    expect(
+      optionStates({ managementPlane: "deploy" }, "compute").ecs.enabled
+    ).toBe(true);
   });
 });
 
-describe("identity before the management plane", () => {
-  it("disables the management plane with basic sign-in, and enables it with OIDC", () => {
-    const basic = optionStates(
-      { compute: "ecs", auth: "basic" },
-      "managementPlane"
+describe("requirements before preferences", () => {
+  it("asks the management plane before sign-in and compute", () => {
+    const order = model.questionOrder;
+    expect(order.indexOf("managementPlane")).toBeLessThan(
+      order.indexOf("auth")
     );
-    expect(basic.deploy).toMatchObject({
-      enabled: false,
-      reasons: [
-        "Requires OIDC sign-in: Camunda Hub and Management Identity need an OIDC provider",
-      ],
-    });
-    // Basic is the default, so the management plane is off until the reader picks OIDC.
-    expect(
-      optionStates({ compute: "ecs" }, "managementPlane").deploy.enabled
-    ).toBe(false);
-    expect(
-      optionStates({ compute: "ecs", auth: "oidc" }, "managementPlane").deploy
-        .enabled
-    ).toBe(true);
+    expect(order.indexOf("managementPlane")).toBeLessThan(
+      order.indexOf("compute")
+    );
+    expect(order.indexOf("optimize")).toBeLessThan(order.indexOf("regions"));
+    expect(order.indexOf("managementPlane")).toBeLessThan(
+      order.indexOf("regions")
+    );
   });
 
-  it("clears the management plane when sign-in goes back to basic, and says so", () => {
+  it("makes OIDC the only sign-in with the management plane", () => {
+    const states = optionStates({ managementPlane: "deploy" }, "auth");
+    expect(states.basic.reasons).toEqual([
+      "Camunda Hub and Management Identity need an OIDC provider",
+    ]);
+    const auth = engine.resolve({ managementPlane: "deploy" }).questions.auth;
+    expect(auth.value).toBe("oidc");
+    expect(auth.source).toBe("only");
+  });
+
+  it("clears the identity provider when the management plane goes back to none", () => {
     const { choices, cleared } = engine.choose(
-      { compute: "ecs", auth: "oidc", managementPlane: "deploy", idp: "guide" },
-      "auth",
-      "basic"
+      { managementPlane: "deploy", auth: "oidc", idp: "guide" },
+      "managementPlane",
+      "none"
     );
-    expect(choices).toEqual({ compute: "ecs", auth: "basic" });
-    expect(cleared.map((c) => c.question)).toEqual(["managementPlane", "idp"]);
-    expect(engine.describeCleared(cleared[0])).toBe(
-      'Management plane: "Deploy the management plane" was cleared. Requires OIDC sign-in: Camunda Hub and Management Identity need an OIDC provider. It\'s now "No management plane".'
+    expect(choices).toEqual({ managementPlane: "none", auth: "oidc" });
+    expect(cleared.map((c) => c.question)).toEqual(["idp"]);
+  });
+
+  it("rules out ECS and Aurora when the reader needs Optimize", () => {
+    const compute = optionStates({ optimize: "yes" }, "compute");
+    expect(compute.ecs.reasons).toContain(
+      "Optimize isn't available with Amazon ECS: it uses relational secondary storage"
     );
+    const resolution = engine.resolve({ optimize: "yes", kubernetes: "no" });
+    expect(resolution.values.compute).toBe("ec2");
+    expect(resolution.values.storage).toBe("opensearch");
+    expect(resolution.questions.storage.source).toBe("only");
+  });
+
+  it("rules out three regions when the reader needs Optimize", () => {
+    expect(optionStates({ optimize: "yes" }, "regions")["3"].reasons).toEqual([
+      "Not available with Optimize: three regions use relational secondary storage",
+    ]);
+    expect(optionStates({ optimize: "no" }, "regions")["3"].enabled).toBe(true);
+  });
+
+  it("recommends compute from the answers", () => {
+    expect(engine.resolve({ kubernetes: "yes" }).values.compute).toBe("eks");
+    expect(engine.resolve({ kubernetes: "any" }).values.compute).toBe("eks");
+    const noKubernetes = engine.resolve({ kubernetes: "no" });
+    expect(noKubernetes.values.compute).toBe("ecs");
+    expect(noKubernetes.questions.compute.source).toBe("default");
+    // Hub in two regions rules out ECS and EC2: Kubernetes is the only option.
+    const hub = engine.resolve({
+      kubernetes: "no",
+      regions: "2",
+      managementPlane: "deploy",
+    });
+    expect(hub.values.compute).toBe("eks");
+    expect(hub.questions.compute.source).toBe("only");
+  });
+
+  it("sets production defaults from the purpose", () => {
+    const production = engine.resolve({ purpose: "production" }).values;
+    expect(production).toMatchObject({ tls: "https", backup: "create" });
+    const evaluation = engine.resolve({ purpose: "evaluation" }).values;
+    expect(evaluation).toMatchObject({ tls: "http", backup: "none" });
+    // Before the reader answers, the defaults of the page stay.
+    expect(engine.resolve({}).values).toMatchObject({
+      tls: "http",
+      backup: "create",
+    });
   });
 });
 
@@ -204,14 +246,12 @@ describe("invalidation of later choices", () => {
       regions: "1",
       compute: "ec2",
       storage: "opensearch",
-      auth: "oidc",
     };
     expect(engine.resolve(start).dropped).toEqual([]);
 
     const { choices, cleared } = engine.choose(start, "regions", "2");
     expect(choices).toEqual({
       regions: "2",
-      auth: "oidc",
       storage: "opensearch",
     });
     expect(cleared).toEqual([
@@ -232,24 +272,14 @@ describe("invalidation of later choices", () => {
       storage: "aurora",
       dbClass: "t3",
       raftNlb: "no",
-      auth: "oidc",
-      managementPlane: "deploy",
-      idp: "own",
     };
     const { choices, cleared } = engine.choose(start, "regions", "2");
     expect(choices).toEqual({
       regions: "2",
       compute: "ecs",
       storage: "aurora",
-      auth: "oidc",
     });
-    expect(cleared.map((c) => c.question)).toEqual([
-      "dbClass",
-      "raftNlb",
-      "managementPlane",
-      "idp",
-    ]);
-    expect(cleared[3].reason).toBe("Only with the management plane");
+    expect(cleared.map((c) => c.question)).toEqual(["dbClass", "raftNlb"]);
   });
 
   it("clears an answer to a question that no longer applies", () => {
@@ -386,5 +416,89 @@ describe("flow and progress", () => {
         true
       );
     }
+  });
+});
+
+describe("questionnaire", () => {
+  it("asks the requirements first and skips what has one option left", () => {
+    const start = engine.questionnaire(engine.resolve({}));
+    expect(start.asked.slice(0, 5)).toEqual([
+      "purpose",
+      "optimize",
+      "managementPlane",
+      "regions",
+      "auth",
+    ]);
+    expect(start.current).toBe("purpose");
+    expect(start.done).toBe(false);
+    const hub = engine.questionnaire(
+      engine.resolve({ managementPlane: "deploy" })
+    );
+    expect(hub.asked).not.toContain("auth");
+    const auth = hub.decided.find((d) => d.question.id === "auth");
+    expect(auth?.reason).toBe("The only option that fits your answers.");
+    expect(auth?.ruledOut[0].reasons).toEqual([
+      "Camunda Hub and Management Identity need an OIDC provider",
+    ]);
+  });
+
+  it("is done once every asked question is answered, and explains the recommendation", () => {
+    let choices = {};
+    for (let i = 0; i < 30; i++) {
+      const { current } = engine.questionnaire(engine.resolve(choices));
+      if (!current) break;
+      const state = engine.resolve(choices).questions[current];
+      const option =
+        state.options.find((o) => o.enabled && o.option.id === state.value) ??
+        state.options.find((o) => o.enabled);
+      choices = engine.choose(choices, current, option?.option.id).choices;
+    }
+    const result = engine.questionnaire(engine.resolve(choices));
+    expect(result.done).toBe(true);
+    expect(result.decided.length).toBeGreaterThan(5);
+  });
+
+  it("says why each decision was selected and what else was possible", () => {
+    const result = engine.questionnaire(
+      engine.resolve({
+        kubernetes: "no",
+        purpose: "production",
+        optimize: "no",
+        managementPlane: "none",
+        regions: "1",
+      })
+    );
+    const compute = result.decided.find((d) => d.question.id === "compute");
+    expect(compute?.option?.id).toBe("ecs");
+    expect(compute?.reason).toBe(
+      "Recommended because you'd rather not operate Kubernetes."
+    );
+    expect(compute?.alternatives).toEqual(["Amazon EKS", "Amazon EC2"]);
+  });
+
+  it("marks decisions that nothing depends on as independent", () => {
+    const decided = engine.questionnaire(
+      engine.resolve({
+        purpose: "production",
+        optimize: "no",
+        managementPlane: "none",
+        regions: "1",
+        auth: "basic",
+        vpc: "create",
+        kubernetes: "yes",
+        storage: "aurora",
+        raftNlb: "yes",
+      })
+    ).decided;
+    const byId = Object.fromEntries(decided.map((d) => [d.question.id, d]));
+    for (const id of ["vpc", "backup", "tls", "dbClass"]) {
+      expect([id, byId[id].independent]).toEqual([id, true]);
+    }
+    expect(byId.regions.independent).toBe(false);
+    expect(byId.regions.affects).toContain(
+      "How are brokers and replicas laid out over zones?"
+    );
+    expect(byId.compute.independent).toBe(false);
+    expect(byId.purpose.independent).toBe(false);
   });
 });
