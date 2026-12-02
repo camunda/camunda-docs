@@ -20,28 +20,26 @@ The time between a process instance finishing and being moved to a dated index c
 
 ## Archive by ID
 
+Archiving by ID moves the documents in small batches, not all at once. It uses fewer resources, which improves stability. The data moves to the same dated indices (for example, `operate-variable_2020-01-01`).
+
+Archiving by ID and the `rolloverBatchSize` default depend on the 8.8 patch:
+
+| Patch              | Archiving by ID                                       | `rolloverBatchSize` default |
+| ------------------ | ----------------------------------------------------- | --------------------------- |
+| 8.8.22 and earlier | Not available                                         | 100                         |
+| 8.8.23 to 8.8.28   | Off by default (`archiveByIdEnabled: false`)          | 100                         |
+| 8.8.29 to 8.8.42   | On by default (`archiveByIdEnabled: true`)            | 500, or 100 when off        |
+| 8.8.43 and later   | Always on. The exporter ignores `archiveByIdEnabled`. | 500                         |
+
 :::warning
-Archiving by ID depends on the 8.8 patch:
+On 8.8.23 to 8.8.28, do not enable archiving by ID when the Operate and Tasklist indices have more than one shard. These patches archive incorrectly in this case.
+:::
 
-- 8.8.22 and earlier: archiving by ID is not available.
-- 8.8.23 to 8.8.28: `archiveByIdEnabled` is `false` by default. Do not enable it when Elasticsearch or OpenSearch use more than one shard for the Operate and Tasklist indices. These patches archive incorrectly in this case.
-- 8.8.29 to 8.8.42: `archiveByIdEnabled` is `true` by default.
-- 8.8.43 and later: archiving by ID is always on. The exporter ignores `archiveByIdEnabled`.
-  :::
+`rolloverBatchSize` sets the number of process instances in each archiver run. `reindexBatchSize` sets the number of documents in each batch. When archiving by ID is on, set `rolloverBatchSize` to 500 or higher.
 
-With archiving by ID, archiving moves documents in small, targeted batches instead of all matching records at once. Archiving continues incrementally until every document for the selected process instances reaches the relevant dated indices.
+The Helm chart sets `rolloverBatchSize` to 100. On 8.8.29 and later, set `orchestration.history.rolloverBatchSize` to 500 or higher.
 
-The core archiving concept is unchanged: data still moves to the same dated destination indices (for example, `operate-variable_2020-01-01`). Archiving by ID uses fewer resources, which improves stability.
-
-`rolloverBatchSize` controls how many process instances are selected per run, and `reindexBatchSize` controls how many individual Elasticsearch/OpenSearch documents are archived in each targeted batch. The default of `rolloverBatchSize` depends on the 8.8 patch:
-
-- 8.8.28 and earlier: 100.
-- 8.8.29 to 8.8.42: 500 with archiving by ID, and 100 without it.
-- 8.8.43 and later: 500.
-
-With archiving by ID, keep `rolloverBatchSize` at 500 or higher. On 8.8.23 to 8.8.28, set it explicitly. The Helm chart sets `rolloverBatchSize` to 100, so set `orchestration.history.rolloverBatchSize` to 500 or higher.
-
-See [history archiving settings](/self-managed/components/orchestration-cluster/zeebe/exporters/camunda-exporter.md?configuration=history#options) for the full configuration reference.
+See [history archiving settings](/self-managed/components/orchestration-cluster/zeebe/exporters/camunda-exporter.md?configuration=history#options) for all options.
 
 ## Data cleanup
 
