@@ -30,12 +30,13 @@ Use secrets to avoid exposing your GitLab access token as plain text. See [manag
 
 ### HTTP endpoint
 
-Configure the GitLab instance and the credentials the connector uses for all operations.
+Choose a reusable **Authentication credential**, or configure the GitLab instance and the credentials the connector uses for all operations in the task.
 
-| Property            | Type   | Required | Description                                                                        | Example                      |
-| :------------------ | :----- | :------- | :--------------------------------------------------------------------------------- | :--------------------------- |
-| GitLab base URL     | String | Yes      | The base URL of your GitLab instance. Must start with `http://` or `https://`.     | `https://gitlab.example.com` |
-| GitLab access token | String | Yes      | The access token used to authenticate requests, sent to GitLab as `PRIVATE-TOKEN`. | `{{secrets.GITLAB_TOKEN}}`   |
+| Property                  | Type          | Required                                             | Description                                                                                                                                                                                                                                   | Example                      |
+| :------------------------ | :------------ | :--------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------- |
+| Authentication credential | Configuration | No                                                   | A reusable GitLab credential. If you select a credential, you don't need to enter the **GitLab base URL** and **GitLab access token** in the task. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                              |
+| GitLab base URL           | String        | Yes, if no **Authentication credential** is selected | The base URL of your GitLab instance. Must start with `http://` or `https://`.                                                                                                                                                                | `https://gitlab.example.com` |
+| GitLab access token       | String        | Yes, if no **Authentication credential** is selected | The access token used to authenticate requests, sent to GitLab as `PRIVATE-TOKEN`.                                                                                                                                                            | `{{secrets.GITLAB_TOKEN}}`   |
 
 ## Operations
 
@@ -178,19 +179,19 @@ Create a file in a project repository. Uses the GitLab API [Create new file in r
 
 ##### Input parameters
 
-| Property            | Type    | Required | Description                                                                            | Example            |
-| :------------------ | :------ | :------- | :------------------------------------------------------------------------------------- | :----------------- |
-| Project ID          | String  | Yes      | The global ID or URL-encoded path of the project owned by the authenticated user.      |                    |
-| Branch name         | String  | Yes      | The name of the new branch to modify the file in. The commit is added to this branch.  |                    |
-| Commit message      | String  | Yes      | The message of the commit that modifies the file.                                      |                    |
-| File content        | Text    | Yes      | The content of the file.                                                               |                    |
-| File path           | String  | Yes      | The URL-encoded full path to the file.                                                 | `lib%2Fclass%2Erb` |
-| Author email        | String  | No       | The commit author's email address.                                                     |                    |
-| Author name         | String  | No       | The commit author's name.                                                              |                    |
-| Encoding            | String  | No       | Change the encoding to `base64`. GitLab's default is `text`.                           |                    |
-| Execute file mode   | Boolean | No       | Enables or disables the `execute` flag on the file. The default is `false`.            |                    |
-| Start branch        | String  | No       | The name of the base branch to start the new branch from.                              |                    |
-| Allow collaboration | Boolean | No       | Allow commits from members who can merge to the target branch. The default is `false`. |                    |
+| Property            | Type    | Required | Description                                                                           | Example            |
+| :------------------ | :------ | :------- | :------------------------------------------------------------------------------------ | :----------------- |
+| Project ID          | String  | Yes      | The global ID or URL-encoded path of the project owned by the authenticated user.     |                    |
+| Branch name         | String  | Yes      | The name of the new branch to modify the file in. The commit is added to this branch. |                    |
+| Commit message      | String  | Yes      | The message of the commit that modifies the file.                                     |                    |
+| File content        | Text    | Yes      | The content of the file.                                                              |                    |
+| File path           | String  | Yes      | The URL-encoded full path to the file.                                                | `lib%2Fclass%2Erb` |
+| Author email        | String  | No       | The commit author's email address.                                                    |                    |
+| Author name         | String  | No       | The commit author's name.                                                             |                    |
+| Encoding            | String  | No       | Change the encoding to `base64`. GitLab's default is `text`.                          |                    |
+| Execute file mode   | Boolean | No       | Enables or disables the `execute` flag on the file. The default is `false`.           |                    |
+| Start branch        | String  | No       | The name of the base branch to start the new branch from.                             |                    |
+| Allow collaboration | Boolean | No       | Has no effect. The connector doesn't send this value to GitLab.                       |                    |
 
 #### Get file from repository
 
@@ -240,7 +241,7 @@ Create a merge request in a project. Uses the GitLab API [Create merge request](
 | Assignee IDs         | String  | No       | The IDs of the users to assign the merge request to, as an array of numbers.                                                                  |         |
 | Description          | String  | No       | The description of the merge request.                                                                                                         |         |
 | Labels               | String  | No       | The labels for the merge request, as a comma-separated list.                                                                                  |         |
-| Milestone ID         | String  | No       | The ID of a milestone to assign the merge request to.                                                                                         |         |
+| Milestone ID         | String  | No       | Doesn't set a milestone. The template stores this value in the same input as **Assignee IDs**, so leave this field empty.                     |         |
 | Remove source branch | Boolean | No       | Indicates whether the merge request removes the source branch when merging. The default is `false`.                                           |         |
 | Reviewer IDs         | String  | No       | The IDs of the users to set as reviewers of the merge request, as an array of numbers.                                                        |         |
 | Squash               | Boolean | No       | Indicates whether commits are squashed into a single commit when merging. Project settings might override this value. The default is `false`. |         |
