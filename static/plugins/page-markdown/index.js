@@ -84,17 +84,20 @@ async function resolvePartialImports(
 // content root) are written against the source tree, but the export lives at
 // the page's permalink, so they would point at missing files. Rewrite those
 // that resolve to another doc in the same version to that doc's absolute .md
-// URL. External URLs, anchors and static assets are left alone.
+// URL, or to its HTML URL when that doc has no export (draft, ignored).
+// External URLs, anchors and static assets are left alone.
 function rewriteDocLinks(
   content,
   sourcePath,
-  { sourceToPermalink, contentRoot, siteUrl }
+  { sourceToPermalink, contentRoot, siteUrl, noExport = new Set() }
 ) {
   return content.replace(
     /\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g,
     (whole, target, title) => {
       if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(target)) return whole;
-      const [pathPart, hash = ""] = target.split(/(?=#)/);
+      // Keep the query string and fragment out of the extension check and
+      // doc lookup, then re-append them to the rewritten URL.
+      const [, pathPart, suffix = ""] = target.match(/^([^?#]*)([?#].*)?$/);
       if (!/\.mdx?$/.test(pathPart)) return whole;
       const decoded = decodeURI(pathPart);
       const absolute = decoded.startsWith("/")
@@ -102,7 +105,10 @@ function rewriteDocLinks(
         : resolve(dirname(sourcePath), decoded);
       const permalink = sourceToPermalink.get(absolute);
       if (!permalink) return whole;
-      return `](${siteUrl}${permalink.replace(/\/+$/, "")}.md${hash}${title})`;
+      const base = `${siteUrl}${permalink.replace(/\/+$/, "")}`;
+      // Docs without a Markdown export link to their HTML page instead.
+      const url = noExport.has(absolute) ? `${base}/` : `${base}.md`;
+      return `](${url}${suffix}${title})`;
     }
   );
 }
@@ -161,12 +167,17 @@ module.exports = function pageMarkdownPlugin(context, opts = {}) {
         if (plugin.name !== "docusaurus-plugin-content-docs") continue;
         for (const version of plugin.content?.loadedVersions ?? []) {
           const sourceToPermalink = new Map();
+          const noExport = new Set();
           const contentRoot = resolve(siteDir, version.contentPath);
           for (const doc of version.docs) {
-            sourceToPermalink.set(
-              doc.source.replace(/^@site\//, `${siteDir}/`),
-              doc.permalink
-            );
+            const source = doc.source.replace(/^@site\//, `${siteDir}/`);
+            sourceToPermalink.set(source, doc.permalink);
+            if (
+              doc.frontMatter?.draft ||
+              ignoreRegExps.some((re) => re.test(doc.id))
+            ) {
+              noExport.add(source);
+            }
           }
           for (const doc of version.docs) {
             if (doc.frontMatter?.draft) continue;
@@ -175,7 +186,12 @@ module.exports = function pageMarkdownPlugin(context, opts = {}) {
               doc,
               versionLabel: version.label,
               isLast: version.isLast,
-              linkContext: { sourceToPermalink, contentRoot, siteUrl: url },
+              linkContext: {
+                sourceToPermalink,
+                noExport,
+                contentRoot,
+                siteUrl: url,
+              },
             });
           }
         }

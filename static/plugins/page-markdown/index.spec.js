@@ -66,6 +66,39 @@ describe("rewriteDocLinks", () => {
     );
   });
 
+  it("preserves query strings and fragments", () => {
+    expect(
+      rewriteDocLinks(
+        "[o](./agentic-orchestration/overview.md?configuration=history#options)",
+        source,
+        ctx
+      )
+    ).toBe(
+      "[o](https://docs.camunda.io/docs/components/agentic-orchestration/overview.md?configuration=history#options)"
+    );
+  });
+
+  it("links to the HTML page when the target has no Markdown export", () => {
+    const spec = "/site/docs/apis-tools/specifications/api.md";
+    const withSpec = {
+      ...ctx,
+      sourceToPermalink: new Map([
+        ...ctx.sourceToPermalink,
+        [spec, "/docs/apis-tools/specifications/api/"],
+      ]),
+      noExport: new Set([spec]),
+    };
+    expect(
+      rewriteDocLinks(
+        "[API](/apis-tools/specifications/api.md#intro)",
+        source,
+        withSpec
+      )
+    ).toBe(
+      "[API](https://docs.camunda.io/docs/apis-tools/specifications/api/#intro)"
+    );
+  });
+
   it("resolves root-absolute doc links against the content root", () => {
     expect(
       rewriteDocLinks(
