@@ -21,14 +21,19 @@ The time between a process instance finishing and being moved to a dated index c
 ## Archive by ID
 
 :::warning
-Enable `archiveByIdEnabled` only on Camunda 8.8.29 or later. Earlier 8.8 patches have a known issue that causes incorrect archiving when Elasticsearch or OpenSearch use more than one shard for the Operate and Tasklist indices.
-:::
+Archiving by ID depends on the 8.8 patch:
 
-When `archiveByIdEnabled` is `true` (the default), archiving moves documents in small, targeted batches instead of all matching records at once. Archiving continues incrementally until every document for the selected process instances reaches the relevant dated indices.
+- 8.8.22 and earlier: archiving by ID is not available.
+- 8.8.23 to 8.8.28: `archiveByIdEnabled` is `false` by default. Do not enable it when Elasticsearch or OpenSearch use more than one shard for the Operate and Tasklist indices. These patches archive incorrectly in this case.
+- 8.8.29 to 8.8.42: `archiveByIdEnabled` is `true` by default.
+- 8.8.43 and later: archiving by ID is always on. The exporter ignores `archiveByIdEnabled`.
+  :::
+
+With archiving by ID, archiving moves documents in small, targeted batches instead of all matching records at once. Archiving continues incrementally until every document for the selected process instances reaches the relevant dated indices.
 
 The core archiving concept is unchanged: data still moves to the same dated destination indices (for example, `operate-variable_2020-01-01`). Archiving by ID uses fewer resources, which improves stability.
 
-`rolloverBatchSize` controls how many process instances are selected per run, and `reindexBatchSize` controls how many individual Elasticsearch/OpenSearch documents are archived in each targeted batch. When `archiveByIdEnabled` is `true`, `rolloverBatchSize` defaults to 500 (and to 100 when `false`); keep `rolloverBatchSize` at 500 or higher to maintain a healthy pipeline of data.
+`rolloverBatchSize` controls how many process instances are selected per run, and `reindexBatchSize` controls how many individual Elasticsearch/OpenSearch documents are archived in each targeted batch. With archiving by ID, `rolloverBatchSize` defaults to 500, and without it to 100. With archiving by ID, keep `rolloverBatchSize` at 500 or higher. The Helm chart sets `rolloverBatchSize` to 100, so set `orchestration.history.rolloverBatchSize` to 500 or higher.
 
 See [history archiving settings](/self-managed/components/orchestration-cluster/zeebe/exporters/camunda-exporter.md?configuration=history#options) for the full configuration reference.
 
