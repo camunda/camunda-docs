@@ -50,16 +50,41 @@ Collectively, these changes consolidate overlapping functionality, align configu
 
 The following key changes were also released as part of an 8.7.x patch release.
 
-| Patch release                                                       | Artifact   | Type            | Key change                                                                                                       |
-| :------------------------------------------------------------------ | :--------- | :-------------- | :--------------------------------------------------------------------------------------------------------------- |
-| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)    | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)  |
-| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)    | Core       | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                   |
-| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)    | Core       | Regression      | [Multi-instance sub-process output mapping variable scope regression](#multi-instance-output-mapping-regression) |
-| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)    | Core       | Regression      | [Output mapping behavior change for object variables](#output-mapping-behavior-change)                           |
-| [8.7.28](https://github.com/camunda/connectors/releases/tag/8.7.28) | Connectors | Breaking change | [Intrinsic function allow-list](#connector-intrinsic-function-allow-list)                                        |
-| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)    | Core       | Breaking change | [`getMessageKeys()` removed from the exporter record](#getmessagekeys-removed-from-the-exporter-record)          |
-| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)    | Core       | Change          | [Message TTL cleanup batch size pacing change](#message-ttl-cleanup-batch-size-pacing-change)                    |
-| [8.7.25](https://github.com/camunda/connectors/releases/tag/8.7.25) | Connectors | Breaking change | [Connector secret filter](#connector-secret-filter)                                                              |
+| Patch release                                                             | Artifact   | Type            | Key change                                                                                                       |
+| :------------------------------------------------------------------------ | :--------- | :-------------- | :--------------------------------------------------------------------------------------------------------------- |
+| [8.7.47](https://github.com/camunda/camunda/releases/tag/8.7.47)          | Core       | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                       |
+| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)  |
+| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core       | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                   |
+| [8.7.33](https://github.com/camunda/camunda/releases/tag/8.7.33-optimize) | Optimize   | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                       |
+| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)          | Core       | Regression      | [Multi-instance sub-process output mapping variable scope regression](#multi-instance-output-mapping-regression) |
+| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)          | Core       | Regression      | [Output mapping behavior change for object variables](#output-mapping-behavior-change)                           |
+| [8.7.28](https://github.com/camunda/connectors/releases/tag/8.7.28)       | Connectors | Breaking change | [Intrinsic function allow-list](#connector-intrinsic-function-allow-list)                                        |
+| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)          | Core       | Breaking change | [`getMessageKeys()` removed from the exporter record](#getmessagekeys-removed-from-the-exporter-record)          |
+| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)          | Core       | Change          | [Message TTL cleanup batch size pacing change](#message-ttl-cleanup-batch-size-pacing-change)                    |
+| [8.7.25](https://github.com/camunda/connectors/releases/tag/8.7.25)       | Connectors | Breaking change | [Connector secret filter](#connector-secret-filter)                                                              |
+
+### Schema location hints in BPMN and DMN models are ignored {#schema-location-hints-ignored}
+
+Starting with Camunda 8.7.47 and Optimize 8.7.33, Camunda validates BPMN and DMN models only against the schemas it ships with, and ignores the `xsi:schemaLocation` and `xsi:noNamespaceSchemaLocation` attributes in models.
+
+You're affected if:
+
+- Your BPMN models carry `xsi:schemaLocation` hints for a schema they rely on, for example for default values of attributes the model leaves out. Camunda then rejects or reads such a model differently. If Camunda can't read a deployed model after the update, its partition fails, and Optimize stops importing process definitions.
+
+  Check and fix these models before you update. For each affected model, change it so it no longer relies on the hinted schema, and deploy it as a new version. [Migrate](/components/concepts/process-instance-migration.md) the running instances of the old version, or let them complete. Then [delete the old version](/components/concepts/resource-deletion.md).
+
+  If you can't fix the models before you update, enable the setting that follows schema location hints, for both Zeebe (`zeebe.broker.experimental.engine.bpmn.followSchemaLocationHints`) and Optimize (`zeebe.followSchemaLocationHints`), before you update. Disable it once you've deleted the old versions.
+
+  If a partition fails or Optimize stops importing process definitions after the update, enable the setting for that component and restart it. Then fix the models as described above.
+
+  DMN models have no such setting. Camunda rejects a DMN model that relies on such hints, or raises an incident when it evaluates one, so fix those before you update.
+
+- Your models carry `xsi:schemaLocation` hints for your own extension namespaces, and you rely on Camunda to reject models whose extensions don't match those schemas. Camunda now deploys these models. Validate those extensions in your own tooling instead, for example in your CI pipeline.
+- Your application embeds zeebe-bpmn-model (for example through the Zeebe Java client) or dmn-scala, and takes the XML parser (`javax.xml.parsers.DocumentBuilderFactory`) and the schema factory (`javax.xml.validation.SchemaFactory`) from different libraries, for example by adding Apache Xerces and overriding only one of them. Reading models then fails. Take both from the same library.
+
+[Zeebe setting to follow schema location hints](/self-managed/zeebe-deployment/configuration/broker.md#zeebebrokerexperimentalenginebpmn)
+
+[Optimize setting to follow schema location hints](/self-managed/optimize-deployment/configuration/system-configuration-platform-8.md#general-settings)
 
 ### Connector secret filter {#connector-secret-filter}
 
