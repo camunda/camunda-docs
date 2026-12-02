@@ -124,7 +124,7 @@ The pre-filled **Result expression** returns the ID of the created shipment:
 ={shipmentId: response.body.id}
 ```
 
-To also get the ID of a [rate](https://docs.easypost.com/docs/shipments/rates) for the shipment, which you need to buy it, replace the **Result expression**. For example, to select the rate of the `Priority` service. The available service names depend on the carrier, and `[1]` fails when no rate matches:
+To also get the ID of a [rate](https://docs.easypost.com/docs/shipments/rates) for the shipment, which you need to buy it, replace the **Result expression**. For example, the following expression selects the rate of the `Priority` service. The available service names depend on the carrier. If no rate matches, `priorityRate[1]` returns `null`:
 
 ```feel
 ={priorityRate: response.body.rates[item.service = "Priority"], shipmentId: priorityRate[1].shipment_id, rateId: priorityRate[1].id}
