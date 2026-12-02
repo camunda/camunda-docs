@@ -32,7 +32,7 @@ async function exported(pagePath) {
 }
 
 const TAGS =
-  /<\/?(GuidedProgress|GuidedNext|GuidedWhen|ChoicePanel|ChoiceSummary|FollowsFromChoices|ChosenNote|YourArchitecture|AllOptions|Options[A-Z]\w*|Rules|Examples|LinkKeys|DefaultArchitecture)\b/;
+  /<\/?(GuidedProgress|GuidedNext|GuidedWhen|ChoicePanel|ChoiceSummary|FollowsFromChoices|ChosenNote|Recommendation|YourArchitecture|AllOptions|Options[A-Z]\w*|Rules|Examples|References|LinkKeys|DefaultArchitecture)\b/;
 
 describe("Markdown export of the guided pages", () => {
   it.each(model.pages.map((page) => [page.id, page.path]))(
@@ -57,6 +57,8 @@ describe("Markdown export of the guided pages", () => {
   it("holds the options and rules of every question on its page", async () => {
     for (const question of model.questions) {
       const text = await exported(model.pagesById[question.page].path);
+      expect(text).toContain(`\`${question.id}\``);
+      if (question.kind === "toggle") continue;
       expect(text).toContain(
         `Options for "${question.label}", with the link key \`${question.id}\`.`
       );
@@ -64,22 +66,34 @@ describe("Markdown export of the guided pages", () => {
         expect(text).toContain(`| \`${option.id}\``);
       }
     }
-    const compute = await exported("compute");
-    expect(compute).toMatch(
-      /\| `ec2` +\| Amazon EC2 +\|.*\| Requires a single region +\|/
+    const platform = await exported("platform");
+    expect(platform).toMatch(
+      /\| `ec2` +\| Amazon EC2 +\|.*\| Runs on AWS\. The manual installation on virtual machines doesn't support Optimize, Management Identity, or Camunda Hub +\|/
     );
   });
 
-  it("states which choices conditional content applies to", async () => {
-    const text = await exported("management-plane/identity-provider");
-    expect(text).toContain(
-      "_Applies to Deploy the management plane, with Deploy the identity provider of this guide, with Amazon ECS with Fargate:_"
-    );
-    expect(text).toContain(
-      "_End of the part for Deploy the management plane, with Deploy the identity provider of this guide, with Amazon ECS with Fargate._"
-    );
-    const network = await exported("network");
-    expect(network).toContain("   _Applies to Create a VPC:_");
+  it("keeps the discovery pages to a question and concept links", async () => {
+    for (const step of model.steps.filter((s) => s.phase === "discover")) {
+      const source = fs.readFileSync(
+        path.join(GUIDED, `${model.pagesById[step.page].path}.md`),
+        "utf8"
+      );
+      const body = source.split("\n---\n").slice(1).join("\n---\n");
+      // No tables, headings, or admonitions of their own.
+      expect([step.id, body]).not.toEqual([
+        step.id,
+        expect.stringMatching(/^\|/m),
+      ]);
+      expect([step.id, body]).not.toEqual([
+        step.id,
+        expect.stringMatching(/^#/m),
+      ]);
+      expect([step.id, body]).not.toEqual([
+        step.id,
+        expect.stringMatching(/^:::/m),
+      ]);
+      expect(body.split("\n").filter((l) => l.trim()).length).toBeLessThan(15);
+    }
   });
 
   it("describes the architecture, the link format, and the examples", async () => {
@@ -89,12 +103,13 @@ describe("Markdown export of the guided pages", () => {
       "[choices schema](/guided-deployment/choices.schema.json)"
     );
     expect(overview).toContain("| `managementPlane` |");
-    expect(overview).toContain("`compute.ec2.requires.regions`");
+    expect(overview).toContain("`platform.ec2.requires.analyze+design`");
 
     const architecture = await exported("your-architecture");
     expect(architecture).toContain(
-      "Without choices, the guide uses the default of every question."
+      "Without choices, Find your architecture uses the recommendation or the default of every question."
     );
+    expect(architecture).toContain("| Reference architecture");
     for (const example of model.examples) {
       expect(architecture).toContain(`### ${example.title}`);
     }

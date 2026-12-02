@@ -1,6 +1,6 @@
 import { test, expect, Page } from "@playwright/test";
 
-// The guided deployment through its stable selectors: ids and names of the
+// Find your architecture through its stable selectors: ids and names of the
 // inputs, data-guided-* attributes, the reset confirmation, the labels of the
 // step links, and the share link. Run against a site that serves the next
 // version, such as `npm run serve` after a scoped build.
@@ -15,51 +15,130 @@ async function start(page: Page, path: string) {
   await page.waitForLoadState("networkidle");
 }
 
-test("inputs have stable ids, names, and data attributes", async ({ page }) => {
-  await start(page, "network/");
-  const vpc = page.locator("fieldset#guided-vpc");
-  await expect(vpc).toHaveAttribute("data-guided-question", "vpc");
-  await expect(vpc).toHaveAttribute("data-guided-source", "default");
-  const existing = page.locator("#guided-vpc-existing");
-  await expect(existing).toHaveAttribute("name", "guided-vpc");
-  await expect(existing).toHaveAttribute("data-guided-option", "existing");
-  await existing.check();
-  await expect(vpc).toHaveAttribute("data-guided-value", "existing");
-  await expect(vpc).toHaveAttribute("data-guided-source", "chosen");
-  await expect(page).toHaveURL(/\?vpc=existing$/);
+test("walks from the discovery questions to the final architecture", async ({
+  page,
+}) => {
+  await start(page, "capabilities/");
+  // Automating processes is always part of the architecture.
+  await expect(page.locator("#guided-capabilities-always-0")).toBeChecked();
+  await expect(page.locator("#guided-capabilities-always-0")).toBeDisabled();
+  await page.locator("#guided-tasks").check();
+  await page.locator("#guided-analyze").check();
+  await page.locator("#guided-connect").check();
+  await expect(page).toHaveURL(/\?tasks=yes&analyze=yes&connect=yes$/);
+
+  await page.locator('[data-guided-nav="next"]').click();
+  await expect(page).toHaveURL(/\/users\/\?/);
+  await page.locator("#guided-users-organization").check();
+
+  await page.locator('[data-guided-nav="next"]').click();
+  await expect(page).toHaveURL(/\/sign-in\/\?/);
+  // Optimize needs Management Identity: basic sign-in is ruled out, and the
+  // recommendation for people across the organization is OIDC.
+  await expect(page.locator("#guided-signIn-builtin")).toBeDisabled();
+  await expect(page.locator("#guided-signIn-oidc")).toBeChecked();
+  await expect(page.locator("#guided-signIn")).toHaveAttribute(
+    "data-guided-source",
+    "recommended"
+  );
+  await page.locator("#guided-signIn-oidc").click();
+
+  await page.locator('[data-guided-nav="next"]').click();
+  await page.locator("#guided-availability-critical").check();
+  await expect(page.locator("#guided-availability-continuous")).toBeDisabled();
+  await page.locator('[data-guided-nav="next"]').click();
+  await page.locator("#guided-retention-years").check();
+  await page.locator('[data-guided-nav="next"]').click();
+  await page.locator("#guided-operations-kubernetes").check();
+  await page.locator('[data-guided-nav="next"]').click();
+
+  // The recommendation, before the platform.
+  await expect(page).toHaveURL(/\/recommendation\/\?/);
+  const recommendation = page.locator("[data-guided-recommendation]");
   await expect(
-    page.locator('fieldset[data-guided-question="link"]')
-  ).toHaveAttribute("data-guided-applicable", "false");
+    recommendation.locator('[data-guided-component="optimize"]')
+  ).toBeVisible();
+  await expect(
+    recommendation.locator('[data-guided-component="management-identity"]')
+  ).toBeVisible();
+  await expect(
+    recommendation.locator('[data-guided-component="connectors"]')
+  ).toBeVisible();
+  await expect(
+    recommendation.locator('[data-guided-component="hub"]')
+  ).toHaveCount(0);
+  await expect(recommendation.locator("[data-guided-topology]")).toContainText(
+    "2 regions"
+  );
+  await expect(
+    recommendation.locator("[data-guided-recommended-platform]")
+  ).toHaveAttribute("data-guided-recommended-platform", "eks");
+
+  await page.locator('[data-guided-nav="next"]').click();
+  await expect(page).toHaveURL(/\/platform\/\?/);
+  // Optimize doesn't run on Amazon ECS or EC2: both stay visible, with the reason.
+  await expect(page.locator("#guided-platform-ecs")).toBeDisabled();
+  await expect(page.locator("#guided-platform-ec2")).toBeDisabled();
+  await expect(page.locator('[data-guided-support="gke"]')).toContainText(
+    "no Terraform"
+  );
+  await page.locator("#guided-provider-aws").check();
+  await page.locator("#guided-platform-eks").check();
+
+  await page.locator('[data-guided-nav="next"]').click();
+  await expect(page).toHaveURL(/\/technical-options\/\?/);
+  await expect(page.locator("#guided-regions-2")).toBeChecked();
+  await expect(page.locator("#guided-regions-3")).toBeDisabled();
+  await expect(page.locator("#guided-storage-rdbms")).toBeDisabled();
+  await page.locator("#guided-regions-1").check();
+
+  await page.locator('[data-guided-nav="next"]').click();
+  await expect(page).toHaveURL(/\/your-architecture\/\?/);
+  await expect(
+    page.locator('[data-guided-reference="aws-eks-single-region"]')
+  ).toHaveAttribute("data-guided-reference-match", "exact");
+  await expect(page.locator("[data-guided-warnings]")).toContainText(
+    "Your availability goal recommends two regions"
+  );
+  await expect(page.locator("[data-guided-bom]")).toContainText("Amazon EKS");
+  await expect(page.locator("[data-guided-mermaid]")).toContainText(
+    'optimize_a["Optimize"]'
+  );
+  await expect(page.locator("figure svg").first()).toBeVisible();
 });
 
-test("a change clears later choices and says why", async ({ page }) => {
-  await start(page, "compute/?compute=ec2");
-  await expect(page.locator("#guided-compute-ec2")).toBeChecked();
-  await page.goto(`${BASE}cloud-provider/`);
-  await page.locator("#guided-regions-2").check();
-  await expect(page.locator('[data-guided-cleared~="regions"]')).toContainText(
-    'Compute: "Amazon EC2" was cleared. Requires a single region.'
+test("replaces a platform that a later capability rules out, and says why", async ({
+  page,
+}) => {
+  await start(page, "platform/?operations=vms&platform=ec2");
+  await expect(page.locator("#guided-platform-ec2")).toBeChecked();
+  await page.goto(`${BASE}capabilities/`);
+  await page.locator("#guided-design").check();
+  await expect(page.locator('[data-guided-cleared~="design"]')).toContainText(
+    'Platform: "Amazon EC2" was replaced by the nearest alternative, "Amazon ECS with Fargate".'
   );
-  await page.goto(`${BASE}compute/`);
-  await expect(page.locator("#guided-compute-ec2")).toBeDisabled();
+  await expect(page).toHaveURL(/design=yes&operations=vms&platform=ecs/);
+  await page.goto(`${BASE}platform/`);
+  await expect(page.locator("#guided-platform-ec2")).toBeDisabled();
+  await expect(page.locator("#guided-platform-ecs")).toBeChecked();
 });
 
 test("next and previous links name their step", async ({ page }) => {
-  await start(page, "network/");
+  await start(page, "users/");
   const next = page.locator('[data-guided-nav="next"]');
-  await expect(next).toHaveAttribute("data-guided-page", "compute");
+  await expect(next).toHaveAttribute("data-guided-page", "sign-in");
   await expect(
-    page.getByRole("link", { name: /^Next step: Compute/ })
+    page.getByRole("link", { name: /^Next step: Sign-in/ })
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Previous step: Cloud provider" })
+    page.getByRole("link", { name: "Previous step: Capabilities" })
   ).toBeVisible();
 });
 
 test("reset asks in the page, and cancel keeps the choices", async ({
   page,
 }) => {
-  await start(page, "compute/?compute=eks&regions=2");
+  await start(page, "platform/?provider=azure");
   let dialogs = 0;
   page.on("dialog", () => {
     dialogs += 1;
@@ -69,7 +148,7 @@ test("reset asks in the page, and cancel keeps the choices", async ({
   await expect(confirmation).toBeVisible();
   await expect(
     page.getByRole("group", {
-      name: "Clear every choice of the guided deployment?",
+      name: "Clear every choice of Find your architecture?",
     })
   ).toBeVisible();
   await expect(
@@ -78,36 +157,65 @@ test("reset asks in the page, and cancel keeps the choices", async ({
   await page.keyboard.press("Escape");
   await expect(confirmation).toBeHidden();
   await expect(page.locator('[data-guided-action="reset"]')).toBeFocused();
-  await expect(page.locator("#guided-compute-eks")).toBeChecked();
+  await expect(page.locator("#guided-provider-azure")).toBeChecked();
 
   await page.locator('[data-guided-action="reset"]').click();
   await page.locator('[data-guided-action="reset-confirm"]').click();
   await expect(page.locator('[data-guided-action="reset"]')).toBeDisabled();
   await expect(page.getByText("Every choice was cleared")).toBeFocused();
-  await expect(page.locator("#guided-compute-eks")).not.toBeChecked();
-  await expect(page).toHaveURL(/compute\/$/);
+  await expect(page.locator("#guided-provider-aws")).toBeChecked();
+  await expect(page).toHaveURL(/platform\/$/);
   expect(dialogs).toBe(0);
 });
 
 test("the share link opens the same architecture", async ({ page }) => {
-  await start(page, "compute/");
-  await page.locator("#guided-compute-ecs").check();
+  await start(page, "capabilities/");
+  await page.locator("#guided-design").check();
+  await page.goto(`${BASE}platform/`);
+  await page.locator("#guided-provider-azure").check();
   const share = page.locator('[data-guided-action="share"]');
   const href = await share.getAttribute("data-guided-share-url");
-  expect(href).toBe(`${BASE}your-architecture/?compute=ecs`);
+  expect(href).toBe(`${BASE}your-architecture/?design=yes&provider=azure`);
   await page.evaluate(() => localStorage.clear());
   await page.goto(href!);
   await expect(page.locator("[data-guided-bom]")).toContainText(
-    "Amazon ECS with Fargate"
+    "Azure Kubernetes Service (AKS)"
   );
+  await expect(
+    page.locator('[data-guided-reference="azure-aks-single-region"]')
+  ).toContainText("It doesn't deploy Camunda Hub");
   await expect(page.locator("[data-guided-mermaid]")).toContainText(
-    "Amazon ECS cluster (Fargate)"
+    'hub_a["Camunda Hub"]'
   );
 });
 
-test("the options and rules are on the page as text", async ({ page }) => {
-  await start(page, "compute/");
+test("opens a link of the infrastructure-first guided deployment", async ({
+  page,
+}) => {
+  await start(page, "your-architecture/?compute=ecs&storage=aurora");
+  await expect(page).toHaveURL(/\?platform=ecs&storage=rdbms$/);
+  await expect(
+    page.locator('[data-guided-reference="aws-ecs-single-region"]')
+  ).toBeVisible();
+});
+
+test("the options and rules are on the page as text, and concept links work", async ({
+  page,
+}) => {
+  await start(page, "platform/");
   const rules = page.locator("[data-guided-rules]");
   await rules.locator("summary").click();
-  await expect(rules).toContainText("Requires a single region");
+  await expect(rules).toContainText(
+    "The manual installation on virtual machines doesn't support Optimize"
+  );
+  await start(page, "availability/");
+  const concept = page
+    .locator("#guided-availability")
+    .getByRole("link", { name: "Multi-region resilience" });
+  const url = await concept.getAttribute("href");
+  expect(url).toBe(
+    "/docs/next/self-managed/concepts/multi-region/resilience-tiers/"
+  );
+  const response = await page.request.get(url!);
+  expect(response.status()).toBe(200);
 });

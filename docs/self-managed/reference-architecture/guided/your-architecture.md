@@ -2,7 +2,7 @@
 id: your-architecture
 title: "Your architecture"
 sidebar_label: "Your architecture"
-description: "See the Camunda 8 Self-Managed architecture on AWS that your choices in the guided deployment describe, with a diagram, a bill of materials, and a link to share it."
+description: "See the Camunda 8 Self-Managed architecture that your answers in Find your architecture lead to, with its components, reference architectures, diagram, bill of materials, and a link to share it."
 pagination_prev: null
 pagination_next: null
 ---
@@ -10,15 +10,16 @@ pagination_next: null
 import { AllOptions, GuidedNext, GuidedProgress, YourArchitecture } from "@site/src/components/GuidedDeployment";
 import DefaultArchitecture from "./_generated/_default-architecture.md";
 import Examples from "./_generated/_examples.md";
+import References from "./_generated/_references.md";
 import Rules from "./_generated/_rules.md";
 
-Your architecture is the Camunda 8 Self-Managed deployment on AWS that your choices in the guided deployment describe. This page draws it, lists every choice with a link back to its step, and gives you a link that reproduces it.
+Your architecture is the Camunda 8 Self-Managed architecture that your answers in Find your architecture lead to. This page lists its components, links to the reference architectures that implement it, draws it, and gives you a link that reproduces it.
 
 <GuidedProgress />
 
-## See the diagram and the bill of materials
+## Review your architecture
 
-The diagram shows the regions, the network, the compute, the storage, the buckets, the load balancers, DNS, and TLS, the Orchestration Cluster components, the management plane, the identity provider, and how they connect. Steps that you haven't decided yet use their defaults, and the bill of materials marks them.
+Your architecture starts with the reference architectures that match it, and what each one doesn't deploy. Then come the components, their dependencies, the topology, the storage, the identity setup, the warnings, the assumptions, the diagram, and the bill of materials. Questions that you haven't answered use their recommendation or default, and the bill of materials marks them.
 
 <YourArchitecture>
 
@@ -30,11 +31,17 @@ The diagram shows the regions, the network, the compute, the storage, the bucket
 
 The choices live in the query string of the page, so a link reproduces the same architecture. Use **Copy link to your architecture**, or copy the address of the page. A link wins over the choices stored in your browser.
 
-To change a choice, open its step from the bill of materials or the progress above. A change can rule out a later choice: the step clears it and tells you why. **Reset choices** clears every choice after you confirm it in the page.
+To change a choice, open its step from the bill of materials or the progress above. A change keeps your other answers. If it rules out a later choice, the nearest valid choice replaces it, and the step says why. **Reset choices** clears every choice after you confirm it in the page.
+
+## Compare the reference architectures
+
+The reference architectures are the implementations that Find your architecture links to. Each one has documentation, and all but the Google Cloud guidance have Terraform and a procedure in the [deployment references repository](https://github.com/camunda/camunda-deployment-references).
+
+<References />
 
 ## See every option
 
-The guided deployment has one model of every option and the rules between them. The diagram below shows it: which choice requires another, which one rules out another, and which choices raise a question.
+Find your architecture has one model of every option and the rules between them. The diagram below shows it: which choice requires another, which one rules out another, and which choices raise a question.
 
 <AllOptions>
 
@@ -44,17 +51,8 @@ The guided deployment has one model of every option and the rules between them. 
 
 ## Start from an example
 
-Each example is a common architecture, with a link that opens it, its bill of materials, and its diagram. Open one and change the choices that differ for you.
+Each example is a common architecture, with a link that opens it, its components, its reference architectures, and its diagram. Open one and change the answers that differ for you.
 
 <Examples />
-
-## Deploy your architecture
-
-Each step page ends with the Terraform of its stage, for Amazon ECS, and the order to apply the stages in. To grow later, see [grow to two regions](./grow/single-to-dual-region.md) and [grow to three regions](./grow/dual-to-three-regions.md).
-
-## Next steps
-
-- [Guided deployment overview](./guided-deployment.md)
-- [Grow to two regions](./grow/single-to-dual-region.md)
 
 <GuidedNext />

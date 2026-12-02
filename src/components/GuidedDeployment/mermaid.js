@@ -3,8 +3,8 @@
  * Generates Mermaid flowcharts from the model of the guided deployment:
  *
  * - `architectureDiagram(choices)`: the architecture that the choices
- *   describe, composed from the diagram contributions of the base and of every
- *   answer that applies.
+ *   describe, composed from the diagram contributions of the base, of every
+ *   answer that applies, and of the components that the graph derives.
  * - `allOptionsDiagram()`: every step, question, and option, with the rules
  *   between them.
  *
@@ -14,6 +14,7 @@
 
 const model = require("./model");
 const engine = require("./engine");
+const graph = require("./graph");
 
 const REGION_NAMES = ["A", "B", "C"];
 
@@ -57,19 +58,21 @@ function active(item, values) {
 }
 
 /**
- * The contributions of the base and of every answer that applies, in the
- * order of the guide.
+ * The contributions of the base, of every answer that applies, in the order
+ * of the guide, and of the components of the architecture.
  *
  * @param {Record<string, string>} values
+ * @param {ReturnType<typeof graph.derive>} architecture
  * @returns {DiagramContribution[]}
  */
-function contributions(values) {
+function contributions(values, architecture) {
   const fromAnswers = model.questionOrder
     .map((id) => engine.findOption(id, values[id])?.diagram)
     .filter(Boolean);
   return /** @type {DiagramContribution[]} */ ([
     model.base.diagram,
     ...fromAnswers,
+    ...graph.diagramContributions(architecture),
   ]);
 }
 
@@ -81,6 +84,7 @@ function contributions(values) {
  */
 function architectureDiagram(choices) {
   const { values } = engine.resolve(choices);
+  const architecture = graph.derive(choices);
   const regionCount =
     engine.findOption("regions", values.regions)?.regionCount ?? 1;
   const layout = engine.findOption("zones", values.zones)?.zoneLayout;
@@ -95,7 +99,11 @@ function architectureDiagram(choices) {
    * @param {number | null} i
    */
   const fill = (label, i) => {
-    if (i === null) return label;
+    if (i === null)
+      return label.replace(
+        /\{storage\}/g,
+        architecture.storage.orchestrationCluster
+      );
     const zone = zoneOf(i);
     const brokers = brokersOf(i);
     const range =
@@ -104,10 +112,11 @@ function architectureDiagram(choices) {
       .replace(/\{region\}/g, REGION_NAMES[i] ?? String(i + 1))
       .replace(/\{zone\}/g, zone)
       .replace(/\{brokers\}/g, String(brokers))
-      .replace(/\{brokerRange\}/g, range);
+      .replace(/\{brokerRange\}/g, range)
+      .replace(/\{storage\}/g, architecture.storage.orchestrationCluster);
   };
 
-  const parts = contributions(values);
+  const parts = contributions(values, architecture);
 
   // Labels, parents, and region limits of the groups. Later answers win.
   /** @type {Record<string, { label: string, parent: string | null, regions?: "first" | "others" }>} */

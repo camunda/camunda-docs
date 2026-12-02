@@ -1,25 +1,32 @@
 // @ts-check
 /**
- * The model of the guided deployment on AWS: every step, every decision, every
- * option, the rules between them, and what each option adds to the diagram of
- * the reader's architecture.
+ * The model of Find your architecture: every step, question, and option, and
+ * the rules between them. The component graph (`graph.js`) derives the
+ * architecture from the answers.
+ *
+ * The flow is component first. Six discovery questions ask what the business
+ * needs: capabilities, users, sign-in, availability, retention, and how the
+ * team prefers to run software. The recommendation follows from them. Then the
+ * reader picks a platform, and refines the supported technical options.
  *
  * This file is the single source of truth. The choice panels, the conditional
- * content, the progress indicator, the "Your architecture" diagram, and the
- * "All options" diagram are all generated from it. The options, rules, and
- * labels come from the guided pages in
- * `docs/self-managed/reference-architecture/guided/`: change a page, change
- * this model with it.
+ * content, the progress indicator, the "Your architecture" page, and the
+ * published model are all generated from it and from `graph.js`. The rules
+ * follow the `next` documentation (Camunda 8.11): change a rule, check the
+ * page it comes from.
  *
  * Vocabulary
  * ----------
- * - A **step** is a band of the guide, such as Network. It has a page and asks
- *   zero or more questions, in order.
- * - A **question** is one decision, such as "Where does the VPC come from?".
- *   Its id is also the query string key of a shareable link (`?vpc=existing`).
+ * - A **step** is a band of the flow, such as Availability. It has a page and
+ *   asks zero or more questions, in order. Its `phase` is `discover`,
+ *   `recommend`, `platform`, or `refine`.
+ * - A **question** is one decision, such as "Which cloud provider do you
+ *   use?". Its id is also the query string key of a shareable link
+ *   (`?provider=azure`). A question with `kind: "toggle"` is a yes or no
+ *   question that the page shows as one checkbox of its step.
  * - An **option** is one answer. Its id is the query string value.
  * - A **condition** maps question ids to the option ids that satisfy it:
- *   `{ compute: ["eks", "ecs"] }` means "compute is Amazon EKS or Amazon ECS".
+ *   `{ platform: ["eks", "rosa"] }` means "platform is Amazon EKS or ROSA".
  *   Several keys must all hold.
  *
  * Rules
@@ -27,7 +34,8 @@
  * Rules only look backwards: a question can depend on the questions before it
  * in `questionOrder`, never on later ones. The engine resolves the questions in
  * order, so changing an early choice can disable a later one, which is then
- * cleared and reported. A test enforces the direction.
+ * replaced by its nearest alternative, or cleared, and reported. A test
+ * enforces the direction.
  *
  * - `question.appliesWhen`: the question is asked only when the condition holds.
  *   Otherwise it's shown as not applicable, with `notApplicableReason`.
@@ -37,23 +45,29 @@
  * - `option.excludes`: a condition on later questions. While this option is
  *   selected, the options it names are disabled with "Not available with <this
  *   option>".
- * - `option.unavailable`: a fixed reason why the option can't be chosen in the
- *   guided deployment at all. It's still shown, greyed out.
- * - `option.default`: the answer that applies until the reader chooses. If a
- *   question has no usable default and only one option is left, that option
+ * - `option.unavailable`: a fixed reason why the option can't be chosen at all.
+ *   It's still shown, greyed out.
+ * - `option.defaultWhen`: conditions on earlier answers under which the option
+ *   is the recommended answer. The first enabled option with a condition that
+ *   holds applies until the reader chooses.
+ * - `option.default`: the answer that applies when no option is recommended. If
+ *   a question has no usable default and only one option is left, that option
  *   applies.
+ * - `option.nearest`: the options that replace this one, in order, when the
+ *   reader picked it and a change disables it. The first enabled one wins.
  *
  * Unanswered questions never disable anything: the default view of a page
  * shows every option and all content.
  *
  * Diagram contributions
  * ---------------------
- * `base.diagram` and `option.diagram` contribute `groups` (labels for the
- * containers in `groups` below), `nodes`, and `edges`. Each entry can carry
- * `when` (a condition that must hold) and `unless` (a condition that must not
- * hold), evaluated on the resolved answers, defaults included.
+ * `base.diagram`, `option.diagram`, and the components of `graph.js`
+ * contribute `groups` (labels for the containers in `groups` below), `nodes`,
+ * and `edges`. Each entry can carry `when` (a condition that must hold) and
+ * `unless` (a condition that must not hold), evaluated on the resolved
+ * answers, defaults included.
  *
- * - Nodes and groups inside a per-region group (region, VPC, compute,
+ * - Nodes and groups inside a per-region group (region, network, cluster,
  *   Orchestration Cluster) repeat in every region. `regions: "first"` or
  *   `"others"` limits them.
  * - Edges between two per-region items connect them inside each region. When
@@ -63,8 +77,8 @@
  *   first region to each of the others.
  * - Labels can use `{region}` (A, B, C), `{zone}` (zone-a), `{brokers}`, and
  *   `{brokerRange}` (zone-a_0 to zone-a_2), taken from the zone layout.
- * - Node shapes: `box` (default), `db` (cylinder), `external` (outside AWS,
- *   dashed), and `bucket`.
+ * - Node shapes: `box` (default), `db` (cylinder), `external` (outside the
+ *   cloud, dashed), and `bucket`.
  */
 
 /**
@@ -75,31 +89,42 @@
  * @typedef {{ from: string, to: string, label?: string, style?: "solid" | "dashed", twoWay?: boolean, cross?: "mesh" | "fromFirst", when?: Condition, unless?: Condition }} EdgeContribution
  * @typedef {{ groups?: GroupContribution[], nodes?: NodeContribution[], edges?: EdgeContribution[] }} DiagramContribution
  * @typedef {{ step: string, text: string, when?: Condition, unless?: Condition }} BomNote
+ * @typedef {{ label: string, href: string }} ConceptLink
  * @typedef {object} Option
  * @property {string} id
  * @property {string} label
  * @property {string=} description
+ * @property {string=} phrase How the option reads inside a sentence, when its label doesn't.
  * @property {boolean=} default
+ * @property {Condition[]=} defaultWhen
+ * @property {string[]=} nearest
  * @property {string=} unavailable
  * @property {Requirement[]=} requires
  * @property {Condition=} excludes
  * @property {DiagramContribution=} diagram
  * @property {BomNote[]=} bom
  * @property {number=} regionCount Only for the regions question.
- * @property {number[]=} zoneLayout Only for the zones question: brokers (and replicas) for each zone.
+ * @property {number[]=} zoneLayout Only for the zones question: brokers for each zone.
+ * @property {number[]=} zoneReplicas Only for the zones question: replicas of every partition in each zone. Their sum is the replication factor.
  * @property {string=} zoneLabel Only for the zones question.
  * @typedef {object} Question
  * @property {string} id
  * @property {string} step
  * @property {string} label
+ * @property {string=} short A short name for notices and the progress, such as "Platform".
+ * @property {"choice" | "toggle"=} kind
  * @property {string} page The page that holds the choice panel of the question.
  * @property {Condition=} appliesWhen
  * @property {string=} notApplicableReason
+ * @property {ConceptLink[]=} concepts Links to concept pages, shown with the question.
  * @property {Option[]} options
  * @typedef {object} Step
  * @property {string} id
  * @property {string} title
+ * @property {"discover" | "recommend" | "platform" | "refine"} phase
  * @property {string} page
+ * @property {string=} label For a step of toggles: the question that the checkboxes answer together.
+ * @property {string[]=} always For a step of toggles: what every architecture includes, shown checked.
  * @property {string[]} questions
  * @typedef {object} Page
  * @property {string} id
@@ -112,134 +137,138 @@
  * @property {string} title
  * @property {string} description
  * @property {Record<string, string>} choices
+ * @typedef {{ key?: string, values?: Record<string, string> }} LegacyKey
  */
+
+/** A yes or no question: the reader checks a box for yes. */
+const TOGGLE = [
+  { id: "no", label: "No", default: true },
+  { id: "yes", label: "Yes" },
+];
 
 /** @type {Step[]} */
 const steps = [
   {
-    id: "cloud-provider",
-    title: "Cloud provider",
-    page: "cloud-provider",
-    questions: ["cloud", "regions"],
+    id: "capabilities",
+    title: "Capabilities",
+    phase: "discover",
+    page: "capabilities",
+    label: "What should Camunda do for your business?",
+    always: ["Automate processes"],
+    questions: ["tasks", "monitor", "analyze", "design", "connect"],
   },
   {
-    id: "network",
-    title: "Network",
-    page: "network",
-    questions: ["vpc", "link"],
+    id: "users",
+    title: "Users",
+    phase: "discover",
+    page: "users",
+    questions: ["users"],
   },
   {
-    id: "compute",
-    title: "Compute",
-    page: "compute",
-    questions: ["compute"],
+    id: "sign-in",
+    title: "Sign-in",
+    phase: "discover",
+    page: "sign-in",
+    questions: ["signIn"],
   },
   {
-    id: "secondary-storage",
-    title: "Secondary storage",
-    page: "secondary-storage",
-    questions: ["storage", "dbClass"],
+    id: "availability",
+    title: "Availability",
+    phase: "discover",
+    page: "availability",
+    questions: ["availability"],
   },
   {
-    id: "object-storage",
-    title: "Object storage",
-    page: "object-storage",
-    questions: ["backup"],
+    id: "retention",
+    title: "Retention",
+    phase: "discover",
+    page: "retention",
+    questions: ["retention"],
   },
   {
-    id: "exposure",
-    title: "Exposure",
-    page: "exposure",
-    questions: ["tls", "raftNlb"],
+    id: "operations",
+    title: "Operations",
+    phase: "discover",
+    page: "operations",
+    questions: ["operations"],
   },
   {
-    id: "identity",
-    title: "Identity",
-    page: "identity",
-    questions: ["auth"],
+    id: "recommendation",
+    title: "Recommendation",
+    phase: "recommend",
+    page: "recommendation",
+    questions: [],
   },
   {
-    id: "orchestration-cluster",
-    title: "Orchestration Cluster",
-    page: "orchestration-cluster",
-    questions: ["zones"],
+    id: "platform",
+    title: "Platform",
+    phase: "platform",
+    page: "platform",
+    questions: ["provider", "platform"],
   },
   {
-    id: "management-plane",
-    title: "Management plane",
-    page: "management-plane",
-    questions: ["managementPlane", "idp"],
+    id: "technical-options",
+    title: "Technical options",
+    phase: "refine",
+    page: "technical-options",
+    questions: [
+      "regions",
+      "zones",
+      "network",
+      "link",
+      "storage",
+      "backup",
+      "tls",
+      "managementPlane",
+    ],
   },
 ];
 
 /**
- * The pages of the guide, in reading order. "Next" follows this order and skips
- * pages whose `shownWhen` doesn't hold. The grow pages aren't part of the flow.
+ * The pages of the flow, in reading order. "Next" follows this order and skips
+ * pages whose `shownWhen` doesn't hold.
  *
  * @type {Page[]}
  */
 const pages = [
-  { id: "overview", path: "guided-deployment", title: "Guided deployment" },
   {
-    id: "cloud-provider",
-    path: "cloud-provider",
-    title: "Cloud provider",
-    step: "cloud-provider",
-  },
-  { id: "network", path: "network", title: "Network", step: "network" },
-  { id: "compute", path: "compute", title: "Compute", step: "compute" },
-  {
-    id: "secondary-storage",
-    path: "secondary-storage",
-    title: "Secondary storage",
-    step: "secondary-storage",
+    id: "overview",
+    path: "guided-deployment",
+    title: "Find your architecture",
   },
   {
-    id: "object-storage",
-    path: "object-storage",
-    title: "Object storage",
-    step: "object-storage",
+    id: "capabilities",
+    path: "capabilities",
+    title: "Capabilities",
+    step: "capabilities",
   },
-  { id: "exposure", path: "exposure", title: "Exposure", step: "exposure" },
-  { id: "identity", path: "identity", title: "Identity", step: "identity" },
+  { id: "users", path: "users", title: "Users", step: "users" },
+  { id: "sign-in", path: "sign-in", title: "Sign-in", step: "sign-in" },
   {
-    id: "orchestration-cluster",
-    path: "orchestration-cluster/overview",
-    title: "Orchestration Cluster",
-    step: "orchestration-cluster",
+    id: "availability",
+    path: "availability",
+    title: "Availability",
+    step: "availability",
   },
+  { id: "retention", path: "retention", title: "Retention", step: "retention" },
   {
-    id: "oc-zones",
-    path: "orchestration-cluster/zones-and-brokers",
-    title: "Zones and brokers",
-    step: "orchestration-cluster",
-  },
-  {
-    id: "management-plane",
-    path: "management-plane/overview",
-    title: "Management plane",
-    step: "management-plane",
+    id: "operations",
+    path: "operations",
+    title: "Operations",
+    step: "operations",
   },
   {
-    id: "identity-provider",
-    path: "management-plane/identity-provider",
-    title: "Identity provider",
-    step: "management-plane",
-    shownWhen: { managementPlane: ["deploy"], idp: ["guide"] },
+    id: "recommendation",
+    path: "recommendation",
+    title: "Recommendation",
+    step: "recommendation",
   },
+  { id: "platform", path: "platform", title: "Platform", step: "platform" },
   {
-    id: "management-identity",
-    path: "management-plane/management-identity",
-    title: "Management Identity",
-    step: "management-plane",
-    shownWhen: { managementPlane: ["deploy"] },
-  },
-  {
-    id: "camunda-hub",
-    path: "management-plane/camunda-hub",
-    title: "Camunda Hub",
-    step: "management-plane",
-    shownWhen: { managementPlane: ["deploy"] },
+    id: "technical-options",
+    path: "technical-options",
+    title: "Technical options",
+    step: "technical-options",
   },
   {
     id: "your-architecture",
@@ -256,92 +285,458 @@ const pages = [
  * @type {Record<string, { parent: string | null, perRegion: boolean }>}
  */
 const groups = {
-  aws: { parent: null, perRegion: false },
-  region: { parent: "aws", perRegion: true },
-  vpc: { parent: "region", perRegion: true },
-  compute: { parent: "vpc", perRegion: true },
-  oc: { parent: "compute", perRegion: true },
-  mp: { parent: "region", perRegion: true },
+  cloud: { parent: null, perRegion: false },
+  region: { parent: "cloud", perRegion: true },
+  network: { parent: "region", perRegion: true },
+  cluster: { parent: "network", perRegion: true },
+  oc: { parent: "cluster", perRegion: true },
+  mp: { parent: "cluster", perRegion: true },
 };
 
 /**
- * What every architecture has, whatever the choices.
+ * What every architecture has, whatever the choices. The components of
+ * `graph.js` add the rest.
  *
  * @type {{ diagram: DiagramContribution, bom: BomNote[] }}
  */
 const base = {
   diagram: {
     groups: [
-      { id: "aws", label: "AWS" },
       { id: "region", label: "Region {region}" },
       { id: "oc", label: "Orchestration Cluster, {zone}" },
     ],
     nodes: [
-      { id: "users", label: "Users and clients", shape: "external" },
-      {
-        id: "brokers",
-        label: "Zeebe brokers {brokerRange}",
-        in: "oc",
-      },
-      { id: "webapps", label: "Operate, Tasklist, and Admin", in: "oc" },
-      { id: "connectors", label: "Connectors", in: "oc" },
-      {
-        id: "web",
-        label: "Load balancer",
-        in: "vpc",
-        unless: { compute: ["eks", "ecs", "ec2"] },
-      },
+      { id: "users", label: "Users and applications", shape: "external" },
+      { id: "web", label: "Load balancer or ingress", in: "network" },
     ],
-    edges: [
-      {
-        from: "web",
-        to: "oc",
-        label: "REST, gRPC, web applications",
-        unless: { compute: ["eks", "ecs", "ec2"] },
-      },
-    ],
+    edges: [],
   },
   bom: [],
 };
 
+/** Links to concept pages, by topic. */
+const concepts = {
+  referenceArchitecture: {
+    label: "Reference architecture overview",
+    href: "/self-managed/reference-architecture/reference-architecture.md",
+  },
+  orchestrationCluster: {
+    label: "Orchestration Cluster",
+    href: "/self-managed/reference-architecture/reference-architecture.md#orchestration-cluster",
+  },
+  managementPlane: {
+    label: "Management plane",
+    href: "/self-managed/reference-architecture/reference-architecture.md#camunda-hub",
+  },
+  optimize: {
+    label: "Optimize",
+    href: "/components/optimize/what-is-optimize.md",
+  },
+  hub: { label: "Camunda Hub", href: "/components/hub/index.md" },
+  connectors: {
+    label: "Connectors",
+    href: "/components/connectors/introduction.md",
+  },
+  tasklist: {
+    label: "Tasklist",
+    href: "/components/tasklist/introduction-to-tasklist.md",
+  },
+  operate: {
+    label: "Operate",
+    href: "/components/operate/operate-introduction.md",
+  },
+  identity: {
+    label: "How identity works in Camunda",
+    href: "/self-managed/components/identity/how-identity-works.md",
+  },
+  managementIdentity: {
+    label: "Management Identity",
+    href: "/self-managed/components/management-identity/overview.md",
+  },
+  resilience: {
+    label: "Multi-region resilience",
+    href: "/self-managed/concepts/multi-region/resilience-tiers.md",
+  },
+  backups: {
+    label: "Backup and restore",
+    href: "/self-managed/operational-guides/backup-restore/backup-and-restore.md",
+  },
+  retention: {
+    label: "Data retention",
+    href: "/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md",
+  },
+  secondaryStorage: {
+    label: "Secondary storage",
+    href: "/self-managed/concepts/secondary-storage/index.md",
+  },
+  kubernetes: {
+    label: "Kubernetes reference architecture",
+    href: "/self-managed/reference-architecture/kubernetes.md",
+  },
+  containers: {
+    label: "Containers reference architecture",
+    href: "/self-managed/reference-architecture/containers.md",
+  },
+  manual: {
+    label: "Manual reference architecture",
+    href: "/self-managed/reference-architecture/manual.md",
+  },
+  supportedEnvironments: {
+    label: "Supported environments",
+    href: "/reference/supported-environments.md",
+  },
+};
+
 /** @type {Question[]} */
 const questions = [
-  // Cloud provider
+  // Capabilities: one checkbox each. Automating processes is always part of
+  // the architecture, so it has no question.
   {
-    id: "cloud",
-    step: "cloud-provider",
-    page: "cloud-provider",
-    label: "Which cloud provider do you deploy to?",
+    id: "tasks",
+    step: "capabilities",
+    page: "capabilities",
+    kind: "toggle",
+    short: "Human tasks",
+    label: "People work on tasks in the processes",
+    concepts: [concepts.tasklist],
+    options: TOGGLE,
+  },
+  {
+    id: "monitor",
+    step: "capabilities",
+    page: "capabilities",
+    kind: "toggle",
+    short: "Monitor and troubleshoot",
+    label: "Operations teams monitor and troubleshoot running processes",
+    concepts: [concepts.operate],
+    options: TOGGLE,
+  },
+  {
+    id: "analyze",
+    step: "capabilities",
+    page: "capabilities",
+    kind: "toggle",
+    short: "Analyze and report",
+    label: "Analysts analyze process performance and build reports",
+    concepts: [concepts.optimize],
+    options: TOGGLE,
+  },
+  {
+    id: "design",
+    step: "capabilities",
+    page: "capabilities",
+    kind: "toggle",
+    short: "Design and manage centrally",
+    label:
+      "Teams design processes in the browser and manage clusters centrally",
+    concepts: [concepts.hub],
+    options: TOGGLE,
+  },
+  {
+    id: "connect",
+    step: "capabilities",
+    page: "capabilities",
+    kind: "toggle",
+    short: "Connect to external systems",
+    label: "Processes connect to external systems, such as REST APIs or queues",
+    concepts: [concepts.connectors],
+    options: TOGGLE,
+  },
+
+  // Users
+  {
+    id: "users",
+    step: "users",
+    page: "users",
+    short: "Users",
+    label: "Who uses Camunda?",
     options: [
-      { id: "aws", label: "Amazon Web Services (AWS)", default: true },
+      {
+        id: "team",
+        label: "Your development and operations teams",
+        default: true,
+      },
+      {
+        id: "organization",
+        label: "People across your organization",
+        description: "Such as business users who work on tasks.",
+      },
+      {
+        id: "external",
+        label: "Customers or partners, through your own applications",
+      },
+    ],
+  },
+
+  // Sign-in
+  {
+    id: "signIn",
+    step: "sign-in",
+    page: "sign-in",
+    short: "Sign-in",
+    label: "How do people and applications sign in?",
+    concepts: [concepts.identity],
+    options: [
+      {
+        id: "builtin",
+        label: "Users that Camunda manages",
+        phrase: "Basic authentication with users that Camunda manages",
+        description: "Basic authentication, with users and groups in Admin.",
+        default: true,
+        requires: [
+          {
+            needs: { analyze: ["no"], design: ["no"] },
+            reason:
+              "Optimize and Camunda Hub sign in through Management Identity, which needs Keycloak or an OIDC provider",
+          },
+        ],
+      },
+      {
+        id: "oidc",
+        label: "Your organization's identity provider",
+        phrase: "your organization's identity provider",
+        description:
+          "OpenID Connect (OIDC), such as Microsoft Entra ID or Okta.",
+        defaultWhen: [
+          { users: ["organization", "external"] },
+          { tasks: ["yes"] },
+        ],
+      },
+      {
+        id: "keycloak",
+        label: "Keycloak",
+        phrase: "Keycloak",
+        description:
+          "Management Identity integrates with Keycloak directly. You run Keycloak.",
+        defaultWhen: [{ analyze: ["yes"] }, { design: ["yes"] }],
+      },
+    ],
+  },
+
+  // Availability
+  {
+    id: "availability",
+    step: "availability",
+    page: "availability",
+    short: "Availability",
+    label: "What must happen when a whole cloud region fails?",
+    concepts: [concepts.resilience],
+    options: [
+      {
+        id: "standard",
+        label: "Restore within hours",
+        description:
+          "Losing minutes to hours of data is acceptable. Zone failures don't interrupt processing.",
+        default: true,
+      },
+      {
+        id: "critical",
+        label: "Recover in about 15 minutes, with no data loss",
+        description: "Business critical. An operator runs the failover.",
+      },
+      {
+        id: "continuous",
+        label: "Keep processing without an operator",
+        description: "Processing continues through the loss of a region.",
+        requires: [
+          {
+            needs: { analyze: ["no"] },
+            reason:
+              "Optimize isn't available when processing continues through a region loss: that needs relational secondary storage, and Optimize requires Elasticsearch or OpenSearch",
+          },
+        ],
+        nearest: ["critical"],
+      },
+    ],
+  },
+
+  // Retention
+  {
+    id: "retention",
+    step: "retention",
+    page: "retention",
+    short: "Retention",
+    label: "How long do you keep the history of finished processes?",
+    concepts: [concepts.retention],
+    options: [
+      {
+        id: "weeks",
+        label: "Days or weeks",
+        description: "Long enough to operate and troubleshoot.",
+        default: true,
+      },
+      {
+        id: "years",
+        label: "Months or years",
+        description: "For audits, compliance, or reporting.",
+      },
+    ],
+  },
+
+  // Operations
+  {
+    id: "operations",
+    step: "operations",
+    page: "operations",
+    short: "Operations",
+    label: "How does your team prefer to run software?",
+    concepts: [concepts.kubernetes, concepts.containers, concepts.manual],
+    options: [
+      {
+        id: "kubernetes",
+        label: "On Kubernetes",
+        default: true,
+      },
       {
         id: "openshift",
-        label: "Red Hat OpenShift on AWS",
-        unavailable: "Not part of the guided deployment",
+        label: "On Red Hat OpenShift",
+      },
+      {
+        id: "containers",
+        label: "In managed containers, without Kubernetes",
+      },
+      {
+        id: "vms",
+        label: "On virtual machines",
+      },
+    ],
+  },
+
+  // Platform
+  {
+    id: "provider",
+    step: "platform",
+    page: "platform",
+    short: "Cloud provider",
+    label: "Which cloud provider do you use?",
+    options: [
+      {
+        id: "aws",
+        label: "Amazon Web Services (AWS)",
+        default: true,
+        diagram: { groups: [{ id: "cloud", label: "AWS" }] },
       },
       {
         id: "azure",
         label: "Microsoft Azure",
-        unavailable: "Not part of the guided deployment",
+        diagram: { groups: [{ id: "cloud", label: "Microsoft Azure" }] },
       },
       {
         id: "gcp",
         label: "Google Cloud",
-        unavailable: "Not part of the guided deployment",
+        diagram: { groups: [{ id: "cloud", label: "Google Cloud" }] },
       },
     ],
   },
   {
+    id: "platform",
+    step: "platform",
+    page: "platform",
+    short: "Platform",
+    label: "Where does Camunda run?",
+    options: [
+      {
+        id: "eks",
+        label: "Amazon EKS",
+        description: "Kubernetes, with the Helm chart.",
+        default: true,
+        requires: [{ needs: { provider: ["aws"] }, reason: "Runs on AWS" }],
+        defaultWhen: [{ provider: ["aws"], operations: ["kubernetes"] }],
+        nearest: ["aks", "gke"],
+        diagram: {
+          groups: [{ id: "cluster", label: "Amazon EKS cluster" }],
+        },
+      },
+      {
+        id: "rosa",
+        label: "Red Hat OpenShift Service on AWS (ROSA)",
+        description:
+          "OpenShift with hosted control planes, with the Helm chart.",
+        requires: [{ needs: { provider: ["aws"] }, reason: "Runs on AWS" }],
+        defaultWhen: [{ provider: ["aws"], operations: ["openshift"] }],
+        nearest: ["eks", "aks", "gke"],
+        diagram: { groups: [{ id: "cluster", label: "ROSA cluster" }] },
+      },
+      {
+        id: "ecs",
+        label: "Amazon ECS with Fargate",
+        description: "Containers without operating Kubernetes.",
+        requires: [
+          { needs: { provider: ["aws"] }, reason: "Runs on AWS" },
+          {
+            needs: { analyze: ["no"] },
+            reason:
+              "The Amazon ECS reference architectures don't deploy Optimize, and no guide runs it on Amazon ECS",
+          },
+        ],
+        defaultWhen: [{ provider: ["aws"], operations: ["containers"] }],
+        nearest: ["eks", "aks", "gke"],
+        diagram: {
+          groups: [{ id: "cluster", label: "Amazon ECS cluster (Fargate)" }],
+        },
+      },
+      {
+        id: "ec2",
+        label: "Amazon EC2",
+        description: "Virtual machines, with the Camunda application.",
+        requires: [
+          { needs: { provider: ["aws"] }, reason: "Runs on AWS" },
+          {
+            needs: { analyze: ["no"], design: ["no"] },
+            reason:
+              "The manual installation on virtual machines doesn't support Optimize, Management Identity, or Camunda Hub",
+          },
+        ],
+        defaultWhen: [{ provider: ["aws"], operations: ["vms"] }],
+        nearest: ["ecs", "eks", "aks", "gke"],
+        diagram: {
+          groups: [
+            {
+              id: "cluster",
+              label: "Amazon EC2 instances, one for each availability zone",
+            },
+          ],
+        },
+      },
+      {
+        id: "aks",
+        label: "Azure Kubernetes Service (AKS)",
+        description: "Kubernetes, with the Helm chart.",
+        requires: [
+          { needs: { provider: ["azure"] }, reason: "Runs on Microsoft Azure" },
+        ],
+        defaultWhen: [{ provider: ["azure"] }],
+        nearest: ["eks", "gke"],
+        diagram: { groups: [{ id: "cluster", label: "AKS cluster" }] },
+      },
+      {
+        id: "gke",
+        label: "Google Kubernetes Engine (GKE)",
+        description: "Kubernetes, with the Helm chart.",
+        requires: [
+          { needs: { provider: ["gcp"] }, reason: "Runs on Google Cloud" },
+        ],
+        defaultWhen: [{ provider: ["gcp"] }],
+        nearest: ["eks", "aks"],
+        diagram: { groups: [{ id: "cluster", label: "GKE cluster" }] },
+      },
+    ],
+  },
+
+  // Technical options
+  {
     id: "regions",
-    step: "cloud-provider",
-    page: "cloud-provider",
-    label: "How many regions do you need?",
+    step: "technical-options",
+    page: "technical-options",
+    short: "Regions",
+    label: "How many regions does the Orchestration Cluster span?",
+    concepts: [concepts.resilience],
     options: [
       {
         id: "1",
-        label: "One region",
+        label: "One region, three availability zones",
         description:
-          "Three availability zones. Survives the loss of a zone; restore from backups after the loss of a region.",
+          "Survives the loss of a zone. Restore from backups after the loss of a region.",
         default: true,
         regionCount: 1,
       },
@@ -349,69 +744,147 @@ const questions = [
         id: "2",
         label: "Two regions",
         description:
-          "Recovery in about 15 minutes after a region loss, with a manual failover.",
+          "Dual-region: recovery in about 15 minutes after a region loss, with a manual failover.",
+        defaultWhen: [{ availability: ["critical"] }],
+        nearest: ["1"],
+        requires: [
+          {
+            needs: { platform: ["eks", "rosa", "ecs"] },
+            reason:
+              "Requires Amazon EKS, ROSA, or Amazon ECS: they have a dual-region reference architecture",
+          },
+          {
+            when: { platform: ["ecs"] },
+            needs: { design: ["no"] },
+            reason:
+              "The Amazon ECS dual-region reference deploys the Orchestration Cluster and Connectors only, without Camunda Hub",
+          },
+        ],
         regionCount: 2,
       },
       {
         id: "3",
-        label: "Three or more regions",
+        label: "Three regions",
         description:
-          "Processing continues through the loss of a region. Requires relational secondary storage, which excludes Optimize.",
+          "Multi-region RDBMS: processing continues through the loss of a region.",
+        defaultWhen: [{ availability: ["continuous"] }],
+        nearest: ["2", "1"],
+        requires: [
+          {
+            needs: { analyze: ["no"] },
+            reason:
+              "Optimize isn't available with multi-region RDBMS: it requires Elasticsearch or OpenSearch",
+          },
+          {
+            needs: { platform: ["eks"] },
+            reason:
+              "Requires Amazon EKS: it has the multi-region RDBMS reference architecture",
+          },
+        ],
         regionCount: 3,
       },
     ],
   },
-
-  // Network
   {
-    id: "vpc",
-    step: "network",
-    page: "network",
-    label: "Where does the VPC come from?",
+    id: "zones",
+    step: "technical-options",
+    page: "technical-options",
+    short: "Zones and brokers",
+    label: "How are brokers and replicas laid out over the regions?",
+    options: [
+      {
+        id: "1-zone",
+        label: "Three brokers, three replicas",
+        description: "A single region, spread over three availability zones.",
+        zoneLayout: [3],
+        zoneReplicas: [3],
+        zoneLabel: "3",
+        requires: [
+          { needs: { regions: ["1"] }, reason: "Requires one region" },
+        ],
+      },
+      {
+        id: "4-4",
+        label: "Two regions: 4-4",
+        description:
+          "Eight brokers, four in each region. Each region holds a full copy of the data.",
+        zoneLayout: [4, 4],
+        zoneReplicas: [2, 2],
+        zoneLabel: "4-4",
+        requires: [
+          { needs: { regions: ["2"] }, reason: "Requires two regions" },
+        ],
+      },
+      {
+        id: "2-2-1",
+        label: "Three regions: six brokers, replicas 2-2-1",
+        description:
+          "Two brokers in each region. Two replicas of every partition in each database region and one in the third, replication factor 5, so no region holds half of the replicas.",
+        default: true,
+        zoneLayout: [2, 2, 2],
+        zoneReplicas: [2, 2, 1],
+        zoneLabel: "2-2-1",
+        requires: [
+          { needs: { regions: ["3"] }, reason: "Requires three regions" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "network",
+    step: "technical-options",
+    page: "technical-options",
+    short: "Network",
+    label: "Where does the network come from?",
+    appliesWhen: { platform: ["eks", "rosa", "ecs", "ec2", "aks"] },
+    notApplicableReason:
+      "Only with a Terraform reference architecture: on GKE, you bring the cluster and its network",
     options: [
       {
         id: "create",
-        label: "Create a VPC",
-        description: "You have no network yet, or you're evaluating.",
+        label: "Create the network",
+        description: "The reference architecture creates it.",
         default: true,
-        diagram: {
-          groups: [{ id: "vpc", label: "New VPC, three availability zones" }],
-        },
+        diagram: { groups: [{ id: "network", label: "New network" }] },
       },
       {
         id: "existing",
-        label: "Use an existing VPC",
+        label: "Use an existing network",
         description:
-          "You deploy into an existing AWS landing zone, with its own address plan, routing, and egress.",
-        diagram: { groups: [{ id: "vpc", label: "Your existing VPC" }] },
+          "You deploy into a landing zone with its own address plan, routing, and egress. Adapt the network part of the reference architecture.",
+        diagram: {
+          groups: [{ id: "network", label: "Your existing network" }],
+        },
       },
     ],
   },
   {
     id: "link",
-    step: "network",
-    page: "network",
+    step: "technical-options",
+    page: "technical-options",
+    short: "Cross-region network",
     label: "How do the regions connect?",
-    appliesWhen: { regions: ["2", "3"] },
+    appliesWhen: { regions: ["2", "3"], platform: ["eks", "rosa", "ecs"] },
     notApplicableReason: "Only with two or more regions",
     options: [
       {
         id: "peering",
         label: "VPC peering",
-        description:
-          "Two regions, and no cross-region network in place yet. Simpler to manage.",
+        description: "Two regions, connected directly.",
         default: true,
         requires: [
           {
             needs: { regions: ["2"] },
-            reason: "Requires two regions: three regions use a transit gateway",
+            reason:
+              "Requires two regions: the three-region reference connects them with a transit gateway",
           },
         ],
+        nearest: ["tgw"],
         diagram: {
           edges: [
             {
-              from: "vpc",
-              to: "vpc",
+              from: "network",
+              to: "network",
               label: "VPC peering",
               cross: "mesh",
               twoWay: true,
@@ -423,7 +896,16 @@ const questions = [
         id: "tgw",
         label: "Transit gateway",
         description:
-          "Three or more regions, an existing transit gateway, or a hub-and-spoke topology. Hourly and per-GB charges.",
+          "A hub-and-spoke network, for three regions or an existing transit gateway.",
+        requires: [
+          {
+            when: { regions: ["2"] },
+            needs: { platform: ["ecs"] },
+            reason:
+              "With two regions, requires Amazon ECS with Fargate: the EKS and ROSA dual-region references connect the regions with VPC peering",
+          },
+        ],
+        nearest: ["peering"],
         diagram: {
           nodes: [{ id: "tgw", label: "Transit gateway", in: "region" }],
           edges: [
@@ -434,591 +916,184 @@ const questions = [
               cross: "mesh",
               twoWay: true,
             },
-            { from: "tgw", to: "vpc", twoWay: true },
+            { from: "tgw", to: "network", twoWay: true },
           ],
         },
       },
     ],
   },
-
-  // Compute
-  {
-    id: "compute",
-    step: "compute",
-    page: "compute",
-    label: "Where does the Orchestration Cluster run?",
-    options: [
-      {
-        id: "eks",
-        label: "Amazon EKS",
-        description:
-          "Kubernetes and the Helm chart, with the full platform. Block storage for each broker.",
-        diagram: {
-          groups: [{ id: "compute", label: "Amazon EKS cluster" }],
-          nodes: [
-            { id: "web", label: "Ingress (load balancer)", in: "vpc" },
-            {
-              id: "ebs",
-              label: "Amazon EBS volume for each broker",
-              in: "vpc",
-              shape: "db",
-            },
-          ],
-          edges: [
-            { from: "brokers", to: "ebs", label: "Broker data" },
-            { from: "web", to: "oc", label: "REST, gRPC, web applications" },
-          ],
-        },
-      },
-      {
-        id: "ecs",
-        label: "Amazon ECS with Fargate",
-        description:
-          "Containers without operating Kubernetes. Shared Amazon EFS storage for the brokers, manual scaling.",
-        excludes: { storage: ["opensearch"] },
-        diagram: {
-          groups: [{ id: "compute", label: "Amazon ECS cluster (Fargate)" }],
-          nodes: [
-            {
-              id: "efs",
-              label: "Amazon EFS (broker data)",
-              in: "vpc",
-              shape: "db",
-            },
-            {
-              id: "lease",
-              label: "S3 lease bucket, {zone}",
-              in: "region",
-              shape: "bucket",
-            },
-            { id: "web", label: "Application Load Balancer", in: "vpc" },
-            {
-              id: "grpc",
-              label: "Network Load Balancer, gRPC 26500",
-              in: "vpc",
-            },
-          ],
-          edges: [
-            { from: "brokers", to: "efs", label: "Broker data" },
-            {
-              from: "brokers",
-              to: "lease",
-              label: "Node ID lease",
-              style: "dashed",
-            },
-            { from: "web", to: "oc", label: "REST, web applications" },
-            { from: "grpc", to: "brokers", label: "gRPC" },
-            { from: "users", to: "grpc", label: "gRPC 26500" },
-          ],
-        },
-        bom: [
-          {
-            step: "object-storage",
-            text: "Required with Amazon ECS: one node ID lease bucket for each zone, in the region of the zone",
-          },
-        ],
-      },
-      {
-        id: "ec2",
-        label: "Amazon EC2",
-        description:
-          "The Camunda single application on virtual machines. One instance in each of three availability zones.",
-        requires: [
-          {
-            needs: { regions: ["1"] },
-            reason: "Requires a single region",
-          },
-        ],
-        excludes: { storage: ["aurora"] },
-        diagram: {
-          groups: [
-            {
-              id: "compute",
-              label: "Amazon EC2 instances, one for each availability zone",
-            },
-          ],
-          nodes: [
-            { id: "web", label: "Application Load Balancer", in: "vpc" },
-            {
-              id: "grpc",
-              label: "Network Load Balancer, gRPC 26500",
-              in: "vpc",
-            },
-          ],
-          edges: [
-            { from: "web", to: "oc", label: "REST, web applications" },
-            { from: "grpc", to: "brokers", label: "gRPC" },
-            { from: "users", to: "grpc", label: "gRPC 26500" },
-          ],
-        },
-      },
-    ],
-  },
-
-  // Secondary storage
   {
     id: "storage",
-    step: "secondary-storage",
-    page: "secondary-storage",
-    label: "Which secondary storage does the cluster use?",
+    step: "technical-options",
+    page: "technical-options",
+    short: "Secondary storage",
+    label: "Which secondary storage does the Orchestration Cluster use?",
+    concepts: [concepts.secondaryStorage],
     options: [
       {
-        id: "aurora",
-        label: "Aurora PostgreSQL (RDBMS)",
+        id: "search",
+        label: "Elasticsearch or OpenSearch",
         description:
-          "Relational operations and moderate query workloads. The guided storage stage creates it.",
-        diagram: {
-          nodes: [
-            {
-              id: "db",
-              label: "Aurora PostgreSQL",
-              in: "vpc",
-              shape: "db",
-              when: { regions: ["1"] },
-            },
-            {
-              id: "db",
-              label: "Aurora PostgreSQL, primary (writer)",
-              in: "vpc",
-              shape: "db",
-              regions: "first",
-              unless: { regions: ["1"] },
-            },
-            {
-              id: "db",
-              label: "Aurora PostgreSQL, secondary",
-              in: "vpc",
-              shape: "db",
-              regions: "others",
-              unless: { regions: ["1"] },
-            },
-          ],
-          edges: [
-            { from: "oc", to: "db", label: "Secondary storage" },
-            {
-              from: "db",
-              to: "db",
-              label: "Aurora Global Database replication",
-              cross: "fromFirst",
-              style: "dashed",
-            },
-          ],
-        },
-      },
-      {
-        id: "opensearch",
-        label: "Amazon OpenSearch Service or Elasticsearch",
-        description:
-          "Search-heavy, filter-heavy, and analytics-heavy workloads. Required by Optimize.",
+          "Search-heavy, filter-heavy, and analytics-heavy workloads. Optimize uses it too.",
+        default: true,
         requires: [
           {
             needs: { regions: ["1", "2"] },
             reason:
-              "Requires one or two regions: three regions use relational secondary storage",
+              "Requires one or two regions: multi-region RDBMS uses a relational database",
+          },
+          {
+            needs: { platform: ["eks", "rosa", "ec2", "aks", "gke"] },
+            reason:
+              "The Amazon ECS reference architecture uses Aurora PostgreSQL",
           },
         ],
-        diagram: {
-          nodes: [
-            {
-              id: "db",
-              label: "Amazon OpenSearch Service domain",
-              in: "vpc",
-              shape: "db",
-              when: { compute: ["ec2"] },
-            },
-            {
-              id: "db",
-              label: "Elasticsearch or OpenSearch",
-              in: "vpc",
-              shape: "db",
-              unless: { compute: ["ec2"] },
-            },
-            {
-              id: "optimize",
-              label: "Optimize",
-              in: "compute",
-              when: { compute: ["eks"] },
-            },
-          ],
-          edges: [
-            { from: "oc", to: "db", label: "Secondary storage" },
-            { from: "optimize", to: "db" },
-          ],
-        },
+        nearest: ["rdbms"],
       },
-    ],
-  },
-  {
-    id: "dbClass",
-    step: "secondary-storage",
-    page: "secondary-storage",
-    label: "Which Aurora instance class do you start with?",
-    appliesWhen: { storage: ["aurora"] },
-    notApplicableReason: "Only with Aurora PostgreSQL",
-    options: [
       {
-        id: "t3",
-        label: "db.t3.medium",
-        description: "A demonstration in one region. No Global Database.",
-        default: true,
+        id: "rdbms",
+        label: "A relational database (RDBMS)",
+        description:
+          "Relational operations and moderate query workloads. Optimize still needs Elasticsearch or OpenSearch.",
+        defaultWhen: [{ regions: ["3"] }],
         requires: [
           {
-            needs: { regions: ["1"] },
+            when: { regions: ["2"] },
+            needs: { platform: ["ecs"] },
             reason:
-              "Requires a single region: Aurora Global Databases don't support db.t3",
+              "Dual-region on Kubernetes uses Elasticsearch, one cluster for each region: only the experimental Amazon ECS dual-region reference uses a relational database",
           },
         ],
-      },
-      {
-        id: "r6g",
-        label: "db.r6g.large or another r-class",
-        description: "A deployment that grows to a second region.",
-      },
-      {
-        id: "serverless",
-        label: "db.serverless",
-        description: "A deployment with a varying load.",
+        nearest: ["search"],
       },
     ],
   },
-
-  // Object storage
   {
     id: "backup",
-    step: "object-storage",
-    page: "object-storage",
+    step: "technical-options",
+    page: "technical-options",
+    short: "Backups",
     label: "Do you create a backup bucket?",
+    concepts: [concepts.backups],
     options: [
       {
         id: "create",
-        label: "Create a backup bucket (recommended)",
+        label: "Create a backup bucket",
         description:
-          "One bucket for the whole cluster, in the first region. Camunda writes its backups here and restores from here.",
+          "Camunda writes its backups to object storage and restores from there.",
         default: true,
-        diagram: {
-          nodes: [
-            {
-              id: "backup",
-              label: "S3 backup bucket",
-              in: "region",
-              shape: "bucket",
-              regions: "first",
-            },
-          ],
-          edges: [
-            { from: "oc", to: "backup", label: "Backups", style: "dashed" },
-          ],
-        },
       },
       {
         id: "none",
         label: "No backup bucket",
-        description:
-          "Camunda runs without backups, so you can't restore after losing data or a region.",
+        description: "You can't restore after losing data or a region.",
       },
     ],
   },
-
-  // Exposure
   {
     id: "tls",
-    step: "exposure",
-    page: "exposure",
-    label: "How do users reach the web applications?",
+    step: "technical-options",
+    page: "technical-options",
+    short: "TLS",
+    label: "How do users reach the web applications and APIs?",
     options: [
-      {
-        id: "http",
-        label: "Plain HTTP on port 80",
-        description: "Open to the internet. Suited to a demonstration.",
-        default: true,
-        diagram: {
-          edges: [{ from: "users", to: "web", label: "HTTP 80" }],
-        },
-      },
       {
         id: "https",
-        label: "HTTPS with your certificate and DNS name",
-        description:
-          "A certificate in AWS Certificate Manager and a DNS name that you control. Port 80 redirects to 443.",
+        label: "HTTPS with your certificate and domain",
+        description: "A certificate and a DNS name that you control.",
+        defaultWhen: [
+          { users: ["organization", "external"] },
+          { tasks: ["yes"] },
+        ],
         diagram: {
-          nodes: [
-            {
-              id: "dns",
-              label: "Your DNS record, camunda.example.com",
-              shape: "external",
-            },
-            {
-              id: "cert",
-              label: "ACM certificate",
-              in: "region",
-            },
-          ],
+          nodes: [{ id: "dns", label: "Your domain", shape: "external" }],
           edges: [
             { from: "users", to: "dns", label: "Resolves" },
-            {
-              from: "dns",
-              to: "web",
-              label: "Alias or CNAME",
-              style: "dashed",
-            },
-            { from: "users", to: "web", label: "HTTPS 443" },
-            { from: "cert", to: "web", label: "TLS", style: "dashed" },
+            { from: "users", to: "web", label: "HTTPS" },
           ],
         },
       },
-    ],
-  },
-  {
-    id: "raftNlb",
-    step: "exposure",
-    page: "exposure",
-    label: "Do you create the internal load balancer for broker traffic?",
-    appliesWhen: { compute: ["ecs"] },
-    notApplicableReason: "Only with Amazon ECS",
-    options: [
       {
-        id: "yes",
-        label: "Create it from the start",
+        id: "http",
+        label: "Without a domain",
         description:
-          "Brokers of another region join through it. Adding it later can replace the ECS service.",
+          "Plain HTTP or port forwarding. Suited to an evaluation only.",
         default: true,
-        diagram: {
-          nodes: [
-            {
-              id: "raft",
-              label: "Internal Network Load Balancer, brokers 26502",
-              in: "vpc",
-              when: { compute: ["ecs"] },
-            },
-          ],
-          edges: [
-            { from: "raft", to: "brokers", label: "Raft" },
-            {
-              from: "raft",
-              to: "raft",
-              label: "Broker traffic 26502",
-              cross: "mesh",
-              twoWay: true,
-            },
-          ],
-        },
-      },
-      {
-        id: "no",
-        label: "Not now",
-        description: "A single region that you don't plan to grow.",
         requires: [
           {
-            needs: { regions: ["1"] },
+            when: { platform: ["ecs"] },
+            needs: { signIn: ["builtin"] },
             reason:
-              "Requires a single region: brokers of the other regions join through it",
+              "On Amazon ECS, browser sign-in through OIDC doesn't complete over plain HTTP: the reference architecture needs an ACM certificate and a domain",
           },
         ],
+        nearest: ["https"],
+        diagram: { edges: [{ from: "users", to: "web", label: "HTTP" }] },
       },
     ],
   },
-
-  // Orchestration Cluster
-  {
-    id: "auth",
-    step: "identity",
-    page: "identity",
-    label: "How do users and clients sign in?",
-    options: [
-      {
-        id: "basic",
-        label: "Basic: built-in users",
-        description:
-          "A standalone cluster, or an evaluation. Passwords are generated and stored in Secrets Manager.",
-        default: true,
-        diagram: {
-          nodes: [
-            {
-              id: "secrets",
-              label: "Secrets Manager, generated passwords",
-              in: "region",
-              regions: "first",
-              when: { compute: ["ecs"] },
-            },
-          ],
-          edges: [{ from: "oc", to: "secrets", style: "dashed" }],
-        },
-      },
-      {
-        id: "oidc",
-        label: "OIDC: an identity provider",
-        description:
-          "Your own provider, or the identity provider of the management plane. Required by Camunda Hub.",
-        diagram: {
-          nodes: [
-            {
-              id: "idp",
-              label: "Your OIDC provider",
-              shape: "external",
-              unless: { idp: ["guide"] },
-            },
-          ],
-          edges: [
-            {
-              from: "oc",
-              to: "idp",
-              label: "OIDC sign-in",
-              style: "dashed",
-            },
-          ],
-        },
-      },
-    ],
-  },
-  {
-    id: "zones",
-    step: "orchestration-cluster",
-    page: "oc-zones",
-    label: "How are brokers and replicas laid out over zones?",
-    options: [
-      {
-        id: "1-zone",
-        label: "One zone: three brokers, three replicas",
-        description: "A single region. Replication factor 3.",
-        zoneLayout: [3],
-        zoneLabel: "3",
-        requires: [
-          { needs: { regions: ["1"] }, reason: "Requires one region" },
-        ],
-      },
-      {
-        id: "3-3",
-        label: "Two zones: 3-3",
-        description:
-          "Each region holds a full copy. Replication factor 6. Losing a region stops processing until you remove the failed zone.",
-        zoneLayout: [3, 3],
-        zoneLabel: "3-3",
-        requires: [
-          { needs: { regions: ["2"] }, reason: "Requires two regions" },
-        ],
-      },
-      {
-        id: "3-3-1",
-        label: "Three zones: 3-3-1",
-        description:
-          "Replication factor 7. Processing continues when one region fails. A small third region carries a vote.",
-        zoneLayout: [3, 3, 1],
-        zoneLabel: "3-3-1",
-        requires: [
-          { needs: { regions: ["3"] }, reason: "Requires three regions" },
-        ],
-      },
-      {
-        id: "2-2-1",
-        label: "Three zones: 2-2-1",
-        description:
-          "Replication factor 5. Follows the same rule: no zone holds half of the replicas.",
-        zoneLayout: [2, 2, 1],
-        zoneLabel: "2-2-1",
-        requires: [
-          { needs: { regions: ["3"] }, reason: "Requires three regions" },
-        ],
-      },
-    ],
-  },
-
-  // Management plane
   {
     id: "managementPlane",
-    step: "management-plane",
-    page: "management-plane",
-    label: "Do you deploy Camunda Hub and Management Identity?",
+    step: "technical-options",
+    page: "technical-options",
+    short: "Management plane",
+    label: "What does the management plane hold?",
+    concepts: [concepts.managementPlane],
     options: [
       {
         id: "none",
         label: "No management plane",
-        description: "The Orchestration Cluster and Connectors only.",
-        default: true,
-      },
-      {
-        id: "deploy",
-        label: "Deploy the management plane",
         description:
-          "Camunda Hub and Management Identity, once for several Orchestration Clusters, each with its own database.",
+          "The Orchestration Cluster manages its own access in Admin.",
+        default: true,
         requires: [
           {
-            needs: { auth: ["oidc"] },
-            reason:
-              "Requires OIDC sign-in: Camunda Hub and Management Identity need an OIDC provider",
-          },
-          {
-            needs: { compute: ["eks", "ecs"] },
-            reason: "Camunda Hub isn't supported on Amazon EC2",
-          },
-          {
-            when: { compute: ["ecs"] },
-            needs: { regions: ["1"] },
-            reason: "With Amazon ECS, requires a single region",
+            needs: { analyze: ["no"], design: ["no"] },
+            reason: "Optimize and Camunda Hub require Management Identity",
           },
         ],
-        diagram: {
-          groups: [
-            {
-              id: "mp",
-              label: "Management plane",
-              parent: "compute",
-              regions: "first",
-              when: { compute: ["eks"] },
-            },
-            {
-              id: "mp",
-              label: "Management plane, with its own stages",
-              regions: "first",
-              unless: { compute: ["eks"] },
-            },
-          ],
-          nodes: [
-            { id: "hub", label: "Camunda Hub", in: "mp" },
-            { id: "mi", label: "Management Identity", in: "mp" },
-            {
-              id: "mpdb",
-              label: "Databases of the management plane",
-              in: "mp",
-              shape: "db",
-            },
-          ],
-          edges: [
-            { from: "users", to: "hub", label: "Design and manage" },
-            { from: "hub", to: "mi", label: "Roles" },
-            { from: "hub", to: "oc", label: "REST, gRPC, health" },
-            { from: "hub", to: "mpdb" },
-            { from: "mi", to: "mpdb" },
-            { from: "hub", to: "idp", label: "Sign-in", style: "dashed" },
-            { from: "mi", to: "idp", label: "Sign-in", style: "dashed" },
-          ],
-        },
-      },
-    ],
-  },
-  {
-    id: "idp",
-    step: "management-plane",
-    page: "identity-provider",
-    label: "Which OIDC provider do the management plane and the clusters use?",
-    appliesWhen: { managementPlane: ["deploy"] },
-    notApplicableReason: "Only with the management plane",
-    options: [
-      {
-        id: "guide",
-        label: "Deploy the identity provider of this guide",
-        description:
-          "An OIDC provider in the management plane, with a client for each cluster and component.",
-        default: true,
-        diagram: {
-          nodes: [
-            { id: "idp", label: "OIDC provider", in: "mp", regions: "first" },
-          ],
-        },
       },
       {
-        id: "own",
-        label: "Use your own provider",
-        description: "Such as Microsoft Entra ID or Okta.",
+        id: "identity",
+        label: "Management Identity only",
+        description: "For Optimize.",
+        defaultWhen: [{ analyze: ["yes"] }],
+        requires: [
+          {
+            needs: { analyze: ["yes"] },
+            reason:
+              "Management Identity alone serves Optimize: choose analysis and reports in the capabilities",
+          },
+          {
+            needs: { design: ["no"] },
+            reason: "Camunda Hub is part of your capabilities",
+          },
+        ],
+        nearest: ["hub"],
+      },
+      {
+        id: "hub",
+        label: "Camunda Hub and Management Identity",
+        description: "One management plane for several Orchestration Clusters.",
+        defaultWhen: [{ design: ["yes"] }],
+        requires: [
+          {
+            needs: { signIn: ["oidc", "keycloak"] },
+            reason:
+              "Requires an identity provider: Camunda Hub signs in through Management Identity",
+          },
+          {
+            needs: { platform: ["eks", "rosa", "ecs", "aks", "gke"] },
+            reason: "Camunda Hub isn't supported on virtual machines",
+          },
+          {
+            when: { platform: ["ecs"] },
+            needs: { regions: ["1"] },
+            reason:
+              "The Amazon ECS dual-region reference deploys the Orchestration Cluster and Connectors only",
+          },
+        ],
+        nearest: ["identity"],
       },
     ],
   },
@@ -1026,40 +1101,67 @@ const questions = [
 
 /**
  * Worked examples of common architectures. Each lists only the choices that
- * differ from the defaults, or that have no default. The "Your architecture"
- * page and the published model describe them, generated from these choices.
+ * differ from the defaults and recommendations. The "Your architecture" page
+ * and the published model describe them, generated from these choices.
  *
  * @type {Example[]}
  */
 const examples = [
   {
-    id: "ecs-single-region",
-    title: "Run on Amazon ECS in one region",
+    id: "aws-ecs-single-region",
+    title: "Automate processes on Amazon ECS",
     description:
-      "The Orchestration Cluster on Amazon ECS with Fargate in one region, with Aurora PostgreSQL as secondary storage. The Terraform of the guided deployment deploys it.",
-    choices: { compute: "ecs", storage: "aurora" },
+      "A team that runs containers without Kubernetes automates processes that call external systems, with the history kept for weeks. The recommendation is the Orchestration Cluster and Connectors on Amazon ECS with Fargate, in one region, with Aurora PostgreSQL.",
+    choices: { connect: "yes", operations: "containers" },
   },
   {
-    id: "eks-single-region",
-    title: "Run on Amazon EKS in one region",
+    id: "aws-eks-optimize",
+    title: "Analyze processes on Amazon EKS",
     description:
-      "The Orchestration Cluster on Amazon EKS with the Helm chart in one region, with Amazon OpenSearch Service as secondary storage, which Optimize requires.",
-    choices: { compute: "eks", storage: "opensearch" },
-  },
-  {
-    id: "eks-dual-region-management-plane",
-    title: "Run on Amazon EKS in two regions with the management plane",
-    description:
-      "The Orchestration Cluster on Amazon EKS in two regions, with Elasticsearch or OpenSearch as secondary storage, OIDC sign-in, and Camunda Hub and Management Identity in the first region.",
+      "People across the organization work on tasks and analysts build reports. The recommendation adds Optimize and Management Identity, with Elasticsearch or OpenSearch, and sign-in through your identity provider.",
     choices: {
-      regions: "2",
-      compute: "eks",
-      storage: "opensearch",
-      auth: "oidc",
-      managementPlane: "deploy",
+      tasks: "yes",
+      analyze: "yes",
+      connect: "yes",
+      users: "organization",
+    },
+  },
+  {
+    id: "azure-aks-hub",
+    title: "Manage processes centrally on Azure",
+    description:
+      "Teams design processes in the browser and manage clusters centrally, with Keycloak. The recommendation adds Camunda Hub and Management Identity on AKS.",
+    choices: { design: "yes", connect: "yes", provider: "azure" },
+  },
+  {
+    id: "aws-eks-dual-region",
+    title: "Recover a business-critical deployment in minutes",
+    description:
+      "Business-critical processes that must recover in about 15 minutes after a region loss. The recommendation is the Orchestration Cluster on Amazon EKS across two regions, with Elasticsearch in each region.",
+    choices: {
+      tasks: "yes",
+      monitor: "yes",
+      users: "organization",
+      availability: "critical",
     },
   },
 ];
+
+/**
+ * Keys and values of the infrastructure-first guided deployment, read from
+ * old links and translated. Keys without a current counterpart are ignored.
+ *
+ * @type {Record<string, LegacyKey>}
+ */
+const legacy = {
+  cloud: { key: "provider" },
+  compute: { key: "platform" },
+  vpc: { key: "network" },
+  auth: { key: "signIn", values: { basic: "builtin", oidc: "oidc" } },
+  storage: { values: { aurora: "rdbms", opensearch: "search" } },
+  managementPlane: { values: { deploy: "hub" } },
+  zones: { values: { "3-3": "4-4", "3-3-1": "2-2-1" } },
+};
 
 /**
  * Quick lookups and the global order of the questions, which is the order of
@@ -1081,8 +1183,10 @@ module.exports = {
   pages,
   groups,
   base,
+  concepts,
   questions,
   examples,
+  legacy,
   questionOrder,
   questionsById,
   stepsById,

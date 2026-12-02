@@ -1,8 +1,8 @@
 ---
 id: guided-deployment
-title: "Guided deployment on AWS"
-sidebar_label: "Guided deployment"
-description: "Follow a step-by-step reference architecture for Camunda 8 Self-Managed on AWS: decide the network, compute, storage, exposure, and sign-in one step at a time, and grow from one region to more."
+title: "Find your architecture"
+sidebar_label: "Find your architecture"
+description: "Answer six questions about your business, review the Camunda architecture they lead to, choose a platform, and refine it into a reference architecture for Camunda 8 Self-Managed."
 pagination_prev: null
 pagination_next: null
 ---
@@ -11,49 +11,28 @@ import { AllOptions, GuidedNext, GuidedProgress } from "@site/src/components/Gui
 import LinkKeys from "./_generated/_link-keys.md";
 import Rules from "./_generated/_rules.md";
 
-A guided deployment is a step-by-step reference architecture for Camunda 8 Self-Managed on AWS. Each page covers one decision, in the order you make them, and ends with the Terraform steps that deploy it. You can use every step on its own, skip steps you already have, such as a network, and grow from one region to more without a rebuild.
-
-:::note Amazon ECS first
-The Terraform of the [reference repository](https://github.com/camunda/camunda-deployment-references/tree/main/aws/containers/ecs-guided) targets Amazon ECS. The decisions on these pages apply to Amazon EKS and Amazon EC2 as well, but their reference architectures don't use the guided Terraform yet.
-:::
-
-Each step page asks for your choice in a panel and keeps it as you move on. A step offers only the options that your earlier choices allow, shows options that they rule out greyed out with the reason, and hides the content that doesn't apply to you. Without choices, every page shows all of its content. [Your architecture](./your-architecture.md) draws the result, and its link reproduces your choices.
+Find your architecture recommends a Camunda 8 Self-Managed architecture from what your business needs. You answer six questions, review the Camunda components they lead to, choose a platform, and refine the technical options. The result links to the reference architectures that implement it.
 
 <GuidedProgress />
 
-## See how the pieces stack up
+## Follow the steps
 
-<!-- Editable source: ./img/guided-deployment-stack.excalidraw -->
+Find your architecture starts with your business and ends with the infrastructure. Each step keeps your earlier answers: when a change rules out a later choice, the nearest valid choice replaces it, and the page says why.
 
-![A stack of bands. At the top, side by side, are the Orchestration Cluster, with Zeebe, Operate, Tasklist, Admin, and Connectors, and the management plane, with Camunda Hub and Management Identity. Below them, side by side, are Identity and Exposure. Below those, side by side, are Secondary storage and Object storage. Below those, full width, are Compute and then Network at the bottom. A note states that each band builds on the bands below it.](./img/guided-deployment-stack.svg)
+| Step                                        | What you decide                                                      |
+| ------------------------------------------- | -------------------------------------------------------------------- |
+| [Capabilities](./capabilities.md)           | What Camunda does for your business                                  |
+| [Users](./users.md)                         | Who uses Camunda                                                     |
+| [Sign-in](./sign-in.md)                     | How people and applications sign in                                  |
+| [Availability](./availability.md)           | What must happen when a cloud region fails                           |
+| [Retention](./retention.md)                 | How long you keep the history of finished processes                  |
+| [Operations](./operations.md)               | How your team prefers to run software                                |
+| [Recommendation](./recommendation.md)       | Nothing: review the components, topology, storage, and warnings      |
+| [Platform](./platform.md)                   | The cloud provider and the platform                                  |
+| [Technical options](./technical-options.md) | Regions, zones, network, storage, backups, TLS, and management plane |
+| [Your architecture](./your-architecture.md) | Nothing: share the architecture, and open its reference architecture |
 
-Each band is a step of the guide. A step uses what the steps below it provide, such as the subnets of the network or the database of the secondary storage, and you can bring your own for any of them. In the Terraform, each step is a stage: a separate root that takes variables as inputs and publishes outputs. A stage never reads another stage's state. The helper script copies the outputs of one stage into the variables of the next.
-
-## Before you start
-
-1. Pick two regions if you plan to grow. Keep the regions that your organization reserves for tests out of your plan.
-1. Check the service quotas in each region for VPCs, Elastic IP addresses, NAT gateways, load balancers, and Aurora clusters.
-1. Create an S3 bucket and a prefix for the Terraform state of the stages.
-1. Sign in with permissions for the services that the stages create: ECS, IAM, EC2 and VPC, Elastic Load Balancing, KMS, CloudWatch Logs, RDS, S3, and Secrets Manager.
-
-## Follow the steps in order
-
-Each decision constrains the next: the cloud limits the network, the network limits the compute, and so on.
-
-| Step                                                          | Decision                                                              |
-| ------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [Cloud provider](./cloud-provider.md)                         | Which cloud, and how many regions?                                    |
-| [Network](./network.md)                                       | Create a VPC or use an existing one? How do regions connect?          |
-| [Compute](./compute.md)                                       | Kubernetes, Amazon ECS, or virtual machines?                          |
-| [Secondary storage](./secondary-storage.md)                   | Relational database, or Elasticsearch and OpenSearch?                 |
-| [Object storage](./object-storage.md)                         | How many buckets do you need, and why?                                |
-| [Exposure](./exposure.md)                                     | How do users and clients reach the cluster, and where does TLS end?   |
-| [Identity](./identity.md)                                     | How do users and clients sign in: built-in users or OIDC?             |
-| [Orchestration Cluster](./orchestration-cluster/overview.md)  | How many brokers and zones does the cluster have?                     |
-| [Management plane](./management-plane/overview.md) (optional) | Do you need Camunda Hub and Management Identity for several clusters? |
-| [Your architecture](./your-architecture.md)                   | What did you choose, and how does it fit together?                    |
-
-The steps share one model of every option and the rules between them. Open it to see which choice enables or rules out which option:
+The rules come from one model of every question, option, and rule, and from a graph of the Camunda components and what each one requires, for Camunda 8.11. Open it to see which answer enables, recommends, or rules out which option:
 
 <AllOptions>
 
@@ -61,35 +40,18 @@ The steps share one model of every option and the rules between them. Open it to
 
 </AllOptions>
 
-Every step publishes outputs that the next steps take as inputs:
+## Know what the result includes
 
-| Step                  | Takes from               | Publishes                                                                      |
-| --------------------- | ------------------------ | ------------------------------------------------------------------------------ |
-| Network               | Nothing, or your VPC IDs | `vpc_id`, `vpc_cidr`, `private_subnet_ids`, `public_subnet_ids`                |
-| Compute               | Network                  | `ecs_cluster_id`, `task_execution_role_arn`, `camunda_ports_security_group_id` |
-| Secondary storage     | Network, compute         | `secondary_storage` connection settings, database access policies              |
-| Object storage        | Nothing                  | Bucket names, access policies                                                  |
-| Exposure              | Network, compute         | Listener ARNs, `public_base_url`                                               |
-| Orchestration Cluster | Every step above         | Service Connect names, `cluster_registration`                                  |
-| Management plane      | Every step above         | The address of Camunda Hub, the clusters it connects to                        |
+Your architecture lists the Camunda components and why each one is part of it, their dependencies, the topology, the storage, the identity setup, a diagram, a bill of materials, warnings, and assumptions. It links to the reference architectures that match it, and states what each one doesn't deploy.
 
-## Grow the deployment
+Find your architecture doesn't generate Terraform. It recommends existing reference architectures only, and states when a platform has documentation but no Terraform, such as Google Cloud. It doesn't size the cluster, and it assumes one Orchestration Cluster with the default tenant.
 
-After the deployment runs, you can grow it without rebuilding it. These pages describe only what changes.
+## Use Find your architecture from a tool or an agent
 
-| Step                         | Page                                                     |
-| ---------------------------- | -------------------------------------------------------- |
-| One region to two regions    | [Grow to two regions](./grow/single-to-dual-region.md)   |
-| Two regions to three regions | [Grow to three regions](./grow/dual-to-three-regions.md) |
+Find your architecture is also published as data, for scripts, tools, and AI agents that design an architecture with you. Both files are generated from the model and the graph that these pages use:
 
-Growing relies on two choices that you make on day one: zone-aware brokers, and an internal load balancer for broker traffic. Both are covered in the pages above.
-
-## Use the guide from a tool or an agent
-
-The guided deployment is also published as data, for scripts, tools, and AI agents that design a deployment with you. Both files are generated from the model that these pages use:
-
-- The [model](pathname:///guided-deployment/model.json) lists every step, page, question, option, default, and rule, with a rule ID and the reason that the guide shows. It also holds the bill of materials and the Mermaid source of the defaults and of the examples.
-- The [choices schema](pathname:///guided-deployment/choices.schema.json) is a JSON Schema of a choices document: an object from question key to option value. It accepts exactly the choices that the guide keeps.
+- The [model](pathname:///guided-deployment/model.json) lists every step, page, question, option, recommendation, and rule, with a rule ID and the reason that the pages show. It holds the component graph, the reference architectures and what each one deploys, and the architecture of the defaults and of the examples.
+- The [choices schema](pathname:///guided-deployment/choices.schema.json) is a JSON Schema of a choices document: an object from question key to option value. It accepts the choices that Find your architecture keeps as they are.
 
 Each step page lists its options and rules as text under **Options and rules**, and [your architecture](./your-architecture.md#start-from-an-example) has worked examples.
 
@@ -99,11 +61,12 @@ A link to [your architecture](./your-architecture.md) with choices in its query 
 
 <LinkKeys />
 
-The guide reads a link this way:
+Find your architecture reads a link this way:
 
-- A question that the link leaves out takes its default, or the only option that's left. A link only needs the choices that differ from the defaults.
-- The guide ignores unknown keys and values, and keeps other query string parameters.
-- The guide applies the choices in the order of the table. It drops a choice that an earlier choice rules out, or a choice for a question that doesn't apply, and keeps the others. For example, `?regions=2&compute=ec2` opens two regions without a compute choice, because Amazon EC2 requires a single region.
-- A link wins over the choices stored in the browser. The address then shows the choices that the guide kept.
+- A question that the link leaves out takes its recommendation, its default, or the only option that's left. A link only needs the choices that differ.
+- It ignores unknown keys and values, and keeps other query string parameters.
+- It applies the choices in the order of the table. A choice that an earlier choice rules out is replaced by its nearest alternative, if it has one, or else dropped. For example, `?analyze=yes&platform=ec2` opens Amazon EKS instead of Amazon EC2: the installation on virtual machines doesn't support Optimize, and neither does the first alternative, Amazon ECS.
+- It reads the keys of the earlier guided deployment, such as `compute=ecs` or `storage=aurora`, and translates them. Keys without a counterpart, such as `dbClass`, are ignored.
+- A link wins over the choices stored in the browser. The address then shows the choices that Find your architecture kept.
 
 <GuidedNext />

@@ -1,23 +1,30 @@
 // @ts-check
 /**
- * The guided deployment as data and as text, for tools, agents, and readers
- * without JavaScript. Everything here is generated from the model and the
- * rules engine, the same ones the interactive components use:
+ * Find your architecture as data and as text, for tools, agents, and readers
+ * without JavaScript. Everything here is generated from the model, the rules
+ * engine, and the component graph, the same ones the interactive components
+ * use:
  *
  * - `rules()`: every rule of the model, with a stable id and its reason.
  * - `modelDocument()`: the published `model.json`.
  * - `choicesSchema()`: the JSON Schema of a choices document, which accepts
  *   exactly the choices that the engine keeps.
  * - `partials()`: the Markdown partials that the guided pages import, so the
- *   Markdown export of a page holds its options and rules as text.
+ *   Markdown export of a page holds its options, rules, and architecture as
+ *   text.
+ * - `docLinks()` and `docIds()`: every docs page that the model and the graph
+ *   link to, and its doc id, so the components can link to it.
  * - `exportMarkdown()`: turns the guided components left in an exported page
  *   into text.
  *
  * `generate.js` writes the files.
  */
 
+const fs = require("fs");
+const path = require("path");
 const model = require("./model");
 const engine = require("./engine");
+const graph = require("./graph");
 const diagrams = require("./mermaid");
 
 /** The docs path of the guided pages, for Markdown links. */
@@ -27,7 +34,11 @@ const PAGES_URL = "/docs/next/self-managed/reference-architecture/guided/";
 const MODEL_URL = "/guided-deployment/model.json";
 const SCHEMA_URL = "/guided-deployment/choices.schema.json";
 const SOURCE_URL =
-  "https://github.com/camunda/camunda-docs/blob/main/src/components/GuidedDeployment/model.js";
+  "https://github.com/camunda/camunda-docs/blob/main/src/components/GuidedDeployment/";
+const REFERENCES_REPO =
+  "https://github.com/camunda/camunda-deployment-references/tree/main/";
+/** The published URL root of the `docs/` folder, the next version. */
+const DOCS_URL = "/docs/next";
 
 /** Stands for a question without an answer in the choices schema. */
 const UNSET = "unset";
@@ -38,7 +49,7 @@ const UNSET = "unset";
  * @typedef {import("./engine").Choices} Choices
  * @typedef {object} Rule
  * @property {string} id
- * @property {"appliesWhen" | "unavailable" | "requires" | "excludes" | "shownWhen"} kind
+ * @property {"appliesWhen" | "unavailable" | "requires" | "excludes" | "recommends" | "nearest" | "shownWhen"} kind
  * @property {string=} question
  * @property {string=} option
  * @property {string=} page
@@ -46,8 +57,26 @@ const UNSET = "unset";
  * @property {Condition=} when The requirement holds only with these answers.
  * @property {Condition=} needs
  * @property {Condition=} excludes
+ * @property {string[]=} nearest
  * @property {string} reason
  */
+
+/**
+ * The published URL of a docs path of the model, such as
+ * `/components/hub/index.md#anchor`, in the next version. Uses the doc id,
+ * because the URL follows the id, not the file name.
+ *
+ * @param {string} href
+ */
+function docUrl(href) {
+  const [file, hash] = href.split("#");
+  const id = docIds()[file] ?? file.replace(/\.md$/, "");
+  const url = `${DOCS_URL}/${id.replace(/(^|\/)index$/, "")}`.replace(
+    /\/?$/,
+    "/"
+  );
+  return hash ? `${url}#${hash}` : url;
+}
 
 /** @param {string} pageId */
 function pageUrl(pageId) {
@@ -115,6 +144,28 @@ function rules() {
           reason: engine.requirementReason(requirement),
         });
       }
+      (option.defaultWhen ?? []).forEach((condition, index) => {
+        list.push({
+          id: `${prefix}.recommends.${index}`,
+          kind: "recommends",
+          question: question.id,
+          option: option.id,
+          condition,
+          reason: `Recommended with ${engine.describeApplies(condition)}`,
+        });
+      });
+      if (option.nearest) {
+        list.push({
+          id: `${prefix}.nearest`,
+          kind: "nearest",
+          question: question.id,
+          option: option.id,
+          nearest: option.nearest,
+          reason: `If a change rules it out, replaced by the first available of ${option.nearest
+            .map((id) => engine.findOption(question.id, id)?.label ?? id)
+            .join(", ")}`,
+        });
+      }
       for (const [target, ids] of Object.entries(option.excludes ?? {})) {
         list.push({
           id: `${prefix}.excludes.${target}`,
@@ -176,16 +227,31 @@ function billOfMaterials(choices) {
 
 /**
  * An architecture as data: the choices, the answers that apply, the link, the
+ * components and the rest of the architecture that the graph derives, the
  * bill of materials, and the Mermaid source of the diagram.
  *
  * @param {Choices} choices
  */
 function architecture(choices) {
   const resolution = engine.resolve(choices);
+  const derived = graph.derive(resolution.chosen);
   return {
     choices: resolution.chosen,
     answers: resolution.values,
     url: `${pageUrl("your-architecture")}${search(resolution.chosen)}`,
+    components: derived.components,
+    dependencies: derived.dependencies,
+    topology: derived.topology,
+    storage: derived.storage,
+    exposure: derived.exposure,
+    identity: derived.identity,
+    references: derived.references.map((r) => ({
+      ...r,
+      docs: r.docs.map((d) => ({ label: d.label, url: docUrl(d.href) })),
+      ...(r.repo ? { repoUrl: `${REFERENCES_REPO}${r.repo}` } : {}),
+    })),
+    warnings: derived.warnings,
+    assumptions: derived.assumptions,
     billOfMaterials: billOfMaterials(resolution.chosen),
     mermaid: diagrams.architectureDiagram(resolution.chosen),
   };
@@ -195,12 +261,15 @@ function architecture(choices) {
 const SEMANTICS = [
   "Choices are an object from question id to option id. The question id is also the query string key of a link, and the option id its value.",
   "The engine resolves the questions in questionOrder. A rule only looks at the answers to earlier questions.",
-  "An answer applies when it is chosen, or else when it's the default of an enabled option, or else when it's the only enabled option. A question without such an answer is unset.",
+  "An answer applies when it is chosen, or else when it's the only enabled option, or else the first enabled option that earlier answers recommend (defaultWhen), or else the default of an enabled option. A question without such an answer is unset.",
   "appliesWhen: the question is asked only when the condition holds. An unset question in a condition counts as holding.",
   "requires: the option is disabled unless `needs` holds. With `when`, only while `when` holds, and an unset question in `when` counts as not holding. An unset question in `needs` counts as holding.",
   "excludes: while this option applies, the named options of a later question are disabled.",
-  "unavailable: the option can't be chosen in the guided deployment.",
-  "A chosen option that is disabled, or that belongs to a question that isn't asked, is dropped with its reason. Unknown keys and values are ignored.",
+  "unavailable: the option can't be chosen.",
+  "nearest: when a chosen option is disabled by a change, the first enabled option in its nearest list replaces it and counts as chosen. Without one, the choice is dropped with its reason, and the question falls back to its recommendation, default, or only option. Unknown keys and values are ignored.",
+  "The graph derives the architecture from the answers that apply: a component is part of it when one of its selectedWhen conditions holds, and a dependency when both ends are. Every derived component names the rules that selected it.",
+  "A reference architecture matches when its platform, region count, and secondary storage match the answers. Without one, the nearest references on the same platform are listed, and every reference lists the gaps between what it deploys and the architecture.",
+  "Keys of the infrastructure-first guided deployment (legacy) are translated when a link holds them.",
 ];
 
 /** The published model of the guided deployment. */
@@ -209,10 +278,12 @@ function modelDocument() {
   /** @param {(rule: Rule) => boolean} test */
   const ruleIds = (test) => allRules.filter(test).map((rule) => rule.id);
   return {
-    title: "Guided deployment of Camunda 8 Self-Managed on AWS: model",
+    title: "Find your architecture for Camunda 8 Self-Managed: model",
     description:
-      "Every step, page, question, option, default, and rule of the guided deployment, generated from the model that the interactive pages use. Validate choices with the choices schema, and open them with a link to the Your architecture page.",
-    version: 1,
+      "Every step, page, question, option, default, recommendation, and rule of Find your architecture, and the component graph that derives an architecture from the answers, generated from the sources that the interactive pages use. Validate choices with the choices schema, and open them with a link to the Your architecture page.",
+    version: 2,
+    camunda: graph.version.camunda,
+    docsVersion: graph.version.docs,
     source: SOURCE_URL,
     docs: pageUrl("overview"),
     choicesSchema: SCHEMA_URL,
@@ -220,6 +291,7 @@ function modelDocument() {
       page: "your-architecture",
       url: pageUrl("your-architecture"),
       keys: model.questionOrder,
+      legacyKeys: model.legacy,
       example: architecture(model.examples[0].choices).url,
     },
     semantics: SEMANTICS,
@@ -227,7 +299,10 @@ function modelDocument() {
     steps: model.steps.map((step) => ({
       id: step.id,
       title: step.title,
+      phase: step.phase,
       page: step.page,
+      ...(step.label ? { label: step.label } : {}),
+      ...(step.always ? { always: step.always } : {}),
       questions: step.questions,
     })),
     pages: model.pages.map((page) => ({
@@ -245,9 +320,18 @@ function modelDocument() {
     questions: model.questions.map((question) => ({
       id: question.id,
       queryKey: question.id,
+      kind: question.kind ?? "choice",
       step: question.step,
       page: question.page,
       label: question.label,
+      ...(question.concepts
+        ? {
+            concepts: question.concepts.map((c) => ({
+              label: c.label,
+              url: docUrl(c.href),
+            })),
+          }
+        : {}),
       ...(question.appliesWhen
         ? {
             appliesWhen: question.appliesWhen,
@@ -261,6 +345,8 @@ function modelDocument() {
         label: option.label,
         ...(option.description ? { description: option.description } : {}),
         default: Boolean(option.default),
+        ...(option.defaultWhen ? { recommendedWhen: option.defaultWhen } : {}),
+        ...(option.nearest ? { nearest: option.nearest } : {}),
         ...(option.unavailable ? { unavailable: option.unavailable } : {}),
         rules: ruleIds(
           (rule) =>
@@ -286,6 +372,42 @@ function modelDocument() {
       })),
     })),
     rules: allRules,
+    graph: {
+      version: graph.version,
+      components: graph.components.map((c) => ({
+        id: c.id,
+        label: c.label,
+        role: c.role,
+        ...(c.includes ? { includes: c.includes } : {}),
+        url: docUrl(c.href),
+        selectedWhen: c.selectedWhen,
+      })),
+      dependencies: graph.dependencies,
+      references: graph.references.map((r) => ({
+        ...r,
+        docs: r.docs.map((d) => ({ label: d.label, url: docUrl(d.href) })),
+        ...(r.repo ? { repoUrl: `${REFERENCES_REPO}${r.repo}` } : {}),
+      })),
+      warnings: graph.warnings.map((w) => ({
+        ...w,
+        links: (w.links ?? []).map((l) => ({
+          label: l.label,
+          url: docUrl(l.href),
+        })),
+      })),
+      exposure: graph.exposure,
+      storageGuidance: graph.storageGuidance.map((g) => ({
+        ...g,
+        links: (g.links ?? []).map((l) => ({
+          label: l.label,
+          url: docUrl(l.href),
+        })),
+      })),
+      assumptions: graph.assumptions.map((a) => ({
+        text: a.text,
+        links: a.links.map((l) => ({ label: l.label, url: docUrl(l.href) })),
+      })),
+    },
     defaults: architecture({}),
     examples: model.examples.map((example) => ({
       id: example.id,
@@ -309,6 +431,9 @@ function dependencies(question) {
     for (const requirement of option.requires ?? []) {
       Object.keys(requirement.needs).forEach((key) => keys.add(key));
       Object.keys(requirement.when ?? {}).forEach((key) => keys.add(key));
+    }
+    for (const condition of option.defaultWhen ?? []) {
+      Object.keys(condition).forEach((key) => keys.add(key));
     }
   }
   for (const other of model.questions) {
@@ -458,7 +583,10 @@ function choicesSchema() {
           then: { not: answerIn(question, [rule.option ?? ""]) },
         }));
       default:
-        // Unavailable options are left out of the values; pages aren't choices.
+        // Unavailable options are left out of the values; pages aren't
+        // choices; recommendations and nearest alternatives only decide the
+        // answer of a question that a document leaves out or that a change
+        // rules out, which the definitions above cover.
         return [];
     }
   });
@@ -466,8 +594,8 @@ function choicesSchema() {
   return {
     $schema: "http://json-schema.org/draft-07/schema#",
     $id: SCHEMA_URL,
-    title: "Choices of the guided deployment of Camunda 8 Self-Managed on AWS",
-    description: `An object from question id to option id, the same keys and values as the query string of a link to the Your architecture page. Leave out a question to take its default. The schema accepts exactly the choices that the guided deployment keeps. Each rule in allOf names its id in the model (${MODEL_URL}) in $comment.`,
+    title: "Choices of Find your architecture for Camunda 8 Self-Managed",
+    description: `An object from question id to option id, the same keys and values as the query string of a link to the Your architecture page. Leave out a question to take its recommendation or default. The schema accepts exactly the choices that Find your architecture keeps as they are: a choice that a rule disables fails, although the interactive pages replace it with its nearest alternative. Each rule in allOf names its id in the model (${MODEL_URL}) in $comment.`,
     type: "object",
     additionalProperties: false,
     properties: Object.fromEntries(
@@ -542,6 +670,7 @@ function choicesText(choices) {
 function bomList(choices) {
   const SOURCES = {
     chosen: "",
+    recommended: " (recommended)",
     default: " (default)",
     only: " (the only option)",
     unset: "",
@@ -571,6 +700,78 @@ function mermaidBlock(source) {
 }
 
 /**
+ * Markdown links to docs pages.
+ *
+ * @param {{ label: string, href: string }[]} links
+ */
+function mdLinks(links) {
+  return links.map((l) => `[${l.label}](${l.href})`).join(", ");
+}
+
+/**
+ * The architecture that the graph derives from choices, as Markdown: the
+ * reference architectures, components, dependencies, topology, storage,
+ * identity, warnings, and assumptions.
+ *
+ * @param {Choices} choices
+ * @param {string} heading The Markdown heading prefix of the parts, such as "####".
+ */
+function architectureMarkdown(choices, heading) {
+  const derived = graph.derive(choices);
+  const label = (/** @type {string} */ id) =>
+    derived.components.find((c) => c.id === id)?.label ?? id;
+  const references = derived.references.map((r) =>
+    [
+      `- ${r.title}: ${r.statusText}${r.match === "nearest" ? ", the nearest match" : ""}. ${mdLinks(r.docs)}${
+        r.repo ? `, [Terraform and procedure](${REFERENCES_REPO}${r.repo})` : ""
+      }.${r.note ? ` ${r.note}` : ""}`,
+      ...r.gaps.map((gap) => `  - ${gap}`),
+    ].join("\n")
+  );
+  const notes = (
+    /** @type {{ text: string, links: { label: string, href: string }[] }[]} */ items
+  ) =>
+    items.map(
+      (item) =>
+        `- ${item.text}${item.links.length > 0 ? ` See ${mdLinks(item.links)}.` : ""}`
+    );
+  return [
+    `${heading} Reference architectures`,
+    references.join("\n"),
+    `${heading} Components`,
+    table(
+      ["Component", "What it does", "Why it's here"],
+      derived.components.map((c) => [
+        `[${c.label}](${c.href})`,
+        `${c.role}${c.includes ? ` Includes ${c.includes.join(", ")}.` : ""}`,
+        `${c.because.map((b) => b.text).join(". ")}.`,
+      ])
+    ),
+    `${heading} Dependencies`,
+    derived.dependencies
+      .map((d) => `- ${label(d.from)} → ${label(d.to)}: ${d.label}`)
+      .join("\n"),
+    `${heading} Topology, storage, and identity`,
+    [
+      `- Topology: ${derived.topology.text}`,
+      `- Secondary storage of the Orchestration Cluster: ${derived.storage.orchestrationCluster}.`,
+      `- Sign-in to the Orchestration Cluster: ${derived.identity.orchestrationCluster}.`,
+      ...(derived.identity.managementIdentity
+        ? [`- Management Identity: ${derived.identity.managementIdentity}.`]
+        : []),
+      ...notes(derived.storage.guidance),
+    ].join("\n"),
+    `${heading} Exposure`,
+    derived.exposure.map((e) => `- ${e.text}`).join("\n"),
+    ...(derived.warnings.length > 0
+      ? [`${heading} Warnings`, notes(derived.warnings).join("\n")]
+      : []),
+    `${heading} Assumptions`,
+    notes(derived.assumptions).join("\n"),
+  ].join("\n\n");
+}
+
+/**
  * When an option is available, as text.
  *
  * @param {Question} question
@@ -590,6 +791,29 @@ function availability(question, option) {
 }
 
 /**
+ * When an option is the recommended answer, and what replaces it, as text.
+ *
+ * @param {Question} question
+ * @param {import("./model").Option} option
+ */
+function recommendation(question, option) {
+  const parts = [
+    ...(option.defaultWhen ?? []).map(
+      (c) => `Recommended with ${engine.describeApplies(c)}`
+    ),
+    ...(option.default ? ["Default"] : []),
+    ...(option.nearest
+      ? [
+          `Replaced by ${option.nearest
+            .map((id) => engine.findOption(question.id, id)?.label ?? id)
+            .join(", or else ")} when ruled out`,
+        ]
+      : []),
+  ];
+  return parts.length === 0 ? "" : parts.join(". ");
+}
+
+/**
  * The options and rules of one question, for the partial that the page of the
  * question shows next to its choice panel.
  *
@@ -597,8 +821,11 @@ function availability(question, option) {
  */
 function questionMarkdown(question) {
   const excluding = question.options.some((o) => o.excludes);
+  const recommending = question.options.some((o) => o.defaultWhen || o.nearest);
   const intro = [
-    `Options for "${question.label}", with the link key \`${question.id}\`.`,
+    question.kind === "toggle"
+      ? `"${question.label}": the link key \`${question.id}\` is \`yes\` when it applies, and \`no\` (the default) when it doesn't.`
+      : `Options for "${question.label}", with the link key \`${question.id}\`.`,
     question.appliesWhen
       ? ` This question applies ${lowerFirst(
           question.notApplicableReason ??
@@ -606,11 +833,13 @@ function questionMarkdown(question) {
         )}.`
       : "",
   ].join("");
+  if (question.kind === "toggle") return intro;
   const rows = question.options.map((option) => [
     `\`${option.id}\``,
     `${option.label}${option.default ? " (default)" : ""}`,
     option.description ?? "",
     availability(question, option),
+    ...(recommending ? [recommendation(question, option)] : []),
     ...(excluding
       ? [
           Object.entries(option.excludes ?? {})
@@ -632,11 +861,36 @@ function questionMarkdown(question) {
         "Option",
         "Description",
         "When it's available",
+        ...(recommending ? ["Recommended and replaced"] : []),
         ...(excluding ? ["Rules out"] : []),
       ],
       rows
     ),
   ].join("\n\n");
+}
+
+/**
+ * The options and rules of every question of a step, for the partial inside
+ * the choice panel of the step.
+ *
+ * @param {import("./model").Step} step
+ */
+function stepMarkdown(step) {
+  const questions = step.questions.map((id) => model.questionsById[id]);
+  if (step.label) {
+    return [
+      `"${step.label}" Each capability is a yes or no answer with its own link key. ${(
+        step.always ?? []
+      )
+        .map((a) => `${a} is always part of the architecture`)
+        .join(". ")}.`,
+      table(
+        ["Key", "Capability", "Values"],
+        questions.map((q) => [`\`${q.id}\``, q.label, "`no` (default), `yes`"])
+      ),
+    ].join("\n\n");
+  }
+  return questions.map(questionMarkdown).join("\n\n");
 }
 
 /** The link keys and their values, for the overview. */
@@ -676,16 +930,58 @@ function rulesMarkdown() {
     return [`\`${rule.id}\``, subject, rule.reason];
   });
   return [
-    `Every rule of the guided deployment, with the id that the [model](pathname://${MODEL_URL}) uses.`,
+    `Every rule of Find your architecture, with the id that the [model](pathname://${MODEL_URL}) uses.`,
     table(["Rule", "Applies to", "Rule text"], rows),
+  ].join("\n\n");
+}
+
+/** The reference architectures and what each one deploys. */
+function referencesMarkdown() {
+  const yesNo = (/** @type {boolean} */ value) => (value ? "Yes" : "No");
+  const rows = graph.references.map((r) => [
+    r.title,
+    `${mdLinks(r.docs.slice(0, 1))}${
+      r.repo ? `, [Terraform](${REFERENCES_REPO}${r.repo})` : ""
+    }`,
+    graph.STATUS_TEXT[r.status],
+    r.regions.join(", "),
+    r.storageLabel,
+    r.status === "guidance" ? "-" : yesNo(r.deploys.optimize),
+    r.status === "guidance" ? "-" : yesNo(r.deploys.managementIdentity),
+    r.status === "guidance" ? "-" : yesNo(r.deploys.hub),
+    r.deploys.auth.length === 0
+      ? "-"
+      : r.deploys.auth
+          .map((a) => engine.findOption("signIn", a)?.label ?? a)
+          .join(", "),
+  ]);
+  return [
+    `The reference architectures that Find your architecture recommends, for Camunda ${graph.version.camunda}, and what each one deploys. Components that a reference doesn't deploy are listed as gaps in your architecture.`,
+    table(
+      [
+        "Reference architecture",
+        "Documentation",
+        "Status",
+        "Regions",
+        "Secondary storage",
+        "Optimize",
+        "Management Identity",
+        "Camunda Hub",
+        "Sign-in",
+      ],
+      rows
+    ),
   ].join("\n\n");
 }
 
 /** The architecture without choices, as text. */
 function defaultArchitectureMarkdown() {
   return [
-    "Without choices, the guide uses the default of every question. The bill of materials of the defaults:",
+    "Without choices, Find your architecture uses the recommendation or the default of every question.",
+    architectureMarkdown({}, "####"),
+    "#### Bill of materials",
     bomList({}),
+    "#### Diagram",
     "The Mermaid source of the diagram of the defaults:",
     mermaidBlock(diagrams.architectureDiagram({})),
   ].join("\n\n");
@@ -703,8 +999,11 @@ function examplesMarkdown() {
           chosen
         )}). Its link holds ${choicesText(
           chosen
-        )}, and every other question takes its default.`,
+        )}, and every other question takes its recommendation or default.`,
+        architectureMarkdown(chosen, "####"),
+        "#### Bill of materials",
         bomList(chosen),
+        "#### Diagram",
         mermaidBlock(diagrams.architectureDiagram(chosen)),
       ].join("\n\n");
     })
@@ -712,7 +1011,7 @@ function examplesMarkdown() {
 }
 
 const GENERATED_NOTE =
-  "<!-- Generated from src/components/GuidedDeployment/model.js by generate.js. Don't edit. -->";
+  "<!-- Generated from src/components/GuidedDeployment/model.js and graph.js by generate.js. Don't edit. -->";
 
 /**
  * The Markdown partials, by file name in the `_generated` folder of the guided
@@ -730,14 +1029,61 @@ function partials() {
   const add = (name, body) => {
     files[name] = `${GENERATED_NOTE}\n\n${body}\n`;
   };
-  for (const question of model.questions) {
-    add(`_options-${question.id}.md`, questionMarkdown(question));
+  for (const step of model.steps) {
+    if (step.questions.length === 0) continue;
+    add(`_options-${step.id}.md`, stepMarkdown(step));
   }
   add("_link-keys.md", linkKeysMarkdown());
   add("_rules.md", rulesMarkdown());
+  add("_references.md", referencesMarkdown());
   add("_default-architecture.md", defaultArchitectureMarkdown());
   add("_examples.md", examplesMarkdown());
   return files;
+}
+
+/**
+ * Every docs page that the model and the graph link to, as docs paths such as
+ * `/components/hub/index.md`, without anchors.
+ */
+function docLinks() {
+  /** @type {{ href: string }[]} */
+  const links = [
+    ...Object.values(model.concepts),
+    ...model.questions.flatMap((q) => q.concepts ?? []),
+    ...graph.components,
+    ...graph.references.flatMap((r) => r.docs),
+    ...graph.warnings.flatMap((w) => w.links ?? []),
+    ...graph.storageGuidance.flatMap((g) => g.links ?? []),
+    ...graph.assumptions.flatMap((a) => a.links),
+  ];
+  return [...new Set(links.map((l) => l.href.split("#")[0]))].sort();
+}
+
+const DOCS_ROOT = path.join(__dirname, "../../../docs");
+
+/** @type {Record<string, string> | undefined} */
+let cachedDocIds;
+
+/**
+ * The doc id of every page in `docLinks()`: its folder and the `id` of its
+ * front matter, or its file name. The URL of a page follows its id.
+ *
+ * @returns {Record<string, string>}
+ */
+function docIds() {
+  if (cachedDocIds) return cachedDocIds;
+  /** @type {Record<string, string>} */
+  const ids = {};
+  for (const href of docLinks()) {
+    const file = path.join(DOCS_ROOT, href);
+    if (!fs.existsSync(file)) continue;
+    const front = fs.readFileSync(file, "utf8").split("\n---\n")[0];
+    const id = front.match(/^id:\s*["']?([^"'\n]+?)["']?\s*$/m)?.[1];
+    const dir = path.posix.dirname(href).replace(/^\//, "");
+    ids[href] = `${dir}/${id ?? path.posix.basename(href, ".md")}`;
+  }
+  cachedDocIds = ids;
+  return ids;
 }
 
 // Markdown export
@@ -746,6 +1092,7 @@ function partials() {
 /** Guided components without text of their own: dropped from the export. */
 const DROPPED = [
   "GuidedProgress",
+  "Recommendation",
   "GuidedNext",
   "ChoicePanel",
   "ChoiceSummary",
@@ -821,5 +1168,8 @@ module.exports = {
   modelDocument,
   choicesSchema,
   partials,
+  docLinks,
+  docIds,
+  docUrl,
   exportMarkdown,
 };

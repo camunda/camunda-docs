@@ -1,20 +1,26 @@
-<!-- Generated from src/components/GuidedDeployment/model.js by generate.js. Don't edit. -->
+<!-- Generated from src/components/GuidedDeployment/model.js and graph.js by generate.js. Don't edit. -->
 
-| Key               | Step                  | Question                                                          | Values                              |
-| ----------------- | --------------------- | ----------------------------------------------------------------- | ----------------------------------- |
-| `cloud`           | Cloud provider        | Which cloud provider do you deploy to?                            | `aws` (default)                     |
-| `regions`         | Cloud provider        | How many regions do you need?                                     | `1` (default), `2`, `3`             |
-| `vpc`             | Network               | Where does the VPC come from?                                     | `create` (default), `existing`      |
-| `link`            | Network               | How do the regions connect?                                       | `peering` (default), `tgw`          |
-| `compute`         | Compute               | Where does the Orchestration Cluster run?                         | `eks`, `ecs`, `ec2`                 |
-| `storage`         | Secondary storage     | Which secondary storage does the cluster use?                     | `aurora`, `opensearch`              |
-| `dbClass`         | Secondary storage     | Which Aurora instance class do you start with?                    | `t3` (default), `r6g`, `serverless` |
-| `backup`          | Object storage        | Do you create a backup bucket?                                    | `create` (default), `none`          |
-| `tls`             | Exposure              | How do users reach the web applications?                          | `http` (default), `https`           |
-| `raftNlb`         | Exposure              | Do you create the internal load balancer for broker traffic?      | `yes` (default), `no`               |
-| `auth`            | Identity              | How do users and clients sign in?                                 | `basic` (default), `oidc`           |
-| `zones`           | Orchestration Cluster | How are brokers and replicas laid out over zones?                 | `1-zone`, `3-3`, `3-3-1`, `2-2-1`   |
-| `managementPlane` | Management plane      | Do you deploy Camunda Hub and Management Identity?                | `none` (default), `deploy`          |
-| `idp`             | Management plane      | Which OIDC provider do the management plane and the clusters use? | `guide` (default), `own`            |
+| Key               | Step              | Question                                                            | Values                                                   |
+| ----------------- | ----------------- | ------------------------------------------------------------------- | -------------------------------------------------------- |
+| `tasks`           | Capabilities      | People work on tasks in the processes                               | `no` (default), `yes`                                    |
+| `monitor`         | Capabilities      | Operations teams monitor and troubleshoot running processes         | `no` (default), `yes`                                    |
+| `analyze`         | Capabilities      | Analysts analyze process performance and build reports              | `no` (default), `yes`                                    |
+| `design`          | Capabilities      | Teams design processes in the browser and manage clusters centrally | `no` (default), `yes`                                    |
+| `connect`         | Capabilities      | Processes connect to external systems, such as REST APIs or queues  | `no` (default), `yes`                                    |
+| `users`           | Users             | Who uses Camunda?                                                   | `team` (default), `organization`, `external`             |
+| `signIn`          | Sign-in           | How do people and applications sign in?                             | `builtin` (default), `oidc`, `keycloak`                  |
+| `availability`    | Availability      | What must happen when a whole cloud region fails?                   | `standard` (default), `critical`, `continuous`           |
+| `retention`       | Retention         | How long do you keep the history of finished processes?             | `weeks` (default), `years`                               |
+| `operations`      | Operations        | How does your team prefer to run software?                          | `kubernetes` (default), `openshift`, `containers`, `vms` |
+| `provider`        | Platform          | Which cloud provider do you use?                                    | `aws` (default), `azure`, `gcp`                          |
+| `platform`        | Platform          | Where does Camunda run?                                             | `eks` (default), `rosa`, `ecs`, `ec2`, `aks`, `gke`      |
+| `regions`         | Technical options | How many regions does the Orchestration Cluster span?               | `1` (default), `2`, `3`                                  |
+| `zones`           | Technical options | How are brokers and replicas laid out over the regions?             | `1-zone`, `4-4`, `2-2-1` (default)                       |
+| `network`         | Technical options | Where does the network come from?                                   | `create` (default), `existing`                           |
+| `link`            | Technical options | How do the regions connect?                                         | `peering` (default), `tgw`                               |
+| `storage`         | Technical options | Which secondary storage does the Orchestration Cluster use?         | `search` (default), `rdbms`                              |
+| `backup`          | Technical options | Do you create a backup bucket?                                      | `create` (default), `none`                               |
+| `tls`             | Technical options | How do users reach the web applications and APIs?                   | `https`, `http` (default)                                |
+| `managementPlane` | Technical options | What does the management plane hold?                                | `none` (default), `identity`, `hub`                      |
 
-For example, the link of the example "Run on Amazon EKS in two regions with the management plane" is [`your-architecture/?regions=2&compute=eks&storage=opensearch&auth=oidc&managementPlane=deploy`](/self-managed/reference-architecture/guided/your-architecture.md?regions=2&compute=eks&storage=opensearch&auth=oidc&managementPlane=deploy).
+For example, the link of the example "Recover a business-critical deployment in minutes" is [`your-architecture/?tasks=yes&monitor=yes&users=organization&availability=critical`](/self-managed/reference-architecture/guided/your-architecture.md?tasks=yes&monitor=yes&users=organization&availability=critical).
