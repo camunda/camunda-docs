@@ -29,10 +29,11 @@ You can delete a process definition by sending a [delete resource command](/apis
 and
 providing the `process definition key` as the `resource key`.
 
-It's possible to delete any version of a process instance. Once you have deleted a process definition, it no longer
-exists in
-Zeebe's state. As a result, it is not possible to create new process instances for this process definition. Trying
-to create one will result in a `NOT_FOUND` exception. Deleting a process definition also deletes historical data.
+You can delete any version of a process definition. After deletion, new process instances cannot be created for it: its
+start events are deactivated immediately, and attempts to create an instance result in a `NOT_FOUND` exception. If the
+definition has no running instances, it is removed from Zeebe's state right away. If it still has running instances, its
+record is retained until they finish (see [Draining](#draining)). Deleting a process definition also deletes historical
+data.
 
 Zeebe will **never** reuse a process version. When deleting a process definition, it keeps track of the version number.
 Deploying a new process with the same ID will increment the version as usual.
@@ -61,10 +62,34 @@ A [call activity](/components/modeler/bpmn/call-activities/call-activities.md) r
 possible that all process definitions for this process ID are deleted. In this case, Zeebe creates an [incident](/components/concepts/incidents.md) on the
 call activity, informing you that the process cannot be not found.
 
-### Limitations
+### Draining
 
-As of now it is not possible to delete a process definition that has one or more running process instances. If you want
-to delete the process definition you must first terminate/complete any running instances.
+From 8.7.TBD, deleting a process definition that still has running instances is supported and does not block the
+cluster-wide command distribution queue. Instead of being rejected, the definition enters the `DRAINING` state and is
+removed automatically once its instances finish:
+
+- **New instances are blocked immediately.** Start events are deactivated at delete time, and attempts to create an
+  instance return `NOT_FOUND`, even though the definition's record still exists while it drains.
+- **Running instances continue to completion.** The deletion does not cancel them.
+- **Physical removal is asynchronous and per-partition.** Once a partition's last active instance of the definition
+  finishes or is canceled, that partition removes the definition and transitions it to the deleted state.
+
+A process definition moves through the following lifecycle states:
+
+| State      | Meaning                                                                                                                               |
+| :--------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| `ACTIVE`   | Deployed and able to create new instances.                                                                                            |
+| `DRAINING` | Marked as deleted (new instances are blocked) while running instances drain. The record is retained until the last instance finishes. |
+| `DELETING` | The last instance has drained and the definition is being physically removed on the partition. This is a brief internal transition.   |
+| `DELETED`  | Fully removed.                                                                                                                        |
+
+Draining writes new records that 8.8 patches before 8.8.TBD cannot replay. If you use draining on 8.7, upgrade to
+8.8.TBD or later. See the [8.7 release
+announcements](/reference/announcements-release-notes/870/870-announcements.md#draining-deletion-upgrade-constraint).
+
+Don't delete process definitions during a [rolling
+update](/self-managed/zeebe-deployment/operations/update-zeebe.md#rolling-update). Brokers that are not yet updated
+cannot process the draining records.
 
 ## Deleting a decision requirements graph
 
