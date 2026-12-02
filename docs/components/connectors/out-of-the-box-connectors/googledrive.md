@@ -237,7 +237,7 @@ To find the ID of a Google Drive folder:
 1. Open the Google Drive folder in your web browser.
 2. Look at the URL in the address bar, which looks similar to the following:
    ```
-   https://docs.google.com/drive/folder/1whNL0a6WjZtYRHF2522FrCYUYxHve9ju-DHNkaTm9Sk
+   https://drive.google.com/drive/folders/1whNL0a6WjZtYRHF2522FrCYUYxHve9ju-DHNkaTm9Sk
    ```
 3. The parent folder ID is the alphanumeric string after `/folders/`, in this case `1whNL0a6WjZtYRHF2522FrCYUYxHve9ju-DHNkaTm9Sk`.
 
