@@ -41,6 +41,7 @@ December 2, 2026
 
 - Orchestration Cluster 8.9 and 8.10, when PostgreSQL is used as secondary storage (RDBMS)
 - Management Identity Self-Managed 8.7 to 8.10, when PostgreSQL is used as the Identity database
+- Hub Self-Managed 8.10 and Web Modeler Self-Managed 8.7 to 8.9, when PostgreSQL is used as the database (CVE-2026-134845 only)
 
 ### Impact
 
