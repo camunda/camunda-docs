@@ -1945,52 +1945,22 @@ module.exports = {
         "self-managed/reference-architecture/manual",
         {
           type: "category",
-          label: "Guided deployment",
+          label: "Find your architecture",
           link: {
             type: "doc",
             id: "self-managed/reference-architecture/guided/guided-deployment",
           },
           items: [
-            "self-managed/reference-architecture/guided/cloud-provider",
-            "self-managed/reference-architecture/guided/network",
-            "self-managed/reference-architecture/guided/compute",
-            "self-managed/reference-architecture/guided/secondary-storage",
-            "self-managed/reference-architecture/guided/object-storage",
-            "self-managed/reference-architecture/guided/exposure",
-            "self-managed/reference-architecture/guided/identity",
-            {
-              type: "category",
-              label: "Orchestration Cluster",
-              link: {
-                type: "doc",
-                id: "self-managed/reference-architecture/guided/orchestration-cluster/overview",
-              },
-              items: [
-                "self-managed/reference-architecture/guided/orchestration-cluster/zones-and-brokers",
-              ],
-            },
-            {
-              type: "category",
-              label: "Management plane",
-              link: {
-                type: "doc",
-                id: "self-managed/reference-architecture/guided/management-plane/overview",
-              },
-              items: [
-                "self-managed/reference-architecture/guided/management-plane/identity-provider",
-                "self-managed/reference-architecture/guided/management-plane/management-identity",
-                "self-managed/reference-architecture/guided/management-plane/camunda-hub",
-              ],
-            },
+            "self-managed/reference-architecture/guided/capabilities",
+            "self-managed/reference-architecture/guided/users",
+            "self-managed/reference-architecture/guided/sign-in",
+            "self-managed/reference-architecture/guided/availability",
+            "self-managed/reference-architecture/guided/retention",
+            "self-managed/reference-architecture/guided/operations",
+            "self-managed/reference-architecture/guided/recommendation",
+            "self-managed/reference-architecture/guided/platform",
+            "self-managed/reference-architecture/guided/technical-options",
             "self-managed/reference-architecture/guided/your-architecture",
-            {
-              type: "category",
-              label: "Grow your deployment",
-              items: [
-                "self-managed/reference-architecture/guided/grow/single-to-dual-region",
-                "self-managed/reference-architecture/guided/grow/dual-to-three-regions",
-              ],
-            },
           ],
         },
       ],

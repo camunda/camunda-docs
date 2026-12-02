@@ -6,129 +6,98 @@ const { architectureDiagram, allOptionsDiagram } = require("./mermaid");
 const lines = (diagram) => diagram.split("\n").map((line) => line.trim());
 
 describe("architecture diagram", () => {
-  it("draws EKS in a single region", () => {
-    const diagram = architectureDiagram({
-      regions: "1",
-      vpc: "create",
-      compute: "eks",
-      storage: "opensearch",
-      tls: "https",
-      auth: "basic",
-    });
+  it("draws Amazon EKS in a single region by default", () => {
+    const diagram = architectureDiagram({});
     const all = lines(diagram);
     expect(all[0]).toBe("flowchart TB");
+    expect(all).toContain('subgraph cloud["AWS"]');
     expect(all).toContain('subgraph region_a["Region A"]');
     expect(all).not.toContain('subgraph region_b["Region B"]');
-    expect(all).toContain('subgraph compute_a["Amazon EKS cluster"]');
-    expect(all).toContain('web_a["Ingress (load balancer)"]');
-    expect(all).toContain('db_a[("Elasticsearch or OpenSearch")]');
-    expect(all).toContain('optimize_a["Optimize"]');
-    expect(all).toContain('users -->|"HTTPS 443"| web_a');
-    expect(all).toContain('cert_a -.->|"TLS"| web_a');
-    // Nothing of Amazon ECS.
-    expect(diagram).not.toMatch(/ECS|lease|Internal Network Load Balancer/);
-    expect(diagram).toMatchSnapshot();
-  });
-
-  it("draws ECS in a single region", () => {
-    const diagram = architectureDiagram({
-      regions: "1",
-      compute: "ecs",
-      storage: "aurora",
-      tls: "http",
-      raftNlb: "yes",
-      auth: "basic",
-    });
-    const all = lines(diagram);
-    expect(all).toContain('subgraph compute_a["Amazon ECS cluster (Fargate)"]');
-    expect(all).toContain('db_a[("Aurora PostgreSQL")]');
-    expect(all).toContain('lease_a[("S3 lease bucket, zone-a")]');
+    expect(all).toContain('subgraph cluster_a["Amazon EKS cluster"]');
+    expect(all).toContain('storage_a[("Amazon OpenSearch Service")]');
     expect(all).toContain('brokers_a["Zeebe brokers zone-a_0 to zone-a_2"]');
-    expect(all).toContain('users -->|"HTTP 80"| web_a');
-    expect(all).toContain('users -->|"gRPC 26500"| grpc_a');
-    expect(all).toContain('raft_a -->|"Raft"| brokers_a');
-    // Nothing of Kubernetes or of a second region.
-    expect(diagram).not.toMatch(/EKS|Ingress|Helm|region_b|peering/i);
+    expect(all).toContain('users -->|"HTTP"| web_a');
+    expect(diagram).not.toMatch(/Optimize|Hub|Management|Connectors/);
     expect(diagram).toMatchSnapshot();
   });
 
-  it("draws EKS in two regions with the management plane", () => {
-    const diagram = architectureDiagram({
-      regions: "2",
-      link: "peering",
-      compute: "eks",
-      storage: "aurora",
-      dbClass: "r6g",
-      tls: "https",
-      auth: "oidc",
-      zones: "3-3",
-      managementPlane: "deploy",
-      idp: "guide",
-    });
+  it("draws the components that the capabilities select", () => {
+    const all = lines(
+      architectureDiagram({
+        analyze: "yes",
+        design: "yes",
+        connect: "yes",
+        users: "organization",
+      })
+    );
+    expect(all).toContain('connectors_a["Connectors"]');
+    expect(all).toContain('optimize_a["Optimize"]');
+    expect(all).toContain('subgraph mp_a["Management plane"]');
+    expect(all).toContain('hub_a["Camunda Hub"]');
+    expect(all).toContain('mi_a["Management Identity"]');
+    expect(all).toContain('idp(["Your OIDC provider"]):::external');
+    expect(all).toContain("optimize_a --> mi_a");
+    expect(all).toContain("hub_a --> mpdb_a");
+    expect(all).toContain('mi_a -.->|"Sign-in"| idp');
+    expect(all).toContain('users -->|"HTTPS"| web_a');
+    expect(all).toContain('users -->|"Resolves"| dns');
+  });
+
+  it("draws a separate Elasticsearch or OpenSearch for Optimize with a relational database", () => {
+    const all = lines(
+      architectureDiagram({ analyze: "yes", storage: "rdbms" })
+    );
+    expect(all).toContain('storage_a[("Aurora PostgreSQL")]');
+    expect(all).toContain(
+      'optstorage_a[("Elasticsearch or OpenSearch for Optimize")]'
+    );
+    expect(all).toContain("optimize_a --> optstorage_a");
+  });
+
+  it("draws Keycloak inside the cluster", () => {
+    const all = lines(
+      architectureDiagram({ design: "yes", provider: "azure" })
+    );
+    expect(all).toContain('subgraph cloud["Microsoft Azure"]');
+    expect(all).toContain('subgraph cluster_a["AKS cluster"]');
+    expect(all).toContain('idp_a["Keycloak"]');
+    expect(all).toContain("hub_a --> mi_a");
+  });
+
+  it("draws dual-region with Elasticsearch in each region and VPC peering", () => {
+    const diagram = architectureDiagram({ availability: "critical" });
     const all = lines(diagram);
     expect(all).toContain('subgraph region_b["Region B"]');
-    expect(all).toContain('vpc_a <-->|"VPC peering"| vpc_b');
-    expect(all).toContain('db_a[("Aurora PostgreSQL, primary (writer)")]');
-    expect(all).toContain('db_b[("Aurora PostgreSQL, secondary")]');
+    expect(all).toContain('network_a <-->|"VPC peering"| network_b');
     expect(all).toContain(
-      'db_a -.->|"Aurora Global Database replication"| db_b'
+      'storage_b[("Elasticsearch, one cluster for each region")]'
     );
-    expect(all).toContain('subgraph oc_b["Orchestration Cluster, zone-b"]');
-    // The management plane runs once, in the first region, and reaches both clusters.
-    expect(all).toContain('subgraph mp_a["Management plane"]');
-    expect(all).not.toContain('subgraph mp_b["Management plane"]');
-    expect(all).toContain('hub_a -->|"REST, gRPC, health"| oc_a');
-    expect(all).toContain('hub_a -->|"REST, gRPC, health"| oc_b');
-    expect(all).toContain('oc_b -.->|"OIDC sign-in"| idp_a');
-    // One backup bucket for the whole cluster.
+    expect(all).toContain('brokers_b["Zeebe brokers zone-b_0 to zone-b_3"]');
     expect(all).toContain('oc_b -.->|"Backups"| backup_a');
     expect(diagram).not.toMatch(/backup_b/);
     expect(diagram).toMatchSnapshot();
   });
 
-  it("draws ECS in three regions with a transit gateway and a 3-3-1 layout", () => {
-    const diagram = architectureDiagram({
-      regions: "3",
-      compute: "ecs",
-      storage: "aurora",
-      dbClass: "r6g",
-      zones: "3-3-1",
-    });
-    const all = lines(diagram);
-    expect(all).toContain('brokers_c["Zeebe brokers zone-c_0"]');
+  it("draws three regions with a transit gateway and one relational database", () => {
+    const all = lines(architectureDiagram({ availability: "continuous" }));
+    expect(all).toContain('brokers_c["Zeebe brokers zone-c_0 to zone-c_1"]');
     expect(all).toContain('tgw_a <-->|"Peering attachment"| tgw_c');
-    expect(all).toContain('tgw_b <-->|"Peering attachment"| tgw_c');
-    expect(all).toContain('raft_a <-->|"Broker traffic 26502"| raft_b');
-    expect(all).toContain('lease_c[("S3 lease bucket, zone-c")]');
-    expect(diagram).not.toMatch(/peering"\| vpc/);
+    expect(all).toContain('storage_a[("Aurora Global Database")]');
+    expect(all).toContain("oc_c --> storage_a");
+    expect(all.join("\n")).not.toMatch(/storage_b|storage_c/);
   });
 
   it("draws the backup bucket only when the reader keeps it", () => {
-    expect(architectureDiagram({ compute: "eks" })).toMatch(/backup_a/);
-    const without = architectureDiagram({ compute: "ecs", backup: "none" });
-    expect(without).not.toMatch(/backup/);
-    // The lease bucket stays: Amazon ECS requires it.
-    expect(without).toMatch(/lease_a/);
-  });
-
-  it("draws your own OIDC provider outside AWS", () => {
-    const all = lines(architectureDiagram({ compute: "ecs", auth: "oidc" }));
-    expect(all).toContain('idp(["Your OIDC provider"]):::external');
-    expect(all).toContain('oc_a -.->|"OIDC sign-in"| idp');
-  });
-
-  it("draws a sensible default without choices", () => {
-    const all = lines(architectureDiagram({}));
-    expect(all).toContain('web_a["Load balancer"]');
-    expect(all).toContain('users -->|"HTTP 80"| web_a');
-    expect(all.filter((line) => line.startsWith("subgraph"))).toHaveLength(4);
+    expect(architectureDiagram({})).toMatch(/backup_a/);
+    expect(architectureDiagram({ backup: "none" })).not.toMatch(/backup/);
   });
 
   it("never leaves a subgraph unbalanced", () => {
     for (const choices of [
       {},
-      { regions: "3", compute: "eks" },
-      { compute: "ec2", storage: "opensearch", tls: "https" },
+      { availability: "continuous" },
+      { design: "yes", operations: "containers" },
+      { provider: "gcp", analyze: "yes" },
     ]) {
       const all = lines(architectureDiagram(choices));
       expect(all.filter((l) => l.startsWith("subgraph")).length).toBe(
@@ -143,30 +112,27 @@ describe("all options diagram", () => {
   const all = lines(diagram);
 
   it("has a subgraph for every step and question", () => {
-    expect(all).toContain('subgraph step_compute["Compute"]');
+    expect(all).toContain('subgraph step_platform["Platform"]');
+    expect(all).toContain('subgraph q_platform["Where does Camunda run?"]');
+    expect(all).toContain('platform__eks["Amazon EKS"]');
     expect(all).toContain(
-      'subgraph q_compute["Where does the Orchestration Cluster run?"]'
+      'step_recommendation_info["No decision: follows from the choices above"]'
     );
-    expect(all).toContain('compute__eks["Amazon EKS"]');
-    expect(all).toContain('cloud__azure["Microsoft Azure"]:::unavailable');
   });
 
-  it("keeps the steps in the order of the guide", () => {
+  it("keeps the steps in the order of the flow", () => {
     expect(all[0]).toBe("flowchart TB");
     expect(all).toContain(
-      "step_cloud_provider ~~~ step_network ~~~ step_compute ~~~ step_secondary_storage ~~~ step_object_storage ~~~ step_exposure ~~~ step_identity ~~~ step_orchestration_cluster ~~~ step_management_plane"
+      "step_capabilities ~~~ step_users ~~~ step_sign_in ~~~ step_availability ~~~ step_retention ~~~ step_operations ~~~ step_recommendation ~~~ step_platform ~~~ step_technical_options"
     );
   });
 
   it("draws the rules", () => {
-    expect(all).toContain('compute__ec2 -. "requires" .-> regions__1');
-    expect(all).toContain('compute__ecs -- "excludes" --x storage__opensearch');
-    expect(all).toContain('storage__aurora -. "asks" .-> q_dbClass');
+    expect(all).toContain('signIn__builtin -. "requires" .-> analyze__no');
+    expect(all).toContain('platform__ec2 -. "requires" .-> design__no');
     expect(all).toContain(
-      'managementPlane__deploy -. "with Amazon ECS with Fargate, requires" .-> regions__1'
+      'managementPlane__hub -. "with Amazon ECS with Fargate, requires" .-> regions__1'
     );
-    expect(all).toContain(
-      'storage__opensearch -. "requires one of" .-> regions__2'
-    );
+    expect(all).toContain('regions__2 -. "asks" .-> q_link');
   });
 });

@@ -1,7 +1,8 @@
 /**
- * Interactive components of the guided deployment. Every component reads the
- * same model (`model.js`) through the rules engine (`engine.js`), and the same
- * choices through the store (`store.ts`).
+ * Interactive components of Find your architecture. Every component reads the
+ * same model (`model.js`) through the rules engine (`engine.js`), the same
+ * component graph (`graph.js`), and the same choices through the store
+ * (`store.ts`).
  *
  * - `GuidedProgress`: the steps, what is chosen, a share link, and reset.
  * - `ChoicePanel`: the questions of a step, or one question.
@@ -10,7 +11,10 @@
  * - `ChosenNote`: a sentence for readers who made some choices.
  * - `FollowsFromChoices`: what a step without a decision needs.
  * - `GuidedNext`: the previous and next page of the flow.
- * - `YourArchitecture`: the diagram and the bill of materials of the choices.
+ * - `Recommendation`: the components, topology, storage, and warnings that
+ *   the discovery answers lead to.
+ * - `YourArchitecture`: the final architecture, with its diagram, its bill of
+ *   materials, and the matching reference architectures.
  * - `AllOptions`: the diagram of every option and rule.
  *
  * Every component renders the default view on the server, so the static HTML
@@ -26,9 +30,15 @@ import clsx from "clsx";
 import Link from "@docusaurus/Link";
 import { useHistory, useLocation } from "@docusaurus/router";
 import Mermaid from "@theme/Mermaid";
+import {
+  useAllDocsData,
+  useDocsVersion,
+} from "@docusaurus/plugin-content-docs/client";
 import model from "./model";
 import engine from "./engine";
+import graph from "./graph";
 import diagrams from "./mermaid";
+import docIds from "./docIds.generated.json";
 import {
   applySearch,
   choose,
@@ -63,6 +73,51 @@ function useGuidedLocation() {
 function pageUrl(base: string, pageId: string) {
   const page = model.pagesById[pageId];
   return `${base}${page.path}/`;
+}
+
+type DocLink = { label: string; href: string };
+
+/**
+ * Turns a docs path of the model, such as
+ * `/components/hub/index.md#anchor`, into the URL of that page in the version
+ * that the reader is on. The ids come from `docIds.generated.json`, which the
+ * build writes from the front matter of the pages.
+ */
+function useDocUrl() {
+  const version = useDocsVersion();
+  const allDocs = useAllDocsData();
+  return useMemo(() => {
+    const docs =
+      allDocs[version.pluginId]?.versions.find(
+        (v) => v.name === version.version
+      )?.docs ?? [];
+    return (href: string) => {
+      const [path, hash] = href.split("#");
+      const id = (docIds as Record<string, string>)[path];
+      const doc = id ? docs.find((d) => d.id === id) : undefined;
+      // The site uses trailing slashes.
+      const url = (doc?.path ?? path.replace(/\.md$/, "")).replace(/\/?$/, "/");
+      return hash ? `${url}#${hash}` : url;
+    };
+  }, [allDocs, version]);
+}
+
+function DocLinks({ links }: { links: DocLink[] }) {
+  const docUrl = useDocUrl();
+  if (links.length === 0) return null;
+  return (
+    <>
+      {" "}
+      See{" "}
+      {links.map((link, index) => (
+        <React.Fragment key={link.href}>
+          {index > 0 && (index === links.length - 1 ? " and " : ", ")}
+          <Link to={docUrl(link.href)}>{link.label}</Link>
+        </React.Fragment>
+      ))}
+      .
+    </>
+  );
 }
 
 /**
@@ -167,7 +222,7 @@ function ResetButton() {
         }}
       >
         <span id="guided-reset-question">
-          Clear every choice of the guided deployment?
+          Clear every choice of Find your architecture?
         </span>
         <button
           type="button"
@@ -224,7 +279,7 @@ function ResetButton() {
 const STATUS_TEXT = {
   done: "Done",
   open: "To decide",
-  info: "Follows from your choices",
+  info: "Follows from your answers",
 };
 
 /**
@@ -243,11 +298,11 @@ export function GuidedProgress() {
   return (
     <nav
       className={styles.progress}
-      aria-label="Guided deployment progress"
+      aria-label="Find your architecture progress"
       data-guided-progress=""
     >
       <div className={styles.progressHeader}>
-        <strong>Your guided deployment</strong>
+        <strong>Find your architecture</strong>
         <span>
           {done} of {decisions.length} steps decided
         </span>
@@ -276,7 +331,9 @@ export function GuidedProgress() {
               <span className={styles.stepSelections}>
                 {selections
                   .map((s) =>
-                    s.source === "default" ? `${s.label} (default)` : s.label
+                    s.source === "default" || s.source === "recommended"
+                      ? `${s.label} (${s.source})`
+                      : s.label
                   )
                   .join(" · ")}
               </span>
@@ -415,6 +472,9 @@ function Question({ questionId }: { questionId: string }) {
                   {checked && state.source === "default" && (
                     <span className={styles.badge}>Default</span>
                   )}
+                  {checked && state.source === "recommended" && (
+                    <span className={styles.badge}>Recommended</span>
+                  )}
                   {checked && state.source === "only" && (
                     <span className={styles.badge}>Only option</span>
                   )}
@@ -422,6 +482,14 @@ function Question({ questionId }: { questionId: string }) {
                 {option.description && (
                   <span className={styles.optionDescription}>
                     {option.description}
+                  </span>
+                )}
+                {questionId === "platform" && (
+                  <span
+                    className={styles.optionDescription}
+                    data-guided-support={option.id}
+                  >
+                    {graph.platformSupport(option.id)}
                   </span>
                 )}
                 {reasons.length > 0 && (
@@ -434,6 +502,11 @@ function Question({ questionId }: { questionId: string }) {
           );
         })}
       </div>
+      {question.concepts && (
+        <p className={styles.concepts}>
+          <DocLinks links={question.concepts} />
+        </p>
+      )}
       {state.source === "chosen" && (
         <button
           type="button"
@@ -444,6 +517,89 @@ function Question({ questionId }: { questionId: string }) {
           Clear this choice
         </button>
       )}
+    </fieldset>
+  );
+}
+
+/**
+ * The yes or no questions of a step, as one group of checkboxes, such as the
+ * capabilities. What every architecture includes is shown checked and
+ * disabled. Each checkbox keeps the id and data attributes of its question.
+ */
+function ToggleGroup({ stepId }: { stepId: string }) {
+  const step = model.stepsById[stepId];
+  const { resolution } = useGuided();
+  const docUrl = useDocUrl();
+  return (
+    <fieldset
+      id={`guided-${stepId}`}
+      className={styles.question}
+      data-guided-step={stepId}
+    >
+      <legend>{step.label}</legend>
+      <div className={styles.options}>
+        {(step.always ?? []).map((label, index) => (
+          <label
+            key={label}
+            htmlFor={`guided-${stepId}-always-${index}`}
+            className={clsx(styles.option, styles.checked)}
+          >
+            <input
+              type="checkbox"
+              id={`guided-${stepId}-always-${index}`}
+              checked
+              disabled
+              readOnly
+            />
+            <span className={styles.optionText}>
+              <span className={styles.optionLabel}>{label}</span>
+              <span className={styles.optionDescription}>
+                Every architecture includes it.
+              </span>
+            </span>
+          </label>
+        ))}
+        {step.questions.map((questionId) => {
+          const state = resolution.questions[questionId];
+          const { question } = state;
+          const id = `guided-${questionId}`;
+          const checked = state.value === "yes";
+          return (
+            <label
+              key={questionId}
+              htmlFor={id}
+              className={clsx(styles.option, checked && styles.checked)}
+            >
+              <input
+                type="checkbox"
+                id={id}
+                name={id}
+                data-guided-question={questionId}
+                data-guided-option="yes"
+                data-guided-value={state.value ?? ""}
+                data-guided-source={state.source}
+                checked={checked}
+                onChange={(event) =>
+                  choose(questionId, event.target.checked ? "yes" : "no")
+                }
+              />
+              <span className={styles.optionText}>
+                <span className={styles.optionLabel}>{question.label}</span>
+                {question.concepts && (
+                  <span className={styles.optionDescription}>
+                    {question.concepts.map((link, index) => (
+                      <React.Fragment key={link.href}>
+                        {index > 0 && ", "}
+                        <Link to={docUrl(link.href)}>{link.label}</Link>
+                      </React.Fragment>
+                    ))}
+                  </span>
+                )}
+              </span>
+            </label>
+          );
+        })}
+      </div>
     </fieldset>
   );
 }
@@ -476,9 +632,11 @@ export function ChoicePanel({
           : model.questionsById[question!].label
       }`}
     >
-      {questionIds.map((id) => (
-        <Question key={id} questionId={id} />
-      ))}
+      {step && model.stepsById[step].label ? (
+        <ToggleGroup stepId={step} />
+      ) : (
+        questionIds.map((id) => <Question key={id} questionId={id} />)
+      )}
       <ClearedNotice questionIds={questionIds} />
       {children && (
         <details className={styles.details} data-guided-rules="">
@@ -706,11 +864,242 @@ export function GuidedNext() {
   );
 }
 
+const REFERENCES_REPO =
+  "https://github.com/camunda/camunda-deployment-references/tree/main/";
+
+type Architecture = ReturnType<typeof graph.derive>;
+
+/** The components of an architecture, with what each does and why. */
+function Components({ architecture }: { architecture: Architecture }) {
+  const docUrl = useDocUrl();
+  return (
+    <table className={styles.bom} data-guided-components="">
+      <caption>Camunda components and their dependencies</caption>
+      <thead>
+        <tr>
+          <th scope="col">Component</th>
+          <th scope="col">What it does</th>
+          <th scope="col">Why it's here</th>
+        </tr>
+      </thead>
+      <tbody>
+        {architecture.components.map((component) => (
+          <tr key={component.id} data-guided-component={component.id}>
+            <td>
+              <Link to={docUrl(component.href)}>{component.label}</Link>
+            </td>
+            <td>
+              {component.role}
+              {component.includes && (
+                <> Includes {component.includes.join(", ")}.</>
+              )}
+            </td>
+            <td>{component.because.map((b) => b.text).join(". ")}.</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Dependencies({ architecture }: { architecture: Architecture }) {
+  const label = (id: string) =>
+    architecture.components.find((c) => c.id === id)?.label ?? id;
+  return (
+    <ul data-guided-dependencies="">
+      {architecture.dependencies.map((d) => (
+        <li key={`${d.from}-${d.to}`}>
+          <strong>{label(d.from)}</strong> → <strong>{label(d.to)}</strong>:{" "}
+          {d.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Notes({
+  items,
+  attribute,
+}: {
+  items: { id: string; text: string; links: DocLink[] }[];
+  attribute: string;
+}) {
+  return (
+    <ul {...{ [`data-guided-${attribute}`]: "" }}>
+      {items.map((item) => (
+        <li key={item.id} data-guided-note-id={item.id}>
+          {item.text}
+          <DocLinks links={item.links} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * The architecture of the reader's choices: a diagram, the bill of
- * materials, and the Mermaid source. Its children are the generated
- * architecture of the defaults, as text: shown collapsed, and part of the
- * Markdown export.
+ * The parts of an architecture that both the recommendation and the final
+ * architecture show: components, dependencies, topology, storage, identity,
+ * warnings, and assumptions.
+ */
+function ArchitectureSummary({ architecture }: { architecture: Architecture }) {
+  return (
+    <>
+      {architecture.warnings.length > 0 && (
+        <div
+          className={clsx("alert alert--warning", styles.notice)}
+          data-guided-warnings=""
+        >
+          <p>
+            <strong>Warnings</strong>
+          </p>
+          <Notes items={architecture.warnings} attribute="warning-list" />
+        </div>
+      )}
+      <Components architecture={architecture} />
+      <h3>Dependencies</h3>
+      <Dependencies architecture={architecture} />
+      <h3>Topology</h3>
+      <p data-guided-topology="">{architecture.topology.text}</p>
+      <h3>Storage</h3>
+      <p data-guided-storage="">
+        Secondary storage of the Orchestration Cluster:{" "}
+        <strong>{architecture.storage.orchestrationCluster}</strong>.
+      </p>
+      <Notes
+        items={architecture.storage.guidance}
+        attribute="storage-guidance"
+      />
+      <h3>Exposure</h3>
+      <ul data-guided-exposure="">
+        {architecture.exposure.map((e) => (
+          <li key={e.id} data-guided-exposure-id={e.id}>
+            {e.text}
+          </li>
+        ))}
+      </ul>
+      <h3>Identity</h3>
+      <ul data-guided-identity="">
+        <li>
+          Orchestration Cluster: {architecture.identity.orchestrationCluster}.
+        </li>
+        {architecture.identity.managementIdentity && (
+          <li>
+            Management Identity: {architecture.identity.managementIdentity}.
+          </li>
+        )}
+      </ul>
+      <h3>Assumptions</h3>
+      <Notes
+        items={architecture.assumptions.map((a, index) => ({
+          id: `assumption-${index}`,
+          text: a.text,
+          links: a.links,
+        }))}
+        attribute="assumptions"
+      />
+    </>
+  );
+}
+
+/**
+ * The recommendation that the discovery answers lead to: the components and
+ * their dependencies, the topology, storage, identity, and warnings, before
+ * the reader picks a platform.
+ */
+export function Recommendation() {
+  const { base } = useGuidedLocation();
+  const { choices, resolution } = useGuided();
+  const architecture = useMemo(() => graph.derive(choices), [choices]);
+  const platform = engine.findOption("platform", resolution.values.platform);
+  const open = engine
+    .progress(resolution)
+    .filter((s) => s.status === "open" && s.step.phase === "discover")
+    .map((s) => s.step);
+  return (
+    <section
+      className={styles.architecture}
+      aria-label="Your recommendation"
+      data-guided-recommendation=""
+    >
+      {open.length > 0 && (
+        <div className={clsx("alert alert--info", styles.notice)}>
+          Not answered yet:{" "}
+          {open.map((step, index) => (
+            <React.Fragment key={step.id}>
+              {index > 0 && ", "}
+              <Link to={pageUrl(base, step.page)}>{step.title}</Link>
+            </React.Fragment>
+          ))}
+          . The recommendation uses the defaults until you answer.
+        </div>
+      )}
+      <ArchitectureSummary architecture={architecture} />
+      <h3>Platform</h3>
+      <p data-guided-recommended-platform={resolution.values.platform ?? ""}>
+        {platform ? (
+          <>
+            {resolution.questions.platform.source === "chosen"
+              ? "You chose "
+              : "Recommended for how your team runs software: "}
+            <strong>{platform.label}</strong>.{" "}
+          </>
+        ) : null}
+        Choose the platform on{" "}
+        <Link to={pageUrl(base, "platform")}>Platform</Link>. Your answers stay
+        as they are.
+      </p>
+    </section>
+  );
+}
+
+/** The reference architectures that match an architecture. */
+function References({ architecture }: { architecture: Architecture }) {
+  const docUrl = useDocUrl();
+  if (architecture.references.length === 0) return null;
+  return (
+    <ul data-guided-references="">
+      {architecture.references.map((reference) => (
+        <li
+          key={reference.id}
+          data-guided-reference={reference.id}
+          data-guided-reference-status={reference.status}
+          data-guided-reference-match={reference.match}
+        >
+          <strong>{reference.title}</strong> ({reference.statusText}
+          {reference.match === "nearest" ? ", the nearest match" : ""}).{" "}
+          {reference.note}{" "}
+          {reference.docs.map((doc, index) => (
+            <React.Fragment key={doc.href}>
+              {index > 0 && " · "}
+              <Link to={docUrl(doc.href)}>{doc.label}</Link>
+            </React.Fragment>
+          ))}
+          {reference.repo && (
+            <>
+              {" · "}
+              <Link to={`${REFERENCES_REPO}${reference.repo}`}>
+                Terraform and procedure
+              </Link>
+            </>
+          )}
+          {reference.gaps.length > 0 && (
+            <ul>
+              {reference.gaps.map((gap) => (
+                <li key={gap}>{gap}</li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The architecture of the reader's choices: the components, the matching
+ * reference architectures, a diagram, the bill of materials, and the Mermaid
+ * source. Its children are the generated architecture of the defaults, as
+ * text: shown collapsed, and part of the Markdown export.
  */
 export function YourArchitecture({ children }: { children?: React.ReactNode }) {
   const { base } = useGuidedLocation();
@@ -719,6 +1108,7 @@ export function YourArchitecture({ children }: { children?: React.ReactNode }) {
     () => diagrams.architectureDiagram(choices),
     [choices]
   );
+  const architecture = useMemo(() => graph.derive(choices), [choices]);
   const bom = engine.billOfMaterials(resolution);
   const open = engine
     .progress(resolution)
@@ -736,14 +1126,18 @@ export function YourArchitecture({ children }: { children?: React.ReactNode }) {
               <Link to={pageUrl(base, step.page)}>{step.title}</Link>
             </React.Fragment>
           ))}
-          . The diagram uses the defaults until you choose.
+          . The architecture uses the defaults and recommendations until you
+          choose.
         </div>
       )}
+      <h3>Reference architectures</h3>
+      <References architecture={architecture} />
+      <ArchitectureSummary architecture={architecture} />
       <figure className={styles.figure}>
         <Mermaid value={diagram} />
         <figcaption>
-          The architecture of your choices. The table below lists the same
-          choices as text.
+          The architecture of your choices. The tables list the same
+          architecture as text.
         </figcaption>
       </figure>
       <table className={styles.bom} data-guided-bom="">
@@ -772,6 +1166,7 @@ export function YourArchitecture({ children }: { children?: React.ReactNode }) {
                   <td>
                     {row.option ? row.option.label : <em>Not decided</em>}
                     {row.source === "default" && " (default)"}
+                    {row.source === "recommended" && " (recommended)"}
                     {row.source === "only" && " (the only option)"}
                   </td>
                 </tr>
@@ -818,8 +1213,8 @@ export function AllOptions({ children }: { children?: React.ReactNode }) {
         <strong>requires</strong> points at the earlier choice that the option
         needs, a line labeled <strong>excludes</strong> ends at an option that
         the choice rules out, and an arrow labeled <strong>asks</strong> points
-        at a question that only some choices raise. Dashed boxes aren't part of
-        the guided deployment.
+        at a question that only some choices raise. Dashed boxes can't be
+        chosen.
       </p>
       <Mermaid value={diagram} />
       {children}

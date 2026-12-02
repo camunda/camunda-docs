@@ -37,18 +37,16 @@ describe("guided pages", () => {
   it("show the generated options and rules inside every choice panel", () => {
     for (const page of model.pages) {
       const source = read(page.path);
-      for (const [, id] of source.matchAll(
-        /<ChoicePanel question="([^"]+)"/g
-      )) {
-        const name = `Options${id.charAt(0).toUpperCase()}${id.slice(1)}`;
-        const folder = page.path.includes("/")
-          ? "../_generated"
-          : "./_generated";
+      for (const [, id] of source.matchAll(/<ChoicePanel step="([^"]+)"/g)) {
+        const name = `Options${id
+          .split("-")
+          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+          .join("")}`;
         expect(source).toContain(
-          `import ${name} from "${folder}/_options-${id}.md";`
+          `import ${name} from "./_generated/_options-${id}.md";`
         );
         expect(source).toContain(
-          `<ChoicePanel question="${id}">\n\n<${name} />\n\n</ChoicePanel>`
+          `<ChoicePanel step="${id}">\n\n<${name} />\n\n</ChoicePanel>`
         );
       }
     }

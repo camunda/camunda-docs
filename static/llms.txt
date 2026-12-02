@@ -17,13 +17,13 @@ For detailed content, use these section-level indexes:
 - [Self-Managed](/llms-self-managed.txt): Deployment, configuration, and operations for Self-Managed installations.
 - [Reference](/llms-reference.txt): Release notes, glossary, licenses, and supported environments.
 
-## Guided deployment on AWS
+## Find your architecture
 
-The guided deployment of Camunda 8 Self-Managed on AWS as data, generated from the model that its pages use:
+Find your architecture for Camunda 8 Self-Managed as data, generated from the model and the component graph that its pages use:
 
-- [Guided deployment model](/guided-deployment/model.json): Every step, page, question, option, default, and rule, with rule IDs, reasons, the link format, and worked examples with their bill of materials and Mermaid diagram.
-- [Guided deployment choices schema](/guided-deployment/choices.schema.json): JSON Schema of a choices document, the same keys and values as a link to the Your architecture page.
-- [Guided deployment overview](/docs/self-managed/reference-architecture/guided/guided-deployment.md): The steps, and how to link to an architecture.
+- [Find your architecture model](/guided-deployment/model.json): Every step, page, question, option, recommendation, and rule, with rule IDs and reasons, the component graph, the reference architectures and what each one deploys, the link format, and worked examples with their architecture, bill of materials, and Mermaid diagram.
+- [Find your architecture choices schema](/guided-deployment/choices.schema.json): JSON Schema of a choices document, the same keys and values as a link to the Your architecture page.
+- [Find your architecture overview](/docs/self-managed/reference-architecture/guided/guided-deployment.md): The steps, and how to link to an architecture.
 
 ## Full content
 

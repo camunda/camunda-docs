@@ -40,6 +40,9 @@ describe("rules", () => {
           engine.findOption(rule.question ?? "", rule.option)
         ).toBeDefined();
       }
+      for (const id of rule.nearest ?? []) {
+        expect(engine.findOption(rule.question ?? "", id)).toBeDefined();
+      }
       for (const condition of [
         rule.condition,
         rule.when,
@@ -82,13 +85,14 @@ describe("choices schema", () => {
 
   it.each([
     ["no choices", {}],
-    ["two regions", { regions: "2" }],
-    ["Amazon EC2 in one region", { regions: "1", compute: "ec2" }],
-    ["an instance class while storage is open", { dbClass: "r6g" }],
+    ["two regions on Amazon EKS", { platform: "eks", regions: "2" }],
+    ["Amazon EC2 in one region", { regions: "1", platform: "ec2" }],
+    ["Optimize with Keycloak", { analyze: "yes", signIn: "keycloak" }],
     [
-      "the management plane with OIDC",
-      { auth: "oidc", managementPlane: "deploy" },
+      "Camunda Hub on Amazon ECS with OIDC",
+      { design: "yes", signIn: "oidc", platform: "ecs" },
     ],
+    ["AKS on Azure", { provider: "azure", platform: "aks" }],
     ...model.examples.map((example) => [example.title, example.choices]),
   ])("accepts %s", (_, choices) => {
     expect(keptByEngine(choices)).toBe(true);
@@ -98,22 +102,29 @@ describe("choices schema", () => {
   it.each([
     ["an unknown key", { size: "large" }],
     ["an unknown value", { regions: "4" }],
-    ["an option outside the guided deployment", { cloud: "azure" }],
-    ["Amazon EC2 in two regions", { regions: "2", compute: "ec2" }],
+    ["a legacy key", { compute: "ecs" }],
+    ["Amazon EC2 in two regions", { regions: "2", platform: "ec2" }],
+    [
+      "two regions on the default platform of Azure",
+      { provider: "azure", regions: "2" },
+    ],
     ["a question that doesn't apply", { link: "peering" }],
-    ["VPC peering with three regions", { regions: "3", link: "peering" }],
+    ["basic sign-in with Optimize", { analyze: "yes", signIn: "builtin" }],
+    ["Optimize on Amazon ECS", { analyze: "yes", platform: "ecs" }],
+    ["Camunda Hub on Amazon EC2", { design: "yes", platform: "ec2" }],
+    ["AKS on AWS", { platform: "aks" }],
+    ["Elasticsearch on Amazon ECS", { platform: "ecs", storage: "search" }],
     [
-      "an instance class when Amazon EC2 leaves only OpenSearch",
-      { compute: "ec2", dbClass: "r6g" },
+      "a relational database with dual-region on Amazon EKS",
+      { platform: "eks", regions: "2", storage: "rdbms" },
     ],
-    ["OpenSearch with Amazon ECS", { compute: "ecs", storage: "opensearch" }],
     [
-      "the management plane with the default basic sign-in",
-      { managementPlane: "deploy" },
+      "no management plane with Optimize",
+      { analyze: "yes", managementPlane: "none" },
     ],
     [
-      "the management plane on Amazon ECS in two regions",
-      { regions: "2", compute: "ecs", auth: "oidc", managementPlane: "deploy" },
+      "plain HTTP with OIDC on Amazon ECS",
+      { signIn: "oidc", platform: "ecs", tls: "http" },
     ],
     ["a number instead of a string", { regions: 2 }],
   ])("rejects %s", (_, choices) => {
@@ -139,7 +150,7 @@ describe("choices schema", () => {
       expect([choices, validate(choices)]).toEqual([choices, expected]);
     }
     // Both outcomes are well represented.
-    expect(kept).toBeGreaterThan(1000);
+    expect(kept).toBeGreaterThan(500);
     expect(kept).toBeLessThan(49000);
   });
 });
@@ -162,22 +173,45 @@ describe("model document", () => {
   });
 
   it("links every page and names the rules of each option", () => {
+    expect(document.version).toBe(2);
+    expect(document.camunda).toBe("8.11");
     for (const page of document.pages) {
       expect(page.url).toMatch(
         /^\/docs\/next\/self-managed\/reference-architecture\/guided\/.+\/$/
       );
     }
     const ec2 = document.questions
-      .find((q) => q.id === "compute")
+      .find((q) => q.id === "platform")
       ?.options.find((o) => o.id === "ec2");
     expect(ec2?.rules).toEqual([
-      "compute.ec2.requires.regions",
-      "compute.ec2.excludes.storage",
+      "platform.ec2.requires.provider",
+      "platform.ec2.requires.analyze+design",
+      "platform.ec2.recommends.0",
+      "platform.ec2.nearest",
     ]);
-    const opensearch = document.questions
-      .find((q) => q.id === "storage")
-      ?.options.find((o) => o.id === "opensearch");
-    expect(opensearch?.disabledBy).toEqual(["compute.ecs.excludes.storage"]);
+    expect(ec2?.recommendedWhen).toEqual([
+      { provider: ["aws"], operations: ["vms"] },
+    ]);
+  });
+
+  it("publishes the graph with the reference architectures", () => {
+    expect(document.graph.components.map((c) => c.id)).toContain("hub");
+    for (const reference of document.graph.references) {
+      for (const doc of reference.docs) {
+        expect(doc.url).toMatch(/^\/docs\/next\/.+\/$/);
+      }
+      if (reference.repo) {
+        expect(reference.repoUrl).toBe(
+          `https://github.com/camunda/camunda-deployment-references/tree/main/${reference.repo}`
+        );
+      }
+    }
+    expect(
+      document.graph.references.find((r) => r.id === "aws-eks-single-region")
+        ?.docs[0].url
+    ).toBe(
+      "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/eks-terraform/"
+    );
   });
 
   it("describes the examples with links that keep every choice", () => {
@@ -186,11 +220,14 @@ describe("model document", () => {
       expect(engine.decodeChoices(`?${search}`)).toEqual(example.choices);
       expect(example.mermaid).toMatch(/^flowchart/);
       expect(example.billOfMaterials.length).toBe(model.steps.length);
+      expect(example.components[0].id).toBe("orchestration-cluster");
+      expect(example.references.length).toBeGreaterThan(0);
     }
     expect(document.examples.map((e) => e.id)).toEqual([
-      "ecs-single-region",
-      "eks-single-region",
-      "eks-dual-region-management-plane",
+      "aws-ecs-single-region",
+      "aws-eks-optimize",
+      "azure-aks-hub",
+      "aws-eks-dual-region",
     ]);
   });
 });
@@ -200,15 +237,27 @@ describe("generated files", () => {
     expect(generate.stale()).toEqual([]);
   });
 
-  it("include a partial for every question", () => {
+  it("include a partial for every step with questions", () => {
     const partials = artifacts.partials();
-    for (const question of model.questions) {
-      const partial = partials[`_options-${question.id}.md`];
-      expect(partial).toContain(`with the link key \`${question.id}\``);
-      for (const option of question.options) {
-        expect(partial).toContain(`| \`${option.id}\``);
+    for (const step of model.steps) {
+      if (step.questions.length === 0) continue;
+      const partial = partials[`_options-${step.id}.md`];
+      for (const id of step.questions) {
+        const question = model.questionsById[id];
+        expect(partial).toContain(`\`${question.id}\``);
+        if (question.kind !== "toggle") {
+          for (const option of question.options) {
+            expect(partial).toContain(`| \`${option.id}\``);
+          }
+        }
       }
     }
+  });
+
+  it("map every linked docs page to its doc id", () => {
+    const ids = artifacts.docIds();
+    expect(Object.keys(ids)).toEqual(artifacts.docLinks());
+    expect(ids["/components/hub/index.md"]).toBe("components/hub/camunda-hub");
   });
 });
 
@@ -216,11 +265,11 @@ describe("exportMarkdown", () => {
   it("states which choices conditional content applies to", () => {
     const exported = artifacts.exportMarkdown(
       [
-        '<GuidedWhen compute="ecs" storage="aurora">',
+        '<GuidedWhen platform="ecs" storage="rdbms">',
         "",
         "ECS text",
         "",
-        '   <GuidedWhen vpc={["create"]}>',
+        '   <GuidedWhen network={["create"]}>',
         "   Nested",
         "   </GuidedWhen>",
         "",
@@ -229,15 +278,15 @@ describe("exportMarkdown", () => {
     );
     expect(exported).toBe(
       [
-        "_Applies to Amazon ECS with Fargate, with Aurora PostgreSQL (RDBMS):_",
+        "_Applies to Amazon ECS with Fargate, with A relational database (RDBMS):_",
         "",
         "ECS text",
         "",
-        "   _Applies to Create a VPC:_",
+        "   _Applies to Create the network:_",
         "   Nested",
-        "   _End of the part for Create a VPC._",
+        "   _End of the part for Create the network._",
         "",
-        "_End of the part for Amazon ECS with Fargate, with Aurora PostgreSQL (RDBMS)._",
+        "_End of the part for Amazon ECS with Fargate, with A relational database (RDBMS)._",
       ].join("\n")
     );
   });
@@ -249,7 +298,9 @@ describe("exportMarkdown", () => {
         "",
         "<GuidedProgress />",
         "",
-        '<ChoicePanel question="vpc">',
+        "<Recommendation />",
+        "",
+        '<ChoicePanel step="platform">',
         "",
         "| Value |",
         "",

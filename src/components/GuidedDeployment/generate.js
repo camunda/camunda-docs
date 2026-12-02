@@ -1,7 +1,8 @@
 // @ts-check
 /**
- * Writes the generated files of the guided deployment: the Markdown partials
- * that the guided pages import, and the published model and choices schema.
+ * Writes the generated files of Find your architecture: the Markdown partials
+ * that the guided pages import, the published model and choices schema, and
+ * the doc ids of the pages that the components link to.
  * The build runs it (`static/plugins/guided-deployment`), and a unit test
  * fails when the committed files are out of date.
  *
@@ -15,6 +16,7 @@ const artifacts = require("./artifacts");
 const ROOT = path.join(__dirname, "../../..");
 const PARTIALS = "docs/self-managed/reference-architecture/guided/_generated";
 const STATIC = "static/guided-deployment";
+const COMPONENT = "src/components/GuidedDeployment";
 
 /** @param {unknown} value */
 function json(value) {
@@ -36,6 +38,7 @@ function files() {
     ),
     [`${STATIC}/model.json`]: json(artifacts.modelDocument()),
     [`${STATIC}/choices.schema.json`]: json(artifacts.choicesSchema()),
+    [`${COMPONENT}/docIds.generated.json`]: json(artifacts.docIds()),
   };
 }
 
