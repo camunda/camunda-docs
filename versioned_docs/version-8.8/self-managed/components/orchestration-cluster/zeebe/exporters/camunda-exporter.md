@@ -21,14 +21,14 @@ When exporting, indexes are created as required and not recreated if they alread
 Camunda Exporter is enabled by default if secondary storage is configured to use Elasticsearch or OpenSearch. See the properties prefixed with `CAMUNDA_DATA_SECONDARYSTORAGE` in [secondary-storage configuration properties](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#secondary-storage).
 
 :::info Helm values mapping
-The option names in the tabs below (for example, `rolloverInterval`) are exporter option names, not top-level Helm values keys. For example, set history rollover using the Helm value `orchestration.history.rolloverInterval`.
+The option names in the tabs below (for example, `rolloverInterval`) are exporter option names, not top-level Helm values keys.
 :::
 
 The Helm chart has values for some history and retention options. Each tab below names them. For options without a Helm value, configure them in Helm as Orchestration Cluster application properties using `orchestration.extraConfiguration` (or `orchestration.configuration`).
 
-Set these options as exporter arguments with the application property prefix `zeebe.broker.exporters.camundaexporter.args.`. The `camunda.data.secondary-storage.*` properties do not include these options in Camunda 8.8. The exception is `history.processInstanceEnabled`, described in the **History** tab.
+Set these options as exporter arguments with the application property prefix `zeebe.broker.exporters.camundaexporter.args.`. The `camunda.data.secondary-storage.*` properties do not include these options in Camunda 8.8. The exception is `history.processInstanceEnabled`. See the **History** tab.
 
-If no other configuration defines the Camunda Exporter, also set `zeebe.broker.exporters.camundaexporter.className: io.camunda.exporter.CamundaExporter`. The Helm chart sets it. Without the class name, the broker cannot load the exporter.
+When you set `zeebe.broker.exporters.camundaexporter.args.*`, also set `zeebe.broker.exporters.camundaexporter.className: io.camunda.exporter.CamundaExporter`. The Helm chart already sets the class name. Without the class name, the broker cannot load the exporter.
 
 You can also configure the following properties using exporter `args`:
 
@@ -89,7 +89,7 @@ If you are using `opensearch` on AWS, the AWS SDK's [DefaultCredentialsProvider]
 Application property prefix for these options: `zeebe.broker.exporters.camundaexporter.args.index.`
 
 :::note
-In Camunda 8.8, the schema manager creates the indices from `camunda.database.index.*`. The exporter options `numberOfShards`, `numberOfReplicas`, `shardsByIndexName`, and `replicasByIndexName` do not change the indices. Set `camunda.database.index.<option>` instead. In Helm, set the replica count with `orchestration.index.replicas`.
+In Camunda 8.8, the schema manager creates the indices from `camunda.database.index.*`. The exporter options `numberOfShards`, `numberOfReplicas`, `shardsByIndexName`, and `replicasByIndexName` do not change the indices. Set these `camunda.database.index.*` settings instead: `number-of-shards`, `number-of-replicas`, `shards-by-index-name` and `replicas-by-index-name`. In Helm, set the replica count with `orchestration.index.replicas`.
 :::
 
 | Option                | Description                                                                                                                                                                                 | Default |
