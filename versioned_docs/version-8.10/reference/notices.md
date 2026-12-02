@@ -33,6 +33,637 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 106
+
+### Publication date
+
+December 2, 2026
+
+### Products affected
+
+- Orchestration Cluster 8.9 and 8.10, when PostgreSQL is used as secondary storage (RDBMS)
+- Management Identity Self-Managed 8.7 to 8.10, when PostgreSQL is used as the Identity database
+- Hub Self-Managed 8.10 and Web Modeler Self-Managed 8.7 to 8.9, when PostgreSQL is used as the database (CVE-2026-134845 only)
+
+### Impact
+
+[CVE-2026-134842](https://www.cve.org/CVERecord?id=CVE-2026-134842) is a SQL injection vulnerability in the PostgreSQL JDBC Driver (`org.postgresql:postgresql` before 42.7.15). When the driver runs with the non-default setting `preferQueryMode=simple`, it inlines parameter values into the SQL text itself. If the PostgreSQL setting `standard_conforming_strings` is turned off during a session (for example, by a statement, trigger, or configuration reload), or if `allowEncodingChanges=true` is combined with the EUC_JP or SJIS client encoding, a parameter value containing a backslash and a quote can end the string literal early, and the rest of the value runs as SQL.
+
+The default configuration is not exploitable. In the default `extended` query mode, parameters are sent separately from the SQL text and the flaw can't be triggered:
+
+- The Orchestration Cluster doesn't set `preferQueryMode`, so the driver uses `extended`.
+- Management Identity explicitly sets `preferQueryMode` to `extended` for its database connection.
+
+An installation is only exposed if the query mode is changed to `simple`, for example in the JDBC URL or through datasource properties.
+
+Installations that use Elasticsearch, OpenSearch, or another relational database are not affected. Optimize is not affected.
+
+### How to determine if the installation is affected
+
+Your installation is affected if all of these conditions are true:
+
+- You run one of the following Camunda products on a version earlier than the fixed versions listed in the solution:
+  - Orchestration Cluster 8.9 or 8.10 with PostgreSQL or Amazon Aurora PostgreSQL as secondary storage
+  - Management Identity 8.7 to 8.10 with PostgreSQL as its database
+- The query mode is set to `simple`:
+  - Orchestration Cluster: the JDBC URL in `camunda.data.secondary-storage.rdbms.url` sets `preferQueryMode=simple`.
+  - Management Identity: `SPRING_DATASOURCE_URL` sets `preferQueryMode=simple`, or `SPRING_DATASOURCE_HIKARI_DATASOURCEPROPERTIES_PREFERQUERYMODE` is set to `simple`.
+
+### Solution
+
+Camunda has provided the following releases which contain the fix (driver version 42.7.15):
+
+- Orchestration Cluster: 8.10.12, 8.9.31
+- Management Identity: 8.10.6, 8.9.16, 8.8.24, 8.7.31
+
+**Recommendation**: Upgrade to a release that contains the fix. If you can't upgrade yet, remove the `simple` query mode setting so the driver uses the default `extended` query mode.
+
+### Hub and Web Modeler Self-Managed
+
+Hub Self-Managed and Web Modeler Self-Managed are affected by a different vulnerability in the same driver, which is fixed in the same driver version.
+
+#### Impact
+
+[CVE-2026-134845](https://www.cve.org/CVERecord?id=CVE-2026-134845) is a TLS enforcement vulnerability in the PostgreSQL JDBC Driver (`org.postgresql:postgresql` before 42.7.15). When `sslmode` is not set, an `ssl` value other than `true`, `false`, or the empty value (for example `1`, `on`, `yes`, `require`, or `verify-full`) silently results in `sslmode=prefer`. The driver then continues without TLS if the server refuses it, and accepts any certificate. An attacker on the network path between Hub or Web Modeler and PostgreSQL can read and change the database traffic.
+
+The default configuration is not exploitable:
+
+- Hub and Web Modeler don't set `ssl` or `sslmode`.
+- The documentation only shows `sslmode=require`, `sslmode=verify-full`, or `ssl=true`, which are not affected.
+
+An installation is only exposed if `ssl` is set to one of these values without `sslmode`, for example in the JDBC URL or through datasource properties.
+
+Installations that use another database are not affected. Camunda 8 SaaS is not affected.
+
+#### How to determine if the installation is affected
+
+Your installation is affected if all of these conditions are true:
+
+- You run one of the following Camunda products on a version earlier than the fixed versions listed in the solution:
+  - Hub Self-Managed 8.10 with PostgreSQL as its database
+  - Web Modeler Self-Managed 8.7 to 8.9 with PostgreSQL as its database
+- `ssl` is set to a value other than `true`, `false`, or the empty value, and `sslmode` is not set:
+  - Hub and Web Modeler: `SPRING_DATASOURCE_URL` sets such an `ssl` value without `sslmode`, or `SPRING_DATASOURCE_HIKARI_DATASOURCEPROPERTIES_SSL` is set to such a value.
+
+#### Solution
+
+Camunda has provided the following releases which contain the fix (driver version 42.7.15):
+
+- Hub Self-Managed: 8.10.9
+- Web Modeler Self-Managed: 8.9.18, 8.8.29, 8.7.32
+
+This is a breaking change: after the upgrade, a connection that sets `ssl` to a value other than `true`, `false`, or the empty value without `sslmode` fails at startup with the error `Invalid ssl value`. Set `sslmode` to the mode you want, or use `ssl=true`, before you upgrade.
+
+**Recommendation**: Upgrade to a release that contains the fix. If you can't upgrade yet, set `sslmode` explicitly, for example `sslmode=verify-full`, or use `ssl=true`.
+
+## Notice 105
+
+### Publication date
+
+December 2, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+Camunda Connectors 8.10 added [credential validation](/self-managed/components/connectors/connectors-configuration.md#enable-credential-validation): Camunda Hub calls `POST /configurations/validate` on the connector runtime to test a stored credential. To run the test, the runtime resolves the secrets the credential references and connects to the system named in it, for example a database server.
+
+In affected versions, every connector runtime built on the Camunda Connectors Spring Boot starter registered this route, including the `camunda/connectors` image and custom runtimes. Only the `camunda/connectors-bundle` image protects the route. In the other runtimes, the route requires no authentication. An attacker who can send HTTP requests to the runtime can submit a credential that references a secret and names a server they control. The runtime then resolves the secret and sends it to that server.
+
+The route is served on the same port as inbound webhooks. A runtime that receives webhooks from outside your network is therefore also reachable on this route.
+
+An attacker must be able to send HTTP requests to a connector runtime that runs one of the following:
+
+- the `camunda/connectors` image
+- a custom runtime built on `spring-boot-starter-camunda-connectors`
+- the `camunda/connectors-bundle` image with `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`, which turns on credential validation without authentication
+
+With the `camunda/connectors-bundle` image and its default configuration, the route is turned off and answers `404`.
+
+The default Self-Managed deployments aren't affected. The Camunda Helm chart and the Docker Compose files deploy the `camunda/connectors-bundle` image, not the `camunda/connectors` image, and don't turn on credential validation without authentication.
+
+Camunda 8 SaaS isn't affected: the route requires a Camunda Console login.
+
+Camunda is not aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Connectors 8.10.0 to 8.10.8
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+and you run one of the runtimes listed above. Camunda Connectors 8.9 and earlier don't have this route and aren't affected.
+
+If you deploy Connectors with the Camunda Helm chart or the Docker Compose files, you aren't affected, unless you replaced the connectors image with the `camunda/connectors` image or a custom runtime, or set `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`.
+
+To check a running runtime, send `POST /configurations/validate` to it. A `404` response means the route isn't available.
+
+### Solution
+
+Camunda has released a fix: only the `camunda/connectors-bundle` image registers the route, behind its authentication. The `camunda/connectors` image and custom runtimes built on the starter no longer register it. A custom runtime that needs credential validation must import it explicitly and protect it itself.
+
+The `camunda/connectors-bundle` image is unchanged. If you turned on credential validation without authentication (`CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`), the route stays open after the upgrade. Use this mode only if network controls ensure that nothing untrusted can reach the runtime. Otherwise, use [authenticated credential validation](/self-managed/components/connectors/connectors-configuration.md#enable-authenticated-credential-validation) with `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_ISSUER` and `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_AUDIENCE`.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.9 and later
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation** for Self-Managed: Upgrade to one of the releases above.
+
+**Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade.
+
+- `camunda/connectors-bundle` image: remove `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`, or replace it with authenticated credential validation.
+- `camunda/connectors` image and custom runtimes: affected versions have no setting that turns off the route. Block `/configurations/` in the ingress or reverse proxy in front of the runtime, and don't expose the runtime to untrusted networks.
+- Review the secrets the connector runtime can resolve, and rotate those that may have been exposed.
+
+## Notice 104
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+The connector runtime evaluates some [FEEL](/components/modeler/feel/what-is-feel.md) expressions itself: the [result expression](/components/connectors/use-connectors/index.md#result-expression) and the [error expression](/components/connectors/use-connectors/index.md#error-expression) of outbound connectors, and the [activation condition](/components/connectors/use-connectors/index.md#activation-condition) and the [correlation](/components/connectors/use-connectors/index.md#correlation) expressions of inbound connectors. In affected versions, the runtime passed values that aren't JSON, such as binary data, into these expressions as Java objects. FEEL can access the properties and methods of such objects. An attacker can write an expression that goes from such a value to the class loader of the runtime and runs arbitrary code in the connector runtime.
+
+Binary values come, for example, from Amazon DynamoDB binary attributes, RabbitMQ message headers, Kafka messages with Avro `bytes` fields, and binary columns read by the SQL Database connector.
+
+Code that runs in the connector runtime has the permissions of the runtime. It can read, for example, the runtime's environment variables, connector secrets, and files, and the credentials the runtime uses to connect to the Camunda cluster. On Self-Managed, this can include Kubernetes service account tokens and the tokens of a cloud identity the runtime runs with.
+
+An attacker must be able to do both of the following:
+
+- Deploy a process with a connector whose result expression, error expression, activation condition, or correlation expression they write.
+- Make that connector receive binary data, for example from a data source they can write to.
+
+Camunda is not aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Connectors ≤ 8.10.10, ≤ 8.9.24, ≤ 8.8.31, ≤ 8.7.36, or ≤ 8.6.40
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+Earlier versions, which are no longer supported, are also affected.
+
+### Solution
+
+Camunda has released a fix: the connector runtime now passes only JSON values to the FEEL expressions it evaluates: strings, numbers, booleans, `null`, lists, maps, and documents. Binary data becomes its Base64 string, which is the value it already has once it's stored as a process variable. Any other Java object becomes `null`. FEEL expressions can no longer access the properties or methods of Java objects.
+
+This is a behavior change: an expression that reads binary data from a connector response or an inbound event now gets a Base64 string instead of an object. Expressions that work on JSON values give the same result as before.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.11, 8.9.25, 8.8.32, 8.7.37, 8.6.41
+
+The fix will also be part of the next 8.11 alpha release.
+
+On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a hot patch of the connector runtime, completed on November 27, 2026, 23:14 UTC. You don't need to do anything to get the fix on Camunda 8 SaaS.
+
+**Recommendation** for Self-Managed: Upgrade to one of the releases above. This is the only complete fix.
+
+**Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade. They reduce the risk but don't remove the vulnerability.
+
+- Only allow trusted users to deploy processes.
+- Review the result expressions, error expressions, activation conditions, and correlation expressions of your deployed processes, in particular on connectors that receive binary data.
+- Run the connector runtime with as few permissions as it needs: don't give it credentials, files, or a cloud identity that it doesn't use, and restrict its outbound network traffic.
+
+## Notice 103
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+The [SQL Database connector](/components/connectors/out-of-the-box-connectors/sql.md) uses the Microsoft JDBC Driver for SQL Server to connect to Microsoft SQL Server databases. The connection URL and the driver properties of the connector are passed to this driver. In affected versions, the connector didn't restrict driver options that act on the connector runtime itself:
+
+- With Always Encrypted and secure enclaves turned on, the driver fetches an attestation URL. This URL can point to a local file. A database server can make the driver read that file, and the file content then appears in the error message of the connector job.
+- Some authentication modes use the identity of the connector runtime instead of the credentials in the connection, for example managed identity, default, and integrated authentication. The driver then sends a token of the runtime's identity to the database server.
+- Other options make the driver read local files, such as key stores, trust stores, and certificates, or load classes by name.
+
+An attacker can point the connector at a database server they control and use these options. On Self-Managed, this can expose files that the connector runtime can read, for example Kubernetes service account tokens, keys, and configuration files, and tokens of the runtime's Azure identity if it has one.
+
+An attacker must be able to do one of the following:
+
+- Deploy a process that uses the SQL Database connector.
+- Control the connection details of a SQL Database connector through a process variable.
+- On Camunda Connectors 8.10 and later: validate a SQL Database credential in Camunda Hub, if [credential validation](/self-managed/components/connectors/connectors-configuration.md#enable-credential-validation) is turned on. The validation opens a connection to the database server in the credential.
+
+This vulnerability is a variant of [notice 97](#notice-97), through another database driver. The fix for notice 97 doesn't cover it.
+
+Camunda is not aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Connectors ≤ 8.10.10, ≤ 8.9.24, ≤ 8.8.31, ≤ 8.7.36, or ≤ 8.6.40
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+Earlier versions, which are no longer supported, are also affected.
+
+### Solution
+
+Camunda has released a fix: the SQL Database connector now checks SQL Server driver options before it connects, whatever the connection URL or driver properties say. This also applies to credential validation. The connector rejects these options unless they keep their default value:
+
+- Always Encrypted and enclave attestation: `columnEncryptionSetting`, `enclaveAttestationUrl`, `enclaveAttestationProtocol`, and all `keyStore*` and `keyVaultProvider*` options
+- the runtime's own identity: `integratedSecurity`, `authenticationScheme`, `useDefaultGSSCredential`, `jaasConfigurationName`, `useDefaultJaasConfig`, and `msiClientId`
+- class names: `socketFactoryClass`, `socketFactoryConstructorArg`, `trustManagerClass`, `trustManagerConstructorArg`, and `accessTokenCallbackClass`
+- local files: `trustStore`, `serverCertificate`, `clientCertificate`, and `clientKey`
+
+The `authentication` option only accepts `NotSpecified`, `SqlPassword`, `ActiveDirectoryPassword`, and `ActiveDirectoryServicePrincipal`, which use the credentials in the connection.
+
+This is a breaking change: a SQL Server connection that uses one of these options fails with an error that names the option. This includes connections that use Always Encrypted, and managed identity, default, integrated, interactive, or service principal certificate authentication.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.11, 8.9.25, 8.8.32, 8.7.37, 8.6.41
+
+The fix will also be part of the next 8.11 alpha release.
+
+On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a hot patch of the connector runtime, completed on November 27, 2026, 23:14 UTC. You don't need to do anything to get the fix on Camunda 8 SaaS. However, the breaking change described above also applies there: processes that use an option the fix now rejects fail and must be changed.
+
+**Recommendation** for Self-Managed: Upgrade to one of the releases above. This is the only complete fix.
+
+**Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade. They reduce the risk but don't remove the vulnerability.
+
+- Only allow trusted users to deploy processes, and don't map untrusted input into the connection details of the SQL Database connector.
+- If you don't use the SQL Database connector, turn it off:
+  - Camunda Connectors 8.8 and later: set `CONNECTOR_OUTBOUND_DISABLED=io.camunda:connector-jdbc:1`.
+  - Camunda Connectors 8.6 and 8.7: set `CONNECTOR_SQL_DATABASE_CONNECTOR_TYPE` to an unused job type. Jobs of the SQL Database connector are then no longer processed.
+- On Camunda Connectors 8.10 and later, turning off the connector doesn't turn off credential validation. If you turned credential validation on, turn it off until you upgrade, as described in [notice 97](#notice-97).
+- Restrict outbound network traffic from the connector runtime to the database servers it needs.
+- If the connector runtime runs with an Azure managed identity or workload identity, limit the permissions of that identity to what the runtime needs.
+
+## Notice 102
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+The [IDP connectors](/components/hub/workspace/modeler/idp/idp-configuration.md) can use the GCP provider with **Service account** authentication. With this authentication type, the connector takes the content of a Google service account key file. In affected versions, the connector accepted other Google credential types in this field, such as external account credentials. An external account credential tells the connector runtime where to read a token and where to send it. An attacker can use this to make the runtime read a local file or an internal URL, for example a cloud metadata endpoint, and send the result to a server the attacker controls.
+
+On Self-Managed, this can expose any file that the connector runtime can read, and credentials of the runtime's cloud identity. Examples include connector secrets, client credentials, and Kubernetes service account tokens.
+
+An attacker must be able to do one of the following:
+
+- Deploy a process that uses an IDP connector.
+- Control the service account credential of an IDP connector through a process variable.
+
+No evidence of exploitation was found.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Connectors ≤ 8.10.9, ≤ 8.9.23, ≤ 8.8.30, or ≤ 8.7.35
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+Camunda Connectors 8.6 doesn't include the IDP connector and isn't affected.
+
+### Solution
+
+Camunda has released a fix: the IDP connector now accepts only Google credentials of type `service_account` for service account authentication. The other GCP connectors already did this. This is a breaking change: a process that passes any other credential type, for example `external_account`, `authorized_user`, or `impersonated_service_account`, fails after the upgrade. Use a service account key, or the bearer token or refresh token authentication type.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.10, 8.9.24, 8.8.31, 8.7.36
+
+The fix will also be part of the next 8.11 alpha release.
+
+On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a forced update rollout, completed on November 26, 2026, 22:53 UTC. Suspended clusters get the fix when they are resumed. Suspended clusters on Camunda 8.10.0-alpha4 or an earlier alpha can't be resumed and so can't run an affected version. You don't need to do anything to get the fix on Camunda 8 SaaS. However, the breaking change described above also applies there: processes that use a credential type the fix now rejects fail and must be changed.
+
+**Recommendation** for Self-Managed: Upgrade to one of the releases above. This is the only complete fix.
+
+**Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade. They reduce the risk but don't remove the vulnerability.
+
+- Only allow trusted users to deploy processes, and don't map untrusted input into the IDP connector's authentication fields.
+- If you don't use the IDP connectors, turn them off:
+  - Camunda Connectors 8.9 and later: set `CONNECTOR_OUTBOUND_DISABLED=io.camunda:idp-extraction-connector-template:1,io.camunda:idp-classification-connector-template:1,io.camunda:idp-structured-connector-template:1,io.camunda:idp-unstructured-connector-template:1`.
+  - Camunda Connectors 8.8: set `CONNECTOR_OUTBOUND_DISABLED=io.camunda:idp-extraction-connector-template:1`.
+  - Camunda Connectors 8.7: set `CONNECTOR_IDP_EXTRACTION_OUTBOUND_CONNECTOR_TYPE` to an unused job type. Jobs of the IDP connector are then no longer processed.
+- Restrict outbound network traffic from the connector runtime to the hosts it needs, and block access to cloud metadata endpoints.
+
+## Notice 101
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+The [Kafka connectors](/components/connectors/out-of-the-box-connectors/kafka.md) pass **Additional properties** to the Kafka client. In affected versions, the connector didn't check these properties. An attacker can set a property that turns on a Kafka config provider. The Kafka client then reads a file or an environment variable of the connector runtime and puts its value into the connection settings it sends to the Kafka broker or the schema registry. Other properties could make the client load arbitrary classes from the runtime's classpath. Both the Kafka producer (outbound) and the Kafka consumer (inbound) connector are affected.
+
+On Self-Managed, this can expose any file that the connector runtime can read, and its environment variables. Examples include connector secrets, client credentials, and Kubernetes service account tokens.
+
+An attacker must be able to do one of the following:
+
+- Deploy a process that uses a Kafka connector.
+- Control the additional properties of a Kafka connector through a process variable.
+
+The attacker also needs a Kafka broker or schema registry that they control and that the connector runtime can reach.
+
+No evidence of exploitation was found.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Connectors ≤ 8.10.9, ≤ 8.9.23, ≤ 8.8.30, ≤ 8.7.35, or ≤ 8.6.39
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+Earlier versions, which are no longer supported, are also affected.
+
+### Solution
+
+Camunda has released a fix: the Kafka connectors now check additional properties before passing them to the Kafka client. The connectors reject these properties:
+
+- config providers
+- `sasl.jaas.config` with a login module other than PLAIN or SCRAM, for example OAUTHBEARER (OAuth/OIDC) or GSSAPI (Kerberos), and all `sasl.oauthbearer.*` and `sasl.kerberos.*` properties
+- properties that name a class, unless the class is one of the standard serializers, partitioners, assignors, or subject name strategies. Examples are interceptors, metric reporters, custom serializers, partitioners, callback handlers, and `ssl.engine.factory.class`
+- `default.list.key.serde.inner`, `default.list.value.serde.inner`, `default.list.key.serde.type`, and `default.list.value.serde.type`, unless they name a standard class
+- `specific.avro.reader` and `schema.reflection`, unless set to `false`
+- schema registry rule executors and actions, and bearer token sources that load a class or fetch from a configurable URL
+
+The same checks apply to schema registry client settings with the `schema.registry.` prefix. SASL PLAIN and SCRAM, `ssl.*` settings (including mTLS) except `ssl.engine.factory.class`, schema registry Basic authentication and bearer tokens, and all tuning properties keep working.
+
+This is a breaking change: a process that uses one of the rejected properties fails with the error `Kafka additional property '<key>' is not allowed, or its value is not allowed for this property`. Note that `specific.avro.reader=true` is a common setting: Kafka consumer connectors that use it stop working after the upgrade.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.10, 8.9.24, 8.8.31, 8.7.36, 8.6.40
+
+The fix will also be part of the next 8.11 alpha release.
+
+On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a forced update rollout, completed on November 26, 2026, 22:53 UTC. Suspended clusters get the fix when they are resumed. Suspended clusters on Camunda 8.10.0-alpha4 or an earlier alpha can't be resumed and so can't run an affected version. You don't need to do anything to get the fix on Camunda 8 SaaS. However, the breaking change described above also applies there: processes that use a property the fix now rejects fail and must be changed.
+
+**Recommendation** for Self-Managed: Upgrade to one of the releases above. This is the only complete fix.
+
+**Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade. They reduce the risk but don't remove the vulnerability.
+
+- Start the connector runtime with the JVM system property `-Dorg.apache.kafka.automatic.config.providers=none`, for example through `JAVA_TOOL_OPTIONS`. The Kafka client then refuses all config providers. This blocks the config provider path, but not the loading of classes through other properties. Don't set it if other code in the same runtime uses Kafka config providers.
+- On Camunda Connectors 8.6.13 to 8.6.39 and 8.7.3 to 8.7.35, also set `-Dorg.apache.kafka.sasl.oauthbearer.allowed.urls=https://localhost/none`. Without it, an OAuth login configured through additional properties can still read a local file through a `file:` URL. Earlier 8.6 and 8.7 patch releases don't support this setting. Upgrade those first. Camunda Connectors 8.8 and later block these URLs by default.
+- Only allow trusted users to deploy processes, and don't map untrusted input into the additional properties of a Kafka connector.
+- If you don't use the Kafka connectors, turn them off:
+  - Camunda Connectors 8.8 and later: set `CONNECTOR_OUTBOUND_DISABLED=io.camunda:connector-kafka:1` and `CONNECTOR_INBOUND_DISABLED=io.camunda:connector-kafka-inbound:1`.
+  - Camunda Connectors 8.6 and 8.7: set `CONNECTOR_KAFKA_PRODUCER_TYPE` and `CONNECTOR_KAFKA_CONSUMER_TYPE` to unused types.
+- Restrict outbound network traffic from the connector runtime to the Kafka brokers and schema registries it needs.
+
+## Notice 100
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+The [SQL Database connector](/components/connectors/out-of-the-box-connectors/sql.md) uses MariaDB Connector/J to connect to MariaDB and MySQL databases. This driver allows `LOAD DATA LOCAL INFILE` by default. With this statement, the database server can ask the client to upload a local file. In affected versions, the connector didn't turn this off. An attacker can point the connector at a database server they control and make the connector runtime upload any file it can read. The connector also accepted driver credential plugins that send an environment variable or system property of the runtime as the login, and connection details that add further driver options to the connection URL.
+
+On Self-Managed, this can expose any file that the connector runtime can read. Examples include connector secrets, client credentials, and Kubernetes service account tokens.
+
+An attacker must be able to do one of the following:
+
+- Deploy a process that uses the SQL Database connector.
+- Control the connection details of a SQL Database connector through a process variable.
+- On Camunda Connectors 8.10 and later: validate a SQL Database credential in Camunda Hub, if [credential validation](/self-managed/components/connectors/connectors-configuration.md#enable-credential-validation) is turned on. The validation opens a connection to the database server in the credential.
+
+This vulnerability was exploited on Camunda 8 SaaS.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Connectors ≤ 8.10.9, ≤ 8.9.23, ≤ 8.8.30, ≤ 8.7.35, or ≤ 8.6.39
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+### Solution
+
+Camunda has released a fix: the SQL Database connector now opens MariaDB and MySQL connections with local file upload turned off, whatever the connection URL or driver properties say. This also applies to credential validation. The `ENV` and `PROPERTY` credential types are rejected, and the host, port, and database name of the connection are validated. This is a breaking change: the following configurations now fail with an error:
+
+- `allowLocalInfile` turned on through the connection URL or the driver properties
+- `credentialType=ENV` or `credentialType=PROPERTY`
+- a host that isn't a host name or IP address, a port that isn't a number, or a database name that contains `?`, `&`, `;`, `#`, `{`, `}`, or control characters
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.10, 8.9.24, 8.8.31, 8.7.36, 8.6.40
+
+The fix will also be part of the next 8.11 alpha release.
+
+On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a forced update rollout, completed on November 26, 2026, 15:53 UTC. Suspended clusters get the fix when they are resumed. Suspended clusters on Camunda 8.10.0-alpha4 or an earlier alpha can't be resumed and so can't run an affected version. You don't need to do anything to get the fix on Camunda 8 SaaS. However, the breaking change described above also applies there: processes that use a configuration the fix now rejects fail and must be changed.
+
+**Recommendation** for Self-Managed: Upgrade to one of the releases above. This is the only complete fix.
+
+**Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade. They reduce the risk but don't remove the vulnerability.
+
+- Only allow trusted users to deploy processes, and don't map untrusted input into the connection details of the SQL Database connector.
+- If you don't use the SQL Database connector, turn it off:
+  - Camunda Connectors 8.8 and later: set `CONNECTOR_OUTBOUND_DISABLED=io.camunda:connector-jdbc:1`.
+  - Camunda Connectors 8.6 and 8.7: set `CONNECTOR_SQL_DATABASE_CONNECTOR_TYPE` to an unused job type. Jobs of the SQL Database connector are then no longer processed.
+- On Camunda Connectors 8.10 and later, turning off the connector doesn't turn off credential validation. If you turned [credential validation](/self-managed/components/connectors/connectors-configuration.md#enable-credential-validation) on, turn it off until you upgrade: leave `camunda.connector.configuration.validation.unsecured` unset or `false`, and remove `camunda.connector.auth.self-managed.issuer` and `camunda.connector.auth.self-managed.audience`. The endpoint then answers `404`. If you also use these two properties to secure the management API, restrict network access to the `/configurations` endpoint to Camunda Hub instead.
+- Restrict outbound network traffic from the connector runtime to the database servers it needs.
+
+## Notice 99
+
+### Publication date
+
+December 1, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (Zeebe, Operate, Tasklist)
+
+### Impact
+
+In certain Self-Managed configurations, the Orchestration Cluster REST API did not enforce authentication or authorization, even when the configuration specified a protected API (`camunda.security.authentication.unprotected-api: false`). The REST API accepted requests without credentials. The gRPC API is not affected.
+
+Camunda 8 SaaS is not affected.
+
+### How to determine if the installation is affected
+
+You are using:
+
+- Camunda Orchestration Cluster 8.8.0 to 8.8.48, 8.9.0 to 8.9.30, or 8.10.0 to 8.10.12, on Self-Managed
+
+and the following conditions apply:
+
+- The REST API is enabled (the default), and the API is configured as protected (`camunda.security.authentication.unprotected-api: false`, the default).
+- Spring profiles are set explicitly (`SPRING_PROFILES_ACTIVE` or `spring.profiles.active`), the list does not include `consolidated-auth`, and `camunda.security.authentication.method` is set.
+
+Helm deployments are not affected.
+
+To check a node, send a request without credentials to its REST port (`8080` by default):
+
+```shell
+curl -i http://<host>:8080/v2/topology
+```
+
+A `401 Unauthorized` response means the node is not affected. A `200 OK` response means the node is affected, unless you intentionally run with `unprotected-api: true`.
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.13, 8.9.31, 8.8.49
+
+**Interim mitigation**:
+
+- Add `consolidated-auth` to the explicit profile list on each affected node, for example `SPRING_PROFILES_ACTIVE=broker,operate,tasklist,admin,consolidated-auth`, or remove the explicit profile setting so the default profiles apply.
+- If this isn't possible, restrict network access to the REST port to trusted clients.
+
+After applying a mitigation, repeat the check above and confirm the response is `401 Unauthorized`.
+
+## Notice 98
+
+### Publication date
+
+November 30, 2026
+
+### Products affected
+
+- Camunda 8 Self-Managed: Zeebe, Operate, Tasklist, Identity, and Optimize 8.6, 8.7, and 8.8
+
+### Impact
+
+[CVE-2026-59409](https://www.cve.org/CVERecord?id=CVE-2026-59409) is an information exposure vulnerability in Spring Boot Actuator. When the `heapdump` endpoint is called on a HotSpot JVM, Spring Boot writes the heap dump to an `.hprof` file in the shared temporary directory (usually `/tmp`). Other local users on the host can read this file while it exists. A heap dump can contain credentials, session tokens, keys, and other sensitive values.
+
+Exploitation requires both of the following:
+
+- The `heapdump` actuator endpoint is reachable and is called.
+- An attacker has a low-privilege account on the same host and can read the temporary directory.
+
+The default configuration of all Camunda applications is not exploitable. The `heapdump` endpoint is turned off: default properties set `management.endpoints.access.default=none`, and only an allowlist of endpoints is enabled (`health`, `prometheus`, `loggers`, `configprops`, `info`, and Camunda-specific endpoints). `heapdump` isn't on this list. The web-exposed endpoints of Optimize are `metrics`, `health`, `info`, `prometheus`, and `backups`, and Identity exposes only `health` and `prometheus`, so `heapdump` isn't reachable on either component.
+
+### How to determine if the installation is affected
+
+You are using Zeebe, Operate, Tasklist, Identity, or Optimize 8.6, 8.7, or 8.8, which include an affected Spring Boot version (3.5.x), and both of the following are true:
+
+- You explicitly enabled the `heapdump` actuator endpoint and it is reachable.
+- Untrusted local users have access to the host and can read the temporary directory where the heap dump is written.
+
+Camunda 8.9 and 8.10 use Spring Boot 4.0.x and 4.1.x respectively, and are not affected.
+
+### Solution
+
+Camunda isn't publishing a dedicated patch release for this vulnerability, because the default configuration isn't exploitable. Camunda updates the affected Spring Boot version through its regular dependency updates.
+
+**Recommendation**: If you enabled the `heapdump` endpoint, disable it or restrict access to it. Make sure that untrusted local users can't read the temporary directory of the host or container. Upgrade to a Camunda release that includes the updated Spring Boot version when it is available.
+
+## Notice 97
+
+### Publication date
+
+November 30, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+A connector input can reference an [external document](/components/document-handling/send-document-to-external-system.md#external-documents) by URL. The connector runtime downloads the document when it binds the connector's input. In affected versions, the runtime downloaded the document from any URL, including URLs that point to the runtime itself or to hosts in its internal network. The runtime treats such a reference as an external document wherever it appears in the input, including when it comes from a process variable instead of the process model.
+
+Under the following conditions, an attacker may be able to make the connector runtime send requests to hosts that only the runtime can reach, and read the responses:
+
+- Untrusted input reaches a process variable, for example through an inbound connector such as a webhook, a message payload, or the response of another connector. With an inbound webhook that doesn't require authentication, no credentials are needed.
+- That process variable is passed into a connector field, for example an HTTP request body or an email body.
+- The connector runtime can reach internal hosts, for example other services in its Kubernetes cluster or a cloud instance metadata endpoint.
+
+The runtime sends an HTTP `GET` request without custom headers, and returns the response body as the value of the connector field. If the connector's destination is one the attacker controls or can observe, the attacker can read the response. Instance credentials from a cloud metadata endpoint are only exposed where that endpoint accepts such requests, for example AWS with IMDSv1 enabled.
+
+This issue only affects Self-Managed installations. On Camunda 8 SaaS, the connector runtime sends these requests through an egress proxy that denies loopback, link-local, and private addresses, so Camunda 8 SaaS is not affected.
+
+### How to determine if the installation is affected
+
+Your Self-Managed installation is affected if you use one of these component versions:
+
+- Camunda Connectors ≤ 8.10.8, ≤ 8.9.22, or ≤ 8.8.29
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+and your processes match the conditions above. Camunda Connectors 8.7 and earlier don't support external documents and aren't affected.
+
+### Solution
+
+Camunda has released a host check for external documents. Before it downloads an external document, the connector runtime resolves the host of the URL and checks every address it resolves to. The runtime only downloads `http` and `https` URLs whose host resolves to public addresses. It refuses loopback, link-local, private, and other reserved or special-use addresses, and doesn't follow redirects. The check is enabled by default.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.9, 8.9.23, 8.8.30
+
+The fix will also be part of the next 8.11 alpha release.
+
+After the upgrade, connectors fail with the error `The external document URL is not allowed` when they reference an external document on a host in your internal network. This also happens if the connector runtime can't resolve external host names itself, for example because all outbound traffic goes through a forward proxy. If you need to download external documents from such hosts, you can [disable the check](/self-managed/components/connectors/connectors-configuration.md#external-document-host-validation). With the check disabled, restrict the outbound traffic of the connector runtime as described under interim mitigation.
+
+**Known limitation**: The check doesn't yet deny some deprecated IPv6 address forms that embed an IPv4 address. Requests to these addresses only reach an IPv4 host if the network of the connector runtime translates them to IPv4, which standard Kubernetes networks don't do. Restricting outbound traffic as described below also covers these addresses.
+
+**Interim mitigation**:
+
+- Restrict the outbound traffic of the connector runtime, for example with a Kubernetes network policy or an egress proxy that denies loopback, link-local, and private addresses.
+- Require authentication on inbound webhooks, for example HMAC or an authorization header.
+- Before untrusted data reaches a connector field, reject or remove values that contain the `camunda.document.type` key.
+
+## Notice 96
+
+### Publication date
+
+November 29, 2026
+
+### Products affected
+
+- Camunda 8 SaaS: API client credentials managed in Camunda Hub
+
+### Impact
+
+On Camunda 8 SaaS, an API client credential that was revoked in Camunda Hub could keep working for some time. You revoke a credential by deleting the API client or rotating its secret. Hub showed the credential as revoked, but the old credential could keep issuing new access tokens for the Camunda API for up to about 24 hours. Each token issued during that time was valid for 24 hours.
+
+An unauthorized party could therefore keep access to a Camunda environment after the revocation, for up to 48 hours in the worst case.
+
+An attacker could only use this vulnerability if they already held the API client credentials (client ID and secret) from before the deletion or rotation, for example a leaked secret. Access to Camunda Hub was not needed.
+
+This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
+
+### How to determine if the installation is affected
+
+All Camunda 8 SaaS clusters were affected before the fix was deployed. Check whether you deleted an API client or rotated its secret because of a suspected leak before the fix deployment time, November 26, 2026, 14:29 UTC, including actions more than 24 hours before deployment.
+
+### Solution
+
+Camunda found this vulnerability in internal security testing on November 25, 2026, and deployed the fix to all Camunda 8 SaaS environments on November 26, 2026, 14:29 UTC.
+
+After the fix, a deleted or rotated API client credential stops issuing new tokens within about 10 minutes. Tokens that the credential already issued remain valid until they expire, at most 24 hours.
+
+No action is required to apply the fix on Camunda 8 SaaS.
+
+**Recommendation**: Review API credentials that you deleted or rotated because of a suspected leak within the 24 hours before the fix deployment time (November 26, 2026, 14:29 UTC). Treat those credentials as possibly still active, and review activity on your Camunda clusters from that point on. For credentials deleted or rotated earlier, review activity for the 48 hours after that action. If you find activity you don't recognize, contact Camunda support.
+
 ## Notice 95
 
 ### Publication date
@@ -143,30 +774,30 @@ If you can't upgrade immediately, prevent untrusted access to the worker API thr
 
 November 27, 2026
 
+_Updated on November 29, 2026: clarified the impact, the affected component, and the recommendation._
+
 ### Products affected
 
-- Camunda Orchestration Cluster (Zeebe, Operate, Tasklist)
+- Camunda Orchestration Cluster: only the gRPC API
 
 ### Impact
 
-On Camunda 8 SaaS, the gRPC API of the Orchestration Cluster accepted access tokens that were issued for another cluster, including clusters of other organizations. The REST API was not affected.
+On Camunda 8 SaaS, the gRPC API of the Orchestration Cluster allowed authentication with access tokens that were issued for another cluster, including clusters of other organizations. The REST API, Operate, and Tasklist were not affected.
 
 In affected versions, the gRPC API did not check that a token was issued for its cluster. Anyone with client credentials for any SaaS cluster could authenticate on the gRPC API of another SaaS cluster. The attacker needs the ID of the target cluster.
 
 The impact depends on the authorization settings of the target cluster:
 
-- If authorizations are disabled, the attacker has full access to the gRPC API. For example, they can deploy resources, start and cancel process instances, and activate and complete jobs. Activating jobs exposes process variables.
-- If authorizations are enabled, the attacker has no permissions. Commands are rejected, but the topology request still returns the cluster version and partition layout.
+- If authorizations are disabled, the attacker has full access to the gRPC API. For example, they can deploy resources, start and cancel process instances, and activate and complete jobs. Activating jobs exposes process variables and the values of secrets that the jobs reference.
+- If authorizations are enabled, the attacker has no permissions by default. The attacker only gets permissions that the target cluster grants to the client ID of the attacker, or through a mapping rule that matches the token of the attacker. Without such permissions, commands are rejected, but the topology request still returns the cluster version and partition layout.
 
 This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
 
-Camunda is not aware of any exploitation.
-
-Severity: High.
+Camunda is not aware of any exploitation of this vulnerability.
 
 ### How to determine if the installation is affected
 
-Only Camunda 8 SaaS clusters that ran one of these versions were affected:
+A Camunda 8 SaaS cluster was vulnerable if it ran one of these versions before the fix was deployed:
 
 - Camunda 8.10.0-alpha3, 8.10.0-alpha4, and 8.10.0-alpha5.1
 - Camunda 8.10.0 to 8.10.11
@@ -184,13 +815,15 @@ Camunda has provided the following releases that contain the fix:
 The fix was deployed to Camunda 8 SaaS with a forced update rollout:
 
 - Clusters on Camunda 8.11.0-alpha1: November 26, 2026, 23:08 UTC
-- Clusters on Camunda 8.10: November 27, 2026, 00:53 UTC
+- Clusters on Camunda 8.10.0 to 8.10.11, updated to 8.10.12: November 27, 2026, 00:53 UTC
 
-Clusters on Camunda 8.10.0-alpha3, 8.10.0-alpha4, and 8.10.0-alpha5.1 don't get the fix. Camunda suspended all of these clusters and will remove them within one week.
+Clusters on Camunda 8.10.0-alpha3, 8.10.0-alpha4, and 8.10.0-alpha5.1 don't get the fix. Camunda suspended all of these clusters and will remove them by December 4, 2026.
 
 No action is required to apply the fix on Camunda 8 SaaS.
 
 **Recommendation**: Review your clusters for unexpected deployments, process instances, or job activity. If you find any, contact Camunda support.
+
+By default, the [audit log](/components/audit-log/overview.md) doesn't record operations of clients. It records them only if you selected client operations on the [Audit Log tab of the cluster](/components/saas/clusters/configure-audit-log.md). It never records job activations or the topology request. If the audit log shows no unexpected activity, this doesn't prove that no access occurred.
 
 ## Notice 91
 
@@ -210,8 +843,6 @@ Git sync sent requests to a user-configured API base URL without validating it. 
 Git sync with Azure DevOps isn't affected.
 
 This issue affects Camunda 8 SaaS and Self-Managed.
-
-Severity: Critical.
 
 ### How to determine if the installation is affected
 
@@ -258,8 +889,6 @@ November 26, 2026
 - The attacker knows a reference to the document (its document ID, store ID, and content hash), for example because document references appear in process variables they can see.
 - The connector's destination is one the attacker controls or can observe, or the attacker can influence it through another process variable.
 
-Severity: Critical.
-
 ### How to determine if the installation is affected
 
 You are using one of these component versions:
@@ -293,15 +922,14 @@ November 26, 2026
 
 ### Products affected
 
-- Camunda Web Modeler SaaS
+- Camunda 8 SaaS
 
 ### Impact
 
-An internal endpoint that processes Auth0 log events in Web Modeler SaaS did not enforce its intended authorization.
-Any authenticated user or API client could send events to this endpoint, instead of only Auth0.
-The events could change user records, including those of users in other organizations.
+On Camunda 8 SaaS, an authenticated user or API client could trigger changes to user records without being authorized to do so.
+This could include deleting users or modifying user accounts, including those in other organizations.
 
-This issue only affects Camunda 8 SaaS. Self-Managed installations do not include or expose this endpoint and are not affected.
+This issue only affects Camunda 8 SaaS. Self-Managed installations are not affected.
 
 Camunda is not aware of any known exploitation.
 
@@ -309,10 +937,12 @@ Camunda is not aware of any known exploitation.
 
 Only Camunda 8 SaaS was affected. Self-Managed installations are not affected.
 
+Review your organization's users for accounts that were deleted or changed in a way you did not expect.
+
 ### Solution
 
-The fix was deployed to Web Modeler SaaS on July 20, 2026, 13:57 UTC.
-No action is required.
+The fix was deployed to Camunda 8 SaaS on July 20, 2026, 13:57 UTC.
+No upgrade is required. If you find unexpected changes to users in your organization, contact Camunda support.
 
 ## Notice 88
 
@@ -716,8 +1346,6 @@ Oracle published two Java security alerts for this compromise:
 
 - [CVE-2026-91403](https://www.cve.org/CVERecord?id=CVE-2026-91403) removes the root certificates "emSign ECC Root CA - G3" and "AAA Certificate Services" from the Java trust store.
 - [CVE-2026-114820](https://www.cve.org/CVERecord?id=CVE-2026-114820) also removes "emSign Root CA - G1" and "emSign Root CA - G2".
-
-Severity: Critical (CVSS 9.1, CVE-2026-114820).
 
 The trust stores in the affected images contain some of these root certificates.
 
@@ -1150,8 +1778,6 @@ The following values trigger the issue:
 - `requireAuth=!password,!md5,!gss,!sspi,!scram-sha-256,!none` (excludes every method)
 - `requireAuth=,` (lists no method)
 
-Severity: High. The upstream CVSS 3.1 base score for the library is 5.9 (`AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N`).
-
 The `requireAuth` property has no default value, and Camunda doesn't set it. Only installations that set the property as described are affected.
 
 ### How to determine if the installation is affected
@@ -1195,8 +1821,6 @@ October 9, 2026
 ### Impact
 
 Keycloak is affected by [CVE-2026-18963](https://github.com/advisories/GHSA-4gv3-mc9p-5wqc), a flaw in the reset-credentials flow. An unauthenticated attacker can force a password reset for any user without the email verification step, set new credentials, and take over the account, including administrator accounts.
-
-Severity: Critical (CVSS 9.1).
 
 The bundled Keycloak subchart in the Camunda 8.7, 8.8, and 8.9 Helm charts defaults to the Community Edition image `camunda/keycloak:26.3.3`. This image is based on the Bitnami Keycloak image, which Bitnami no longer updates. As a result, Camunda cannot publish a fixed image on this line, and the image will not receive this or any future fix.
 
@@ -1301,8 +1925,6 @@ The document endpoint of the Orchestration Cluster REST API rendered uploaded do
 of downloading it. A user allowed to upload documents could use this to run scripts in the application's origin with
 the privileges of another user who opens the document, including administrators.
 
-Severity: High.
-
 ### How to determine if the installation is affected
 
 You are using:
@@ -1339,8 +1961,6 @@ September 21, 2026
 ### Impact
 
 A remote code execution vulnerability was identified in Camunda's FEEL expression engine allowing execution of arbitrary code within the scope of a Camunda 8 server operating system process.
-
-Severity: Critical 9.9 (CVSS v3.1: AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H).
 
 This vulnerability was identified by Camunda's Security Team, with no known report or exploit beyond our own security investigation. A CVE identifier has been requested and this notice will be updated once it is assigned. For further details, see [GHSA-vx3p-v6cf-vfjw](https://github.com/camunda/feel-scala/security/advisories/GHSA-vx3p-v6cf-vfjw).
 
@@ -1463,8 +2083,6 @@ The connector runtime resolves a secret reference (for example, `{{secrets.MY_AP
 - That process variable is passed, unsanitized, into a connector field (for example, an email body or an HTTP request field).
 - The attacker can guess or know the name of a secret that exists in that context. This does not require knowing the secret's value, only its name.
 - The connector's destination is one the attacker controls or can observe, or the attacker can also influence the destination itself (for example, a recipient address or URL supplied through another process variable).
-
-Severity: High (CVSS 7.5).
 
 ### How to determine if the installation is affected
 
