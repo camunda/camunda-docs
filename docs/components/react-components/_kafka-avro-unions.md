@@ -25,7 +25,7 @@ The connector selects the record type of a union value as follows. This applies 
 
    The short name, such as `{"CancelTask": {...}}`, also works if only one type in the union has that name.
 
-2. **Inference from fields**: Without a wrapper, the connector selects the record that has a field for every key in the value and receives all its required fields. A field is required if it has no default value and isn't nullable. If no record has a field for every key, the connector ignores unknown keys and applies the required-fields rule only.
+2. **Inference from fields**: Without a wrapper, the connector selects the record that has a field for every key in the value and whose required fields all appear in the value. A field is required if it has no default value and isn't nullable. If no record has a field for every key, the connector ignores unknown keys and applies the required-fields rule only.
 
 3. **No unique match**: If the value fits several records or none, the task fails. The error lists the types of the union and shows the wrapper to use. For example:
 

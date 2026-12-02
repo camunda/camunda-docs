@@ -104,7 +104,7 @@ Previously, the connector converted every object value of a union field to the f
 Now, the connector selects the record type as follows:
 
 1. If the value is an object with exactly one key, and that key is the name of a type in the union, the connector uses that type. For example, `{"test.CancelTask": {"taskId": "1", "reason": "duplicate"}}`. The short name also works if only one type in the union has that name.
-2. Otherwise, the connector selects the record that has a field for every key in the value and receives all its required fields. A field is required if it has no default value and isn't nullable. If no record has a field for every key, the connector ignores unknown keys and applies the required-fields rule only.
+2. Otherwise, the connector selects the record that has a field for every key in the value and whose required fields all appear in the value. A field is required if it has no default value and isn't nullable. If no record has a field for every key, the connector ignores unknown keys and applies the required-fields rule only.
 3. If the value fits several records or none, the task fails. The error lists the types of the union and shows the type name wrapper to use.
 
 This applies to union fields in a record, array items whose type is a union, and top-level unions. If a union contains only one record type, for example `["null", "Address"]`, the connector uses that record as before.
