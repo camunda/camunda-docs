@@ -176,14 +176,28 @@ For example:
 
 ### Google authentication types
 
-The **Google Gemini connector** currently supports two methods for authentication and authorization:
+The **Google Gemini connector** currently supports three methods for authentication and authorization:
 
+- Based on the JSON key of a service account.
 - Based on a short-lived JWT bearer token.
 - Based on a refresh token.
 
 Google supports multiple ways to obtain both types of token. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) for current instructions, or see the examples below.
 
+#### Service account key
+
+Starting from version 8.11.0-alpha3, you can authenticate with the JSON key of a Google service account. The connector renews its access token automatically, so the credentials do not expire after an hour and no manual token step is needed.
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a service account and a JSON key for it. Refer to the [Google documentation](https://cloud.google.com/iam/docs/keys-create-delete) to find out more.
+2. Give the service account an IAM role on the project that allows it to call Vertex AI, such as **Vertex AI User** (`roles/aiplatform.user`).
+3. Store the full content of the JSON key as a secret in your cluster. For example, `GEMINI_SERVICE_ACCOUNT_KEY`.
+4. In the **Authentication** section, set **Type** to **Service account key**, and set **Service account key (JSON)** to the secret. For example, `{{secrets.GEMINI_SERVICE_ACCOUNT_KEY}}`.
+
+You can also select **Service account key** in a reusable Google credential.
+
 #### Example 1: Obtain JWT bearer token with a service account
+
+Use this approach only if you need a bearer token. To authenticate with a service account directly, use the [service account key](#service-account-key) instead.
 
 :::danger
 The following code snippet is for demonstration purposes only and must not be used for real production systems due to security concerns.

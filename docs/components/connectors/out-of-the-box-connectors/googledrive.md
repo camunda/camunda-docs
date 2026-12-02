@@ -9,7 +9,7 @@ The **Google Drive connector** is an outbound connector that allows you to creat
 
 ## Prerequisites
 
-To start working with the **Google Drive connector**, a relevant OAuth token must be configured and stored as a secret in your cluster. The token must have permission to read and create a folder and/or files from a desired Google Drive instance. Follow the steps from the [appendix](#appendix--faq) to find out more about creating an OAuth token and giving relevant permissions.
+To start working with the **Google Drive connector**, a relevant OAuth token or the JSON key of a Google service account must be configured and stored as a secret in your cluster. The token or service account must have permission to read and create a folder and/or files from a desired Google Drive instance. Follow the steps from the [appendix](#appendix--faq) to find out more about creating an OAuth token or a service account key and giving relevant permissions.
 
 ## Create a Google Drive connector task
 
@@ -136,13 +136,32 @@ The **Google Drive connector** uses the Google Drive [`Files:Copy`](https://deve
 
 ### How can I authenticate my connector?
 
-The **Google Drive connector** currently supports two methods for authentication and authorization: based on short-lived JWT bearer token, and based on refresh token.
+The **Google Drive connector** currently supports three methods for authentication and authorization: based on a service account key, based on short-lived JWT bearer token, and based on refresh token.
 
-Google supports multiple ways to obtain both. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) to get up-to-date instructions or refer to the examples below.
+Google supports multiple ways to obtain bearer and refresh tokens. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) to get up-to-date instructions or refer to the examples below.
 
 You also enable _Google Docs API_ and _Google Drive API_ for every client intended to use. You can do this at the [Google Cloud API Library](https://console.cloud.google.com/apis/library) page.
 
+#### Service account key
+
+Starting from version 8.11.0-alpha3, you can authenticate with the JSON key of a Google service account. The connector requests the access scope it needs and renews its access token automatically, so the credentials do not expire after an hour and no manual token step is needed.
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a service account and a JSON key for it. Refer to the [Google documentation](https://cloud.google.com/iam/docs/keys-create-delete) to find out more.
+2. Store the full content of the JSON key as a secret in your cluster. For example, `GDRIVE_SERVICE_ACCOUNT_KEY`.
+3. Share each folder or file the connector must access with the email address of the service account (the `client_email` value in the key file). Use the **Editor** role for a folder in which the connector creates folders.
+4. In the **Authentication** section, set **Type** to **Service account key**, and set **Service account key (JSON)** to the secret. For example, `{{secrets.GDRIVE_SERVICE_ACCOUNT_KEY}}`.
+
+You can also select **Service account key** in a reusable Google credential.
+
+A service account behaves differently from a user:
+
+- A service account has no Google Drive storage of its own. It can read and download files and create folders, but creating a file with content in a folder owned by a user fails with `403 Service Accounts do not have storage quota`. This affects the **Upload file** and **Create file from template** operations.
+- Set the **Parent folder ID** to a folder that is shared with the service account.
+- Domain-wide delegation, which lets a service account act as a user, is not supported.
+
 #### Example 1: Obtaining JWT bearer token with a service account
+
+Use this approach only if you need a bearer token. To authenticate with a service account directly, use the [service account key](#service-account-key) instead.
 
 :::danger
 The following code snippet is for demonstration purposes only and must not be used for real production systems due to security concerns.

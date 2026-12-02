@@ -10,10 +10,10 @@ on [Google Drive](https://drive.google.com/) from your BPMN process.
 
 ## Prerequisites
 
-To start working with the **Google Sheets connector**, a relevant OAuth token must be configured and stored as a secret
-in your cluster. The token must have permission to read/write and create a file from a desired Google Drive instance.
-Follow the steps from the [appendix](#appendix--faq) to find out more about creating an OAuth token and assigning relevant
-permissions.
+To start working with the **Google Sheets connector**, a relevant OAuth token or the JSON key of a Google service account
+must be configured and stored as a secret in your cluster. The token or service account must have permission to
+read/write and create a file from a desired Google Drive instance. Follow the steps from the [appendix](#appendix--faq)
+to find out more about creating an OAuth token or a service account key and assigning relevant permissions.
 
 ## Create a Google Sheets connector task
 
@@ -121,6 +121,10 @@ To create a spreadsheet, take the following steps:
    which a new spreadsheet will be created. Keep in mind that if not specified, a new spreadsheet will be created in the
    Google Drive root folder of a user who owns the OAuth token.
 4. In the **Operation details** section, set the field **Spreadsheet name** to the desired spreadsheet name.
+
+:::note
+This operation is not supported when you authenticate with a [service account key](#service-account-key).
+:::
 
 #### Operation response
 
@@ -244,17 +248,36 @@ The following fields are available in the response variable:
 
 ### How can I authenticate my connector?
 
-The **Google Sheets connector** currently supports two methods for authentication and authorization: based on
-short-lived JWT bearer token, and based on refresh token.
+The **Google Sheets connector** currently supports three methods for authentication and authorization: based on a
+service account key, based on short-lived JWT bearer token, and based on refresh token.
 
-Google supports multiple ways to obtain both. Refer to
+Google supports multiple ways to obtain bearer and refresh tokens. Refer to
 the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) to get up-to-date
 instructions or refer to the examples below.
 
 You also enable _Google Sheets API_ and _Google Drive API_ for every client intended to use. You can do this from
 the [Google Cloud API Library](https://console.cloud.google.com/apis/library).
 
+#### Service account key
+
+Starting from version 8.11.0-alpha3, you can authenticate with the JSON key of a Google service account. The connector requests the access scope it needs and renews its access token automatically, so the credentials do not expire after an hour and no manual token step is needed.
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a service account and a JSON key for it. Refer to the [Google documentation](https://cloud.google.com/iam/docs/keys-create-delete) to find out more.
+2. Store the full content of the JSON key as a secret in your cluster. For example, `GSHEETS_SERVICE_ACCOUNT_KEY`.
+3. Share each spreadsheet the connector must access with the email address of the service account (the `client_email` value in the key file). Use the **Editor** role for operations that change the spreadsheet.
+4. In the **Authentication** section, set **Type** to **Service account key**, and set **Service account key (JSON)** to the secret. For example, `{{secrets.GSHEETS_SERVICE_ACCOUNT_KEY}}`.
+
+You can also select **Service account key** in a reusable Google credential.
+
+:::note
+The **Create spreadsheet** operation does not work with a service account. Google rejects the request with `403 The caller does not have permission`. Use a bearer token or refresh token for this operation, or create the spreadsheet yourself and share it with the service account.
+:::
+
+Domain-wide delegation, which lets a service account act as a user, is not supported.
+
 #### Example 1: Obtaining JWT bearer token with a service account
+
+Use this approach only if you need a bearer token. To authenticate with a service account directly, use the [service account key](#service-account-key) instead.
 
 :::danger
 The following code snippet is for demonstration purposes only and must not be used for real production systems due to

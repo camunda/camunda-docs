@@ -11,6 +11,26 @@ import PageDescription from '@site/src/components/PageDescription';
 
 <PageDescription />
 
+## 8.11.0-alpha3
+
+| Release date    | Changelog(s)                                                                                                                                                                                 |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| To be announced | <ul><li>[ Camunda 8 core ](https://github.com/camunda/camunda/releases/tag/8.11.0-alpha3)</li><li>[ Connectors ](https://github.com/camunda/connectors/releases/tag/8.11.0-alpha3)</li></ul> |
+
+### Connectors
+
+#### Google Drive, Google Sheets, and Google Gemini connectors: service account key
+
+<!-- https://github.com/camunda/connectors/issues/10621 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The Google Drive, Google Sheets, and Google Gemini connectors can now authenticate with the JSON key of a Google service account. A bearer token expires after an hour, but the connector renews the access token for a service account key itself, so processes can run unattended. Select **Service account key** as the authentication type on the task or in a reusable Google credential.
+
+For Google Drive and Google Sheets, share the files and folders the connector uses with the email address of the service account. A service account has no Google Drive storage of its own, so it cannot create files with content in a folder owned by a user, and the Google Sheets **Create spreadsheet** operation is not supported.
+
+<p class="link-arrow">[Google Drive connector](/components/connectors/out-of-the-box-connectors/googledrive.md#service-account-key)</p>
+
 ## 8.11.0-alpha2
 
 | Release date    | Changelog(s)                                                                                                                                                                                 |
