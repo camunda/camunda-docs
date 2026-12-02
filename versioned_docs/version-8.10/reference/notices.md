@@ -407,8 +407,6 @@ November 30, 2026
 
 [CVE-2026-59409](https://www.cve.org/CVERecord?id=CVE-2026-59409) is an information exposure vulnerability in Spring Boot Actuator. When the `heapdump` endpoint is called on a HotSpot JVM, Spring Boot writes the heap dump to an `.hprof` file in the shared temporary directory (usually `/tmp`). Other local users on the host can read this file while it exists. A heap dump can contain credentials, session tokens, keys, and other sensitive values.
 
-Severity: High.
-
 Exploitation requires both of the following:
 
 - The `heapdump` actuator endpoint is reachable and is called.
@@ -1201,8 +1199,6 @@ Oracle published two Java security alerts for this compromise:
 - [CVE-2026-91403](https://www.cve.org/CVERecord?id=CVE-2026-91403) removes the root certificates "emSign ECC Root CA - G3" and "AAA Certificate Services" from the Java trust store.
 - [CVE-2026-114820](https://www.cve.org/CVERecord?id=CVE-2026-114820) also removes "emSign Root CA - G1" and "emSign Root CA - G2".
 
-Severity: Critical (CVSS 9.1, CVE-2026-114820).
-
 The trust stores in the affected images contain some of these root certificates.
 
 Exploitation requires an attacker who also controls the network path, for example through DNS poisoning or a compromised network device. The attacker can then do a man-in-the-middle attack on outgoing TLS connections from Camunda components, with a certificate that a compromised intermediate signed.
@@ -1634,8 +1630,6 @@ The following values trigger the issue:
 - `requireAuth=!password,!md5,!gss,!sspi,!scram-sha-256,!none` (excludes every method)
 - `requireAuth=,` (lists no method)
 
-Severity: High. The upstream CVSS 3.1 base score for the library is 5.9 (`AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N`).
-
 The `requireAuth` property has no default value, and Camunda doesn't set it. Only installations that set the property as described are affected.
 
 ### How to determine if the installation is affected
@@ -1679,8 +1673,6 @@ October 9, 2026
 ### Impact
 
 Keycloak is affected by [CVE-2026-18963](https://github.com/advisories/GHSA-4gv3-mc9p-5wqc), a flaw in the reset-credentials flow. An unauthenticated attacker can force a password reset for any user without the email verification step, set new credentials, and take over the account, including administrator accounts.
-
-Severity: Critical (CVSS 9.1).
 
 The bundled Keycloak subchart in the Camunda 8.7, 8.8, and 8.9 Helm charts defaults to the Community Edition image `camunda/keycloak:26.3.3`. This image is based on the Bitnami Keycloak image, which Bitnami no longer updates. As a result, Camunda cannot publish a fixed image on this line, and the image will not receive this or any future fix.
 
@@ -1785,8 +1777,6 @@ The document endpoint of the Orchestration Cluster REST API rendered uploaded do
 of downloading it. A user allowed to upload documents could use this to run scripts in the application's origin with
 the privileges of another user who opens the document, including administrators.
 
-Severity: High.
-
 ### How to determine if the installation is affected
 
 You are using:
@@ -1823,8 +1813,6 @@ September 21, 2026
 ### Impact
 
 A remote code execution vulnerability was identified in Camunda's FEEL expression engine allowing execution of arbitrary code within the scope of a Camunda 8 server operating system process.
-
-Severity: Critical 9.9 (CVSS v3.1: AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H).
 
 This vulnerability was identified by Camunda's Security Team, with no known report or exploit beyond our own security investigation. A CVE identifier has been requested and this notice will be updated once it is assigned. For further details, see [GHSA-vx3p-v6cf-vfjw](https://github.com/camunda/feel-scala/security/advisories/GHSA-vx3p-v6cf-vfjw).
 
@@ -1947,8 +1935,6 @@ The connector runtime resolves a secret reference (for example, `{{secrets.MY_AP
 - That process variable is passed, unsanitized, into a connector field (for example, an email body or an HTTP request field).
 - The attacker can guess or know the name of a secret that exists in that context. This does not require knowing the secret's value, only its name.
 - The connector's destination is one the attacker controls or can observe, or the attacker can also influence the destination itself (for example, a recipient address or URL supplied through another process variable).
-
-Severity: High (CVSS 7.5).
 
 ### How to determine if the installation is affected
 
