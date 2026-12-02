@@ -31,11 +31,11 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
-## Notice 106
+## Notice 105
 
 ### Publication date
 
-December 1, 2026
+December 2, 2026
 
 ### Products affected
 
