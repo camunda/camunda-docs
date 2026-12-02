@@ -67,6 +67,21 @@
       groupName: "GitHub Actions",
     },
     {
+      // Automerge all updates of the .NET SDK, including majors. The C# SDK docs sync
+      // workflow dry-runs on PRs that change it, which is the gate for this bump.
+      matchManagers: ["github-actions"],
+      matchPackageNames: ["dotnet-sdk"],
+      automerge: true,
+      groupName: "dotnet-sdk",
+    },
+    {
+      // Automerge patch and minor updates of the GitHub CLI pinned in build-docs.yaml.
+      // build-docs installs it on every PR, which is the gate for this bump.
+      matchDepNames: ["cli/cli"],
+      matchUpdateTypes: ["patch", "minor"],
+      automerge: true,
+    },
+    {
       matchPackageNames: ["node"],
       matchUpdateTypes: ["patch", "minor"],
       groupName: "node",

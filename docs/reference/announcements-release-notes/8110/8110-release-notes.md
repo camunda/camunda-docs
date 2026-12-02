@@ -19,6 +19,38 @@ import PageDescription from '@site/src/components/PageDescription';
 
 ### Connectors
 
+#### Snowflake connector
+
+<!-- https://github.com/camunda/connectors/issues/10897 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The new Snowflake connector runs SQL statements on Snowflake from your processes, so you can look up data before a decision or write a process result back to a table. Pass process variables as bind variables, and read the result of long-running statements asynchronously.
+
+Authenticate with a reusable Snowflake credential, which holds the account URL and access token, or with a programmatic access token or External OAuth access token on the task.
+
+<p class="link-arrow">[Snowflake connector](/components/connectors/out-of-the-box-connectors/snowflake.md)</p>
+
+## 8.11.0-alpha2
+
+| Release date    | Changelog(s)                                                                                                                                                                                 |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 8 December 2026 | <ul><li>[ Camunda 8 core ](https://github.com/camunda/camunda/releases/tag/8.11.0-alpha2)</li><li>[ Connectors ](https://github.com/camunda/connectors/releases/tag/8.11.0-alpha2)</li></ul> |
+
+### Connectors
+
+#### ElevenLabs connector
+
+<!-- https://github.com/camunda/connectors/issues/10769 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The new ElevenLabs connector generates speech from text, transcribes audio, and lets ElevenLabs voice agents call a list of phone numbers from your processes. Generated speech is stored as a document, so you can pass it to other tasks, such as **Transcribe audio** or an email connector.
+
+Authenticate with a reusable ElevenLabs credential or an API key, and choose the global ElevenLabs endpoint or a data residency endpoint.
+
+<p class="link-arrow">[ElevenLabs connector](/components/connectors/out-of-the-box-connectors/elevenlabs.md)</p>
+
 #### Mixpanel connector
 
 <!-- https://github.com/camunda/connectors/issues/10825 -->
@@ -30,12 +62,6 @@ The new Mixpanel connector records process milestones as Mixpanel events and rea
 Authenticate with a reusable Mixpanel credential or a service account, and choose the US, EU, or India data residency.
 
 <p class="link-arrow">[Mixpanel connector](/components/connectors/out-of-the-box-connectors/mixpanel.md)</p>
-
-## 8.11.0-alpha2
-
-| Release date    | Changelog(s)                                                                                                                                                                                 |
-| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 8 December 2026 | <ul><li>[ Camunda 8 core ](https://github.com/camunda/camunda/releases/tag/8.11.0-alpha2)</li><li>[ Connectors ](https://github.com/camunda/connectors/releases/tag/8.11.0-alpha2)</li></ul> |
 
 ### Orchestration Cluster
 
