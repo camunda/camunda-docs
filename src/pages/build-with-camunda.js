@@ -721,8 +721,8 @@ $ c8 resolve inc <incident-key>`}
               className={styles.cliLearnMore}
               style={{ marginTop: "2.5rem", textAlign: "center" }}
             >
-              See the <Link to={cliGuideUrl}>Camunda 8 CLI documentation</Link> to
-              learn more about managing Camunda directly from the terminal.
+              See the <Link to={cliGuideUrl}>Camunda 8 CLI documentation</Link>{" "}
+              to learn more about managing Camunda directly from the terminal.
             </p>
           </section>
 
@@ -1032,9 +1032,9 @@ $ c8 mcp list`}
                 Production deployment options
               </h2>
               <p className={styles.sectionSub}>
-                Use these guides for production. <code>c8 setup</code>{" "}
-                creates a local development environment; it doesn't provision
-                production infrastructure.
+                Use these guides for production. <code>c8 setup</code> creates a
+                local development environment; it doesn't provision production
+                infrastructure.
               </p>
             </div>
             <div className={styles.deployGrid}>
