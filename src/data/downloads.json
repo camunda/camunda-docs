@@ -59,19 +59,19 @@
     "previousVersions": "https://downloads.camunda.cloud/release/camunda-modeler/"
   },
   "camundaRun": {
-    "version": "8.10.12",
-    "date": "Nov 27, 2026",
+    "version": "8.10.13",
+    "date": "Dec 1, 2026",
     "alphaVersion": "8.11.0-alpha1",
     "links": {
       "mac": {
         "stable": [
           {
             "label": "Apple Silicon",
-            "url": "https://downloads.camunda.cloud/release/camunda/c8run/8.10.12/camunda8-run-8.10.12-darwin-aarch64.zip"
+            "url": "https://downloads.camunda.cloud/release/camunda/c8run/8.10.13/camunda8-run-8.10.13-darwin-aarch64.zip"
           },
           {
             "label": "Intel",
-            "url": "https://downloads.camunda.cloud/release/camunda/c8run/8.10.12/camunda8-run-8.10.12-darwin-x86_64.zip"
+            "url": "https://downloads.camunda.cloud/release/camunda/c8run/8.10.13/camunda8-run-8.10.13-darwin-x86_64.zip"
           }
         ],
         "experimental": [
@@ -89,7 +89,7 @@
         "stable": [
           {
             "label": "Windows (x64)",
-            "url": "https://downloads.camunda.cloud/release/camunda/c8run/8.10.12/camunda8-run-8.10.12-windows-x86_64.zip"
+            "url": "https://downloads.camunda.cloud/release/camunda/c8run/8.10.13/camunda8-run-8.10.13-windows-x86_64.zip"
           }
         ],
         "experimental": [
@@ -103,7 +103,7 @@
         "stable": [
           {
             "label": "Linux (x64)",
-            "url": "https://downloads.camunda.cloud/release/camunda/c8run/8.10.12/camunda8-run-8.10.12-linux-x86_64.tar.gz"
+            "url": "https://downloads.camunda.cloud/release/camunda/c8run/8.10.13/camunda8-run-8.10.13-linux-x86_64.tar.gz"
           }
         ],
         "experimental": [
@@ -149,20 +149,20 @@
   },
   "additionalReleases": {
     "orchestrationCluster": {
-      "version": "8.10.12",
-      "date": "Nov 26, 2026",
+      "version": "8.10.13",
+      "date": "Dec 1, 2026",
       "primaryLink": {
         "label": "View release on GitHub",
-        "url": "https://github.com/camunda/camunda/releases/tag/8.10.12"
+        "url": "https://github.com/camunda/camunda/releases/tag/8.10.13"
       },
       "previousVersions": "https://github.com/camunda/camunda/releases"
     },
     "connectors": {
-      "version": "8.10.10",
-      "date": "Nov 27, 2026",
+      "version": "8.10.11",
+      "date": "Dec 1, 2026",
       "primaryLink": {
         "label": "View release on GitHub",
-        "url": "https://github.com/camunda/connectors/releases/tag/8.10.10"
+        "url": "https://github.com/camunda/connectors/releases/tag/8.10.11"
       },
       "previousVersions": "https://github.com/camunda/connectors/releases"
     },

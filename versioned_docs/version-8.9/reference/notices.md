@@ -33,6 +33,71 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 105
+
+### Publication date
+
+December 2, 2026
+
+### Products affected
+
+- Camunda Connectors
+
+### Impact
+
+Camunda Connectors 8.10 added credential validation: Camunda Hub calls `POST /configurations/validate` on the connector runtime to test a stored credential. To run the test, the runtime resolves the secrets the credential references and connects to the system named in it, for example a database server.
+
+In affected versions, every connector runtime built on the Camunda Connectors Spring Boot starter registered this route, including the `camunda/connectors` image and custom runtimes. Only the `camunda/connectors-bundle` image protects the route. In the other runtimes, the route requires no authentication. An attacker who can send HTTP requests to the runtime can submit a credential that references a secret and names a server they control. The runtime then resolves the secret and sends it to that server.
+
+The route is served on the same port as inbound webhooks. A runtime that receives webhooks from outside your network is therefore also reachable on this route.
+
+An attacker must be able to send HTTP requests to a connector runtime that runs one of the following:
+
+- the `camunda/connectors` image
+- a custom runtime built on `spring-boot-starter-camunda-connectors`
+- the `camunda/connectors-bundle` image with `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`, which turns on credential validation without authentication
+
+With the `camunda/connectors-bundle` image and its default configuration, the route is turned off and answers `404`.
+
+The default Self-Managed deployments aren't affected. The Camunda Helm chart and the Docker Compose files deploy the `camunda/connectors-bundle` image, not the `camunda/connectors` image, and don't turn on credential validation without authentication.
+
+Camunda 8 SaaS isn't affected: the route requires a Camunda Console login.
+
+Camunda is not aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Connectors 8.10.0 to 8.10.8
+- Camunda Connectors 8.11.0-alpha1 and 8.11.0-alpha2
+
+and you run one of the runtimes listed above. Camunda Connectors 8.9 and earlier don't have this route and aren't affected.
+
+If you deploy Connectors with the Camunda Helm chart or the Docker Compose files, you aren't affected, unless you replaced the connectors image with the `camunda/connectors` image or a custom runtime, or set `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`.
+
+To check a running runtime, send `POST /configurations/validate` to it. A `404` response means the route isn't available.
+
+### Solution
+
+Camunda has released a fix: only the `camunda/connectors-bundle` image registers the route, behind its authentication. The `camunda/connectors` image and custom runtimes built on the starter no longer register it. A custom runtime that needs credential validation must import it explicitly and protect it itself.
+
+The `camunda/connectors-bundle` image is unchanged. If you turned on credential validation without authentication (`CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`), the route stays open after the upgrade. Use this mode only if network controls ensure that nothing untrusted can reach the runtime. Otherwise, use authenticated credential validation with `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_ISSUER` and `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_AUDIENCE`.
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Connectors 8.10.9 and later
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation** for Self-Managed: Upgrade to one of the releases above.
+
+**Interim mitigation**: Use these measures only if you can't upgrade right away, and only until you upgrade.
+
+- `camunda/connectors-bundle` image: remove `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true`, or replace it with authenticated credential validation.
+- `camunda/connectors` image and custom runtimes: affected versions have no setting that turns off the route. Block `/configurations/` in the ingress or reverse proxy in front of the runtime, and don't expose the runtime to untrusted networks.
+- Review the secrets the connector runtime can resolve, and rotate those that may have been exposed.
+
 ## Notice 104
 
 ### Publication date
@@ -404,8 +469,6 @@ November 30, 2026
 ### Impact
 
 [CVE-2026-59409](https://www.cve.org/CVERecord?id=CVE-2026-59409) is an information exposure vulnerability in Spring Boot Actuator. When the `heapdump` endpoint is called on a HotSpot JVM, Spring Boot writes the heap dump to an `.hprof` file in the shared temporary directory (usually `/tmp`). Other local users on the host can read this file while it exists. A heap dump can contain credentials, session tokens, keys, and other sensitive values.
-
-Severity: High.
 
 Exploitation requires both of the following:
 
@@ -1199,8 +1262,6 @@ Oracle published two Java security alerts for this compromise:
 - [CVE-2026-91403](https://www.cve.org/CVERecord?id=CVE-2026-91403) removes the root certificates "emSign ECC Root CA - G3" and "AAA Certificate Services" from the Java trust store.
 - [CVE-2026-114820](https://www.cve.org/CVERecord?id=CVE-2026-114820) also removes "emSign Root CA - G1" and "emSign Root CA - G2".
 
-Severity: Critical (CVSS 9.1, CVE-2026-114820).
-
 The trust stores in the affected images contain some of these root certificates.
 
 Exploitation requires an attacker who also controls the network path, for example through DNS poisoning or a compromised network device. The attacker can then do a man-in-the-middle attack on outgoing TLS connections from Camunda components, with a certificate that a compromised intermediate signed.
@@ -1632,8 +1693,6 @@ The following values trigger the issue:
 - `requireAuth=!password,!md5,!gss,!sspi,!scram-sha-256,!none` (excludes every method)
 - `requireAuth=,` (lists no method)
 
-Severity: High. The upstream CVSS 3.1 base score for the library is 5.9 (`AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N`).
-
 The `requireAuth` property has no default value, and Camunda doesn't set it. Only installations that set the property as described are affected.
 
 ### How to determine if the installation is affected
@@ -1677,8 +1736,6 @@ October 9, 2026
 ### Impact
 
 Keycloak is affected by [CVE-2026-18963](https://github.com/advisories/GHSA-4gv3-mc9p-5wqc), a flaw in the reset-credentials flow. An unauthenticated attacker can force a password reset for any user without the email verification step, set new credentials, and take over the account, including administrator accounts.
-
-Severity: Critical (CVSS 9.1).
 
 The bundled Keycloak subchart in the Camunda 8.7, 8.8, and 8.9 Helm charts defaults to the Community Edition image `camunda/keycloak:26.3.3`. This image is based on the Bitnami Keycloak image, which Bitnami no longer updates. As a result, Camunda cannot publish a fixed image on this line, and the image will not receive this or any future fix.
 
@@ -1783,8 +1840,6 @@ The document endpoint of the Orchestration Cluster REST API rendered uploaded do
 of downloading it. A user allowed to upload documents could use this to run scripts in the application's origin with
 the privileges of another user who opens the document, including administrators.
 
-Severity: High.
-
 ### How to determine if the installation is affected
 
 You are using:
@@ -1821,8 +1876,6 @@ September 21, 2026
 ### Impact
 
 A remote code execution vulnerability was identified in Camunda's FEEL expression engine allowing execution of arbitrary code within the scope of a Camunda 8 server operating system process.
-
-Severity: Critical 9.9 (CVSS v3.1: AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H).
 
 This vulnerability was identified by Camunda's Security Team, with no known report or exploit beyond our own security investigation. A CVE identifier has been requested and this notice will be updated once it is assigned. For further details, see [GHSA-vx3p-v6cf-vfjw](https://github.com/camunda/feel-scala/security/advisories/GHSA-vx3p-v6cf-vfjw).
 
@@ -1945,8 +1998,6 @@ The connector runtime resolves a secret reference (for example, `{{secrets.MY_AP
 - That process variable is passed, unsanitized, into a connector field (for example, an email body or an HTTP request field).
 - The attacker can guess or know the name of a secret that exists in that context. This does not require knowing the secret's value, only its name.
 - The connector's destination is one the attacker controls or can observe, or the attacker can also influence the destination itself (for example, a recipient address or URL supplied through another process variable).
-
-Severity: High (CVSS 7.5).
 
 ### How to determine if the installation is affected
 
