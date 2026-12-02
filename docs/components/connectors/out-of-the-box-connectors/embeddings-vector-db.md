@@ -177,6 +177,8 @@ The connector scores results with the distance metric of the existing index, or 
 
 The connector stores only the chunk text, not the metadata parsed from the document, because parsed metadata can exceed the [Amazon S3 Vectors metadata limits](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-limitations.html).
 
+Amazon S3 Vectors allows at most 40 KB of metadata per vector, which limits the size of a chunk. If a chunk is larger, the **Embed document** operation fails. Use the **Recursive** document splitting strategy with a lower **Max chars**.
+
 The IAM user needs permission for the following actions:
 
 - `s3vectors:GetIndex`
