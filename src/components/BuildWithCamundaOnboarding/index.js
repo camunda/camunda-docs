@@ -81,9 +81,9 @@ function openManualSetup() {
   if (manualSetup) manualSetup.open = true;
 }
 
-function LegalNotice() {
+function LegalNotice({ className }) {
   return (
-    <p className={styles.legalNote}>
+    <p className={clsx(styles.legalNote, className)}>
       By downloading our self-managed packages, you agree to our{" "}
       <ExternalLink to="https://legal.camunda.com/privacy-and-data-protection#product-privacy-policy">
         Privacy Policy
@@ -170,7 +170,6 @@ function Guided() {
             </Link>
             .
           </p>
-          <LegalNotice />
         </section>
       </li>
       <li>
@@ -375,6 +374,7 @@ export default function LocalOnboarding() {
             up Camunda for you.
           </p>
           <CopyPromptButton />
+          <LegalNotice className={styles.legalNoteCentered} />
         </div>
       </div>
       <div className={styles.content}>

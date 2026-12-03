@@ -151,6 +151,12 @@
   font-size: 0.875rem;
 }
 
+.legalNoteCentered {
+  max-width: 720px;
+  margin: 0;
+  text-align: center;
+}
+
 .steps {
   display: grid;
   gap: 2rem;
