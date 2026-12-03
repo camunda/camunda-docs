@@ -69,11 +69,12 @@ function syncToc(hiddenIds) {
     });
 }
 
-export default function NoticesFilter() {
+export default function NoticesFilter({ children }) {
   const rootRef = useRef(null);
   const noticesRef = useRef([]);
   const containerRef = useRef(null);
   const hiddenIdsRef = useRef(new Set());
+  const filterRanRef = useRef(false);
   const [query, setQuery] = useState("");
   const [product, setProduct] = useState(null);
   const [counts, setCounts] = useState({ shown: 0, total: 0 });
@@ -95,6 +96,52 @@ export default function NoticesFilter() {
       shown: noticesRef.current.length,
       total: noticesRef.current.length,
     });
+  }, []);
+
+  // While the filter is sticky, it covers the top of the viewport. Leave room
+  // for it above each notice heading, so TOC and #notice-N links don't scroll
+  // the heading underneath it.
+  useEffect(() => {
+    const root = rootRef.current;
+    const container = root?.closest(".markdown");
+    if (!root || !container) return;
+    let firstRun = true;
+
+    const update = () => {
+      const style = getComputedStyle(root);
+      const stuck = style.position === "sticky";
+      const margin = stuck
+        ? `${parseFloat(style.top) + root.offsetHeight + 8}px`
+        : "";
+      container
+        .querySelectorAll('h2[id^="notice-"], h3[id^="notice-"]')
+        .forEach((heading) => {
+          heading.style.scrollMarginTop = margin;
+        });
+
+      // A link that opened the page already scrolled before the margin existed.
+      if (firstRun && stuck && window.location.hash) {
+        const target = document.getElementById(
+          decodeURIComponent(window.location.hash.slice(1))
+        );
+        if (target && container.contains(target)) target.scrollIntoView();
+      }
+      firstRun = false;
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(root);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+      container
+        .querySelectorAll('h2[id^="notice-"], h3[id^="notice-"]')
+        .forEach((heading) => {
+          heading.style.scrollMarginTop = "";
+        });
+    };
   }, []);
 
   // The mobile TOC and route changes re-render TOC entries, so reapply.
@@ -133,6 +180,7 @@ export default function NoticesFilter() {
     const filtering = terms.length > 0 || Boolean(keyword);
     let shown = 0;
     let archivedShown = 0;
+    let firstShown = null;
     const hiddenIds = new Set();
 
     notices.forEach((notice) => {
@@ -143,6 +191,7 @@ export default function NoticesFilter() {
       if (!matches) hiddenIds.add(notice.elements[0].id);
       if (matches) {
         shown += 1;
+        firstShown = firstShown || notice.elements[0];
         if (notice.archived) archivedShown += 1;
       }
     });
@@ -169,6 +218,26 @@ export default function NoticesFilter() {
     syncToc(hiddenIds);
 
     setCounts({ shown, total: notices.length });
+
+    // The list just changed under the reader. While the filter is stuck to the
+    // top of the page, jump to the first match, so it isn't left behind the
+    // filter or far below the new, shorter list.
+    const userChange = filterRanRef.current;
+    filterRanRef.current = true;
+    const root = rootRef.current;
+    if (userChange && root && firstShown) {
+      requestAnimationFrame(() => {
+        const style = getComputedStyle(root);
+        const stuck =
+          style.position === "sticky" &&
+          root.getBoundingClientRect().top <= parseFloat(style.top) + 1;
+        if (!stuck) return;
+        firstShown.style.scrollMarginTop = `${
+          parseFloat(style.top) + root.offsetHeight + 8
+        }px`;
+        firstShown.scrollIntoView();
+      });
+    }
   }, [terms, product]);
 
   const clear = () => {
@@ -179,46 +248,51 @@ export default function NoticesFilter() {
 
   return (
     <div className={styles.filter} ref={rootRef}>
-      <input
-        type="search"
-        className={styles.input}
-        placeholder="Search by CVE, product, or keyword"
-        aria-label="Search security notices"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
+      {children}
+      <div className={styles.inner}>
+        <input
+          type="search"
+          className={styles.input}
+          placeholder="Search by CVE, product, or keyword"
+          aria-label="Search security notices"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
 
-      {availableProducts.length > 0 && (
-        <div
-          className={styles.chips}
-          role="toolbar"
-          aria-label="Filter notices by product"
-        >
-          {availableProducts.map((label) => (
-            <button
-              key={label}
-              type="button"
-              className={`${styles.chip} ${
-                product === label ? styles.chipActive : ""
-              }`}
-              aria-pressed={product === label}
-              onClick={() => setProduct(product === label ? null : label)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <p className={styles.status} role="status" aria-live="polite">
-        {filtering ? `Showing ${counts.shown} of ${counts.total} notices.` : ""}
-        {filtering && counts.shown === 0 && " No notices match your search."}
-        {filtering && (
-          <button type="button" className={styles.clear} onClick={clear}>
-            Clear filters
-          </button>
+        {availableProducts.length > 0 && (
+          <div
+            className={styles.chips}
+            role="toolbar"
+            aria-label="Filter notices by product"
+          >
+            {availableProducts.map((label) => (
+              <button
+                key={label}
+                type="button"
+                className={`${styles.chip} ${
+                  product === label ? styles.chipActive : ""
+                }`}
+                aria-pressed={product === label}
+                onClick={() => setProduct(product === label ? null : label)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         )}
-      </p>
+
+        <p className={styles.status} role="status" aria-live="polite">
+          {filtering
+            ? `Showing ${counts.shown} of ${counts.total} notices.`
+            : ""}
+          {filtering && counts.shown === 0 && " No notices match your search."}
+          {filtering && (
+            <button type="button" className={styles.clear} onClick={clear}>
+              Clear filters
+            </button>
+          )}
+        </p>
+      </div>
     </div>
   );
 }

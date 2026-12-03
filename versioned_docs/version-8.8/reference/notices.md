@@ -33,11 +33,13 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+<NoticesFilter>
+
 ## Browse security notices
 
-Search or filter all published security notices to find those that affect your components and versions. Notices are listed newest first.
+Search or filter security notices to find those that affect your components and versions. Notices are listed newest first.
 
-<NoticesFilter />
+</NoticesFilter>
 
 ## Notice 107
 

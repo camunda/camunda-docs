@@ -1,9 +1,28 @@
+.filter {
+  margin: 1.5rem 0;
+  padding: 0.75rem 0 0.5rem;
+  background: var(--ifm-background-color);
+}
+
+/* On desktop widths, stay visible below the top menu while scrolling through
+   the notices. On small screens it would cover too much of the page. */
+@media (min-width: 997px) {
+  .filter {
+    position: sticky;
+    top: calc(var(--ifm-navbar-height) + 8px);
+    z-index: 10;
+  }
+}
+
+.filter > :global(h2) {
+  margin-top: 0;
+}
+
 /* Shrink to the width of the badges, so on wide screens the search box ends at
    the last badge. On narrow screens the badges wrap and it fills the width. */
-.filter {
+.inner {
   width: fit-content;
   max-width: 100%;
-  margin: 1.5rem 0;
 }
 
 /* Matches the navbar search button (see .DocSearch-Button in custom.css). */
