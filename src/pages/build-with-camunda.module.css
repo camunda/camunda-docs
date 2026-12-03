@@ -296,6 +296,61 @@
   max-width: 620px;
 }
 
+/* Copy an agent setup prompt, sits in the local setup section header */
+.promptRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 0.5rem;
+}
+
+.copyPromptButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1.4rem 0.6rem 1.1rem;
+  border-radius: var(--ifm-button-border-radius);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ifm-font-color-base);
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-400);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.copyPromptButton:hover {
+  background: var(--ifm-color-emphasis-100);
+  border-color: var(--ifm-font-color-base);
+  transform: translateY(-1px);
+}
+
+.copyPromptButton:focus-visible {
+  outline: 2px solid var(--ifm-font-color-base);
+  outline-offset: 3px;
+}
+
+.copyPromptButtonCopied {
+  border-color: #22a06b;
+}
+
+.agentIcons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.promptHint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
 /* ─── Hero: 3-card flat row ─── */
 .heroLayout {
   display: grid;
