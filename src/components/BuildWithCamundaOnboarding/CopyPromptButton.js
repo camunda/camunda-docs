@@ -72,7 +72,7 @@ export default function CopyPromptButton({ prompt = AGENT_PROMPT }) {
             />
           </svg>
         </span>
-        {state === "copied" ? "Copied" : "Copy prompt"}
+        {state === "copied" ? "Copied!" : "Copy prompt"}
       </button>
       <span role="status" className={styles.visuallyHidden}>
         {state === "copied" && "Prompt copied to clipboard"}
