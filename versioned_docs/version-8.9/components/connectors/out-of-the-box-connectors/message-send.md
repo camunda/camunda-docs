@@ -39,13 +39,13 @@ To use the Message Send connector, you need a process with a receiving message e
 
 These properties apply to both modes.
 
-| Property        | Type   | Required | Description                                                                                                                             | Example                        |
-| :-------------- | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------- |
-| Message name    | String | Yes      | Name of the message. Must match the name of the receiving message event.                                                                | `order-confirmed`              |
-| Correlation key | String | No       | Value used to correlate the message with a process instance. Leave it empty to start a new process instance with a message start event. | `=orderId`                     |
-| Payload         | String | No       | Variables to transfer to the receiving process instance, as a JSON object. You can define multiple variables.                           | `={"customerName": cust_name}` |
-| Tenant id       | String | No       | Tenant ID of the receiving process instance. If empty, the message is sent to the `<default>` tenant.                                   |                                |
-| Request timeout | String | No       | Timeout for the publish or correlate command as an ISO 8601 duration. If empty, the connector default applies.                          | `PT30S`                        |
+| Property        | Type   | Required | Description                                                                                                                                        | Example                        |
+| :-------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------- |
+| Message name    | String | Yes      | Name of the message. Must match the name of the receiving message event.                                                                           | `order-confirmed`              |
+| Correlation key | String | No       | Value used to correlate the message with a process instance. Can be empty, for example to start a new process instance with a message start event. | `=orderId`                     |
+| Payload         | String | No       | Variables to transfer to the receiving process instance, as a JSON object. You can define multiple variables.                                      | `={"customerName": cust_name}` |
+| Tenant id       | String | No       | Tenant ID of the receiving process instance. If empty, the message is sent to the `<default>` tenant.                                              |                                |
+| Request timeout | String | No       | Timeout for the publish or correlate command as an ISO 8601 duration. If empty, the connector default applies.                                     | `PT30S`                        |
 
 ## Operations
 
@@ -57,10 +57,10 @@ Publishes a message that Zeebe buffers until a matching process instance can rec
 
 In addition to the [message properties](#message), set the following properties when **Correlation mode** is **Publish message (with buffer)**.
 
-| Property                   | Type   | Required | Description                                                                                                                                                                     | Example |
-| :------------------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------ |
-| Time to live (as ISO 8601) | String | No       | Duration for which the message remains buffered, as an ISO 8601 duration.                                                                                                       | `PT1H`  |
-| Message id (optional)      | String | No       | Unique message ID for idempotency. The message is delivered only once until a receiving process instance correlates it. Later messages with the same ID are dropped until then. |         |
+| Property                   | Type   | Required | Description                                                                                                                                                                                                                      | Example |
+| :------------------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Time to live (as ISO 8601) | String | No       | Duration for which the message remains buffered, as an ISO 8601 duration.                                                                                                                                                        | `PT1H`  |
+| Message id (optional)      | String | No       | Unique message ID for idempotency. Zeebe rejects a message if a message with the same message name, correlation key, and ID is already buffered. After Zeebe discards the buffered message, you can send an equal message again. |         |
 
 #### Output
 
