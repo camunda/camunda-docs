@@ -143,9 +143,9 @@ Starting with 8.11, when you suspend a process instance, Camunda marks its user 
 </div>
 <div className="release-announcement-content">
 
-#### AWS connectors ignore a custom endpoint unless the runtime opts in {#aws-custom-endpoint-opt-in}
+#### AWS connectors reject a custom endpoint unless the runtime opts in {#aws-custom-endpoint-opt-in}
 
-Starting with 8.11, the AWS connectors only send requests to a custom endpoint if the connector runtime allows it. Previously, any process could set the hidden `configuration.endpoint` property, which isn't shown in the Modeler, to redirect requests away from AWS. This applies to all AWS connectors, including Amazon S3, Lambda, SQS, SNS, EventBridge, DynamoDB, SageMaker, Textract, Comprehend, and Bedrock.
+Starting with 8.11, the AWS connectors send requests to a custom endpoint only if the connector runtime allows it. Previously, any process could set the hidden `configuration.endpoint` property, which isn't shown in the Modeler, to redirect requests away from AWS. This applies to the AWS connectors, including Amazon S3, Lambda, SQS, SNS, EventBridge, DynamoDB, SageMaker, Textract, Comprehend, Bedrock, Bedrock AgentCore, Bedrock Knowledge Base, and Bedrock Code Interpreter.
 
 The runtime now rejects a non-blank `configuration.endpoint` by default. The job fails with an incident that names the `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED` environment variable. A blank endpoint is still ignored.
 

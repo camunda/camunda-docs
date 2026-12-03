@@ -849,9 +849,9 @@ With the check disabled, any process variable or message payload that sets an ex
 
 ## AWS custom endpoint override {#aws-custom-endpoint-override}
 
-The AWS connectors can send requests to a custom endpoint instead of AWS, for example to a [LocalStack](https://www.localstack.cloud/) instance in a test environment. A process requests this with the hidden `configuration.endpoint` property, which the Modeler doesn't show. This applies to all AWS connectors, including Amazon S3, Lambda, SQS, SNS, EventBridge, DynamoDB, SageMaker, Textract, Comprehend, and Bedrock.
+The AWS connectors can send requests to a custom endpoint instead of AWS, for example to a [LocalStack](https://www.localstack.cloud/) instance in a test environment. A process requests this with the hidden `configuration.endpoint` property, which the Modeler doesn't show. This applies to the AWS connectors, including Amazon S3, Lambda, SQS, SNS, EventBridge, DynamoDB, SageMaker, Textract, Comprehend, Bedrock, Bedrock AgentCore, Bedrock Knowledge Base, and Bedrock Code Interpreter.
 
-The runtime ignores a custom endpoint by default. If a process sets a non-blank `configuration.endpoint` and the runtime doesn't allow it, the job fails with an incident that names the `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED` environment variable. A blank endpoint is ignored.
+By default, the runtime doesn't allow a custom endpoint. If a process sets a non-blank `configuration.endpoint`, the job fails with an incident that names the `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED` environment variable. A blank endpoint is ignored.
 
 To allow processes to use a custom endpoint, set the following environment variable on the connector runtime:
 
