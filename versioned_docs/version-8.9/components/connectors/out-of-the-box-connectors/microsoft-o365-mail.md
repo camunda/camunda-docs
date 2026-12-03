@@ -48,9 +48,9 @@ Refer to our documentation on [managing secrets](/components/console/manage-clus
 
 Choose an authentication type and enter the authentication details on the element.
 
-| Property | Type     | Required | Description                                                                                                   | Example |
-| :------- | :------- | :------- | :------------------------------------------------------------------------------------------------------------ | :------ |
-| Type     | Dropdown | Yes      | The authentication type: **Bearer token**, **OAuth 2.0**, or **Refresh token**. The default is **OAuth 2.0**. |         |
+| Property | Type     | Required | Description                                                                               | Example |
+| :------- | :------- | :------- | :---------------------------------------------------------------------------------------- | :------ |
+| Type     | Dropdown | Yes      | The authentication type: **Bearer token** or **OAuth 2.0**. The default is **OAuth 2.0**. |         |
 
 #### Bearer token
 
@@ -80,23 +80,6 @@ The app must be assigned to a user.
 | OAuth token endpoint | String | Yes      | The OAuth 2.0 token endpoint.                                                                            |                                |
 | Client ID            | String | Yes      | The client ID (application ID) of your application from the OAuth client.                                |                                |
 | Client secret        | String | Yes      | The client secret of your application from the OAuth client. You can create it on your application page. | `{{secrets.MS_CLIENT_SECRET}}` |
-
-#### Refresh token
-
-Use this type to authenticate with an OAuth 2.0 refresh token. Select **Refresh token** in the **Type** property.
-
-| Property      | Type   | Required | Description                                                                                 | Example                        |
-| :------------ | :----- | :------- | :------------------------------------------------------------------------------------------ | :----------------------------- |
-| Tenant ID     | String | Yes      | The tenant ID of the Microsoft Entra (Azure AD) application.                                |                                |
-| Client ID     | String | Yes      | The client ID of the application.                                                           |                                |
-| Client secret | String | No       | The secret value of the Azure AD application. This property is optional for public clients. | `{{secrets.MS_CLIENT_SECRET}}` |
-| Refresh token | String | Yes      | The OAuth 2.0 refresh token used to obtain a new access token.                              | `{{secrets.MS_REFRESH_TOKEN}}` |
-
-### Job timeout
-
-| Property    | Type   | Required | Description                                                                                                                            | Example |
-| :---------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------- | :------ |
-| Job timeout | String | No       | An ISO-8601 duration after which Zeebe considers the job timed out if it is not completed yet. Leave empty to use the default timeout. |         |
 
 ## Operations
 
