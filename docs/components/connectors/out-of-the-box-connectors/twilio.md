@@ -63,7 +63,7 @@ For more information on authentication and security in Twilio, refer to the [Twi
 
 In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the authentication details on each element. When you select a credential, the authentication fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
 
-A Twilio credential can hold an Account SID and Auth Token, or an API Key and API Secret.
+A Twilio credential can hold an Account SID and Auth token, or an API key and secret.
 
 For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
 

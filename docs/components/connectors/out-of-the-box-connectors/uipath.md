@@ -63,7 +63,7 @@ Find more information about the OAuth client credentials flow in the [RFC refere
 
 ### Use a reusable credential
 
-In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the authentication details and the UiPath instance URL, organization and tenant on each element. When you select a credential, the authentication fields and the **UiPath instance URL**, **UiPath organization** and **UiPath tenant** fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the authentication details and the UiPath instance URL, organization, and tenant on each element. When you select a credential, the authentication fields and the **UiPath instance URL**, **UiPath organization**, and **UiPath tenant** fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
 
 A UiPath credential can hold a bearer token or OAuth 2.0 client credentials.
 
