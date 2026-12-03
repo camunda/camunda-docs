@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx prettier *)",
+      "Bash(npm run *)",
+      "Bash(node -c sidebars.js)",
+      "Bash(gh issue *)",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('versioned_sidebars/version-8.9-sidebars.json','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('versioned_sidebars/version-8.8-sidebars.json','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('versioned_sidebars/version-8.7-sidebars.json','utf8'\\)\\); console.log\\('all valid'\\)\")"
+    ]
+  }
+}
