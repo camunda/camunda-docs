@@ -402,6 +402,12 @@ A [Zeebe Client](#zeebe-client) that polls for and executes available [jobs](#jo
 
 ## K
 
+### Key
+
+A key is a 64-bit integer that identifies an entity created by the engine, such as a [process instance](#process-instance), a job, or a user task. The upper bits of a key hold the ID of the [partition](#partition) that generated it, and the lower bits hold a counter that is local to that partition. Treat keys as opaque identifiers, and don't rely on their decimal length.
+
+- [Record keys](/components/zeebe/technical-concepts/partitions.md#record-keys)
+
 ### Kill switch
 
 A technically and organizationally secured mechanism that can be triggered at any time by authorized personnel to immediately place an AI use case, together with its connected tools and interfaces, into a safe state. This includes stopping ongoing and planned actions, preventing new executions, revoking or blocking access rights, and logging all measures in an auditable manner.
