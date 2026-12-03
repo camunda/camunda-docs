@@ -313,6 +313,13 @@ test("the progress shows the steps, and the choices on request", async ({
   await expect(
     progress.locator('[data-guided-step-link="capabilities"]')
   ).toHaveAttribute("data-guided-status", "done");
+  // The steps of the first row line up.
+  const tops = await progress
+    .locator("li")
+    .evaluateAll((items) =>
+      items.slice(0, 2).map((item) => item.getBoundingClientRect().top)
+    );
+  expect(tops[1]).toBe(tops[0]);
   const choices = progress.locator("[data-guided-choices]");
   await expect(choices.locator("dl")).toBeHidden();
   await choices.locator("summary").press("Enter");

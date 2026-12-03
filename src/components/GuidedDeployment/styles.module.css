@@ -37,7 +37,8 @@
   padding: 0;
 }
 
-.progressStep {
+/* Above the site's margin between list items: the gap spaces the steps. */
+.progressSteps .progressStep {
   margin: 0;
 }
 
