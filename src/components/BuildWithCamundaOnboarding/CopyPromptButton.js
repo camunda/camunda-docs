@@ -17,7 +17,17 @@ export default function CopyPromptButton({ prompt = AGENT_PROMPT }) {
     Promise.resolve()
       .then(() => navigator.clipboard.writeText(prompt))
       .then(
-        () => setState("copied"),
+        () => {
+          setState("copied");
+          // Same event and keys as the terminal copy buttons. GTM loads only in
+          // production builds. Elsewhere dataLayer is a plain array or missing,
+          // so the push does nothing.
+          window.dataLayer?.push({
+            event: "copy_command",
+            terminal_title: "Agent prompt",
+            command: prompt,
+          });
+        },
         () => setState("failed")
       )
       .then(() => {
