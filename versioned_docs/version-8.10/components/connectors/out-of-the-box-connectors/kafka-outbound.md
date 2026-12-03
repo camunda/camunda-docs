@@ -42,7 +42,7 @@ A Kafka Connection credential stores these required fields:
 
 Create referenced secrets before using the credential. Inside a credential, use `camunda.secrets.NAME`, not the legacy `{{secrets.NAME}}` syntax. Legacy secret references remain supported in inline connector fields.
 
-Selecting a credential binds the whole object to `kafkaConnectionConfiguration` using `=camunda.vars.env.<name>`, where `<name>` is the credential's cluster variable name. The credential supplies authentication using `SASL_SSL` with the `PLAIN` mechanism. Keep custom authentication configured inline.
+Selecting a credential binds the whole object to `kafkaConnectionConfiguration` using `=camunda.vars.env.<name>`, where `<name>` is the credential's cluster variable name. The credential supplies authentication using `SASL_SSL` with the `PLAIN` mechanism, so the connector runtime must trust the TLS certificates of your Kafka brokers. Keep custom authentication configured inline.
 
 The selected credential replaces inline broker and authentication settings. An invalid credential fails execution or consumer activation; the connector doesn't fall back to inline values. Topic, consumer group, offsets, schema settings, and message configuration remain local to each task or event.
 
@@ -64,12 +64,12 @@ Updating a credential follows the existing consumer activation and reload lifecy
 
 ### Connection
 
-| Property              | Type          | Required                                | Description                                                                                                                                                | Example                         |
-| :-------------------- | :------------ | :-------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------ |
-| Connection credential | Configuration | No                                      | Select a reusable Kafka connection credential, or configure the connection in the fields below. See [reuse a Kafka connection](#reuse-a-kafka-connection). |                                 |
-| Username              | String        | No                                      | The Kafka username. The user must have permission to produce messages to the topic. Shown when no **Connection credential** is selected.                   | `{{secrets.MY_KAFKA_USERNAME}}` |
-| Password              | String        | No                                      | The Kafka password. Shown when no **Connection credential** is selected. See [authentication](#what-mechanism-is-used-to-authenticate-against-kafka).      | `{{secrets.MY_KAFKA_PASSWORD}}` |
-| Bootstrap servers     | String        | Yes, if no connection credential is set | The bootstrap server or servers of your Kafka instance. Use comma-separated values if you need more than one server.                                       |                                 |
+| Property              | Type          | Required    | Description                                                                                                                                                                    | Example                         |
+| :-------------------- | :------------ | :---------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------ |
+| Connection credential | Configuration | No          | Select a reusable Kafka connection credential, or configure the connection in the fields below. See [reuse a Kafka connection](#reuse-a-kafka-connection).                     |                                 |
+| Username              | String        | No          | The Kafka username. The user must have permission to produce messages to the topic. Shown when no **Connection credential** is selected.                                       | `{{secrets.MY_KAFKA_USERNAME}}` |
+| Password              | String        | No          | The Kafka password. Shown when no **Connection credential** is selected. See [authentication](#what-mechanism-is-used-to-authenticate-against-kafka).                          | `{{secrets.MY_KAFKA_PASSWORD}}` |
+| Bootstrap servers     | String        | Conditional | The bootstrap server or servers of your Kafka instance. Use comma-separated values if you need more than one server. Required if you don't select a **Connection credential**. |                                 |
 
 ### Kafka
 
