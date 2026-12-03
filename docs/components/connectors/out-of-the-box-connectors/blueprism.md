@@ -26,34 +26,40 @@ You need a running Blue Prism instance with the Blue Prism API service installed
 
 ### Authentication
 
-Select an authentication type from the **Type** dropdown.
+Select a reusable credential, or select an authentication type from the **Type** dropdown.
 
 :::tip
 Keep credentials out of the BPMN XML by storing them in [connector secrets](../../saas/clusters/manage-secrets.md) and referencing them, for example `{{secrets.BLUE_PRISM_BEARER_TOKEN}}`.
 :::
 
+#### Reusable credential
+
+| Property                  | Type          | Required | Description                                                                                                                                                                                                                                                                                                    | Example |
+| :------------------------ | :------------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Authentication credential | Configuration | No       | A reusable credential. Available from Camunda 8.11. If you select a credential, the **Type** dropdown, the authentication properties, and **Blue Prism API base URL** are hidden, and the credential supplies them. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |         |
+
 #### Bearer token
 
-| Property     | Type   | Required | Description                                           | Example                               |
-| :----------- | :----- | :------- | :---------------------------------------------------- | :------------------------------------ |
-| Bearer token | String | Yes      | The bearer token to authenticate with Blue Prism API. | `{{secrets.BLUE_PRISM_BEARER_TOKEN}}` |
+| Property     | Type   | Required    | Description                                                                                                           | Example                               |
+| :----------- | :----- | :---------- | :-------------------------------------------------------------------------------------------------------------------- | :------------------------------------ |
+| Bearer token | String | Conditional | The bearer token to authenticate with Blue Prism API. Required if you do not select an **Authentication credential**. | `{{secrets.BLUE_PRISM_BEARER_TOKEN}}` |
 
 #### OAuth 2.0 client credentials
 
 Authenticates with the [OAuth 2.0 client credentials flow](https://www.rfc-editor.org/rfc/rfc6749#section-4.4).
 
-| Property                    | Type   | Required | Description                                                            | Example                                |
-| :-------------------------- | :----- | :------- | :--------------------------------------------------------------------- | :------------------------------------- |
-| Identity token provider URL | String | Yes      | The token endpoint of the identity provider configured for Blue Prism. | `https://auth-server/connect/token`    |
-| Client ID                   | String | Yes      | The Blue Prism OAuth 2.0 client ID.                                    | `{{secrets.BLUE_PRISM_CLIENT_ID}}`     |
-| Client secret               | String | Yes      | The Blue Prism OAuth 2.0 client secret.                                | `{{secrets.BLUE_PRISM_CLIENT_SECRET}}` |
+| Property                    | Type   | Required    | Description                                                                                                                            | Example                                |
+| :-------------------------- | :----- | :---------- | :------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------- |
+| Identity token provider URL | String | Conditional | The token endpoint of the identity provider configured for Blue Prism. Required if you do not select an **Authentication credential**. | `https://auth-server/connect/token`    |
+| Client ID                   | String | Conditional | The Blue Prism OAuth 2.0 client ID. Required if you do not select an **Authentication credential**.                                    | `{{secrets.BLUE_PRISM_CLIENT_ID}}`     |
+| Client secret               | String | Conditional | The Blue Prism OAuth 2.0 client secret. Required if you do not select an **Authentication credential**.                                | `{{secrets.BLUE_PRISM_CLIENT_SECRET}}` |
 
 ### Connection
 
-| Property                | Type   | Required | Description                                                                                              | Example                      |
-| :---------------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------- | :--------------------------- |
-| Blue Prism API base URL | String | Yes      | The base URL of your Blue Prism API service.                                                             | `http://my.bp.host.com:9876` |
-| Connection timeout      | String | No       | The time in seconds to wait to establish a connection, or `0` for an infinite timeout. Defaults to `20`. | `20`                         |
+| Property                | Type   | Required    | Description                                                                                                  | Example                      |
+| :---------------------- | :----- | :---------- | :----------------------------------------------------------------------------------------------------------- | :--------------------------- |
+| Blue Prism API base URL | String | Conditional | The base URL of your Blue Prism API service. Required if you do not select an **Authentication credential**. | `http://my.bp.host.com:9876` |
+| Connection timeout      | String | No          | The time in seconds to wait to establish a connection, or `0` for an infinite timeout. Defaults to `20`.     | `20`                         |
 
 ## Operations
 
@@ -94,7 +100,7 @@ Creates a work queue item in the specified queue. This operation maps to the Blu
 | :------------ | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------ | :----------- |
 | Work queue ID | String   | Yes      | The identifier of the queue the item is created in.                                                                                         |              |
 | Item type     | Dropdown | Yes      | The data type of the value you submit to the queue item: `Text`, `Number`, `Date`, `Flag`, `Password`, or `Collection`. Defaults to `Text`. | `Text`       |
-| Item value    | String   | No       | The data value you submit to the queue item. Its value is typed by the **Item type** dropdown. Omitted from the request when empty.         |              |
+| Item value    | String   | No       | The data value you submit to the queue item. The **Item type** dropdown sets its type. Leave empty to create the item without a data value. |              |
 | Defer date    | String   | No       | The date the item is deferred until. Format: `yyyy-MM-dd`.                                                                                  | `2026-01-31` |
 | Priority      | String   | No       | The priority value assigned to the item. Must be an integer. Defaults to `3`.                                                               | `3`          |
 | Status        | String   | No       | A user-supplied status value. Do not confuse it with the queue item `state` property, which Blue Prism sets.                                |              |
@@ -107,7 +113,9 @@ Response example:
 
 ```json
 {
-  "ids": ["497f6eca-6276-4993-bfeb-53cbbbba6f08"]
+  "body": {
+    "ids": ["497f6eca-6276-4993-bfeb-53cbbbba6f08"]
+  }
 }
 ```
 
