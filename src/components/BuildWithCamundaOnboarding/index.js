@@ -121,7 +121,8 @@ function ExploreProcess() {
       Open Operate at{" "}
       <ExternalLink to={OPERATE_URL}>{OPERATE_URL}</ExternalLink> and sign in
       with <code>demo</code> / <code>demo</code> to inspect your process
-      instance.
+      instance. The instance completes within seconds, so select{" "}
+      <strong>Completed</strong> in the filters to see it.
     </p>
   );
 }
@@ -157,10 +158,10 @@ function Guided() {
             your machine.
           </p>
           <p className={styles.stepResult}>
-            The first run downloads about 1 GB. Setup then starts your cluster,
-            creates the example in a <code>rocket-launch</code> folder in your
-            current directory, deploys it, and starts a process instance. If
-            install or setup fails, see the{" "}
+            The first run downloads about 1.2 GB. Setup then starts your
+            cluster, creates the example in a <code>rocket-launch</code> folder
+            in your current directory, deploys it, and starts a process
+            instance. If install or setup fails, see the{" "}
             <Link to="/docs/guides/getting-started-hello-world/">
               Hello World guide
             </Link>{" "}
@@ -200,7 +201,10 @@ function Guided() {
             <Link to="/docs/components/operate/operate-introduction/">
               Operate
             </Link>{" "}
-            and sign in with <code>demo</code> / <code>demo</code>.
+            and sign in with <code>demo</code> / <code>demo</code>. The instance
+            completes within seconds, and Operate lists only running instances
+            by default, so select <strong>Completed</strong> in the filters to
+            see it.
           </p>
           <p>
             <strong>Desktop Modeler:</strong> Open{" "}
