@@ -1,0 +1,682 @@
+---
+id: get-variable-history-item
+title: "Get variable history item"
+sidebar_label: "Get variable history item"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerEventuallyConsistentExtension from "@site/src/mdx/MarkerEventuallyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Get variable history item"} <MarkerAddedInVersion version="8.11" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/variables/history/{variableHistoryItemKey}"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerEventuallyConsistentExtension />
+
+Get a variable history item by its key.
+
+A variable history item records one change of a variable. Unlike the variable history
+search, this endpoint returns the full value of the variable after the change and doesn't
+truncate it.
+
+<MarkerRequiredPermissions
+  permissions={[
+    {
+      resourceType: "PROCESS_DEFINITION",
+      permissionType: "READ_PROCESS_INSTANCE",
+    },
+  ]}
+/>
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  parameters={[
+    {
+      name: "variableHistoryItemKey",
+      in: "path",
+      required: true,
+      description: "The key of the variable history item.",
+      schema: {
+        type: "string",
+        format: "string<VariableHistoryItemKey>",
+        example: "2251799813683999",
+        description: "System-generated key for a variable history item.",
+      },
+    },
+  ]}
+></ParamsDetails>
+
+<RequestSchema title={"Body"} body={undefined}></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The variable history item is successfully returned.",
+      content: {
+        "application/json": {
+          schema: {
+            description: "Variable history item response.",
+            type: "object",
+            required: ["value"],
+            allOf: [
+              {
+                description: "Variable history item response base.",
+                type: "object",
+                required: [
+                  "variableHistoryItemKey",
+                  "variableKey",
+                  "name",
+                  "scopeKey",
+                  "elementInstanceKey",
+                  "elementId",
+                  "processInstanceKey",
+                  "rootProcessInstanceKey",
+                  "processDefinitionKey",
+                  "processDefinitionId",
+                  "tenantId",
+                  "timestamp",
+                  "operationType",
+                  "variableOperationType",
+                  "actorType",
+                  "actorId",
+                  "agentElementId",
+                ],
+                properties: {
+                  variableHistoryItemKey: {
+                    allOf: [
+                      {
+                        description:
+                          "System-generated key for a variable history item.",
+                        format: "VariableHistoryItemKey",
+                        example: "2251799813683999",
+                        type: "string",
+                        allOf: [
+                          {
+                            description:
+                              "Zeebe Engine resource key (Java long serialized as string)",
+                            type: "string",
+                            title: "LongKey",
+                          },
+                        ],
+                        title: "VariableHistoryItemKey",
+                      },
+                    ],
+                    description:
+                      "The unique key of this variable history item.",
+                  },
+                  variableKey: {
+                    allOf: [
+                      {
+                        description: "System-generated key for a variable.",
+                        format: "VariableKey",
+                        example: "2251799813683287",
+                        type: "string",
+                        allOf: [
+                          {
+                            description:
+                              "Zeebe Engine resource key (Java long serialized as string)",
+                            type: "string",
+                            title: "LongKey",
+                          },
+                        ],
+                        title: "VariableKey",
+                      },
+                    ],
+                    description:
+                      "The key of the variable this history item belongs to.",
+                  },
+                  name: {
+                    description: "Name of the variable.",
+                    type: "string",
+                  },
+                  scopeKey: {
+                    allOf: [
+                      {
+                        description:
+                          "System-generated key for a scope. A scope can hold variables and represents either an\nelement instance in a BPMN process or the process instance itself.\n",
+                        type: "string",
+                        format: "ScopeKey",
+                        oneOf: [
+                          {
+                            description:
+                              "System-generated key for a process instance.",
+                            format: "ProcessInstanceKey",
+                            example: "2251799813690746",
+                            type: "string",
+                            allOf: [
+                              {
+                                description:
+                                  "Zeebe Engine resource key (Java long serialized as string)",
+                                type: "string",
+                                title: "LongKey",
+                              },
+                            ],
+                            title: "ProcessInstanceKey",
+                          },
+                          {
+                            description:
+                              "System-generated key for a element instance.",
+                            format: "ElementInstanceKey",
+                            example: "2251799813686789",
+                            type: "string",
+                            allOf: [
+                              {
+                                description:
+                                  "Zeebe Engine resource key (Java long serialized as string)",
+                                type: "string",
+                                title: "LongKey",
+                              },
+                            ],
+                            title: "ElementInstanceKey",
+                          },
+                        ],
+                        title: "ScopeKey",
+                      },
+                    ],
+                    description:
+                      "The key of the scope where this variable is directly defined. For process-level\nvariables, this is the process instance key. For local variables, this is the key\nof the specific element instance where the variable is directly defined.\n",
+                  },
+                  elementInstanceKey: {
+                    allOf: [
+                      {
+                        description:
+                          "System-generated key for a element instance.",
+                        format: "ElementInstanceKey",
+                        example: "2251799813686789",
+                        type: "string",
+                        allOf: [
+                          {
+                            description:
+                              "Zeebe Engine resource key (Java long serialized as string)",
+                            type: "string",
+                            title: "LongKey",
+                          },
+                        ],
+                        title: "ElementInstanceKey",
+                      },
+                    ],
+                    description:
+                      "The key of the element instance that caused this change, if any.",
+                    nullable: true,
+                  },
+                  elementId: {
+                    allOf: [
+                      {
+                        description: "The model-defined id of an element.",
+                        format: "ElementId",
+                        type: "string",
+                        example: "Activity_106kosb",
+                        title: "ElementId",
+                      },
+                    ],
+                    description:
+                      "The model-defined id of the element that caused this change, if any.",
+                    nullable: true,
+                  },
+                  processInstanceKey: {
+                    allOf: [
+                      {
+                        description:
+                          "System-generated key for a process instance.",
+                        format: "ProcessInstanceKey",
+                        example: "2251799813690746",
+                        type: "string",
+                        allOf: [
+                          {
+                            description:
+                              "Zeebe Engine resource key (Java long serialized as string)",
+                            type: "string",
+                            title: "LongKey",
+                          },
+                        ],
+                        title: "ProcessInstanceKey",
+                      },
+                    ],
+                    description:
+                      "The key of the process instance of this variable.",
+                  },
+                  rootProcessInstanceKey: {
+                    description:
+                      "The key of the root process instance. The root process instance is the top-level\nancestor in the process instance hierarchy. This field is only present for data\nbelonging to process instance hierarchies created in version 8.9 or later.\n",
+                    nullable: true,
+                    allOf: [
+                      {
+                        description:
+                          "System-generated key for a process instance.",
+                        format: "ProcessInstanceKey",
+                        example: "2251799813690746",
+                        type: "string",
+                        allOf: [
+                          {
+                            description:
+                              "Zeebe Engine resource key (Java long serialized as string)",
+                            type: "string",
+                            title: "LongKey",
+                          },
+                        ],
+                        title: "ProcessInstanceKey",
+                      },
+                    ],
+                  },
+                  processDefinitionKey: {
+                    allOf: [
+                      {
+                        description:
+                          "System-generated key for a deployed process definition.",
+                        format: "ProcessDefinitionKey",
+                        example: "2251799813686749",
+                        type: "string",
+                        allOf: [
+                          {
+                            description:
+                              "Zeebe Engine resource key (Java long serialized as string)",
+                            type: "string",
+                            title: "LongKey",
+                          },
+                        ],
+                        title: "ProcessDefinitionKey",
+                      },
+                    ],
+                    description: "The key of the process definition.",
+                  },
+                  processDefinitionId: {
+                    allOf: [
+                      {
+                        description:
+                          "Id of a process definition, from the model. Only ids of process definitions that are deployed are useful.",
+                        format: "ProcessDefinitionId",
+                        type: "string",
+                        example: "new-account-onboarding-workflow",
+                        title: "ProcessDefinitionId",
+                      },
+                    ],
+                    description: "The id of the process definition.",
+                  },
+                  tenantId: {
+                    allOf: [
+                      {
+                        example: "customer-service",
+                        description: "The unique identifier of the tenant.",
+                        format: "TenantId",
+                        type: "string",
+                        title: "TenantId",
+                      },
+                    ],
+                    description: "The tenant id of this variable.",
+                  },
+                  timestamp: {
+                    type: "string",
+                    format: "date-time",
+                    description: "The timestamp when this change occurred.",
+                  },
+                  operationType: {
+                    type: "string",
+                    description:
+                      "The type of operation that produced this variable change. Camunda can add values in later\nversions; clients must handle unknown values gracefully.\n",
+                    enum: ["CREATE", "UPDATE"],
+                    title: "VariableHistoryItemOperationTypeEnum",
+                  },
+                  variableOperationType: {
+                    type: "string",
+                    description:
+                      "What wrote this variable value, for example a job completion, a script result, or a\nmulti-instance output collection. Camunda can add values in later versions; clients must\nhandle unknown values gracefully.\n",
+                    enum: [
+                      "API",
+                      "USER_TASK_COMPLETION",
+                      "PROCESS_INSTANCE_CREATION",
+                      "PROCESS_INSTANCE_MODIFICATION",
+                      "JOB_COMPLETION",
+                      "JOB_FAILURE",
+                      "JOB_ERROR",
+                      "EXECUTION_LISTENER_COMPLETION",
+                      "TASK_LISTENER_COMPLETION",
+                      "MESSAGE_CORRELATION",
+                      "SIGNAL_BROADCAST",
+                      "CONDITIONAL_EVALUATION",
+                      "AD_HOC_SUB_PROCESS_ACTIVATION",
+                      "INPUT_MAPPING",
+                      "OUTPUT_MAPPING",
+                      "SCRIPT_RESULT",
+                      "DECISION_RESULT",
+                      "CALL_ACTIVITY_INPUT",
+                      "CALL_ACTIVITY_OUTPUT",
+                      "MULTI_INSTANCE_INPUT_ELEMENT",
+                      "MULTI_INSTANCE_LOOP_COUNTER",
+                      "MULTI_INSTANCE_OUTPUT_ELEMENT",
+                      "MULTI_INSTANCE_OUTPUT_COLLECTION",
+                      "AD_HOC_SUB_PROCESS_METADATA",
+                      "AD_HOC_SUB_PROCESS_OUTPUT_ELEMENT",
+                      "AD_HOC_SUB_PROCESS_OUTPUT_COLLECTION",
+                      "UNKNOWN",
+                    ],
+                    title: "VariableHistoryItemVariableOperationTypeEnum",
+                  },
+                  actorType: {
+                    type: "string",
+                    description:
+                      "The type of the actor who performed the operation. Camunda can add values in later\nversions; clients must handle unknown values gracefully.\n",
+                    enum: ["USER", "CLIENT", "ENGINE", "UNKNOWN"],
+                    title: "VariableHistoryItemActorTypeEnum",
+                  },
+                  actorId: {
+                    type: "string",
+                    description:
+                      "The id of the user or client that caused this change, if known.",
+                    nullable: true,
+                  },
+                  agentElementId: {
+                    allOf: [
+                      {
+                        description: "The model-defined id of an element.",
+                        format: "ElementId",
+                        type: "string",
+                        example: "Activity_106kosb",
+                        title: "ElementId",
+                      },
+                    ],
+                    description:
+                      "The element id of the agent that caused this change, for example the element id\nof an ad-hoc sub-process, if any.\n",
+                    nullable: true,
+                  },
+                },
+                title: "VariableHistoryItemResultBase",
+              },
+            ],
+            properties: {
+              value: {
+                description: "Full value of this variable after the change.",
+                type: "string",
+              },
+            },
+            title: "VariableHistoryItemResult",
+          },
+        },
+      },
+    },
+    "400": {
+      description: "The provided data is not valid.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "403": {
+      description: "Forbidden. The request is not allowed.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "404": {
+      description:
+        "The variable history item with the given key was not found.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

@@ -1,0 +1,598 @@
+---
+id: suspend-process-definitions
+title: "Suspend process definitions"
+sidebar_label: "Suspend process definitions"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerStronglyConsistentExtension from "@site/src/mdx/MarkerStronglyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Suspend process definitions"} <MarkerAddedInVersion version="8.11" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/process-definitions/suspension"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerStronglyConsistentExtension />
+
+Suspends process definitions so that no new process instances can be created from them.
+The definition is selected either by `processDefinitionKey`, which identifies exactly one
+version, or by `processDefinitionId` with an optional `processDefinitionVersion` and
+`tenantId`. Without a version, all versions of the process definition ID are suspended.
+Set `includeProcessInstances` to also suspend the running process instances of the affected
+versions; the instances are changed by a batch operation, returned as `batchOperationKey`.
+
+<MarkerRequiredPermissions
+  permissions={[
+    {
+      resourceType: "PROCESS_DEFINITION",
+      permissionType: "SUSPEND_PROCESS_DEFINITION",
+    },
+  ]}
+/>
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails parameters={undefined}></ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{
+    required: true,
+    content: {
+      "application/json": {
+        schema: {
+          description:
+            "Instruction to suspend process definitions, selected either by key or by ID.\n",
+          oneOf: [
+            {
+              type: "object",
+              title: "Process definition suspension by key",
+              required: ["processDefinitionKey"],
+              properties: {
+                processDefinitionKey: {
+                  allOf: [
+                    {
+                      description:
+                        "System-generated key for a deployed process definition.",
+                      format: "ProcessDefinitionKey",
+                      example: "2251799813686749",
+                      type: "string",
+                      allOf: [
+                        {
+                          description:
+                            "Zeebe Engine resource key (Java long serialized as string)",
+                          type: "string",
+                          title: "LongKey",
+                        },
+                      ],
+                      title: "ProcessDefinitionKey",
+                    },
+                  ],
+                  description:
+                    "The key of the process definition version to suspend.",
+                },
+                includeProcessInstances: {
+                  description:
+                    "Whether to also suspend the process instances of the affected\nprocess definition versions. The instances are changed by a batch operation.\n",
+                  type: "boolean",
+                  default: false,
+                },
+              },
+            },
+            {
+              type: "object",
+              title: "Process definition suspension by ID",
+              required: ["processDefinitionId"],
+              properties: {
+                processDefinitionId: {
+                  description: "The BPMN process ID of the process definition.",
+                  allOf: [
+                    {
+                      description:
+                        "Id of a process definition, from the model. Only ids of process definitions that are deployed are useful.",
+                      format: "ProcessDefinitionId",
+                      type: "string",
+                      example: "new-account-onboarding-workflow",
+                      title: "ProcessDefinitionId",
+                    },
+                  ],
+                },
+                processDefinitionVersion: {
+                  description:
+                    "The version of the process definition. Must be 1 or greater; `-1` is not accepted.\nIf omitted, all versions are affected.\n",
+                  type: "integer",
+                  format: "int32",
+                  minimum: 1,
+                },
+                tenantId: {
+                  allOf: [
+                    {
+                      example: "customer-service",
+                      description: "The unique identifier of the tenant.",
+                      format: "TenantId",
+                      type: "string",
+                      title: "TenantId",
+                    },
+                  ],
+                  description:
+                    "The tenant of the process definition. Required when multi-tenancy is enabled;\nif multi-tenancy is disabled, it can be omitted and the default tenant is used.\n",
+                },
+                includeProcessInstances: {
+                  description:
+                    "Whether to also suspend the process instances of the affected\nprocess definition versions. The instances are changed by a batch operation.\n",
+                  type: "boolean",
+                  default: false,
+                },
+              },
+            },
+          ],
+          title: "ProcessDefinitionSuspensionInstruction",
+        },
+      },
+    },
+  }}
+></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The suspension request was accepted.",
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["processDefinitions", "batchOperationKey"],
+            properties: {
+              processDefinitions: {
+                description: "The affected process definition versions.",
+                type: "array",
+                items: {
+                  type: "object",
+                  required: [
+                    "processDefinitionKey",
+                    "processDefinitionVersion",
+                    "outcome",
+                  ],
+                  properties: {
+                    processDefinitionKey: {
+                      allOf: [
+                        {
+                          description:
+                            "System-generated key for a deployed process definition.",
+                          format: "ProcessDefinitionKey",
+                          example: "2251799813686749",
+                          type: "string",
+                          allOf: [
+                            {
+                              description:
+                                "Zeebe Engine resource key (Java long serialized as string)",
+                              type: "string",
+                              title: "LongKey",
+                            },
+                          ],
+                          title: "ProcessDefinitionKey",
+                        },
+                      ],
+                      description: "The key of the process definition version.",
+                    },
+                    processDefinitionVersion: {
+                      description: "The version of the process definition.",
+                      type: "integer",
+                      format: "int32",
+                    },
+                    outcome: {
+                      description:
+                        "`SUSPENDED` if the version was active and is now suspended. The suspension applies to\nall partitions shortly after the response.\n`ALREADY_SUSPENDED` if the version was already suspended, so its state is unchanged.\nWith `includeProcessInstances`, its process instances are still suspended by the\nbatch operation.\n`DRAINING` if it is being deleted and is left unchanged. This only occurs when the\nrequest selects by ID without a version; selecting a single draining version is rejected\nwith 409.\n",
+                      type: "string",
+                      enum: ["SUSPENDED", "ALREADY_SUSPENDED", "DRAINING"],
+                    },
+                  },
+                  title: "ProcessDefinitionSuspensionVersionResult",
+                },
+              },
+              batchOperationKey: {
+                description:
+                  "The key of the batch operation that suspends the running process instances.\nNull when `includeProcessInstances` is not set.\n",
+                nullable: true,
+                allOf: [
+                  {
+                    format: "BatchOperationKey | uuid",
+                    type: "string",
+                    description: "System-generated key for an batch operation.",
+                    example: "2251799813684321",
+                    title: "BatchOperationKey",
+                  },
+                ],
+              },
+            },
+            title: "ProcessDefinitionSuspensionResult",
+          },
+        },
+      },
+    },
+    "400": {
+      description: "The provided data is not valid.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "403": {
+      description: "Forbidden. The request is not allowed.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "404": {
+      description: "No process definition matches the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "409": {
+      description:
+        "The request conflicts with the current state of the process definition, likely because\nthe process definition is in a state that cannot be suspended.\nMore details are provided in the response body.\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "503": {
+      description:
+        "The service is currently unavailable. This may happen only on some requests where the system creates backpressure to prevent the server's compute resources from being exhausted, avoiding more severe failures. In this case, the title of the error object contains `RESOURCE_EXHAUSTED`. Clients are recommended to eventually retry those requests after a backoff period. You can learn more about the backpressure mechanism here: https://docs.camunda.io/docs/components/zeebe/technical-concepts/internal-processing/#handling-backpressure .\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>
