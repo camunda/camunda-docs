@@ -37,6 +37,8 @@ Learn more about [creating, configuring, and authorizing Microsoft apps](https:/
 Use secrets to avoid exposing your Microsoft credentials as plain text. See [managing secrets](/components/saas/clusters/manage-secrets.md).
 :::
 
+<span id="configure-the-microsoft-365-outlook-connector"></span>
+
 ### Register an application in Microsoft Entra
 
 This is a simplified guide to help you get started. For the full guide, refer to the [Microsoft documentation](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app).
