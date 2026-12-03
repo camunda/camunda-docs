@@ -22,18 +22,18 @@ The time between a process instance finishing and being moved to a dated index c
 
 Archiving by ID moves the documents in small batches, not all at once. It uses fewer resources, which improves stability. The data moves to the same dated indices (for example, `operate-variable_2020-01-01`).
 
+:::warning
+On 8.8.23 to 8.8.28, do not enable archiving by ID when the Operate and Tasklist indices have more than one shard. These patches do not delete all archived documents from the main indices ([camunda/camunda#55357](https://github.com/camunda/camunda/issues/55357)). 8.8.29 fixes this.
+:::
+
 Archiving by ID and the `rolloverBatchSize` default depend on the 8.8 patch:
 
-| Patch              | Archiving by ID                                       | `rolloverBatchSize` default |
-| ------------------ | ----------------------------------------------------- | --------------------------- |
-| 8.8.22 and earlier | Not available                                         | 100                         |
-| 8.8.23 to 8.8.28   | Off by default (`archiveByIdEnabled: false`)          | 100                         |
-| 8.8.29 to 8.8.42   | On by default (`archiveByIdEnabled: true`)            | 500, or 100 when off        |
-| 8.8.43 and later   | Always on. The exporter ignores `archiveByIdEnabled`. | 500                         |
-
-:::warning
-On 8.8.23 to 8.8.28, do not enable archiving by ID when the Operate and Tasklist indices have more than one shard. These patches archive incorrectly in this case.
-:::
+| Patch              | Archiving by ID                                                                       | `rolloverBatchSize` default |
+| ------------------ | ------------------------------------------------------------------------------------- | --------------------------- |
+| 8.8.22 and earlier | Not available                                                                         | 100                         |
+| 8.8.23 to 8.8.28   | Off by default (`archiveByIdEnabled: false`). Do not enable with more than one shard. | 100                         |
+| 8.8.29 to 8.8.42   | On by default (`archiveByIdEnabled: true`)                                            | 500, or 100 when off        |
+| 8.8.43 and later   | Always on. The exporter ignores `archiveByIdEnabled`.                                 | 500                         |
 
 `rolloverBatchSize` sets the number of process instances in each archiver run. `reindexBatchSize` sets the number of documents in each batch. When archiving by ID is on, set `rolloverBatchSize` to 500 or higher.
 
