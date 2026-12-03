@@ -178,12 +178,12 @@ Adds a row of values to a worksheet.
 
 #### Input parameters
 
-| Property       | Type   | Required | Description                                                                                                                                                                |
-| :------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spreadsheet ID | String | Yes      | The spreadsheet to add the row to. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id).                                                               |
-| Worksheet name | String | Yes      | The worksheet to add the row to.                                                                                                                                           |
-| Row index      | Number | No       | The position of the new row. If you leave it empty, the row is appended to the end. See [What is a row index?](#what-is-a-row-index).                                      |
-| Enter values   | String | Yes      | The list of cell values to add as a new row. This property requires a [FEEL expression](../../../components/modeler/feel/language-guide/feel-expressions-introduction.md). |
+| Property       | Type   | Required | Description                                                                                                                                                                                                                                   |
+| :------------- | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spreadsheet ID | String | Yes      | The spreadsheet to add the row to. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id).                                                                                                                                  |
+| Worksheet name | String | Yes      | The worksheet to add the row to.                                                                                                                                                                                                              |
+| Row index      | Number | No       | The row to write the values to. If you set it, the values overwrite the existing values in that row, starting from the first column. If you leave it empty, the row is appended to the end. See [What is a row index?](#what-is-a-row-index). |
+| Enter values   | String | Yes      | The list of cell values to add as a new row. This property requires a [FEEL expression](../../../components/modeler/feel/language-guide/feel-expressions-introduction.md).                                                                    |
 
 #### Output
 
@@ -354,11 +354,7 @@ with row. This index is defined to the left of the row.
 
 ### How can I define which column will be deleted?
 
-There are two ways to define which column will be deleted: by letter index and numeric one. Numeric index can be found
-at the top of the column.
-
-The other option is to use numeric index. Keep in mind **count starts from 0**. To delete column A,
-numeric index should be 0, B -> 1...
+There are two ways to define which column to delete: by letter or by number. Set **Index format** to **Letters** and enter the letter shown at the top of the column, for example `A`. Or set **Index format** to **Numbers** and enter the numeric position of the column. Keep in mind that **count starts from 0**, so column A is 0 and column B is 1.
 
 ## Troubleshooting
 
