@@ -13,45 +13,46 @@ description: "Complete reference of all c8ctl CLI commands, flags, resources, an
 
 These flags are accepted by every command.
 
-| Flag               | Type    | Required | Description                                                                                             |
-| ------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------------- |
-| `--help` / `-h`    | boolean |          | Show help                                                                                               |
-| `--version` / `-v` | string  |          | Show CLI version, or filter by process definition version on supported commands                         |
-| `--profile`        | string  |          | Use a specific profile                                                                                  |
-| `--dry-run`        | boolean |          | Preview the API request without executing                                                               |
-| `--verbose`        | boolean |          | Show verbose output                                                                                     |
-| `--quiet` / `-q`   | boolean |          | Hide informational and success messages                                                                 |
-| `--fields`         | string  |          | Comma-separated list of fields to display                                                               |
-| `--json`           | boolean |          | Force JSON output for this invocation (does not persist; overrides session state and C8CTL_OUTPUT_MODE) |
-| `--yes` / `-y`     | boolean |          | Skip confirmation prompts                                                                               |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--help` / `-h` | boolean |  | Show help |
+| `--version` / `-v` | string |  | Show CLI version, or filter by process definition version on supported commands |
+| `--profile` | string |  | Use a specific profile |
+| `--dry-run` | boolean |  | Preview the API request without executing |
+| `--verbose` | boolean |  | Show verbose output |
+| `--quiet` / `-q` | boolean |  | Hide informational and success messages |
+| `--fields` | string |  | Comma-separated list of fields to display |
+| `--json` | boolean |  | Force JSON output for this invocation (does not persist; overrides session state and C8CTL_OUTPUT_MODE) |
+| `--yes` / `-y` | boolean |  | Skip confirmation prompts |
 
 ## Resource Aliases
 
-| Alias  | Resource             |
-| ------ | -------------------- |
-| `auth` | `authorization`      |
-| `inc`  | `incident`           |
-| `mr`   | `mapping-rule`       |
-| `msg`  | `message`            |
-| `pd`   | `process-definition` |
-| `pi`   | `process-instance`   |
-| `ut`   | `user-task`          |
-| `vars` | `variable`           |
-| `var`  | `variable`           |
-| `ws`   | `wait-state`         |
+| Alias | Resource |
+|-------|----------|
+| `auth` | `authorization` |
+| `ei` | `element-instance` |
+| `inc` | `incident` |
+| `mr` | `mapping-rule` |
+| `msg` | `message` |
+| `pd` | `process-definition` |
+| `pi` | `process-instance` |
+| `ut` | `user-task` |
+| `vars` | `variable` |
+| `var` | `variable` |
+| `ws` | `wait-state` |
 
 ## Search Flags
 
 These flags are available on `list` and `search` commands.
 
-| Flag          | Type    | Required | Description                                                                 |
-| ------------- | ------- | -------- | --------------------------------------------------------------------------- |
-| `--sortBy`    | string  |          | Sort results by field                                                       |
-| `--asc`       | boolean |          | Sort ascending                                                              |
-| `--desc`      | boolean |          | Sort descending                                                             |
-| `--limit`     | string  |          | Maximum number of results                                                   |
-| `--between`   | string  |          | Date range filter (e.g. 2024-01-01..2024-12-31, ..2024-12-31, 2024-01-01..) |
-| `--dateField` | string  |          | Date field for --between filter                                             |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--sortBy` | string |  | Sort results by field |
+| `--asc` | boolean |  | Sort ascending |
+| `--desc` | boolean |  | Sort descending |
+| `--limit` | string |  | Maximum number of results |
+| `--between` | string |  | Date range filter (e.g. 2024-01-01..2024-12-31, ..2024-12-31, 2024-01-01..) |
+| `--dateField` | string |  | Date field for --between filter |
 
 ## Commands
 
@@ -63,151 +64,151 @@ List resources
 
 **Verb-level flags:**
 
-| Flag    | Type    | Required | Description                         |
-| ------- | ------- | -------- | ----------------------------------- |
-| `--all` | boolean |          | List all (disable pagination limit) |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--all` | boolean |  | List all (disable pagination limit) |
 
 **Resource-specific flags:**
 
 <details>
 <summary><code>process-definition</code> (<code>pd</code>)</summary>
 
-| Flag                    | Type   | Required | Description                                |
-| ----------------------- | ------ | -------- | ------------------------------------------ |
-| `--bpmnProcessId`       | string |          | Filter by BPMN process ID                  |
-| `--id`                  | string |          | Filter by BPMN process ID (alias)          |
-| `--processDefinitionId` | string |          | Filter by process definition ID            |
-| `--name`                | string |          | Filter by name                             |
-| `--key`                 | string |          | Filter by key                              |
-| `--iid`                 | string |          | Case-insensitive filter by BPMN process ID |
-| `--iname`               | string |          | Case-insensitive filter by name            |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--bpmnProcessId` | string |  | Filter by BPMN process ID |
+| `--id` | string |  | Filter by BPMN process ID (alias) |
+| `--processDefinitionId` | string |  | Filter by process definition ID |
+| `--name` | string |  | Filter by name |
+| `--key` | string |  | Filter by key |
+| `--iid` | string |  | Case-insensitive filter by BPMN process ID |
+| `--iname` | string |  | Case-insensitive filter by name |
 
 </details>
 
 <details>
 <summary><code>process-instance</code> (<code>pi</code>)</summary>
 
-| Flag                         | Type   | Required | Description                                |
-| ---------------------------- | ------ | -------- | ------------------------------------------ |
-| `--businessId`               | string |          | Filter by Business ID (Camunda 8.9+)       |
-| `--bpmnProcessId`            | string |          | Filter by BPMN process ID                  |
-| `--id`                       | string |          | Filter by BPMN process ID (alias)          |
-| `--processDefinitionId`      | string |          | Filter by process definition ID            |
-| `--processDefinitionKey`     | string |          | Filter by process definition key           |
-| `--state`                    | string |          | Filter by state (ACTIVE, COMPLETED, etc)   |
-| `--key`                      | string |          | Filter by key                              |
-| `--parentProcessInstanceKey` | string |          | Filter by parent process instance key      |
-| `--iid`                      | string |          | Case-insensitive filter by BPMN process ID |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--businessId` | string |  | Filter by Business ID (Camunda 8.9+) |
+| `--bpmnProcessId` | string |  | Filter by BPMN process ID |
+| `--id` | string |  | Filter by BPMN process ID (alias) |
+| `--processDefinitionId` | string |  | Filter by process definition ID |
+| `--processDefinitionKey` | string |  | Filter by process definition key |
+| `--state` | string |  | Filter by state (ACTIVE, COMPLETED, etc) |
+| `--key` | string |  | Filter by key |
+| `--parentProcessInstanceKey` | string |  | Filter by parent process instance key |
+| `--iid` | string |  | Case-insensitive filter by BPMN process ID |
 
 </details>
 
 <details>
 <summary><code>user-task</code> (<code>ut</code>)</summary>
 
-| Flag                     | Type   | Required | Description                         |
-| ------------------------ | ------ | -------- | ----------------------------------- |
-| `--state`                | string |          | Filter by state                     |
-| `--assignee`             | string |          | Filter by assignee                  |
-| `--processInstanceKey`   | string |          | Filter by process instance key      |
-| `--processDefinitionKey` | string |          | Filter by process definition key    |
-| `--elementId`            | string |          | Filter by element ID                |
-| `--iassignee`            | string |          | Case-insensitive filter by assignee |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--state` | string |  | Filter by state |
+| `--assignee` | string |  | Filter by assignee |
+| `--processInstanceKey` | string |  | Filter by process instance key |
+| `--processDefinitionKey` | string |  | Filter by process definition key |
+| `--elementId` | string |  | Filter by element ID |
+| `--iassignee` | string |  | Case-insensitive filter by assignee |
 
 </details>
 
 <details>
 <summary><code>incident</code> (<code>inc</code>)</summary>
 
-| Flag                     | Type   | Required | Description                                |
-| ------------------------ | ------ | -------- | ------------------------------------------ |
-| `--state`                | string |          | Filter by state                            |
-| `--processInstanceKey`   | string |          | Filter by process instance key             |
-| `--processDefinitionKey` | string |          | Filter by process definition key           |
-| `--bpmnProcessId`        | string |          | Filter by BPMN process ID                  |
-| `--id`                   | string |          | Filter by BPMN process ID (alias)          |
-| `--processDefinitionId`  | string |          | Filter by process definition ID            |
-| `--errorType`            | string |          | Filter by error type                       |
-| `--errorMessage`         | string |          | Filter by error message                    |
-| `--ierrorMessage`        | string |          | Case-insensitive filter by error message   |
-| `--iid`                  | string |          | Case-insensitive filter by BPMN process ID |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--state` | string |  | Filter by state |
+| `--processInstanceKey` | string |  | Filter by process instance key |
+| `--processDefinitionKey` | string |  | Filter by process definition key |
+| `--bpmnProcessId` | string |  | Filter by BPMN process ID |
+| `--id` | string |  | Filter by BPMN process ID (alias) |
+| `--processDefinitionId` | string |  | Filter by process definition ID |
+| `--errorType` | string |  | Filter by error type |
+| `--errorMessage` | string |  | Filter by error message |
+| `--ierrorMessage` | string |  | Case-insensitive filter by error message |
+| `--iid` | string |  | Case-insensitive filter by BPMN process ID |
 
 </details>
 
 <details>
 <summary><code>jobs</code></summary>
 
-| Flag                     | Type   | Required | Description                         |
-| ------------------------ | ------ | -------- | ----------------------------------- |
-| `--state`                | string |          | Filter by state                     |
-| `--type`                 | string |          | Filter by job type                  |
-| `--processInstanceKey`   | string |          | Filter by process instance key      |
-| `--processDefinitionKey` | string |          | Filter by process definition key    |
-| `--itype`                | string |          | Case-insensitive filter by job type |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--state` | string |  | Filter by state |
+| `--type` | string |  | Filter by job type |
+| `--processInstanceKey` | string |  | Filter by process instance key |
+| `--processDefinitionKey` | string |  | Filter by process definition key |
+| `--itype` | string |  | Case-insensitive filter by job type |
 
 </details>
 
 <details>
 <summary><code>user</code></summary>
 
-| Flag         | Type   | Required | Description        |
-| ------------ | ------ | -------- | ------------------ |
-| `--username` | string |          | Filter by username |
-| `--name`     | string |          | Filter by name     |
-| `--email`    | string |          | Filter by email    |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--username` | string |  | Filter by username |
+| `--name` | string |  | Filter by name |
+| `--email` | string |  | Filter by email |
 
 </details>
 
 <details>
 <summary><code>role</code></summary>
 
-| Flag       | Type   | Required | Description       |
-| ---------- | ------ | -------- | ----------------- |
-| `--roleId` | string |          | Filter by role ID |
-| `--name`   | string |          | Filter by name    |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--roleId` | string |  | Filter by role ID |
+| `--name` | string |  | Filter by name |
 
 </details>
 
 <details>
 <summary><code>group</code></summary>
 
-| Flag        | Type   | Required | Description        |
-| ----------- | ------ | -------- | ------------------ |
-| `--groupId` | string |          | Filter by group ID |
-| `--name`    | string |          | Filter by name     |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--groupId` | string |  | Filter by group ID |
+| `--name` | string |  | Filter by name |
 
 </details>
 
 <details>
 <summary><code>tenant</code></summary>
 
-| Flag         | Type   | Required | Description         |
-| ------------ | ------ | -------- | ------------------- |
-| `--tenantId` | string |          | Filter by tenant ID |
-| `--name`     | string |          | Filter by name      |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--tenantId` | string |  | Filter by tenant ID |
+| `--name` | string |  | Filter by name |
 
 </details>
 
 <details>
 <summary><code>authorization</code> (<code>auth</code>)</summary>
 
-| Flag             | Type   | Required | Description             |
-| ---------------- | ------ | -------- | ----------------------- |
-| `--ownerId`      | string |          | Filter by owner ID      |
-| `--ownerType`    | string |          | Filter by owner type    |
-| `--resourceType` | string |          | Filter by resource type |
-| `--resourceId`   | string |          | Filter by resource ID   |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--ownerId` | string |  | Filter by owner ID |
+| `--ownerType` | string |  | Filter by owner type |
+| `--resourceType` | string |  | Filter by resource type |
+| `--resourceId` | string |  | Filter by resource ID |
 
 </details>
 
 <details>
 <summary><code>mapping-rule</code> (<code>mr</code>)</summary>
 
-| Flag              | Type   | Required | Description               |
-| ----------------- | ------ | -------- | ------------------------- |
-| `--mappingRuleId` | string |          | Filter by mapping rule ID |
-| `--name`          | string |          | Filter by name            |
-| `--claimName`     | string |          | Filter by claim name      |
-| `--claimValue`    | string |          | Filter by claim value     |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--mappingRuleId` | string |  | Filter by mapping rule ID |
+| `--name` | string |  | Filter by name |
+| `--claimName` | string |  | Filter by claim name |
+| `--claimValue` | string |  | Filter by claim value |
 
 </details>
 
@@ -225,178 +226,204 @@ c8ctl list users                                            # List users
 
 Search resources with filters (wildcards, date ranges, case-insensitive)
 
-**Resources:** pi (process-instance), pd (process-definition), ut (user-task), inc (incident), jobs, vars (variable), users (user), roles (role), groups (group), tenants (tenant), auth (authorization), mapping-rules (mapping-rule), ws (wait-state)
+**Resources:** pi (process-instance), pd (process-definition), ut (user-task), inc (incident), jobs, vars (variable), users (user), roles (role), groups (group), tenants (tenant), auth (authorization), mapping-rules (mapping-rule), ws (wait-state), ei (element-instance), message-subscriptions (message-subscription)
 
 **Resource-specific flags:**
 
 <details>
 <summary><code>process-definition</code> (<code>pd</code>)</summary>
 
-| Flag                    | Type   | Required | Description                                |
-| ----------------------- | ------ | -------- | ------------------------------------------ |
-| `--bpmnProcessId`       | string |          | Filter by BPMN process ID                  |
-| `--id`                  | string |          | Filter by BPMN process ID (alias)          |
-| `--processDefinitionId` | string |          | Filter by process definition ID            |
-| `--name`                | string |          | Filter by name                             |
-| `--key`                 | string |          | Filter by key                              |
-| `--iid`                 | string |          | Case-insensitive filter by BPMN process ID |
-| `--iname`               | string |          | Case-insensitive filter by name            |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--bpmnProcessId` | string |  | Filter by BPMN process ID |
+| `--id` | string |  | Filter by BPMN process ID (alias) |
+| `--processDefinitionId` | string |  | Filter by process definition ID |
+| `--name` | string |  | Filter by name |
+| `--key` | string |  | Filter by key |
+| `--iid` | string |  | Case-insensitive filter by BPMN process ID |
+| `--iname` | string |  | Case-insensitive filter by name |
 
 </details>
 
 <details>
 <summary><code>process-instance</code> (<code>pi</code>)</summary>
 
-| Flag                         | Type   | Required | Description                                |
-| ---------------------------- | ------ | -------- | ------------------------------------------ |
-| `--businessId`               | string |          | Filter by Business ID (Camunda 8.9+)       |
-| `--bpmnProcessId`            | string |          | Filter by BPMN process ID                  |
-| `--id`                       | string |          | Filter by BPMN process ID (alias)          |
-| `--processDefinitionId`      | string |          | Filter by process definition ID            |
-| `--processDefinitionKey`     | string |          | Filter by process definition key           |
-| `--state`                    | string |          | Filter by state (ACTIVE, COMPLETED, etc)   |
-| `--key`                      | string |          | Filter by key                              |
-| `--parentProcessInstanceKey` | string |          | Filter by parent process instance key      |
-| `--iid`                      | string |          | Case-insensitive filter by BPMN process ID |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--businessId` | string |  | Filter by Business ID (Camunda 8.9+) |
+| `--bpmnProcessId` | string |  | Filter by BPMN process ID |
+| `--id` | string |  | Filter by BPMN process ID (alias) |
+| `--processDefinitionId` | string |  | Filter by process definition ID |
+| `--processDefinitionKey` | string |  | Filter by process definition key |
+| `--state` | string |  | Filter by state (ACTIVE, COMPLETED, etc) |
+| `--key` | string |  | Filter by key |
+| `--parentProcessInstanceKey` | string |  | Filter by parent process instance key |
+| `--iid` | string |  | Case-insensitive filter by BPMN process ID |
 
 </details>
 
 <details>
 <summary><code>user-task</code> (<code>ut</code>)</summary>
 
-| Flag                     | Type   | Required | Description                         |
-| ------------------------ | ------ | -------- | ----------------------------------- |
-| `--state`                | string |          | Filter by state                     |
-| `--assignee`             | string |          | Filter by assignee                  |
-| `--processInstanceKey`   | string |          | Filter by process instance key      |
-| `--processDefinitionKey` | string |          | Filter by process definition key    |
-| `--elementId`            | string |          | Filter by element ID                |
-| `--iassignee`            | string |          | Case-insensitive filter by assignee |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--state` | string |  | Filter by state |
+| `--assignee` | string |  | Filter by assignee |
+| `--processInstanceKey` | string |  | Filter by process instance key |
+| `--processDefinitionKey` | string |  | Filter by process definition key |
+| `--elementId` | string |  | Filter by element ID |
+| `--iassignee` | string |  | Case-insensitive filter by assignee |
 
 </details>
 
 <details>
 <summary><code>incident</code> (<code>inc</code>)</summary>
 
-| Flag                     | Type   | Required | Description                                |
-| ------------------------ | ------ | -------- | ------------------------------------------ |
-| `--state`                | string |          | Filter by state                            |
-| `--processInstanceKey`   | string |          | Filter by process instance key             |
-| `--processDefinitionKey` | string |          | Filter by process definition key           |
-| `--bpmnProcessId`        | string |          | Filter by BPMN process ID                  |
-| `--id`                   | string |          | Filter by BPMN process ID (alias)          |
-| `--processDefinitionId`  | string |          | Filter by process definition ID            |
-| `--errorType`            | string |          | Filter by error type                       |
-| `--errorMessage`         | string |          | Filter by error message                    |
-| `--ierrorMessage`        | string |          | Case-insensitive filter by error message   |
-| `--iid`                  | string |          | Case-insensitive filter by BPMN process ID |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--state` | string |  | Filter by state |
+| `--processInstanceKey` | string |  | Filter by process instance key |
+| `--processDefinitionKey` | string |  | Filter by process definition key |
+| `--bpmnProcessId` | string |  | Filter by BPMN process ID |
+| `--id` | string |  | Filter by BPMN process ID (alias) |
+| `--processDefinitionId` | string |  | Filter by process definition ID |
+| `--errorType` | string |  | Filter by error type |
+| `--errorMessage` | string |  | Filter by error message |
+| `--ierrorMessage` | string |  | Case-insensitive filter by error message |
+| `--iid` | string |  | Case-insensitive filter by BPMN process ID |
+| `--includeCalled` | boolean |  | Also include incidents of the process and decision instances that --processInstanceKey called (combined with other filters: Camunda 8.9+) |
 
 </details>
 
 <details>
 <summary><code>jobs</code></summary>
 
-| Flag                     | Type   | Required | Description                         |
-| ------------------------ | ------ | -------- | ----------------------------------- |
-| `--state`                | string |          | Filter by state                     |
-| `--type`                 | string |          | Filter by job type                  |
-| `--processInstanceKey`   | string |          | Filter by process instance key      |
-| `--processDefinitionKey` | string |          | Filter by process definition key    |
-| `--itype`                | string |          | Case-insensitive filter by job type |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--state` | string |  | Filter by state |
+| `--type` | string |  | Filter by job type |
+| `--processInstanceKey` | string |  | Filter by process instance key |
+| `--processDefinitionKey` | string |  | Filter by process definition key |
+| `--itype` | string |  | Case-insensitive filter by job type |
 
 </details>
 
 <details>
 <summary><code>variable</code> (<code>var</code>, <code>vars</code>)</summary>
 
-| Flag                   | Type    | Required | Description                                 |
-| ---------------------- | ------- | -------- | ------------------------------------------- |
-| `--name`               | string  |          | Filter by variable name                     |
-| `--value`              | string  |          | Filter by value                             |
-| `--processInstanceKey` | string  |          | Filter by process instance key              |
-| `--scopeKey`           | string  |          | Filter by scope key                         |
-| `--fullValue`          | boolean |          | Return full variable values (not truncated) |
-| `--iname`              | string  |          | Case-insensitive filter by name             |
-| `--ivalue`             | string  |          | Case-insensitive filter by value            |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--name` | string |  | Filter by variable name |
+| `--value` | string |  | Filter by value |
+| `--processInstanceKey` | string |  | Filter by process instance key |
+| `--scopeKey` | string |  | Filter by scope key |
+| `--fullValue` | boolean |  | Return full variable values (not truncated) |
+| `--iname` | string |  | Case-insensitive filter by name |
+| `--ivalue` | string |  | Case-insensitive filter by value |
 
 </details>
 
 <details>
 <summary><code>user</code></summary>
 
-| Flag         | Type   | Required | Description        |
-| ------------ | ------ | -------- | ------------------ |
-| `--username` | string |          | Filter by username |
-| `--name`     | string |          | Filter by name     |
-| `--email`    | string |          | Filter by email    |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--username` | string |  | Filter by username |
+| `--name` | string |  | Filter by name |
+| `--email` | string |  | Filter by email |
 
 </details>
 
 <details>
 <summary><code>role</code></summary>
 
-| Flag       | Type   | Required | Description       |
-| ---------- | ------ | -------- | ----------------- |
-| `--roleId` | string |          | Filter by role ID |
-| `--name`   | string |          | Filter by name    |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--roleId` | string |  | Filter by role ID |
+| `--name` | string |  | Filter by name |
 
 </details>
 
 <details>
 <summary><code>group</code></summary>
 
-| Flag        | Type   | Required | Description        |
-| ----------- | ------ | -------- | ------------------ |
-| `--groupId` | string |          | Filter by group ID |
-| `--name`    | string |          | Filter by name     |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--groupId` | string |  | Filter by group ID |
+| `--name` | string |  | Filter by name |
 
 </details>
 
 <details>
 <summary><code>tenant</code></summary>
 
-| Flag         | Type   | Required | Description         |
-| ------------ | ------ | -------- | ------------------- |
-| `--tenantId` | string |          | Filter by tenant ID |
-| `--name`     | string |          | Filter by name      |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--tenantId` | string |  | Filter by tenant ID |
+| `--name` | string |  | Filter by name |
 
 </details>
 
 <details>
 <summary><code>authorization</code> (<code>auth</code>)</summary>
 
-| Flag             | Type   | Required | Description             |
-| ---------------- | ------ | -------- | ----------------------- |
-| `--ownerId`      | string |          | Filter by owner ID      |
-| `--ownerType`    | string |          | Filter by owner type    |
-| `--resourceType` | string |          | Filter by resource type |
-| `--resourceId`   | string |          | Filter by resource ID   |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--ownerId` | string |  | Filter by owner ID |
+| `--ownerType` | string |  | Filter by owner type |
+| `--resourceType` | string |  | Filter by resource type |
+| `--resourceId` | string |  | Filter by resource ID |
 
 </details>
 
 <details>
 <summary><code>mapping-rule</code> (<code>mr</code>)</summary>
 
-| Flag              | Type   | Required | Description               |
-| ----------------- | ------ | -------- | ------------------------- |
-| `--mappingRuleId` | string |          | Filter by mapping rule ID |
-| `--name`          | string |          | Filter by name            |
-| `--claimName`     | string |          | Filter by claim name      |
-| `--claimValue`    | string |          | Filter by claim value     |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--mappingRuleId` | string |  | Filter by mapping rule ID |
+| `--name` | string |  | Filter by name |
+| `--claimName` | string |  | Filter by claim name |
+| `--claimValue` | string |  | Filter by claim value |
 
 </details>
 
 <details>
 <summary><code>wait-state</code> (<code>ws</code>)</summary>
 
-| Flag                              | Type   | Required | Description                                                                   |
-| --------------------------------- | ------ | -------- | ----------------------------------------------------------------------------- |
-| `--processInstanceKey` / `-k`     | string |          | Filter by process instance key                                                |
-| `--rootProcessInstanceKey` / `-r` | string |          | Filter by root process instance key                                           |
-| `--elementInstanceKey` / `-e`     | string |          | Filter by element instance key                                                |
-| `--elementId`                     | string |          | Filter by element ID (supports wildcards, e.g. `*Task*`)                      |
-| `--elementType`                   | string |          | Filter by BPMN element type (e.g. SERVICE_TASK, USER_TASK, CALL_ACTIVITY)     |
-| `--waitStateType`                 | string |          | Filter by wait state type (JOB, MESSAGE, TIMER, CONDITION, USER_TASK, SIGNAL) |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--processInstanceKey` / `-k` | string |  | Filter by process instance key |
+| `--rootProcessInstanceKey` / `-r` | string |  | Filter by root process instance key |
+| `--elementInstanceKey` / `-e` | string |  | Filter by element instance key |
+| `--elementId` | string |  | Filter by element ID (supports wildcards, e.g. `*Task*`) |
+| `--elementType` | string |  | Filter by BPMN element type (e.g. SERVICE_TASK, USER_TASK, CALL_ACTIVITY) |
+| `--waitStateType` | string |  | Filter by wait state type (JOB, MESSAGE, TIMER, CONDITION, USER_TASK, SIGNAL) |
+
+</details>
+
+<details>
+<summary><code>element-instance</code> (<code>ei</code>)</summary>
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--processInstanceKey` / `-k` | string |  | Filter by process instance key |
+| `--processDefinitionKey` | string |  | Filter by process definition key |
+| `--elementId` | string |  | Filter by element ID (supports wildcards on Camunda 8.10+, e.g. `*Task*`) |
+| `--elementType` | string |  | Filter by BPMN element type (e.g. SERVICE_TASK, USER_TASK, CALL_ACTIVITY) |
+| `--state` | string |  | Filter by state (ACTIVE, COMPLETED, TERMINATED) |
+
+</details>
+
+<details>
+<summary><code>message-subscription</code></summary>
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--processInstanceKey` / `-k` | string |  | Filter by process instance key |
+| `--messageName` | string |  | Filter by message name (supports wildcards) |
+| `--correlationKey` | string |  | Filter by correlation key (supports wildcards) |
+| `--state` | string |  | Filter by state (CREATED, CORRELATED, DELETED, MIGRATED) |
 
 </details>
 
@@ -417,6 +444,9 @@ c8ctl search pd --iname='*order*'                           # Case-insensitive s
 c8ctl search ut --iassignee=John                            # Case-insensitive search by assignee
 c8ctl search ws --waitStateType=JOB                         # Search wait states of type JOB
 c8ctl search ws --elementType=SERVICE_TASK                  # Search wait states on service tasks
+c8ctl search ei --processInstanceKey=2251799813685249       # Search the element instances of a process instance
+c8ctl search message-subscriptions --processInstanceKey=2251799813685249  # Search the message subscriptions of a process instance
+c8ctl search inc --processInstanceKey=2251799813685249 --includeCalled  # Search incidents of a process instance and the instances it called
 ```
 
 ---
@@ -445,30 +475,30 @@ Get a resource by key
 <details>
 <summary><code>process-definition</code> (<code>pd</code>)</summary>
 
-| Flag    | Type    | Required | Description                        |
-| ------- | ------- | -------- | ---------------------------------- |
-| `--xml` | boolean |          | Get BPMN XML (process definitions) |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--xml` | boolean |  | Get BPMN XML (process definitions) |
 
 </details>
 
 <details>
 <summary><code>form</code></summary>
 
-| Flag                  | Type    | Required | Description                     |
-| --------------------- | ------- | -------- | ------------------------------- |
-| `--userTask`          | boolean |          | Get form for user task          |
-| `--ut`                | boolean |          | Alias for --userTask            |
-| `--processDefinition` | boolean |          | Get form for process definition |
-| `--pd`                | boolean |          | Alias for --processDefinition   |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--userTask` | boolean |  | Get form for user task |
+| `--ut` | boolean |  | Alias for --userTask |
+| `--processDefinition` | boolean |  | Get form for process definition |
+| `--pd` | boolean |  | Alias for --processDefinition |
 
 </details>
 
 <details>
 <summary><code>process-instance</code> (<code>pi</code>)</summary>
 
-| Flag          | Type    | Required | Description                 |
-| ------------- | ------- | -------- | --------------------------- |
-| `--variables` | boolean |          | Include variables in output |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--variables` | boolean |  | Include variables in output |
 
 </details>
 
@@ -498,83 +528,83 @@ Create a resource (process instance, identity)
 <details>
 <summary><code>process-instance</code> (<code>pi</code>)</summary>
 
-| Flag                    | Type    | Required | Description                                                 |
-| ----------------------- | ------- | -------- | ----------------------------------------------------------- |
-| `--processDefinitionId` | string  |          | Process definition ID (BPMN process ID)                     |
-| `--id`                  | string  |          | Process definition ID (alias for --processDefinitionId)     |
-| `--bpmnProcessId`       | string  |          | BPMN process ID (alias for --processDefinitionId)           |
-| `--businessId`          | string  |          | Business ID for the process instance (Camunda 8.9+)         |
-| `--variables`           | string  |          | JSON variables (or @file.json / @- to read from file/stdin) |
-| `--awaitCompletion`     | boolean |          | Wait for process to complete                                |
-| `--fetchVariables`      | boolean |          | Fetch result variables on completion                        |
-| `--requestTimeout`      | string  |          | Await timeout in milliseconds                               |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--processDefinitionId` | string |  | Process definition ID (BPMN process ID) |
+| `--id` | string |  | Process definition ID (alias for --processDefinitionId) |
+| `--bpmnProcessId` | string |  | BPMN process ID (alias for --processDefinitionId) |
+| `--businessId` | string |  | Business ID for the process instance (Camunda 8.9+) |
+| `--variables` | string |  | JSON variables (or @file.json / @- to read from file/stdin) |
+| `--awaitCompletion` | boolean |  | Wait for process to complete |
+| `--fetchVariables` | boolean |  | Fetch result variables on completion |
+| `--requestTimeout` | string |  | Await timeout in milliseconds |
 
 </details>
 
 <details>
 <summary><code>user</code></summary>
 
-| Flag         | Type   | Required | Description   |
-| ------------ | ------ | -------- | ------------- |
-| `--username` | string |          | Username      |
-| `--name`     | string |          | Display name  |
-| `--email`    | string |          | Email address |
-| `--password` | string |          | Password      |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--username` | string |  | Username |
+| `--name` | string |  | Display name |
+| `--email` | string |  | Email address |
+| `--password` | string |  | Password |
 
 </details>
 
 <details>
 <summary><code>role</code></summary>
 
-| Flag       | Type   | Required | Description  |
-| ---------- | ------ | -------- | ------------ |
-| `--roleId` | string |          | Role ID      |
-| `--name`   | string |          | Display name |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--roleId` | string |  | Role ID |
+| `--name` | string |  | Display name |
 
 </details>
 
 <details>
 <summary><code>group</code></summary>
 
-| Flag        | Type   | Required | Description  |
-| ----------- | ------ | -------- | ------------ |
-| `--groupId` | string |          | Group ID     |
-| `--name`    | string |          | Display name |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--groupId` | string |  | Group ID |
+| `--name` | string |  | Display name |
 
 </details>
 
 <details>
 <summary><code>tenant</code></summary>
 
-| Flag         | Type   | Required | Description  |
-| ------------ | ------ | -------- | ------------ |
-| `--tenantId` | string |          | Tenant ID    |
-| `--name`     | string |          | Display name |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--tenantId` | string |  | Tenant ID |
+| `--name` | string |  | Display name |
 
 </details>
 
 <details>
 <summary><code>mapping-rule</code> (<code>mr</code>)</summary>
 
-| Flag              | Type   | Required | Description     |
-| ----------------- | ------ | -------- | --------------- |
-| `--mappingRuleId` | string |          | Mapping rule ID |
-| `--name`          | string |          | Display name    |
-| `--claimName`     | string |          | Claim name      |
-| `--claimValue`    | string |          | Claim value     |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--mappingRuleId` | string |  | Mapping rule ID |
+| `--name` | string |  | Display name |
+| `--claimName` | string |  | Claim name |
+| `--claimValue` | string |  | Claim value |
 
 </details>
 
 <details>
 <summary><code>authorization</code> (<code>auth</code>)</summary>
 
-| Flag             | Type   | Required | Description                 |
-| ---------------- | ------ | -------- | --------------------------- |
-| `--ownerId`      | string | Yes      | Authorization owner ID      |
-| `--ownerType`    | string | Yes      | Authorization owner type    |
-| `--resourceType` | string | Yes      | Authorization resource type |
-| `--resourceId`   | string | Yes      | Authorization resource ID   |
-| `--permissions`  | string | Yes      | Comma-separated permissions |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--ownerId` | string | Yes | Authorization owner ID |
+| `--ownerType` | string | Yes | Authorization owner type |
+| `--resourceType` | string | Yes | Authorization resource type |
+| `--resourceId` | string | Yes | Authorization resource ID |
+| `--permissions` | string | Yes | Comma-separated permissions |
 
 </details>
 
@@ -645,11 +675,11 @@ Suspend a process instance (Camunda 8.10+) or process definition versions (Camun
 <details>
 <summary><code>process-definition</code> (<code>pd</code>)</summary>
 
-| Flag                        | Type    | Required | Description                                                                       |
-| --------------------------- | ------- | -------- | --------------------------------------------------------------------------------- |
-| `--processDefinitionId`     | string  |          | Select by BPMN process ID instead of key (all versions unless --version is given) |
-| `--tenantId`                | string  |          | Tenant ID (only with --processDefinitionId)                                       |
-| `--includeProcessInstances` | boolean |          | Also suspend or resume the running instances through a batch operation            |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--processDefinitionId` | string |  | Select by BPMN process ID instead of key (all versions unless --version is given) |
+| `--tenantId` | string |  | Tenant ID (only with --processDefinitionId) |
+| `--includeProcessInstances` | boolean |  | Also suspend or resume the running instances through a batch operation |
 
 </details>
 
@@ -680,11 +710,11 @@ Resume a suspended process instance (Camunda 8.10+) or process definition versio
 <details>
 <summary><code>process-definition</code> (<code>pd</code>)</summary>
 
-| Flag                        | Type    | Required | Description                                                                       |
-| --------------------------- | ------- | -------- | --------------------------------------------------------------------------------- |
-| `--processDefinitionId`     | string  |          | Select by BPMN process ID instead of key (all versions unless --version is given) |
-| `--tenantId`                | string  |          | Tenant ID (only with --processDefinitionId)                                       |
-| `--includeProcessInstances` | boolean |          | Also suspend or resume the running instances through a batch operation            |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--processDefinitionId` | string |  | Select by BPMN process ID instead of key (all versions unless --version is given) |
+| `--tenantId` | string |  | Tenant ID (only with --processDefinitionId) |
+| `--includeProcessInstances` | boolean |  | Also suspend or resume the running instances through a batch operation |
 
 </details>
 
@@ -711,11 +741,11 @@ Migrate a process instance, or all active instances of a definition (batch), to 
 
 **Flags:**
 
-| Flag                           | Type   | Required | Description                                                                                            |
-| ------------------------------ | ------ | -------- | ------------------------------------------------------------------------------------------------------ |
-| `--targetProcessDefinitionKey` | string | Yes      | Key of the process definition to migrate to                                                            |
-| `--map`                        | string |          | Element mapping as sourceElementId=targetElementId (repeatable)                                        |
-| `--processDefinitionKey`       | string |          | Batch mode: migrate all active instances of this source process definition key (omit the instance key) |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--targetProcessDefinitionKey` | string | Yes | Key of the process definition to migrate to |
+| `--map` | string |  | Element mapping as sourceElementId=targetElementId (repeatable) |
+| `--processDefinitionKey` | string |  | Batch mode: migrate all active instances of this source process definition key (omit the instance key) |
 
 **Examples:**
 
@@ -739,14 +769,14 @@ Modify a running process instance by activating elements, terminating element in
 
 **Flags:**
 
-| Flag                     | Type   | Required | Description                                                                                                                           |
-| ------------------------ | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `--activate`             | string |          | Element ID to activate (repeatable)                                                                                                   |
-| `--terminate`            | string |          | Element instance key, or element ID for all its active instances (Camunda 8.9+), to terminate (repeatable)                            |
-| `--move`                 | string |          | Move as sourceElementId=targetElementId, or sourceElementInstanceKey=targetElementId (repeatable; Camunda 8.9+ for a single instance) |
-| `--instructions`         | string |          | Full modification instructions as JSON (or @file.json / @- to read from file/stdin), for ancestor scopes and variables                |
-| `--processDefinitionKey` | string |          | Batch mode: move tokens in all active instances of this process definition key (omit the instance key; --move by element ID only)     |
-| `--operationReference`   | string |          | Optional operation reference (positive integer)                                                                                       |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--activate` | string |  | Element ID to activate (repeatable) |
+| `--terminate` | string |  | Element instance key, or element ID for all its active instances (Camunda 8.9+), to terminate (repeatable) |
+| `--move` | string |  | Move as sourceElementId=targetElementId, or sourceElementInstanceKey=targetElementId (repeatable; Camunda 8.9+ for a single instance) |
+| `--instructions` | string |  | Full modification instructions as JSON (or @file.json / @- to read from file/stdin), for ancestor scopes and variables |
+| `--processDefinitionKey` | string |  | Batch mode: move tokens in all active instances of this process definition key (omit the instance key; --move by element ID only) |
+| `--operationReference` | string |  | Optional operation reference (positive integer) |
 
 **Examples:**
 
@@ -766,15 +796,15 @@ Create and await process instance completion (server-side waiting)
 
 **Flags:**
 
-| Flag                    | Type    | Required | Description                                                 |
-| ----------------------- | ------- | -------- | ----------------------------------------------------------- |
-| `--processDefinitionId` | string  |          | Process definition ID (BPMN process ID)                     |
-| `--id`                  | string  |          | Process definition ID (alias for --processDefinitionId)     |
-| `--bpmnProcessId`       | string  |          | BPMN process ID (alias for --processDefinitionId)           |
-| `--businessId`          | string  |          | Business ID for the process instance (Camunda 8.9+)         |
-| `--variables`           | string  |          | JSON variables (or @file.json / @- to read from file/stdin) |
-| `--fetchVariables`      | boolean |          | Fetch result variables on completion                        |
-| `--requestTimeout`      | string  |          | Await timeout in milliseconds                               |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--processDefinitionId` | string |  | Process definition ID (BPMN process ID) |
+| `--id` | string |  | Process definition ID (alias for --processDefinitionId) |
+| `--bpmnProcessId` | string |  | BPMN process ID (alias for --processDefinitionId) |
+| `--businessId` | string |  | Business ID for the process instance (Camunda 8.9+) |
+| `--variables` | string |  | JSON variables (or @file.json / @- to read from file/stdin) |
+| `--fetchVariables` | boolean |  | Fetch result variables on completion |
+| `--requestTimeout` | string |  | Await timeout in milliseconds |
 
 **Examples:**
 
@@ -799,9 +829,9 @@ Complete a user task or job
 
 **Flags:**
 
-| Flag          | Type   | Required | Description                                                 |
-| ------------- | ------ | -------- | ----------------------------------------------------------- |
-| `--variables` | string |          | JSON variables (or @file.json / @- to read from file/stdin) |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--variables` | string |  | JSON variables (or @file.json / @- to read from file/stdin) |
 
 ---
 
@@ -817,10 +847,10 @@ Mark a job as failed with optional error message and retry count
 
 **Flags:**
 
-| Flag             | Type   | Required | Description       |
-| ---------------- | ------ | -------- | ----------------- |
-| `--retries`      | string |          | Remaining retries |
-| `--errorMessage` | string |          | Error message     |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--retries` | string |  | Remaining retries |
+| `--errorMessage` | string |  | Error message |
 
 ---
 
@@ -836,11 +866,11 @@ Update the retries or timeout of a job. At least one of --retries or --timeout m
 
 **Flags:**
 
-| Flag                   | Type   | Required | Description                                 |
-| ---------------------- | ------ | -------- | ------------------------------------------- |
-| `--retries`            | string |          | New number of retries for the job           |
-| `--timeout`            | string |          | New job timeout in milliseconds             |
-| `--operationReference` | string |          | Optional operation reference (long integer) |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--retries` | string |  | New number of retries for the job |
+| `--timeout` | string |  | New job timeout in milliseconds |
+| `--operationReference` | string |  | Optional operation reference (long integer) |
 
 **Examples:**
 
@@ -863,13 +893,13 @@ Activate jobs of a specific type for processing
 
 **Flags:**
 
-| Flag                  | Type    | Required | Description                                                                   |
-| --------------------- | ------- | -------- | ----------------------------------------------------------------------------- |
-| `--maxJobsToActivate` | string  |          | Maximum number of jobs to activate                                            |
-| `--timeout`           | string  |          | Job timeout in milliseconds                                                   |
-| `--worker`            | string  |          | Worker name                                                                   |
-| `--customHeaders`     | boolean |          | Include custom headers in output                                              |
-| `--fetchVariable`     | string  |          | Comma-separated variable names to fetch from the server and include in output |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--maxJobsToActivate` | string |  | Maximum number of jobs to activate |
+| `--timeout` | string |  | Job timeout in milliseconds |
+| `--worker` | string |  | Worker name |
+| `--customHeaders` | boolean |  | Include custom headers in output |
+| `--fetchVariable` | string |  | Comma-separated variable names to fetch from the server and include in output |
 
 ---
 
@@ -897,11 +927,11 @@ Publish a message for message correlation
 
 **Flags:**
 
-| Flag               | Type   | Required | Description                                                 |
-| ------------------ | ------ | -------- | ----------------------------------------------------------- |
-| `--correlationKey` | string |          | Correlation key                                             |
-| `--variables`      | string |          | JSON variables (or @file.json / @- to read from file/stdin) |
-| `--timeToLive`     | string |          | Time to live in milliseconds                                |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--correlationKey` | string |  | Correlation key |
+| `--variables` | string |  | JSON variables (or @file.json / @- to read from file/stdin) |
+| `--timeToLive` | string |  | Time to live in milliseconds |
 
 ---
 
@@ -917,10 +947,10 @@ Correlate a message synchronously (fails if no subscription matches; use publish
 
 **Flags:**
 
-| Flag               | Type   | Required | Description                                                 |
-| ------------------ | ------ | -------- | ----------------------------------------------------------- |
-| `--correlationKey` | string | Yes      | Correlation key                                             |
-| `--variables`      | string |          | JSON variables (or @file.json / @- to read from file/stdin) |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--correlationKey` | string | Yes | Correlation key |
+| `--variables` | string |  | JSON variables (or @file.json / @- to read from file/stdin) |
 
 ---
 
@@ -938,10 +968,10 @@ Set variables on an element instance (process instance or flow element scope). V
 
 **Flags:**
 
-| Flag          | Type    | Required | Description                                                                            |
-| ------------- | ------- | -------- | -------------------------------------------------------------------------------------- |
-| `--variables` | string  | Yes      | JSON object of variables to set, or @file.json / @- to read from file/stdin (required) |
-| `--local`     | boolean |          | Set variables in local scope only (default: propagate to outermost scope)              |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--variables` | string | Yes | JSON object of variables to set, or @file.json / @- to read from file/stdin (required) |
+| `--local` | boolean |  | Set variables in local scope only (default: propagate to outermost scope) |
 
 **Examples:**
 
@@ -960,11 +990,11 @@ Deploy files to Camunda (auto-discovers deployable files in directories). When d
 
 **Flags:**
 
-| Flag               | Type    | Required | Description                                                                                                                                                   |
-| ------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--force`          | boolean |          | Deploy any file type, ignoring the default extension allow-list                                                                                               |
-| `--extensions`     | string  |          | Comma-separated list of additional file extensions to include when scanning directories (e.g. .md,.txt). Explicit file paths bypass the extension allow-list. |
-| `--all-extensions` | boolean |          | Include all server-supported file extensions during directory discovery                                                                                       |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--force` | boolean |  | Deploy any file type, ignoring the default extension allow-list |
+| `--extensions` | string |  | Comma-separated list of additional file extensions to include when scanning directories (e.g. .md,.txt). Explicit file paths bypass the extension allow-list. |
+| `--all-extensions` | boolean |  | Include all server-supported file extensions during directory discovery |
 
 **Examples:**
 
@@ -983,11 +1013,11 @@ Deploy and start a process instance from a BPMN file
 
 **Flags:**
 
-| Flag           | Type    | Required | Description                                                     |
-| -------------- | ------- | -------- | --------------------------------------------------------------- |
-| `--businessId` | string  |          | Business ID for the process instance (Camunda 8.9+)             |
-| `--variables`  | string  |          | JSON variables (or @file.json / @- to read from file/stdin)     |
-| `--force`      | boolean |          | Deploy any file type, ignoring the default extension allow-list |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--businessId` | string |  | Business ID for the process instance (Camunda 8.9+) |
+| `--variables` | string |  | JSON variables (or @file.json / @- to read from file/stdin) |
+| `--force` | boolean |  | Deploy any file type, ignoring the default extension allow-list |
 
 **Examples:**
 
@@ -1014,12 +1044,12 @@ Assign a resource to a target (--to-user, --to-group, etc.)
 
 **Flags:**
 
-| Flag                | Type   | Required | Description            |
-| ------------------- | ------ | -------- | ---------------------- |
-| `--to-user`         | string |          | Target user ID         |
-| `--to-group`        | string |          | Target group ID        |
-| `--to-tenant`       | string |          | Target tenant ID       |
-| `--to-mapping-rule` | string |          | Target mapping rule ID |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--to-user` | string |  | Target user ID |
+| `--to-group` | string |  | Target group ID |
+| `--to-tenant` | string |  | Target tenant ID |
+| `--to-mapping-rule` | string |  | Target mapping rule ID |
 
 **Examples:**
 
@@ -1046,12 +1076,12 @@ Unassign a resource from a target (--from-user, --from-group, etc.)
 
 **Flags:**
 
-| Flag                  | Type   | Required | Description            |
-| --------------------- | ------ | -------- | ---------------------- |
-| `--from-user`         | string |          | Source user ID         |
-| `--from-group`        | string |          | Source group ID        |
-| `--from-tenant`       | string |          | Source tenant ID       |
-| `--from-mapping-rule` | string |          | Source mapping rule ID |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--from-user` | string |  | Source user ID |
+| `--from-group` | string |  | Source group ID |
+| `--from-tenant` | string |  | Source tenant ID |
+| `--from-mapping-rule` | string |  | Source mapping rule ID |
 
 **Examples:**
 
@@ -1071,14 +1101,14 @@ Watch files for changes and auto-deploy
 
 **Flags:**
 
-| Flag                    | Type    | Required | Description                                                                                        |
-| ----------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `--force`               | boolean |          | Continue watching after all deployment errors                                                      |
-| `--extensions`          | string  |          | Comma-separated list of additional file extensions to watch (merged with defaults, e.g. .md,.txt)  |
-| `--all-extensions`      | boolean |          | Watch all server-supported file extensions                                                         |
-| `--project`             | boolean |          | Watch and deploy the entire Camunda project (requires camunda.json or .process-application marker) |
-| `--process-application` | boolean |          | Alias for --project (deprecated)                                                                   |
-| `--pa`                  | boolean |          | Alias for --project (deprecated)                                                                   |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--force` | boolean |  | Continue watching after all deployment errors |
+| `--extensions` | string |  | Comma-separated list of additional file extensions to watch (merged with defaults, e.g. .md,.txt) |
+| `--all-extensions` | boolean |  | Watch all server-supported file extensions |
+| `--project` | boolean |  | Watch and deploy the entire Camunda project (requires camunda.json or .process-application marker) |
+| `--process-application` | boolean |  | Alias for --project (deprecated) |
+| `--pa` | boolean |  | Alias for --project (deprecated) |
 
 **Examples:**
 
@@ -1118,21 +1148,21 @@ Add a profile
 
 **Flags:**
 
-| Flag                | Type    | Required | Description                                                                                              |
-| ------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `--baseUrl`         | string  |          | Cluster base URL                                                                                         |
-| `--clientId`        | string  |          | OAuth client ID                                                                                          |
-| `--clientSecret`    | string  |          | OAuth client secret                                                                                      |
-| `--audience`        | string  |          | OAuth audience                                                                                           |
-| `--oAuthUrl`        | string  |          | OAuth token URL                                                                                          |
-| `--scope`           | string  |          | OAuth scope (space-separated)                                                                            |
-| `--defaultTenantId` | string  |          | Default tenant ID                                                                                        |
-| `--username`        | string  |          | Basic authentication username                                                                            |
-| `--password`        | string  |          | Basic authentication password                                                                            |
-| `--from-file`       | string  |          | Import from .env file                                                                                    |
-| `--from-env`        | boolean |          | Import from environment variables                                                                        |
-| `--header`          | string  |          | Custom HTTP header attached to every request made under this profile (format: "Name: value", repeatable) |
-| `--exactBaseUrl`    | boolean |          | Use --baseUrl exactly as given for every request, without appending /v2                                  |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--baseUrl` | string |  | Cluster base URL |
+| `--clientId` | string |  | OAuth client ID |
+| `--clientSecret` | string |  | OAuth client secret |
+| `--audience` | string |  | OAuth audience |
+| `--oAuthUrl` | string |  | OAuth token URL |
+| `--scope` | string |  | OAuth scope (space-separated) |
+| `--defaultTenantId` | string |  | Default tenant ID |
+| `--username` | string |  | Basic authentication username |
+| `--password` | string |  | Basic authentication password |
+| `--from-file` | string |  | Import from .env file |
+| `--from-env` | boolean |  | Import from environment variables |
+| `--header` | string |  | Custom HTTP header attached to every request made under this profile (format: "Name: value", repeatable) |
+| `--exactBaseUrl` | boolean |  | Use --baseUrl exactly as given for every request, without appending /v2 |
 
 ---
 
@@ -1152,9 +1182,9 @@ Remove a profile (alias: rm)
 
 **Flags:**
 
-| Flag     | Type    | Required | Description          |
-| -------- | ------- | -------- | -------------------- |
-| `--none` | boolean |          | Clear active profile |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--none` | boolean |  | Clear active profile |
 
 ---
 
@@ -1172,9 +1202,9 @@ Load a c8ctl plugin (npm registry or URL)
 
 **Flags:**
 
-| Flag     | Type   | Required | Description          |
-| -------- | ------ | -------- | -------------------- |
-| `--from` | string |          | Load plugin from URL |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--from` | string |  | Load plugin from URL |
 
 **Examples:**
 
@@ -1201,9 +1231,9 @@ Unload a c8ctl plugin (npm uninstall wrapper)
 
 **Flags:**
 
-| Flag      | Type    | Required | Description                       |
-| --------- | ------- | -------- | --------------------------------- |
-| `--force` | boolean |          | Force unload without confirmation |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--force` | boolean |  | Force unload without confirmation |
 
 ---
 
@@ -1304,9 +1334,9 @@ Set active profile or tenant
 
 **Flags:**
 
-| Flag     | Type    | Required | Description                 |
-| -------- | ------- | -------- | --------------------------- |
-| `--none` | boolean |          | Clear active profile/tenant |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--none` | boolean |  | Clear active profile/tenant |
 
 **Examples:**
 
@@ -1345,9 +1375,9 @@ Generate shell completion script
 <details>
 <summary><code>install</code></summary>
 
-| Flag      | Type   | Required | Description                                        |
-| --------- | ------ | -------- | -------------------------------------------------- |
-| `--shell` | string |          | Shell to install completions for (bash, zsh, fish) |
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--shell` | string |  | Shell to install completions for (bash, zsh, fish) |
 
 </details>
 
@@ -1358,6 +1388,409 @@ c8ctl completion bash                                       # Generate bash comp
 c8ctl completion install                                    # Auto-detect shell and install completions (auto-refreshes on upgrade)
 c8ctl completion install --shell zsh                        # Install completions for a specific shell
 ```
+
+---
+
+### `cluster-api`
+
+Call any Orchestration Cluster API operation; run 'c8ctl cluster-api --help' for the list
+
+**Usage:** `c8ctl cluster-api <command> [args]`
+
+**Flags:**
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--body` | string |  | Request body as JSON, or @<file> to read it from a file (operations with a body) |
+| `--file` | string |  | File to upload, repeatable (multipart operations: deployment create, document create, documents create) |
+| `--physicalTenantId` | string |  | Query parameter of restoreAsClusterAdmin, changeClusterModeAsClusterAdmin, deleteHistoryBackupAsClusterAdmin, getHistoryBackupAsClusterAdmin, takeHistoryBackupAsClusterAdmin, listHistoryBackupsAsClusterAdmin, deleteRuntimeBackupAsClusterAdmin, getRuntimeBackupAsClusterAdmin, takeRuntimeBackupAsClusterAdmin, deleteRuntimeBackupStateAsClusterAdmin, getRuntimeBackupStateAsClusterAdmin, syncRuntimeBackupStateAsClusterAdmin, listRuntimeBackupsAsClusterAdmin |
+| `--dryRun` | string |  | Query parameter of restoreAsClusterAdmin, changeClusterMode, changeClusterModeAsClusterAdmin, triggerClusterRebalance, restore |
+| `--soft` | string |  | Query parameter of pauseClusterExporting, pauseExporting |
+| `--mode` | string |  | Query parameter of changeClusterMode, changeClusterModeAsClusterAdmin |
+| `--truncateValues` | string |  | Query parameter of searchClusterVariables, searchUserTaskEffectiveVariables, searchUserTaskVariables, searchVariableHistory, searchVariables |
+| `--storeId` | string |  | Query parameter of createDocument, deleteDocument, getDocument, createDocumentLink, createDocuments |
+| `--documentId` | string |  | Query parameter of createDocument |
+| `--contentHash` | string |  | Query parameter of getDocument, createDocumentLink |
+| `--from` | string |  | Query parameter of getGlobalJobStatistics |
+| `--to` | string |  | Query parameter of getGlobalJobStatistics |
+| `--jobType` | string |  | Query parameter of getGlobalJobStatistics |
+| `--prefix` | string |  | Query parameter of listHistoryBackups, listHistoryBackupsAsClusterAdmin, listRuntimeBackups, listRuntimeBackupsAsClusterAdmin |
+| `--query-verbose` | string |  | Query parameter of listHistoryBackups, listHistoryBackupsAsClusterAdmin |
+| `--startTime` | string |  | Query parameter of getUsageMetrics |
+| `--endTime` | string |  | Query parameter of getUsageMetrics |
+| `--tenantId` | string |  | Query parameter of getUsageMetrics |
+| `--withTenants` | string |  | Query parameter of getUsageMetrics |
+
+**Examples:**
+
+```bash
+c8ctl cluster-api process-instance get 2251799813685249     # Call an API operation directly (JSON output)
+```
+
+Each command is generated from the SDK's spec metadata: path parameters are positionals, query parameters are flags, `--body` takes the request body as JSON (or `@file`), `--file` uploads a file to a multipart operation (repeatable). JSON responses print as JSON; XML or text responses (such as `process-definition-xml get`) print raw, and binary responses (such as `document get`) are written as bytes to stdout, so redirect them to a file. The client's default tenant is filled in where the API takes one. `--dry-run` previews the request.
+
+**Generated commands:**
+
+| Command | Operation | Summary |
+|---------|-----------|---------|
+| `c8ctl cluster-api ad-hoc-sub-process-activities activate <adHocSubProcessInstanceKey>` | `activateAdHocSubProcessActivities` | Activate activities within an ad-hoc sub-process |
+| `c8ctl cluster-api admin-user create` | `createAdminUser` | Create admin user |
+| `c8ctl cluster-api agent-definition get <agentDefinitionKey>` | `getAgentDefinition` | Get agent definition |
+| `c8ctl cluster-api agent-definitions search` | `searchAgentDefinitions` | Search agent definitions |
+| `c8ctl cluster-api agent-instance create` | `createAgentInstance` | Create agent instance |
+| `c8ctl cluster-api agent-instance get <agentInstanceKey>` | `getAgentInstance` | Get agent instance |
+| `c8ctl cluster-api agent-instance update <agentInstanceKey>` | `updateAgentInstance` | Update agent instance |
+| `c8ctl cluster-api agent-instance-history search <agentInstanceKey>` | `searchAgentInstanceHistory` | Search agent instance history |
+| `c8ctl cluster-api agent-instances search` | `searchAgentInstances` | Search agent instances |
+| `c8ctl cluster-api as-cluster-admin restore` | `restoreAsClusterAdmin` | Restore one or every physical tenant from a backup |
+| `c8ctl cluster-api audit-log get <auditLogKey>` | `getAuditLog` | Get audit log |
+| `c8ctl cluster-api audit-logs search` | `searchAuditLogs` | Search audit logs |
+| `c8ctl cluster-api authentication get` | `getAuthentication` | Get current user |
+| `c8ctl cluster-api authorization create` | `createAuthorization` | Create authorization |
+| `c8ctl cluster-api authorization delete <authorizationKey>` | `deleteAuthorization` | Delete authorization |
+| `c8ctl cluster-api authorization get <authorizationKey>` | `getAuthorization` | Get authorization |
+| `c8ctl cluster-api authorization update <authorizationKey>` | `updateAuthorization` | Update authorization |
+| `c8ctl cluster-api authorizations search` | `searchAuthorizations` | Search authorizations |
+| `c8ctl cluster-api batch-operation cancel <batchOperationKey>` | `cancelBatchOperation` | Cancel Batch operation |
+| `c8ctl cluster-api batch-operation get <batchOperationKey>` | `getBatchOperation` | Get batch operation |
+| `c8ctl cluster-api batch-operation resume <batchOperationKey>` | `resumeBatchOperation` | Resume Batch operation |
+| `c8ctl cluster-api batch-operation suspend <batchOperationKey>` | `suspendBatchOperation` | Suspend Batch operation |
+| `c8ctl cluster-api batch-operation-items search` | `searchBatchOperationItems` | Search batch operation items |
+| `c8ctl cluster-api batch-operations search` | `searchBatchOperations` | Search batch operations |
+| `c8ctl cluster-api client-from-group unassign <groupId> <clientId>` | `unassignClientFromGroup` | Unassign a client from a group |
+| `c8ctl cluster-api client-from-tenant unassign <tenantId> <clientId>` | `unassignClientFromTenant` | Unassign a client from a tenant |
+| `c8ctl cluster-api client-to-group assign <groupId> <clientId>` | `assignClientToGroup` | Assign a client to a group |
+| `c8ctl cluster-api client-to-tenant assign <tenantId> <clientId>` | `assignClientToTenant` | Assign a client to a tenant |
+| `c8ctl cluster-api clients-for-group search <groupId>` | `searchClientsForGroup` | Search group clients |
+| `c8ctl cluster-api clients-for-role search <roleId>` | `searchClientsForRole` | Search role clients |
+| `c8ctl cluster-api clients-for-tenant search <tenantId>` | `searchClientsForTenant` | Search clients for tenant |
+| `c8ctl cluster-api clock add` | `addClock` | Add time to internal clock |
+| `c8ctl cluster-api clock get` | `getClock` | Get internal clock |
+| `c8ctl cluster-api clock pin` | `pinClock` | Pin internal clock (alpha) |
+| `c8ctl cluster-api clock reset` | `resetClock` | Reset internal clock (alpha) |
+| `c8ctl cluster-api cluster-exporting pause` | `pauseClusterExporting` | Pause exporting across the whole cluster |
+| `c8ctl cluster-api cluster-exporting resume` | `resumeClusterExporting` | Resume exporting across the whole cluster |
+| `c8ctl cluster-api cluster-exporting-status get` | `getClusterExportingStatus` | Get exporting status of the whole cluster |
+| `c8ctl cluster-api cluster-mode change` | `changeClusterMode` | Change cluster mode |
+| `c8ctl cluster-api cluster-mode-as-cluster-admin change` | `changeClusterModeAsClusterAdmin` | Change the cluster mode of one or every physical tenant |
+| `c8ctl cluster-api cluster-rebalance cancel` | `cancelClusterRebalance` | Stop the running rebalance |
+| `c8ctl cluster-api cluster-rebalance get` | `getClusterRebalance` | Report the cluster's current leadership balance |
+| `c8ctl cluster-api cluster-rebalance trigger` | `triggerClusterRebalance` | Trigger a cluster-wide leadership rebalance |
+| `c8ctl cluster-api cluster-status get` | `getClusterStatus` | Get the status of the whole cluster |
+| `c8ctl cluster-api cluster-topology get` | `getClusterTopology` | Get the topology of the whole cluster |
+| `c8ctl cluster-api cluster-upgrade-status get` | `getClusterUpgradeStatus` | Get the upgrade-readiness status of the whole cluster |
+| `c8ctl cluster-api cluster-variables search` | `searchClusterVariables` |  |
+| `c8ctl cluster-api conditionals evaluate` | `evaluateConditionals` | Evaluate root level conditional start events |
+| `c8ctl cluster-api correlated-message-subscriptions search` | `searchCorrelatedMessageSubscriptions` | Search correlated message subscriptions |
+| `c8ctl cluster-api decision evaluate` | `evaluateDecision` | Evaluate decision |
+| `c8ctl cluster-api decision-definition get <decisionDefinitionKey>` | `getDecisionDefinition` | Get decision definition |
+| `c8ctl cluster-api decision-definition-xml get <decisionDefinitionKey>` | `getDecisionDefinitionXML` | Get decision definition XML |
+| `c8ctl cluster-api decision-definitions search` | `searchDecisionDefinitions` | Search decision definitions |
+| `c8ctl cluster-api decision-instance delete <decisionEvaluationKey>` | `deleteDecisionInstance` | Delete decision instance |
+| `c8ctl cluster-api decision-instance get <decisionEvaluationInstanceKey>` | `getDecisionInstance` | Get decision instance |
+| `c8ctl cluster-api decision-instances search` | `searchDecisionInstances` | Search decision instances |
+| `c8ctl cluster-api decision-instances-batch-operation delete` | `deleteDecisionInstancesBatchOperation` | Delete decision instances (batch) |
+| `c8ctl cluster-api decision-requirements get <decisionRequirementsKey>` | `getDecisionRequirements` | Get decision requirements |
+| `c8ctl cluster-api decision-requirements search` | `searchDecisionRequirements` | Search decision requirements |
+| `c8ctl cluster-api decision-requirements-xml get <decisionRequirementsKey>` | `getDecisionRequirementsXML` | Get decision requirements XML |
+| `c8ctl cluster-api deployment create` | `createDeployment` | Deploy resources |
+| `c8ctl cluster-api document create` | `createDocument` | Upload document |
+| `c8ctl cluster-api document delete <documentId>` | `deleteDocument` | Delete document |
+| `c8ctl cluster-api document get <documentId>` | `getDocument` | Download document |
+| `c8ctl cluster-api document-link create <documentId>` | `createDocumentLink` | Create document link |
+| `c8ctl cluster-api documents create` | `createDocuments` | Upload multiple documents |
+| `c8ctl cluster-api element-instance get <elementInstanceKey>` | `getElementInstance` | Get element instance |
+| `c8ctl cluster-api element-instance-incidents search <elementInstanceKey>` | `searchElementInstanceIncidents` | Search for incidents of a specific element instance |
+| `c8ctl cluster-api element-instance-variables create <elementInstanceKey>` | `createElementInstanceVariables` | Update element instance variables |
+| `c8ctl cluster-api element-instance-wait-states search` | `searchElementInstanceWaitStates` | Search element instance wait states |
+| `c8ctl cluster-api element-instances search` | `searchElementInstances` | Search element instances |
+| `c8ctl cluster-api exporting pause` | `pauseExporting` | Pause exporting |
+| `c8ctl cluster-api exporting resume` | `resumeExporting` | Resume exporting |
+| `c8ctl cluster-api exporting-status get` | `getExportingStatus` | Get exporting status |
+| `c8ctl cluster-api expression evaluate` | `evaluateExpression` | Evaluate an expression |
+| `c8ctl cluster-api form-by-key get <formKey>` | `getFormByKey` | Get form by key |
+| `c8ctl cluster-api global-cluster-variable create` | `createGlobalClusterVariable` | Create a global-scoped cluster variable |
+| `c8ctl cluster-api global-cluster-variable delete <name>` | `deleteGlobalClusterVariable` | Delete a global-scoped cluster variable |
+| `c8ctl cluster-api global-cluster-variable get <name>` | `getGlobalClusterVariable` | Get a global-scoped cluster variable |
+| `c8ctl cluster-api global-cluster-variable update <name>` | `updateGlobalClusterVariable` | Update a global-scoped cluster variable |
+| `c8ctl cluster-api global-job-statistics get` | `getGlobalJobStatistics` | Global job statistics |
+| `c8ctl cluster-api global-task-listener create` | `createGlobalTaskListener` | Create global user task listener |
+| `c8ctl cluster-api global-task-listener delete <id>` | `deleteGlobalTaskListener` | Delete global user task listener |
+| `c8ctl cluster-api global-task-listener get <id>` | `getGlobalTaskListener` | Get global user task listener |
+| `c8ctl cluster-api global-task-listener update <id>` | `updateGlobalTaskListener` | Update global user task listener |
+| `c8ctl cluster-api global-task-listeners search` | `searchGlobalTaskListeners` | Search global user task listeners |
+| `c8ctl cluster-api group create` | `createGroup` | Create group |
+| `c8ctl cluster-api group delete <groupId>` | `deleteGroup` | Delete group |
+| `c8ctl cluster-api group get <groupId>` | `getGroup` | Get group |
+| `c8ctl cluster-api group update <groupId>` | `updateGroup` | Update group |
+| `c8ctl cluster-api group-from-tenant unassign <tenantId> <groupId>` | `unassignGroupFromTenant` | Unassign a group from a tenant |
+| `c8ctl cluster-api group-ids-for-tenant search <tenantId>` | `searchGroupIdsForTenant` | Search groups for tenant |
+| `c8ctl cluster-api group-to-tenant assign <tenantId> <groupId>` | `assignGroupToTenant` | Assign a group to a tenant |
+| `c8ctl cluster-api groups search` | `searchGroups` | Search groups |
+| `c8ctl cluster-api groups-for-role search <roleId>` | `searchGroupsForRole` | Search role groups |
+| `c8ctl cluster-api history-backup delete <backupId>` | `deleteHistoryBackup` | Delete history backup |
+| `c8ctl cluster-api history-backup get <backupId>` | `getHistoryBackup` | Get history backup |
+| `c8ctl cluster-api history-backup take` | `takeHistoryBackup` | Take a history backup |
+| `c8ctl cluster-api history-backup-as-cluster-admin delete <backupId>` | `deleteHistoryBackupAsClusterAdmin` | Delete a history backup across physical tenants |
+| `c8ctl cluster-api history-backup-as-cluster-admin get <backupId>` | `getHistoryBackupAsClusterAdmin` | Get a history backup across physical tenants |
+| `c8ctl cluster-api history-backup-as-cluster-admin take` | `takeHistoryBackupAsClusterAdmin` | Take a history backup on one or every physical tenant |
+| `c8ctl cluster-api history-backups list` | `listHistoryBackups` | List history backups |
+| `c8ctl cluster-api history-backups-as-cluster-admin list` | `listHistoryBackupsAsClusterAdmin` | List history backups across physical tenants |
+| `c8ctl cluster-api incident get <incidentKey>` | `getIncident` | Get incident |
+| `c8ctl cluster-api incident resolve <incidentKey>` | `resolveIncident` | Resolve incident |
+| `c8ctl cluster-api incidents search` | `searchIncidents` | Search incidents |
+| `c8ctl cluster-api incidents-batch-operation resolve` | `resolveIncidentsBatchOperation` | Resolve related incidents (batch) |
+| `c8ctl cluster-api job complete <jobKey>` | `completeJob` | Complete job |
+| `c8ctl cluster-api job fail <jobKey>` | `failJob` | Fail job |
+| `c8ctl cluster-api job update <jobKey>` | `updateJob` | Update job |
+| `c8ctl cluster-api job-error throw <jobKey>` | `throwJobError` | Throw error for job |
+| `c8ctl cluster-api job-error-statistics get` | `getJobErrorStatistics` | Get error metrics for a job type |
+| `c8ctl cluster-api job-time-series-statistics get` | `getJobTimeSeriesStatistics` | Get time-series metrics for a job type |
+| `c8ctl cluster-api job-type-statistics get` | `getJobTypeStatistics` | Get job statistics by type |
+| `c8ctl cluster-api job-worker-statistics get` | `getJobWorkerStatistics` | Get job statistics by worker |
+| `c8ctl cluster-api jobs activate` | `activateJobs` | Activate jobs |
+| `c8ctl cluster-api jobs search` | `searchJobs` | Search jobs |
+| `c8ctl cluster-api jobs-batch-operation update` | `updateJobsBatchOperation` | Update jobs (batch) |
+| `c8ctl cluster-api license get` | `getLicense` | Get license status |
+| `c8ctl cluster-api mapping-rule create` | `createMappingRule` | Create mapping rule |
+| `c8ctl cluster-api mapping-rule delete <mappingRuleId>` | `deleteMappingRule` | Delete a mapping rule |
+| `c8ctl cluster-api mapping-rule get <mappingRuleId>` | `getMappingRule` | Get a mapping rule |
+| `c8ctl cluster-api mapping-rule search` | `searchMappingRule` | Search mapping rules |
+| `c8ctl cluster-api mapping-rule update <mappingRuleId>` | `updateMappingRule` | Update mapping rule |
+| `c8ctl cluster-api mapping-rule-from-group unassign <groupId> <mappingRuleId>` | `unassignMappingRuleFromGroup` | Unassign a mapping rule from a group |
+| `c8ctl cluster-api mapping-rule-from-tenant unassign <tenantId> <mappingRuleId>` | `unassignMappingRuleFromTenant` | Unassign a mapping rule from a tenant |
+| `c8ctl cluster-api mapping-rule-to-group assign <groupId> <mappingRuleId>` | `assignMappingRuleToGroup` | Assign a mapping rule to a group |
+| `c8ctl cluster-api mapping-rule-to-tenant assign <tenantId> <mappingRuleId>` | `assignMappingRuleToTenant` | Assign a mapping rule to a tenant |
+| `c8ctl cluster-api mapping-rules-for-group search <groupId>` | `searchMappingRulesForGroup` | Search group mapping rules |
+| `c8ctl cluster-api mapping-rules-for-role search <roleId>` | `searchMappingRulesForRole` | Search role mapping rules |
+| `c8ctl cluster-api mapping-rules-for-tenant search <tenantId>` | `searchMappingRulesForTenant` | Search mapping rules for tenant |
+| `c8ctl cluster-api message correlate` | `correlateMessage` | Correlate message |
+| `c8ctl cluster-api message publish` | `publishMessage` | Publish message |
+| `c8ctl cluster-api message-subscriptions search` | `searchMessageSubscriptions` | Search message subscriptions |
+| `c8ctl cluster-api own-authorizations search` | `searchOwnAuthorizations` | Search own authorizations |
+| `c8ctl cluster-api probe answer <probeKey>` | `answerProbe` | Answer probe (alpha) |
+| `c8ctl cluster-api probe create` | `createProbe` | Create probe (alpha) |
+| `c8ctl cluster-api probes activate` | `activateProbes` | Activate probes (alpha) |
+| `c8ctl cluster-api process-definition get <processDefinitionKey>` | `getProcessDefinition` | Get process definition |
+| `c8ctl cluster-api process-definition-instance-statistics get` | `getProcessDefinitionInstanceStatistics` | Get process instance statistics |
+| `c8ctl cluster-api process-definition-instance-version-statistics get` | `getProcessDefinitionInstanceVersionStatistics` | Get process instance statistics by version |
+| `c8ctl cluster-api process-definition-message-subscription-statistics get` | `getProcessDefinitionMessageSubscriptionStatistics` | Get message subscription statistics |
+| `c8ctl cluster-api process-definition-statistics get <processDefinitionKey>` | `getProcessDefinitionStatistics` | Get process definition statistics |
+| `c8ctl cluster-api process-definition-variable-names search <processDefinitionKey>` | `searchProcessDefinitionVariableNames` | Search process definition variable names |
+| `c8ctl cluster-api process-definition-xml get <processDefinitionKey>` | `getProcessDefinitionXML` | Get process definition XML |
+| `c8ctl cluster-api process-definitions resume` | `resumeProcessDefinitions` | Resume process definitions |
+| `c8ctl cluster-api process-definitions search` | `searchProcessDefinitions` | Search process definitions |
+| `c8ctl cluster-api process-definitions suspend` | `suspendProcessDefinitions` | Suspend process definitions |
+| `c8ctl cluster-api process-instance cancel <processInstanceKey>` | `cancelProcessInstance` | Cancel process instance |
+| `c8ctl cluster-api process-instance create` | `createProcessInstance` | Create process instance |
+| `c8ctl cluster-api process-instance delete <processInstanceKey>` | `deleteProcessInstance` | Delete process instance |
+| `c8ctl cluster-api process-instance get <processInstanceKey>` | `getProcessInstance` | Get process instance |
+| `c8ctl cluster-api process-instance migrate <processInstanceKey>` | `migrateProcessInstance` | Migrate process instance |
+| `c8ctl cluster-api process-instance modify <processInstanceKey>` | `modifyProcessInstance` | Modify process instance |
+| `c8ctl cluster-api process-instance resume <processInstanceKey>` | `resumeProcessInstance` | Resume process instance |
+| `c8ctl cluster-api process-instance suspend <processInstanceKey>` | `suspendProcessInstance` | Suspend process instance |
+| `c8ctl cluster-api process-instance-business-id assign <processInstanceKey>` | `assignProcessInstanceBusinessId` | Assign business id to process instance |
+| `c8ctl cluster-api process-instance-call-hierarchy get <processInstanceKey>` | `getProcessInstanceCallHierarchy` | Get call hierarchy |
+| `c8ctl cluster-api process-instance-incidents resolve <processInstanceKey>` | `resolveProcessInstanceIncidents` | Resolve related incidents |
+| `c8ctl cluster-api process-instance-incidents search <processInstanceKey>` | `searchProcessInstanceIncidents` | Search related incidents |
+| `c8ctl cluster-api process-instance-sequence-flows get <processInstanceKey>` | `getProcessInstanceSequenceFlows` | Get sequence flows |
+| `c8ctl cluster-api process-instance-statistics get <processInstanceKey>` | `getProcessInstanceStatistics` | Get element instance statistics |
+| `c8ctl cluster-api process-instance-statistics-by-definition get` | `getProcessInstanceStatisticsByDefinition` | Get process instance statistics by definition |
+| `c8ctl cluster-api process-instance-statistics-by-error get` | `getProcessInstanceStatisticsByError` | Get process instance statistics by error |
+| `c8ctl cluster-api process-instance-wait-state-statistics get <processInstanceKey>` | `getProcessInstanceWaitStateStatistics` | Get wait state statistics |
+| `c8ctl cluster-api process-instances search` | `searchProcessInstances` | Search process instances |
+| `c8ctl cluster-api process-instances-batch-operation cancel` | `cancelProcessInstancesBatchOperation` | Cancel process instances (batch) |
+| `c8ctl cluster-api process-instances-batch-operation delete` | `deleteProcessInstancesBatchOperation` | Delete process instances (batch) |
+| `c8ctl cluster-api process-instances-batch-operation migrate` | `migrateProcessInstancesBatchOperation` | Migrate process instances (batch) |
+| `c8ctl cluster-api process-instances-batch-operation modify` | `modifyProcessInstancesBatchOperation` | Modify process instances (batch) |
+| `c8ctl cluster-api process-instances-batch-operation resume` | `resumeProcessInstancesBatchOperation` | Resume process instances (batch) |
+| `c8ctl cluster-api process-instances-batch-operation suspend` | `suspendProcessInstancesBatchOperation` | Suspend process instances (batch) |
+| `c8ctl cluster-api resource delete <resourceKey>` | `deleteResource` | Delete resource |
+| `c8ctl cluster-api resource get <resourceKey>` | `getResource` | Get resource |
+| `c8ctl cluster-api resource-content get <resourceKey>` | `getResourceContent` | Get RPA resource content (deprecated) |
+| `c8ctl cluster-api resource-content-binary get <resourceKey>` | `getResourceContentBinary` | Get resource content as binary |
+| `c8ctl cluster-api resources search` | `searchResources` | Search resources |
+| `c8ctl cluster-api restore restore` | `restore` | Restore from a backup |
+| `c8ctl cluster-api restore-status get` | `getRestoreStatus` | Get the status of the restore that is currently in progress |
+| `c8ctl cluster-api role create` | `createRole` | Create role |
+| `c8ctl cluster-api role delete <roleId>` | `deleteRole` | Delete role |
+| `c8ctl cluster-api role get <roleId>` | `getRole` | Get role |
+| `c8ctl cluster-api role update <roleId>` | `updateRole` | Update role |
+| `c8ctl cluster-api role-from-client unassign <roleId> <clientId>` | `unassignRoleFromClient` | Unassign a role from a client |
+| `c8ctl cluster-api role-from-group unassign <roleId> <groupId>` | `unassignRoleFromGroup` | Unassign a role from a group |
+| `c8ctl cluster-api role-from-mapping-rule unassign <roleId> <mappingRuleId>` | `unassignRoleFromMappingRule` | Unassign a role from a mapping rule |
+| `c8ctl cluster-api role-from-tenant unassign <tenantId> <roleId>` | `unassignRoleFromTenant` | Unassign a role from a tenant |
+| `c8ctl cluster-api role-from-user unassign <roleId> <username>` | `unassignRoleFromUser` | Unassign a role from a user |
+| `c8ctl cluster-api role-to-client assign <roleId> <clientId>` | `assignRoleToClient` | Assign a role to a client |
+| `c8ctl cluster-api role-to-group assign <roleId> <groupId>` | `assignRoleToGroup` | Assign a role to a group |
+| `c8ctl cluster-api role-to-mapping-rule assign <roleId> <mappingRuleId>` | `assignRoleToMappingRule` | Assign a role to a mapping rule |
+| `c8ctl cluster-api role-to-tenant assign <tenantId> <roleId>` | `assignRoleToTenant` | Assign a role to a tenant |
+| `c8ctl cluster-api role-to-user assign <roleId> <username>` | `assignRoleToUser` | Assign a role to a user |
+| `c8ctl cluster-api roles search` | `searchRoles` | Search roles |
+| `c8ctl cluster-api roles-for-group search <groupId>` | `searchRolesForGroup` | Search group roles |
+| `c8ctl cluster-api roles-for-tenant search <tenantId>` | `searchRolesForTenant` | Search roles for tenant |
+| `c8ctl cluster-api runtime-backup delete <backupId>` | `deleteRuntimeBackup` | Delete runtime backup |
+| `c8ctl cluster-api runtime-backup get <backupId>` | `getRuntimeBackup` | Get runtime backup |
+| `c8ctl cluster-api runtime-backup take` | `takeRuntimeBackup` | Take a runtime backup |
+| `c8ctl cluster-api runtime-backup-as-cluster-admin delete <backupId>` | `deleteRuntimeBackupAsClusterAdmin` | Delete a runtime backup across physical tenants |
+| `c8ctl cluster-api runtime-backup-as-cluster-admin get <backupId>` | `getRuntimeBackupAsClusterAdmin` | Get a runtime backup across physical tenants |
+| `c8ctl cluster-api runtime-backup-as-cluster-admin take` | `takeRuntimeBackupAsClusterAdmin` | Take a runtime backup on one or every physical tenant |
+| `c8ctl cluster-api runtime-backup-state delete` | `deleteRuntimeBackupState` | Delete runtime backup state |
+| `c8ctl cluster-api runtime-backup-state get` | `getRuntimeBackupState` | Get runtime backup state |
+| `c8ctl cluster-api runtime-backup-state sync` | `syncRuntimeBackupState` | Force-write runtime backup state |
+| `c8ctl cluster-api runtime-backup-state-as-cluster-admin delete` | `deleteRuntimeBackupStateAsClusterAdmin` | Delete runtime backup state across physical tenants |
+| `c8ctl cluster-api runtime-backup-state-as-cluster-admin get` | `getRuntimeBackupStateAsClusterAdmin` | Get runtime backup state across physical tenants |
+| `c8ctl cluster-api runtime-backup-state-as-cluster-admin sync` | `syncRuntimeBackupStateAsClusterAdmin` | Force-write runtime backup state across physical tenants |
+| `c8ctl cluster-api runtime-backups list` | `listRuntimeBackups` | List runtime backups |
+| `c8ctl cluster-api runtime-backups-as-cluster-admin list` | `listRuntimeBackupsAsClusterAdmin` | List runtime backups across physical tenants |
+| `c8ctl cluster-api secrets list` | `listSecrets` | List secrets |
+| `c8ctl cluster-api secrets resolve` | `resolveSecrets` | Resolve secrets |
+| `c8ctl cluster-api signal broadcast` | `broadcastSignal` | Broadcast signal |
+| `c8ctl cluster-api start-process-form get <processDefinitionKey>` | `getStartProcessForm` | Get process start form |
+| `c8ctl cluster-api status get` | `getStatus` | Get physical tenant status |
+| `c8ctl cluster-api system-configuration get` | `getSystemConfiguration` | System configuration (alpha) |
+| `c8ctl cluster-api tenant create` | `createTenant` | Create tenant |
+| `c8ctl cluster-api tenant delete <tenantId>` | `deleteTenant` | Delete tenant |
+| `c8ctl cluster-api tenant get <tenantId>` | `getTenant` | Get tenant |
+| `c8ctl cluster-api tenant update <tenantId>` | `updateTenant` | Update tenant |
+| `c8ctl cluster-api tenant-cluster-variable create <tenantId>` | `createTenantClusterVariable` | Create a tenant-scoped cluster variable |
+| `c8ctl cluster-api tenant-cluster-variable delete <tenantId> <name>` | `deleteTenantClusterVariable` | Delete a tenant-scoped cluster variable |
+| `c8ctl cluster-api tenant-cluster-variable get <tenantId> <name>` | `getTenantClusterVariable` | Get a tenant-scoped cluster variable |
+| `c8ctl cluster-api tenant-cluster-variable update <tenantId> <name>` | `updateTenantClusterVariable` | Update a tenant-scoped cluster variable |
+| `c8ctl cluster-api tenants search` | `searchTenants` | Search tenants |
+| `c8ctl cluster-api topology get` | `getTopology` | Get cluster topology |
+| `c8ctl cluster-api usage-metrics get` | `getUsageMetrics` | Get usage metrics |
+| `c8ctl cluster-api user create` | `createUser` | Create user |
+| `c8ctl cluster-api user delete <username>` | `deleteUser` | Delete user |
+| `c8ctl cluster-api user get <username>` | `getUser` | Get user |
+| `c8ctl cluster-api user update <username>` | `updateUser` | Update user |
+| `c8ctl cluster-api user-from-group unassign <groupId> <username>` | `unassignUserFromGroup` | Unassign a user from a group |
+| `c8ctl cluster-api user-from-tenant unassign <tenantId> <username>` | `unassignUserFromTenant` | Unassign a user from a tenant |
+| `c8ctl cluster-api user-task assign <userTaskKey>` | `assignUserTask` | Assign user task |
+| `c8ctl cluster-api user-task complete <userTaskKey>` | `completeUserTask` | Complete user task |
+| `c8ctl cluster-api user-task get <userTaskKey>` | `getUserTask` | Get user task |
+| `c8ctl cluster-api user-task lookup <userTaskKey>` | `lookupUserTask` | Look up an active user task (alpha) |
+| `c8ctl cluster-api user-task unassign <userTaskKey>` | `unassignUserTask` | Unassign user task |
+| `c8ctl cluster-api user-task update <userTaskKey>` | `updateUserTask` | Update user task |
+| `c8ctl cluster-api user-task-audit-logs search <userTaskKey>` | `searchUserTaskAuditLogs` | Search user task audit logs |
+| `c8ctl cluster-api user-task-effective-variables search <userTaskKey>` | `searchUserTaskEffectiveVariables` | Search user task effective variables |
+| `c8ctl cluster-api user-task-form get <userTaskKey>` | `getUserTaskForm` | Get user task form |
+| `c8ctl cluster-api user-task-variables search <userTaskKey>` | `searchUserTaskVariables` | Search user task variables |
+| `c8ctl cluster-api user-tasks search` | `searchUserTasks` | Search user tasks |
+| `c8ctl cluster-api user-to-group assign <groupId> <username>` | `assignUserToGroup` | Assign a user to a group |
+| `c8ctl cluster-api user-to-tenant assign <tenantId> <username>` | `assignUserToTenant` | Assign a user to a tenant |
+| `c8ctl cluster-api users search` | `searchUsers` | Search users |
+| `c8ctl cluster-api users-for-group search <groupId>` | `searchUsersForGroup` | Search group users |
+| `c8ctl cluster-api users-for-role search <roleId>` | `searchUsersForRole` | Search role users |
+| `c8ctl cluster-api users-for-tenant search <tenantId>` | `searchUsersForTenant` | Search users for tenant |
+| `c8ctl cluster-api variable get <variableKey>` | `getVariable` | Get variable |
+| `c8ctl cluster-api variable-history search` | `searchVariableHistory` | Search variable history |
+| `c8ctl cluster-api variable-history-item get <variableHistoryItemKey>` | `getVariableHistoryItem` | Get variable history item |
+| `c8ctl cluster-api variables search` | `searchVariables` | Search variables |
+
+
+---
+
+### `hub`
+
+Call any Camunda Hub Public API operation; run 'c8ctl hub --help' for the list
+
+**Usage:** `c8ctl hub <command> [args]`
+
+**Resources:** catalog-asset, catalog-asset-file-usages, catalog-asset-project-usages, catalog-assets, cluster-registration, cluster-registrations, cluster-usage-metrics, environments, file, files, folder, info, member, members, project, project-catalog-asset-usages, project-environments, project-snapshot, project-snapshot-external-resources, project-snapshot-review, project-snapshots, projects, recently-deleted-files, recently-deleted-folders, recently-deleted-projects, recently-deleted-workspaces, version, versions, workspace, workspace-environments, workspaces
+
+**Flags:**
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--body` | string |  | Request body as JSON, or @<file> to read it from a file (operations with a body) |
+| `--readme` | string |  | File to upload, repeatable (multipart operations: ingestCatalogAssets) |
+| `--template` | string |  | File to upload, repeatable (multipart operations: ingestCatalogAssets) |
+| `--id` | string |  | Query parameter of getClusterUsageMetrics |
+| `--start` | string |  | Query parameter of getClusterUsageMetrics |
+| `--end` | string |  | Query parameter of getClusterUsageMetrics |
+
+**Examples:**
+
+```bash
+c8ctl hub workspaces search --body '{}'                     # Call a Camunda Hub API operation (JSON output)
+```
+
+Each command is generated from the `@camunda8/hub-api` SDK's spec metadata: path parameters are positionals, query parameters are flags, and `--body` takes the request body as JSON (or `@file`). A multipart operation takes its files from flags named after its parts: `catalog-assets ingest` takes repeatable `--readme` and `--template` (one file each, paired by the README frontmatter). Responses print as JSON. `--dry-run` previews the request.
+
+Hub is configured by the Hub SDK's environment variables: `CAMUNDA_HUB_ADDRESS` (the Hub address; `/api/v2` is appended unless `CAMUNDA_HUB_ADDRESS_EXACT=true`), and the API client credentials `CAMUNDA_CLIENT_ID`, `CAMUNDA_CLIENT_SECRET`, `CAMUNDA_OAUTH_URL` and `CAMUNDA_HUB_TOKEN_AUDIENCE`. A 401 means Hub did not accept the credentials; a 403 means the API client lacks access.
+
+**Generated commands:**
+
+| Command | Operation | Summary |
+|---------|-----------|---------|
+| `c8ctl hub catalog-asset delete <assetKey>` | `deleteCatalogAsset` | Delete a catalog asset |
+| `c8ctl hub catalog-asset-file-usages search <assetKey>` | `searchCatalogAssetFileUsages` | Search the files using a catalog asset |
+| `c8ctl hub catalog-asset-project-usages search <assetKey>` | `searchCatalogAssetProjectUsages` | Search the projects using a catalog asset |
+| `c8ctl hub catalog-assets ingest` | `ingestCatalogAssets` | Ingest catalog assets |
+| `c8ctl hub catalog-assets search` | `searchCatalogAssets` | Search catalog assets |
+| `c8ctl hub cluster-registration create` | `createClusterRegistration` | Create or update a cluster registration |
+| `c8ctl hub cluster-registration remove <clusterId>` | `removeClusterRegistration` | Remove a cluster registration |
+| `c8ctl hub cluster-registrations list` | `getClusterRegistrations` | Get all cluster registrations |
+| `c8ctl hub cluster-usage-metrics get` | `getClusterUsageMetrics` | Get cluster usage metrics |
+| `c8ctl hub environments list` | `getEnvironments` | Get all environments |
+| `c8ctl hub file create` | `createFile` | Create a file |
+| `c8ctl hub file delete <fileKey>` | `deleteFile` | Delete a file |
+| `c8ctl hub file delete-permanently <fileKey>` | `permanentlyDeleteFile` | Permanently delete a file |
+| `c8ctl hub file get <fileKey>` | `getFile` | Get a file |
+| `c8ctl hub file purge <fileKey>` | `purgeFile` | Purge a file from all version history |
+| `c8ctl hub file restore <fileKey>` | `restoreFile` | Restore a recently deleted file |
+| `c8ctl hub file update <fileKey>` | `updateFile` | Update a file |
+| `c8ctl hub files search` | `searchFiles` | Search files |
+| `c8ctl hub folder create` | `createFolder` | Create a folder |
+| `c8ctl hub folder delete <folderKey>` | `deleteFolder` | Delete a folder |
+| `c8ctl hub folder delete-permanently <folderKey>` | `permanentlyDeleteFolder` | Permanently delete a folder |
+| `c8ctl hub folder get <folderKey>` | `getFolder` | Get a folder |
+| `c8ctl hub folder restore <folderKey>` | `restoreFolder` | Restore a recently deleted folder |
+| `c8ctl hub folder update <folderKey>` | `updateFolder` | Update a folder |
+| `c8ctl hub info get` | `getInfo` | Get API info |
+| `c8ctl hub member add <workspaceKey>` | `addMember` | Add or update a member |
+| `c8ctl hub member remove <workspaceKey> <email>` | `removeMember` | Remove a member |
+| `c8ctl hub members search` | `searchMembers` | Search members |
+| `c8ctl hub project create` | `createProject` | Create a project |
+| `c8ctl hub project delete <projectKey>` | `deleteProject` | Delete a project |
+| `c8ctl hub project delete-permanently <projectKey>` | `permanentlyDeleteProject` | Permanently delete a project |
+| `c8ctl hub project get <projectKey>` | `getProject` | Get a project |
+| `c8ctl hub project restore <projectKey>` | `restoreProject` | Restore a recently deleted project |
+| `c8ctl hub project update <projectKey>` | `updateProject` | Update a project |
+| `c8ctl hub project-catalog-asset-usages search <projectKey>` | `searchProjectCatalogAssetUsages` | Search the catalog assets used within a project |
+| `c8ctl hub project-environments list <projectKey>` | `getProjectEnvironments` | Get a project's available environments |
+| `c8ctl hub project-snapshot create` | `createProjectSnapshot` | Create a project snapshot |
+| `c8ctl hub project-snapshot delete <projectSnapshotKey>` | `deleteProjectSnapshot` | Delete a project snapshot |
+| `c8ctl hub project-snapshot duplicate <projectSnapshotKey>` | `duplicateProjectSnapshot` | Duplicate a project snapshot |
+| `c8ctl hub project-snapshot get <projectSnapshotKey>` | `getProjectSnapshot` | Get a project snapshot |
+| `c8ctl hub project-snapshot restore <projectSnapshotKey>` | `restoreProjectSnapshot` | Restore a project snapshot |
+| `c8ctl hub project-snapshot update <projectSnapshotKey>` | `updateProjectSnapshot` | Update a project snapshot |
+| `c8ctl hub project-snapshot-external-resources get <projectSnapshotKey>` | `getProjectSnapshotExternalResources` | Check whether a project snapshot references external resources |
+| `c8ctl hub project-snapshot-review request <projectSnapshotKey>` | `requestProjectSnapshotReview` | Request a review of a project snapshot |
+| `c8ctl hub project-snapshot-review submit <projectSnapshotKey>` | `submitProjectSnapshotReview` | Submit a review decision for a project snapshot |
+| `c8ctl hub project-snapshots search` | `searchProjectSnapshots` | Search project snapshots |
+| `c8ctl hub projects search` | `searchProjects` | Search projects |
+| `c8ctl hub recently-deleted-files search` | `searchRecentlyDeletedFiles` | Search recently deleted files |
+| `c8ctl hub recently-deleted-folders search` | `searchRecentlyDeletedFolders` | Search recently deleted folders |
+| `c8ctl hub recently-deleted-projects search` | `searchRecentlyDeletedProjects` | Search recently deleted projects |
+| `c8ctl hub recently-deleted-workspaces search` | `searchRecentlyDeletedWorkspaces` | Search recently deleted workspaces |
+| `c8ctl hub version create` | `createVersion` | Create a version |
+| `c8ctl hub version delete <versionKey>` | `deleteVersion` | Delete a version |
+| `c8ctl hub version get <versionKey>` | `getVersion` | Get a version |
+| `c8ctl hub version restore <versionKey>` | `restoreVersion` | Restore a version |
+| `c8ctl hub version update <versionKey>` | `updateVersion` | Update a version |
+| `c8ctl hub versions search` | `searchVersions` | Search versions |
+| `c8ctl hub workspace create` | `createWorkspace` | Create a workspace |
+| `c8ctl hub workspace delete <workspaceKey>` | `deleteWorkspace` | Delete a workspace |
+| `c8ctl hub workspace delete-permanently <workspaceKey>` | `permanentlyDeleteWorkspace` | Permanently delete a workspace |
+| `c8ctl hub workspace get <workspaceKey>` | `getWorkspace` | Get a workspace |
+| `c8ctl hub workspace restore <workspaceKey>` | `restoreWorkspace` | Restore a recently deleted workspace |
+| `c8ctl hub workspace update <workspaceKey>` | `updateWorkspace` | Update a workspace |
+| `c8ctl hub workspace-environments list <workspaceKey>` | `getWorkspaceEnvironments` | Get a workspace's assigned environments |
+| `c8ctl hub workspace-environments replace <workspaceKey>` | `replaceWorkspaceEnvironments` | Replace a workspace's assigned environments |
+| `c8ctl hub workspaces search` | `searchWorkspaces` | Search workspaces |
+
 
 ---
 
@@ -1397,3 +1830,4 @@ Show active profile or output mode
 c8ctl which profile                                         # Show currently active profile
 c8ctl which output                                          # Show current output mode
 ```
+
