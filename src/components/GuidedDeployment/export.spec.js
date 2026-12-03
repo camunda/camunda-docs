@@ -1,20 +1,22 @@
 // @ts-check
 /**
  * Runs the guided pages through the same steps as the Markdown export of the
- * site (docusaurus-plugin-llms, then exportMarkdown), and checks what an agent
- * reads: the options and rules as text, and no guided component tags.
+ * site (static/plugins/page-markdown, which cleans the content with
+ * docusaurus-plugin-llms), and checks what an agent reads: the options and
+ * rules as text, and no guided component tags.
  */
 
 const fs = require("fs");
 const path = require("path");
-const llms = require("docusaurus-plugin-llms/lib/utils");
+const { cleanMarkdownContent } = require("docusaurus-plugin-llms/lib/utils");
+const pageMarkdown = require("../../../static/plugins/page-markdown");
 const model = require("./model");
-const artifacts = require("./artifacts");
 
 const GUIDED = path.join(
   __dirname,
   "../../../docs/self-managed/reference-architecture/guided"
 );
+const SITE_URL = "https://docs.camunda.io";
 
 /** @param {string} pagePath */
 async function exported(pagePath) {
@@ -24,11 +26,24 @@ async function exported(pagePath) {
     .split("\n---\n")
     .slice(1)
     .join("\n---\n");
-  const resolved = await llms.resolvePartialImports(source, file);
-  // The options of the site configuration: excludeImports, removeDuplicateHeadings.
-  return artifacts.exportMarkdown(
-    llms.cleanMarkdownContent(resolved, true, true)
+  // No doc links to resolve: the test checks the text, not where links lead.
+  const linkContext = {
+    sourceToPermalink: new Map(),
+    contentRoot: path.join(__dirname, "../../../docs"),
+    siteUrl: SITE_URL,
+  };
+  /**
+   * @param {string} text
+   * @param {string} fromPath
+   */
+  const rewrite = (text, fromPath) =>
+    pageMarkdown.rewriteDocLinks(text, fromPath, linkContext);
+  const resolved = await pageMarkdown.resolvePartialImports(
+    source,
+    file,
+    rewrite
   );
+  return rewrite(cleanMarkdownContent(resolved, true, true), file);
 }
 
 const TAGS =
@@ -98,9 +113,11 @@ describe("Markdown export of the guided pages", () => {
 
   it("describes the architecture, the link format, and the examples", async () => {
     const overview = await exported("guided-deployment");
-    expect(overview).toContain("[model](/guided-deployment/model.json)");
     expect(overview).toContain(
-      "[choices schema](/guided-deployment/choices.schema.json)"
+      `[model](${SITE_URL}/guided-deployment/model.json)`
+    );
+    expect(overview).toContain(
+      `[choices schema](${SITE_URL}/guided-deployment/choices.schema.json)`
     );
     expect(overview).toContain("| `managementPlane` |");
     expect(overview).toContain("`platform.ec2.requires.analyze+design`");
