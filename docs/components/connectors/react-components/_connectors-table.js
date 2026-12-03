@@ -43,6 +43,7 @@ import ODataImg from "../img/connector-sap-odata.png";
 import RFCImg from "../img/connector-sap-rfc.png";
 import SendgridImg from "../img/connector-sendgrid.png";
 import SlackImg from "../img/connector-slack.png";
+import SnowflakeImg from "../img/connector-snowflake.png";
 import SoapImg from "../img/connector-soap.png";
 import SqlImg from "../img/connector-sql.png";
 import TwilioImg from "../img/connector-twilio.png";
@@ -484,6 +485,14 @@ const SearchableTable = () => {
       type: "Outbound",
       link: "../slack/?slack=outbound",
       image: SlackImg,
+    },
+    {
+      name: "Snowflake",
+      description:
+        "Run SQL statements on Snowflake to query and write data from your processes.",
+      type: "Outbound",
+      link: "../snowflake/",
+      image: SnowflakeImg,
     },
     {
       name: "SOAP",

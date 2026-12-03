@@ -258,7 +258,7 @@ the [Google Cloud API Library](https://console.cloud.google.com/apis/library).
 
 #### Service account key
 
-Starting from version 8.11.0-alpha3, you can authenticate with the JSON key of a Google service account. The connector requests the access scope it needs and renews its access token automatically, so the credentials do not expire after an hour and no manual token step is needed.
+Starting from version 8.11.0-alpha2, you can authenticate with the JSON key of a Google service account. The connector requests the access scope it needs and renews its access token automatically, so the credentials do not expire after an hour and no manual token step is needed.
 
 1. In the [Google Cloud Console](https://console.cloud.google.com/), create a service account and a JSON key for it. Refer to the [Google documentation](https://cloud.google.com/iam/docs/keys-create-delete) to find out more.
 2. Store the full content of the JSON key as a secret in your cluster. For example, `GSHEETS_SERVICE_ACCOUNT_KEY`.

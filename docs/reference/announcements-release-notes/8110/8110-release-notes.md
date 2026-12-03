@@ -19,21 +19,17 @@ import PageDescription from '@site/src/components/PageDescription';
 
 ### Connectors
 
-#### Google Drive, Google Sheets, and Google Gemini connectors: service account key
+#### Snowflake connector
 
-<!-- https://github.com/camunda/connectors/issues/10621 -->
+<!-- https://github.com/camunda/connectors/issues/10897 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
-The Google Drive, Google Sheets, and Google Gemini connectors can now authenticate with the JSON key of a Google service account. A bearer token expires after an hour, but the connector renews the access token for a service account key itself, so processes can run unattended. Select **Service account key** as the authentication type on the task or in a reusable Google credential.
+The new Snowflake connector runs SQL statements on Snowflake from your processes, so you can look up data before a decision or write a process result back to a table. Pass process variables as bind variables, and read the result of long-running statements asynchronously.
 
-For Google Drive and Google Sheets, share the files and folders the connector uses with the email address of the service account. A service account has no Google Drive storage of its own, so it cannot create files with content in a folder owned by a user, and the Google Sheets **Create spreadsheet** operation is not supported.
+Authenticate with a reusable Snowflake credential, which holds the account URL and access token, or with a programmatic access token or External OAuth access token on the task.
 
-<ul>
-  <li><span class="link-arrow">[Google Drive connector](/components/connectors/out-of-the-box-connectors/googledrive.md#service-account-key)</span></li>
-  <li><span class="link-arrow">[Google Sheets connector](/components/connectors/out-of-the-box-connectors/google-sheets.md#service-account-key)</span></li>
-  <li><span class="link-arrow">[Google Gemini connector](/components/connectors/out-of-the-box-connectors/google-gemini.md#service-account-key)</span></li>
-</ul>
+<p class="link-arrow">[Snowflake connector](/components/connectors/out-of-the-box-connectors/snowflake.md)</p>
 
 ## 8.11.0-alpha2
 
@@ -54,6 +50,22 @@ The new ElevenLabs connector generates speech from text, transcribes audio, and 
 Authenticate with a reusable ElevenLabs credential or an API key, and choose the global ElevenLabs endpoint or a data residency endpoint.
 
 <p class="link-arrow">[ElevenLabs connector](/components/connectors/out-of-the-box-connectors/elevenlabs.md)</p>
+
+#### Google Drive, Google Sheets, and Google Gemini connectors: service account key
+
+<!-- https://github.com/camunda/connectors/issues/10621 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The Google Drive, Google Sheets, and Google Gemini connectors can now authenticate with the JSON key of a Google service account. A bearer token expires after an hour, but the connector renews the access token for a service account key itself, so processes can run unattended. Select **Service account key** as the authentication type on the task or in a reusable Google credential.
+
+For Google Drive and Google Sheets, share the files and folders the connector uses with the email address of the service account. A service account has no Google Drive storage of its own, so it cannot create files with content in a folder owned by a user, and the Google Sheets **Create spreadsheet** operation is not supported.
+
+<ul>
+  <li><span class="link-arrow">[Google Drive connector](/components/connectors/out-of-the-box-connectors/googledrive.md#service-account-key)</span></li>
+  <li><span class="link-arrow">[Google Sheets connector](/components/connectors/out-of-the-box-connectors/google-sheets.md#service-account-key)</span></li>
+  <li><span class="link-arrow">[Google Gemini connector](/components/connectors/out-of-the-box-connectors/google-gemini.md#service-account-key)</span></li>
+</ul>
 
 ### Orchestration Cluster
 
