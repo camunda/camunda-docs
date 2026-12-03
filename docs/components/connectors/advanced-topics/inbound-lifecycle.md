@@ -65,5 +65,5 @@ The connector runtime can derive internal state, such as a consumer or subscript
 
 The Kafka consumer connector illustrates both behaviors:
 
-- [Modify an existing inbound Kafka connector](../out-of-the-box-connectors/kafka.md#modify-an-existing-inbound-kafka-connector) shows how editing the **Consumer Group ID** or **Offsets** properties in place can cause message replay or activation failure.
-- [Upgrade from a version without the Consume unmatched events checkbox](../out-of-the-box-connectors/kafka.md#upgrade-from-a-version-without-the-consume-unmatched-events-checkbox) shows how an existing element keeps its prior default for a checkbox added in a later template version until you update its template.
+- [Modify an existing inbound Kafka connector](../out-of-the-box-connectors/kafka-inbound.md#modify-an-existing-inbound-kafka-connector) shows how editing the **Consumer Group ID** or **Offsets** properties in place can cause message replay or activation failure.
+- [Upgrade from a version without the Consume unmatched events checkbox](../out-of-the-box-connectors/kafka-inbound.md#upgrade-from-a-version-without-the-consume-unmatched-events-checkbox) shows how an existing element keeps its prior default for a checkbox added in a later template version until you update its template.
