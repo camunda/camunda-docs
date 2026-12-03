@@ -29,7 +29,11 @@ The Google Drive, Google Sheets, and Google Gemini connectors can now authentica
 
 For Google Drive and Google Sheets, share the files and folders the connector uses with the email address of the service account. A service account has no Google Drive storage of its own, so it cannot create files with content in a folder owned by a user, and the Google Sheets **Create spreadsheet** operation is not supported.
 
-<p class="link-arrow">[Google Drive connector](/components/connectors/out-of-the-box-connectors/googledrive.md#service-account-key)</p>
+<ul>
+  <li><span class="link-arrow">[Google Drive connector](/components/connectors/out-of-the-box-connectors/googledrive.md#service-account-key)</span></li>
+  <li><span class="link-arrow">[Google Sheets connector](/components/connectors/out-of-the-box-connectors/google-sheets.md#service-account-key)</span></li>
+  <li><span class="link-arrow">[Google Gemini connector](/components/connectors/out-of-the-box-connectors/google-gemini.md#service-account-key)</span></li>
+</ul>
 
 ## 8.11.0-alpha2
 

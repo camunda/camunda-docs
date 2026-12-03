@@ -122,9 +122,7 @@ To create a spreadsheet, take the following steps:
    Google Drive root folder of a user who owns the OAuth token.
 4. In the **Operation details** section, set the field **Spreadsheet name** to the desired spreadsheet name.
 
-:::note
 This operation is not supported when you authenticate with a [service account key](#service-account-key).
-:::
 
 #### Operation response
 
@@ -269,9 +267,7 @@ Starting from version 8.11.0-alpha3, you can authenticate with the JSON key of a
 
 You can also select **Service account key** in a reusable Google credential.
 
-:::note
 The **Create spreadsheet** operation does not work with a service account. Google rejects the request with `403 The caller does not have permission`. Use a bearer token or refresh token for this operation, or create the spreadsheet yourself and share it with the service account.
-:::
 
 Domain-wide delegation, which lets a service account act as a user, is not supported.
 

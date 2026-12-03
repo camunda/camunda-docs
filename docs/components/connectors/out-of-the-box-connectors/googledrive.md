@@ -156,7 +156,7 @@ You can also select **Service account key** in a reusable Google credential.
 A service account behaves differently from a user:
 
 - A service account has no Google Drive storage of its own. It can read and download files and create folders, but creating a file with content in a folder owned by a user fails with `403 Service Accounts do not have storage quota`. This affects the **Upload file** and **Create file from template** operations.
-- Set the **Parent folder ID** to a folder that is shared with the service account.
+- When you create a folder, set the **Parent folder ID** to a folder that is shared with the service account.
 - Domain-wide delegation, which lets a service account act as a user, is not supported.
 
 #### Example 1: Obtaining JWT bearer token with a service account
