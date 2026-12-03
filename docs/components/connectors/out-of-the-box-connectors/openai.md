@@ -32,11 +32,11 @@ Use secrets to avoid exposing your sensitive data, such as your OpenAI API key, 
 
 Select a reusable OpenAI credential, or enter the API key on the element.
 
-| Property                  | Type          | Required                                             | Description                                                                                                                                                                                                                                              | Example                      |
-| :------------------------ | :------------ | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------- |
-| Authentication credential | Configuration | No                                                   | A reusable OpenAI credential. Available from Camunda 8.11. If you select a credential, it supplies the API key and the **OpenAI API key** property is hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                              |
-| OpenAI API key            | String        | Yes, if no **Authentication credential** is selected | Your OpenAI API key. Create a secret for the key to avoid exposing it in the BPMN XML. See [create a connector secret](#create-a-connector-secret).                                                                                                      | `{{secrets.OPENAI_API_KEY}}` |
-| Organization              | String        | No                                                   | The identifier of your OpenAI organization. Use it if you are a member of multiple organizations. See the [OpenAI organization documentation](https://platform.openai.com/docs/api-reference/requesting-organization).                                   |                              |
+| Property                  | Type          | Required    | Description                                                                                                                                                                                                                                              | Example                      |
+| :------------------------ | :------------ | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------- |
+| Authentication credential | Configuration | No          | A reusable OpenAI credential. Available from Camunda 8.11. If you select a credential, it supplies the API key and the **OpenAI API key** property is hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                              |
+| OpenAI API key            | String        | Conditional | Your OpenAI API key. Create a secret for the key to avoid exposing it in the BPMN XML. Required if you don't select an **Authentication credential**. See [create a connector secret](#create-a-connector-secret).                                       | `{{secrets.OPENAI_API_KEY}}` |
+| Organization              | String        | No          | The identifier of your OpenAI organization. Use it if you are a member of multiple organizations. See the [OpenAI organization documentation](https://platform.openai.com/docs/api-reference/requesting-organization).                                   |                              |
 
 #### Create a connector secret
 
@@ -62,15 +62,15 @@ Send a prompt to an OpenAI chat model and return the generated response.
 
 #### Input parameters
 
-| Property             | Type     | Required                        | Description                                                                                                                                                                                                                   | Example                                    |
-| :------------------- | :------- | :------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------- |
-| Model                | Dropdown | Yes                             | The model to use: **GPT-3.5-turbo**, **GPT-4**, **GPT-4-turbo**, **GPT-4o**, or **Custom**. The default is **GPT-3.5-turbo**. See the [OpenAI models](https://platform.openai.com/docs/models) documentation.                 |                                            |
-| Custom model version | Text     | Yes, if **Model** is **Custom** | The name of the model version to invoke. Use it for models that are not listed in the **Model** dropdown list.                                                                                                                |                                            |
-| Temperature          | Text     | Yes                             | Controls the randomness of the model output. Lower values make the output more focused and deterministic, higher values make it more random. Enter a value from `0` to `2` with up to two decimal places. The default is `1`. | `0.7`                                      |
-| System message       | Text     | No                              | Initial instructions for the model that set the behavior of the assistant. Supports [FEEL](/components/modeler/feel/what-is-feel.md) expressions.                                                                             | `You are a translator bot.`                |
-| Chat history         | String   | No                              | A [FEEL](/components/modeler/feel/what-is-feel.md) expression that returns the previous messages or examples of the desired model behavior. See [chat history](#chat-history).                                                | `= [{"role": "user", "content": "Hello"}]` |
-| Prompt               | Text     | Yes                             | The input that triggers the model output. Supports [FEEL](/components/modeler/feel/what-is-feel.md) expressions.                                                                                                              | `Where was it played?`                     |
-| Choices to generate  | String   | Yes                             | The number of alternative answers the model returns in the API response. Enter a positive integer. The default is `1`.                                                                                                        | `1`                                        |
+| Property             | Type     | Required                        | Description                                                                                                                                                                                                                                                               | Example                                    |
+| :------------------- | :------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :----------------------------------------- |
+| Model                | Dropdown | Yes                             | The model to use: **GPT-3.5-turbo**, **GPT-4**, **GPT-4-turbo**, **GPT-4o**, or **Custom**. The default is **GPT-3.5-turbo**. See the [OpenAI models](https://platform.openai.com/docs/models) documentation.                                                             |                                            |
+| Custom model version | Text     | Yes, if **Model** is **Custom** | The name of the model version to invoke. Use it for models that are not listed in the **Model** dropdown list.                                                                                                                                                            |                                            |
+| Temperature          | Text     | Yes                             | Controls the randomness of the model output. Lower values make the output more focused and deterministic, higher values make it more random. Enter a value from `0` to `2` with up to two decimal places. Add a leading `0` for values less than `1`. The default is `1`. | `0.7`                                      |
+| System message       | Text     | No                              | Initial instructions for the model that set the behavior of the assistant. Supports [FEEL](/components/modeler/feel/what-is-feel.md) expressions.                                                                                                                         | `You are a translator bot.`                |
+| Chat history         | String   | No                              | A [FEEL](/components/modeler/feel/what-is-feel.md) expression that returns the previous messages or examples of the desired model behavior. See [chat history](#chat-history).                                                                                            | `= [{"role": "user", "content": "Hello"}]` |
+| Prompt               | Text     | Yes                             | The input that triggers the model output. Supports [FEEL](/components/modeler/feel/what-is-feel.md) expressions.                                                                                                                                                          | `Where was it played?`                     |
+| Choices to generate  | String   | Yes                             | The number of alternative answers the model returns in the API response. Enter a positive integer. The default is `1`.                                                                                                                                                    | `1`                                        |
 
 :::note
 The available models depend on your OpenAI account privileges. A model such as GPT-4 can appear as non-existing if your account has no access to it, although it is defined in the element template.
@@ -105,7 +105,7 @@ You are a helpful assistant.
 ```feel
 = [
 {"role": "user", "content": "Who won the world series in 2020?"},
-{"role": "assistant", "content": "The Los Angeles Dodgers the World series in 2020."}
+{"role": "assistant", "content": "The Los Angeles Dodgers won the World Series in 2020."}
 ]
 ```
 
@@ -153,7 +153,7 @@ The connector returns the HTTP response of the OpenAI API with the `status`, `he
 }
 ```
 
-To use the generated text in your process, set **Result variable** to store the response, or use **Result expression** to map fields from the response. For example, the following expression stores the text of the first choice in the `generatedText` process variable:
+The **Result expression** is pre-filled with `={openAiResponse: response.body}`, which stores the response body in an `openAiResponse` process variable. To use the generated text in your process, set **Result variable** to store the whole response, or change the **Result expression** to map other fields from the response. For example, the following expression stores the text of the first choice in the `generatedText` process variable:
 
 ```feel
 = {
@@ -211,7 +211,7 @@ The connector returns the HTTP response of the OpenAI API with the `status`, `he
 }
 ```
 
-For example, the following **Result expression** stores whether the input was flagged:
+The **Result expression** is pre-filled with `={openAiResponse: response.body}`, which stores the response body in an `openAiResponse` process variable. To store only whether the input was flagged, use the following **Result expression**:
 
 ```feel
 = {
