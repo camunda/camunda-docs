@@ -23,6 +23,7 @@ The Camunda Spring Boot Starter is part of the Camunda 8 [public API](/reference
 
 - Uses the new Camunda Java Client under the hood
 - REST is the default protocol (gRPC is configurable)
+- Configuration properties use the `camunda.client.*` prefix instead of `zeebe.client.*` or `camunda.client.zeebe.*`, see [legacy property names](./configuration.md#legacy-property-names)
 - Spring Zeebe SDK will be **removed in version 8.10**
 - **Migrate before upgrading to 8.10** to avoid breaking changes
 
@@ -71,7 +72,7 @@ To use the Spring Boot 3 module, replace the default dependency in your project:
 <dependency>
   <groupId>io.camunda</groupId>
   <artifactId>camunda-spring-boot-3-starter</artifactId>
-  <version>8.9.x</version>
+  <version>8.10.x</version>
 </dependency>
 ```
 
@@ -123,7 +124,7 @@ Add the Camunda Spring Boot Starter to your project:
 <dependency>
   <groupId>io.camunda</groupId>
   <artifactId>camunda-spring-boot-starter</artifactId>
-  <version>8.9.x</version>
+  <version>8.10.x</version>
 </dependency>
 ```
 

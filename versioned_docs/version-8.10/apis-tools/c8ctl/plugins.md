@@ -117,7 +117,7 @@ Built-in commands always take precedence over plugin commands, and the first plu
 
 ## The c8ctl version a plugin needs
 
-The plugin runtime grows over time — `c8ctl.npm()`, for instance, does not exist in every published c8ctl. A plugin that uses a newer runtime API declares the floor it needs in its own `package.json`:
+The plugin runtime grows over time. For example, `c8ctl.npm()` is not available in every published c8ctl version. A plugin that uses a newer runtime API declares the minimum version it requires in its own `package.json`:
 
 ```json
 {
@@ -128,7 +128,7 @@ The plugin runtime grows over time — `c8ctl.npm()`, for instance, does not exi
 }
 ```
 
-The field is optional — a plugin that declares nothing is treated exactly as it was before. When it _is_ declared and this c8ctl does not satisfy it:
+The field is optional. Plugins that do not declare it behave exactly as before. If a plugin declares it and this version of c8ctl does not meet the requirement:
 
 - `c8 load plugin`, `c8 upgrade plugin`, and `c8 downgrade plugin` **fail** instead of reporting success. The plugin is still installed; what you don't get is a green exit code on an install that cannot work. (Pinning an older release is the likeliest way to land on one built for an older c8ctl, so `downgrade` matters most here.)
 - The plugin still loads and still appears in `c8 help`, but every one of its commands refuses to run and prints which c8ctl it needs. A visible command that explains itself beats a missing one that reads as a typo.
@@ -185,7 +185,8 @@ At runtime, `c8ctl` injects a global object via `globalThis.c8ctl` that plugins 
 | `createClient(profile?, sdkConfig?)` | Create a Camunda SDK client. Optionally pass a profile name to use specific credentials.             |
 | `resolveTenantId(profile?)`          | Resolve the active tenant ID using the same fallback logic as built-in commands.                     |
 | `getLogger()`                        | Get the `c8ctl` logger instance (respects the current output mode).                                  |
-| `getUserDataDir()`                   | Absolute path of the `c8ctl` user data directory (honours `C8CTL_DATA_DIR`).                         |
+| `getUserDataDir()`                   | Absolute path of the `c8ctl` user data directory (honors `C8CTL_DATA_DIR`).                          |
+| `getModelerDataDir()`                | Absolute path of the Camunda Desktop Modeler user data directory (honors `C8CTL_MODELER_DIR`).       |
 | `npm({ args, stdout?, stdio? })`     | Run npm the way `c8ctl` does, portably. See [Running npm from a plugin](#running-npm-from-a-plugin). |
 | `version`                            | `c8ctl` version string.                                                                              |
 | `nodeVersion`                        | Node.js version.                                                                                     |
@@ -195,6 +196,14 @@ At runtime, `c8ctl` injects a global object via `globalThis.c8ctl` that plugins 
 | `outputMode`                         | Current output mode (`text` or `json`).                                                              |
 | `activeProfile`                      | Name of the active profile.                                                                          |
 | `activeTenant`                       | Active tenant ID.                                                                                    |
+
+### Logger output
+
+`logger.info(message)` formats messages for the current output mode: plain text on stdout in text mode, or `{"status":"info","message":"..."}` on stderr in JSON mode. For a message that is the command's primary result, use `logger.info(message, { stream: "stdout" })`. Use `{ stream: "stderr" }` to keep a diagnostic on stderr in either mode. The override affects only that call, preserves formatting, and does not apply `--fields` filtering.
+
+With `--quiet`, `logger.info` and `logger.success` print nothing, except that `logger.success(message, key)` still prints the key (bare on stdout in text mode; JSON mode keeps the record). Pass `{ essential: true }` to `logger.info` for messages that provide the command’s answer or explain a warning or error, so they remain visible. Output written with `logger.output`, `logger.json`, or `logger.table`, as well as warnings and errors, is never hidden.
+
+`logger.output(content)` writes raw content to stdout without formatting it, while `logger.json(data)` writes structured data with `--fields` filtering.
 
 ### Running npm from a plugin
 
