@@ -92,6 +92,8 @@ The connector supports only Google Docs files as templates (MIME type `applicati
 | Template ID        | String | Yes      | The ID of the Google Docs template to copy. See [where do I get a template ID?](#where-do-i-get-a-template-id)                                                                                                                                                                           | `1whNL0a6WjZtYRHF2522FrCYUYxHve9ju-DHNkaTm9Sk` |
 | Template variables | String | No       | The requests that replace placeholders in the copied template. Must be compatible with the Google Docs [Requests API](https://developers.google.com/docs/api/reference/rest/v1/documents/request). Requires a FEEL expression. See the [template example](#example-of-a-valid-template). |                                                |
 
+If you authenticate with a [service account key](#service-account-key), the new file belongs to the service account, which has no Google Drive storage of its own. Creating the file in a folder owned by a user fails with `403 Service Accounts do not have storage quota`, and leaving **Parent folder ID** empty does not create the file in a user's root folder.
+
 #### Output
 
 The connector exposes the Google Drive API response as a local variable named `response`. The following fields are available:
@@ -124,6 +126,8 @@ Select one of the following document sources, then complete the fields it reveal
 :::note
 Use **Inline Content** to build a file directly from process variables without first storing it in the Camunda document store.
 :::
+
+If you authenticate with a [service account key](#service-account-key), the new file belongs to the service account, which has no Google Drive storage of its own. Creating the file in a folder owned by a user fails with `403 Service Accounts do not have storage quota`, and leaving **Parent folder ID** empty does not create the file in a user's root folder.
 
 #### Output
 
@@ -188,6 +192,7 @@ You can also select **Service account key** in a reusable Google credential.
 A service account behaves differently from a user:
 
 - A service account has no Google Drive storage of its own. It can read and download files and create folders, but creating a file with content in a folder owned by a user fails with `403 Service Accounts do not have storage quota`. This affects the **Upload file** and **Create file from template** operations.
+- A folder shared with the service account is not a Google Workspace shared drive. For where a service account can create files, see the Google [shared drives overview](https://developers.google.com/workspace/drive/api/guides/about-shareddrives).
 - When you create a folder, set the **Parent folder ID** to a folder that is shared with the service account.
 - Domain-wide delegation, which lets a service account act as a user, is not supported.
 
@@ -223,7 +228,7 @@ credentials.refresh(auth_req)
 print(credentials.token)
 ```
 
-When using shared drives, you must use an OAuth client instead of a service account. The service account does not have access to shared drives.
+A folder shared with a service account is not the same as a Google Workspace shared drive. For how service accounts work with shared drives, see the Google [shared drives overview](https://developers.google.com/workspace/drive/api/guides/about-shareddrives).
 
 #### Example 2: Obtain a refresh token with an OAuth client
 
