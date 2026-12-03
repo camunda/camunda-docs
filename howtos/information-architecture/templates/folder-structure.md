@@ -12,8 +12,8 @@
 - **Optional Get started page** at the root of the feature folder. Write it with the how-to guide template.
 - Omit a folder if it would be empty. Do not create folders with a single page unless more are planned.
 - **One page, one type**, named by the title pattern for its content type in the framework proposal ([#568](https://github.com/camunda/documentation-team/issues/568)).
-- **Co-located assets**: images and diagrams live in `img/` beside the pages that use them (see the [repo instructions](../../../.github/instructions/repo.instructions.md)).
-- **Reusable snippets** live in `react-components/` with a leading underscore (for example, `_prerequisites.md`).
+- **Co-located assets**: images and diagrams live in `img/` beside the pages that use them (see the [repo instructions](../../../.github/instructions/repo.instructions.md)). See [Components, snippets, and assets](#components-snippets-and-assets).
+- **Reusable snippets** live in `_partials/` (for example, `_partials/_prerequisites.md`).
 - **Kebab-case file names** that match the page title. See [Page naming](#page-naming).
 
 ## Page naming
@@ -26,6 +26,17 @@ These rules keep the page title, the `id`, and the URL in sync ([#486](https://g
 - **No numeric prefixes** (such as `01-`) in file names or ids. The sidebar defines the order.
 - **Use `slug` only for exceptions**, such as preserving a legacy URL.
 - **Enforcement**: this convention is documented here and in the agent instructions ([#571](https://github.com/camunda/documentation-team/issues/571)) so agents follow it. A lint check may be added later.
+
+## Components, snippets, and assets
+
+These rules say where React components, Markdown snippets, and images live ([#8340](https://github.com/camunda/camunda-docs/issues/8340)). Like the page naming rules, they apply to new files and to pages that get a substantial edit. Nothing moves in bulk.
+
+- **Shared React components** go in `src/components/<PascalCase>/` and are imported through `@site/src/components`.
+- **Feature-specific components** go in the feature's `react-components/` folder, as `_kebab-case.js` files. The leading underscore keeps Docusaurus from publishing them as pages.
+- **Markdown snippets** go in a `_partials/` folder in the feature. This replaces the `partials`, `configuration`, and `react-components` folders as homes for snippets.
+- **Images and diagrams** go in the feature's `img/` folder, so they version together with the docs. Excalidraw sources and PDFs live there too. Use descriptive kebab-case names, and search for an existing image before adding one.
+- **Version-independent shared assets**, such as logos and generic diagrams, go in `static/img/`.
+- **Legacy locations**: do not add files to `assets/` or `docs/images/`. Move existing images to `img/`, and React or CSS files in `assets/` to `react-components/`, feature by feature, whenever a page is edited.
 
 ## Tree
 
@@ -47,7 +58,8 @@ docs/<area>/<feature>/
 ├── reference/                           # Reference pages, no template
 │   └── <name>.md                        # Properties, options, limits
 ├── img/                                 # Screenshots and diagrams
-└── react-components/                    # Reusable snippets (_name.md, _name.jsx)
+├── _partials/                           # Reusable Markdown snippets (_name.md)
+└── react-components/                    # Feature-specific components (_name.js)
 ```
 
 ## Page inventory (minimum viable feature docs)
