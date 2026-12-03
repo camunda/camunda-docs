@@ -38,6 +38,78 @@ Security notices published in 2026, newest first.
 
 <NoticesFilter />
 
+## Notice 107
+
+### Publication date
+
+December 3, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe and Operate (8.7 and earlier)
+- Camunda Optimize
+- Camunda Connectors
+
+### Impact
+
+When Camunda parsed a BPMN or DMN model, it followed the schema location hints (`xsi:schemaLocation`) in the model and downloaded the schemas they pointed to. This allowed server-side request forgery (SSRF):
+
+- A user who can deploy a model could make the Orchestration Cluster (or Zeebe) send HTTP GET requests to any address it can reach, including internal services. If an internal service answers without authentication, an attacker could read data from it this way.
+- A user with access to Optimize could make Optimize send such requests. Optimize doesn't return anything from the responses.
+
+The requests are plain GET requests without custom headers. The vulnerability doesn't allow code execution.
+
+This issue affects Camunda 8 SaaS and Self-Managed.
+
+Camunda found no sign of exploitation on Camunda 8 SaaS, in its logs or in the models deployed to its clusters. Camunda is not aware of any exploitation on Self-Managed.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.12, ≤ 8.9.30, ≤ 8.8.48, or 8.11.0-alpha1
+- Camunda Zeebe and Operate ≤ 8.7.46 or ≤ 8.6.43
+- Camunda Optimize ≤ 8.7.32 or ≤ 8.6.30. Optimize 8.8 and later has the same versions as the Orchestration Cluster.
+- Camunda Connectors ≤ 8.10.10, ≤ 8.9.24, ≤ 8.8.31, ≤ 8.7.36, or ≤ 8.6.40
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster and Optimize 8.10.13, 8.9.31, 8.8.49, 8.11.0-alpha2
+- Camunda Zeebe and Operate 8.7.47, 8.6.44
+- Camunda Optimize 8.7.33, 8.6.31
+- Camunda Connectors 8.10.11, 8.9.25, 8.8.32, 8.7.37, 8.6.41
+
+With the fix, Camunda ignores schema location hints and validates models only against the schemas bundled with Camunda. By default, Camunda no longer downloads anything while it parses a model.
+
+This is a breaking change. Camunda no longer uses the schemas that a model's schema location hints point to. A model that relied on such a schema, for example for default values of attributes it leaves out, can be rejected or behave differently after the update. If Camunda can't read such a model after the update, the partition that holds it fails. Restarting alone doesn't recover the partition, and Camunda 8.8 and later don't support downgrading to an earlier patch version.
+
+Before you update, check deployed models whose `xsi:schemaLocation` hints point to a schema they rely on. Hints for the BPMN namespace, or to the official OMG schemas, are safe. To find models that would fail, deploy them to a test installation that runs the fixed version.
+
+For each affected model, change it so that it no longer relies on the hinted schema, and deploy it as a new version. Migrate the running instances of the old version, or let them complete. Then delete the old version.
+
+If you can't fix the models before you update, enable the setting that makes Camunda follow schema location hints before you update, for the Orchestration Cluster (or Zeebe) and for Optimize. This brings the vulnerability back for the whole installation. Disable it again once you've deleted the old versions.
+
+If a partition fails or Optimize stops importing process definitions after the update, enable the setting for that component and restart it. The partition or Optimize then recovers. Then fix the models as described above, and disable the setting again.
+
+The setting covers only BPMN. A DMN model that relied on a hinted schema doesn't stop a partition: Camunda rejects its deployment, and evaluating it raises an incident. Fix such a model and deploy it again.
+
+The setting is `camunda.security.bpmn.follow-schema-location-hints` in 8.8 and later. For its name in 8.6 and 8.7, and for Optimize, see the [Zeebe broker configuration](https://unsupported.docs.camunda.io/8.7/docs/self-managed/zeebe-deployment/configuration/broker-config/#zeebebrokerexperimentalenginebpmn) and the [Optimize configuration](/self-managed/components/optimize/configuration/system-configuration-platform-8.md).
+
+On Camunda 8 SaaS, contact Camunda Support to get the setting enabled for a cluster.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+On Camunda 8 SaaS, the fix is in generations 8.7+gen46, 8.8+gen49, 8.9+gen31, and 8.10+gen12. Clusters on 8.8 and later with automatic patch updates received it on December 3, 2026. Update your other clusters in Console.
+
+**Interim mitigation**:
+
+- Restrict who can deploy models and who can access Optimize.
+- Use network policies or egress filtering to block the Orchestration Cluster, Zeebe, Operate, Optimize, and Connectors from reaching internal services they don't need.
+- Require authentication on internal services, such as Elasticsearch and OpenSearch.
+
 ## Notice 106
 
 ### Publication date
