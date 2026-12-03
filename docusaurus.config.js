@@ -97,6 +97,7 @@ module.exports = {
       },
     ],
     "./static/plugins/bpmn-js",
+    "./static/plugins/webpack-node-polyfills",
     [
       // Operate API docs generation
       "@camunda8/docusaurus-plugin-openapi-docs",
@@ -371,6 +372,128 @@ module.exports = {
       },
     ],
     [
+      // Cluster management API docs generation (cluster-api.yaml)
+      "@camunda8/docusaurus-plugin-openapi-docs",
+      {
+        id: "api-cluster-openapi",
+        docsPluginId: "default",
+        config: {
+          cluster: {
+            specPath: "api/cluster/cluster-api.yaml",
+            outputDir: "docs/apis-tools/management-api/specifications/cluster",
+            sidebarOptions: {
+              groupPathsBy: "tag",
+            },
+            hideSendButton: true,
+            version: "1",
+            label: "Unused but required field",
+            baseUrl: "Unused but required field",
+            versions: {
+              "8.10": {
+                specPath: "api/cluster/version-8.10/cluster-api.yaml",
+                outputDir:
+                  "versioned_docs/version-8.10/apis-tools/management-api/specifications/cluster",
+                label: "Unused but required field",
+                baseUrl: "Unused but required field",
+              },
+            },
+          },
+        },
+      },
+    ],
+    [
+      // Cluster management API docs generation (exporter-api.yaml)
+      "@camunda8/docusaurus-plugin-openapi-docs",
+      {
+        id: "api-clusterexporters-openapi",
+        docsPluginId: "default",
+        config: {
+          clusterexporters: {
+            specPath: "api/cluster/exporter-api.yaml",
+            outputDir:
+              "docs/apis-tools/management-api/specifications/exporters",
+            sidebarOptions: {
+              groupPathsBy: "tag",
+            },
+            hideSendButton: true,
+            version: "1",
+            label: "Unused but required field",
+            baseUrl: "Unused but required field",
+            versions: {
+              "8.10": {
+                specPath: "api/cluster/version-8.10/exporter-api.yaml",
+                outputDir:
+                  "versioned_docs/version-8.10/apis-tools/management-api/specifications/exporters",
+                label: "Unused but required field",
+                baseUrl: "Unused but required field",
+              },
+            },
+          },
+        },
+      },
+    ],
+    [
+      // Cluster management API docs generation (upgrade-readiness-api.yaml)
+      "@camunda8/docusaurus-plugin-openapi-docs",
+      {
+        id: "api-clusterupgradereadiness-openapi",
+        docsPluginId: "default",
+        config: {
+          clusterupgradereadiness: {
+            specPath: "api/cluster/upgrade-readiness-api.yaml",
+            outputDir:
+              "docs/apis-tools/management-api/specifications/upgrade-readiness",
+            sidebarOptions: {
+              groupPathsBy: "tag",
+            },
+            hideSendButton: true,
+            version: "1",
+            label: "Unused but required field",
+            baseUrl: "Unused but required field",
+            versions: {
+              "8.10": {
+                specPath: "api/cluster/version-8.10/upgrade-readiness-api.yaml",
+                outputDir:
+                  "versioned_docs/version-8.10/apis-tools/management-api/specifications/upgrade-readiness",
+                label: "Unused but required field",
+                baseUrl: "Unused but required field",
+              },
+            },
+          },
+        },
+      },
+    ],
+    [
+      // Cluster management API docs generation (backup-management-api.yaml)
+      "@camunda8/docusaurus-plugin-openapi-docs",
+      {
+        id: "api-clusterbackups-openapi",
+        docsPluginId: "default",
+        config: {
+          clusterbackups: {
+            specPath: "api/cluster/backup-management-api.yaml",
+            outputDir: "docs/apis-tools/management-api/specifications/backups",
+            sidebarOptions: {
+              groupPathsBy: "tag",
+            },
+            hideSendButton: true,
+            version: "1",
+            label: "Unused but required field",
+            baseUrl: "Unused but required field",
+            versions: {
+              "8.10": {
+                specPath: "api/cluster/version-8.10/backup-management-api.yaml",
+                outputDir:
+                  "versioned_docs/version-8.10/apis-tools/management-api/specifications/backups",
+                label: "Unused but required field",
+                baseUrl: "Unused but required field",
+              },
+            },
+          },
+        },
+      },
+    ],
+    [
       // Hub API Self-Managed docs generation
       "@camunda8/docusaurus-plugin-openapi-docs",
       {
@@ -426,6 +549,9 @@ module.exports = {
     // excluding the content of code blocks and optionally excluding content from imports.
     // The plugin also generates a root-level llms.md file that lists all docs with links, which can be used as a single source of truth for the documentation content.
     // Explicit local opt-out: it re-reads and re-processes every doc in postBuild.
+    // The per-page .md files are generated by the local page-markdown plugin
+    // (below) for every docs version, so generateMarkdownFiles is false here.
+    // DOCS_SKIP_LLMS_TXT=true skips both plugins.
     !skipLlmsTxt && [
       "docusaurus-plugin-llms",
       {
@@ -436,12 +562,12 @@ module.exports = {
         removeDuplicateHeadings: true,
         processingBatchSize: 50,
         addMdExtension: true,
-        generateMarkdownFiles: true,
+        generateMarkdownFiles: false,
         preserveDirectoryStructure: true,
         ignoreFiles: ["apis-tools/*/specifications/*"],
         title: "Camunda 8 Documentation",
         description:
-          "Process orchestration platform for automating workflows across people, systems, and devices. Supports BPMN, DMN, connectors, and agentic AI orchestration.",
+          "Agentic orchestration platform. Build AI agents and orchestrate them with people and systems in end-to-end BPMN processes. Supports DMN, connectors, and external agents.",
         customLLMFiles: [
           {
             filename: "llms-guides.txt",
@@ -485,6 +611,12 @@ module.exports = {
           },
         ],
       },
+    ],
+    // Per-page Markdown for every docs version, used by the "Copy page" menu
+    // and by the .md links in llms-*.txt.
+    !skipLlmsTxt && [
+      "./static/plugins/page-markdown",
+      { ignore: ["apis-tools/*/specifications/*"] },
     ],
   ],
   scripts: [
@@ -578,8 +710,8 @@ module.exports = {
         },
         {
           type: "doc",
-          docId: "guides/build-with-ai/overview",
-          label: "Build with AI",
+          docId: "components/agentic-orchestration/overview",
+          label: "Agentic orchestration",
           position: "left",
         },
         {

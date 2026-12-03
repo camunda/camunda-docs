@@ -10,7 +10,7 @@ page_rank: 90
 ---
 
 import PageDescription from '@site/src/components/PageDescription';
-import HelmCliSupport from '../../../self-managed/deployment/helm/_partials/_helm-cli-support.md';
+import HelmCliSupport from '../../../self-managed/deployment/helm/\_partials/\_helm-cli-support.md';
 
 <PageDescription />
 
@@ -32,7 +32,7 @@ import HelmCliSupport from '../../../self-managed/deployment/helm/_partials/_hel
   <summary>Overview of all patch releases and their Changelogs in GitHub</summary>
 
 <!-- RELEASE_LINKS_PLACEHOLDER -->
-<ul><li>[Camunda 8.10.5 (19.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.5)</li><li>[Camunda 8.10.4 (13.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.4)</li><li>[Camunda 8.10.3 (12.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.3)</li><li>[Camunda 8.10.2 (07.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.2)</li><li>[Camunda 8.10.1 (06.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.1)</li><li>[Camunda 8.10.0 (29.09.2026)](https://github.com/camunda/camunda/releases/tag/8.10.0)</li><li>[Connectors 8.10.0 (30.09.2026)](https://github.com/camunda/connectors/releases/tag/8.10.0)</li></ul>
+<ul><li>[Camunda 8.10.13 (01.12.2026)](https://github.com/camunda/camunda/releases/tag/8.10.13)</li><li>[Camunda 8.10.12 (26.11.2026)](https://github.com/camunda/camunda/releases/tag/8.10.12)</li><li>[Camunda 8.10.11 (24.11.2026)](https://github.com/camunda/camunda/releases/tag/8.10.11)</li><li>[Camunda 8.10.10 (18.11.2026)](https://github.com/camunda/camunda/releases/tag/8.10.10)</li><li>[Camunda 8.10.9 (05.11.2026)](https://github.com/camunda/camunda/releases/tag/8.10.9)</li><li>[Camunda 8.10.8 (02.11.2026)](https://github.com/camunda/camunda/releases/tag/8.10.8)</li><li>[Camunda 8.10.7 (26.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.7)</li><li>[Camunda 8.10.6 (22.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.6)</li><li>[Camunda 8.10.5 (19.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.5)</li><li>[Camunda 8.10.4 (13.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.4)</li><li>[Camunda 8.10.3 (12.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.3)</li><li>[Camunda 8.10.2 (07.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.2)</li><li>[Camunda 8.10.1 (06.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.1)</li><li>[Camunda 8.10.0 (29.09.2026)](https://github.com/camunda/camunda/releases/tag/8.10.0)</li><li>[Connectors 8.10.11 (01.12.2026)](https://github.com/camunda/connectors/releases/tag/8.10.11)</li><li>[Connectors 8.10.10 (27.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.10)</li><li>[Connectors 8.10.9 (26.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.9)</li><li>[Connectors 8.10.8 (23.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.8)</li><li>[Connectors 8.10.7 (23.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.7)</li><li>[Connectors 8.10.6 (18.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.6)</li><li>[Connectors 8.10.5 (06.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.5)</li><li>[Connectors 8.10.4 (05.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.4)</li><li>[Connectors 8.10.3 (02.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.3)</li><li>[Connectors 8.10.2 (22.10.2026)](https://github.com/camunda/connectors/releases/tag/8.10.2)</li><li>[Connectors 8.10.1 (20.10.2026)](https://github.com/camunda/connectors/releases/tag/8.10.1)</li><li>[Connectors 8.10.0 (30.09.2026)](https://github.com/camunda/connectors/releases/tag/8.10.0)</li></ul>
 <!-- RELEASE_LINKS_PLACEHOLDER -->
 
 </details>
@@ -168,14 +168,6 @@ AI agents can use the Processes MCP Server to discover and call deployed BPMN pr
 - The server also exposes [static tools](/apis-tools/processes-mcp/processes-mcp-static-tools.md) for inspecting running process instances, so agents can check variables, state, and incidents without switching servers.
 
 <p class="link-arrow">[Processes MCP Server](/apis-tools/processes-mcp/processes-mcp-overview.md)</p>
-
-### ProcessOS Harness
-
-<div class="release"><span class="badge badge--long" title="This feature affects Agentic orchestration">Agentic orchestration</span><span class="badge badge--medium" title="This feature affects AI agents">AI agents</span><span class="badge badge--medium" title="This feature is in early access">Early access</span></div>
-
-Discover your existing processes, re-engineer them against defined outcomes, and generate executable Camunda solutions, with a governed process that keeps AI-generated work auditable.
-
-<p class="link-arrow">[ProcessOS Harness](/components/process-os-harness/overview.md)</p>
 
 ### Real-time agent visibility and monitoring
 
@@ -1110,7 +1102,7 @@ If a primary region fails, you can now recover your SaaS Orchestration Cluster i
 
 - Enable dual-region backup when you create the cluster, and select the backup location in Console.
 - Start failover in Console or through the API, and select the backup to restore from.
-- Cold recovery is available for AWS and GCP clusters in region pairs marked **Failover supported**, including AWS clusters that use Bring Your Own Key (BYOK).
+- Cold recovery is available for AWS and GCP clusters in region pairs marked **Cold recovery supported**, including AWS clusters that use Bring Your Own Key (BYOK).
 - Use only the recovered cluster after failover. Don't run the original cluster at the same time, to avoid conflicting writes.
 
 The data you can lose depends on the backup you select and your backup interval, because the recovered cluster contains only the data up to that backup.
@@ -1163,10 +1155,13 @@ You can now edit the name and description of a role or tenant directly in Admin,
 
 <!-- https://github.com/camunda/product-hub/issues/3573 -->
 
-Camunda 8.10 introduces support for job and process instance prioritization for pull-based job activation via gRPC and REST (including long polling).
+Camunda 8.10 introduces job and process instance prioritization for pull-based job activation. This covers the gRPC `ActivateJobs` call and the REST job activation endpoint, including long polling.
 
-- Users can assign an integer priority (for example, 0–99) to process instances and jobs via BPMN model attributes.
-- Job workers can now opt into priority-aware activation, so that ActivateJobs (gRPC) and REST-based long-polling endpoints consider priority when selecting which jobs to return.
+- Set a priority on a process with `zeebe:jobPriorityDefinition` to apply it to every job its instances create, and override it on supported tasks. Priorities are integers (for example, 0–99), and higher values are activated first.
+- Use a FEEL expression to give each process instance its own priority, for example from a variable set when the instance starts.
+- Priority ordering is automatic. Job workers don't need any flag or configuration.
+- Update the priority of existing jobs, one at a time or in a batch, without redeploying the process.
+- Job streaming (gRPC `StreamActivatedJobs`) ignores priority. If you pull and stream the same job type, you lose the benefit of priority for that type.
 
 <p class="link-arrow">[Job prioritization](/components/concepts/job-workers.md#job-prioritization)</p>
 
@@ -1531,6 +1526,16 @@ Camunda Hub and Accounts now support the 2025 enterprise license model.
 - If you are an organization with `licensing_model = 2025`, your Usage and Billing views only show **Process Instance (PI)** metrics. **Decision Instance (DI)** and **Unique Task User (TU)** information is no longer shown. Legacy organizations continue to see the existing metric set.
 - For enterprise (`salesplantype = enterprise`) organizations, the licensing model is shown in the organization details. Admins can edit this by selecting either **legacy** or **2025** via a modal action.
 - The enterprise onboarding wizard now includes a license selection step (defaults to **2025**). The `ExternalOnboardingRouter` accepts an optional licensing model parameter (defaulting to **2025** if not provided).
+
+## ProcessOS
+
+<div class="release"><span class="badge badge--medium" title="This feature affects ProcessOS">ProcessOS</span><span class="badge badge--medium" title="This feature affects AI agents">AI agents</span><span class="badge badge--medium" title="This feature is in early access">Early access</span></div>
+
+### ProcessOS Harness
+
+Discover your existing processes, re-engineer them against defined outcomes, and generate executable Camunda solutions, with a governed process that keeps AI-generated work auditable.
+
+<p class="link-arrow">[ProcessOS Harness](/components/process-os-harness/overview.md)</p>
 
 ## Reference architectures
 

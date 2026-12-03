@@ -70,19 +70,13 @@ When you model a service task in your BPMN process and assign it a job type (e.g
 
 The Java client provides a job worker that handles polling for available jobs. This allows you to focus on writing code to handle the activated jobs.
 
-:::caution REST API limitation
-The Java client cannot keep the long-lived polling connections required for job polling via the Orchestration Cluster REST API in the following cases:
+:::caution REST API limitations
+When the job worker activates jobs through the Orchestration Cluster REST API with long polling, be aware of the following:
 
-- Performing long-polling job activation when activating jobs larger than the [maximum message size](../../self-managed/components/orchestration-cluster/zeebe/configuration/gateway.md#zeebegatewaynetwork).
-- Issuing any additional job activation requests while a long-polling connection is open - whether from the same client instance, another client in the same JVM, or a client in a different JVM.
+- **Jobs can be activated for a closed client.** If a client is closed while its long-polling request is open, the gateway does not detect that the connection is gone. The request stays open and can still activate jobs. Nothing processes these jobs, so they stay locked until their job timeout elapses, and then become available to other workers.
+- **The response size is not limited on the client.** The gateway limits the jobs it returns from each partition to the [maximum message size](../../self-managed/components/orchestration-cluster/zeebe/configuration/gateway.md#zeebegatewaynetwork), but combines the jobs from all partitions into a single response. With large variables and many partitions, one response can be several times the maximum message size, and the Java client holds all of it in memory. To keep responses small, limit `maxJobsActive` and use `fetchVariables` to fetch only the variables the handler needs.
 
-When the cases above occurs, the open long-polling request will be interrupted.
-You may observe workers intermittently stop receiving jobs and cause reduced throughput due to wasted I/O and connection churn.
-If you encounter this issue, consider using job activation via the Orchestration Cluster REST API with long polling disabled, or switching to the Zeebe gRPC protocol for job activation.
-
-Additionally, the long-polling connection might still receive jobs after the Java client is closed.
-As the Java client does not process these jobs they will time out.
-This means some jobs are not processed and will become available again after their timeout has elapsed.
+If these limitations affect you, use the Zeebe gRPC protocol for job activation, or disable long polling for REST job activation.
 :::
 
 On `open`, the job worker waits `pollInterval` milliseconds and then polls for `maxJobsActive` jobs. It then continues with the following schedule:
@@ -235,6 +229,8 @@ public CamundaClientBuilder configureClientMetrics(
 
 ## Job streaming
 
+Job streaming requires the Zeebe API (gRPC). For guidance on when to use streaming instead of polling, see [choose between REST and gRPC](/apis-tools/choose-between-rest-and-grpc.md#streaming-or-polling).
+
 Job workers are designed to regularly poll and activate jobs. It's also possible to use them in a streaming fashion, such that jobs are automatically activated and pushed downstream to workers without requiring an extra round of polling. This greatly cuts down on overall activation latency by completely removing the poll request.
 
 ### Usage
@@ -271,14 +267,16 @@ If the worker blocks longer than the job's deadline, the job will **not** be pas
 
 #### Proxying
 
-If you're using a reverse proxy or a load balancer between your worker and your gateway, you may need to configure additional parameters to ensure the job stream is not closed unexpectedly with an error. If you observe regular 504 timeouts, read our guide on [job streaming](../../../self-managed/components/orchestration-cluster/zeebe/zeebe-gateway/job-streaming).
+If you're using a reverse proxy or a load balancer between your worker and your gateway, you may need to configure additional parameters to ensure the job stream is not closed unexpectedly with an error. If you observe regular 504 timeouts or `RST_STREAM closed stream. HTTP/2 error code: INTERNAL_ERROR` warnings, read our guide on [job streaming](../../../self-managed/components/orchestration-cluster/zeebe/zeebe-gateway/job-streaming).
 
-By default, the Java job workers have a stream timeout of one hour. You can overwrite this by calling the `streamTimeout` of the job worker builder:
+The default stream timeout is higher than the idle timeout of most proxies, so set an explicit value. See the [`stream-timeout` property](../camunda-spring-boot-starter/properties-reference.md#camundaclientworkerdefaultsstreamtimeout) for the default. You can overwrite it by calling the `streamTimeout` of the job worker builder:
 
 ```java
 final JobWorkerBuilderStep3 builder = ...;
-builder.streamTimeout(Duration.ofMinutes(30));
+builder.streamTimeout(Duration.ofSeconds(45));
 ```
+
+The value must be lower than the idle timeout of every proxy between the worker and the gateway. With the Spring Boot Starter, use [`camunda.client.worker.defaults.stream-timeout`](../camunda-spring-boot-starter/properties-reference.md#camundaclientworkerdefaultsstreamtimeout).
 
 ## Multi-tenancy
 

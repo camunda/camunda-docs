@@ -19,6 +19,7 @@ import CamundaImg from "../img/connector-camunda.png";
 import CSVImg from "../img/connector-csv.png";
 import DatabricksImg from "../img/connector-databricks.png";
 import EasypostImg from "../img/connector-easypost.png";
+import ElevenlabsImg from "../img/connector-elevenlabs.png";
 import EmailImg from "../img/connector-email.png";
 import GithubImg from "../img/connector-github.png";
 import GitlabImg from "../img/connector-gitlab.png";
@@ -42,6 +43,7 @@ import ODataImg from "../img/connector-sap-odata.png";
 import RFCImg from "../img/connector-sap-rfc.png";
 import SendgridImg from "../img/connector-sendgrid.png";
 import SlackImg from "../img/connector-slack.png";
+import SnowflakeImg from "../img/connector-snowflake.png";
 import SoapImg from "../img/connector-soap.png";
 import SqlImg from "../img/connector-sql.png";
 import TwilioImg from "../img/connector-twilio.png";
@@ -97,14 +99,14 @@ const SearchableTable = () => {
       description:
         "Send events using Amazon EventBridge service within your processes.",
       type: "Outbound",
-      link: "../amazon-eventbridge/?awseventbridge=outbound",
+      link: "../amazon-eventbridge-outbound/",
       image: AmazonEventbridgeImg,
     },
     {
       name: "Amazon EventBridge Webhook",
       description: "Start a process instance triggered by Amazon EventBridge.",
       type: "Inbound",
-      link: "../amazon-eventbridge/?awseventbridge=inbound",
+      link: "../amazon-eventbridge-inbound/",
       image: AmazonEventbridgeImg,
     },
     {
@@ -133,28 +135,28 @@ const SearchableTable = () => {
       name: "Amazon SNS inbound",
       description: "Trigger your process with an Amazon SNS notification.",
       type: "Inbound",
-      link: "../amazon-sns/?amazonsns=inbound",
+      link: "../amazon-sns-inbound/",
       image: AmazonSnsImg,
     },
     {
       name: "Amazon SNS outbound",
       description: "Send messages to Amazon SNS from your processes.",
       type: "Outbound",
-      link: "../amazon-sns/?amazonsns=outbound",
+      link: "../amazon-sns-outbound/",
       image: AmazonSnsImg,
     },
     {
       name: "Amazon SQS",
       description: "Send messages to Amazon SQS from your processes.",
       type: "Outbound",
-      link: "../amazon-sqs/?amazonsqs=outbound",
+      link: "../amazon-sqs-outbound/",
       image: AmazonSqsImg,
     },
     {
       name: "Amazon SQS",
       description: "Receive messages from Amazon SQS in your processes.",
       type: "Inbound",
-      link: "../amazon-sqs/?amazonsqs=inbound",
+      link: "../amazon-sqs-inbound/",
       image: AmazonSqsImg,
     },
     {
@@ -240,6 +242,14 @@ const SearchableTable = () => {
       type: "Outbound",
       link: "../easy-post/",
       image: EasypostImg,
+    },
+    {
+      name: "ElevenLabs",
+      description:
+        "Generate speech, transcribe audio, and run AI voice agent calls from your processes.",
+      type: "Outbound",
+      link: "../elevenlabs/",
+      image: ElevenlabsImg,
     },
     {
       name: "Email",
@@ -406,7 +416,7 @@ const SearchableTable = () => {
       name: "Polling",
       description:
         "Poll an endpoint at regular intervals, enabling periodic data fetching.",
-      type: "Outbound",
+      type: "Inbound",
       link: "../../protocol/polling/",
       image: RestImg,
     },
@@ -475,6 +485,14 @@ const SearchableTable = () => {
       type: "Outbound",
       link: "../slack/?slack=outbound",
       image: SlackImg,
+    },
+    {
+      name: "Snowflake",
+      description:
+        "Run SQL statements on Snowflake to query and write data from your processes.",
+      type: "Outbound",
+      link: "../snowflake/",
+      image: SnowflakeImg,
     },
     {
       name: "SOAP",

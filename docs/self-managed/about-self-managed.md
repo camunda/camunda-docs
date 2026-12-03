@@ -22,29 +22,23 @@ Infrastructure,
 ReferenceArchitecture,
 Components,
 } from "@site/src/components/CamundaSelfManaged";
-import OverviewImg from './assets/hero-self-managed.png';
+import LandingHero from '@site/src/components/LandingHero';
+import { selfManagedHero, selfManagedPodsOverlay } from './react-components/_hero-data';
 
 <h3 class="subheading">Get started with our self-hosted alternative to Camunda 8 SaaS.</h3>
 
-<div class="double-column-container" style={{marginBottom: '50px'}}>
-<div class="double-column-left"  style={{marginRight: '50px', flex: '1.35'}}>
+<LandingHero card={selfManagedHero} overlay={selfManagedPodsOverlay} href="/self-managed/deployment/helm/install/quick-install/" ariaLabel="Helm quick install">
 
 Deploy and manage Camunda in your own infrastructure. Quickstart guides and infrastructure and deployment options help you build a robust process automation platform for your organization.
 
-<a class="button button--outline button--secondary button--md button--hero--topic" title="Developer and administrator quickstart" href="../quickstart/overview/" style={{marginBottom: '30px', marginTop: '20px'}}>Developer and administrator quickstart</a>
+<p class="link-button">[Developer and administrator quickstart](./quickstart/overview.md)</p>
 
-</div>
-<div class="double-column-right" style={{flex: '1'}}>
-
-<img src={OverviewImg} alt="Image showing Self-Managed components and features" title="Use Camunda 8 Self-Managed as a self-hosted alternative to Camunda 8 SaaS" class="img-noborder img-600 img-transparent hero-topic" style={{marginTop: '0', marginBottom: '0'}}/>
-
-</div>
-</div>
+</LandingHero>
 
 :::info Upgrade to Camunda 8.10
 
 - Existing customer? Upgrade your Self-Managed deployment to 8.10 using the [upgrade to 8.10 guide](/self-managed/upgrade/index.md).
-- See [what's new in Camunda 8.10](/reference/announcements-release-notes/8100/whats-new-in-810.md), [release announcements](/reference/announcements-release-notes/8100/8100-announcements.md), and [release notes](/reference/announcements-release-notes/8100/8100-release-notes.md).
+- See [what's new in Camunda 8.11](/reference/announcements-release-notes/8110/whats-new-in-811.md), [release announcements](/reference/announcements-release-notes/8110/8110-announcements.md), and [release notes](/reference/announcements-release-notes/8110/8110-release-notes.md).
 
 :::
 

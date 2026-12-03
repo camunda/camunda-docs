@@ -46,7 +46,7 @@ For the maximum throughput this configuration can achieve under stress using a m
 | Data availability (query API latency)           | < 5 seconds                                    |
 
 :::important
-These numbers reflect Camunda 8.9, measured using Camunda's [load test application](https://github.com/camunda/camunda/tree/main/load-tests/load-tester) with a [realistic reference process](https://github.com/camunda/camunda/blob/main/load-tests/load-tester/src/main/resources/bpmn/realistic/bankCustomerComplaintDisputeHandling.bpmn) and [realistic payload](https://github.com/camunda/camunda/blob/main/load-tests/load-tester/src/main/resources/bpmn/realistic/realisticPayload.json) (~11 KB). For details on the testing methodology, see the [reliability testing documentation](https://github.com/camunda/camunda/blob/main/docs/testing/reliability-testing.md).
+These numbers reflect Camunda 8.9, measured using Camunda's [load test application](https://github.com/camunda/camunda/tree/stable/8.9/load-tests/load-tester) with a [realistic reference process](https://github.com/camunda/camunda/blob/stable/8.9/load-tests/load-tester/src/main/resources/bpmn/realistic/bankCustomerComplaintDisputeHandling.bpmn) and [realistic payload](https://github.com/camunda/camunda/blob/stable/8.9/load-tests/load-tester/src/main/resources/bpmn/realistic/realisticPayload.json) (~11 KB). For details on the testing methodology, see the [reliability testing documentation](https://github.com/camunda/camunda/blob/stable/8.9/docs/testing/reliability-testing.md).
 :::
 
 The realistic reference process starts one root process instance, which spawns 50 sub-process instances via call activities. It covers a wide variety of BPMN elements, including call activities, multi-instance, sub-processes, and DMN. The process is based on the [Credit Card Fraud Dispute Handling](https://marketplace.camunda.com/en-US/apps/449510/credit-card-fraud-dispute-handling) blueprint from the Camunda Marketplace.
@@ -57,7 +57,7 @@ Camunda runs these load tests as part of its **reliability testing** practices. 
 
 The numbers presented here reflect a configuration that Camunda has repeatedly demonstrated can sustain this load reliably.
 
-These tests run on a dedicated Kubernetes cluster, using the same [load-tester](https://github.com/camunda/camunda/tree/main/load-tests/load-tester) application and [Helm-based setup](https://github.com/camunda/camunda/blob/main/load-tests/README.md) used to validate every release before it ships. Reliability testing focuses on two test types, run against `main` and every supported `stable/*` branch:
+These tests run on a dedicated Kubernetes cluster, using the same [load-tester](https://github.com/camunda/camunda/tree/stable/8.9/load-tests/load-tester) application and [Helm-based setup](https://github.com/camunda/camunda/blob/stable/8.9/load-tests/README.md) used to validate every release before it ships. Reliability testing focuses on two test types, run against `main` and every supported `stable/*` branch:
 
 | Test type                                                                                                                    | Process model                                                            |                          PI/s target | FNI/s target | Purpose                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | -----------------------------------: | -----------: | ------------------------------------------------------------------------------------- |
@@ -72,7 +72,7 @@ The endurance run supports the numbers on this page:
 - A configuration is considered validated only after sustaining a continuous, production-like load—not merely a short burst.
 - The stress run answers a different question: how far can the system be pushed? Its ceiling of 300 PI/s is not a target for capacity planning.
 
-See [reliability testing](https://github.com/camunda/camunda/blob/main/docs/testing/reliability-testing.md) for the full test-type taxonomy and [load test metrics](https://github.com/camunda/camunda/blob/main/load-tests/docs/metrics.md) for how a run is judged healthy.
+See [reliability testing](https://github.com/camunda/camunda/blob/stable/8.9/docs/testing/reliability-testing.md) for the full test-type taxonomy and [load test metrics](https://github.com/camunda/camunda/blob/main/load-tests/docs/metrics.md) for how a run is judged healthy.
 
 ## Baseline resource configuration
 
@@ -94,7 +94,7 @@ These are the exact Helm values that Camunda uses in its continuous realistic-lo
 | Brokers                        | 3                   |         |       |
 | Partitions                     | 3                   |         |       |
 | Replication factor             | 3                   |         |       |
-|                                | vCPU \[cores\]      |       3 |     3 |
+|                                | vCPU \[cores\]      |       4 |     4 |
 |                                | Memory \[GB\]       |       4 |     4 |
 |                                | Disk \[GB\]         |         |    64 |
 |                                | Disk IOPS           |         | 4,000 |
@@ -138,7 +138,7 @@ Optimize does not support RDBMS as its data source, so running Optimize alongsid
 | Brokers                      | 3                   |         |       |
 | Partitions                   | 3                   |         |       |
 | Replication factor           | 3                   |         |       |
-|                              | vCPU \[cores\]      |       3 |     3 |
+|                              | vCPU \[cores\]      |       4 |     4 |
 |                              | Memory \[GB\]       |       4 |     4 |
 |                              | Disk \[GB\]         |         |    64 |
 |                              | Disk IOPS           |         | 4,000 |
@@ -274,6 +274,23 @@ By default, this data is stored in the following directories:
 :::caution Avoid unbounded log growth
 Do not configure an exporter that does not advance its record position, such as the Debug Exporter. If you configure an exporter, monitor its availability and the health of its dependencies. An exporter that stops advancing prevents log truncation, causing data to accumulate on disk until the issue is resolved. See [effects on disk growth](#effects-on-disk-growth).
 :::
+
+#### Segment size and preallocation
+
+Keep the default segment size of 128 MB. A larger segment does not improve throughput. Segments can only be deleted in full, so larger segments mean each partition retains more of its event log on disk on every broker that hosts it.
+
+The cost of a larger segment depends on the preallocation strategy and the disk’s write speed, measured in bytes written per second:
+
+- **`FILL`:** The broker writes zeros throughout the new segment and flushes it before use. The time this takes increases with segment size and is limited by disk write speed. This write burst occurs only when a segment is allocated, so it is separate from the steady-state IOPS requirements described in [Disk IOPS](#disk-iops). The broker prepares the next segment in the background, but on a slower disk the zero-fill competes with log flushes for disk bandwidth. This results in slow commits, longer tail latency, and, in tests, lower throughput. If the next segment is not ready when the current one is full, the log waits for it.
+- **`POSIX_OR_FILL`:** The broker reserves the segment using `fallocate` without writing data. Allocation is fast and does not depend on segment size or disk write speed. The broker falls back to `FILL` if the file system does not support `fallocate`. The file system marks the reserved blocks as unwritten, so the first write to each block also updates file system metadata. On some file systems, this adds device writes during every flush, increasing the steady-state IOPS requirements described in [disk IOPS](#disk-iops).
+
+`POSIX_OR_FILL` is the default. Configure the strategy using `camunda.cluster.raft.segment-preallocation-strategy` (`CAMUNDA_CLUSTER_RAFT_SEGMENTPREALLOCATIONSTRATEGY`).
+
+Neither strategy is better in every situation. On Google Cloud persistent disks, `POSIX_OR_FILL` avoids the allocation cost of large `FILL` segments, and tests showed no latency penalty. At the default segment size, both strategies gave the same throughput. On AWS EBS `gp3` volumes with `ext4`, `POSIX_OR_FILL` increased flush, commit, and processing latency, and a switch of all brokers to `FILL` removed the increase. If you run on AWS EBS, start your comparison with `FILL`.
+
+Compare both strategies under a representative load on your platform and volume type before changing the default. Compare segment allocation, flush, and commit latency using the `atomix_segment_allocation_time_seconds`, `atomix_journal_flush_time_seconds`, and `zeebe_log_appender_commit_latency_seconds` metrics.
+
+If you change one broker first, compare its flush time with that of an unchanged broker, and check the commit latency of the partitions it leads. A commit requires only a quorum, so changing a follower that is not needed for the quorum does not affect commit latency.
 
 ### Event log
 
