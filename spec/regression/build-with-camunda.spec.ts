@@ -48,12 +48,15 @@ test("guided setup is primary and manual downloads stay optional", async ({
           )
         )
       )
+      // objectContaining: production GTM may add keys like gtm.uniqueEventId
       .toEqual(
-        commands.slice(0, index + 1).map((copiedCommand) => ({
-          event: "terminal_command_copy",
-          terminal_title: "Terminal",
-          command: copiedCommand,
-        }))
+        commands.slice(0, index + 1).map((copiedCommand) =>
+          expect.objectContaining({
+            event: "terminal_command_copy",
+            terminal_title: "Terminal",
+            command: copiedCommand,
+          })
+        )
       );
   }
 
