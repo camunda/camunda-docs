@@ -11,6 +11,7 @@ const path = require("path");
 const { cleanMarkdownContent } = require("docusaurus-plugin-llms/lib/utils");
 const pageMarkdown = require("../../../static/plugins/page-markdown");
 const model = require("./model");
+const engine = require("./engine");
 
 const GUIDED = path.join(
   __dirname,
@@ -85,6 +86,17 @@ describe("Markdown export of the guided pages", () => {
     expect(platform).toMatch(
       /\| `ec2` +\| Amazon EC2 +\|.*\| Runs on AWS\. The manual installation on virtual machines doesn't support Optimize, Management Identity, or Camunda Hub +\|/
     );
+  });
+
+  it("says which recommendation wins when several apply", async () => {
+    const signIn = await exported("sign-in");
+    expect(signIn).toContain(
+      "When the recommendations of more than one available option apply, the first of them in this table is recommended: Your organization's identity provider, then Keycloak."
+    );
+    const { chosen, values } = engine.resolve({ tasks: "yes", analyze: "yes" });
+    expect(chosen.signIn).toBeUndefined();
+    expect(values.signIn).toBe("oidc");
+    expect(engine.resolve({ analyze: "yes" }).values.signIn).toBe("keycloak");
   });
 
   it("keeps the discovery pages to a question and concept links", async () => {
