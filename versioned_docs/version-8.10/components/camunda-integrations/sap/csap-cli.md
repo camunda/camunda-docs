@@ -191,7 +191,7 @@ This command sets up all available SAP integration modules for Camunda version 8
 
 ## Migrate from the `csap` binary
 
-To migrate from the deprecated `csap` binary to the CLI plugin, install the plugin and replace `csap setup` with `c8 csap-setup` in your scripts and pipelines.
+To migrate from the deprecated `csap` binary to the CSAP plugin, install the plugin and replace `csap setup` with `c8 csap-setup` in your scripts and pipelines.
 
 1. Install the Camunda 8 CLI and [load the plugin](#installation).
 1. Replace `csap setup` with `c8 csap-setup` in your scripts and CI/CD pipelines.
