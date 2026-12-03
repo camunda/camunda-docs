@@ -86,7 +86,7 @@ module.exports = {
       label: "Agentic orchestration",
       link: {
         type: "doc",
-        id: "guides/build-with-ai/overview",
+        id: "components/agentic-orchestration/overview",
       },
       items: [
         {
@@ -413,6 +413,7 @@ module.exports = {
           items: [
             "components/hub/workspace/modeler/idp/idp-configuration",
             "components/hub/workspace/modeler/idp/idp-projects",
+            "components/hub/workspace/modeler/idp/idp-templates-in-projects",
             "components/hub/workspace/modeler/idp/idp-document-classification",
             {
               type: "category",
@@ -1224,6 +1225,7 @@ module.exports = {
               ],
             },
             "components/connectors/out-of-the-box-connectors/easy-post",
+            "components/connectors/out-of-the-box-connectors/elevenlabs",
             {
               Email: [
                 "components/connectors/out-of-the-box-connectors/email-inbound",
@@ -1264,6 +1266,7 @@ module.exports = {
             "components/connectors/out-of-the-box-connectors/salesforce",
             "components/connectors/out-of-the-box-connectors/sendgrid",
             "components/connectors/out-of-the-box-connectors/slack",
+            "components/connectors/out-of-the-box-connectors/snowflake",
             "components/connectors/protocol/soap",
             "components/connectors/out-of-the-box-connectors/sql",
             "components/connectors/out-of-the-box-connectors/twilio",
@@ -1626,6 +1629,7 @@ module.exports = {
             },
           ],
         },
+        "apis-tools/choose-between-rest-and-grpc",
       ],
     },
     {
