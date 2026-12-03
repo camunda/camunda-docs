@@ -31,6 +31,18 @@ Authenticate with a reusable Snowflake credential, which holds the account URL a
 
 <p class="link-arrow">[Snowflake connector](/components/connectors/out-of-the-box-connectors/snowflake.md)</p>
 
+#### Notion connector
+
+<!-- https://github.com/camunda/connectors/issues/10929 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The new Notion connector creates, updates, finds, and reads Notion pages and database items from your processes, and adds content and comments to pages. For example, add a database item for each new employee, set the status of an item, or pass the content of a page to an AI agent as Markdown.
+
+Authenticate with a reusable Notion credential or with an access token on the task. The connector accepts a Notion personal access token or an internal connection token.
+
+<p class="link-arrow">[Notion connector](/components/connectors/out-of-the-box-connectors/notion.md)</p>
+
 ## 8.11.0-alpha2
 
 | Release date    | Changelog(s)                                                                                                                                                                                 |
