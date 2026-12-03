@@ -19,13 +19,14 @@ export default function CopyPromptButton({ prompt = AGENT_PROMPT }) {
       .then(
         () => {
           setState("copied");
-          // Same event and keys as the terminal copy buttons. GTM loads only in
-          // production builds. Elsewhere dataLayer is a plain array or missing,
-          // so the push does nothing.
+          // Same event and keys as the terminal copy buttons. command is a short,
+          // stable id, not the prompt text, so wording changes don't split the
+          // data. GTM loads only in production builds. Elsewhere dataLayer is a
+          // plain array or missing, so the push does nothing.
           window.dataLayer?.push({
             event: "copy_command",
             terminal_title: "Agent prompt",
-            command: prompt,
+            command: "agent-prompt",
           });
         },
         () => setState("failed")
