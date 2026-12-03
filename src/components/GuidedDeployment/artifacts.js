@@ -851,6 +851,9 @@ function questionMarkdown(question) {
         ]
       : []),
   ]);
+  // The engine recommends the first enabled option whose recommendation
+  // applies, so say which one wins when several apply.
+  const recommended = question.options.filter((o) => o.defaultWhen);
   return [
     intro,
     table(
@@ -864,6 +867,13 @@ function questionMarkdown(question) {
       ],
       rows
     ),
+    ...(recommended.length > 1
+      ? [
+          `When the recommendations of more than one available option apply, the first of them in this table is recommended: ${recommended
+            .map((o) => o.label)
+            .join(", then ")}.`,
+        ]
+      : []),
   ].join("\n\n");
 }
 
