@@ -43,8 +43,7 @@ test("guided setup is primary and manual downloads stay optional", async ({
       .poll(() =>
         page.evaluate(() =>
           Reflect.get(window, "dataLayer").filter(
-            (event: { event?: string }) =>
-              event.event === "terminal_command_copy"
+            (event: { event?: string }) => event.event === "copy_command"
           )
         )
       )
@@ -52,7 +51,7 @@ test("guided setup is primary and manual downloads stay optional", async ({
       .toEqual(
         commands.slice(0, index + 1).map((copiedCommand) =>
           expect.objectContaining({
-            event: "terminal_command_copy",
+            event: "copy_command",
             terminal_title: "Terminal",
             command: copiedCommand,
           })

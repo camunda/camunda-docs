@@ -79,7 +79,7 @@ export default function TerminalWindow({ title, children, copyable = true }) {
           // GTM loads only in production builds. Elsewhere, the Osano plugin
           // still creates dataLayer as a plain array, so the push does nothing.
           window.dataLayer?.push({
-            event: "terminal_command_copy",
+            event: "copy_command",
             terminal_title: title,
             command: value,
           });
