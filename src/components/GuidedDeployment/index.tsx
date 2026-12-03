@@ -369,6 +369,8 @@ export function GuidedProgress() {
   const decisions = steps.filter((s) => s.status !== "info");
   const done = decisions.filter((s) => s.status === "done").length;
   const chosen = steps.filter((s) => s.selections.length > 0);
+  // Only decisions get a number, so the last one matches the count above.
+  const numbers = new Map(decisions.map((s, index) => [s.step.id, index + 1]));
   const listRef = useRef<HTMLOListElement>(null);
 
   // On a narrow screen the steps scroll sideways: show the current one.
@@ -393,7 +395,7 @@ export function GuidedProgress() {
         </span>
       </div>
       <ol ref={listRef} className={styles.progressSteps}>
-        {steps.map(({ step, status }, index) => (
+        {steps.map(({ step, status }) => (
           <li
             key={step.id}
             className={clsx(
@@ -409,7 +411,11 @@ export function GuidedProgress() {
               aria-current={currentStep === step.id ? "step" : undefined}
             >
               <span className={styles.stepMarker} aria-hidden="true">
-                {status === "done" ? "✓" : status === "info" ? "i" : index + 1}
+                {status === "done"
+                  ? "✓"
+                  : status === "info"
+                    ? "i"
+                    : numbers.get(step.id)}
               </span>
               <span className={styles.stepTitle}>{step.title}</span>
               <span className={styles.srOnly}> ({STATUS_TEXT[status]})</span>
@@ -438,22 +444,26 @@ export function GuidedProgress() {
       <div className={styles.actions}>
         <details className={styles.choices} data-guided-choices="">
           <summary>Your choices</summary>
-          <dl>
-            {chosen.map(({ step, selections }) => (
-              <React.Fragment key={step.id}>
-                <dt>{step.title}</dt>
-                <dd>
-                  {selections
-                    .map((s) =>
-                      s.source === "default" || s.source === "recommended"
-                        ? `${s.label} (${s.source})`
-                        : s.label
-                    )
-                    .join(" · ")}
-                </dd>
-              </React.Fragment>
-            ))}
-          </dl>
+          {chosen.length === 0 ? (
+            <p>No choices yet.</p>
+          ) : (
+            <dl>
+              {chosen.map(({ step, selections }) => (
+                <React.Fragment key={step.id}>
+                  <dt>{step.title}</dt>
+                  <dd>
+                    {selections
+                      .map((s) =>
+                        s.source === "default" || s.source === "recommended"
+                          ? `${s.label} (${s.source})`
+                          : s.label
+                      )
+                      .join(" · ")}
+                  </dd>
+                </React.Fragment>
+              ))}
+            </dl>
+          )}
         </details>
         <div className={styles.buttons}>
           <ShareButton base={base} />

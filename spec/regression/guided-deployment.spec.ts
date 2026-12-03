@@ -321,3 +321,69 @@ test("the progress shows the steps, and the choices on request", async ({
     "Your development and operations teams (default)"
   );
 });
+
+// The contrast ratio of the text of an element on its own background.
+async function markerContrast(page: Page, selector: string) {
+  return page.evaluate((selector) => {
+    const style = getComputedStyle(document.querySelector(selector)!);
+    const rgba = (value: string) => value.match(/[\d.]+/g)!.map(Number);
+    const luminance = ([r, g, b]: number[]) => {
+      const channel = (c: number) => {
+        const v = c / 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+    };
+    const color = rgba(style.color);
+    const background = rgba(style.backgroundColor);
+    // A transparent text or background is a failure, whatever the ratio.
+    if (color[3] === 0 || background[3] === 0) return 0;
+    const [light, dark] = [luminance(color), luminance(background)].sort(
+      (a, b) => b - a
+    );
+    return (light + 0.05) / (dark + 0.05);
+  }, selector);
+}
+
+for (const theme of ["light", "dark"]) {
+  test(`the marker of the current step is readable (${theme})`, async ({
+    page,
+  }) => {
+    await start(page, "users/");
+    await page.evaluate((theme) => localStorage.setItem("theme", theme), theme);
+    for (const [path, step] of [
+      ["users/", "users"],
+      ["recommendation/", "recommendation"],
+      ["your-architecture/", "your-architecture"],
+    ]) {
+      await page.goto(`${BASE}${path}`);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const marker = `[data-guided-step-link="${step}"] a[aria-current="step"] span[aria-hidden]`;
+      await expect(page.locator(marker)).toBeVisible();
+      expect(await markerContrast(page, marker)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+}
+
+test("only the decisions are numbered", async ({ page }) => {
+  await start(page, "capabilities/");
+  const progress = page.locator("[data-guided-progress]");
+  await expect(progress).toContainText("0 of 8 steps decided");
+  const markers = progress.locator("li a span[aria-hidden]");
+  await expect(markers).toHaveText([
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "i",
+    "7",
+    "8",
+    "★",
+  ]);
+  await progress.locator("[data-guided-choices] summary").click();
+  await expect(progress.locator("[data-guided-choices]")).toContainText(
+    "Automate processes"
+  );
+});

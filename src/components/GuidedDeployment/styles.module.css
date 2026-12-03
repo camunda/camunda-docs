@@ -84,12 +84,6 @@
   flex-shrink: 0;
 }
 
-/* The primary color is near black, or near white in the dark mode. */
-.current .stepMarker {
-  background: var(--ifm-color-primary);
-  color: var(--ifm-background-color);
-}
-
 .status-done .stepMarker {
   background: var(--ifm-color-success);
   color: var(--ifm-color-white);
@@ -105,10 +99,14 @@
   border: 1px solid var(--ifm-color-emphasis-500);
 }
 
-.current.final .stepMarker {
+/*
+ * The current step, whatever its status. The primary color is near black, or
+ * near white in the dark mode; emphasis-0 is white, or black in the dark mode.
+ */
+.progressStep.current .stepMarker {
   background: var(--ifm-color-primary);
   border-color: var(--ifm-color-primary);
-  color: var(--ifm-background-color);
+  color: var(--ifm-color-emphasis-0);
 }
 
 .actions {
@@ -140,6 +138,12 @@
   grid-template-columns: max-content 1fr;
   gap: 0.25rem 1rem;
   margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+}
+
+.choices p {
+  margin: 0.4rem 0 0;
+  color: var(--ifm-color-emphasis-700);
   font-size: 0.8rem;
 }
 
