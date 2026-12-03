@@ -14,7 +14,18 @@
 - **One page, one type**, named by the title pattern for its content type in the framework proposal ([#568](https://github.com/camunda/documentation-team/issues/568)).
 - **Co-located assets**: images and diagrams live in `img/` beside the pages that use them (see the [repo instructions](../../../.github/instructions/repo.instructions.md)).
 - **Reusable snippets** live in `react-components/` with a leading underscore (for example, `_prerequisites.md`).
-- **Kebab-case file names** that match the page title.
+- **Kebab-case file names** that match the page title. See [Page naming](#page-naming).
+
+## Page naming
+
+These rules keep the page title, the `id`, and the URL in sync ([#486](https://github.com/camunda/documentation-team/issues/486)). They apply to new pages and to existing pages when they get a substantial edit. Existing pages are not renamed in bulk, so published URLs stay stable.
+
+- **File name, `id`, and last URL segment are identical**, in kebab-case, and derived from the full page title. For example, the title "Install Modeler" gives `install-modeler.md`, `id: install-modeler`, and a URL ending in `/install-modeler`.
+- **Always set `id` in front matter**, equal to the file name. If a file is renamed later, the `id` keeps the URL stable.
+- **`title` is the full, descriptive page title.** Use `sidebar_label` only when the title is too long for the sidebar. The short label never drives the URL.
+- **No numeric prefixes** (such as `01-`) in file names or ids. The sidebar defines the order.
+- **Use `slug` only for exceptions**, such as preserving a legacy URL.
+- **Enforcement**: this convention is documented here and in the agent instructions ([#571](https://github.com/camunda/documentation-team/issues/571)) so agents follow it. A lint check may be added later.
 
 ## Tree
 
