@@ -6,6 +6,7 @@ import CodeBlock from "@theme/CodeBlock";
 import IconExternalLink from "@theme/Icon/ExternalLink";
 import { HeroCardRow } from "../LandingHero";
 import TerminalWindow from "./TerminalWindow";
+import CopyPromptButton from "./CopyPromptButton";
 import pageStyles from "../../pages/build-with-camunda.module.css";
 import desktopModeler from "./assets/desktop-modeler.png";
 import operateInstance from "./assets/operate-instance.png";
@@ -78,6 +79,22 @@ function DownloadButtonIcon() {
 function openManualSetup() {
   const manualSetup = document.getElementById(MANUAL_SETUP_ID);
   if (manualSetup) manualSetup.open = true;
+}
+
+function LegalNotice() {
+  return (
+    <p className={styles.legalNote}>
+      By downloading our self-managed packages, you agree to our{" "}
+      <ExternalLink to="https://legal.camunda.com/privacy-and-data-protection#product-privacy-policy">
+        Privacy Policy
+      </ExternalLink>{" "}
+      and{" "}
+      <ExternalLink to="https://legal.camunda.com/licensing-and-other-legal-terms#self-managed-non-production-terms">
+        Terms of Use
+      </ExternalLink>
+      .
+    </p>
+  );
 }
 
 function Requirements() {
@@ -153,6 +170,7 @@ function Guided() {
             </Link>
             .
           </p>
+          <LegalNotice />
         </section>
       </li>
       <li>
@@ -253,6 +271,7 @@ export function ManualSetup() {
           Download Camunda 8 Run, Desktop Modeler, and the example separately.
           Choose the downloads for your operating system.
         </p>
+        <LegalNotice />
         <ol className={styles.manualSteps}>
           <li>
             <h3>
@@ -345,27 +364,18 @@ export default function LocalOnboarding() {
       )}
     >
       <div className={pageStyles.sectionHeader}>
-        <h2 className={pageStyles.sectionTitle}>
-          Run Camunda locally{" "}
-          <span className={pageStyles.versionBadge}>
-            Camunda {CAMUNDA_MINOR}+
-          </span>
-        </h2>
+        <h2 className={pageStyles.sectionTitle}>Run Camunda locally</h2>
         <p className={pageStyles.sectionSub}>
-          Install the Camunda CLI (c8ctl) via npm and set up your local Camunda
-          environment.
+          Install the Camunda CLI (c8ctl) via npm and set up a local Camunda{" "}
+          {CAMUNDA_MINOR}+ environment.
         </p>
-        <p className={styles.legal}>
-          By downloading our self-managed packages, you agree to our{" "}
-          <ExternalLink to="https://legal.camunda.com/privacy-and-data-protection#product-privacy-policy">
-            Privacy Policy
-          </ExternalLink>{" "}
-          and{" "}
-          <ExternalLink to="https://legal.camunda.com/licensing-and-other-legal-terms#self-managed-non-production-terms">
-            Terms of Use
-          </ExternalLink>
-          .
-        </p>
+        <div className={pageStyles.promptRow}>
+          <p className={pageStyles.promptHint}>
+            Or paste this prompt into your AI coding assistant to set up Camunda
+            for you.
+          </p>
+          <CopyPromptButton />
+        </div>
       </div>
       <div className={styles.content}>
         <Guided />

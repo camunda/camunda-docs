@@ -144,15 +144,11 @@
   margin: 0;
 }
 
-.legal {
-  text-align: center;
-}
-
-.legal {
-  max-width: 720px;
-  margin: 1rem auto 0;
+.legalNote,
+.steps .legalNote {
+  margin: 0.85rem 0 0;
   color: var(--muted-color);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .steps {
