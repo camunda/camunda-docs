@@ -222,7 +222,7 @@ The cost of a larger segment depends on the preallocation strategy and the diskâ
 
 `FILL` is the default. You can enable `POSIX_OR_FILL` with `zeebe.broker.experimental.raft.segmentPreallocationStrategy` (`ZEEBE_BROKER_EXPERIMENTAL_RAFT_SEGMENTPREALLOCATIONSTRATEGY`).
 
-Neither strategy is better in every situation. In our tests on Google Cloud persistent disks, `POSIX_OR_FILL` generally gave better results than `FILL`. On AWS EBS `gp3` volumes with `ext4`, `POSIX_OR_FILL` has been observed to increase flush, commit, and processing latency instead.
+Neither strategy is better in every situation. On Google Cloud persistent disks, `POSIX_OR_FILL` avoids the allocation cost of large `FILL` segments, and tests showed no latency penalty. At the default segment size, both strategies gave the same throughput. On AWS EBS `gp3` volumes with `ext4`, `POSIX_OR_FILL` increased flush, commit, and processing latency, and a switch of all brokers to `FILL` removed the increase. If you run on AWS EBS, keep the default `FILL`.
 
 Compare both strategies under a representative load on your platform and volume type before changing the default. Compare segment allocation, flush, and commit latency using the `atomix_segment_allocation_time_seconds`, `atomix_journal_flush_time_seconds`, and `zeebe_log_appender_commit_latency_seconds` metrics.
 
