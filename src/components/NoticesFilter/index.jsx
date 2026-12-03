@@ -122,8 +122,12 @@ export default function NoticesFilter() {
 
   // Hide the notices that don't match. Runs only in the browser.
   useEffect(() => {
-    const notices = noticesRef.current;
-    if (notices.length === 0) return;
+    if (noticesRef.current.length === 0) return;
+    // Collect again on every run. React can replace elements such as code
+    // blocks after the first collection, and replaced elements would stay visible.
+    const notices = containerRef.current
+      ? collectNotices(containerRef.current)
+      : noticesRef.current;
 
     const keyword = PRODUCTS.find((p) => p.label === product)?.keyword;
     const filtering = terms.length > 0 || Boolean(keyword);
