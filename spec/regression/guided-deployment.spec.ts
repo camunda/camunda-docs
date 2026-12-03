@@ -219,3 +219,105 @@ test("the options and rules are on the page as text, and concept links work", as
   const response = await page.request.get(url!);
   expect(response.status()).toBe(200);
 });
+
+// How far below the sticky navbar an element is, in pixels.
+async function belowNavbar(page: Page, selector: string) {
+  return page.evaluate((selector) => {
+    const navbar = document.querySelector(".navbar")!.getBoundingClientRect();
+    const element = document.querySelector(selector)!.getBoundingClientRect();
+    return Math.round(element.top - navbar.bottom);
+  }, selector);
+}
+
+async function expectLanded(page: Page, selector: string) {
+  await expect
+    .poll(() => belowNavbar(page, selector))
+    .toBeGreaterThanOrEqual(0);
+  expect(await belowNavbar(page, selector)).toBeLessThanOrEqual(40);
+}
+
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+]) {
+  test(`next and previous land on the heading of the step (${viewport.width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await start(page, "capabilities/");
+    await page.locator("#guided-tasks").check();
+    await page.locator('[data-guided-nav="next"]').click();
+    await expect(page).toHaveURL(/\/users\/\?tasks=yes$/);
+    await expectLanded(page, "article h1");
+    await expect(page.locator("article h1")).toHaveText("Identify your users");
+    await expect(page.locator("article h1")).toBeFocused();
+    if (viewport.width > 576) {
+      // The question of the step starts in the first screen.
+      await expect(page.locator("#guided-users")).toBeInViewport({
+        ratio: 0.2,
+      });
+    }
+
+    await page.locator('[data-guided-nav="previous"]').click();
+    await expect(page).toHaveURL(/\/capabilities\/\?tasks=yes$/);
+    await expectLanded(page, "article h1");
+    await expect(page.locator("article h1")).toBeFocused();
+  });
+}
+
+test("progress links land on the step, and back returns to the same place", async ({
+  page,
+}) => {
+  await start(page, "capabilities/");
+  await page.evaluate(() => window.scrollTo(0, 200));
+  const availability = page.locator('[data-guided-step-link="availability"] a');
+  await expect(availability).toHaveAccessibleName("Availability (To decide)");
+  await availability.click();
+  await expect(page).toHaveURL(/\/availability\/$/);
+  await expectLanded(page, "article h1");
+  await expect(
+    page.locator('[data-guided-step-link="availability"] a')
+  ).toHaveAttribute("aria-current", "step");
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/capabilities\/$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(200);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/availability\/$/);
+  await expect(page.locator("article h1")).toHaveText(
+    "Choose your availability"
+  );
+});
+
+test("a link of the bill of materials lands on its question", async ({
+  page,
+}) => {
+  await start(page, "your-architecture/?provider=aws&platform=eks");
+  const regions = page
+    .locator("[data-guided-bom]")
+    .getByRole("link", { name: /^How many regions/ });
+  await regions.click();
+  await expect(page).toHaveURL(
+    /\/technical-options\/\?provider=aws&platform=eks#guided-regions$/
+  );
+  await expectLanded(page, "#guided-regions");
+  await expect(page.locator("#guided-regions input:focus")).toHaveCount(1);
+});
+
+test("the progress shows the steps, and the choices on request", async ({
+  page,
+}) => {
+  await start(page, "users/?tasks=yes");
+  const progress = page.locator("[data-guided-progress]");
+  await expect(progress).toContainText("1 of 8 steps decided");
+  await expect(
+    progress.locator('[data-guided-step-link="capabilities"]')
+  ).toHaveAttribute("data-guided-status", "done");
+  const choices = progress.locator("[data-guided-choices]");
+  await expect(choices.locator("dl")).toBeHidden();
+  await choices.locator("summary").press("Enter");
+  await expect(choices.locator("dl")).toContainText("Human tasks");
+  await expect(choices.locator("dl")).toContainText(
+    "Your development and operations teams (default)"
+  );
+});

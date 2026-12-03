@@ -28,6 +28,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import Link from "@docusaurus/Link";
+import useBrokenLinks from "@docusaurus/useBrokenLinks";
 import { useHistory, useLocation } from "@docusaurus/router";
 import Mermaid from "@theme/Mermaid";
 import {
@@ -283,17 +284,101 @@ const STATUS_TEXT = {
 };
 
 /**
+ * Where the last guided link should land: the heading of its page, or the
+ * element of its hash. Set on a plain click, read once the page renders.
+ */
+let landing: { pathname: string; hash: string } | undefined;
+
+/**
+ * A link to a page of the guide. The site scrolls to the top of a new page,
+ * above the banners and breadcrumbs, so the reader would start far from the
+ * step. A plain click lands on the heading of the page, or on the question of
+ * the hash, below the navbar, and moves the focus there. Links opened in a new
+ * tab, and back and forward, keep the browser's behavior.
+ */
+function StepLink(props: React.ComponentProps<typeof Link> & { to: string }) {
+  return (
+    <Link
+      {...props}
+      onClick={(event) => {
+        props.onClick?.(event);
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        const url = new URL(props.to, window.location.href);
+        landing = { pathname: url.pathname, hash: url.hash };
+      }}
+    />
+  );
+}
+
+function focusTarget(target: HTMLElement) {
+  // A question: its checked option, or its first enabled one.
+  const input =
+    target instanceof HTMLInputElement
+      ? target
+      : (target.querySelector<HTMLInputElement>("input:checked:enabled") ??
+        target.querySelector<HTMLInputElement>("input:enabled"));
+  const element = input ?? target;
+  if (!input && !element.hasAttribute("tabindex")) {
+    element.setAttribute("tabindex", "-1");
+  }
+  element.focus({ preventScroll: true });
+}
+
+/** Scrolls to where the last guided link should land, once its page renders. */
+function useLanding() {
+  const location = useLocation();
+  useEffect(() => {
+    if (!landing || landing.pathname !== location.pathname) return;
+    const { hash } = landing;
+    landing = undefined;
+    // Passive effects run after the site's own scroll to the top or the hash.
+    const target =
+      (hash && document.getElementById(decodeURIComponent(hash.slice(1)))) ||
+      document.querySelector<HTMLElement>("article h1");
+    if (!target) return;
+    const navbar = document.querySelector(".navbar");
+    const offset = (navbar?.getBoundingClientRect().height ?? 0) + 16;
+    window.scrollTo({
+      top: target.getBoundingClientRect().top + window.scrollY - offset,
+      behavior: "instant" as ScrollBehavior,
+    });
+    focusTarget(target);
+  }, [location]);
+}
+
+/**
  * The steps of the guide, with what the reader chose. Place it once on every
- * guided page, near the top.
+ * guided page, near the top. It shows the steps and their status; the choices
+ * are one click away, so the questions of the page stay close to the top.
  */
 export function GuidedProgress() {
   useUrlSync();
+  useLanding();
   const { base, pageId } = useGuidedLocation();
   const { resolution } = useGuided();
   const steps = engine.progress(resolution);
   const currentStep = pageId ? model.pagesById[pageId]?.step : undefined;
   const decisions = steps.filter((s) => s.status !== "info");
   const done = decisions.filter((s) => s.status === "done").length;
+  const chosen = steps.filter((s) => s.selections.length > 0);
+  const listRef = useRef<HTMLOListElement>(null);
+
+  // On a narrow screen the steps scroll sideways: show the current one.
+  useEffect(() => {
+    const list = listRef.current;
+    const current = list?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!list || !current || list.scrollWidth <= list.clientWidth) return;
+    list.scrollLeft =
+      current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2;
+  }, [pageId]);
 
   return (
     <nav
@@ -303,12 +388,12 @@ export function GuidedProgress() {
     >
       <div className={styles.progressHeader}>
         <strong>Find your architecture</strong>
-        <span>
+        <span className={styles.progressCount}>
           {done} of {decisions.length} steps decided
         </span>
       </div>
-      <ol className={styles.progressSteps}>
-        {steps.map(({ step, status, selections }) => (
+      <ol ref={listRef} className={styles.progressSteps}>
+        {steps.map(({ step, status }, index) => (
           <li
             key={step.id}
             className={clsx(
@@ -316,37 +401,30 @@ export function GuidedProgress() {
               styles[`status-${status}`],
               currentStep === step.id && styles.current
             )}
+            data-guided-step-link={step.id}
+            data-guided-status={status}
           >
-            <Link
+            <StepLink
               to={pageUrl(base, step.page)}
               aria-current={currentStep === step.id ? "step" : undefined}
             >
               <span className={styles.stepMarker} aria-hidden="true">
-                {status === "done" ? "✓" : status === "info" ? "i" : "•"}
+                {status === "done" ? "✓" : status === "info" ? "i" : index + 1}
               </span>
               <span className={styles.stepTitle}>{step.title}</span>
               <span className={styles.srOnly}> ({STATUS_TEXT[status]})</span>
-            </Link>
-            {selections.length > 0 && (
-              <span className={styles.stepSelections}>
-                {selections
-                  .map((s) =>
-                    s.source === "default" || s.source === "recommended"
-                      ? `${s.label} (${s.source})`
-                      : s.label
-                  )
-                  .join(" · ")}
-              </span>
-            )}
+            </StepLink>
           </li>
         ))}
         <li
           className={clsx(
             styles.progressStep,
+            styles.final,
             pageId === "your-architecture" && styles.current
           )}
+          data-guided-step-link="your-architecture"
         >
-          <Link
+          <StepLink
             to={pageUrl(base, "your-architecture")}
             aria-current={pageId === "your-architecture" ? "step" : undefined}
           >
@@ -354,12 +432,33 @@ export function GuidedProgress() {
               ★
             </span>
             <span className={styles.stepTitle}>Your architecture</span>
-          </Link>
+          </StepLink>
         </li>
       </ol>
       <div className={styles.actions}>
-        <ShareButton base={base} />
-        <ResetButton />
+        <details className={styles.choices} data-guided-choices="">
+          <summary>Your choices</summary>
+          <dl>
+            {chosen.map(({ step, selections }) => (
+              <React.Fragment key={step.id}>
+                <dt>{step.title}</dt>
+                <dd>
+                  {selections
+                    .map((s) =>
+                      s.source === "default" || s.source === "recommended"
+                        ? `${s.label} (${s.source})`
+                        : s.label
+                    )
+                    .join(" · ")}
+                </dd>
+              </React.Fragment>
+            ))}
+          </dl>
+        </details>
+        <div className={styles.buttons}>
+          <ShareButton base={base} />
+          <ResetButton />
+        </div>
       </div>
     </nav>
   );
@@ -402,6 +501,8 @@ function ClearedNotice({ questionIds }: { questionIds: string[] }) {
 function Question({ questionId }: { questionId: string }) {
   // Stable, because each question is asked on one page only.
   const id = `guided-${questionId}`;
+  // The bill of materials links to the question.
+  useBrokenLinks().collectAnchor(id);
   const { resolution } = useGuided();
   const state = resolution.questions[questionId];
   const { question } = state;
@@ -530,6 +631,11 @@ function ToggleGroup({ stepId }: { stepId: string }) {
   const step = model.stepsById[stepId];
   const { resolution } = useGuided();
   const docUrl = useDocUrl();
+  const brokenLinks = useBrokenLinks();
+  // The bill of materials links to each capability.
+  step.questions.forEach((questionId) =>
+    brokenLinks.collectAnchor(`guided-${questionId}`)
+  );
   return (
     <fieldset
       id={`guided-${stepId}`}
@@ -829,7 +935,7 @@ export function GuidedNext() {
   return (
     <nav className={styles.next} aria-label="Guided deployment steps">
       {previous ? (
-        <Link
+        <StepLink
           className="pagination-nav__link pagination-nav__link--prev"
           to={`${pageUrl(base, previous.id)}${search}`}
           rel="prev"
@@ -839,12 +945,12 @@ export function GuidedNext() {
         >
           <div className="pagination-nav__sublabel">Previous step</div>
           <div className="pagination-nav__label">{previous.title}</div>
-        </Link>
+        </StepLink>
       ) : (
         <span />
       )}
       {next && (
-        <Link
+        <StepLink
           className="pagination-nav__link pagination-nav__link--next"
           to={`${pageUrl(base, next.id)}${search}`}
           rel="next"
@@ -858,7 +964,7 @@ export function GuidedNext() {
             {open ? "Next step (this one isn't decided yet)" : "Next step"}
           </div>
           <div className="pagination-nav__label">{next.title}</div>
-        </Link>
+        </StepLink>
       )}
     </nav>
   );
@@ -1027,7 +1133,7 @@ export function Recommendation() {
           {open.map((step, index) => (
             <React.Fragment key={step.id}>
               {index > 0 && ", "}
-              <Link to={pageUrl(base, step.page)}>{step.title}</Link>
+              <StepLink to={pageUrl(base, step.page)}>{step.title}</StepLink>
             </React.Fragment>
           ))}
           . The recommendation uses the defaults until you answer.
@@ -1123,7 +1229,7 @@ export function YourArchitecture({ children }: { children?: React.ReactNode }) {
           {open.map((step, index) => (
             <React.Fragment key={step.id}>
               {index > 0 && ", "}
-              <Link to={pageUrl(base, step.page)}>{step.title}</Link>
+              <StepLink to={pageUrl(base, step.page)}>{step.title}</StepLink>
             </React.Fragment>
           ))}
           . The architecture uses the defaults and recommendations until you
@@ -1152,16 +1258,20 @@ export function YourArchitecture({ children }: { children?: React.ReactNode }) {
         <tbody>
           {bom.flatMap(({ step, rows, notes }) => {
             const stepLink = (
-              <Link to={pageUrl(base, step.page)}>{step.title}</Link>
+              <StepLink to={pageUrl(base, step.page)}>{step.title}</StepLink>
             );
             const lines = [
               ...rows.map((row, index) => (
                 <tr key={`${step.id}-${row.question.id}`}>
                   <td>{index === 0 ? stepLink : null}</td>
                   <td>
-                    <Link to={pageUrl(base, row.question.page)}>
+                    <StepLink
+                      to={`${pageUrl(base, row.question.page)}#guided-${
+                        row.question.id
+                      }`}
+                    >
                       {row.question.label}
-                    </Link>
+                    </StepLink>
                   </td>
                   <td>
                     {row.option ? row.option.label : <em>Not decided</em>}
