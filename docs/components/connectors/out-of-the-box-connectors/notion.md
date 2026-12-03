@@ -53,10 +53,14 @@ Select the operation to run in the **Operation** dropdown. Each operation is des
 
 Choose a reusable Notion credential, or enter an access token in the task. The connector sends the token as a bearer token.
 
-| Property                  | Type          | Required    | Description                                                                                                                                                                                                                 | Example                    |
-| :------------------------ | :------------ | :---------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------- |
-| Authentication credential | Configuration | No          | A reusable Notion credential, which holds the access token. If you select a credential, the **Access token** property is hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                            |
-| Access token              | String        | Conditional | A Notion personal access token or internal connection token. Required if you do not select an **Authentication credential**. Use a secret to avoid exposing the token.                                                      | `{{secrets.NOTION_TOKEN}}` |
+| Property                  | Type          | Required    | Description                                                                                                                                                                                                                                    | Example                    |
+| :------------------------ | :------------ | :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------- |
+| Authentication credential | Configuration | No          | A reusable **Notion Authentication** credential, which holds the access token. If you select a credential, the **Access token** property is hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                            |
+| Access token              | String        | Conditional | A Notion personal access token or internal connection token. Required if you don't select an **Authentication credential**. Use a secret to avoid exposing the token.                                                                          | `{{secrets.NOTION_TOKEN}}` |
+
+### Timeouts
+
+The template doesn't set timeouts, so the connector uses the REST connector defaults: 20 seconds to establish a connection and 20 seconds to read the response. See [network communication timeouts](/components/connectors/protocol/rest.md#network-communication-timeouts).
 
 ### Retries
 
@@ -66,7 +70,7 @@ Choose a reusable Notion credential, or enter an access token in the task. The c
 
 All operations that take a page, database item, or data source ID accept a Notion ID: 32 hexadecimal digits, with or without dashes, or a FEEL expression. The ID of a page is the 32 characters at the end of its URL.
 
-Fields you leave empty are not sent to Notion.
+Fields you leave empty aren't sent to Notion.
 
 ### Create page
 
@@ -119,13 +123,13 @@ Databases are queried through their data source ID, not the database ID. See [fi
 
 #### Input parameters
 
-| Property             | Type   | Required | Description                                                                                                                                                                                                          | Example                                                  |
-| :------------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------- |
-| Data source ID       | String | Yes      | The ID of the database's data source.                                                                                                                                                                                | `1429989fe8ac4effbc8f57f56486db54`                       |
-| Filter               | Text   | No       | A [filter](https://developers.notion.com/reference/filter-data-source-entries) as a FEEL context. Leave empty to return all items.                                                                                   | `={property: "Status", status: {equals: "In progress"}}` |
-| Sorts                | Text   | No       | A list of [sorts](https://developers.notion.com/reference/sort-data-source-entries) as a FEEL list.                                                                                                                  | `=[{property: "Due date", direction: "ascending"}]`      |
-| Properties to return | Text   | No       | The names or IDs of the page properties to return, as a FEEL list. Include the title. If empty, Notion returns only the title of each item. Notion returns an error for a name or ID that is not in the data source. | `=["title", "Status", "Due date"]`                       |
-| Start cursor         | String | No       | Leave empty for the first page of results. For the next page, use the `next_cursor` of the previous response while `has_more` is `true`.                                                                             |                                                          |
+| Property             | Type   | Required | Description                                                                                                                                                                                                         | Example                                                  |
+| :------------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------- |
+| Data source ID       | String | Yes      | The ID of the database's data source.                                                                                                                                                                               | `1429989fe8ac4effbc8f57f56486db54`                       |
+| Filter               | Text   | No       | A [filter](https://developers.notion.com/reference/filter-data-source-entries) as a FEEL context. Leave empty to return all items.                                                                                  | `={property: "Status", status: {equals: "In progress"}}` |
+| Sorts                | Text   | No       | A list of [sorts](https://developers.notion.com/reference/sort-data-source-entries) as a FEEL list.                                                                                                                 | `=[{property: "Due date", direction: "ascending"}]`      |
+| Properties to return | Text   | No       | The names or IDs of the page properties to return, as a FEEL list. Include the title. If empty, Notion returns only the title of each item. Notion returns an error for a name or ID that isn't in the data source. | `=["title", "Status", "Due date"]`                       |
+| Start cursor         | String | No       | Leave empty for the first page of results. For the next page, use the `next_cursor` of the previous response while `has_more` is `true`.                                                                            |                                                          |
 
 ### Search by title
 
