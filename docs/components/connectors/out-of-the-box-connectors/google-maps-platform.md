@@ -38,10 +38,10 @@ Use secrets to avoid exposing your API key as plain text. Refer to [manage secre
 
 Choose a reusable **Authentication credential**, or enter an **API key** in the task.
 
-| Property                  | Type          | Required                                             | Description                                                                                                                                                                                                            |
-| :------------------------ | :------------ | :--------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authentication credential | Configuration | No                                                   | A reusable Google Maps Platform credential. If you select a credential, you don't need to enter an **API key** in the task. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |
-| API key                   | String        | Yes, if no **Authentication credential** is selected | Your Google Maps Platform API key. Use a secret.                                                                                                                                                                       |
+| Property                  | Type          | Required    | Description                                                                                                                                                                                                                                         |
+| :------------------------ | :------------ | :---------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication credential | Configuration | No          | A reusable Google Maps Platform credential. Available from Camunda 8.11. If you select a credential, you don't need to enter an **API key** in the task. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |
+| API key                   | String        | Conditional | Your Google Maps Platform API key. Required if you don't select an **Authentication credential**. Use a secret.                                                                                                                                     |
 
 ### Operation
 
