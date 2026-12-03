@@ -135,6 +135,30 @@ Starting with 8.11, when you suspend a process instance, Camunda marks its user 
 </div>
 </div>
 
+## Connectors
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### AWS connectors ignore a custom endpoint unless the runtime opts in {#aws-custom-endpoint-opt-in}
+
+Starting with 8.11, the AWS connectors only send requests to a custom endpoint if the connector runtime allows it. Previously, any process could set the hidden `configuration.endpoint` property, which isn't shown in the Modeler, to redirect requests away from AWS. This applies to all AWS connectors, including Amazon S3, Lambda, SQS, SNS, EventBridge, DynamoDB, SageMaker, Textract, Comprehend, and Bedrock.
+
+The runtime now rejects a non-blank `configuration.endpoint` by default. The job fails with an incident that names the `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED` environment variable. A blank endpoint is still ignored.
+
+**Action:** If any process sets `configuration.endpoint`, for example to reach a LocalStack instance, do one of the following before you upgrade to 8.11:
+
+- Set `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED=true` on the connector runtime to keep the current behavior. Enable it only if you trust the authors of your process models.
+- Remove the property from the process, and configure the endpoint on the runtime with the AWS SDK's `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_<SERVICE>` environment variables.
+
+<p className="link-arrow">[AWS custom endpoint override](/self-managed/components/connectors/connectors-configuration.md#aws-custom-endpoint-override)</p>
+
+</div>
+</div>
+
 ## Deployment
 
 <div className="release-announcement-row">
