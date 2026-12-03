@@ -52,7 +52,7 @@ Releases in each section are listed newest first. For installation instructions,
 <summary>2.0.0-alpha.2 (2026-12-03)</summary>
 
 :::caution
-To install ProcessOS 2.0.0-alpha.2 or later, you need version 0.6.0 or later of the ProcessOS c8ctl plugin, so update it first with `c8 upgrade plugin @camunda8/c8ctl-plugin-process-os`.
+To install ProcessOS Harness 2.0.0-alpha.2 or later, you need version 0.6.0 or later of the ProcessOS Harness plugin, so update it first with `c8 upgrade plugin @camunda8/c8ctl-plugin-process-os`.
 :::
 
 #### Features
