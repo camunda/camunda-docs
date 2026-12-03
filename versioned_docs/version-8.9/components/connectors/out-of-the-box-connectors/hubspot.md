@@ -12,7 +12,7 @@ Manage contacts, companies, and deals in HubSpot, and submit forms, from your BP
 
 ## About this connector
 
-The HubSpot connector is an outbound connector that connects your process with [HubSpot](https://hubspot.com/). Use it to retrieve, search, create, update, and delete contacts and companies, retrieve and search deals, associate contacts with companies, submit forms, add objects to lists, and enroll contacts in workflows.
+The HubSpot connector is an outbound connector that connects your process with [HubSpot](https://hubspot.com/). Use it to retrieve, search, create, update, and delete contacts, retrieve, search, create, and delete companies, retrieve, search, and delete deals, associate contacts with companies, submit forms, add objects to lists, and enroll contacts in workflows.
 
 The connector is built on top of the [REST connector](/components/connectors/protocol/rest.md), so the response is handled as [described for the REST connector](/components/connectors/protocol/rest.md#response).
 
@@ -107,7 +107,7 @@ Retrieves up to 100 contacts by their IDs.
 
 ### Search contact
 
-Searches for contacts. All contacts matching the search criteria are returned.
+Searches for contacts where the **Search field** exactly matches the **Search value**.
 
 #### Input parameters
 
@@ -182,7 +182,7 @@ Retrieves a single company.
 
 ### Search company
 
-Searches for companies. All companies matching the search criteria are returned.
+Searches for companies where the **Search field** exactly matches the **Search value**.
 
 #### Input parameters
 
@@ -273,7 +273,7 @@ Retrieves a single deal.
 
 ### Search deal
 
-Searches for deals. All deals matching the search criteria are returned.
+Searches for deals where the **Search field** exactly matches the **Search value**.
 
 #### Input parameters
 
