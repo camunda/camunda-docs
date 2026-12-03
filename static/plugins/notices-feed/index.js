@@ -28,114 +28,123 @@ module.exports = function noticesFeedPlugin(_context, opts = {}) {
     const $ = cheerio.load(htmlContent);
     const notices = [];
 
-    $('h2[id^="notice-"], h3[id^="notice-"]').each((_, elem) => {
-      const $heading = $(elem);
-      const noticeNumber = $heading.attr("id").replace("notice-", "");
+    // Only headings with an id of the form notice-N are notices. This skips
+    // subsections such as notice-83-solution.
+    const isNoticeHeading = (el) =>
+      /^h[23]$/.test(el.tagName) &&
+      /^notice-[0-9]+$/.test($(el).attr("id") || "");
 
-      // Get all content until the next notice heading
-      let $current = $heading;
-      let sectionHtml = $heading.clone().wrap("<div>").parent().html();
+    $("h2, h3")
+      .filter((_, el) => isNoticeHeading(el))
+      .each((_, elem) => {
+        const $heading = $(elem);
+        const noticeNumber = $heading.attr("id").replace("notice-", "");
 
-      while (
-        $current.next().length &&
-        !$current.next().is('h2, details, h3[id^="notice-"]')
-      ) {
-        $current = $current.next();
-        sectionHtml += $current.clone().wrap("<div>").parent().html();
-      }
+        // Get all content until the next notice heading
+        let $current = $heading;
+        let sectionHtml = $heading.clone().wrap("<div>").parent().html();
 
-      // Parse notice content
-      const $notice = cheerio.load(sectionHtml);
+        while (
+          $current.next().length &&
+          !$current.next().is("h2, details") &&
+          !isNoticeHeading($current.next().get(0))
+        ) {
+          $current = $current.next();
+          sectionHtml += $current.clone().wrap("<div>").parent().html();
+        }
 
-      // Extract publication date
-      const publicationDate =
-        $notice(
-          'h3[id="publication-date"], h3[id^="publication-date-"], h4[id="publication-date"], h4[id^="publication-date-"]'
+        // Parse notice content
+        const $notice = cheerio.load(sectionHtml);
+
+        // Extract publication date
+        const publicationDate =
+          $notice(
+            'h3[id="publication-date"], h3[id^="publication-date-"], h4[id="publication-date"], h4[id^="publication-date-"]'
+          )
+            .next("p")
+            .text()
+            .trim() || null;
+
+        // Extract products affected
+        const products = [];
+        const productsSection = $notice(
+          'h3[id="products-affected"], h3[id^="products-affected-"], h4[id="products-affected"], h4[id^="products-affected-"]'
+        );
+
+        if (productsSection.length > 0) {
+          // Check if products are in a list (newer format)
+          const productsList = productsSection.next("ul");
+          if (productsList.length > 0) {
+            productsList.find("li").each((_, li) => {
+              products.push($notice(li).text().trim());
+            });
+          } else {
+            // Older format: products in a paragraph
+            const productsP = productsSection.next("p");
+            if (productsP.length > 0) {
+              products.push(productsP.text().trim());
+            }
+          }
+        }
+
+        // Extract impact summary for description
+        const impactText = $notice(
+          'h3[id="impact"], h3[id^="impact-"], h4[id="impact"], h4[id^="impact-"]'
         )
           .next("p")
           .text()
-          .trim() || null;
+          .trim();
+        const impactSummary =
+          impactText.substring(0, 200) + (impactText.length > 200 ? "..." : "");
 
-      // Extract products affected
-      const products = [];
-      const productsSection = $notice(
-        'h3[id="products-affected"], h3[id^="products-affected-"], h4[id="products-affected"], h4[id^="products-affected-"]'
-      );
+        // Clean HTML: remove redundant sections for better UX
+        $notice(`[id="notice-${noticeNumber}"]`).remove(); // Remove notice heading (already in title)
 
-      if (productsSection.length > 0) {
-        // Check if products are in a list (newer format)
-        const productsList = productsSection.next("ul");
-        if (productsList.length > 0) {
-          productsList.find("li").each((_, li) => {
-            products.push($notice(li).text().trim());
-          });
-        } else {
-          // Older format: products in a paragraph
-          const productsP = productsSection.next("p");
-          if (productsP.length > 0) {
-            products.push(productsP.text().trim());
+        // Remove publication date section (heading + paragraph)
+        $notice(
+          'h3[id="publication-date"], h3[id^="publication-date-"], h4[id="publication-date"], h4[id^="publication-date-"]'
+        ).each((_, elem) => {
+          $notice(elem).next("p").remove();
+          $notice(elem).remove();
+        });
+
+        // Remove products affected section (heading + list or paragraph)
+        $notice(
+          'h3[id="products-affected"], h3[id^="products-affected-"], h4[id="products-affected"], h4[id^="products-affected-"]'
+        ).each((_, elem) => {
+          const nextElem = $notice(elem).next();
+          if (nextElem.is("ul") || nextElem.is("p")) {
+            nextElem.remove();
           }
-        }
-      }
+          $notice(elem).remove();
+        });
 
-      // Extract impact summary for description
-      const impactText = $notice(
-        'h3[id="impact"], h3[id^="impact-"], h4[id="impact"], h4[id^="impact-"]'
-      )
-        .next("p")
-        .text()
-        .trim();
-      const impactSummary =
-        impactText.substring(0, 200) + (impactText.length > 200 ? "..." : "");
+        // Remove Impact heading (keep the content, just remove the heading label)
+        $notice(
+          'h3[id="impact"], h3[id^="impact-"], h4[id="impact"], h4[id^="impact-"]'
+        ).remove();
 
-      // Clean HTML: remove redundant sections for better UX
-      $notice('h2[id^="notice-"], h3[id^="notice-"]').remove(); // Remove notice heading (already in title)
+        // Clean HTML: remove hash links, attributes, and convert relative URLs to absolute
+        $notice("a.hash-link").remove();
+        $notice("*").removeAttr("class translate style");
+        $notice('a[href^="/"]').each((_, link) => {
+          const href = $notice(link).attr("href");
+          $notice(link).attr("href", `${url}${href}`);
+        });
 
-      // Remove publication date section (heading + paragraph)
-      $notice(
-        'h3[id="publication-date"], h3[id^="publication-date-"], h4[id="publication-date"], h4[id^="publication-date-"]'
-      ).each((_, elem) => {
-        $notice(elem).next("p").remove();
-        $notice(elem).remove();
+        // Get HTML fragment (without html/head/body wrapper)
+        const fullContent = $notice("body").html() || $notice.html().trim();
+
+        notices.push({
+          number: noticeNumber,
+          title: `Notice ${noticeNumber}`,
+          publicationDate,
+          products,
+          impactSummary,
+          fullContent,
+          link: `${url}${contextPath}${pagePath.replace(/^\//, "")}#notice-${noticeNumber}`,
+        });
       });
-
-      // Remove products affected section (heading + list or paragraph)
-      $notice(
-        'h3[id="products-affected"], h3[id^="products-affected-"], h4[id="products-affected"], h4[id^="products-affected-"]'
-      ).each((_, elem) => {
-        const nextElem = $notice(elem).next();
-        if (nextElem.is("ul") || nextElem.is("p")) {
-          nextElem.remove();
-        }
-        $notice(elem).remove();
-      });
-
-      // Remove Impact heading (keep the content, just remove the heading label)
-      $notice(
-        'h3[id="impact"], h3[id^="impact-"], h4[id="impact"], h4[id^="impact-"]'
-      ).remove();
-
-      // Clean HTML: remove hash links, attributes, and convert relative URLs to absolute
-      $notice("a.hash-link").remove();
-      $notice("*").removeAttr("class translate style");
-      $notice('a[href^="/"]').each((_, link) => {
-        const href = $notice(link).attr("href");
-        $notice(link).attr("href", `${url}${href}`);
-      });
-
-      // Get HTML fragment (without html/head/body wrapper)
-      const fullContent = $notice("body").html() || $notice.html().trim();
-
-      notices.push({
-        number: noticeNumber,
-        title: `Notice ${noticeNumber}`,
-        publicationDate,
-        products,
-        impactSummary,
-        fullContent,
-        link: `${url}${contextPath}${pagePath.replace(/^\//, "")}#notice-${noticeNumber}`,
-      });
-    });
 
     return notices;
   }

@@ -14,42 +14,66 @@ const PRODUCTS = [
   { label: "Hub", keyword: "hub" },
 ];
 
-const NOTICE_HEADING = 'h2[id^="notice-"], h3[id^="notice-"]';
-const SECTION_BOUNDARY = 'h2, details, h3[id^="notice-"]';
+const isNoticeHeading = (el) =>
+  /^H[23]$/.test(el.tagName) && /^notice-[0-9]+$/.test(el.id);
+const isBoundary = (el) => el.matches("h2, details") || isNoticeHeading(el);
 
 // Finds every notice on the page and the elements that belong to it. The
 // notices stay in the Markdown. This component only hides and shows them.
 function collectNotices(root) {
-  return Array.from(root.querySelectorAll(NOTICE_HEADING)).map((heading) => {
-    const elements = [heading];
-    let next = heading.nextElementSibling;
-    while (next && !next.matches(SECTION_BOUNDARY)) {
-      elements.push(next);
-      next = next.nextElementSibling;
-    }
+  return Array.from(root.querySelectorAll("h2, h3"))
+    .filter(isNoticeHeading)
+    .map((heading) => {
+      const elements = [heading];
+      let next = heading.nextElementSibling;
+      while (next && !isBoundary(next)) {
+        elements.push(next);
+        next = next.nextElementSibling;
+      }
 
-    const productsHeading = elements.find((el) =>
-      el.matches('[id^="products-affected"]')
-    );
-    const productsText = (
-      productsHeading?.nextElementSibling?.textContent || ""
-    ).toLowerCase();
+      const productsHeading = elements.find((el) =>
+        el.matches('[id^="products-affected"]')
+      );
+      const productsText = (
+        productsHeading?.nextElementSibling?.textContent || ""
+      ).toLowerCase();
 
-    return {
-      elements,
-      text: elements
-        .map((el) => el.textContent)
-        .join(" ")
-        .toLowerCase(),
-      productsText,
-      archived: Boolean(heading.closest("details")),
-    };
-  });
+      return {
+        elements,
+        text: elements
+          .map((el) => el.textContent)
+          .join(" ")
+          .toLowerCase(),
+        productsText,
+        archived: Boolean(heading.closest("details")),
+      };
+    });
+}
+
+// Hides an element with both the attribute and an inline style, so theme CSS
+// that sets display can't keep it visible.
+function setHidden(el, hidden) {
+  el.hidden = hidden;
+  el.style.display = hidden ? "none" : "";
+}
+
+// Hides the right-hand and mobile table of contents entries for hidden notices.
+function syncToc(hiddenIds) {
+  document
+    .querySelectorAll('.table-of-contents a[href^="#"]')
+    .forEach((link) => {
+      const item = link.closest("li");
+      if (!item) return;
+      const id = decodeURIComponent(link.getAttribute("href").slice(1));
+      setHidden(item, hiddenIds.has(id));
+    });
 }
 
 export default function NoticesFilter() {
   const rootRef = useRef(null);
   const noticesRef = useRef([]);
+  const containerRef = useRef(null);
+  const hiddenIdsRef = useRef(new Set());
   const [query, setQuery] = useState("");
   const [product, setProduct] = useState(null);
   const [counts, setCounts] = useState({ shown: 0, total: 0 });
@@ -60,6 +84,7 @@ export default function NoticesFilter() {
     const container =
       rootRef.current?.closest(".markdown") || rootRef.current?.parentElement;
     if (!container) return;
+    containerRef.current = container;
     noticesRef.current = collectNotices(container);
     setAvailableProducts(
       PRODUCTS.filter((p) =>
@@ -70,6 +95,24 @@ export default function NoticesFilter() {
       shown: noticesRef.current.length,
       total: noticesRef.current.length,
     });
+  }, []);
+
+  // The mobile TOC and route changes re-render TOC entries, so reapply.
+  useEffect(() => {
+    let frame = null;
+    const observer = new MutationObserver(() => {
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        syncToc(hiddenIdsRef.current);
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      if (frame !== null) cancelAnimationFrame(frame);
+      syncToc(new Set());
+    };
   }, []);
 
   const terms = useMemo(
@@ -86,14 +129,14 @@ export default function NoticesFilter() {
     const filtering = terms.length > 0 || Boolean(keyword);
     let shown = 0;
     let archivedShown = 0;
+    const hiddenIds = new Set();
 
     notices.forEach((notice) => {
       const matches =
         terms.every((term) => notice.text.includes(term)) &&
         (!keyword || notice.productsText.includes(keyword));
-      notice.elements.forEach((el) => {
-        el.hidden = !matches;
-      });
+      notice.elements.forEach((el) => setHidden(el, !matches));
+      if (!matches) hiddenIds.add(notice.elements[0].id);
       if (matches) {
         shown += 1;
         if (notice.archived) archivedShown += 1;
@@ -105,9 +148,21 @@ export default function NoticesFilter() {
       .find((n) => n.archived)
       ?.elements[0].closest("details");
     if (archive) {
-      archive.hidden = filtering && archivedShown === 0;
+      const archiveHidden = filtering && archivedShown === 0;
+      setHidden(archive, archiveHidden);
       if (filtering && archivedShown > 0) archive.open = true;
+
+      // Also hide the archive heading, its intro, and its TOC entry.
+      let el = containerRef.current?.querySelector("#notices-before-2026");
+      while (el && el !== archive) {
+        setHidden(el, archiveHidden);
+        el = el.nextElementSibling;
+      }
+      if (archiveHidden) hiddenIds.add("notices-before-2026");
     }
+
+    hiddenIdsRef.current = hiddenIds;
+    syncToc(hiddenIds);
 
     setCounts({ shown, total: notices.length });
   }, [terms, product]);
