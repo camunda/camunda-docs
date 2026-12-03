@@ -3,8 +3,8 @@
  * Writes the generated files of Find your architecture: the Markdown partials
  * that the guided pages import, the published model and choices schema, and
  * the doc ids of the pages that the components link to.
- * The build runs it (`static/plugins/guided-deployment`), and a unit test
- * fails when the committed files are out of date.
+ * The files are committed: the build reads them as they are, and a unit test
+ * fails when they are out of date.
  *
  * Usage: node src/components/GuidedDeployment/generate.js [--check]
  */

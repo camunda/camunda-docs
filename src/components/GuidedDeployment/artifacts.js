@@ -14,8 +14,6 @@
  *   text.
  * - `docLinks()` and `docIds()`: every docs page that the model and the graph
  *   link to, and its doc id, so the components can link to it.
- * - `exportMarkdown()`: turns the guided components left in an exported page
- *   into text.
  *
  * `generate.js` writes the files.
  */
@@ -1086,79 +1084,6 @@ function docIds() {
   return ids;
 }
 
-// Markdown export
-// ---------------
-
-/** Guided components without text of their own: dropped from the export. */
-const DROPPED = [
-  "GuidedProgress",
-  "Recommendation",
-  "GuidedNext",
-  "ChoicePanel",
-  "ChoiceSummary",
-  "FollowsFromChoices",
-  "ChosenNote",
-  "YourArchitecture",
-  "AllOptions",
-];
-
-/**
- * Reads the props of a JSX tag: `compute="ecs"` and `compute={["eks", "ec2"]}`.
- *
- * @param {string} attributes
- * @returns {Condition}
- */
-function readCondition(attributes) {
-  /** @type {Condition} */
-  const condition = {};
-  for (const [, key, text, list] of attributes.matchAll(
-    /(\w+)=(?:"([^"]*)"|\{(\[[^\]]*\])\})/g
-  )) {
-    condition[key] = list ? JSON.parse(list).map(String) : [text];
-  }
-  return condition;
-}
-
-/**
- * Turns the guided components in the Markdown export of a page into text.
- * `GuidedWhen` becomes a line that says which choices its content applies to,
- * and one where that content ends. The other components lose their tags: their
- * text comes from the partials inside them.
- *
- * @param {string} markdown
- */
-function exportMarkdown(markdown) {
-  /** @type {string[]} */
-  const open = [];
-  const dropped = new RegExp(`^\\s*</?(?:${DROPPED.join("|")})\\b[^>]*>\\s*$`);
-  /** @type {string[]} */
-  const lines = [];
-  let removed = false;
-  for (const line of markdown.split("\n")) {
-    const start = line.match(/^(\s*)<GuidedWhen\b([^>]*)>\s*$/);
-    const end = line.match(/^(\s*)<\/GuidedWhen>\s*$/);
-    if (start) {
-      const applies = engine.describeApplies(readCondition(start[2]));
-      open.push(applies);
-      lines.push(`${start[1]}_Applies to ${applies}:_`);
-    } else if (end) {
-      lines.push(`${end[1]}_End of the part for ${open.pop()}._`);
-    } else if (line === GENERATED_NOTE || dropped.test(line)) {
-      removed = true;
-      continue;
-    } else if (removed && line.trim() === "" && lines.at(-1)?.trim() === "") {
-      // A removed tag leaves one blank line, not two.
-      continue;
-    } else {
-      lines.push(line);
-    }
-    removed = false;
-  }
-  return lines
-    .join("\n")
-    .replaceAll("](pathname:///guided-deployment/", "](/guided-deployment/");
-}
-
 module.exports = {
   DOCS_PATH,
   PAGES_URL,
@@ -1171,5 +1096,4 @@ module.exports = {
   docLinks,
   docIds,
   docUrl,
-  exportMarkdown,
 };

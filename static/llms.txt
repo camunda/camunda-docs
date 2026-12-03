@@ -23,7 +23,7 @@ Find your architecture for Camunda 8 Self-Managed as data, generated from the mo
 
 - [Find your architecture model](/guided-deployment/model.json): Every step, page, question, option, recommendation, and rule, with rule IDs and reasons, the component graph, the reference architectures and what each one deploys, the link format, and worked examples with their architecture, bill of materials, and Mermaid diagram.
 - [Find your architecture choices schema](/guided-deployment/choices.schema.json): JSON Schema of a choices document, the same keys and values as a link to the Your architecture page.
-- [Find your architecture overview](/docs/self-managed/reference-architecture/guided/guided-deployment.md): The steps, and how to link to an architecture.
+- [Find your architecture overview](/docs/next/self-managed/reference-architecture/guided/guided-deployment.md): The steps, and how to link to an architecture.
 
 ## Full content
 

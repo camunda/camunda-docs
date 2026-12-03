@@ -7,7 +7,6 @@
  * - `GuidedProgress`: the steps, what is chosen, a share link, and reset.
  * - `ChoicePanel`: the questions of a step, or one question.
  * - `ChoiceSummary`: the choices of a step that other pages ask.
- * - `GuidedWhen`: content that applies only to some choices.
  * - `ChosenNote`: a sentence for readers who made some choices.
  * - `FollowsFromChoices`: what a step without a decision needs.
  * - `GuidedNext`: the previous and next page of the flow.
@@ -20,7 +19,7 @@
  * Every component renders the default view on the server, so the static HTML
  * holds all content and search indexes it. The Markdown export of a page (for
  * LLMs and agents) holds the generated partials that the page passes as
- * children, and the tags become text (`exportMarkdown` in `artifacts.js`).
+ * children, without the component tags.
  *
  * Inputs, buttons, and links carry stable ids and `data-guided-*` attributes,
  * so browser automation doesn't depend on the layout.
@@ -771,41 +770,6 @@ function toCondition(props: Record<string, unknown>) {
       key,
       Array.isArray(value) ? value.map(String) : [String(value)],
     ])
-  );
-}
-
-/**
- * Content that applies only to some choices. Pass question ids as props, with
- * an option id or a list of them: `<GuidedWhen compute="ecs">` or
- * `<GuidedWhen compute={["eks", "ec2"]}>`. Unanswered questions show the
- * content, with a note that says which choices it applies to, so the static
- * HTML holds everything. The Markdown export states the same choices.
- */
-export function GuidedWhen({
-  children,
-  ...conditions
-}: {
-  children: React.ReactNode;
-  [questionId: string]: React.ReactNode | string | string[];
-}) {
-  const { chosen } = useGuided().resolution;
-  const condition = toCondition(conditions);
-  const open = Object.keys(condition).filter(
-    (key) => chosen[key] === undefined
-  );
-  if (!engine.contentApplies(condition, chosen)) return null;
-  const openCondition = Object.fromEntries(
-    open.map((key) => [key, condition[key]])
-  );
-  return (
-    <div className={clsx(open.length > 0 && styles.when)}>
-      {open.length > 0 && (
-        <p className={styles.whenNote}>
-          Applies to {engine.describeApplies(openCondition)}
-        </p>
-      )}
-      {children}
-    </div>
   );
 }
 

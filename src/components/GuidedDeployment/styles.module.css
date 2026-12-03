@@ -320,18 +320,6 @@
   margin-bottom: 0.5rem;
 }
 
-.when {
-  border-left: 3px solid var(--ifm-color-emphasis-300);
-  padding-left: 1rem;
-  margin-bottom: var(--ifm-leading);
-}
-
-.whenNote {
-  margin-bottom: 0.5rem;
-  font-size: 0.8rem;
-  color: var(--ifm-color-emphasis-700);
-}
-
 .next {
   display: grid;
   grid-template-columns: 1fr 1fr;
