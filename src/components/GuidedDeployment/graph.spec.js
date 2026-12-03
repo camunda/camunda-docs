@@ -366,6 +366,25 @@ describe("cross-provider paths", () => {
     ]);
   });
 
+  it("enable Camunda Hub in the same release on single-region ROSA only", () => {
+    const [single] = graph.derive({
+      design: "yes",
+      platform: "rosa",
+    }).references;
+    expect(single.id).toBe("aws-rosa-single-region");
+    expect(single.gaps[0]).toMatch(/same release .* single-region OpenShift/);
+    const [dual] = graph.derive({
+      design: "yes",
+      platform: "rosa",
+      regions: "2",
+    }).references;
+    expect(dual.id).toBe("aws-rosa-dual-region");
+    expect(dual.gaps[0]).toBe(
+      "It deploys the Orchestration Cluster only, not Camunda Hub: add the management plane as a separate release in one region."
+    );
+    expect(dual.gaps.join(" ")).not.toMatch(/same release/);
+  });
+
   it("flag experimental references", () => {
     const architecture = graph.derive({
       availability: "critical",
