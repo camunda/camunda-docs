@@ -10,7 +10,7 @@ import TabItem from "@theme/TabItem";
 
 Camunda 8 Orchestration Cluster supports multiple OpenID Connect (OIDC) identity providers (IdPs). This lets users from different organizations authenticate using their preferred provider.
 
-This feature is Self-Managed only in Camunda 8.8 and 8.9. SaaS support starts with Camunda 8.10.
+This feature is Self-Managed only in Camunda 8.8 and 8.9. SaaS support starts with Camunda 8.10, where you can connect one external identity provider to a cluster.
 
 With multiple IdPs configured:
 
