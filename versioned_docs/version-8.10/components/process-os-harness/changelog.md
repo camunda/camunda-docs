@@ -51,12 +51,15 @@ Releases in each section are listed newest first. For installation instructions,
 <details>
 <summary>2.0.0-alpha.2 (2026-12-03)</summary>
 
+:::caution
+To install ProcessOS 2.0.0-alpha.2 or later, you need version 0.6.0 or later of the ProcessOS c8ctl plugin, so update it first with `c8 upgrade plugin @camunda8/c8ctl-plugin-process-os`.
+:::
+
 #### Features
 
 - Stage 1 - plugins base contract and init.check
 - Stage 1' - bundle side of the plugin cli
 - Scaffold and run the CPT harness for a python target sdk
-- Keep changes small, read review summaries, cap the PR size
 - Signal job failures through a shared failure file
 - Annotate every ad-hoc sub-process with its goal
 - Apply the Camunda brand to reader pages
