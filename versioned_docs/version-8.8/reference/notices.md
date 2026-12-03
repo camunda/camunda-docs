@@ -63,7 +63,7 @@ You are using one of these component versions:
 
 - Camunda Orchestration Cluster ≤ 8.10.12, ≤ 8.9.30, ≤ 8.8.48, or 8.11.0-alpha1
 - Camunda Zeebe and Operate ≤ 8.7.46 or ≤ 8.6.43
-- Camunda Optimize ≤ 8.7.32 or ≤ 8.6.30. Optimize 8.8 and later has the same versions as the Orchestration Cluster above.
+- Camunda Optimize ≤ 8.7.32 or ≤ 8.6.30. Optimize 8.8 and later has the same versions as the Orchestration Cluster.
 - Camunda Connectors ≤ 8.10.10, ≤ 8.9.24, ≤ 8.8.31, ≤ 8.7.36, or ≤ 8.6.40
 
 ### Solution
@@ -77,15 +77,15 @@ Camunda has provided the following releases which contain the fix:
 
 With the fix, Camunda ignores schema location hints and validates models only against the schemas bundled with Camunda. By default, Camunda no longer downloads anything while it parses a model.
 
-**This is a breaking change.** Camunda no longer uses the schemas that a model's schema location hints point to. A model that relied on such a schema, for example for default values of attributes it leaves out, can be rejected or behave differently after the update. If Camunda can't read such a model after the update, the partition that holds it fails. Restarting alone doesn't recover it, and Camunda 8.8 and later don't support downgrading to an earlier patch version.
+This is a breaking change. Camunda no longer uses the schemas that a model's schema location hints point to. A model that relied on such a schema, for example for default values of attributes it leaves out, can be rejected or behave differently after the update. If Camunda can't read such a model after the update, the partition that holds it fails. Restarting alone doesn't recover the partition, and Camunda 8.8 and later don't support downgrading to an earlier patch version.
 
-**Before you update**, check deployed models whose `xsi:schemaLocation` hints point to a schema they rely on. Hints for the BPMN namespace, or to the official OMG schemas, are safe. To find models that would fail, deploy them to a test installation that runs the fixed version.
+Before you update, check deployed models whose `xsi:schemaLocation` hints point to a schema they rely on. Hints for the BPMN namespace, or to the official OMG schemas, are safe. To find models that would fail, deploy them to a test installation that runs the fixed version.
 
 For each affected model, change it so that it no longer relies on the hinted schema, and deploy it as a new version. Migrate the running instances of the old version, or let them complete. Then delete the old version.
 
-If you can't fix the models before you update, enable the setting below before you update, for the Orchestration Cluster (or Zeebe) and for Optimize. **This brings the vulnerability back for the whole installation.** Disable it again once you've deleted the old versions.
+If you can't fix the models before you update, enable the setting that makes Camunda follow schema location hints before you update, for the Orchestration Cluster (or Zeebe) and for Optimize. This brings the vulnerability back for the whole installation. Disable it again once you've deleted the old versions.
 
-**If a partition fails or Optimize stops importing process definitions after the update**, enable the setting for that component and restart it. It recovers. Then fix the models as described above, and disable the setting again.
+If a partition fails or Optimize stops importing process definitions after the update, enable the setting for that component and restart it. The partition or Optimize then recovers. Then fix the models as described above, and disable the setting again.
 
 The setting covers only BPMN. A DMN model that relied on a hinted schema doesn't stop a partition: Camunda rejects its deployment, and evaluating it raises an incident. Fix such a model and deploy it again.
 
@@ -95,7 +95,7 @@ On Camunda 8 SaaS, contact Camunda Support to get the setting enabled for a clus
 
 **Recommendation**: Update to the latest available patch version of your minor version.
 
-On Camunda 8 SaaS, the fix is in generations 8.7+gen46, 8.8+gen49, 8.9+gen31 and 8.10+gen12. Clusters on 8.8 and later with automatic patch updates received it on December 3, 2026. Update your other clusters in Console.
+On Camunda 8 SaaS, the fix is in generations 8.7+gen46, 8.8+gen49, 8.9+gen31, and 8.10+gen12. Clusters on 8.8 and later with automatic patch updates received it on December 3, 2026. Update your other clusters in Console.
 
 **Interim mitigation**:
 
