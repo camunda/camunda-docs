@@ -33,6 +33,12 @@ import ConnectorTask from '../../../components/react-components/connector-task.m
 
 <ConnectorTask/>
 
+## Authentication
+
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the bearer token on each element. When you select a credential, the **Bearer token** field is hidden, and the credential supplies it. Leave the field empty to configure authentication manually.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ## Select operation to execute
 
 The **HubSpot connector** currently supports the following operations.
