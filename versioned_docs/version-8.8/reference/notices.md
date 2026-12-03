@@ -5,6 +5,8 @@ description: "Let's take a closer look at security notices, reporting vulnerabil
 toc_max_heading_level: 2
 ---
 
+import NoticesFilter from '@site/src/components/NoticesFilter';
+
 Camunda publishes security notices after fixes are available.
 
 :::tip Subscribe to security notices
@@ -30,6 +32,14 @@ To check whether your Helm deployment is affected:
 1. Identify the Helm chart version you are running.
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
+
+<NoticesFilter>
+
+## Browse security notices
+
+Search or filter security notices to find those that affect your components and versions. Notices are listed newest first.
+
+</NoticesFilter>
 
 ## Notice 107
 
@@ -2786,7 +2796,7 @@ Camunda has provided the following releases which contain the fix:
 
 ### Publication date
 
-Apr 7, 2026
+April 7, 2026
 
 ### Products affected
 
@@ -2829,7 +2839,7 @@ The fix was deployed to Web Modeler SaaS on March 23, 2026, 17:26 CET.
 
 ### Publication date
 
-Mar 09, 2026
+March 9, 2026
 
 ### Products affected
 
@@ -2855,7 +2865,7 @@ Camunda has provided the following releases which contain the fix:
 
 ### Publication date
 
-Mar 9, 2026
+March 9, 2026
 
 ### Products affected
 
@@ -2883,7 +2893,7 @@ This issue does not affect Web Modeler SaaS.
 
 ### Publication date
 
-Feb 23, 2026
+February 23, 2026
 
 ### Products affected
 
@@ -2911,7 +2921,7 @@ Camunda has released the **C7 to C8 Migration Tooling 0.2.1**, which includes th
 
 ### Publication date
 
-Feb 10, 2026
+February 10, 2026
 
 ### Products affected
 
@@ -2939,7 +2949,7 @@ The fix was deployed to Web Modeler SaaS on February 2, 2026, 15:15 CET.
 
 ### Publication date
 
-Jan 8, 2026
+January 8, 2026
 
 ### Products affected
 
@@ -2995,7 +3005,7 @@ Camunda has provided the following releases which contain the fix:
 
 ### Publication date
 
-December 03, 2025
+December 3, 2025
 
 ### Products affected
 
@@ -3064,7 +3074,7 @@ The version of the MSSQL JDBC driver `com.microsoft.sqlserver:mssql-jdbc` used b
 
 ### How to determine if the installation is affected
 
-You are using Web Modeler Self-Managed version &lt;= 8.8.1 and Microsoft SQL Server as database vendor.
+You are using Web Modeler Self-Managed version ≤ 8.8.1 and Microsoft SQL Server as database vendor.
 
 ### Solution
 
@@ -3162,7 +3172,7 @@ The fix was deployed to Web Modeler SaaS on October 14, 2025, 14:26 CET.
 
 ### Publication date
 
-October 7th, 2025
+October 7, 2025
 
 ### Products affected
 
@@ -3755,15 +3765,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 10
 
-### Publication Date:
+### Publication date
 
 November 10, 2022
 
-### Products affected:
+### Products affected
 
 Tasklist
 
-### Impact:
+### Impact
 
 The Tasklist Docker image contain an OpenSSL version 3.0.2 for which the following CVEs have been published:
 
@@ -3785,15 +3795,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 9
 
-### Publication Date:
+### Publication date
 
 April 11, 2022
 
-### Products affected:
+### Products affected
 
 Zeebe, Operate, Tasklist, IAM
 
-### Impact:
+### Impact
 
 Zeebe, Operate, Tasklist and IAM are using the Spring framework for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2022-22965
 
@@ -3812,15 +3822,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 8
 
-### Publication Date:
+### Publication date
 
 December 31, 2021
 
-### Products affected:
+### Products affected
 
 Zeebe, Operate, Tasklist
 
-### Impact:
+### Impact
 
 Zeebe, Operate and Tasklist bundle log4j-core for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-44832.
 At this point, Camunda is not aware of any specific attack vector in Zeebe, Operate or Tasklist allowing attackers to exploit the vulnerability but recommends applying fixes as mentioned in the Solution section below.
@@ -3838,15 +3848,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 7
 
-### Publication Date:
+### Publication date
 
 December 31, 2021
 
-### Products affected:
+### Products affected
 
 IAM
 
-### Impact:
+### Impact
 
 IAM bundles log4j libraries for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-44832.
 Specifically, IAM bundles log4j-api and log4j-to-slf4j. However, IAM does not bundle the log4j-core library which contains the vulnerability referred to by the CVE. As a result, Camunda does not consider IAM to be affected by the vulnerability. Still, Camunda recommends applying fixes as mentioned in the Solution section below.
@@ -3863,15 +3873,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 6
 
-### Publication Date:
+### Publication date
 
 December 22, 2021
 
-### Products affected:
+### Products affected
 
 Zeebe, Operate, Tasklist
 
-### Impact:
+### Impact
 
 Zeebe, Operate and Tasklist bundle log4j-core for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-45105.
 At this point, Camunda is not aware of any specific attack vector in Zeebe, Operate or Tasklist allowing attackers to exploit the vulnerability but recommends applying fixes as mentioned in the Solution section below.
@@ -3889,15 +3899,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 5
 
-### Publication Date:
+### Publication date
 
 December 22, 2021
 
-### Products affected:
+### Products affected
 
 IAM
 
-### Impact:
+### Impact
 
 IAM bundles log4j libraries for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-45105.
 Specifically, IAM bundles log4j-api and log4j-to-slf4j. However, IAM does not bundle the log4j-core library which contains the vulnerability referred to by the CVE. As a result, Camunda does not consider IAM to be affected by the vulnerability. Still, Camunda recommends applying fixes as mentioned in the Solution section below.
@@ -3917,15 +3927,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 4
 
-### Publication Date:
+### Publication date
 
 December 17, 2021
 
-### Products affected:
+### Products affected
 
 Zeebe, Operate, Tasklist
 
-### Impact:
+### Impact
 
 Zeebe, Operate and Tasklist bundle log4j-core for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-45046.
 At this point, Camunda is not aware of any specific attack vector in Zeebe, Operate or Tasklist allowing attackers to exploit the vulnerability but recommends applying fixes as mentioned in the Solution section below.
@@ -3943,15 +3953,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 3
 
-### Publication Date:
+### Publication date
 
 December 17, 2021
 
-### Products affected:
+### Products affected
 
 IAM
 
-### Impact:
+### Impact
 
 IAM bundles log4j libraries for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-45046.
 Specifically, IAM bundles log4j-api and log4j-to-slf4j. However, IAM does not bundle the log4j-core library which contains the vulnerability referred to by the CVE. As a result, Camunda does not consider IAM to be affected by the vulnerability. Still, Camunda recommends applying fixes as mentioned in the Solution section below.
@@ -3971,15 +3981,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 2
 
-### Publication Date:
+### Publication date
 
 December 14, 2021
 
-### Products affected:
+### Products affected
 
 Zeebe, Operate, Tasklist
 
-### Impact:
+### Impact
 
 Zeebe, Operate and Tasklist bundle log4j-core for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-44228.
 At this point, Camunda is not aware of any specific attack vector in Zeebe, Operate or Tasklist allowing attackers to exploit the vulnerability but recommends applying fixes as mentioned in the Solution section below.
@@ -3999,15 +4009,15 @@ Apply the patches mentioned above or set the JVM option `-Dlog4j2.formatMsgNoLoo
 
 ## Notice 1
 
-### Publication Date:
+### Publication date
 
 December 14, 2021
 
-### Products affected:
+### Products affected
 
 IAM
 
-### Impact:
+### Impact
 
 IAM bundles log4j libraries for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-44228.
 Specifically, IAM bundles log4j-api and log4j-to-slf4j. However, IAM does not bundle the log4j-core library which contains the vulnerability referred to by the CVE. As a result, Camunda does not consider IAM to be affected by the vulnerability.
