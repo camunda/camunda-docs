@@ -437,9 +437,7 @@ This schema defines a structure for a record that includes a name (string), an a
 
 ### Avro unions
 
-The Kafka consumer connector doesn't use a schema to read messages, so the union handling rules apply to the Kafka producer connector only. The following rules describe how the producer connector handles Avro unions when it publishes messages that you might consume.
-
-<KafkaAvroUnions />
+The Kafka consumer connector doesn't use a schema to read messages, so Avro union handling applies to the Kafka producer connector only. For details, see [Avro unions](#avro-unions) in the Kafka producer section.
 
 ### Activation condition
 
