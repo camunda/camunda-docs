@@ -62,6 +62,14 @@ To connect with credentials, take the following steps:
 1. Click the **Username/Password** connection type in the **Authentication** section
 2. Set the **Password** to `Password`.
 
+### Use a reusable credential
+
+In Camunda 8.11 and later, you can select a reusable credential in the **Connection credential** field instead of entering the connection details on each element. When you select a credential, the connection fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+A RabbitMQ credential can hold a URI, or a username, password, virtual host, host name and port.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ## Routing data
 
 In the **Routing** section, you must set the routing data attributes:
@@ -159,6 +167,14 @@ To connect with credentials, take the following steps:
 
 1. Click the **Username/Password** connection type in the **Authentication** section
 2. Set the **Password** to `Password`.
+
+#### Use a reusable credential
+
+In Camunda 8.11 and later, you can select a reusable credential in the **Connection credential** field instead of entering the connection details on each element. When you select a credential, the connection fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+A RabbitMQ credential can hold a URI, or a username, password, virtual host, host name and port.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
 
 ### Routing data
 

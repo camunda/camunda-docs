@@ -254,6 +254,10 @@ instructions or refer to the examples below.
 You also enable _Google Sheets API_ and _Google Drive API_ for every client intended to use. You can do this from
 the [Google Cloud API Library](https://console.cloud.google.com/apis/library).
 
+In Camunda 8.11 and later, you can select a reusable credential in the **Google credential** field instead of entering the authentication details on each element. When you select a credential, the **Type** field and the authentication fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 #### Example 1: Obtaining JWT bearer token with a service account
 
 :::danger
