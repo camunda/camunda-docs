@@ -53,8 +53,8 @@ Choose a reusable credential, or enter a service account in the task. The connec
 | Property                  | Type          | Required    | Description                                                                                                                                                                                                                                          | Example                                         |
 | :------------------------ | :------------ | :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------- |
 | Authentication credential | Configuration | No          | A reusable **Mixpanel Authentication** credential. If you select a credential, its service account is used and the service account properties are hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                                                 |
-| Service account username  | String        | Conditional | The username of the service account. Required if you do not select an **Authentication credential**.                                                                                                                                                 | `{{secrets.MIXPANEL_SERVICE_ACCOUNT_USERNAME}}` |
-| Service account secret    | String        | Conditional | The secret of the service account. Required if you do not select an **Authentication credential**. Use a secret to avoid exposing it.                                                                                                                | `{{secrets.MIXPANEL_SERVICE_ACCOUNT_SECRET}}`   |
+| Service account username  | String        | Conditional | The username of the service account. Required if you don't select an **Authentication credential**.                                                                                                                                                  | `{{secrets.MIXPANEL_SERVICE_ACCOUNT_USERNAME}}` |
+| Service account secret    | String        | Conditional | The secret of the service account. Required if you don't select an **Authentication credential**. Use a secret to avoid exposing it.                                                                                                                 | `{{secrets.MIXPANEL_SERVICE_ACCOUNT_SECRET}}`   |
 
 ### Project
 
@@ -107,7 +107,7 @@ The Mixpanel query API allows 60 queries per hour and 5 concurrent queries. A pr
 | Property     | Type   | Required | Description                                                                                                                                             | Example |
 | :----------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ | :------ |
 | Report ID    | String | Yes      | The ID of the saved Insights report, which Mixpanel calls the `bookmark_id`. In the report's URL, it is the number after `report-` in `editor-card-id`. | `678`   |
-| Workspace ID | String | No       | The ID of the workspace, if the project uses workspaces: the number after `/view/` in the Mixpanel URL. If you leave it empty, it is not sent.          |         |
+| Workspace ID | String | No       | The ID of the workspace, if the project uses workspaces: the number after `/view/` in the Mixpanel URL. If you leave it empty, it isn't sent.           |         |
 
 ## Output
 
