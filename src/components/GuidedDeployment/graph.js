@@ -1033,6 +1033,22 @@ function signInPhrase(id) {
 }
 
 /**
+ * What to do when a reference doesn't deploy Camunda Hub: only the single-region
+ * OpenShift procedure enables Hub in the Orchestration Cluster release. The
+ * multi-region references deploy the Orchestration Cluster only.
+ *
+ * @param {Reference} reference
+ */
+function hubGap(reference) {
+  if (!reference.regions.includes("1")) {
+    return "It deploys the Orchestration Cluster only, not Camunda Hub: add the management plane as a separate release in one region.";
+  }
+  return reference.platform === "rosa"
+    ? "It doesn't deploy Camunda Hub: enable it in the same release with the Hub database, as the single-region OpenShift procedure describes, or add the management plane as a separate release."
+    : "It doesn't deploy Camunda Hub: add the management plane as a separate release.";
+}
+
+/**
  * The reference architectures for the answers: the ones that match the
  * platform, region count, and storage, or else the nearest ones on the same
  * platform. Each comes with the gaps between what it deploys and the
@@ -1083,11 +1099,7 @@ function matchReferences(values, componentIds) {
         );
       }
       if (componentIds.includes("hub") && !reference.deploys.hub) {
-        gaps.push(
-          reference.platform === "rosa"
-            ? "It doesn't deploy Camunda Hub: enable it in the same release with the Hub database, as the OpenShift procedure describes, or add the management plane as a separate release."
-            : "It doesn't deploy Camunda Hub: add the management plane as a separate release."
-        );
+        gaps.push(hubGap(reference));
       } else if (
         componentIds.includes("management-identity") &&
         !reference.deploys.managementIdentity &&
