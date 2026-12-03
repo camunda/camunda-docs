@@ -371,8 +371,8 @@ export default function LocalOnboarding() {
         </p>
         <div className={pageStyles.promptRow}>
           <p className={pageStyles.promptHint}>
-            Or paste this prompt into your AI coding assistant to set up Camunda
-            for you.
+            Or copy and paste this prompt into your AI coding assistant to set
+            up Camunda for you.
           </p>
           <CopyPromptButton />
         </div>
