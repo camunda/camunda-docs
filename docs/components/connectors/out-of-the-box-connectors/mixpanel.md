@@ -99,7 +99,7 @@ Both are computed once, when the task starts. If the job is retried, it sends th
 Returns the results of a saved Insights report. Uses the Mixpanel API operation [Query saved report](https://docs.mixpanel.com/reference/insights-query).
 
 :::note
-The Mixpanel query API allows 60 queries per hour and 5 concurrent queries. A process that queries often can reach this limit.
+The Mixpanel Query API has [rate limits](https://docs.mixpanel.com/reference/rate-limits). A process that queries often can reach them.
 :::
 
 #### Input parameters
