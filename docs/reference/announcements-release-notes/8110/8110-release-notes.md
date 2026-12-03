@@ -11,6 +11,26 @@ import PageDescription from '@site/src/components/PageDescription';
 
 <PageDescription />
 
+## 8.11.0-alpha3
+
+| Release date    | Changelog(s)                                                                                                                                                                                 |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| To be announced | <ul><li>[ Camunda 8 core ](https://github.com/camunda/camunda/releases/tag/8.11.0-alpha3)</li><li>[ Connectors ](https://github.com/camunda/connectors/releases/tag/8.11.0-alpha3)</li></ul> |
+
+### Connectors
+
+#### Snowflake connector
+
+<!-- https://github.com/camunda/connectors/issues/10897 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The new Snowflake connector runs SQL statements on Snowflake from your processes, so you can look up data before a decision or write a process result back to a table. Pass process variables as bind variables, and read the result of long-running statements asynchronously.
+
+Authenticate with a reusable Snowflake credential, which holds the account URL and access token, or with a programmatic access token or External OAuth access token on the task.
+
+<p class="link-arrow">[Snowflake connector](/components/connectors/out-of-the-box-connectors/snowflake.md)</p>
+
 ## 8.11.0-alpha2
 
 | Release date    | Changelog(s)                                                                                                                                                                                 |
