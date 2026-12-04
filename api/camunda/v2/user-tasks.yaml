@@ -808,6 +808,11 @@ components:
           allOf:
             - $ref: "keys.yaml#/components/schemas/ProcessInstanceKeyFilterProperty"
           description: The key of the process instance.
+        rootProcessInstanceKey:
+          description: |
+            The key of the root process instance. The root process instance is the top-level ancestor in the process instance hierarchy. Filters user tasks belonging to a specific call hierarchy, including user tasks of called process instances. User tasks created before version 8.9 do not have a root process instance key and are not matched by this filter.
+          allOf:
+            - $ref: "keys.yaml#/components/schemas/ProcessInstanceKeyFilterProperty"
         elementInstanceKey:
           allOf:
             - $ref: "keys.yaml#/components/schemas/ElementInstanceKey"
@@ -842,6 +847,8 @@ components:
         - propertyName: businessId
           addedInVersion: "8.10"
         - propertyName: isSuspended
+          addedInVersion: "8.11"
+        - propertyName: rootProcessInstanceKey
           addedInVersion: "8.11"
     UserTaskSearchQueryResult:
       description: User task search query response.
@@ -1381,13 +1388,13 @@ components:
       description: |
         The lifecycle state of an active user task. A state ending in `-ING` means a change to the
         task is in progress, for example waiting for task listeners; the task fields still hold
-        the values from before the change.
+        the values from before the change. A claim in progress is reported as `ASSIGNING`, as in
+        the user task search.
       type: string
       enum:
         - CREATING
         - CREATED
         - ASSIGNING
-        - CLAIMING
         - UPDATING
         - COMPLETING
         - CANCELING
