@@ -783,6 +783,10 @@ If you can't upgrade immediately:
 
 Disabling evaluation does not protect the BPMN-error callback described in Notice 93.
 
+### Credits {#notice-95-credits}
+
+Camunda thanks [Aspandiyar Kurman](https://aspandos.com) for responsibly disclosing this vulnerability.
+
 ## Notice 94
 
 ### Publication date
@@ -814,6 +818,10 @@ Upgrade to [RPA worker 1.3.3](https://github.com/camunda/rpa-worker/releases/tag
 The patched worker validates exact Host authorities, including ports, and requires authentication for privileged API requests. Additional authorities for intentional remote deployments must be explicitly configured. Host validation complements authentication and network restrictions; it does not replace them.
 
 If you can't upgrade immediately, disable local evaluation when it is not needed, stop development workers when they are not in use, and avoid browsing untrusted websites from an account running a worker. These measures reduce exposure but do not correct the missing checks. Network restrictions remain necessary but do not alone resolve browser-mediated loopback access. Browser local-network protections provide defense in depth, not a substitute for upgrading.
+
+### Credits {#notice-94-credits}
+
+Camunda thanks [Aspandiyar Kurman](https://aspandos.com) for responsibly disclosing this vulnerability.
 
 ## Notice 93
 
@@ -848,6 +856,10 @@ The patched worker requires a separate short-lived credential for each script ex
 The updated `Camunda` Python library sends execution credentials automatically. Upgrade the worker and its Python runtime together; older libraries cannot authenticate callbacks to an upgraded worker. Static runtimes must include the updated library.
 
 If you can't upgrade immediately, prevent untrusted access to the worker API through loopback binding, firewalls, and container network restrictions. Production jobs do not require a published container HTTP port. Restrict the worker's cluster permissions to those required by its tasks. Do not disable runtime callbacks as a workaround, because doing so breaks script functionality.
+
+### Credits {#notice-93-credits}
+
+Camunda thanks [Aspandiyar Kurman](https://aspandos.com) for responsibly disclosing this vulnerability.
 
 ## Notice 92
 
