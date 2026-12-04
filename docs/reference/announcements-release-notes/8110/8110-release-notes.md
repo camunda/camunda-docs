@@ -75,6 +75,64 @@ Authenticate with a reusable Mixpanel credential or a service account, and choos
 
 <p class="link-arrow">[Mixpanel connector](/components/connectors/out-of-the-box-connectors/mixpanel.md)</p>
 
+### Hub
+
+#### Multi-source Catalog
+
+<!-- https://github.com/camunda/experience-pdp/issues/89, https://github.com/camunda/camunda-hub/issues/30843 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span></div>
+
+The Catalog can now contain assets from more than one source repository. You don't need to keep all assets in one mono-repository.
+
+Each submission to the Catalog carries a source. The example catalog repository sets the source automatically from the repository name. A sync updates and unpublishes only the assets of its own source. Assets from other sources stay unchanged.
+
+To move an asset from a mono-repository to a new repository, sync the asset from the new repository first. The Catalog adopts the asset and keeps its version history and usage data. Then remove the asset from the old repository.
+
+<p class="link-arrow">[Sync assets from multiple repositories](/components/hub/organization/manage-catalog/sync-multiple-repositories.md)</p>
+
+### Intelligent document processing (IDP)
+
+#### IDP templates in projects
+
+<!-- https://github.com/camunda/experience-pdp/issues/29 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span><span class="badge badge--medium" title="This feature affects IDP">IDP</span></div>
+
+IDP templates now live inside regular projects, next to BPMN diagrams, DMN tables, and forms. Create an IDP template from the **Create** menu of any project. IDP templates build a version history from the moment you create them, sync with your connected Git repository, and appear in file search and project listings, whether they're published or still a draft.
+
+In this alpha, existing IDP projects keep working as they do today, and IDP templates in projects run next to them. A later alpha migrates IDP projects into regular projects.
+
+On SaaS, the **Create** menu shows IDP templates only for organizations that turn on the IDP templates alpha feature in Console.
+
+<p class="link-arrow">[Intelligent document processing](/components/hub/workspace/modeler/intelligent-document-processing.md)</p>
+
+### Modeler
+
+#### New Desktop Modeler welcome page
+
+<!-- https://github.com/camunda/product-hub/issues/3843 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Desktop Modeler">Desktop Modeler</span></div>
+
+The Desktop Modeler welcome page has a new design and puts Camunda 8 first, while Camunda 7 stays one click away. It brings together what you need to start a project:
+
+- **Local environment status**: See whether Camunda 8 runs on your machine, and open Operate and Tasklist from the welcome page. If it isn't running, the page shows how to install the c8ctl CLI and start Camunda 8 locally.
+- **AI agent blueprint**: Create an AI agent project with a process and forms, and use it as the starting point for your own agent.
+- **Recent files**: Open one of your recent files to continue where you left off.
+
+<p class="link-arrow">[Get started with c8ctl](/apis-tools/c8ctl/getting-started.md)</p>
+
+#### Task testing is now Validate
+
+<!-- https://github.com/camunda/experience-pdp/issues/77 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span><span class="badge badge--medium" title="This feature affects Desktop Modeler">Desktop Modeler</span></div>
+
+The single-element testing panel is now called **Validate**. Its buttons read **Execute** (previously **Run test**) and **Cancel** (previously **Stop test**), which makes clear that the action runs for real against your connected cluster. This applies to a task, a sub-process, or a call activity.
+
+<p class="link-arrow">[Task testing](/components/modeler/task-testing.md)</p>
+
 ### Orchestration Cluster
 
 #### Resolve secrets from environment variables
