@@ -233,9 +233,9 @@ The Anthropic endpoint table records the accepted follow-up for the planned migr
 <details>
 <summary>AI Agent Task: literal system prompt in an 8.9 fixture</summary>
 
-In the tested 8.9 AI Agent Task fixture, `data.systemPrompt.prompt` contains literal text. With `bpmn-js-element-templates` 2.41.0, the retained same-binding migration hint rewrites it as an unquoted FEEL expression, which Zeebe rejects at deployment. Removing the hint preserves the literal but replaces the saved legacy default with the v2 default, so the hint remains.
+In the tested 8.9 AI Agent Task fixture, `data.systemPrompt.prompt` contains literal text. Browser tests with `bpmn-js-element-templates` 2.41.0 reproduce the retained same-binding migration hint rewriting it as an unquoted FEEL expression, which Zeebe rejects at deployment. Removing the hint preserves the literal but replaces the saved legacy default with the v2 default, so the hint remains.
 
-For this fixture, replace the migrated value with a valid FEEL string literal containing the intended prompt before deployment. This manual correction is awaiting process-test verification. The finding is limited to this fixture and the `bpmn-js-element-templates` 2.41.0 path; it does not establish support in a shipped Desktop Modeler or Hub release.
+For this fixture, replace the migrated value with a FEEL string expression such as `="You are a helpful assistant."`, using the intended prompt text. Camunda Process Test (CPT) passed five Task and five Sub-process cases, including the corrected migrated Task and an unchanged FEEL-prompt migrated Sub-process tested with WireMock. These results cover the tested cases on `bpmn-js-element-templates` 2.41.0 only; they do not establish support in a shipped Desktop Modeler or Hub release.
 
 </details>
 
