@@ -10,7 +10,7 @@ DRAFT NOTES (remove before publishing). Markers below:
 - DRAFT-MODELER-UI: no Modeler release offering template migration was found. Confirm the version and UI wording.
 - DRAFT-C8CTL-PARITY: c8ctl reads only its own `metadata.migratesFrom` recipe, not the bpmn-js `migratesFrom` declarations.
   The c8ctl notes below describe the published recipe. Drop them if that recipe is aligned with the Modeler declarations.
-- Shared reference: [#128 migration specification at commit 767414c](https://github.com/camunda/agentic-orchestration-pod/blob/767414cf51e358e71536cfc3f8138c310fa34a7b/initiatives/element-template-migration-tooling/hub-ai-agent-migration/hub-ai-agent-migration.specification.md).
+- Shared reference: [#128 migration specification at commit 3c022e3](https://github.com/camunda/agentic-orchestration-pod/blob/3c022e3b32e4cfeef9ce45f8c82f73ae515af773/initiatives/element-template-migration-tooling/hub-ai-agent-migration/hub-ai-agent-migration.specification.md).
   It confirms the shared library contract in 2.41.0, not c8ctl support or Hub/Desktop integration. Do not infer a c8ctl minimum version from the library release.
 -->
 
