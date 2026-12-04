@@ -22,14 +22,19 @@ ProcessOS Harness is available to Camunda Enterprise customers and Camunda partn
 
 ProcessOS Harness ships one bundle per AI coding agent. Every bundle carries the same skills, rules, and hooks, generated into the layout that agent expects. A `<target>` is the label of the bundle that matches your AI coding agent. Use it in the `c8 os install` command and as the name of the `.zip` file you download, because an agent only discovers skills in its own directory.
 
-| AI coding agent    | Target       | Skills directory  |
-| ------------------ | ------------ | ----------------- |
-| Claude Code CLI    | `claudecode` | `.claude/skills/` |
-| GitHub Copilot CLI | `copilotcli` | `.github/skills/` |
+| AI coding agent    | Target       | Skills directory    |
+| ------------------ | ------------ | ------------------- |
+| Claude Code CLI    | `claudecode` | `.claude/skills/`   |
+| GitHub Copilot CLI | `copilotcli` | `.github/skills/`   |
+| OpenCode           | `opencode`   | `.opencode/skills/` |
 
 Only one bundle can be installed at a time. To move to a different agent, run `c8 os switch <target> --zip <file.zip>`, which removes the current bundle before installing the new one.
 
-### Install
+### Once per computer
+
+Do these steps once on each computer where you install ProcessOS Harness. Repeat the download and bundle install steps when a new bundle is released.
+
+1. Download the ProcessOS Harness bundle for your AI coding agent from the [Camunda Download Center (Enterprise Releases)](https://downloads.camunda.cloud/enterprise-release/). There is one bundle per target, named after the target, for example `claudecode.zip` for Claude Code or `copilotcli.zip` for GitHub Copilot CLI, as listed in the [target table](#choose-a-target).
 
 1. Install or update c8ctl, the Camunda 8 CLI:
 
@@ -45,13 +50,27 @@ Only one bundle can be installed at a time. To move to a different agent, run `c
    c8 load plugin @camunda8/c8ctl-plugin-process-os
    ```
 
-1. Create and enter a project folder:
+### For each new project
+
+Do these steps once for each new project.
+
+1. **Optional**: Create profiles for the governance and target cluster. See [add a profile](/apis-tools/c8ctl/getting-started.md#add-a-profile).
+
+   :::tip
+   If one cluster serves both governance and target roles, use one profile for that cluster. If they are separate, keep distinct profiles and select the intended profile for each cluster-touching operation.
+   :::
+
+1. Create a project folder:
 
    ```bash
-   mkdir -p <my-project> && cd <my-project>
+   mkdir <my-project>
    ```
 
-1. Download the ProcessOS Harness bundle for your AI coding agent from the [Camunda Download Center (Enterprise Releases)](https://downloads.camunda.cloud/enterprise-release/). There is one bundle per target, named after the target, for example `claudecode.zip` for Claude Code or `copilotcli.zip` for GitHub Copilot CLI, as listed in the [target table](#choose-a-target).
+1. Enter the folder:
+
+   ```bash
+   cd <my-project>
+   ```
 
 1. Install ProcessOS Harness from the bundle:
 
@@ -67,8 +86,6 @@ Only one bundle can be installed at a time. To move to a different agent, run `c
    git init && git add . && git commit -m "chore(job) commit process-os-harness setup"
    ```
 
-1. Decide which Camunda cluster runs the governance process. For a SaaS or Self-Managed cluster, have the cluster URL and API client credentials ready. Create a `c8ctl` profile for each cluster. See [add a profile](/apis-tools/c8ctl/getting-started.md#add-a-profile).
-
 1. Launch your AI coding agent and select a smart model, for example Opus or a similar model.
 
 1. Start the journey:
@@ -77,7 +94,7 @@ Only one bundle can be installed at a time. To move to a different agent, run `c
    /process-os-governance-start
    ```
 
-   The agent asks for the type of the governance cluster, connects to it with a `c8ctl` profile, and starts the governance process. If other builders join the project later, share the process instance key of the governance process with them.
+   The agent asks for the type of the governance cluster, connects to it with the `c8ctl` profile you created, and starts the governance process. If other builders join the project later, share the process instance key of the governance process with them.
 
 ### Keep an installation up to date
 
