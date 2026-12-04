@@ -56,6 +56,11 @@ Camunda 8.8 introduces architectural and behavioral changes that may require con
     <td><p>These clients are incompatible with 8.8 when REST API support is enabled.</p><p>For more information, see [Orchestration Cluster: Zeebe Java Client &lt;=8.7.15 with REST API enabled is incompatible with 8.8](/reference/announcements-release-notes/880/880-announcements.md#orchestration-cluster-zeebe-java-client-8715-with-rest-api-enabled)</p></td>
 </tr>
 <tr>
+    <td><span className="label-highlight red">Breaking changes</span></td>
+    <td>Orchestration Cluster: draining deletions on 8.7.TBD+</td>
+    <td><p>If you deleted process definitions with running instances (draining) on 8.7.TBD or later, you must upgrade to **8.8.TBD or later**. Earlier 8.8 patches cannot replay the draining records and fail to recover the draining state on startup.</p><p>For more information, see [resource deletion](/components/concepts/resource-deletion.md#draining).</p></td>
+</tr>
+<tr>
     <td><span className="label-highlight yellow">Medium</span></td>
     <td>Orchestration Cluster API</td>
     <td><p>Introduced a new unified REST API for an Orchestration cluster. Operate and Tasklist (V1) APIs are deprecated and should be replaced by the Orchestration Cluster API.</p><p>For more information, see the blog post [Upcoming API Changes in Camunda 8](https://camunda.com/blog/2024/12/api-changes-in-camunda-8-a-unified-and-streamlined-experience/).</p></td>
