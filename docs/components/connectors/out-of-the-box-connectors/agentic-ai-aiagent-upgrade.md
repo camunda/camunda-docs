@@ -55,7 +55,7 @@ Migration is not limited to v1@13. It targets the latest loaded legacy template 
 
 #### In Modeler {#in-modeler}
 
-Modeler integration and release availability have not been verified. Do not assume the shared migration is available in Desktop Modeler or Hub. The new templates themselves require Desktop Modeler 5.51.0 or later; earlier versions show them as **Not found**.
+Modeler integration and release availability have not been verified. Standalone browser tests against `bpmn-js-element-templates` 2.41.0 do not establish support in a shipped Desktop Modeler or Hub release. Verify the bundled version and product integration before describing the shared migration as available. The new templates themselves require Desktop Modeler 5.51.0 or later; earlier versions show them as **Not found**.
 
 #### With c8ctl {#upgrade-with-c8ctl}
 
