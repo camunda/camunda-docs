@@ -96,6 +96,12 @@ jobs:
             fi
           done
 
+      - name: Format synced docs with Prettier
+        working-directory: docs
+        run: |
+          npm ci
+          npx prettier --write "${{ steps.resolve.outputs.docs_root }}/apis-tools/c8ctl/"
+
       - name: Check for changes
         id: check_changes
         working-directory: docs
