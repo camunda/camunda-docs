@@ -6,15 +6,10 @@ description: Move AI Agent Task and AI Agent Sub-process elements from the legac
 ---
 
 <!--
-DRAFT NOTES (remove before publishing). Markers below:
-- DRAFT-MODELER-UI: no Modeler release offering template migration was found. Confirm the version and UI wording.
-- DRAFT-C8CTL-PARITY: c8ctl reads only its own `metadata.migratesFrom` recipe, not the bpmn-js `migratesFrom` declarations.
-  The c8ctl notes below describe the published recipe. Drop them if that recipe is aligned with the Modeler declarations.
-- Shared reference: [#128 migration specification at commit 3c022e3](https://github.com/camunda/agentic-orchestration-pod/blob/3c022e3b32e4cfeef9ce45f8c82f73ae515af773/initiatives/element-template-migration-tooling/hub-ai-agent-migration/hub-ai-agent-migration.specification.md).
-  It confirms the shared library contract in 2.41.0, not c8ctl support or Hub/Desktop integration. Do not infer a c8ctl minimum version from the library release.
+DRAFT NOTES (remove before publishing). The proposed shared migration is tracked in [Connectors issue #10548](https://github.com/camunda/connectors/issues/10548). It depends on [#11238](https://github.com/camunda/connectors/pull/11238) to expose the existing Vertex endpoint as an editable property. c8ctl's shared-engine cutover is paused in [c8ctl issue #775](https://github.com/camunda/c8ctl/issues/775): library 2.41.0 ships `updatePaths` but not the `./migration` export c8ctl needs. Do not describe the proposed migration as available in Modeler or c8ctl, and do not infer a c8ctl minimum version from the library release. See the [shared #128 migration specification at commit 3c022e3](https://github.com/camunda/agentic-orchestration-pod/blob/3c022e3b32e4cfeef9ce45f8c82f73ae515af773/initiatives/element-template-migration-tooling/hub-ai-agent-migration/hub-ai-agent-migration.specification.md).
 -->
 
-Move AI Agent elements from the legacy element templates to the new ones. The new templates contain a migration recipe that carries your configuration over, including the model provider. In most cases you migrate, deploy, and run.
+Move AI Agent elements from the legacy element templates to the new ones, and migrate their model provider configurations. The current c8ctl recipe and manual template replacement are available now. A shared migration is in development; its availability in Modeler and c8ctl is not confirmed.
 
 ## Legacy and new element templates
 
@@ -46,39 +41,25 @@ New AI Agent implementations should use the new templates directly.
 
 ### 1. Migrate the elements
 
-Use Modeler or c8ctl. Both carry your configuration over. They differ in a few details, noted under [With c8ctl](#upgrade-with-c8ctl). If Modeler migration is not available, you can [upgrade manually](#upgrade-manually-in-modeler).
+Today, use [c8ctl's existing migration recipe](#upgrade-with-c8ctl) or [upgrade manually in Modeler](#upgrade-manually-in-modeler). The shared migration described below is planned, not confirmed as available in either product.
 
-**What the Modeler migration does for you:**
+#### Planned shared migration
 
-- Maps each legacy provider to its new provider and backend. See [provider mapping](#provider-mapping).
-- Carries over credentials, supported endpoints, model, model parameters, headers, query parameters, timeouts, prompts, memory, limits, events, response settings, and AI Agent Task tool inputs.
-- Selects the Anthropic API, Microsoft Foundry, or Custom backend from the stored legacy endpoint and normalizes applicable trailing `/v1` or `/anthropic/v1` suffixes.
-- Keeps OpenAI-family providers on the Chat Completions API and leaves prompt caching off.
+Connectors is developing a shared migration using the `updatePaths` contract. The expected mappings and manual Anthropic follow-up below describe that work, not a released Modeler or c8ctl feature. See the [Connectors implementation issue](https://github.com/camunda/connectors/issues/10548) and the [Vertex endpoint prerequisite](https://github.com/camunda/connectors/pull/11238).
 
-**What the Modeler migration does not do for you:**
+The proposed migration carries common provider settings, saved system prompts (including the legacy default), user prompts, memory, limits, output settings, and AI Agent Task tool inputs. It copies FEEL expressions and secret references as stored text; it does not resolve them. Migrated Anthropic and Bedrock configurations keep prompt caching off. This does not change the default for newly configured v2 templates.
 
-- Resolve FEEL expressions or secrets when selecting a backend or normalizing an endpoint.
-- Carry over a custom Vertex AI endpoint or resolve conflicts between an OpenAI-compatible API key and an `Authorization` header. See [edge cases](#edge-cases).
-- Update the AI Agent Task's separate [tools sub-process](#ai-agent-task-tools-sub-process).
-- Verify runtime behavior, produce a loss report, or deploy and test the new process version. See [deploy and run](#complete-the-upgrade).
+The migration does not deploy workers or process definitions, migrate running instances, or establish runtime equivalence. After the feature is released, follow [deploy and run](#complete-the-upgrade) and review any manual changes.
 
-If a required field is empty after the migration, Modeler marks it. Fill it in before you deploy.
+Migration is not limited to v1@13. It targets the latest loaded legacy template without a minimum source-version bound; v1@13 is the reference test case, and earlier available versions may also be offered migration after source updates. Verify historical-version coverage before relying on migration for an older template.
 
 #### In Modeler {#in-modeler}
 
-<!-- DRAFT-MODELER-UI: confirm the minimum Modeler version for migration and the UI wording of the steps below. 5.51.0 is only confirmed for showing the new templates. -->
-
-Requires a Modeler version that offers template migration, and the process execution platform version set to Camunda 8.10 or later. The new templates require Desktop Modeler 5.51.0 or later; earlier versions show them as **Not found**.
-
-1. Select a legacy AI Agent element. The migration declaration requires legacy template version 13; if the element uses an earlier version, update it to version 13 first.
-2. Apply the offered migration to the new AI Agent Task or AI Agent Sub-process template.
-3. Review the listed next steps.
+Modeler integration and release availability have not been verified. Do not assume the shared migration is available in Desktop Modeler or Hub. The new templates themselves require Desktop Modeler 5.51.0 or later; earlier versions show them as **Not found**.
 
 #### With c8ctl {#upgrade-with-c8ctl}
 
-<!-- TODO: Update the minimum c8ctl version and migration behavior when c8ctl supports the new migration schema. -->
-
-The existing c8ctl migration recipe requires [c8ctl](/apis-tools/c8ctl/getting-started.md#install) 4.6.1 or later. This does not confirm support for the new migration schema; verify c8ctl release details before documenting a minimum for that migration. Set the BPMN execution platform version (`modeler:executionPlatformVersion`) to Camunda 8.10 or later; c8ctl does not change this version.
+The current c8ctl migration uses the older `metadata.migratesFrom` recipe, not the shared `updatePaths` declaration. Its shared-engine cutover is paused in [c8ctl issue #775](https://github.com/camunda/c8ctl/issues/775). Library 2.41.0 ships `updatePaths` but does not export `./migration`, so c8ctl cannot yet use the shared engine. c8ctl 4.6.1 or later is required for this existing recipe only; this is not a minimum-version claim for the planned shared migration. Set the BPMN execution platform version (`modeler:executionPlatformVersion`) to Camunda 8.10 or later; c8ctl does not change this version.
 
 1. Refresh the local template cache:
 
@@ -103,16 +84,16 @@ The existing c8ctl migration recipe requires [c8ctl](/apis-tools/c8ctl/getting-s
 
 - One command handles one legacy template ID. If the file also has AI Agent Task elements, run it again with `io.camunda.connectors.agenticai.aiagent.v1` and `--to io.camunda.connectors.agenticai.ai-agent-task.v2`.
 - To migrate a single element, add its ID before the file: `update <legacy-id> <element-id> process.bpmn --to <new-id>`.
-- Elements below legacy version 12 are first updated to version 12. The report shows this step.
+- The current c8ctl recipe accepts legacy version 12 or later. Elements below version 12 are first updated to version 12.
 - The report marks moved values with `>` and recipe-set values with `set by recipe`. If it shows neither, c8ctl did not use the recipe. The report gives the reason, which is usually an outdated cache. Run `sync` and try again.
 - c8ctl writes only if no values are lost. If the report lists dropped values, review them and use `--allow-lossy` to accept the loss, then restore any needed values after the upgrade.
 - Add `--json` for machine-readable output. Run `c8ctl element-template update --help` for all options.
 
 If c8ctl cannot use the recipe for an element, it copies only values with the same key. The report gives the reason, and writing the result requires `--allow-lossy`.
 
-<!-- TODO: Replace this historical report with verified output from c8ctl using the new migration schema. Confirm version handling, report markers, and migration results. -->
+<!-- This is a historical report, not a current c8ctl output example. Its target version and result are outdated. -->
 
-This example shows a historical c8ctl dry-run report for an AI Agent Sub-process using legacy version 7 and Azure OpenAI. It uses the earlier c8ctl recipe, not the new migration schema. The reported intermediate and target versions, markers, and results may change:
+This historical c8ctl dry-run report for an AI Agent Sub-process using legacy version 7 and Azure OpenAI shows the earlier recipe's output. It does not represent the current published target template version or the planned shared migration. Read the current dry-run report for the result:
 
 ```text
 AI Agent (AI_Agent)
@@ -146,17 +127,15 @@ AI Agent (AI_Agent)
 1 element updated. Dry run: nothing was written.
 ```
 
-<!-- DRAFT-C8CTL-PARITY: remove this list if the published c8ctl recipe is aligned with the Modeler declarations. -->
-
-c8ctl differs from Modeler as follows. The report notes each difference.
+The existing c8ctl recipe differs from the planned shared migration:
 
 - It turns on prompt caching for Anthropic and AWS Bedrock.
 - It copies Anthropic endpoints as-is. Remove a trailing `/v1` or `/anthropic/v1` yourself.
-- It moves a custom Google Vertex AI endpoint to a hidden field. See [Vertex AI custom endpoint](#edge-cases).
+- It moves a custom Google Vertex AI endpoint to a hidden field. The draft prerequisite [#11238](https://github.com/camunda/connectors/pull/11238) proposes exposing that existing setting as an optional editable field; it is not yet available.
 
 #### Upgrade manually in Modeler {#upgrade-manually-in-modeler}
 
-If template migration is not available, you can apply the new template and re-enter the values manually:
+Until an editor migration is available, apply the new template and re-enter the values manually:
 
 1. Open the element in [Camunda Hub](/components/hub/workspace/modeler/index.md) or [Desktop Modeler](/components/modeler/desktop-modeler/index.md), and set the process execution platform version to Camunda 8.10 or later.
 2. Select the element, choose **Change element**, and apply the new **AI Agent Task** or **AI Agent Sub-process** template.
@@ -195,29 +174,38 @@ The AI Agent Sub-process manages its own ad-hoc sub-process and needs no extra s
 
 ## Provider mapping
 
-The migration applies this mapping. Use it to read the report, or to configure the new template by hand if you apply it without the migration. Fields not listed keep their label and value. See [choose a provider and backend](agentic-ai-aiagent-model-providers.md#choose-a-provider-and-backend).
+The planned shared migration is expected to apply this mapping. It is not yet available. Use the field names to configure the new template manually. Fields not listed keep their label and value. See [choose a provider and backend](agentic-ai-aiagent-model-providers.md#choose-a-provider-and-backend).
 
 <a id="model-provider-configuration-mapping"></a>
 
 | Legacy provider   | New provider / backend                         | Renamed or moved fields                                                                                                   |
 | ----------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| <a id="anthropic"></a>Anthropic | Anthropic / Anthropic API, Microsoft Foundry, or Custom, based on **Endpoint** | **Endpoint** → **API endpoint**, without a trailing `/v1` or `/anthropic/v1`; **Anthropic API key** → **API key** |
+| <a id="anthropic"></a>Anthropic | Anthropic / Anthropic API when no endpoint is set; Custom for explicit endpoints | **Endpoint** → **API endpoint**; **Anthropic API key** → **API key** |
 | <a id="aws-bedrock"></a><a id="migrating-to-aws-bedrock-converse"></a>AWS Bedrock | AWS Bedrock Converse | **Region** → **AWS region**; **Endpoint** → **Custom endpoint** |
 | <a id="openai"></a>OpenAI | OpenAI / OpenAI API, **API**: Chat Completions | **Maximum completion tokens** → **Max completion tokens** |
 | <a id="azure-openai"></a>Azure OpenAI | OpenAI / Microsoft Foundry, **API**: Chat Completions | **Endpoint** → **API endpoint**; **Model deployment name** → **Model**; **Maximum tokens** → **Max completion tokens**; **Client credentials** → **Entra ID: Client credentials** |
 | <a id="openai-compatible"></a>OpenAI-compatible | OpenAI / Custom, **API**: Chat Completions | **Maximum completion tokens** → **Max completion tokens**; **Custom parameters** → **Body properties**; **API key** → **Authentication**: API key, or None if the key is empty |
-| <a id="google-vertex-ai"></a>Google Vertex AI | Google Gemini / Enterprise Agent Platform (Vertex AI) | **Maximum output tokens** → **Maximum tokens** |
+| <a id="google-vertex-ai"></a>Google Vertex AI | Google Gemini / Enterprise Agent Platform (Vertex AI) | **Maximum output tokens** → **Maximum tokens**; the custom endpoint is expected to carry over when prerequisite [#11238](https://github.com/camunda/connectors/pull/11238) is available |
 
 After the upgrade, you can opt in to new capabilities, such as **Effort**, **Thinking mode**, prompt caching, or the OpenAI **Responses** API (enter the token limit in **Max output tokens**). See [model providers](agentic-ai-aiagent-model-providers.md).
 
-For a manual Anthropic upgrade, select **Microsoft Foundry (Azure)** for a Foundry endpoint (`*.azure.com`, `*.azure.us`, or `*.azure.cn`) and use the legacy Anthropic API key for **API key** authentication. Select **Custom / compatible endpoint** for another custom endpoint. The new template appends `/v1/messages`; for Foundry it also adds `/anthropic` if missing.
+#### Anthropic endpoint follow-up
+
+The planned migration does not resolve endpoint expressions or secrets. Review explicit Anthropic endpoints after migration:
+
+| Legacy Anthropic endpoint | Expected migration and manual follow-up |
+| --- | --- |
+| No explicit endpoint | Uses the Anthropic API backend and carries over the API key. |
+| Public API URL, such as `https://api.anthropic.com` | Migrates as Custom. Select **Anthropic API**. |
+| Microsoft Foundry URL | Migrates as Custom. Select **Microsoft Foundry (Azure)**, use the resource URL without `/anthropic/v1`, and re-enter the API key or secret reference. |
+| Other custom URL | Remains Custom. Remove a redundant trailing `/v1`, because the new template appends `/v1/messages`. Adjust any appended suffix in a FEEL expression manually. |
 
 The Anthropic custom backend and OpenAI-compatible backend support OAuth 2.0 client credentials for gateways. Microsoft Foundry also supports **Entra ID: Managed identity** in Self-Managed and hybrid deployments, and an optional **Entra ID scope** override. In a multi-replica connectors runtime, each replica acquires and caches its own Entra ID token independently.
 
 ## Other changes {#other-changes-in-the-new-templates}
 
 - <a id="agent-definition"></a>**Agent definition:** The new templates add a `zeebe:agentDefinition` extension element, so Camunda recognizes the element as an [agent definition](/components/agentic-orchestration/agent-definitions-and-instances.md). Nothing to configure.
-- <a id="job-type-overrides"></a>**Job type overrides:** If you [override the AI Agent job types](agentic-ai-aiagent-customization.md), set the new variables too. Keep the legacy ones while legacy process definitions are deployed or running.
+- <a id="job-type-overrides"></a>**Job type overrides:** Standard v1 worker types map to their v2 equivalents. Keep the v1 workers while legacy definitions or instances still use them. For Hybrid templates, preserve custom job types and configure the v2 worker to use the same custom type.
 
   | Element              | Legacy variable                      | New variable                         |
   | -------------------- | ------------------------------------ | ------------------------------------ |
@@ -240,24 +228,19 @@ The execution platform version determines which legacy template versions are com
 
 ## Edge cases
 
-These apply to a small number of configurations. Check them if the agent does not behave as before.
+The Anthropic endpoint table records the accepted follow-up for the planned migration. The other cases identify behavior that still needs validation; they are not claims that the migration handles those configurations. Check them during testing before you deploy to production.
 
 <details>
 <summary>OpenAI-compatible: both an API key and an <code>Authorization</code> header</summary>
 
-In the legacy template, an `Authorization` header in **Headers** overrode the **API key**. The migration selects **Authentication** from the API key and keeps the header, so the credential that wins can change. Fix it after the migration:
-
-- `Bearer <token>`: put `<token>`, without `Bearer `, in **API key**, and remove the `Authorization` header.
-- Any other scheme, such as `Basic`: keep the header and set **Authentication** to **None**.
-
-If the legacy API key was empty, the migration already selects **None** and keeps the header. Nothing to do.
+The migration review has not established how conflicting API key and `Authorization` header values behave for every configuration. Check both fields after migration and test the resulting authentication before deployment.
 
 </details>
 
 <details>
 <summary>Google Vertex AI: custom endpoint</summary>
 
-The new template does not support a custom Vertex AI endpoint. Modeler does not carry it over, so requests go to the default endpoint for **Region**. c8ctl moves it to a hidden field, which is not a supported configuration. If your endpoint was the regional default, nothing changes. Otherwise:
+The v2 runtime supports a custom Vertex AI endpoint, but its template field is currently hidden. The proposed prerequisite [#11238](https://github.com/camunda/connectors/pull/11238) exposes the existing setting as an optional editable field; until it is merged and released, do not assume the field is available in Modeler. The planned migration depends on this prerequisite to preserve a custom endpoint. c8ctl's existing recipe moves the value to the hidden field. If your custom endpoint is not the regional default:
 
 - Forward proxy: configure the connectors runtime HTTP proxy instead.
 - Private hostname for Google APIs: resolve the default `*aiplatform.googleapis.com` host to your private endpoint through DNS. See [Private Service Connect for Google APIs](https://cloud.google.com/vpc/docs/configure-private-service-connect-apis).
@@ -268,14 +251,14 @@ The new template does not support a custom Vertex AI endpoint. Modeler does not 
 <details>
 <summary>Anthropic: endpoint from a secret or FEEL expression</summary>
 
-The migration chooses the backend from the endpoint text without resolving secrets or FEEL. A Microsoft Foundry endpoint that is only visible at runtime is migrated to the **Custom** backend. A `/v1` suffix appended inside a FEEL expression is removed when it is visible in the expression, but not when it comes from the secret value. If the endpoint resolves to Foundry, change **Backend** to **Microsoft Foundry (Azure)**. Make sure the resolved endpoint has no trailing `/v1` or `/anthropic/v1`.
+The migration copies expressions and secret references as stored text; it does not resolve them to choose a backend. Use the [Anthropic endpoint follow-up](#anthropic-endpoint-follow-up) to correct the backend or endpoint after migration.
 
 </details>
 
 <details>
 <summary>OpenAI-compatible: request path</summary>
 
-The new template appends `/chat/completions` to **API endpoint**. If your gateway expects a different path, adjust **API endpoint**.
+The new template appends `/chat/completions` to **API endpoint**. Verify that your gateway expects this path; adjust **API endpoint** if needed.
 
 </details>
 
