@@ -37,6 +37,12 @@ In Camunda Hub or Desktop Modeler, select **ServiceNow Outbound Connector** from
 Store ServiceNow credentials securely as [secrets](/components/saas/clusters/manage-secrets.md) and reference them in the connector configuration (for example, `{{secrets.snUser}}` and `{{secrets.snPwd}}`).
 :::
 
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the instance name and the credentials on each element. When you select a credential, the **Instance name** field and the authentication fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+A ServiceNow credential holds the instance name, a username, and a password.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ![ServiceNow Outbound Connector example](../img/outbound-connector.png)  
 _Example configuration of the Create operation in Camunda Hub._
 

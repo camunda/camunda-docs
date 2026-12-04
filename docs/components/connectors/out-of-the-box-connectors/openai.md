@@ -43,6 +43,14 @@ Keep your **API key** safe and avoid exposing it in the BPMN `xml` file by creat
 
 Select the **OpenAI API key** field in the **Authentication** section and set it to the secret you created (e.g. `{{secrets.OPENAI_API_TOKEN}}`).
 
+### Use a reusable credential
+
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the API key on each element. When you select a credential, the **OpenAI API key** field is hidden, and the credential supplies it. Leave the field empty to configure authentication manually.
+
+The **Organization** field is still set on the task.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ## Operations
 
 The **OpenAI connector** currently supports two operation types in the **Operation** dropdown list: **Chat** and **Moderation**.
