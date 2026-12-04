@@ -31,6 +31,7 @@ from camunda_orchestration_sdk import (
     SetVariableRequest,
     SetVariableRequestVariables,
     Unset,
+    VariableHistoryItemKey,
     VariableHistoryItemSearchQuery,
     VariableHistoryItemSearchQueryFilter,
     VariableKey,
@@ -417,6 +418,22 @@ def get_variable_example(variable_key: VariableKey) -> None:
 
 
 # endregion GetVariable
+
+
+# region GetVariableHistoryItem
+def get_variable_history_item_example(
+    variable_history_item_key: VariableHistoryItemKey,
+) -> None:
+    client = CamundaClient()
+
+    result = client.get_variable_history_item(
+        variable_history_item_key=variable_history_item_key,
+    )
+
+    print(f"{result.timestamp}: {result.name} = {result.value}")
+
+
+# endregion GetVariableHistoryItem
 
 
 # region SearchVariables
