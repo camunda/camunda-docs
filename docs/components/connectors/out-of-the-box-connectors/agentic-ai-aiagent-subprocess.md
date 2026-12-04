@@ -7,6 +7,7 @@ description: AI agent connector implementation based on ad-hoc sub-processes.
 
 import ConfigurationSystemPrompt from './agentic-ai/aiagent/configuration/\_system-prompt.md';
 import ConfigurationUserPrompt from './agentic-ai/aiagent/configuration/\_user-prompt.md';
+import ConfigurationDocuments from './agentic-ai/aiagent/configuration/\_documents.md';
 import ConfigurationMemoryProcess from './agentic-ai/aiagent/configuration/\_memory-process.md';
 import ConfigurationLimits from './agentic-ai/aiagent/configuration/\_limits.md';
 import ConfigurationEventHandling from './agentic-ai/aiagent/configuration/\_event-handling.md';
@@ -50,6 +51,7 @@ Select the LLM model **Provider** and **Model**. See [model providers](./agentic
 
 <ConfigurationSystemPrompt />
 <ConfigurationUserPrompt />
+<ConfigurationDocuments />
 <ConfigurationMemoryProcess />
 <ConfigurationLimits />
 <ConfigurationEventHandling />

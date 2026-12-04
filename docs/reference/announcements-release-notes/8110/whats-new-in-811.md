@@ -52,7 +52,21 @@ Important changes in Camunda 8.11 are summarized as follows:
     <td>**Summary**</td>
 </tr>
 <tr>
-    <td>-</td>
-    <td>-</td>
+    <td>[Agentic orchestration](#agentic-orchestration)</td>
+    <td>AI agents work with documents by reference, load document content on demand, pass documents to tools, and return documents to the process.</td>
 </tr>
 </table>
+
+## Agentic orchestration
+
+Important changes and new features for agentic orchestration are available in 8.11:
+
+### Documents in AI agents
+
+AI agents can now orchestrate documents without reading them. The model sees a short reference for each document from the user prompt, tool results, and events, and loads the content only when it needs it.
+
+- Pass documents to tools with the new `fromAi` type `document`. For example, an agent can hand a large CSV export to a processing tool without loading it into its context window.
+- Return documents with the final response of the agent, such as a chart the agent created, and read them in your process from `responseDocuments`.
+- Choose per agent if the model gets document references or the full content, and how documents of the user prompt are delivered.
+
+<p class="link-arrow">[How documents flow through an AI agent](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-document-flow.md)</p>

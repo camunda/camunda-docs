@@ -165,6 +165,12 @@ fromAi(
 )
 ```
 
+To let the LLM pass a document to the tool, use the type `document`. The tool receives the Camunda document. See [pass documents to tools](./agentic-ai-aiagent-documents.md#pass-documents-to-tools) for details and limitations.
+
+```feel
+fromAi(toolCall.report, "The report to upload.", "document")
+```
+
 To mark a parameter as optional, you can use the `options` parameter:
 
 ```feel
@@ -236,10 +242,10 @@ You can [autofill the `toolCallResult` output](#autofill-a-toolcallresult-output
 ### Document support
 
 Tool call responses can contain [Camunda document references](/self-managed/concepts/document-handling/overview.md)
-nested anywhere within the result structure. The agent extracts these documents and passes them to the LLM as native
-content blocks.
+nested anywhere within the result structure. The agent extracts these documents and, depending on the configuration,
+gives the LLM a reference to each document or passes the content as native content blocks.
 
-For supported file types and details on how documents are resolved, see [document support](./agentic-ai-aiagent-documents.md).
+For supported file types and details on how documents are resolved, see [document support](./agentic-ai-aiagent-documents.md#documents-in-tool-call-results).
 
 <a id="assisted-tool-configuration-in-camunda-hub"></a>
 
