@@ -175,6 +175,27 @@ The following related changes apply to the **Schema registry** strategy with Avr
 </div>
 </div>
 
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### ServiceNow connector sends the query exactly as typed {#servicenow-query-sent-as-typed}
+
+Starting with Camunda 8.11, the latest [ServiceNow outbound connector](/components/camunda-integrations/servicenow/connectors/outbound-connector.md) template (version 4) sends the **Query parameters** (`sysparm_query`) value exactly as you type it.
+
+Earlier template versions removed every space from the query. For example, `short_description=Reset my password` was sent as `short_description=Resetmypassword`, so values that contain spaces could not match. Now, spaces are kept, including a space directly after an operator, which ServiceNow treats as part of the value. For example, `short_description=Test` matches "Test", but `short_description= Test` matches " Test".
+
+Operators that contain a space, such as `NOT LIKE` and `NOT IN`, are now sent with the space, as in ServiceNow's [operator reference](https://github.com/ServiceNow/ServiceNowDocs/blob/brazil/markdown/api-reference/MobileGlideRecordScopedAPI.md). Earlier template versions sent them as `NOTLIKE` and `NOTIN`.
+
+Processes you deployed earlier keep their current behavior until you update the element template and redeploy the process.
+
+**Action:** When you update a ServiceNow element to template version 4, check its query and remove any space directly after an operator, for example `short_description=Test`. To update, open the process in Modeler, select the ServiceNow element, click **Update element template** in the properties panel, and redeploy the process.
+
+</div>
+</div>
+
 ## Deployment
 
 <div className="release-announcement-row">
