@@ -67,6 +67,18 @@ For Google Drive and Google Sheets, share the files and folders the connector us
   <li><span class="link-arrow">[Google Gemini connector](/components/connectors/out-of-the-box-connectors/google-gemini.md#service-account-key)</span></li>
 </ul>
 
+#### Mixpanel connector
+
+<!-- https://github.com/camunda/connectors/issues/10825 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The new Mixpanel connector records process milestones as Mixpanel events and reads saved Insights reports from your processes. **Import event** adds a time and a unique ID to each event, so a retried task isn't counted twice.
+
+Authenticate with a reusable Mixpanel credential or a service account, and choose the US, EU, or India data residency.
+
+<p class="link-arrow">[Mixpanel connector](/components/connectors/out-of-the-box-connectors/mixpanel.md)</p>
+
 ### Orchestration Cluster
 
 #### Resolve secrets from environment variables

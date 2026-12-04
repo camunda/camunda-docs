@@ -17,7 +17,7 @@
   border: 1px solid var(--ifm-color-emphasis-200);
   transition: all var(--ifm-transition-fast) ease;
   transition-property: border, box-shadow;
-  border-radius: 4px;
+  border-radius: 12px;
 }
 
 h2.cardTitle {
