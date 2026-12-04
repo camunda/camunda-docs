@@ -155,6 +155,8 @@ paths:
         snapshot data is preserved. The file cannot be recovered afterwards.
         This works in one step and does not require the file to be
         soft-deleted first.
+      x-cli:
+        command: [file, delete-permanently]
       x-added-in-version: "8.10"
       tags:
         - File
