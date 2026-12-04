@@ -77,6 +77,28 @@ Authenticate with a reusable Mixpanel credential or a service account, and choos
 
 ### Hub
 
+#### Catalog insights and asset usage
+
+<!-- https://github.com/camunda/product-hub/issues/3729 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span></div>
+
+Organization administrators and owners can now see how widely teams adopt the Catalog. The new **Asset usage** tab on the **Catalog** page shows the total number of assets, the adoption rate, and how many projects use an older version of an asset or a deprecated asset.
+
+Each asset has a status: **Up to date**, **Update available**, **Deprecated**, **Unused**, or **Retired**. Select an asset to see which projects and workspaces use each version, so you can prioritize migrations.
+
+<p class="link-arrow">[Track catalog asset usage](/components/hub/organization/manage-catalog/track-asset-usage.md)</p>
+
+#### Public Marketplace moves to a self-governed platform
+
+<!-- https://github.com/camunda/experience-pdp/issues/95 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span></div>
+
+The public Camunda Marketplace now runs on a self-governed platform instead of AppDirect.
+
+<p class="link-arrow">[Camunda Marketplace](/components/hub/workspace/modeler/modeling/camunda-marketplace.md)</p>
+
 #### Multi-source Catalog
 
 <!-- https://github.com/camunda/experience-pdp/issues/89, https://github.com/camunda/camunda-hub/issues/30843 -->
