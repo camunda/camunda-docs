@@ -49,7 +49,7 @@ Patterns behave exactly as written: there are no hidden exclusions on top of the
 
 Patterns behave like standard globs: `*`, `?`, `**` and `[...]` don't match names starting with a dot, whether the name is a file or a folder in the path. This is deliberate: `resources/**` doesn't select `resources/.env` or `resources/.cache/x.bpmn`, and `**/*` never reaches `.git/`. Name a dot-prefixed file or folder explicitly to select it, for example `resources/.prompt.md` or `.camunda/**`. Control files such as `.c8ignore` and `.process-application` are therefore never selected by wildcards.
 
-#### Validation
+Validation:
 
 - A field that is not an array of strings, or an invalid pattern (empty, a bare `!`, a `#` comment, a drive-letter, UNC or backslash-rooted path, or one containing `..`), is an error. Nothing is deployed.
 - An empty final selection is an error. Nothing is deployed.
@@ -63,11 +63,9 @@ Naming the project's `camunda.json` explicitly on the command line (`c8 deploy c
 
 Nested projects are not supported. A `camunda.json` in a subfolder doesn't exclude that subfolder from the selection. Add a `!` pattern to exclude it.
 
-For usage scenarios, such as generated resources, hidden files, and command-line flags, see [select resources with `deployResources`](development-workflows.md#select-resources-with-deployresources).
+For usage scenarios, such as generated resources, hidden files, and command-line flags, see [Select resources with `deployResources`](development-workflows.md#select-resources-with-deployresources).
 
 ## Example
-
-The following example links the project to a Camunda Hub project and selects files under `resources/`, excluding files in `resources/drafts/`:
 
 ```json
 {

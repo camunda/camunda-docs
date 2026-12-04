@@ -90,7 +90,7 @@ c8 deploy ./my-project
 
 When scanning directories, `c8ctl` includes files with the following extensions by default:
 
-`.bpmn`, `.dmn`, `.form`
+`.bpmn`, `.dmn`, `.form`, `.rpa`
 
 Use `--extensions` to add more types to the directory scan (merged with the defaults):
 
@@ -378,12 +378,12 @@ With no target flag, `install` and `uninstall` select **orchestration**. `--docs
 
 Without harness names, c8ctl targets every supported harness detected through its executable on `PATH` or its user configuration. Specify one or more names to target only those harnesses, even if they have no configuration file yet. `claude`, `copilot`, and `code` are aliases for `claude-code`, `github-copilot`, and `vscode`.
 
-| Harness          | User configuration                                                                                  | Server key   |
-| ---------------- | --------------------------------------------------------------------------------------------------- | ------------ |
-| `claude-code`    | `~/.claude.json`; with `CLAUDE_CONFIG_DIR`, `<directory>/.claude.json`                              | `mcpServers` |
-| `github-copilot` | `~/.copilot/mcp-config.json`; honors `COPILOT_HOME`                                                 | `mcpServers` |
-| `cursor`         | `~/.cursor/mcp.json`                                                                                | `mcpServers` |
-| `vscode`         | `Code/User/mcp.json` under the OS application-data directory                                        | `servers`    |
+| Harness | User configuration | Server key |
+| --- | --- | --- |
+| `claude-code` | `~/.claude.json`; with `CLAUDE_CONFIG_DIR`, `<directory>/.claude.json` | `mcpServers` |
+| `github-copilot` | `~/.copilot/mcp-config.json`; honors `COPILOT_HOME` | `mcpServers` |
+| `cursor` | `~/.cursor/mcp.json` | `mcpServers` |
+| `vscode` | `Code/User/mcp.json` under the OS application-data directory | `servers` |
 | `claude-desktop` | `Claude/claude_desktop_config.json` under the OS application-data directory; macOS and Windows only | `mcpServers` |
 
 The application-data directory is `~/Library/Application Support` on macOS, `%APPDATA%` on Windows, and `$XDG_CONFIG_HOME` (default `~/.config`) on Linux. `vscode` targets the editor-managed MCP configuration. For the newer VS Code Copilot harness, select `github-copilot`, which uses the native Copilot configuration shared with Copilot CLI.
@@ -437,15 +437,15 @@ Add the following to your `.vscode/mcp.json`:
 }
 ```
 
-| Variable                 | Description                                                                                           |
-| :----------------------- | :---------------------------------------------------------------------------------------------------- |
-| `CAMUNDA_BASE_URL`       | Base URL of your Orchestration Cluster, **without** the `/mcp/cluster` path.                          |
-| `CAMUNDA_REST_ADDRESS`   | SDK-standard alias for `CAMUNDA_BASE_URL` (`CAMUNDA_BASE_URL` wins when both are set).                |
+| Variable                 | Description                                                                  |
+| :----------------------- | :--------------------------------------------------------------------------- |
+| `CAMUNDA_BASE_URL`       | Base URL of your Orchestration Cluster, **without** the `/mcp/cluster` path. |
+| `CAMUNDA_REST_ADDRESS`   | SDK-standard alias for `CAMUNDA_BASE_URL` (`CAMUNDA_BASE_URL` wins when both are set). |
 | `CAMUNDA_AUTH_STRATEGY`  | Authentication strategy: `NONE`, `BASIC`, or `OAUTH` (default: derived from the credentials present). |
-| `CAMUNDA_CLIENT_ID`      | OAuth client ID from your API client credentials.                                                     |
-| `CAMUNDA_CLIENT_SECRET`  | OAuth client secret from your API client credentials.                                                 |
-| `CAMUNDA_OAUTH_URL`      | OAuth token endpoint URL.                                                                             |
-| `CAMUNDA_TOKEN_AUDIENCE` | Token audience for the Orchestration Cluster API.                                                     |
+| `CAMUNDA_CLIENT_ID`      | OAuth client ID from your API client credentials.                            |
+| `CAMUNDA_CLIENT_SECRET`  | OAuth client secret from your API client credentials.                        |
+| `CAMUNDA_OAUTH_URL`      | OAuth token endpoint URL.                                                    |
+| `CAMUNDA_TOKEN_AUDIENCE` | Token audience for the Orchestration Cluster API.                            |
 
 The optional `[mcp-path]` positional selects the MCP endpoint: `/mcp/cluster` (cluster administration tools, the default) or `/mcp/processes` (process execution tools).
 
