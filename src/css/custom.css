@@ -14,6 +14,10 @@ logo mark only). See src/theme/Navbar/Logo for the orange brand accent.
      Build with Camunda page. */
   --camunda-brand-purple: #5958d1; /* camunda.com purple-600 */
   --camunda-brand-purple-tint: rgba(89, 88, 209, 0.1);
+  --ifm-background-color: #fafafa; /* product light-theme background */
+  --ifm-navbar-background-color: #fafafa;
+  --ifm-menu-color-background-hover: oklch(92% 0.004 286.32);
+  --ifm-menu-color-background-active: oklch(92% 0.004 286.32);
   --ifm-color-primary: #171717;
   --ifm-color-primary-dark: #141414;
   --ifm-color-primary-darker: #0f0f0f;
@@ -91,6 +95,9 @@ logo mark only). See src/theme/Navbar/Logo for the orange brand accent.
   --ifm-color-primary-lighter: #ffffff;
   --ifm-color-primary-lightest: #ffffff;
   --ifm-background-color: #0a0a0a;
+  --ifm-navbar-background-color: var(--ifm-background-color);
+  --ifm-menu-color-background-hover: rgba(255, 255, 255, 0.05);
+  --ifm-menu-color-background-active: rgba(255, 255, 255, 0.05);
   --ifm-background-surface-color: #141414;
   --neutral-foreground-subtle: #d4d4d4;
   --neutral-foreground-strong: #fafafa;
@@ -106,8 +113,8 @@ logo mark only). See src/theme/Navbar/Logo for the orange brand accent.
   --ifm-link-hover-color: #78b3e6;
   --ifm-color-secondary-contrast-background: #262626;
   --ifm-color-secondary-dark: #737373;
-  --ifm-table-border-color: #262626;
-  --ifm-toc-border-color: #262626;
+  --ifm-table-border-color: #303030;
+  --ifm-toc-border-color: #303030;
   --ifm-tabs-padding-vertical: 10px;
   --ifm-tabs-padding-horizontal: 15px;
   --kapa-button-bg: black;
@@ -176,7 +183,7 @@ logo mark only). See src/theme/Navbar/Logo for the orange brand accent.
 }
 
 .DocSearch-Button {
-  background-color: transparent !important;
+  background-color: #ffffff !important;
   border: 1px solid #d0d0d0 !important;
   border-radius: 8px !important;
   height: 30px !important;
@@ -197,6 +204,21 @@ logo mark only). See src/theme/Navbar/Logo for the orange brand accent.
   display: inline !important;
   font-size: 0.9rem !important;
   color: #8c8c8c;
+}
+:root:not([data-theme="dark"]) .navbar .DocSearch-Button {
+  border-color: #d4d4d4 !important;
+}
+:root:not([data-theme="dark"])
+  .navbar
+  .DocSearch-Button
+  .DocSearch-Button-Placeholder {
+  color: #404040;
+}
+:root:not([data-theme="dark"])
+  .navbar
+  .DocSearch-Button
+  .DocSearch-Search-Icon {
+  color: #171717;
 }
 .DocSearch-Hit[aria-selected="true"] .DocSearch-Hit-title {
   color: white !important;
@@ -428,7 +450,7 @@ a {
   color: #f4f4f4;
 }
 [data-theme="dark"] .footer--dark {
-  background-color: #161616;
+  background-color: var(--ifm-background-color);
   border-top: 1px solid #323232;
   padding-top: 40px;
 }
@@ -579,6 +601,9 @@ a {
 [data-theme="dark"] h6 a {
   text-decoration: none;
 }
+:root:not([data-theme="dark"]) .menu__link {
+  border-radius: 6px;
+}
 [data-theme="dark"] .menu__link:hover {
   text-decoration: none;
 }
@@ -618,6 +643,25 @@ a {
 }
 [data-theme="dark"] .openapi-tabs__response-code-item:hover:not(.active) {
   border: 3px solid var(--ifm-toc-border-color);
+}
+
+/* Cards: shared rounded corners (covers versioned copies of card CSS) */
+:root {
+  --ifm-card-border-radius: 12px;
+}
+.card,
+.release-card,
+.apitools-card,
+.ts-card,
+.api-card,
+.ao-card,
+.using-card,
+.connector-card,
+.idp-card,
+.zeebe-card,
+.migration-card,
+.sm-card {
+  border-radius: 12px !important;
 }
 
 /* Dark Mode > Cards */
@@ -1333,6 +1377,7 @@ table .badge:nth-of-type(1) {
   color: #7ee2a8;
   border: 1px solid #2f9e64;
 }
+
 .release .badge--long,
 .release .badge--medium {
   margin-left: 0;
@@ -1610,7 +1655,8 @@ table .badge:nth-of-type(1) {
 /* Styles for rendered BPMN/DMN diagrams and optional callouts */
 .bpmn-io-example {
   position: relative;
-  background-color: #f9f9f9;
+  background-color: #fff;
+  border: 1px solid #dedede; /* matches .theme-doc-markdown img */
   margin-bottom: 15px;
   padding: 10px;
 }
@@ -1702,6 +1748,7 @@ span.callout + p::after {
   border-style: solid;
   border-color: #dedede;
   border-width: 1px;
+  background-color: #ffffff;
   height: auto;
   margin-top: 10px;
   margin-bottom: 20px;
@@ -1710,11 +1757,13 @@ span.callout + p::after {
 
 .theme-doc-markdown table img {
   border: none;
+  background-color: transparent;
 }
 
 /* Use for inline images within text, such as BPMN symbols */
 .theme-doc-markdown img.inline-image {
   border: none;
+  background-color: transparent;
   max-height: 1.8rem;
   margin: 0;
   padding: 0;
@@ -1723,6 +1772,7 @@ span.callout + p::after {
 /* Images without border */
 .theme-doc-markdown img.img-noborder {
   border: none;
+  background-color: transparent;
   padding: 0;
 }
 
@@ -1950,7 +2000,7 @@ h1.openapi__heading {
 h2 {
   font-size: 1.5rem;
   font-weight: 600;
-  border-bottom: 1px solid #dedede;
+  border-bottom: 1px solid #d4d4d4;
   margin-bottom: 20px;
   padding-bottom: 10px;
 }
@@ -2151,7 +2201,7 @@ ul ol {
 }
 /* Highlight tabs */
 .tabs {
-  border-bottom: 1px solid #dedede;
+  border-bottom: 1px solid #d4d4d4;
 }
 .tabs__item--active {
   background-color: transparent;
@@ -2595,7 +2645,7 @@ ul ul .table-of-contents__link--active {
 }
 
 h3.subheading {
-  margin-bottom: 40px;
+  margin-bottom: 20px;
   margin-top: -10px;
   font-weight: normal;
   font-size: 1.4rem;
@@ -2817,7 +2867,7 @@ h3 + .release-announcement-row {
   align-items: flex-start;
   gap: 40px;
   margin-bottom: 2rem;
-  border-bottom: 1px solid #dedede;
+  border-bottom: 1px solid #d4d4d4;
   padding-bottom: 20px;
 }
 
@@ -3331,4 +3381,18 @@ h3 + .release-announcement-row {
   margin-bottom: 0px;
   width: 100%;
   display: table;
+}
+
+/* Navbar search: slightly smaller icon and placeholder text */
+.navbar .DocSearch-Button .DocSearch-Search-Icon {
+  width: 16px !important;
+  height: 16px !important;
+}
+.navbar .DocSearch-Button .DocSearch-Button-Placeholder {
+  font-size: 0.8rem !important;
+}
+
+/* Navbar search: darker outline on hover (light mode) */
+:root:not([data-theme="dark"]) .navbar .DocSearch-Button:hover {
+  border-color: #171717 !important;
 }
