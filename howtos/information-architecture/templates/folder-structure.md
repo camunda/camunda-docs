@@ -30,8 +30,8 @@ These rules keep the page title, the `id`, and the URL in sync ([#486](https://g
 
 These rules say where React components and images live ([#8340](https://github.com/camunda/camunda-docs/issues/8340)). Like the page naming rules, they apply to new files and to pages that get a substantial edit. Nothing moves in bulk.
 
-- **Shared React components** go in `src/components/<PascalCase>/` and are imported through `@site/src/components`.
-- **Feature-specific components** go in the feature's `react-components/` folder, as `_kebab-case.js` files. The leading underscore keeps Docusaurus from publishing them as pages.
+- **Shared components** go in `src/components/<PascalCase>/`, one folder per component, and are imported through `@site/src/components`. A component is shared when more than one feature area, or the site itself, uses it. Shared components are generic and take their content through props.
+- **A feature's `react-components/` folder** holds what is specific to that feature: its data files, small page-specific components, and their CSS, as `_kebab-case` files. The leading underscore keeps Docusaurus from publishing them as pages. When a second feature area needs one of its components, move that component to `src/components/`. Data files stay with the feature that owns the content.
 - **Images and diagrams** go in the feature's `img/` folder, so they version together with the docs. Excalidraw sources and PDFs live there too. Use descriptive kebab-case names, and search for an existing image before adding one.
 - **Version-independent shared assets**, such as logos and generic diagrams, go in `static/img/`.
 - **Legacy locations**: do not add files to `assets/` or `docs/images/`. Move existing images to `img/`, and React or CSS files in `assets/` to `react-components/`, feature by feature, whenever a page is edited.
@@ -56,7 +56,7 @@ docs/<area>/<feature>/
 ├── reference/                           # Reference pages, no template
 │   └── <name>.md                        # Properties, options, limits
 ├── img/                                 # Screenshots and diagrams
-└── react-components/                    # Feature-specific components (_name.js)
+└── react-components/                    # Feature data, small components, CSS (_name.js)
 ```
 
 ## Page inventory (minimum viable feature docs)
