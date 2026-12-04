@@ -18,10 +18,11 @@ ProcessOS Harness is available to Camunda Enterprise customers and Camunda partn
 
 ProcessOS Harness ships one bundle per AI coding agent. Every bundle carries the same skills, rules, and hooks, generated into the layout that agent expects. A `target` is the label of the bundle that matches your AI coding agent. Use it in the c8 os install command and as the name of the archive you download, because an agent only discovers skills in its own directory.
 
-| AI coding agent    | Target       | Skills directory  |
-| ------------------ | ------------ | ----------------- |
-| Claude Code CLI    | `claudecode` | `.claude/skills/` |
-| GitHub Copilot CLI | `copilotcli` | `.github/skills/` |
+| AI coding agent    | Target       | Skills directory    |
+| ------------------ | ------------ | ------------------- |
+| Claude Code CLI    | `claudecode` | `.claude/skills/`   |
+| GitHub Copilot CLI | `copilotcli` | `.github/skills/`   |
+| OpenCode           | `opencode`   | `.opencode/skills/` |
 
 Only one bundle can be installed at a time.
 
