@@ -185,10 +185,10 @@ For the full request and response schemas, see the [Administration API reference
 
 The status codes in the following table apply to all three endpoints. The sections for each endpoint list the other status codes.
 
-| Status | Meaning                                                                                                                                                                    |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `403`  | The client does not have the required scope, or the cluster belongs to a different organization.                                                                           |
-| `404`  | The cluster does not exist. For `GET`, `404` can also mean that secure connectivity is not active. See [get the status](#get-the-secure-connectivity-status-with-the-api). |
+| Status | Meaning                                                                                                                                                                  |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `403`  | The client doesn't have the required scope, or the cluster belongs to a different organization.                                                                          |
+| `404`  | The cluster doesn't exist. For `GET`, `404` can also mean that secure connectivity isn't active. See [get the status](#get-the-secure-connectivity-status-with-the-api). |
 
 The API returns `403`, not `404`, for a cluster of a different organization.
 
@@ -216,7 +216,7 @@ The API returns the following status codes:
 | Status | Meaning                                                                                                                                                            |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `201`  | Camunda started to provision the VPC endpoint service. To find out when provisioning is complete, see [wait for provisioning](#wait-for-provisioning-to-complete). |
-| `400`  | The request body is not valid. The response describes the field that failed validation.                                                                            |
+| `400`  | The request body isn't valid. The response describes the field that failed validation.                                                                             |
 | `409`  | Secure connectivity is already active, or another activation for this cluster is in progress.                                                                      |
 
 ### Get the secure connectivity status with the API
@@ -259,9 +259,9 @@ The API returns the following status codes:
 | Status | Meaning                                                                                    |
 | ------ | ------------------------------------------------------------------------------------------ |
 | `200`  | Secure connectivity is active, or Camunda is provisioning it. The body contains its state. |
-| `404`  | Secure connectivity is not active for the cluster, or the cluster does not exist.          |
+| `404`  | Secure connectivity isn't active for the cluster, or the cluster doesn't exist.            |
 
-The `404` response is the same in both cases. To find out which case applies, get the cluster with `GET /clusters/<cluster-id>`. This call needs the **Get** scope of the **Cluster** scope group. If it returns `200`, the cluster exists and secure connectivity is not active.
+The `404` response is the same in both cases. To find out which case applies, get the cluster with `GET /clusters/<cluster-id>`. This call needs the **Get** scope of the **Cluster** scope group. If it returns `200`, the cluster exists and secure connectivity isn't active.
 
 ### Wait for provisioning to complete
 
@@ -289,7 +289,7 @@ echo "Secure connectivity is not ready after 15 minutes." >&2
 exit 1
 ```
 
-Use the same check in your infrastructure automation, for example in Terraform, before you create the VPC interface endpoint in AWS. If the `Ready` condition does not have the status `"True"` after 15 minutes, read the `reason` and `message` fields of the condition, and contact support if you need help.
+Use the same check in your infrastructure automation, for example in Terraform, before you create the VPC interface endpoint in AWS. If the `Ready` condition doesn't have the status `"True"` after 15 minutes, read the `reason` and `message` fields of the condition, and contact support if you need help.
 
 ### Deactivate secure connectivity with the API
 
@@ -298,12 +298,12 @@ curl --request DELETE "https://api.cloud.camunda.io/clusters/${CLUSTER_ID}/secur
   --header "Authorization: Bearer ${ACCESS_TOKEN}"
 ```
 
-The API returns `204` when it starts to remove the VPC endpoint service. If secure connectivity is not active for the cluster, the API also returns `204` and does nothing. Thus, you can send the request again safely.
+The API returns `204` when it starts to remove the VPC endpoint service. If secure connectivity isn't active for the cluster, the API also returns `204` and does nothing. So you can send the request again safely. If an activation or deactivation is already in progress for the cluster, the API returns `409`.
 
 To find out when the endpoint service is removed, send the `GET` request again at an interval until it returns `404`.
 
 :::note
-The Administration API cannot change the allowed principals or supported regions of an active endpoint service. To change them, use the **Private networking** tab in Hub. See [manage allowed principals and regions](#manage-allowed-principals-and-regions).
+The Administration API can't change the allowed principals or supported regions of an active endpoint service. To change them, use the **Private networking** tab in Hub. See [manage allowed principals and regions](#manage-allowed-principals-and-regions).
 :::
 
 ## View-only access
