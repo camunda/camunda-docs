@@ -231,6 +231,15 @@ The execution platform version determines which legacy template versions are com
 The Anthropic endpoint table records the accepted follow-up for the planned migration. The other cases identify behavior that still needs validation; they are not claims that the migration handles those configurations. Check them during testing before you deploy to production.
 
 <details>
+<summary>AI Agent Task: literal system prompt in an 8.9 fixture</summary>
+
+In the tested 8.9 AI Agent Task fixture, `data.systemPrompt.prompt` contains literal text. With `bpmn-js-element-templates` 2.41.0, the retained same-binding migration hint rewrites it as an unquoted FEEL expression, which Zeebe rejects at deployment. Removing the hint preserves the literal but replaces the saved legacy default with the v2 default, so the hint remains.
+
+For this fixture, replace the migrated value with a valid FEEL string literal containing the intended prompt before deployment. This manual correction is awaiting process-test verification. The finding is limited to this fixture and the `bpmn-js-element-templates` 2.41.0 path; it does not establish support in a shipped Desktop Modeler or Hub release.
+
+</details>
+
+<details>
 <summary>OpenAI-compatible: both an API key and an <code>Authorization</code> header</summary>
 
 The migration review has not established how conflicting API key and `Authorization` header values behave for every configuration. Check both fields after migration and test the resulting authentication before deployment.
