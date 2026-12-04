@@ -22,6 +22,10 @@ Use this API to:
 | Integrate user tasks into custom UIs        | Build task management interfaces that connect to Camunda's user task engine.      |
 | Start and monitor external system processes | Trigger process instances and track progress from any application or service.     |
 
+:::tip
+Not sure whether to use REST or gRPC? See [choose between REST and gRPC](/apis-tools/choose-between-rest-and-grpc.md).
+:::
+
 ## Key features
 
 This API is designed to make it easy to [find resources](./orchestration-cluster-api-rest-data-fetching.md#advanced-search-filters) with a consistent experience, while ensuring all endpoints are secure with [authentication](./orchestration-cluster-api-rest-authentication.md) and fine-grained [resource authorization](/components/concepts/access-control/authorizations.md).
@@ -58,7 +62,7 @@ This section helps you get up and running in minutes.
 - **A client to send API requests**
   - Quick testing: Use the [Swagger](../orchestration-cluster-api-rest-swagger) interface
   - Programmatic access: Use the [Java client](/apis-tools/java-client/getting-started.md) or [Camunda Spring Boot Starter](/apis-tools/camunda-spring-boot-starter/getting-started.md)
-  - Custom client: [Download the OpenAPI spec](https://github.com/camunda/camunda/blob/main/zeebe/gateway-protocol/src/main/proto/rest-api.yaml) to generate your own client
+  - Custom client: [Download the OpenAPI spec](https://github.com/camunda/camunda/blob/stable/8.10/zeebe/gateway-protocol/src/main/proto/rest-api.yaml) to generate your own client
   - Universal client: [Postman collection](https://www.postman.com/camundateam/camunda-8-postman/collection/apl78x9/camunda-8-api-rest)
 
 ### Authentication
@@ -240,4 +244,4 @@ Now that you're familiar with the Orchestration Cluster REST API, here are some 
 - [Build a job worker using the Spring SDK](../camunda-spring-boot-starter/getting-started.md)
 - [Test your process definitions using Camunda Process Test](../testing/getting-started.md)
 - [Migrate from v1 component REST APIs to the v2 Orchestration Cluster REST API](../migration-manuals/migrate-to-camunda-api.md)
-- [Download the OpenAPI spec](https://github.com/camunda/camunda/blob/main/zeebe/gateway-protocol/src/main/proto/rest-api.yaml) to generate a client or explore the raw schema
+- [Download the OpenAPI spec](https://github.com/camunda/camunda/blob/stable/8.10/zeebe/gateway-protocol/src/main/proto/rest-api.yaml) to generate a client or explore the raw schema

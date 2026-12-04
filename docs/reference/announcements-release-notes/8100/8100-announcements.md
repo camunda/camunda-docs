@@ -166,6 +166,21 @@ Camunda 8.10 adds support for the Montréal, North America (`northamerica-northe
 </div>
 <div className="release-announcement-content">
 
+#### New AWS region
+
+Camunda 8.10 adds support for the Ireland, Europe (`eu-west-1`) region in Camunda 8 SaaS.
+
+<p className="link-arrow">[Supported AWS regions](/components/saas/regions.md#amazon-web-services-aws-regions)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--new">New</span>
+</div>
+<div className="release-announcement-content">
+
 #### MariaDB 12.3 now supported
 
 Camunda 8.10 adds support for MariaDB 12.3 LTS. Supported versions are now 10.11, 11.4, 11.8, and 12.3.
@@ -189,6 +204,23 @@ Camunda 8.10 adds support for MySQL 9.7 LTS. Supported versions are now 8.4 and 
 
 </div>
 </div>
+
+## Key changes
+
+### 8.10.x patch releases
+
+The following key changes were also released as part of an 8.10.x patch release or a Camunda 8 SaaS generation update.
+
+| Patch release                                                      | Artifact | Type            | Key change                                                                                                                                |
+| :----------------------------------------------------------------- | :------- | :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| [8.10.1](https://github.com/camunda/camunda/releases/tag/8.10.1)   | Core     | Regression      | [Batch cancellation narrows and validates the `state` filter](#batch-cancel-state-filter)                                                 |
+| [8.10.7](https://github.com/camunda/camunda/releases/tag/8.10.7)   | Core     | Regression      | [Batch cancellation filtered by parent process instance cancels all root process instances](#batch-cancel-parent-process-instance-filter) |
+| [8.10.9](https://github.com/camunda/camunda/releases/tag/8.10.9)   | Core     | Regression      | [Batch suspend and resume narrow and validate the `state` filter](#batch-suspend-resume-state-filter)                                     |
+| [8.10.9](https://github.com/camunda/camunda/releases/tag/8.10.9)   | Core     | Breaking change | [`GET /v2/authentication/me` answers a caller without credentials on an unprotected API](#anonymous-current-user)                         |
+| [8.10.10](https://github.com/camunda/camunda/releases/tag/8.10.10) | Core     | Breaking change | [Events contain only the actor in the authorization data](#event-authorization-actor-only)                                                |
+| [8.10.11](https://github.com/camunda/camunda/releases/tag/8.10.11) | Core     | Breaking change | [Rejections and engine commands contain only the actor in the authorization data](#event-authorization-actor-only)                        |
+| [8.10.12](https://github.com/camunda/camunda/releases/tag/8.10.12) | Core     | Regression      | [Camunda Spring Boot Starter now uses the application's Jackson 2 `ObjectMapper` by default](#spring-boot-starter-jackson2-object-mapper) |
+| [8.10.13](https://github.com/camunda/camunda/releases/tag/8.10.13) | Core     | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                                                |
 
 ## Agentic orchestration
 
@@ -257,6 +289,35 @@ Camunda clients (Java client, Spring SDK, Node.js SDK) and Camunda Process Test 
 </div>
 <div className="release-announcement-content">
 
+#### Engine records contain only the actor in the authorization data {#event-authorization-actor-only}
+
+Since 8.9.0, each exported record contains the full authorization data of the command that caused it. This data includes the token claims of the identity provider, the group claims, and the authorized tenants. With OIDC clients, this made the log about two times larger than in 8.8.
+
+Starting with 8.10.10, events contain only these entries in `Record#getAuthorizations()`:
+
+- `authorized_anonymous_user`
+- `authorized_username`
+- `authorized_client_id`
+
+Starting with 8.10.11, rejections and the other commands that the engine writes itself also contain only these entries.
+
+These records no longer contain `user_token_claims`, `user_groups_claims`, and `authorized_tenants`. Client commands, batch operation commands, and the commands that the engine distributes for a client command still contain all entries. The record format does not change.
+
+The built-in Elasticsearch, OpenSearch, Camunda, and RDBMS exporters are unaffected. The audit log uses only the actor entries and is also unaffected.
+
+**Action:** If you maintain a custom exporter that reads `user_token_claims`, `user_groups_claims`, or `authorized_tenants` on events, rejections, or other commands that the engine writes itself, change it. Use the actor entries, or read the full claims from the client command.
+
+<p className="link-arrow">[camunda/camunda#69323](https://github.com/camunda/camunda/issues/69323)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
 #### `POST /v2/message-subscriptions/search` now returns start event subscriptions
 
 Starting with 8.10, the `POST /v2/message-subscriptions/search` endpoint returns both start event and intermediate event message subscriptions. Previously, only intermediate event subscriptions were returned.
@@ -274,6 +335,31 @@ A new `messageSubscriptionType` enum field is included in each result. Existing 
 ```
 
 <p className="link-arrow">[8.10 APIs & Tools migration guide](/apis-tools/migration-manuals/migrate-to-810.md#message-subscription-type)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### `GET /v2/authentication/me` answers a caller without credentials on an unprotected API {#anonymous-current-user}
+
+Starting with 8.10.9, when the API is unprotected (`camunda.security.authentication.unprotected-api: true`, the default for Camunda 8 Run), [`GET /v2/authentication/me`](/apis-tools/orchestration-cluster-api-rest/specifications/get-authentication.api.mdx) answers a caller without credentials with `200 OK` and an anonymous current user. Previously, it answered `401 Unauthorized`, which no credentials can resolve on an unprotected API.
+
+The `CamundaUserResult` response changes as follows:
+
+- A new required `isAnonymous` field is `true` for a caller without credentials and `false` for every authenticated user.
+- `username` is still required, but it can now be `null`. It's `null` only when `isAnonymous` is `true`. `displayName` and `email` are also `null` then.
+- An anonymous caller gets `["*"]` as `authorizedComponents`, empty `tenants`, `groups`, and `roles`, and `canLogout: false`.
+
+A protected API is not affected at runtime. It still answers `401` to a caller without credentials, and an authenticated user always has a `username`.
+
+**Why this is a breaking change:** A client generated from the API specification types `username` as `string | null` instead of `string`, so code that uses it as a non-null string can fail to compile. A caller without credentials has no user name, so the field can't stay non-null. Camunda chose to fix the unprotected API in 8.10 rather than keep the `401`.
+
+**Action:** If you generate a client from the Orchestration Cluster API specification, check `isAnonymous`, or handle a `null` `username`, before you use the user name.
 
 </div>
 </div>
@@ -423,6 +509,43 @@ Starting with Camunda 8.10, the default [Camunda Spring Boot Starter](/apis-tool
 
 <div className="release-announcement-row">
 <div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Regression</span>
+</div>
+<div className="release-announcement-content">
+
+#### Camunda Spring Boot Starter now uses the application's Jackson 2 `ObjectMapper` by default {#spring-boot-starter-jackson2-object-mapper}
+
+**Affected versions:** 8.10.0 to 8.10.11. **Fixed in:** 8.10.12.
+
+In the setups listed below, the [Camunda Spring Boot Starter](/apis-tools/camunda-spring-boot-starter/getting-started.md)
+has ignored an auto-configured Jackson 2 `ObjectMapper` and used the default Camunda JSON mapper instead, so
+`java.time` values in job variables fail to serialize ([camunda/camunda#70033](https://github.com/camunda/camunda/issues/70033)).
+8.9.31 and 8.10.12 fix this regression: the starter uses a copy of the application's `ObjectMapper` by default, as in 8.8.
+
+This fix can be a breaking change if you rely on the default mapper's output. For example:
+
+- `java.util.Date` values are written as ISO strings (`"2026-11-19T00:00:00.000+00:00"`) instead of epoch
+  milliseconds (`1795046400000`). FEEL and DMN expressions that compare them as numbers evaluate to `null`.
+  Variables that are already stored keep their format.
+- Your `spring.jackson.*` (Spring Boot 3) or `spring.jackson2.*` (Spring Boot 4) properties, customizer beans, and
+  Jackson `Module` beans now apply to the client's JSON: job variables and REST requests to the cluster.
+
+You're affected if you use one of the following and don't define your own `JsonMapper` or `ObjectMapper` bean:
+
+- Spring Boot 4 applications with `spring-boot-jackson2`, and applications that get a Jackson 2 `ObjectMapper`
+  from a library.
+- Spring Boot 3 applications on 8.10 only. On 8.9 they already use Spring Boot's `ObjectMapper`.
+
+Spring Boot 4 applications that use only Jackson 3 aren't affected.
+
+**Action:** To keep the earlier behavior, set `camunda.client.use-bare-object-mapper=true`. This property is
+deprecated, logs a warning, is only supported in 8.9 and 8.10, and is removed in 8.11.
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
 <span className="badge badge--breaking-change">Breaking change</span>
 </div>
 <div className="release-announcement-content">
@@ -436,6 +559,62 @@ A cluster upgraded without these changes stops reporting license information to 
 **Action:** Rename the configuration namespace and environment variables, then add a `camunda.hub.ping.credentials` block with your OAuth 2.0 client credentials. See the [property mapping table](/self-managed/upgrade/components/890-to-8100.md#broker-ping-configuration) in the upgrade guide.
 
 <p className="link-arrow">[Camunda Hub ping configuration](/self-managed/components/orchestration-cluster/zeebe/configuration/broker.md#camunda-hub-ping-configuration)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Regression</span>
+</div>
+<div className="release-announcement-content">
+
+#### Batch cancellation narrows and validates the `state` filter {#batch-cancel-state-filter}
+
+Starting with 8.10.1, the batch operation to [cancel process instances](/apis-tools/orchestration-cluster-api-rest/specifications/cancel-process-instances-batch-operation.api.mdx) narrows your `state` filter with `ACTIVE` and `SUSPENDED`, and validates it. Previously, it discarded your `state` filter, so a batch could cancel instances outside your filter.
+
+| `state` filter                         | 8.10.0                                  | 8.10.1 and later                                   |
+| :------------------------------------- | :-------------------------------------- | :------------------------------------------------- |
+| None                                   | Active and suspended instances canceled | Active and suspended instances canceled            |
+| `ACTIVE`                               | Active and suspended instances canceled | Active instances canceled                          |
+| `SUSPENDED`                            | Active and suspended instances canceled | Suspended instances canceled                       |
+| Any other state through `$eq` or `$in` | Active and suspended instances canceled | Rejected with `400 Bad Request`                    |
+| `$neq`, `$exists`, or `$like`          | Ignored                                 | Applied, limited to active and suspended instances |
+
+From 8.10.1 to 8.10.8, a state other than `ACTIVE` or `SUSPENDED` inside an `$or` branch is also rejected with `400 Bad Request`. Starting with [8.10.9](#batch-suspend-resume-state-filter), states inside `$or` branches aren't validated.
+
+**Action:** Remove a top-level `state` filter other than `ACTIVE` or `SUSPENDED` from your batch cancellation requests. If your integration filtered for `ACTIVE` or `SUSPENDED` and relied on both being canceled, remove the `state` filter.
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Regression</span>
+</div>
+<div className="release-announcement-content">
+
+#### Batch suspend and resume narrow and validate the `state` filter {#batch-suspend-resume-state-filter}
+
+Starting with 8.10.9, the batch operations to suspend and resume process instances narrow your `state` filter with the state the operation requires, and validate it. Previously, they discarded your `state` and `parentProcessInstanceKey` filters, so a batch could act on instances outside your filter. For example, a batch suspension filtered by `parentProcessInstanceKey` suspended every active process instance that matched the remaining filter criteria.
+
+Batch cancellation narrows your `state` filter starting with [8.10.1](#batch-cancel-state-filter), and your `parentProcessInstanceKey` filter starting with [8.10.7](#batch-cancel-parent-process-instance-filter). Starting with 8.10.9, it no longer rejects states inside `$or` branches, so all three operations follow the same rules.
+
+| Operation                                                                                                              | Required state           | Previous behavior                             |
+| :--------------------------------------------------------------------------------------------------------------------- | :----------------------- | :-------------------------------------------- |
+| [Suspend](/apis-tools/orchestration-cluster-api-rest/specifications/suspend-process-instances-batch-operation.api.mdx) | `ACTIVE`                 | Replaced your filter with the required state. |
+| [Resume](/apis-tools/orchestration-cluster-api-rest/specifications/resume-process-instances-batch-operation.api.mdx)   | `SUSPENDED`              | Replaced your filter with the required state. |
+| [Cancel](/apis-tools/orchestration-cluster-api-rest/specifications/cancel-process-instances-batch-operation.api.mdx)   | `ACTIVE` and `SUSPENDED` | Combined your filter with the required state. |
+
+Starting with 8.10.9, the following rules apply to all three operations:
+
+- A top-level `state` filter that uses `$eq` or `$in` with a state outside the required states is rejected with `400 Bad Request`. Suspend and resume previously discarded the filter. Cancel already rejected it.
+- States inside `$or` branches aren't validated. A branch that conflicts with the required state matches no instances. Cancel previously rejected invalid states in `$or` branches.
+- The `$neq`, `$exists`, and `$like` operators on a top-level `state` are applied as given.
+
+Suspend and resume now apply the `parentProcessInstanceKey` filter as given. Cancel keeps its root-only behavior.
+
+**Action:** Remove a conflicting top-level `state` filter from your batch requests, or move it into an `$or` branch. If your integration relied on suspend or resume discarding your `parentProcessInstanceKey` filter, review the filter, because it now limits the batch.
 
 </div>
 </div>
@@ -455,6 +634,30 @@ Starting with 8.10.0, the connector [secret filter](/self-managed/components/con
 **Action:** Before upgrading, confirm that every connector field which resolves a secret already references that secret in the deployed BPMN. If a field relies on resolving a secret it doesn't reference, add the reference. To temporarily unblock connector jobs while you update the model, you can set `camunda.connector.secret-resolver.secret-filter.mode` to `DISABLED`, but this restores the affected behavior described in [Notice 61](/reference/notices.md#notice-61). Return to `STRICT` after updating the model. `LAX` doesn't help here — it only changes behavior when the process definition can't be retrieved, not when a field simply doesn't declare the secret.
 
 <p className="link-arrow">[Secret filter](/self-managed/components/connectors/connectors-configuration.md#secret-filter)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Outbound connectors refuse undeclared intrinsic function calls {#connector-intrinsic-function-allow-list}
+
+Starting with Connectors 8.10.0, the connector runtime runs an [intrinsic function](/components/connectors/advanced-topics/intrinsic-functions.md#declare-calls) only if the deployed BPMN process declares that exact call, by function name and field path, in the input mappings of the connector element. The same change is available in the 8.7.28, 8.8.22, and 8.9.13 patch releases.
+
+In practice, an intrinsic function call that reaches a connector through a process variable or job variable, instead of being written in the connector element's input mapping, now fails the job. A connector result that contains an object with the `camunda.function.type` key also fails the job when you store it in a result variable or map it with a result expression.
+
+**Action:** Before upgrading, check which processes use intrinsic functions.
+
+- Write each `camunda.function.type` call as a literal in the input mapping of the field that uses it, and redeploy the process.
+- Use a result expression that maps only the fields you need if a response from an external system can contain the `camunda.function.type` key.
+- Don't use `camunda.connector.intrinsic-function.allow-list.mode` set to `DISABLED` as a workaround. This mode refuses every intrinsic function call. No setting restores unrestricted execution.
+
+<p className="link-arrow">[Intrinsic function allow-list](/self-managed/components/connectors/connectors-configuration.md#intrinsic-function-allow-list)</p>
+<p className="link-arrow">[Troubleshoot intrinsic function errors](/components/connectors/advanced-topics/intrinsic-functions.md#troubleshoot-intrinsic-function-errors)</p>
 
 </div>
 </div>
@@ -683,6 +886,23 @@ Camunda 8.10 removes the Operate- and Tasklist-specific Elasticsearch/OpenSearch
 
 <div className="release-announcement-row">
 <div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Single-tenant RDBMS nodes no longer fail startup on an unreachable database {#single-tenant-rdbms-startup-retry}
+
+From 8.10.1, an RDBMS node with exactly one Physical Tenant uses the same retrying schema initialization as a node with several Physical Tenants. If the database is unreachable at startup, the node no longer exits. It holds startup and retries the connection, with an unlimited number of retries by default. Only failures that retrying cannot fix still abort startup.
+
+To detect a node that is held at startup, look for warnings such as `Schema initialization for physical tenant '<id>' failed on attempt <n>, retrying in <ms>ms` in the application log, and a node that never becomes ready. While startup is held, the management port does not answer. The schema manager retry settings control how long it retries.
+
+<p className="link-arrow">[Secondary storage failures during startup and runtime](/self-managed/concepts/physical-tenants/storage-isolation.md#startup-behavior)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
 <span className="badge badge--breaking-change">Breaking change</span>
 </div>
 <div className="release-announcement-content">
@@ -812,6 +1032,25 @@ The deprecated keys continue to work in 8.10. When you set one to a non-default 
 
 <div className="release-announcement-row">
 <div className="release-announcement-badge">
+<span className="badge badge--deprecated">Deprecated</span>
+</div>
+<div className="release-announcement-content">
+
+#### Unknown Helm values keys rejected by default in Camunda 8.12 {#unknown-helm-values-keys-rejected-in-812}
+
+Starting with Helm chart 15.1.0, the Camunda 8.10 chart warns about each chart-owned key in your values that the chart schema doesn't declare. Helm ignores these keys, so the settings they hold aren't applied. The check doesn't cover `global` values, the values of dependency charts, or free-form maps such as annotations and labels. The 8.11 chart keeps this behavior.
+
+Starting with Camunda 8.12 (Helm chart 17.x), unknown chart-owned keys stop `helm install` and `helm upgrade` by default.
+
+**Action:** Remove or correct the keys that the `[camunda][warning] UNKNOWN VALUES KEY` messages name. To make unknown keys fail now, set `global.strictValues: true`.
+
+<p className="link-arrow">[Find unknown keys in your values](/self-managed/deployment/helm/operational-tasks/helm-values-schema-validation.md#find-unknown-keys)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
 <span className="badge badge--change">Change</span>
 </div>
 <div className="release-announcement-content">
@@ -856,7 +1095,7 @@ Camunda 8.10 adds `global.topology.mode` to the Helm chart, so a release declare
 
 `combined` remains the default and preserves existing single-release behavior, so no existing deployment changes on upgrade. For a new production deployment, the split topology is the baseline.
 
-`hub` and `optimize` are 8.10-only roles, because Camunda Hub and its cluster inventory don't exist in the earlier charts. The `orchestration` role is also available in the 8.9, 8.8, and 8.7 charts from versions 14.11.0, 13.14.0, and 12.14.0, so one 8.10 Hub can manage clusters on older chart versions. Earlier versions of those charts ignore `global.topology.mode` and deploy a combined release. The 8.10 roles require chart 15.0.0 or later.
+`hub` and `optimize` are 8.10-only roles, because Camunda Hub and its cluster inventory don't exist in the earlier charts. The `orchestration` role is also available in recent 8.9, 8.8, and 8.7 charts, so one 8.10 Hub can manage clusters on older chart versions. Earlier versions of those charts ignore `global.topology.mode` and deploy a combined release. For the minimum chart version of each role, see [release roles](/self-managed/deployment/helm/install/topology/index.md#release-roles).
 
 **Action:** None required for an existing deployment. For a new production deployment, see [deployment topology](/self-managed/reference-architecture/reference-architecture.md#deployment-topology) and [install the deployment topology](/self-managed/deployment/helm/install/topology/index.md). To move an existing combined release, see [move from a combined release to the split topology](/self-managed/upgrade/helm/combined-to-split-topology.md).
 
@@ -877,6 +1116,70 @@ Deployment change 1 description.
 
 </div>
 </div> -->
+
+## Engine
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Schema location hints in BPMN and DMN models are ignored {#schema-location-hints-ignored}
+
+Starting with 8.10.13, Camunda validates BPMN and DMN models only against the schemas it ships with, and ignores the `xsi:schemaLocation` and `xsi:noNamespaceSchemaLocation` attributes in models.
+
+You're affected if:
+
+- Your BPMN models carry `xsi:schemaLocation` hints for a schema they rely on, for example for default values of attributes the model leaves out. Camunda then rejects or reads such a model differently. If Camunda can't read a deployed model after the update, its partition fails, and Optimize stops importing process definitions.
+
+  Check and fix these models before you update. For each affected model, change it so it no longer relies on the hinted schema, and deploy it as a new version. [Migrate](/components/concepts/process-instance-migration.md) the running instances of the old version, or let them complete. Then [delete the old version](/components/concepts/resource-deletion.md).
+
+  If you can't fix the models before you update, enable the setting that follows schema location hints, for both the Orchestration Cluster (`camunda.security.bpmn.follow-schema-location-hints`) and Optimize (`zeebe.followSchemaLocationHints`), before you update. Disable it once you've deleted the old versions.
+
+  If a partition fails or Optimize stops importing process definitions after the update, enable the setting for that component and restart it. Then fix the models as described above.
+
+  On Camunda 8 SaaS, [contact Camunda support](/reference/contact.md) to enable the setting.
+
+  DMN models have no such setting. Camunda rejects a DMN model that relies on such hints, or raises an incident when it evaluates one, so fix those before you update.
+
+- Your models carry `xsi:schemaLocation` hints for your own extension namespaces, and you rely on Camunda to reject models whose extensions don't match those schemas. Camunda now deploys these models. Validate those extensions in your own tooling instead, for example in your CI pipeline.
+- Your application embeds zeebe-bpmn-model (for example through the Camunda Java client) or dmn-scala, and takes the XML parser (`javax.xml.parsers.DocumentBuilderFactory`) and the schema factory (`javax.xml.validation.SchemaFactory`) from different libraries, for example by adding Apache Xerces and overriding only one of them. Reading models then fails. Take both from the same library.
+
+<p className="link-arrow">[Orchestration Cluster setting to follow schema location hints](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#camundasecuritybpmn)</p>
+<p className="link-arrow">[Optimize setting to follow schema location hints](/self-managed/components/optimize/configuration/system-configuration-platform-8.md#general-settings)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Regression</span>
+</div>
+<div className="release-announcement-content">
+
+#### Batch cancellation filtered by parent process instance cancels all root process instances {#batch-cancel-parent-process-instance-filter}
+
+**Affected versions:** 8.10.0–8.10.6. Fixed in 8.10.7.
+
+Camunda 8.10.0 introduced a regression in which a batch cancellation filtered by `parentProcessInstanceKey` ignores that filter. Instead of canceling only the called process instances of the given parent, the batch operation cancels every active and suspended root process instance that matches the remaining filter criteria and that the user is authorized to cancel. If `parentProcessInstanceKey` is the only narrowing criterion, this includes every running root process instance in the cluster. Canceled process instances can't be restored.
+
+You're affected if you cancel process instances in either of the following ways:
+
+- **Operate:** You open a process instance, click **View all called instances**, select all listed instances, and click **Cancel**. The confirmation dialog shows only the selected instances (for example, 1 instance), but the resulting batch operation cancels all running root process instances.
+- **Orchestration Cluster API:** You call [`POST /v2/process-instances/cancellation`](/apis-tools/orchestration-cluster-api-rest/specifications/cancel-process-instances-batch-operation.api.mdx) with a filter that includes `parentProcessInstanceKey`.
+
+This regression affects both Camunda 8 SaaS and Self-Managed.
+
+**Fix:** Starting with 8.10.7, the batch operation keeps the `parentProcessInstanceKey` filter and adds the root-only condition to it. A batch cancellation filtered by `parentProcessInstanceKey` now matches no process instances, because called process instances can't be canceled directly. They're canceled together with their root process instance. This matches the behavior of Camunda 8.9 and earlier.
+
+**Action:**
+
+- **Running 8.10.0–8.10.6:** Don't use select all and **Cancel** on the **View all called instances** page in Operate, and don't include `parentProcessInstanceKey` in batch cancellation filters. To cancel called process instances, cancel their root process instance instead, which also cancels all of its called process instances.
+- **Upgrading to 8.10.7+:** The regression is fixed. If your integration sends batch cancellation requests filtered by `parentProcessInstanceKey` and expects the called process instances to be canceled, target the root process instance instead.
+
+</div>
+</div>
 
 ## Hub
 

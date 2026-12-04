@@ -125,6 +125,7 @@ For Optimize-specific filtering, see [Optimize export filtering](/self-managed/c
 | number-of-shards                    | The number of [shards](https://opensearch.org/docs/latest/install-and-configure/configuring-opensearch/index-settings/#static-index-level-index-settings) used for each new record index created.                                                                                                                                                                                                                        | varies       |
 | optimizeModeEnabled                 | If `true`, restricts exported record types to those consumed by Optimize. Other value types are dropped. Use only when these indices are dedicated to Optimize.                                                                                                                                                                                                                                                          | `true`       |
 | prefix                              | This prefix will be appended to every index created by the exporter; must not contain `_` (underscore).                                                                                                                                                                                                                                                                                                                  | zeebe-record |
+| priority                            | Priority of the index templates created for the `zeebe-record-*` indices. Raise it when other templates match the same pattern, so the exporter's template wins. Must be `>= 0`.                                                                                                                                                                                                                                         | `20`         |
 | process                             | If `true` records related to processes will be exported.                                                                                                                                                                                                                                                                                                                                                                 | `true`       |
 | process-event                       | If `true` records related to process events will be exported.                                                                                                                                                                                                                                                                                                                                                            | `false`      |
 | process-instance                    | If `true` records related to process instances will be exported.                                                                                                                                                                                                                                                                                                                                                         | `true`       |
@@ -159,13 +160,16 @@ For Optimize-specific filtering, see [Optimize export filtering](/self-managed/c
 | variableValueTypeInclusion          | Restricts exported variables to these inferred JSON types (`String`, `Number`, `Boolean`, `Object`, `Null`). If empty, all types are included. Use to drop large object or array payloads at export time.                                                                                                                                                                                                                | `[]`         |
 
 :::note
-The number of shards varies by index template. Most indices use `1` shard by default. The following high-volume index templates default to `3` shards:
+The number of shards varies by index template. Most indices use `1` shard by default. The following high-volume index templates default to `5` shards:
 
 - `zeebe-record-job`
 - `zeebe-record-process-instance`
-- `zeebe-record-user-task`
 
-If you set `number-of-shards`, it overrides the template defaults for all indices, including the three listed above.
+The exporter routes every record by its partition ID, so an index only ever sees as many distinct routing values as your cluster has partitions. Five is the smallest shard count that places the records of a three-partition cluster on three distinct shards.
+
+The number of shards is a static index setting, so only newly created dated indices use these defaults. An existing index keeps the shard count it was created with.
+
+If you set `number-of-shards`, it overrides the template defaults for all indices, including the two listed above.
 :::
 
 </TabItem>
@@ -287,6 +291,9 @@ camunda:
           index:
             prefix: zeebe-record
             createTemplate: true
+
+            # Priority of the index templates created by the exporter. Raise it if other templates match the same index pattern.
+            priority: 20
 
             # Optimize mode (default: true) overrides the per-value-type flags below, such as job.
             optimizeModeEnabled: false

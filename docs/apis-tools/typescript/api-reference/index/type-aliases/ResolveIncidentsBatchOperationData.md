@@ -13,10 +13,10 @@ type ResolveIncidentsBatchOperationData = object;
 
 ## Properties
 
-### body?
+### body
 
 ```ts
-optional body?: ProcessInstanceIncidentResolutionBatchOperationRequest;
+body: ProcessInstanceIncidentResolutionBatchOperationRequest;
 ```
 
 ---
@@ -24,7 +24,7 @@ optional body?: ProcessInstanceIncidentResolutionBatchOperationRequest;
 ### path?
 
 ```ts
-optional path?: never;
+path?: never;
 ```
 
 ---
@@ -32,7 +32,7 @@ optional path?: never;
 ### query?
 
 ```ts
-optional query?: never;
+query?: never;
 ```
 
 ---

@@ -48,6 +48,10 @@ Numbers are subject to the following numeric limits:
 If you need arbitrary-precision or very large numbers, consider storing them as strings or in an external data store instead of process variables.
 :::
 
+:::note
+A date-time value with a time zone ID, for example from [`now()`](/components/modeler/feel/builtin-functions/feel-built-in-functions-temporal.md#now), is stored with the zone ID in brackets, such as `2026-09-29T12:31:01.641Z[GMT]`. Some ISO 8601 parsers reject this format, for example Python `datetime.fromisoformat()` and JavaScript `new Date()`. To store the value without the zone ID, [convert it to a fixed offset](/components/modeler/feel/builtin-functions/feel-built-in-functions-conversion.md#date-and-timedate-timezone) before storing it, for example `date and time(now(), "Z")`.
+:::
+
 ## Variable size limitation
 
 The payload of a process instance is limited to 4 MB. This limit includes both process variables and workflow engine–internal data, so less than 4 MB is available for variables alone.
@@ -269,9 +273,7 @@ A secret name containing a character FEEL doesn't allow in a bare identifier (mo
 
 Without the backticks, `camunda.secrets.db-password` parses as a subtraction (`db` minus `password`). FEEL reads the left operand as a reference named `db`, which is not a valid secret reference, so the deployment fails at evaluation.
 
-:::note
-When a reference is written directly in an input mapping source, backtick escaping accepts any name, including a name your secret store accepts but the [`/v2/secrets`](/apis-tools/orchestration-cluster-api-rest/specifications/list-secrets.api.mdx) endpoints do not. Those endpoints list and resolve only names matching `[\p{Alnum}_-]+`. A name outside that set, such as `tls.crt`, can be backtick-escaped and resolved from a process model (``=camunda.secrets.`tls.crt` ``) if your secret store holds it under that name, but the same secret cannot be listed or resolved through `/v2/secrets`. This applies to references written directly in an input mapping source, not to references embedded in a [`SECRET_REFERENCE`-kind cluster variable value](/components/modeler/feel/cluster-variable/data-types.md#where-references-can-appear-in-a-value), whose names follow the restricted cluster-variable character set.
-:::
+Name your secrets with ASCII letters, digits, `_`, and `-` only. A backtick-escaped name with other characters, such as ``=camunda.secrets.`tls.crt` ``, still resolves in an input mapping, but not everywhere else. See [reference a name with other characters](secret-resolution.md#reference-a-name-with-other-characters).
 
 ### Output mappings
 

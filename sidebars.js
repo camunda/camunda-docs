@@ -83,80 +83,46 @@ module.exports = {
   BuildWithAI: [
     {
       type: "category",
-      label: "Build with AI",
+      label: "Agentic orchestration",
       link: {
         type: "doc",
-        id: "guides/build-with-ai/overview",
-      },
-      items: [],
-    },
-    "guides/build-with-ai/ai-usage-guidelines",
-    {
-      type: "category",
-      label: "ProcessOS Harness",
-      className: "sidebar-cta-preview sidebar-badge-early-access",
-      link: {
-        type: "doc",
-        id: "components/process-os-harness/overview",
+        id: "components/agentic-orchestration/overview",
       },
       items: [
         {
           type: "category",
           label: "Get started",
-          items: [
-            "components/process-os-harness/get-started/system-requirements",
-            "components/process-os-harness/get-started/project-setup",
-            "components/process-os-harness/get-started/install",
-          ],
-        },
-        {
-          type: "category",
-          label: "Run a project",
           link: {
             type: "doc",
-            id: "components/process-os-harness/run-a-project/governance-process",
+            id: "components/agentic-orchestration/agentic-orchestration-overview",
           },
           items: [
-            {
-              type: "category",
-              label: "Phases",
-              items: [
-                "components/process-os-harness/run-a-project/phases/discovery",
-                "components/process-os-harness/run-a-project/phases/transformation",
-                "components/process-os-harness/run-a-project/phases/implementation",
-              ],
-            },
-            "components/process-os-harness/run-a-project/review-cycle",
-            "components/process-os-harness/run-a-project/builder-task",
-            "components/process-os-harness/run-a-project/artifact-generation",
+            "components/agentic-orchestration/ai-agents",
+            "components/agentic-orchestration/agent-definitions-and-instances",
+            "components/agentic-orchestration/agent-states-and-metrics",
           ],
         },
         {
           type: "category",
-          label: "Best practices",
-          items: ["components/process-os-harness/best-practices/data-handling"],
-        },
-      ],
-    },
-    {
-      type: "category",
-      label: "Agentic orchestration",
-      link: {
-        type: "doc",
-        id: "components/agentic-orchestration/agentic-orchestration-overview",
-      },
-      items: [
-        "components/agentic-orchestration/ai-agents",
-        "components/agentic-orchestration/camunda-provided-llm",
-        "components/agentic-orchestration/agent-definitions-and-instances",
-        "components/agentic-orchestration/ao-design",
-        "components/agentic-orchestration/agent-states-and-metrics",
-        {
-          type: "category",
-          label: "Evaluate AI agents",
+          label: "Build",
           link: {
             type: "doc",
-            id: "components/agentic-orchestration/evaluate-agents/evaluate-agents-overview",
+            id: "components/agentic-orchestration/build-agents",
+          },
+          items: [
+            "components/agentic-orchestration/camunda-provided-llm",
+            "components/agentic-orchestration/add-tool-to-ai-agent",
+            "components/agentic-orchestration/rag-ai-agents",
+            "components/agentic-orchestration/connect-external-agent",
+            "components/agentic-orchestration/expose-process-as-mcp-tool",
+          ],
+        },
+        {
+          type: "category",
+          label: "Evaluate",
+          link: {
+            type: "doc",
+            id: "components/agentic-orchestration/evaluate-agents/evaluate-ai-agents",
           },
           items: [
             "components/agentic-orchestration/evaluate-agents/monitor-ai-agents",
@@ -165,49 +131,81 @@ module.exports = {
             "components/agentic-orchestration/evaluate-agents/test-ai-agents",
           ],
         },
-        "components/agentic-orchestration/add-tool-to-ai-agent",
-        "components/agentic-orchestration/rag-ai-agents",
-        "components/agentic-orchestration/connect-external-agent",
-        "components/agentic-orchestration/expose-process-as-mcp-tool",
-        "components/agentic-orchestration/choose-right-model-agentic",
-        "components/agentic-orchestration/model-recommendations-agentic",
+        {
+          type: "category",
+          label: "Best practices",
+          link: {
+            type: "doc",
+            id: "components/agentic-orchestration/best-practices-agentic",
+          },
+          items: [
+            "components/agentic-orchestration/ai-usage-guidelines",
+            "components/agentic-orchestration/ao-design",
+            "components/agentic-orchestration/choose-right-model-agentic",
+            "components/agentic-orchestration/model-recommendations-agentic",
+          ],
+        },
       ],
     },
     {
       type: "category",
-      label: "Intelligent document processing (IDP)",
+      label: "ProcessOS",
       link: {
         type: "doc",
-        id: "components/hub/workspace/modeler/idp",
+        id: "components/process-os/overview",
       },
       items: [
-        "components/hub/workspace/modeler/idp/idp-configuration",
-        "components/hub/workspace/modeler/idp/idp-projects",
-        "components/hub/workspace/modeler/idp/idp-document-classification",
         {
           type: "category",
-          label: "Document extraction",
+          label: "ProcessOS Harness",
+          className: "sidebar-cta-preview sidebar-badge-early-access",
           link: {
             type: "doc",
-            id: "components/hub/workspace/modeler/idp/idp-document-extraction",
+            id: "components/process-os-harness/overview",
           },
           items: [
-            "components/hub/workspace/modeler/idp/idp-unstructured-extraction",
-            "components/hub/workspace/modeler/idp/idp-structured-extraction",
+            {
+              type: "category",
+              label: "Setup",
+              items: [
+                "components/process-os-harness/setup/project-setup",
+                "components/process-os-harness/setup/builder-workspace",
+                "components/process-os-harness/setup/system-requirements",
+              ],
+            },
+            "components/process-os-harness/installation",
+            {
+              type: "category",
+              label: "Build",
+              link: {
+                type: "doc",
+                id: "components/process-os-harness/build",
+              },
+              items: [
+                "components/process-os-harness/build/governance-process",
+                "components/process-os-harness/build/review-cycle",
+                "components/process-os-harness/build/builder-task",
+                {
+                  type: "category",
+                  label: "Phases",
+                  items: [
+                    "components/process-os-harness/build/phases/discovery",
+                    "components/process-os-harness/build/phases/transformation",
+                    "components/process-os-harness/build/phases/implementation",
+                  ],
+                },
+              ],
+            },
+            {
+              type: "category",
+              label: "Best practices",
+              items: [
+                "components/process-os-harness/best-practices/data-handling",
+              ],
+            },
+            "components/process-os-harness/changelog",
           ],
         },
-        // "components/hub/workspace/modeler/idp/idp-document-automation",
-        {
-          type: "category",
-          label: "Integrate IDP into your processes",
-          link: {
-            type: "doc",
-            id: "components/hub/workspace/modeler/idp/idp-integrate",
-          },
-          items: ["components/hub/workspace/modeler/idp/idp-example"],
-        },
-        "components/hub/workspace/modeler/idp/idp-key-concepts",
-        "components/hub/workspace/modeler/idp/idp-reference",
       ],
     },
     "reference/mcp-docs/docs-mcp",
@@ -407,6 +405,44 @@ module.exports = {
       items: [
         {
           type: "category",
+          label: "Intelligent document processing (IDP)",
+          link: {
+            type: "doc",
+            id: "components/hub/workspace/modeler/idp",
+          },
+          items: [
+            "components/hub/workspace/modeler/idp/idp-configuration",
+            "components/hub/workspace/modeler/idp/idp-projects",
+            "components/hub/workspace/modeler/idp/idp-templates-in-projects",
+            "components/hub/workspace/modeler/idp/idp-document-classification",
+            {
+              type: "category",
+              label: "Document extraction",
+              link: {
+                type: "doc",
+                id: "components/hub/workspace/modeler/idp/idp-document-extraction",
+              },
+              items: [
+                "components/hub/workspace/modeler/idp/idp-unstructured-extraction",
+                "components/hub/workspace/modeler/idp/idp-structured-extraction",
+              ],
+            },
+            // "components/hub/workspace/modeler/idp/idp-document-automation",
+            {
+              type: "category",
+              label: "Integrate IDP into your processes",
+              link: {
+                type: "doc",
+                id: "components/hub/workspace/modeler/idp/idp-integrate",
+              },
+              items: ["components/hub/workspace/modeler/idp/idp-example"],
+            },
+            "components/hub/workspace/modeler/idp/idp-key-concepts",
+            "components/hub/workspace/modeler/idp/idp-reference",
+          ],
+        },
+        {
+          type: "category",
           label: "Robotic Process Automation (RPA)",
           link: {
             type: "doc",
@@ -437,6 +473,19 @@ module.exports = {
           ],
         },
         "components/wait-states/overview",
+        {
+          type: "category",
+          label: "Audit log",
+          link: {
+            type: "doc",
+            id: "components/audit-log/overview",
+          },
+          items: [
+            "components/audit-log/overview/access-control",
+            "components/audit-log/overview/recorded-operations",
+            "components/audit-log/overview/operation-structure",
+          ],
+        },
         {
           type: "category",
           label: "Camunda integrations",
@@ -987,13 +1036,14 @@ module.exports = {
         "components/modeler/desktop-modeler/connect-to-camunda-8",
         "components/modeler/desktop-modeler/deploy-diagram",
         "components/modeler/desktop-modeler/start-instance",
-        "components/modeler/desktop-modeler/process-applications",
+        "components/modeler/desktop-modeler/projects",
         "components/modeler/desktop-modeler/utilize-forms",
         "components/modeler/desktop-modeler/use-connectors",
         "components/modeler/desktop-modeler/credentials",
         {
           "Element templates": [
             "components/modeler/desktop-modeler/element-templates/configuring-templates",
+            "components/modeler/desktop-modeler/element-templates/hosting-template-sources",
             "components/modeler/desktop-modeler/element-templates/using-templates",
           ],
         },
@@ -1084,11 +1134,25 @@ module.exports = {
                         "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-task-example",
                       ],
                     },
+                    {
+                      type: "category",
+                      label: "Fundamentals",
+                      items: [
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-execution-model",
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions",
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-model-providers",
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents",
+                      ],
+                    },
+                    {
+                      type: "category",
+                      label: "Advanced topics",
+                      items: [
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-process-instance-migration",
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-customization",
+                      ],
+                    },
                     "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-upgrade",
-                    "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-model-providers",
-                    "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions",
-                    "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents",
-                    "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-customization",
                   ],
                 },
                 {
@@ -1119,11 +1183,26 @@ module.exports = {
                 "components/connectors/out-of-the-box-connectors/amazon-bedrock-knowledgebase",
                 "components/connectors/out-of-the-box-connectors/amazon-comprehend",
                 "components/connectors/out-of-the-box-connectors/amazon-dynamodb",
-                "components/connectors/out-of-the-box-connectors/amazon-eventbridge",
+                {
+                  "AWS EventBridge": [
+                    "components/connectors/out-of-the-box-connectors/amazon-eventbridge-inbound",
+                    "components/connectors/out-of-the-box-connectors/amazon-eventbridge-outbound",
+                  ],
+                },
                 "components/connectors/out-of-the-box-connectors/aws-lambda",
                 "components/connectors/out-of-the-box-connectors/amazon-sagemaker",
-                "components/connectors/out-of-the-box-connectors/amazon-sns",
-                "components/connectors/out-of-the-box-connectors/amazon-sqs",
+                {
+                  "AWS SNS": [
+                    "components/connectors/out-of-the-box-connectors/amazon-sns-inbound",
+                    "components/connectors/out-of-the-box-connectors/amazon-sns-outbound",
+                  ],
+                },
+                {
+                  "AWS SQS": [
+                    "components/connectors/out-of-the-box-connectors/amazon-sqs-inbound",
+                    "components/connectors/out-of-the-box-connectors/amazon-sqs-outbound",
+                  ],
+                },
                 "components/connectors/out-of-the-box-connectors/amazon-s3",
                 "components/connectors/out-of-the-box-connectors/amazon-textract",
               ],
@@ -1146,6 +1225,7 @@ module.exports = {
               ],
             },
             "components/connectors/out-of-the-box-connectors/easy-post",
+            "components/connectors/out-of-the-box-connectors/elevenlabs",
             {
               Email: [
                 "components/connectors/out-of-the-box-connectors/email-inbound",
@@ -1179,6 +1259,7 @@ module.exports = {
                 "components/connectors/out-of-the-box-connectors/microsoft-o365-mail-inbound",
               ],
             },
+            "components/connectors/out-of-the-box-connectors/mixpanel",
             "components/connectors/out-of-the-box-connectors/openai",
             "components/connectors/out-of-the-box-connectors/orchestration-cluster-api",
             "components/connectors/out-of-the-box-connectors/rabbitmq",
@@ -1186,6 +1267,7 @@ module.exports = {
             "components/connectors/out-of-the-box-connectors/salesforce",
             "components/connectors/out-of-the-box-connectors/sendgrid",
             "components/connectors/out-of-the-box-connectors/slack",
+            "components/connectors/out-of-the-box-connectors/snowflake",
             "components/connectors/protocol/soap",
             "components/connectors/out-of-the-box-connectors/sql",
             "components/connectors/out-of-the-box-connectors/twilio",
@@ -1439,6 +1521,7 @@ module.exports = {
     {
       APIs: [
         require("./docs/apis-tools/orchestration-cluster-api-rest/sidebar-schema"),
+        require("./docs/apis-tools/management-api/sidebar-schema"),
         require("./docs/apis-tools/orchestration-cluster-api-mcp/sidebar-schema"),
         require("./docs/apis-tools/processes-mcp/sidebar-schema"),
         require("./docs/apis-tools/administration-api/sidebar-schema"),
@@ -1547,6 +1630,7 @@ module.exports = {
             },
           ],
         },
+        "apis-tools/choose-between-rest-and-grpc",
       ],
     },
     {
@@ -1730,12 +1814,15 @@ module.exports = {
     "reference/overview",
     {
       type: "category",
-      label: "Release announcements and release notes",
+      label: "Release information",
       link: {
         type: "doc",
         id: "reference/announcements-release-notes/overview",
       },
       items: [
+        "reference/announcements-release-notes/8110/whats-new-in-811",
+        "reference/announcements-release-notes/8110/8110-announcements",
+        "reference/announcements-release-notes/8110/8110-release-notes",
         {
           type: "category",
           label: "8.10",
@@ -1775,9 +1862,9 @@ module.exports = {
             "reference/announcements-release-notes/880/880-release-notes",
           ],
         },
-        "reference/announcements-release-notes/release-policy",
       ],
     },
+    "reference/announcements-release-notes/release-policy",
     "reference/notices",
     "reference/licenses",
     "reference/public-api",
@@ -2047,7 +2134,17 @@ module.exports = {
                   items: [
                     "self-managed/deployment/helm/configure/authentication-and-authorization/basic-authentication",
                     "self-managed/deployment/helm/configure/authentication-and-authorization/custom-users-and-clients",
-                    "self-managed/deployment/helm/configure/authentication-and-authorization/internal-keycloak",
+                    {
+                      type: "category",
+                      label: "Internal Keycloak",
+                      link: {
+                        type: "doc",
+                        id: "self-managed/deployment/helm/configure/authentication-and-authorization/internal-keycloak",
+                      },
+                      items: [
+                        "self-managed/deployment/helm/configure/authentication-and-authorization/keycloak-support-and-upgrades",
+                      ],
+                    },
                     {
                       type: "category",
                       label: "External OIDC provider",
@@ -2093,6 +2190,7 @@ module.exports = {
                 "self-managed/deployment/helm/operational-tasks/helm-v4",
                 "self-managed/deployment/helm/operational-tasks/moving-helm-v3-to-v4",
                 "self-managed/deployment/helm/operational-tasks/camunda-helm-toolkit",
+                "self-managed/deployment/helm/operational-tasks/helm-values-schema-validation",
               ],
             },
             {
@@ -2489,12 +2587,12 @@ module.exports = {
               items: [
                 {
                   Configuration: [
-                    "self-managed/components/orchestration-cluster/core-settings/configuration/configuration-mapping",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/properties",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/csrf-protection",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/licensing",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/webserver",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/logging",
+                    "self-managed/components/orchestration-cluster/orchestration-cluster-api-rest-deployment-configuration",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/admin-identity-as-code",
                   ],
                 },
@@ -2692,6 +2790,7 @@ module.exports = {
                 "self-managed/components/management-identity/configuration/configure-external-identity-provider",
                 "self-managed/components/management-identity/configuration/alternative-db",
                 "self-managed/components/management-identity/configuration/initialize-tenants",
+                "self-managed/components/management-identity/configuration/scope-permissions-by-component",
               ],
             },
             "self-managed/components/management-identity/authentication",

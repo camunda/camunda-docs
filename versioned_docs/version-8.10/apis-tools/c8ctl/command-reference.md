@@ -20,6 +20,7 @@ These flags are accepted by every command.
 | `--profile`        | string  |          | Use a specific profile                                                                                  |
 | `--dry-run`        | boolean |          | Preview the API request without executing                                                               |
 | `--verbose`        | boolean |          | Show verbose output                                                                                     |
+| `--quiet` / `-q`   | boolean |          | Hide informational and success messages                                                                 |
 | `--fields`         | string  |          | Comma-separated list of fields to display                                                               |
 | `--json`           | boolean |          | Force JSON output for this invocation (does not persist; overrides session state and C8CTL_OUTPUT_MODE) |
 | `--yes` / `-y`     | boolean |          | Skip confirmation prompts                                                                               |
@@ -626,6 +627,135 @@ Cancel a process instance
 
 ---
 
+### `suspend`
+
+Suspend a process instance (Camunda 8.10+) or process definition versions (Camunda 8.11+)
+
+**Usage:** `c8ctl suspend <resource> [key]`
+
+**Resources:** pi (process-instance), pd (process-definition)
+
+**Positional arguments:**
+
+- **process-instance:** `<key>` (required)
+- **process-definition:** `<key>` (optional)
+
+**Resource-specific flags:**
+
+<details>
+<summary><code>process-definition</code> (<code>pd</code>)</summary>
+
+| Flag                        | Type    | Required | Description                                                                       |
+| --------------------------- | ------- | -------- | --------------------------------------------------------------------------------- |
+| `--processDefinitionId`     | string  |          | Select by BPMN process ID instead of key (all versions unless --version is given) |
+| `--tenantId`                | string  |          | Tenant ID (only with --processDefinitionId)                                       |
+| `--includeProcessInstances` | boolean |          | Also suspend or resume the running instances through a batch operation            |
+
+</details>
+
+**Examples:**
+
+```bash
+c8ctl suspend pd 2251799813685249                           # Suspend one process definition version by key
+c8ctl suspend pd --processDefinitionId order-process --version 2 --includeProcessInstances  # Suspend a version by process ID and its running instances
+```
+
+---
+
+### `resume`
+
+Resume a suspended process instance (Camunda 8.10+) or process definition versions (Camunda 8.11+)
+
+**Usage:** `c8ctl resume <resource> [key]`
+
+**Resources:** pi (process-instance), pd (process-definition)
+
+**Positional arguments:**
+
+- **process-instance:** `<key>` (required)
+- **process-definition:** `<key>` (optional)
+
+**Resource-specific flags:**
+
+<details>
+<summary><code>process-definition</code> (<code>pd</code>)</summary>
+
+| Flag                        | Type    | Required | Description                                                                       |
+| --------------------------- | ------- | -------- | --------------------------------------------------------------------------------- |
+| `--processDefinitionId`     | string  |          | Select by BPMN process ID instead of key (all versions unless --version is given) |
+| `--tenantId`                | string  |          | Tenant ID (only with --processDefinitionId)                                       |
+| `--includeProcessInstances` | boolean |          | Also suspend or resume the running instances through a batch operation            |
+
+</details>
+
+**Examples:**
+
+```bash
+c8ctl resume pd 2251799813685249                            # Resume one process definition version by key
+c8ctl resume pd --processDefinitionId order-process --version 2 --includeProcessInstances  # Resume a version by process ID and its instances
+```
+
+---
+
+### `migrate`
+
+Migrate a process instance, or all active instances of a definition (batch), to another process definition
+
+**Usage:** `c8ctl migrate <resource> [key]`
+
+**Resources:** pi (process-instance)
+
+**Positional arguments:**
+
+- **process-instance:** `<key>` (optional)
+
+**Flags:**
+
+| Flag                           | Type   | Required | Description                                                                                            |
+| ------------------------------ | ------ | -------- | ------------------------------------------------------------------------------------------------------ |
+| `--targetProcessDefinitionKey` | string | Yes      | Key of the process definition to migrate to                                                            |
+| `--map`                        | string |          | Element mapping as sourceElementId=targetElementId (repeatable)                                        |
+| `--processDefinitionKey`       | string |          | Batch mode: migrate all active instances of this source process definition key (omit the instance key) |
+
+**Examples:**
+
+```bash
+c8ctl migrate pi 2251799813685249 --targetProcessDefinitionKey 2251799813686001 --map Task_A=Task_A2  # Migrate a process instance to a new definition
+```
+
+---
+
+### `modify`
+
+Modify a running process instance by activating elements, terminating element instances or moving tokens, or move tokens in all active instances of a definition (batch)
+
+**Usage:** `c8ctl modify <resource> [key]`
+
+**Resources:** pi (process-instance)
+
+**Positional arguments:**
+
+- **process-instance:** `<key>` (optional)
+
+**Flags:**
+
+| Flag                     | Type   | Required | Description                                                                                                                           |
+| ------------------------ | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `--activate`             | string |          | Element ID to activate (repeatable)                                                                                                   |
+| `--terminate`            | string |          | Element instance key, or element ID for all its active instances (Camunda 8.9+), to terminate (repeatable)                            |
+| `--move`                 | string |          | Move as sourceElementId=targetElementId, or sourceElementInstanceKey=targetElementId (repeatable; Camunda 8.9+ for a single instance) |
+| `--instructions`         | string |          | Full modification instructions as JSON (or @file.json / @- to read from file/stdin), for ancestor scopes and variables                |
+| `--processDefinitionKey` | string |          | Batch mode: move tokens in all active instances of this process definition key (omit the instance key; --move by element ID only)     |
+| `--operationReference`   | string |          | Optional operation reference (positive integer)                                                                                       |
+
+**Examples:**
+
+```bash
+c8ctl modify pi 2251799813685249 --move Task_Charge=Task_Review  # Move a process instance's token to another element
+```
+
+---
+
 ### `await`
 
 Create and await process instance completion (server-side waiting)
@@ -777,7 +907,7 @@ Publish a message for message correlation
 
 ### `correlate`
 
-Correlate a message to a specific process instance
+Correlate a message synchronously (fails if no subscription matches; use publish to buffer). A matching message start event takes priority and starts a new instance; the returned processInstanceKey identifies one affected instance — the message may have correlated to further instances whose keys are not returned.
 
 **Resources:** msg (message)
 
@@ -791,7 +921,6 @@ Correlate a message to a specific process instance
 | ------------------ | ------ | -------- | ----------------------------------------------------------- |
 | `--correlationKey` | string | Yes      | Correlation key                                             |
 | `--variables`      | string |          | JSON variables (or @file.json / @- to read from file/stdin) |
-| `--timeToLive`     | string |          | Time to live in milliseconds                                |
 
 ---
 
@@ -825,7 +954,7 @@ c8ctl set variable 2251799813685249 --variables='{"x":1}' --local  # Set variabl
 
 ### `deploy`
 
-Deploy files to Camunda (auto-discovers deployable files in directories). When deploying a directory that is inside a process application (a parent directory contains a .process-application marker), the entire application root is deployed. Explicit file paths are not expanded.
+Deploy files to Camunda (auto-discovers deployable files in directories). When deploying a directory that is inside a Camunda project (a parent directory contains a camunda.json or .process-application marker), the entire project root is deployed. Explicit file paths are not expanded.
 
 **Usage:** `c8ctl deploy [path...]`
 
@@ -841,7 +970,7 @@ Deploy files to Camunda (auto-discovers deployable files in directories). When d
 
 ```bash
 c8ctl deploy ./my-process.bpmn                              # Deploy a BPMN file
-c8ctl deploy                                                # Deploy from current directory (detects process application root)
+c8ctl deploy                                                # Deploy from current directory (detects Camunda project root)
 ```
 
 ---
@@ -942,13 +1071,14 @@ Watch files for changes and auto-deploy
 
 **Flags:**
 
-| Flag                    | Type    | Required | Description                                                                                       |
-| ----------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------- |
-| `--force`               | boolean |          | Continue watching after all deployment errors                                                     |
-| `--extensions`          | string  |          | Comma-separated list of additional file extensions to watch (merged with defaults, e.g. .md,.txt) |
-| `--all-extensions`      | boolean |          | Watch all server-supported file extensions                                                        |
-| `--process-application` | boolean |          | Watch and deploy the entire process application (requires .process-application marker)            |
-| `--pa`                  | boolean |          | Alias for --process-application                                                                   |
+| Flag                    | Type    | Required | Description                                                                                        |
+| ----------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `--force`               | boolean |          | Continue watching after all deployment errors                                                      |
+| `--extensions`          | string  |          | Comma-separated list of additional file extensions to watch (merged with defaults, e.g. .md,.txt)  |
+| `--all-extensions`      | boolean |          | Watch all server-supported file extensions                                                         |
+| `--project`             | boolean |          | Watch and deploy the entire Camunda project (requires camunda.json or .process-application marker) |
+| `--process-application` | boolean |          | Alias for --project (deprecated)                                                                   |
+| `--pa`                  | boolean |          | Alias for --project (deprecated)                                                                   |
 
 **Examples:**
 
@@ -997,8 +1127,8 @@ Add a profile
 | `--oAuthUrl`        | string  |          | OAuth token URL                                                                                          |
 | `--scope`           | string  |          | OAuth scope (space-separated)                                                                            |
 | `--defaultTenantId` | string  |          | Default tenant ID                                                                                        |
-| `--username`        | string  |          | Basic auth username                                                                                      |
-| `--password`        | string  |          | Basic auth password                                                                                      |
+| `--username`        | string  |          | Basic authentication username                                                                            |
+| `--password`        | string  |          | Basic authentication password                                                                            |
 | `--from-file`       | string  |          | Import from .env file                                                                                    |
 | `--from-env`        | boolean |          | Import from environment variables                                                                        |
 | `--header`          | string  |          | Custom HTTP header attached to every request made under this profile (format: "Name: value", repeatable) |

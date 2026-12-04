@@ -389,7 +389,7 @@ https://github.com/camunda/camunda-deployment-references/blob/main/generic/kuber
 
 The [Keycloak Operator](https://www.keycloak.org/operator/installation) provides the official operator-based way to deploy and manage Keycloak instances on Kubernetes. Maintained by the Keycloak team, it provides the recommended approach for automated deployment, configuration, and lifecycle management.
 
-Use the latest Keycloak version listed in our [supported environments matrix](/reference/supported-environments.md).
+Use the latest Keycloak version listed in our [supported environments matrix](/reference/supported-environments.md). For Keycloak support scope, security fixes, and upgrades, see [Keycloak support, security fixes, and upgrades](/self-managed/deployment/helm/configure/authentication-and-authorization/keycloak-support-and-upgrades.md).
 
 We use the Camunda-maintained quay-optimized Keycloak image [camunda/keycloak:quay-optimized-version](https://github.com/camunda/keycloak) as it bundles the Camunda Identity login theme, the `/auth` base path, the AWS JDBC wrapper, and pre-baked configuration.
 
@@ -583,7 +583,7 @@ Before deploying Camunda, ensure you have completed the following:
 
 ### Helm deployment
 
-First, source the environment setup script to set `HELM_CHART_VERSION` and other required variables. See the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/) to choose the appropriate chart version for your deployment:
+First, source the environment setup script to set `CAMUNDA_HELM_CHART_VERSION` and other required variables. See the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/) to choose the appropriate chart version for your deployment:
 
 ```bash reference
 https://github.com/camunda/camunda-deployment-references/blob/main/generic/kubernetes/operator-based/0-set-environment.sh
@@ -600,7 +600,7 @@ Deploy Camunda with external domain configuration:
 
 ```bash
 helm install "$CAMUNDA_RELEASE_NAME" camunda/camunda-platform \
-  --version $HELM_CHART_VERSION \
+  --version "$CAMUNDA_HELM_CHART_VERSION" \
   -f camunda-elastic-values.yml \
   -f camunda-identity-values.yml \
   -f camunda-hub-values.yml \
@@ -615,7 +615,7 @@ Deploy Camunda for local development:
 
 ```bash
 helm install "$CAMUNDA_RELEASE_NAME" camunda/camunda-platform \
-  --version $HELM_CHART_VERSION \
+  --version "$CAMUNDA_HELM_CHART_VERSION" \
   -f camunda-elastic-values.yml \
   -f camunda-identity-values.yml \
   -f camunda-hub-values.yml \

@@ -15,6 +15,32 @@ For example, the property `camunda.client.worker.defaults.max-jobs-active` is re
 For a full set of properties, head over to the [properties reference](./properties-reference.md)
 :::
 
+## Legacy property names {#legacy-property-names}
+
+The Camunda Spring Boot Starter 8.8 and later reads `camunda.client.*` properties, while older Spring SDK versions used other prefixes. For example, the default maximum of active jobs per worker is configured as follows:
+
+| Camunda version | Library                     | Property                                         |
+| :-------------- | :-------------------------- | :----------------------------------------------- |
+| 8.8 and later   | Camunda Spring Boot Starter | `camunda.client.worker.defaults.max-jobs-active` |
+| 8.6 and 8.7     | Spring Zeebe SDK            | `camunda.client.zeebe.defaults.max-jobs-active`  |
+| 8.5 and earlier | Spring Zeebe SDK            | `zeebe.client.worker.max-jobs-active`            |
+
+The starter still reads legacy properties if you don't set their replacement, and logs a warning at startup. A legacy property can also override the defaults of a [mode](#modes), so rename legacy properties when you upgrade. These are the most common renames:
+
+| Legacy property                                                                           | Replacement                                       |
+| :---------------------------------------------------------------------------------------- | :------------------------------------------------ |
+| `zeebe.client.broker.gateway-address`, `camunda.client.zeebe.grpc-address`                | `camunda.client.grpc-address`                     |
+| `zeebe.client.broker.rest-address`, `camunda.client.zeebe.rest-address`                   | `camunda.client.rest-address`                     |
+| `zeebe.client.security.plaintext`                                                         | None. Use `http://` or `https://` in the address. |
+| `zeebe.client.cloud.cluster-id`, `camunda.client.cluster-id`                              | `camunda.client.cloud.cluster-id`                 |
+| `zeebe.client.cloud.client-id`, `zeebe.client.id`                                         | `camunda.client.auth.client-id`                   |
+| `zeebe.client.cloud.client-secret`, `zeebe.client.secret`                                 | `camunda.client.auth.client-secret`               |
+| `zeebe.client.worker.override.<job-type>.*`, `camunda.client.zeebe.override.<job-type>.*` | `camunda.client.worker.override.<job-type>.*`     |
+
+For the complete list, see the [deprecated properties](./properties-reference.md#deprecated-properties) in the properties reference.
+
+The same renames apply to environment variables. Environment variables that only the Java client reads, such as `CAMUNDA_CLIENT_ID`, `CAMUNDA_CLIENT_SECRET`, and `CAMUNDA_GRPC_ADDRESS`, don't apply to the starter. Use the variable that matches the Spring property instead, such as `CAMUNDA_CLIENT_AUTH_CLIENTID`.
+
 ## Modes
 
 The Camunda Spring Boot Starter has modes with meaningful defaults aligned with the distribution's default connection details. Each mode is made for a Camunda 8 setup, and only one mode may be used at a time.
@@ -38,7 +64,7 @@ camunda:
 This applies the following defaults:
 
 ```yaml reference referenceLinkText="Source" title="SaaS mode"
-https://github.com/camunda/camunda/blob/main/clients/camunda-spring-boot-starter/src/main/resources/modes/saas.yaml
+https://github.com/camunda/camunda/blob/stable/8.9/clients/camunda-spring-boot-starter/src/main/resources/modes/saas.yaml
 ```
 
 The only thing you need to configure then, are the connection details to your Camunda SaaS cluster:
@@ -71,7 +97,7 @@ camunda:
 This applies the following defaults:
 
 ```yaml reference referenceLinkText="Source" title="Self-managed mode"
-https://github.com/camunda/camunda/blob/main/clients/camunda-spring-boot-starter/src/main/resources/modes/self-managed.yaml
+https://github.com/camunda/camunda/blob/stable/8.9/clients/camunda-spring-boot-starter/src/main/resources/modes/self-managed.yaml
 ```
 
 For some specific OIDC setups (for example, [Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity)), you might need to define additional properties like `camunda.client.auth.scope` in addition to the defaults provided by the mode, see the [`camunda.client.auth`-Properties reference](./properties-reference.md) for a full overview.
@@ -190,7 +216,7 @@ As alternative, do not provide any other property indicating an implicit authent
 This will load this preset:
 
 ```yaml reference referenceLinkText="Source" title="No authentication"
-https://github.com/camunda/camunda/blob/main/clients/camunda-spring-boot-starter/src/main/resources/auth-methods/none.yaml
+https://github.com/camunda/camunda/blob/stable/8.9/clients/camunda-spring-boot-starter/src/main/resources/auth-methods/none.yaml
 ```
 
 ### Basic authentication
@@ -211,7 +237,7 @@ This authentication method will be implied if you set either `camunda.client.aut
 This will load this preset:
 
 ```yaml reference referenceLinkText="Source" title="Basic authentication"
-https://github.com/camunda/camunda/blob/main/clients/camunda-spring-boot-starter/src/main/resources/auth-methods/basic.yaml
+https://github.com/camunda/camunda/blob/stable/8.9/clients/camunda-spring-boot-starter/src/main/resources/auth-methods/basic.yaml
 ```
 
 ### OIDC authentication
@@ -232,7 +258,7 @@ This authentication method will be implied if you set either `camunda.client.aut
 This will load this preset:
 
 ```yaml reference referenceLinkText="Source" title="OIDC authentication"
-https://github.com/camunda/camunda/blob/main/clients/camunda-spring-boot-starter/src/main/resources/auth-methods/oidc.yaml
+https://github.com/camunda/camunda/blob/stable/8.9/clients/camunda-spring-boot-starter/src/main/resources/auth-methods/oidc.yaml
 ```
 
 :::note
@@ -993,6 +1019,30 @@ camunda:
       defaults:
         retry-backoff: PT10S
 ```
+
+## Keep the default Camunda JSON mapper
+
+8.9.31 fixes a regression: since 8.9.0, the starter ignored a Jackson 2 `ObjectMapper` that a library or
+Spring Boot 4 with `spring-boot-jackson2` auto-configured, and used the default Camunda JSON mapper instead
+([camunda/camunda#70033](https://github.com/camunda/camunda/issues/70033)).
+The fix can be a breaking change for affected applications, because it changes the JSON your job workers write.
+For example, `java.util.Date` values become ISO strings instead of epoch milliseconds.
+See the [release announcement](/reference/announcements-release-notes/890/890-announcements.md#spring-boot-starter-jackson2-object-mapper) for details.
+
+To keep the default Camunda JSON mapper, set:
+
+```yaml
+camunda:
+  client:
+    use-bare-object-mapper: true
+```
+
+You can also use the environment variable `CAMUNDA_CLIENT_USEBAREOBJECTMAPPER=true`. The property is available from 8.9.31
+and defaults to `false`.
+Your own `JsonMapper` or `ObjectMapper` bean is still used when the property is set.
+
+The `camunda.client.use-bare-object-mapper` property is deprecated. It's supported in 8.9 and 8.10, and removed in 8.11.
+The starter logs a deprecation warning when the property takes effect.
 
 ## Deploy resources on start-up
 

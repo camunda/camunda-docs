@@ -22,29 +22,29 @@ Camunda Exporter is enabled by default if secondary storage is configured to use
 
 :::info Helm values mapping
 The option names in the tabs below (for example, `rolloverInterval`) are exporter option names, not top-level Helm values keys.
+:::
 
-In Helm, configure these as Orchestration Cluster application properties using `orchestration.extraConfiguration` (or `orchestration.configuration`).
+The Helm chart has values for some history and retention options. Each tab below names them. For options without a Helm value, set the environment variables in `orchestration.env`, for example `ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_ARGS_BULK_SIZE`. Do not use `orchestration.configuration` for this, because it replaces the complete generated `application.yaml`.
 
-For example, set history rollover using:
+Set these options as exporter arguments with the application property prefix `zeebe.broker.exporters.camundaexporter.args.`. The `camunda.data.secondary-storage.*` properties do not include these options in Camunda 8.8. The exception is `history.processInstanceEnabled`. See the **History** tab.
 
-- `camunda.data.secondary-storage.elasticsearch.history.rollover-interval`
-- `camunda.data.secondary-storage.opensearch.history.rollover-interval`
-  :::
+When you set `zeebe.broker.exporters.camundaexporter.args.*`, also set `zeebe.broker.exporters.camundaexporter.className: io.camunda.exporter.CamundaExporter`. The Helm chart already sets the class name. Without the class name, the broker cannot load the exporter.
 
 You can also configure the following properties using exporter `args`:
 
 ```yaml
 zeebe:
-  brokers:
+  broker:
     exporters:
       # Camunda Exporter ----------
       # An example configuration for the camunda exporter:
       #
       # These setting can also be overridden using the environment variables "ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_..."
       # To convert a YAML formatted variable to an environment variable, start with the top-level property and separate every nested property with an underscore (_).
-      # For example, the property "zeebe.broker.exporters.camundaexporter.args.index.numberOfShards" would be converted to "ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_ARGS_INDEX_NUMBEROFSHARDS".
+      # For example, the property "zeebe.broker.exporters.camundaexporter.args.bulk.size" would be converted to "ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_ARGS_BULK_SIZE".
       #
       camundaexporter:
+        className: io.camunda.exporter.CamundaExporter
         args:
 ```
 
@@ -63,8 +63,7 @@ values={[{label: 'Connect', value: 'connect' },{label: 'Index', value: 'index' }
 
 <TabItem value="connect">
 
-Helm property path prefix for these options:
-`camunda.data.secondary-storage.{elasticsearch|opensearch}.`
+No Helm value. Application property prefix for these options: `zeebe.broker.exporters.camundaexporter.args.connect.`
 
 :::note
 Please refer to [supported environments](/reference/supported-environments.md#camunda-8-self-managed) to find out which
@@ -78,6 +77,8 @@ versions of Elasticsearch and/or OpenSearch are supported in a Camunda 8 Self-Ma
 | connectTimeout | Determines the timeout in milliseconds until a connection is established.                                                     |                             |
 
 :::note
+To use AWS credentials, set `zeebe.broker.exporters.camundaexporter.args.connect.awsEnabled: true` and `camunda.database.aws-enabled: true`. In Helm, `global.opensearch.aws.enabled` sets both.
+
 If you are using `opensearch` on AWS, the AWS SDK's [DefaultCredentialsProvider](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/auth/credentials/DefaultCredentialsProvider.html) is used for authentication. For more details on configuring credentials, refer to the [AWS SDK documentation](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials-chain.html#credentials-default).
 :::
 
@@ -85,8 +86,11 @@ If you are using `opensearch` on AWS, the AWS SDK's [DefaultCredentialsProvider]
 
 <TabItem value="index">
 
-Helm property path prefix for these options:
-`camunda.data.secondary-storage.{elasticsearch|opensearch}.`
+Application property prefix for these options: `zeebe.broker.exporters.camundaexporter.args.index.`
+
+:::note
+In Camunda 8.8, the schema manager creates the indices from `camunda.database.index.*`. The exporter options `numberOfShards`, `numberOfReplicas`, `shardsByIndexName`, and `replicasByIndexName` do not change the indices. Set these `camunda.database.index.*` settings instead: `number-of-shards`, `number-of-replicas`, `shards-by-index-name` and `replicas-by-index-name`. In Helm, set the replica count with `orchestration.index.replicas`.
+:::
 
 | Option                | Description                                                                                                                                                                                 | Default |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -100,8 +104,7 @@ Helm property path prefix for these options:
 
 <TabItem value="bulk">
 
-Helm property path prefix for these options:
-`camunda.data.secondary-storage.{elasticsearch|opensearch}.bulk.`
+No Helm value. Application property prefix for these options: `zeebe.broker.exporters.camundaexporter.args.bulk.`
 
 To avoid too many expensive requests to the Elasticsearch/OpenSearch cluster, the exporter performs batch
 updates by default. The size of the batch, along with how often it should be flushed (regardless of
@@ -122,21 +125,23 @@ With the default configuration, the exporter will aggregate records and flush th
 
 <TabItem value="retention">
 
-Helm property path prefix for these options:
-`camunda.data.secondary-storage.retention.`
+- Helm values: `orchestration.history.retention.<option>` (`enabled`, `minimumAge`, `policyName`, `usageMetricsMinimumAge`, `usageMetricsPolicyName`).
+- Application property prefix: `zeebe.broker.exporters.camundaexporter.args.history.retention.`
+
+The schema manager creates the ILM policies from `camunda.database.retention.*`, and the exporter applies them. Without Helm, set both property groups with the same values. The Helm values set both.
 
 A retention policy can be set up to delete old data.
 When enabled, this creates an Index Lifecycle Management (ILM) Policy that deletes the data after the specified
 `minimumAge`.
 All index templates created by this exporter apply the created ILM Policy.
 
-| Option                 | Description                                                                                                                                                                        | Default                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| enabled                | If `true` the ILM Policy is created and applied to the index templates.                                                                                                            | `false`                                  |
-| minimumAge             | Specifies how old the data must be, before the data is deleted as a duration.                                                                                                      | `30d`                                    |
-| policyName             | The name of the created and applied ILM policy.                                                                                                                                    | `camunda-retention-policy`               |
-| usageMetricsMinimumAge | Specifies how old the usage metrics data must be, before the data is deleted as a duration. Applies to `camunda-usage-metric-8.8.0_` and `camunda-usage-metric-tu-8.8.0_` indices. | `730d`                                   |
-| usageMetricsPolicyName | The name of the created and applied usage metrics ILM policy.                                                                                                                      | `camunda-usage-metrics-retention-policy` |
+| Option                 | Description                                                                                                                                                                                                                                                                                                                                                       | Default                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| enabled                | If `true` the ILM Policy is created and applied to the index templates.                                                                                                                                                                                                                                                                                           | `false`                                  |
+| minimumAge             | Specifies how old the dated history index must be before it is deleted, as a duration. The age counts from index creation, not from document age, so a document can be deleted before it is `minimumAge` old. See [Set retention with the rollover interval](/self-managed/deployment/helm/configure/data-retention.md#set-retention-with-the-rollover-interval). | `30d`                                    |
+| policyName             | The name of the created and applied ILM policy.                                                                                                                                                                                                                                                                                                                   | `camunda-retention-policy`               |
+| usageMetricsMinimumAge | Specifies how old the usage metrics data must be, before the data is deleted as a duration. Applies to `camunda-usage-metric-8.8.0_` and `camunda-usage-metric-tu-8.8.0_` indices.                                                                                                                                                                                | `730d`                                   |
+| usageMetricsPolicyName | The name of the created and applied usage metrics ILM policy.                                                                                                                                                                                                                                                                                                     | `camunda-usage-metrics-retention-policy` |
 
 :::note
 The duration can be specified in days `d`, hours `h`, minutes `m`, seconds `s`, milliseconds `ms`, and/or nanoseconds
@@ -147,11 +152,12 @@ The duration can be specified in days `d`, hours `h`, minutes `m`, seconds `s`, 
 
 <TabItem value="history">
 
-Helm property path prefix for these options:
-`camunda.data.secondary-storage.{elasticsearch|opensearch}.history.`
+- Helm values: `orchestration.history.<option>` (`elsRolloverDateFormat`, `rolloverInterval`, `rolloverBatchSize`, `waitPeriodBeforeArchiving`, `delayBetweenRuns`, `maxDelayBetweenRuns`).
+- Application property prefix for other options: `zeebe.broker.exporters.camundaexporter.args.history.`
 
-For example, `rolloverInterval` maps to:
-`camunda.data.secondary-storage.{elasticsearch|opensearch}.history.rollover-interval`.
+For example, `rolloverInterval` maps to the Helm value `orchestration.history.rolloverInterval`.
+
+Exception: set `processInstanceEnabled` with `camunda.data.secondary-storage.{elasticsearch|opensearch}.history.process-instance-enabled`. If you also set the exporter argument, both values must match, or the Orchestration Cluster does not start.
 
 To keep the main runtime index performant, documents are periodically moved into historical
 indices. The history can be configured as follows:
@@ -161,9 +167,9 @@ indices. The history can be configured as follows:
 | elsRolloverDateFormat        | Defines how date values are formatted for historical indices using Java DateTimeFormatter syntax. If no format is specified, the first date format defined in the field mapping is used.                                                                                                                                                                                                                                                                                                                                                                                                                                     | `date`  |
 | rolloverInterval             | The rollover period before an active index is rolled over. This means that `rolloveInterval` is the time gap between updates of historical indexes, therfore for a index `index-abc` and a `rolloverInterval` of 7 days (`7d`) we will have the historical indexes `index-abc-2025-01-01`, `index-abc-2025-01-08` and so on. The `elsRolloverDateFormat` must have sufficient resolution to compute the `rolloverInterval`. For example, if the `rolloverInterval` is `1h`, then the `elsRolloverDateFormat` should be `yyyy-MM-dd-HH`. Additionally, `rolloverInterval` cannot use seconds (`s`) or minutes (`m`) as units. | `1d`    |
 | usageMetricsRolloverInterval | The rollover period for usage metric indices before an active index is rolled over. Behaves the same way as the `rolloveInterval` but applies only to `usage-metric`, `usage-metric-tu` indices and only values of `1-4w` and `1M` are allowed.                                                                                                                                                                                                                                                                                                                                                                              | `1M`    |
-| rolloverBatchSize            | Maximum number of process instances selected for archiving per run. Defaults to 500 when `archiveByIdEnabled` is `true`, and 100 when `false`. Set to 500 or higher when using `archiveByIdEnabled` to maintain a healthy pipeline of data.                                                                                                                                                                                                                                                                                                                                                                                  | `500`   |
-| archiveByIdEnabled           | When `true`, archiving moves documents in small, targeted batches instead of attempting to move all relevant records in a single attempt. This incrementally continues until all documents for the selected process instances have been archived to the relevant dated indices. There are no changes to the core archiving concept - data is still moved to the same dated destination indices. When archiving by ID, archiving is executed in a less resource-intensive manner, which improves stability. Configure using `ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_ARGS_HISTORY_ARCHIVEBYIDENABLED`.                         | `true`  |
-| reindexBatchSize             | Number of individual Elasticsearch/OpenSearch documents archived in each targeted batch when `archiveByIdEnabled` is `true`. Configure using `ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_ARGS_HISTORY_REINDEXBATCHSIZE`.                                                                                                                                                                                                                                                                                                                                                                                                         | `2500`  |
+| rolloverBatchSize            | Maximum number of process instances in each archiver run. The default and the recommended value depend on the 8.8 patch. See [archive by ID](/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md#archive-by-id).                                                                                                                                                                                                                                                                                                                                                                         | `500`   |
+| archiveByIdEnabled           | When `true`, archiving moves the documents in small batches. This option exists only in 8.8.23 to 8.8.42. The default is `false` up to 8.8.28. From 8.8.43, archiving by ID is always on. See [archive by ID](/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md#archive-by-id). Configure using `ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_ARGS_HISTORY_ARCHIVEBYIDENABLED`.                                                                                                                                                                                                              | `true`  |
+| reindexBatchSize             | Number of documents in each batch of archiving by ID. Configure using `ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_ARGS_HISTORY_REINDEXBATCHSIZE`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `2500`  |
 | waitPeriodBeforeArchiving    | Grace period during which completed process instances are excluded from archiving. For example, with a value of `1h`, any process instances completed within the last hour will not be archived.                                                                                                                                                                                                                                                                                                                                                                                                                             | `1h`    |
 | delayBetweenRuns             | Time in milliseconds between archiving runs for completed process instances.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `2000`  |
 | maxDelayBetweenRuns          | The maximum delay between archive runs when using an exponential backoff strategy in case of unsuccessful archiving attempts.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `60000` |
@@ -174,7 +180,7 @@ indices. The history can be configured as follows:
 
 <TabItem value="tasklist">
 
-Helm property path prefix for this Tasklist-specific export option: `camunda.data.secondary-storage.{elasticsearch|opensearch}.`
+No Helm value. Application property prefix for this Tasklist-specific export option: `zeebe.broker.exporters.camundaexporter.args.`
 
 | Option                            | Description                                                                                                                                                                                                                                                                                                                                                                                                                                   | Default |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -188,8 +194,7 @@ When `skipVariableWriteWithoutUserTasks` is enabled, task variable data is not e
 
 <TabItem value="other">
 
-Helm property path prefix for these options:
-`camunda.data.secondary-storage.{elasticsearch|opensearch}.batch-operations.`
+No Helm value. Application property prefix for these options: `zeebe.broker.exporters.camundaexporter.args.`
 
 Other miscellaneous properties:
 
@@ -212,7 +217,7 @@ exporters:
   #
   # These setting can also be overridden using the environment variables "ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_..."
   # To convert a YAML formatted variable to an environment variable, start with the top-level property and separate every nested property with an underscore (_).
-  # For example, the property "zeebe.broker.exporters.camundaexporter.args.index.numberOfShards" would be converted to "ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_ARGS_INDEX_NUMBEROFSHARDS".
+  # For example, the property "zeebe.broker.exporters.camundaexporter.args.bulk.size" would be converted to "ZEEBE_BROKER_EXPORTERS_CAMUNDAEXPORTER_ARGS_BULK_SIZE".
   #
   camundaexporter:
     args:
@@ -225,15 +230,10 @@ exporters:
         delay: 5
         size: 1000
 
-      index:
-        numberOfShards: 3
-        numberOfReplicas: 0
-
       history:
         elsRolloverDateFormat: "date"
         rolloverInterval: "1d"
         rolloverBatchSize: 500
-        archiveByIdEnabled: true
         reindexBatchSize: 2500
         waitPeriodBeforeArchiving: "1h"
         delayBetweenRuns: 2000

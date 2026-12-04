@@ -10,7 +10,7 @@ page_rank: 90
 ---
 
 import PageDescription from '@site/src/components/PageDescription';
-import HelmCliSupport from '../../../self-managed/deployment/helm/_partials/_helm-cli-support.md';
+import HelmCliSupport from '../../../self-managed/deployment/helm/\_partials/\_helm-cli-support.md';
 
 <PageDescription />
 
@@ -31,6 +31,8 @@ import HelmCliSupport from '../../../self-managed/deployment/helm/_partials/_hel
 <details className="changelog-dropdown">
   <summary>Overview of all patch releases and their Changelogs in GitHub</summary>
 
+<!-- RELEASE_LINKS_PLACEHOLDER -->
+<ul><li>[Camunda 8.10.13 (01.12.2026)](https://github.com/camunda/camunda/releases/tag/8.10.13)</li><li>[Camunda 8.10.12 (26.11.2026)](https://github.com/camunda/camunda/releases/tag/8.10.12)</li><li>[Camunda 8.10.11 (24.11.2026)](https://github.com/camunda/camunda/releases/tag/8.10.11)</li><li>[Camunda 8.10.10 (18.11.2026)](https://github.com/camunda/camunda/releases/tag/8.10.10)</li><li>[Camunda 8.10.9 (05.11.2026)](https://github.com/camunda/camunda/releases/tag/8.10.9)</li><li>[Camunda 8.10.8 (02.11.2026)](https://github.com/camunda/camunda/releases/tag/8.10.8)</li><li>[Camunda 8.10.7 (26.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.7)</li><li>[Camunda 8.10.6 (22.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.6)</li><li>[Camunda 8.10.5 (19.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.5)</li><li>[Camunda 8.10.4 (13.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.4)</li><li>[Camunda 8.10.3 (12.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.3)</li><li>[Camunda 8.10.2 (07.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.2)</li><li>[Camunda 8.10.1 (06.10.2026)](https://github.com/camunda/camunda/releases/tag/8.10.1)</li><li>[Camunda 8.10.0 (29.09.2026)](https://github.com/camunda/camunda/releases/tag/8.10.0)</li><li>[Connectors 8.10.11 (01.12.2026)](https://github.com/camunda/connectors/releases/tag/8.10.11)</li><li>[Connectors 8.10.10 (27.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.10)</li><li>[Connectors 8.10.9 (26.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.9)</li><li>[Connectors 8.10.8 (23.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.8)</li><li>[Connectors 8.10.7 (23.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.7)</li><li>[Connectors 8.10.6 (18.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.6)</li><li>[Connectors 8.10.5 (06.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.5)</li><li>[Connectors 8.10.4 (05.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.4)</li><li>[Connectors 8.10.3 (02.11.2026)](https://github.com/camunda/connectors/releases/tag/8.10.3)</li><li>[Connectors 8.10.2 (22.10.2026)](https://github.com/camunda/connectors/releases/tag/8.10.2)</li><li>[Connectors 8.10.1 (20.10.2026)](https://github.com/camunda/connectors/releases/tag/8.10.1)</li><li>[Connectors 8.10.0 (30.09.2026)](https://github.com/camunda/connectors/releases/tag/8.10.0)</li></ul>
 <!-- RELEASE_LINKS_PLACEHOLDER -->
 
 </details>
@@ -85,6 +87,14 @@ The custom or compatible endpoint backends for both the Anthropic and OpenAI pro
 
 <p class="link-arrow">[AI Agent model providers](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-model-providers.md#anthropic)</p>
 
+#### Mistral AI provider
+
+<!-- https://github.com/camunda/connectors/issues/8052 -->
+
+Your AI agents can now use Mistral models through the new native **Mistral AI** provider of the AI Agent element templates. Connect to the Mistral API with an API key, or to a custom Mistral-compatible endpoint with no authentication, an API key, or OAuth 2.0 client credentials. The provider supports tool calling, structured output, PDF and image input, and reasoning models. The Mistral AI provider is available from Camunda 8.10.5.
+
+<p class="link-arrow">[AI Agent model providers](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-model-providers.md#mistral-ai)</p>
+
 ### AI agent testing with Camunda Process Test
 
 <!-- https://github.com/camunda/product-hub/issues/3315, https://github.com/camunda/camunda/issues/46462, https://github.com/camunda/camunda/issues/46130, https://github.com/camunda/camunda/issues/49548 -->
@@ -117,7 +127,7 @@ New features help you more easily configure your agent tools when modeling.
 
 :::
 
-<p class="link-arrow">[Assisted agent tool configuration](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions.md#assisted-tool-configuration-in-camunda-hub)</p>
+<p class="link-arrow">[Assisted agent tool configuration](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions.md#assisted-tool-configuration)</p>
 
 ### Camunda-provided LLM for SaaS
 
@@ -158,14 +168,6 @@ AI agents can use the Processes MCP Server to discover and call deployed BPMN pr
 - The server also exposes [static tools](/apis-tools/processes-mcp/processes-mcp-static-tools.md) for inspecting running process instances, so agents can check variables, state, and incidents without switching servers.
 
 <p class="link-arrow">[Processes MCP Server](/apis-tools/processes-mcp/processes-mcp-overview.md)</p>
-
-### ProcessOS Harness
-
-<div class="release"><span class="badge badge--long" title="This feature affects Agentic orchestration">Agentic orchestration</span><span class="badge badge--medium" title="This feature affects AI agents">AI agents</span><span class="badge badge--medium" title="This feature is in early access">Early access</span></div>
-
-Discover your existing processes, re-engineer them against defined outcomes, and generate executable Camunda solutions, with a governed process that keeps AI-generated work auditable.
-
-<p class="link-arrow">[ProcessOS Harness](/components/process-os-harness/overview.md)</p>
 
 ### Real-time agent visibility and monitoring
 
@@ -761,7 +763,7 @@ Turn process instance runs into repeatable tests. Run a process instance, observ
 Test files in Test Studio now use the same schema as Camunda Process Test (CPT). You can record a test in Test Studio and run it in your CI/CD pipeline through CPT without converting formats, and load CPT-authored test files into Test Studio to debug them visually.
 
 - Use one JSON schema across Test Studio and CPT: record once, run anywhere.
-- Existing Play test scenario files are migrated automatically to the new format.
+- Existing test scenario files are migrated automatically to the new format.
 
 <p class="link-arrow">[Test files](/components/hub/workspace/modeler/validation/test-files.md)</p>
 
@@ -879,17 +881,17 @@ Task testing now supports call activities in both Desktop Modeler and Camunda Hu
 
 <p class="link-arrow">[Task testing](/components/modeler/task-testing.md)</p>
 
-### Test process segments in Play
+### Test process segments in test mode
 
 <!-- https://github.com/camunda/product-hub/issues/2896 -->
 
-When testing your process with Play in Camunda Hub, you can now capture and rerun targeted sections of a process as low-code integration tests:
+When testing your process within test mode in Camunda Hub, you can now capture and rerun targeted sections of a process as low-code integration tests:
 
 - Run segment tests individually or in batches to validate process changes faster.
 - Test BPMN elements like connectors, DMN, forms, and LLM tasks without a full end-to-end run.
 - Reuse saved segment tests during iterative model changes to catch regressions earlier.
 
-<p class="link-arrow">[Play your process](/components/hub/workspace/modeler/validation/test-your-process.md)</p>
+<p class="link-arrow">[Test your process](/components/hub/workspace/modeler/validation/test-your-process.md)</p>
 
 ### Variables panel improvements
 
@@ -1100,7 +1102,7 @@ If a primary region fails, you can now recover your SaaS Orchestration Cluster i
 
 - Enable dual-region backup when you create the cluster, and select the backup location in Console.
 - Start failover in Console or through the API, and select the backup to restore from.
-- Cold recovery is available for AWS and GCP clusters in region pairs marked **Failover supported**, including AWS clusters that use Bring Your Own Key (BYOK).
+- Cold recovery is available for AWS and GCP clusters in region pairs marked **Cold recovery supported**, including AWS clusters that use Bring Your Own Key (BYOK).
 - Use only the recovered cluster after failover. Don't run the original cluster at the same time, to avoid conflicting writes.
 
 The data you can lose depends on the backup you select and your backup interval, because the recovered cluster contains only the data up to that backup.
@@ -1153,10 +1155,13 @@ You can now edit the name and description of a role or tenant directly in Admin,
 
 <!-- https://github.com/camunda/product-hub/issues/3573 -->
 
-Camunda 8.10 introduces support for job and process instance prioritization for pull-based job activation via gRPC and REST (including long polling).
+Camunda 8.10 introduces job and process instance prioritization for pull-based job activation. This covers the gRPC `ActivateJobs` call and the REST job activation endpoint, including long polling.
 
-- Users can assign an integer priority (for example, 0–99) to process instances and jobs via BPMN model attributes.
-- Job workers can now opt into priority-aware activation, so that ActivateJobs (gRPC) and REST-based long-polling endpoints consider priority when selecting which jobs to return.
+- Set a priority on a process with `zeebe:jobPriorityDefinition` to apply it to every job its instances create, and override it on supported tasks. Priorities are integers (for example, 0–99), and higher values are activated first.
+- Use a FEEL expression to give each process instance its own priority, for example from a variable set when the instance starts.
+- Priority ordering is automatic. Job workers don't need any flag or configuration.
+- Update the priority of existing jobs, one at a time or in a batch, without redeploying the process.
+- Job streaming (gRPC `StreamActivatedJobs`) ignores priority. If you pull and stream the same job type, you lose the benefit of priority for that type.
 
 <p class="link-arrow">[Job prioritization](/components/concepts/job-workers.md#job-prioritization)</p>
 
@@ -1481,6 +1486,16 @@ User, group, role, tenant, and permission management for Optimize is unchanged i
 
 <p class="link-arrow">[Optimize authentication in Self-Managed](/self-managed/concepts/authentication/authentication-to-optimize.md)</p>
 
+### Unified configuration property changes
+
+Camunda 8.10 completes the unified configuration of the Orchestration Cluster that began in 8.8.
+
+- The 8.10 property changes are documented in [Property changes in Camunda 8.10](/versioned_docs/version-8.10/self-managed/components/orchestration-cluster/core-settings/configuration/configuration-mapping.md), including new properties, removed properties, and changed defaults.
+- You can search, sort, and filter the table to show breaking changes, direct mappings, and new properties.
+- For more information on each property (including default values), see the [property reference](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md).
+
+<p class="link-arrow">[Property changes in Camunda 8.10](/versioned_docs/version-8.10/self-managed/components/orchestration-cluster/core-settings/configuration/configuration-mapping.md)</p>
+
 ### Unified frontend application for Admin, Operate, and Tasklist
 
 <!-- https://github.com/camunda/product-hub/issues/3456 -->
@@ -1511,6 +1526,16 @@ Camunda Hub and Accounts now support the 2025 enterprise license model.
 - If you are an organization with `licensing_model = 2025`, your Usage and Billing views only show **Process Instance (PI)** metrics. **Decision Instance (DI)** and **Unique Task User (TU)** information is no longer shown. Legacy organizations continue to see the existing metric set.
 - For enterprise (`salesplantype = enterprise`) organizations, the licensing model is shown in the organization details. Admins can edit this by selecting either **legacy** or **2025** via a modal action.
 - The enterprise onboarding wizard now includes a license selection step (defaults to **2025**). The `ExternalOnboardingRouter` accepts an optional licensing model parameter (defaulting to **2025** if not provided).
+
+## ProcessOS
+
+<div class="release"><span class="badge badge--medium" title="This feature affects ProcessOS">ProcessOS</span><span class="badge badge--medium" title="This feature affects AI agents">AI agents</span><span class="badge badge--medium" title="This feature is in early access">Early access</span></div>
+
+### ProcessOS Harness
+
+Discover your existing processes, re-engineer them against defined outcomes, and generate executable Camunda solutions, with a governed process that keeps AI-generated work auditable.
+
+<p class="link-arrow">[ProcessOS Harness](/components/process-os-harness/overview.md)</p>
 
 ## Reference architectures
 
@@ -1693,7 +1718,7 @@ New features help you more easily configure your agent tools when modeling.
 | Input from agent, Output to agent | Automatically fill in the `fromAi()` inputs or the `toolCallResult` output configuration of an agent tool contract. <p><ul><li><p>**Input from agent**: Use to add a correctly structured agent-supplied input for a blank input mapping or blank FEEL-capable element-template field.</p></li><li><p>**Output to agent**: Use to map a tool result back to the agent.</p></li><li><p>Autofill is only available for a blank field, and becomes unavailable as soon as a field holds a value (so it can never replace your entered values).</p></li></ul></p>                                 | <p><ul><li>Desktop Modeler</li><li>Camunda Hub</li></ul></p>                                |
 | Lint rule checking                | <p>Agent tool configuration lint rule checking helps you avoid agent misconfiguration and errors when modeling.</p><p><ul><li>Linting rules identify and highlight malformed `fromAi()` inputs, missing or incorrect `toolCallResult` output mappings, and missing tool descriptions before they cause silent runtime failures.</li><li><p>Configuration errors are highlighted in the Modeler. Select an error to navigate to and highlight the affected field (including fields supplied by connector templates). Inline guidance is shown to help you resolve the error.</p></li></ul></p> | <p><ul><li>Desktop Modeler</li><li>Headless BPMN linting.</li><li>Camunda Hub</li></ul></p> |
 
-<p class="link-arrow">[Assisted tool configuration](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions.md#assisted-tool-configuration-in-camunda-hub)</p>
+<p class="link-arrow">[Assisted tool configuration](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions.md#assisted-tool-configuration)</p>
 
 :::note
 

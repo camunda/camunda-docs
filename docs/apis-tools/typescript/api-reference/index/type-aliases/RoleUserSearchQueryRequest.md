@@ -13,10 +13,18 @@ type RoleUserSearchQueryRequest = SearchQueryRequest & object;
 
 ## Type Declaration
 
+### filter?
+
+```ts
+filter?: RoleUserFilterRequest;
+```
+
+The user filter criteria.
+
 ### sort?
 
 ```ts
-optional sort?: RoleUserSearchQuerySortRequest[];
+sort?: RoleUserSearchQuerySortRequest[];
 ```
 
 Sort field criteria.

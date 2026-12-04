@@ -127,6 +127,7 @@ These ratios are specific to the benchmark's payload and process models; they ar
 - **Run Optimize on a separate Elasticsearch/OpenSearch instance.** Contention is bidirectional: Optimize's write spikes degrade Operate, Tasklist, and the Camunda Exporter, while heavy exporter activity degrades Optimize import. Isolation removes this mutual interference.
 - **Tune retention periods.** Shorter retention means less data in Elasticsearch/OpenSearch and better performance.
 - **Increase import throughput if Optimize lags.** If you notice a significant lag between the rate of exported Zeebe records and imported Optimize data, raise `CAMUNDA_OPTIMIZE_ZEEBE_MAX_IMPORT_PAGE_SIZE` so each import cycle fetches more exported records. This helps Optimize keep pace under high load, but increases memory use per fetch and can negatively impact individual record latency, as Optimize must wait to fill larger batches before processing.
+- **Set the Optimize index shard count from your cluster topology.** Optimize creates the index of each process and decision definition with one primary shard by default ([`CAMUNDA_OPTIMIZE_ELASTICSEARCH_SETTINGS_INDEX_NUMBER_OF_SHARDS`](/self-managed/components/optimize/configuration/system-configuration.md) or `CAMUNDA_OPTIMIZE_OPENSEARCH_SETTINGS_INDEX_NUMBER_OF_SHARDS`). With one primary and one replica, each index sits on only two nodes, so a few busy definitions can make those nodes a bottleneck and spread disk usage unevenly across a larger cluster. A three-node Elasticsearch cluster in the Camunda load tests runs with three shards. Every shard counts against the [shard budget](#elasticsearchopensearch-shard-budget), so choose the lowest value that spreads the load across your data nodes. Optimize reads the setting when it creates an index, so set it before Optimize imports your process definitions. Existing indices keep their shard count.
 
 #### Elasticsearch/OpenSearch shard budget
 
@@ -153,7 +154,7 @@ The default `minimum-age` of `30d` provides sufficient headroom. If you reduced 
 
 **Symptom:** If Optimize history cleanup runs on schedule but consistently completes in zero seconds against a large dataset, orphaned `ACTIVE` documents are likely accumulating. See [diagnosing stalled cleanup](/self-managed/components/optimize/configuration/history-cleanup.md#diagnosing-stalled-cleanup).
 
-The sizing guidance for [Self-Managed](./sizing-self-managed.md#baseline-resource-configuration) provides configurations with and without Optimize to help you plan accordingly.
+The sizing guidance for [Self-Managed](./sizing-self-managed.md#baseline-resource-configuration) provides a baseline configuration, including Optimize's resource impact, for each secondary storage backend to help you plan accordingly.
 
 ### Latency and cycle time
 
@@ -197,8 +198,8 @@ Process variable size affects resource requirements. For example, there’s a bi
 
 Camunda's official benchmarks use two reference payloads:
 
-- [**Typical payload**](https://github.com/camunda/camunda/blob/main/load-tests/load-tester/src/main/resources/bpmn/typical_payload.json): Used for baseline measurements (~0.5 KB, 15 simple variables).
-- [**Realistic payload**](https://github.com/camunda/camunda/blob/main/load-tests/load-tester/src/main/resources/bpmn/realistic/realisticPayload.json): Used for the reference sizing benchmarks. This better represents real-world payloads (~11 KB).
+- [**Typical payload**](https://github.com/camunda/camunda/blob/stable/8.9/load-tests/load-tester/src/main/resources/bpmn/typical_payload.json): Used for baseline measurements (~0.5 KB, 15 simple variables).
+- [**Realistic payload**](https://github.com/camunda/camunda/blob/stable/8.9/load-tests/load-tester/src/main/resources/bpmn/realistic/realisticPayload.json): Used for the reference sizing benchmarks. This better represents real-world payloads (~11 KB).
 
 :::note
 Payload size has a multiplicative effect, affecting Zeebe storage, Elasticsearch export volume, Optimize import time, and query/report performance. An 11 KB payload vs. a 0.5 KB payload can change disk consumption by **10-20x**.
@@ -234,6 +235,26 @@ There is currently no built-in metric that directly reports the size of this bac
 
 Size the worker’s capacity according to its concurrency model and the job timeout. For the Java client’s fixed-thread-pool model, see [sizing `maxJobsActive` against execution threads](/components/best-practices/development/writing-good-workers.md#size-maxjobsactive-against-execution-threads). Other client SDKs implement worker capacity differently and are not covered by this formula.
 
+### Protocol: REST or gRPC
+
+Since Camunda 8.8, the Camunda Java Client uses the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md) by default. gRPC remains available. Both protocols reach the same engine, but they differ in cost on the brokers.
+
+Camunda's regular load tests, which run both protocols side by side on the same workload, show a difference:
+
+- REST typically uses about 10 to 15% more broker CPU than gRPC.
+- When the brokers are CPU-saturated, REST reaches up to about 14% lower throughput.
+- At a fixed rate with CPU headroom, throughput is equal.
+
+Camunda still recommends REST for most workloads:
+
+- **One API for commands and queries:** queries and search are available through REST only, so a REST client needs no second protocol.
+- **Fewer network requirements:** REST works over HTTP/1.1 and HTTP/2, while gRPC requires HTTP/2.
+- **Moderate cost:** the sizing recommendations are based on the [reference benchmark scenario](./sizing-benchmarks.md#reference-benchmark-scenario), whose resources have enough CPU headroom for both gRPC and REST at the benchmarked load.
+
+Consider gRPC for high-volume clients, such as job workers and applications that start many process instances, when your brokers run close to their CPU limit. gRPC is also the only protocol that supports [job streaming](/components/concepts/job-workers.md#how-job-streaming-and-polling-deliver-jobs). The effect depends on request mix and payload size, so validate it with your own workload. For guidance on choosing a protocol and between streaming and polling, see [choose between REST and gRPC](/apis-tools/choose-between-rest-and-grpc.md). To switch the protocol, see [REST vs gRPC selection](/apis-tools/migration-manuals/migrate-to-camunda-java-client.md#protocol-and-connection-rest-vs-grpc-selection).
+
+See [REST API performance](https://camunda.github.io/zeebe-chaos/2025/07/02/Follow-up-REST-API-performance) and [REST data availability and the shared HTTP client](https://camunda.github.io/zeebe-chaos/2026/10/08/REST-Performance-validating-with-k6) for more details.
+
 ### Secondary storage
 
 Starting with Camunda 8.9, the platform supports three secondary storage backends, each with different sizing implications.
@@ -258,12 +279,11 @@ Sizing data provided throughout this guide assumes Elasticsearch unless stated o
 
 - A different storage paradigm: a relational database instead of a document store. See the full list of [supported databases](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md#supported-rdbms).
 - A different resource profile: CPU/memory-oriented rather than disk/IOPS-oriented.
-- Write throughput is approximately **70% of Elasticsearch** on equivalent hardware.
+- Write throughput is approximately **70% of Elasticsearch** on equivalent hardware. See [RDBMS benchmarking results](/self-managed/concepts/secondary-storage/rdbms-benchmark-results.md) for the full methodology and caveats.
 - **No Optimize support**: If you need Optimize, you must run Elasticsearch alongside RDBMS.
-- **Scales primarily vertically** rather than horizontally like Elasticsearch. Plan initial sizing with more headroom, as adding capacity is more disruptive.
+- **Scales primarily vertically** rather than horizontally like Elasticsearch, since its schema has no table partitioning and each broker opens a connection pool per physical tenant. Plan initial sizing with more headroom, as adding capacity is more disruptive.
 - Ideal for organizations that already operate a supported RDBMS at scale and want to avoid adding Elasticsearch to their infrastructure.
   <!-- To be validated - Potentially lower total disk space required for the same data volume (preliminary benchmarks suggest this, but detailed results are still being validated). -->
-  <!-- TODO: Link to RDBMS benchmark results page once PR #8159 is merged -->
 
 ### Throughput
 

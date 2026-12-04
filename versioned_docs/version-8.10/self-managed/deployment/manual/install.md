@@ -300,7 +300,7 @@ This example shows how to run the Orchestration Cluster as a [`systemd`](https:/
 1. Create a `systemd` service file named `camunda.service` and adjust it fit your own paths, user and group in `/etc/systemd/system/camunda.service`.
 
    ```bash reference
-   https://github.com/camunda/camunda-deployment-references/blob/main/generic/compute/debian/configs/camunda.service
+   https://github.com/camunda/camunda-deployment-references/blob/stable/8.10/generic/compute/debian/configs/camunda.service
    ```
 
 2. Change the permissions on `/etc/systemd/system/camunda.service` to `644`:
@@ -512,13 +512,14 @@ To start the connector runtime locally, run:
 java -jar /home/user/connectors/connector-runtime-bundle-x.y.z-with-dependencies.jar
 ```
 
-The runtime bundle is packaged as a Spring Boot uber-jar (with its dependencies under `BOOT-INF/lib/`), so it must be launched with `java -jar`. The older flat-classpath invocation (`java -cp "/home/user/connectors/*" "io.camunda.connector.runtime.app.ConnectorRuntimeApplication"`) no longer works as of connector runtime 8.9.4.
+The runtime bundle is packaged as a Spring Boot uber-jar (with its dependencies under `BOOT-INF/lib/`), so launch it with `java -jar`, or with Spring Boot's `PropertiesLauncher` as shown below. The older flat-classpath invocation (`java -cp "/home/user/connectors/*" "io.camunda.connector.runtime.app.ConnectorRuntimeApplication"`) doesn't work with connector runtime 8.9 and later.
 
-To load additional custom connectors, place their JARs in a separate directory and point Spring Boot's loader at it:
+To load additional custom connectors, place their JARs in a separate directory and point Spring Boot's loader at it. Only Spring Boot's `PropertiesLauncher` reads `loader.path`, so start it explicitly instead of using `java -jar`:
 
 ```shell
 java -Dloader.path=/home/user/custom-connectors \
-  -jar /home/user/connectors/connector-runtime-bundle-x.y.z-with-dependencies.jar
+  -cp /home/user/connectors/connector-runtime-bundle-x.y.z-with-dependencies.jar \
+  org.springframework.boot.loader.launch.PropertiesLauncher
 ```
 
 This starts a Zeebe client, registering the defined connector as a job worker. By default, it connects to a local Zeebe instance at port `26500`.
@@ -532,7 +533,7 @@ The example uses a file with environment variables, but you can adapt it to use 
 1. Create a `systemd` service file named `camunda-connectors.service` and adjust it fit your own paths, user and group in `/etc/systemd/system/camunda-connectors.service`.
 
    ```bash reference
-   https://github.com/camunda/camunda-deployment-references/blob/main/generic/compute/debian/configs/camunda-connectors.service
+   https://github.com/camunda/camunda-deployment-references/blob/stable/8.10/generic/compute/debian/configs/camunda-connectors.service
    ```
 
 2. Change the permissions on `/etc/systemd/system/camunda-connectors.service` to `644`:

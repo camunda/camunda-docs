@@ -20,12 +20,12 @@ For the `restapi` component, environment variables can be used as an alternative
 For example, the property `camunda.hub.clusters[0].name` is represented by the environment variable `CAMUNDA_HUB_CLUSTERS_0_NAME`.
 
 If you are using the Camunda 8 Helm chart, read more about the different configuration options in the chart's [Helm chart values documentation](https://artifacthub.io/packages/helm/camunda/camunda-platform#webmodeler-parameters).
-You can pass environment variables to each component via `camundaHub.restapi.env` and `camundaHub.websocket.env` in your `values.yaml`.
+You can pass environment variables to each component via `camundaHub.restapi.env` and `camundaHub.websockets.env` in your `values.yaml`.
 
 For which settings belong in the chart and which belong here, see [Helm and application configuration responsibilities](/self-managed/deployment/helm/configure/configuration-responsibilities.md). The recommended path for the properties on this page is `camundaHub.restapi.extraConfiguration`.
 :::
 
-For a working example configuration showing how the components are correctly wired together, see the [Docker Compose file for Camunda Hub](/self-managed/quickstart/developer-quickstart/docker-compose.md).
+For a working example configuration showing how the components are correctly wired together, see the [Docker Compose file for Camunda Hub](https://github.com/camunda/camunda-distributions/blob/main/docker-compose/versions/camunda-8.10/docker-compose-hub.yaml) (`docker-compose-hub.yaml`). For how to run it, see [deploy with Camunda Hub](/self-managed/quickstart/developer-quickstart/docker-compose/connectors-and-modeling.md#deploy-with-camunda-hub) in the Docker Compose quickstart.
 
 ## Licensing
 
@@ -193,46 +193,55 @@ CAMUNDA_HUB_CLUSTERS_0_CUSTOMPROPERTIES_0_LINKS_0_URL=https://camunda.com/
 
 Use `components` to set up components in the cluster:
 
-| Property                                               | Description                                                                                                  |
-| :----------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
-| `camunda.hub.clusters[0].components[0].name`           | The component's name.                                                                                        |
-| `camunda.hub.clusters[0].components[0].type`           | The component's type.                                                                                        |
-| `camunda.hub.clusters[0].components[0].version`        | The component's version.                                                                                     |
-| `camunda.hub.clusters[0].components[0].urls.webapp`    | The API base URL for all components with a web app: Admin, Management Identity, Optimize, Tasklist, Operate. |
-| `camunda.hub.clusters[0].components[0].urls.rest`      | The REST API base URL for Connectors and the Orchestration Cluster.                                          |
-| `camunda.hub.clusters[0].components[0].urls.grpc`      | The [address](#notes-on-host-names-and-port-numbers) of the [Zeebe gRPC API](/apis-tools/zeebe-api/grpc.md). |
-| `camunda.hub.clusters[0].components[0].urls.readiness` | The address of the health check endpoint.                                                                    |
+| Property                                               | Description                                                                                                                                                                                                                                            |
+| :----------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `camunda.hub.clusters[0].components[0].name`           | The component's name.                                                                                                                                                                                                                                  |
+| `camunda.hub.clusters[0].components[0].type`           | The component's type.                                                                                                                                                                                                                                  |
+| `camunda.hub.clusters[0].components[0].version`        | The component's version.                                                                                                                                                                                                                               |
+| `camunda.hub.clusters[0].components[0].urls.webapp`    | The API base URL for all components with a web app: Admin, Management Identity, Optimize, Tasklist, Operate.                                                                                                                                           |
+| `camunda.hub.clusters[0].components[0].urls.rest`      | The REST API base URL for Connectors and the Orchestration Cluster. Required.                                                                                                                                                                          |
+| `camunda.hub.clusters[0].components[0].urls.grpc`      | The [address](#notes-on-host-names-and-port-numbers) of the [Zeebe gRPC API](/apis-tools/zeebe-api/grpc.md). Optional. If you omit it, Camunda Hub uses the REST API for deployments, instance starts, and job workers, and job streaming is disabled. |
+| `camunda.hub.clusters[0].components[0].urls.readiness` | The address of the health check endpoint.                                                                                                                                                                                                              |
 
 </TabItem>
 <TabItem value="env" label="Environment variables">
 
 Use `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS` to set up components in the cluster:
 
-| Environment variable                                 | Description                                                                                                  |
-| :--------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
-| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_NAME`           | The component's name.                                                                                        |
-| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_TYPE`           | The component's type.                                                                                        |
-| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_VERSION`        | The component's version.                                                                                     |
-| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_URLS_WEBAPP`    | The API base URL for all components with a web app: Admin, Management Identity, Optimize, Tasklist, Operate. |
-| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_URLS_REST`      | The REST API base URL for Connectors and the Orchestration Cluster.                                          |
-| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_URLS_GRPC`      | The [address](#notes-on-host-names-and-port-numbers) of the [Zeebe gRPC API](/apis-tools/zeebe-api/grpc.md). |
-| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_URLS_READINESS` | The address of the health check endpoint.                                                                    |
+| Environment variable                                 | Description                                                                                                                                                                                                                                            |
+| :--------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_NAME`           | The component's name.                                                                                                                                                                                                                                  |
+| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_TYPE`           | The component's type.                                                                                                                                                                                                                                  |
+| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_VERSION`        | The component's version.                                                                                                                                                                                                                               |
+| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_URLS_WEBAPP`    | The API base URL for all components with a web app: Admin, Management Identity, Optimize, Tasklist, Operate.                                                                                                                                           |
+| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_URLS_REST`      | The REST API base URL for Connectors and the Orchestration Cluster. Required.                                                                                                                                                                          |
+| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_URLS_GRPC`      | The [address](#notes-on-host-names-and-port-numbers) of the [Zeebe gRPC API](/apis-tools/zeebe-api/grpc.md). Optional. If you omit it, Camunda Hub uses the REST API for deployments, instance starts, and job workers, and job streaming is disabled. |
+| `CAMUNDA_HUB_CLUSTERS_0_COMPONENTS_0_URLS_READINESS` | The address of the health check endpoint.                                                                                                                                                                                                              |
 
 </TabItem>
 </Tabs>
 
+:::note Cluster communication protocol
+The REST URL is required for clusters version 8.8 and later. The gRPC URL is optional.
+
+- If you configure both URLs, Camunda Hub uses gRPC to interact with the cluster. To use REST instead, set `camunda.client.gateway.preferRestOverGrpc=true` (environment variable `CAMUNDA_CLIENT_GATEWAY_PREFERRESTOVERGRPC`).
+- If you configure only the REST URL, Camunda Hub uses REST to interact with the cluster. Job streaming is disabled because it is only available over gRPC. Use this setup if the network between Camunda Hub and the cluster only allows HTTP(S) traffic, for example when port `26500` is blocked.
+- If you configure only the gRPC URL, or neither URL, startup validation fails.
+
+:::
+
 Available component types and requirements:
 
-| Configuration value | Component             | Requirements                                   |
-| :------------------ | :-------------------- | :--------------------------------------------- |
-| `connectors`        | Connectors            | REST URL                                       |
-| `identity`          | Management Identity   | -                                              |
-| `hub`               | Camunda Hub           | -                                              |
-| `operate`           | Operate               | -                                              |
-| `optimize`          | Optimize              | -                                              |
-| `orchestration`     | Orchestration Cluster | Cluster version >= 8.8, gRPC URL, and REST URL |
-| `admin`             | Admin                 | -                                              |
-| `tasklist`          | Tasklist              | -                                              |
+| Configuration value | Component             | Requirements                        |
+| :------------------ | :-------------------- | :---------------------------------- |
+| `connectors`        | Connectors            | REST URL                            |
+| `identity`          | Management Identity   | -                                   |
+| `hub`               | Camunda Hub           | -                                   |
+| `operate`           | Operate               | -                                   |
+| `optimize`          | Optimize              | -                                   |
+| `orchestration`     | Orchestration Cluster | Cluster version >= 8.8 and REST URL |
+| `admin`             | Admin                 | -                                   |
+| `tasklist`          | Tasklist              | -                                   |
 
 :::note Backward compatibility
 The old values `webModelerWebApp` (replaced by `hub`) and `orchestrationIdentity` (replaced by `admin`) are still accepted for backward compatibility.
@@ -419,7 +428,7 @@ This enables features like real-time notifications and immediate UI updates.
 Camunda Hub uses Keycloak as the default authentication provider (using OAuth 2.0 + OpenID Connect) and integrates with [Management Identity](/self-managed/components/management-identity/overview.md) for user management and authorization (see [Manage access and permissions](/self-managed/components/management-identity/access-management/access-management-overview.md)).
 
 :::note
-Configure Camunda Hub authentication with the properties on this page, not with the Orchestration Cluster's `camunda.security.authentication.oidc.*` settings. The one exception is the claim that identifies a user: you can also set `camunda.security.authentication.oidc.username-claim` directly, as an alternative to `CAMUNDA_HUB_OAUTH2_TOKEN_USERIDCLAIM` (`camunda.hub.oauth2.token.user-id-claim`). This is unrelated to `CAMUNDA_IDENTITY_USERNAMECLAIM` (`camunda.identity.username-claim`), which only sets a user's display name.
+Configure Camunda Hub authentication with the properties on this page, not with the Orchestration Cluster's `camunda.security.authentication.oidc.*` settings. The one exception is the claim that identifies a user: set `camunda.security.authentication.oidc.username-claim` directly. This is unrelated to `CAMUNDA_IDENTITY_USERNAMECLAIM` (`camunda.identity.username-claim`), which only sets a user's display name. See [change the user ID claim](./identity.md#change-the-user-id-claim).
 
 See [authentication](./identity.md) for more details.
 :::
@@ -802,7 +811,7 @@ These are unstable options that are not officially supported and may be removed 
 The [WebSocket](https://en.wikipedia.org/wiki/WebSocket) server shipped with Camunda Hub Self-Managed is based on the [laravel-websockets](https://laravel.com/docs/10.x/broadcasting#open-source-alternatives-php) open source package and implements the [Pusher Channels Protocol](https://pusher.com/docs/channels/library_auth_reference/pusher-websockets-protocol/).
 
 The `websocket` component is configured via environment variables.
-When using the Camunda Helm chart, you can pass these variables via `camundaHub.websocket.env` in your `values.yaml`.
+When using the Camunda Helm chart, you can pass these variables via `camundaHub.websockets.env` in your `values.yaml`.
 See the [Helm chart values docs](https://artifacthub.io/packages/helm/camunda/camunda-platform#webmodeler-parameters) for all available configuration options.
 
 | Environment variable | Description                                                                                                                                                          | Example value | Default value |

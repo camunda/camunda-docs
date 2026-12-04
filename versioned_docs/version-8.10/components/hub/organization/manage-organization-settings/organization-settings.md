@@ -36,10 +36,10 @@ The **Overview** tab provides a summary of the organization, including the organ
 
 In other tabs, you can:
 
-- Manage users
-- Manage groups
-- View activity
-- View usage
+- [Manage users](/components/saas/organization/create-manage-users.md)
+- [Manage groups](/components/saas/organization/manage-user-groups.md)
+- [View activity](/components/saas/organization/view-organization-activity.md)
+- [View usage](/components/saas/organization/usage-history.md)
 - Grant API access credentials
 - Manage organization settings
 
@@ -47,6 +47,7 @@ Under the **Settings** tab, you can:
 
 - Leave the organization
 - [Enable alpha features](/components/saas/organization/enable-alpha-features.md)
+- [Set activity retention](/components/saas/organization/view-organization-activity.md#set-activity-retention)
 
 If you are the owner of the organization, you can change the organization name.
 
