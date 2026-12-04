@@ -103,7 +103,7 @@ To install a newer bundle, download it from the Camunda Download Center (Enterpr
 | Command                                  | What it does                                                    |
 | ---------------------------------------- | --------------------------------------------------------------- |
 | `c8 os switch <target> --zip <file.zip>` | Remove the current installation, then install the given bundle. |
-| `c8 os uninstall`                        | Remove the installation, and restore the files it replaced.     |
+| `c8 os uninstall`                        | Remove the bundle, and restore the files it replaced.           |
 
 ## Next steps
 
