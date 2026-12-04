@@ -33,11 +33,11 @@ Archiving by ID and the `rolloverBatchSize` default depend on the 8.8 patch:
 | 8.8.22 and earlier | Not available                                                                         | 100                         |
 | 8.8.23 to 8.8.28   | Off by default (`archiveByIdEnabled: false`). Do not enable with more than one shard. | 100                         |
 | 8.8.29 to 8.8.42   | On by default (`archiveByIdEnabled: true`)                                            | 500, or 100 when off        |
-| 8.8.43 and later   | Always on. The exporter ignores `archiveByIdEnabled`.                                 | 500                         |
+| 8.8.43+            | Always on. The exporter ignores `archiveByIdEnabled`.                                 | 500                         |
 
 `rolloverBatchSize` sets the number of process instances in each archiver run. `reindexBatchSize` sets the number of documents in each batch. When archiving by ID is on, set `rolloverBatchSize` to 500 or higher.
 
-The Helm chart sets `rolloverBatchSize` to 100. On 8.8.29 and later, set `orchestration.history.rolloverBatchSize` to 500 or higher.
+The Helm chart sets `rolloverBatchSize` to 100. On 8.8.29+, set `orchestration.history.rolloverBatchSize` to 500 or higher.
 
 See [history archiving settings](/self-managed/components/orchestration-cluster/zeebe/exporters/camunda-exporter.md?configuration=history#options) for all options.
 
