@@ -328,6 +328,12 @@ function Regenerate({
     earlier?.lock && newer?.lock
       ? download.compareLocks(earlier.lock, newer.lock)
       : undefined;
+  const unmatched =
+    regenerated &&
+    "family" in regenerated &&
+    regenerated.family === download.ECS
+      ? download.ecsAnswers(regenerated.choices).unmatched
+      : [];
   const reopen = useMemo(() => {
     if (!regenerated || !("family" in regenerated)) return undefined;
     const answers =
@@ -470,6 +476,8 @@ function Regenerate({
             </details>
           )}
           <p>
+            {unmatched.length > 0 &&
+              `Find your architecture has no answer for ${unmatched.join(", ")}: Open these choices uses the default for it, but the download keeps the value of the lock. `}
             Keep the values you filled in and your Terraform state, copy them
             into the new bundle, review the changes, then follow{" "}
             <strong>Update</strong> in its <code>README.md</code>.
@@ -591,10 +599,40 @@ export function BundleDownload({
             : "The reference Terraform and procedure, the merged Helm values of each release with the component configuration (extraConfiguration), and a deploy script."}
         </p>
         <p data-guided-download-status={entry.status}>
-          Support status: <strong>{status}</strong>.{" "}
-          {support?.statement ??
-            "Render-validated only: no bundle has been installed on a cluster by CI."}
+          Support status: <strong>{status}</strong>.
+          {support?.statement && <> {support.statement}</>}
         </p>
+        {req.unread.length > 0 && (
+          <div
+            className={clsx("alert alert--warning", styles.notice)}
+            data-guided-download-unread=""
+          >
+            <p>
+              This bundle has no choice for these answers, so it deploys what
+              its reference architecture deploys, whatever you answered. Your
+              architecture above can differ from it:
+            </p>
+            <ul>
+              {req.unread.map((u) => (
+                <li key={u.question}>
+                  {u.label} You answered: {u.answer}.
+                </li>
+              ))}
+            </ul>
+            {lock?.lock?.camunda?.images && (
+              <p>
+                It deploys these images:{" "}
+                {Object.keys(lock.lock.camunda.images).map((image, index) => (
+                  <React.Fragment key={image}>
+                    {index > 0 && ", "}
+                    <code>{image}</code>
+                  </React.Fragment>
+                ))}
+                .
+              </p>
+            )}
+          </div>
+        )}
         {req.options.length > 0 && (
           <fieldset className={styles.bundleOptions}>
             <legend>Bundle options that no step asks</legend>

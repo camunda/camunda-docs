@@ -468,6 +468,13 @@ test("downloads the ECS bundle that the snapshot records, with its options", asy
     "camunda-8.11-aws-ecs-cluster-28af5f5d"
   );
   await expect(section).toContainText("Support status: Preview");
+  // The ECS bundles have no choice for Connectors: the page says so and
+  // lists what the bundle deploys.
+  const unread = section.locator("[data-guided-download-unread]");
+  await expect(unread).toContainText(
+    "Processes connect to external systems, such as REST APIs or queues You answered: No."
+  );
+  await expect(unread).toContainText("connectors");
   await expect(section).toContainText("Terraform stages");
   // The ECS choices that no step asks, labeled controls.
   const capacity = section.getByLabel(/Aurora PostgreSQL capacity/);
