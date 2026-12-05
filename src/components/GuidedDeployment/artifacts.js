@@ -1046,6 +1046,10 @@ function partials() {
   add("_references.md", referencesMarkdown());
   add("_default-architecture.md", defaultArchitectureMarkdown());
   add("_examples.md", examplesMarkdown());
+  // Required here, not at the top: the interview uses the helpers of this file.
+  for (const [name, body] of Object.entries(require("./agent").partials())) {
+    add(name, body);
+  }
   return files;
 }
 
@@ -1095,6 +1099,7 @@ function docIds() {
 }
 
 module.exports = {
+  table,
   DOCS_PATH,
   PAGES_URL,
   MODEL_URL,
