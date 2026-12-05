@@ -8,47 +8,12 @@
 
 const fs = require("fs");
 const path = require("path");
-const { cleanMarkdownContent } = require("docusaurus-plugin-llms/lib/utils");
-const pageMarkdown = require("../../../static/plugins/page-markdown");
 const model = require("./model");
 const engine = require("./engine");
-
-const GUIDED = path.join(
-  __dirname,
-  "../../../docs/self-managed/reference-architecture/guided"
-);
-const SITE_URL = "https://docs.camunda.io";
-
-/** @param {string} pagePath */
-async function exported(pagePath) {
-  const file = path.join(GUIDED, `${pagePath}.md`);
-  const source = fs
-    .readFileSync(file, "utf8")
-    .split("\n---\n")
-    .slice(1)
-    .join("\n---\n");
-  // No doc links to resolve: the test checks the text, not where links lead.
-  const linkContext = {
-    sourceToPermalink: new Map(),
-    contentRoot: path.join(__dirname, "../../../docs"),
-    siteUrl: SITE_URL,
-  };
-  /**
-   * @param {string} text
-   * @param {string} fromPath
-   */
-  const rewrite = (text, fromPath) =>
-    pageMarkdown.rewriteDocLinks(text, fromPath, linkContext);
-  const resolved = await pageMarkdown.resolvePartialImports(
-    source,
-    file,
-    rewrite
-  );
-  return rewrite(cleanMarkdownContent(resolved, true, true), file);
-}
+const { GUIDED, SITE_URL, exported } = require("./markdownExport");
 
 const TAGS =
-  /<\/?(GuidedProgress|GuidedNext|GuidedWhen|ChoicePanel|ChoiceSummary|FollowsFromChoices|ChosenNote|Recommendation|YourArchitecture|AllOptions|Options[A-Z]\w*|Rules|Examples|References|LinkKeys|DefaultArchitecture)\b/;
+  /<\/?(GuidedProgress|GuidedNext|GuidedWhen|ChoicePanel|ChoiceSummary|FollowsFromChoices|ChosenNote|Recommendation|YourArchitecture|AllOptions|Options[A-Z]\w*|Rules|Examples|References|LinkKeys|DefaultArchitecture|ForAgents|Agent[A-Z]\w*|Interview)\b/;
 
 describe("Markdown export of the guided pages", () => {
   it.each(model.pages.map((page) => [page.id, page.path]))(
@@ -64,7 +29,12 @@ describe("Markdown export of the guided pages", () => {
   it.each(model.pages.map((page) => [page.id, page.path]))(
     "%s has no sentence meant only for readers who chose",
     async (_, pagePath) => {
-      const text = await exported(pagePath);
+      // The inclusion rules of the result contract quote the reasons that
+      // the architecture lists when a rule holds.
+      const text = (await exported(pagePath)).replace(
+        /^- `component\.[^\n]*$/gm,
+        ""
+      );
       expect(text).not.toMatch(/You chose/);
       expect(text).not.toMatch(/doesn't apply to your deployment/);
     }
