@@ -1120,6 +1120,48 @@ function keyLabels(axes, key) {
 }
 
 /**
+ * The support statuses of a target's bundles, with their counts: what a
+ * download carries, the weakest of the target and the chosen options.
+ *
+ * @param {import("./download").PinFamily} family
+ * @param {string} id
+ */
+function bundleStatuses(family, id) {
+  return Object.entries(family.targets[id].bundleStatuses).map(
+    ([status, count]) =>
+      `${
+        /** @type {Record<string, string>} */ (download.STATUS_WORDS)[status] ??
+        status
+      } (${count})`
+  );
+}
+
+/**
+ * The Kubernetes selector of the pin, by platform, region count, and
+ * secondary storage, in the order of their options. Amazon ECS is left out:
+ * its bundles are a family of their own.
+ *
+ * @param {import("./download").Pin} pin
+ */
+function downloadSelector(pin) {
+  const axes = ["platform", "regions", "storage"];
+  const order = (/** @type {string} */ key) =>
+    JSON.parse(key).map(
+      (/** @type {string} */ value, /** @type {number} */ i) =>
+        model.questionsById[axes[i]].options.findIndex(
+          (/** @type {{ id: string }} */ o) => o.id === value
+        )
+    );
+  return pin.families[download.KUBERNETES].selector
+    .filter((entry) => JSON.parse(entry.key)[0] !== "ecs")
+    .sort((a, b) => {
+      const x = order(a.key);
+      const y = order(b.key);
+      return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+    });
+}
+
+/**
  * The Markdown of the downloads, from the pin: the snapshot, the versions
  * of each family, and what each platform, region count, and storage get.
  * The page shows it as text, and the Markdown export holds it, so readers
@@ -1142,40 +1184,12 @@ function downloadsMarkdown(pin) {
     const target = family.targets[id];
     return `${target.bundles} of ${target.combinations}`;
   };
-  /**
-   * The support statuses of a target's bundles, with their counts: what a
-   * download carries, the weakest of the target and the chosen options.
-   *
-   * @param {import("./download").PinFamily} family
-   * @param {string} id
-   */
-  const statuses = (family, id) =>
-    Object.entries(family.targets[id].bundleStatuses)
-      .map(
-        ([status, count]) =>
-          `${
-            /** @type {Record<string, string>} */ (download.STATUS_WORDS)[
-              status
-            ] ?? status
-          } (${count})`
-      )
-      .join("; ");
+  const statuses = (
+    /** @type {import("./download").PinFamily} */ family,
+    /** @type {string} */ id
+  ) => bundleStatuses(family, id).join("; ");
   const axes = ["platform", "regions", "storage"];
-  const order = (/** @type {string} */ key) =>
-    JSON.parse(key).map(
-      (/** @type {string} */ value, /** @type {number} */ i) =>
-        model.questionsById[axes[i]].options.findIndex(
-          (/** @type {{ id: string }} */ o) => o.id === value
-        )
-    );
-  const selector = kubernetes.selector
-    // Amazon ECS has its own table: its bundles are Terraform only.
-    .filter((entry) => JSON.parse(entry.key)[0] !== "ecs")
-    .sort((a, b) => {
-      const x = order(a.key);
-      const y = order(b.key);
-      return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
-    });
+  const selector = downloadSelector(pin);
   const rows = selector.map((entry) => {
     const labels = keyLabels(axes, entry.key);
     if (entry.target) {
@@ -1248,6 +1262,8 @@ module.exports = {
   table,
   SITE_URL,
   downloadsMarkdown,
+  downloadSelector,
+  bundleStatuses,
   DOCS_PATH,
   PAGES_URL,
   MODEL_URL,

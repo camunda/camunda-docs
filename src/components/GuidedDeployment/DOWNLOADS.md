@@ -55,11 +55,17 @@ snapshot at the platform, with a reason; the matrix test checks that.
 
 The coverage partial (`_generated/_downloads.md`) is plain Markdown: the snapshot, the versions, and
 for every platform, region count, and secondary storage the bundle or the reason there is none. An
-agent reads it without parsing JSON or running the page, and gives the reader the link to share
-the architecture; the browser assembles the zip. The Markdown interview of Find your architecture
-(camunda/smx#248, branch `feat/markdown-interview`, not merged) states in its result contract that
-there is no download. When both are merged, its **Downloads** item points to this section and the
-coverage partial instead: a download for a choice set the table lists with a bundle, none otherwise.
+agent reads it without parsing JSON or running the page.
+
+The Markdown interview's result contract (`agent.js`, part 12 and **Downloads**) has the same
+selector of the pin as a table in option IDs. A row with a bundle sends the user to the **Download
+your bundle** section through the link of the choices; a row without one, or a platform without a
+row, is **None** with the reasons. The agent can't check the other choices against the snapshot, so
+it says that the section offers the bundle if the snapshot accepts them, never that it will. While
+the pin has no URL, the contract says that docs.camunda.io offers no download for any choice set.
+`agent.spec.js` compares the table with the pin's selector for random choices, and
+`snapshot-matrix.spec.js` checks that every choice set that the snapshot accepts has a row naming
+its target.
 
 ## Limits
 
