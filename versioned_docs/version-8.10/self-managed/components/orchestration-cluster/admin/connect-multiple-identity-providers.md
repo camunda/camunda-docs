@@ -3,13 +3,14 @@ id: connect-multiple-identity-providers
 title: Connect to multiple identity providers
 sidebar_label: Connect to multiple identity providers
 description: Learn how to connect Camunda 8 Orchestration Cluster Admin to multiple external identity providers (IdPs) using OpenID Connect (OIDC) for authentication and user management.
-unlisted: true
 ---
 
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
 Camunda 8 Orchestration Cluster supports multiple OpenID Connect (OIDC) identity providers (IdPs). This lets users from different organizations authenticate using their preferred provider.
+
+This page describes Self-Managed, which supports multiple identity providers. In SaaS, you can connect one external identity provider to a cluster from Camunda 8.10.1. See [connect an external identity provider](/components/saas/clusters/connect-external-identity-provider.md).
 
 With multiple IdPs configured:
 
