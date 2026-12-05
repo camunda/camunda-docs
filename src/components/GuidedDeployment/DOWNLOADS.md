@@ -51,6 +51,16 @@ reference that this graph doesn't have, fails the checks: update the graph or wa
 snapshot of the new graph version. A platform of the graph without a target is refused by the
 snapshot at the platform, with a reason; the matrix test checks that.
 
+## The Markdown export and AI agents
+
+The coverage partial (`_generated/_downloads.md`) is plain Markdown: the snapshot, the versions, and
+for every platform, region count, and secondary storage the bundle or the reason there is none. An
+agent reads it without parsing JSON or running the page, and gives the reader the link to share
+the architecture; the browser assembles the zip. The Markdown interview of Find your architecture
+(camunda/smx#248, branch `feat/markdown-interview`, not merged) states in its result contract that
+there is no download. When both are merged, its **Downloads** item points to this section and the
+coverage partial instead: a download for a choice set the table lists with a bundle, none otherwise.
+
 ## Limits
 
 - No snapshot is published yet: the pin has no URL, and builds without `REFERENCE_SNAPSHOT_ZIP`
