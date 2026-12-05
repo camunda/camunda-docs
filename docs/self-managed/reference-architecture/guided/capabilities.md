@@ -7,8 +7,9 @@ pagination_prev: null
 pagination_next: null
 ---
 
-import { ChoicePanel, GuidedNext, GuidedProgress } from "@site/src/components/GuidedDeployment";
+import { ChoicePanel, ForAgents, GuidedNext, GuidedProgress } from "@site/src/components/GuidedDeployment";
 import OptionsCapabilities from "./_generated/_options-capabilities.md";
+import AgentCapabilities from "./_generated/_agent-capabilities.md";
 
 Choose what Camunda does for your business. Your capabilities decide which Camunda components your architecture includes.
 
@@ -21,5 +22,11 @@ Choose what Camunda does for your business. Your capabilities decide which Camun
 </ChoicePanel>
 
 Learn more about the [Orchestration Cluster](/self-managed/reference-architecture/reference-architecture.md#orchestration-cluster), [Optimize](/components/optimize/what-is-optimize.md), [Camunda Hub](/components/hub/index.md), and [Connectors](/components/connectors/introduction.md).
+
+<ForAgents>
+
+<AgentCapabilities />
+
+</ForAgents>
 
 <GuidedNext />

@@ -7,9 +7,10 @@ pagination_prev: null
 pagination_next: null
 ---
 
-import { AllOptions, GuidedNext, GuidedProgress } from "@site/src/components/GuidedDeployment";
+import { AllOptions, ForAgents, GuidedNext, GuidedProgress } from "@site/src/components/GuidedDeployment";
 import LinkKeys from "./_generated/_link-keys.md";
 import Rules from "./_generated/_rules.md";
+import AgentOverview from "./_generated/_agent-overview.md";
 
 Find your architecture recommends a Camunda 8 Self-Managed architecture from what your business needs. You answer six questions, review the Camunda components they lead to, choose a platform, and refine the technical options. The result links to the reference architectures that implement it.
 
@@ -48,7 +49,9 @@ Find your architecture doesn't generate Terraform. It recommends existing refere
 
 ## Use Find your architecture from a tool or an agent
 
-Find your architecture is also published as data, for scripts, tools, and AI agents that design an architecture with you. Both files are generated from the model and the graph that these pages use:
+An AI agent can guide you through Find your architecture with the Markdown of these pages only: the [instructions for AI agents](./agent-interview.md) explain how, and every page ends with its questions and rules for agents.
+
+Find your architecture is also published as data, for scripts and tools. Both files are generated from the model and the graph that these pages use:
 
 - The [model](pathname:///guided-deployment/model.json) lists every step, page, question, option, recommendation, and rule, with a rule ID and the reason that the pages show. It holds the component graph, the reference architectures and what each one deploys, and the architecture of the defaults and of the examples.
 - The [choices schema](pathname:///guided-deployment/choices.schema.json) is a JSON Schema of a choices document: an object from question key to option value. It accepts the choices that Find your architecture keeps as they are.
@@ -68,5 +71,11 @@ Find your architecture reads a link this way:
 - It applies the choices in the order of the table. A choice that an earlier choice rules out is replaced by its nearest alternative, if it has one, or else dropped. For example, `?analyze=yes&platform=ec2` opens Amazon EKS instead of Amazon EC2: the installation on virtual machines doesn't support Optimize, and neither does the first alternative, Amazon ECS.
 - It reads the keys of the earlier guided deployment, such as `compute=ecs` or `storage=aurora`, and translates them. Keys without a counterpart, such as `dbClass`, are ignored.
 - A link wins over the choices stored in the browser. The address then shows the choices that Find your architecture kept.
+
+<ForAgents>
+
+<AgentOverview />
+
+</ForAgents>
 
 <GuidedNext />

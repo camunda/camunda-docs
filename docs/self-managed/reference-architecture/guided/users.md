@@ -7,8 +7,9 @@ pagination_prev: null
 pagination_next: null
 ---
 
-import { ChoicePanel, GuidedNext, GuidedProgress } from "@site/src/components/GuidedDeployment";
+import { ChoicePanel, ForAgents, GuidedNext, GuidedProgress } from "@site/src/components/GuidedDeployment";
 import OptionsUsers from "./_generated/_options-users.md";
+import AgentUsers from "./_generated/_agent-users.md";
 
 Tell Find your architecture who uses Camunda. Your users decide how people reach Camunda and how they sign in.
 
@@ -21,5 +22,11 @@ Tell Find your architecture who uses Camunda. Your users decide how people reach
 </ChoicePanel>
 
 Learn more about [Tasklist](/components/tasklist/introduction-to-tasklist.md) and [Operate](/components/operate/operate-introduction.md).
+
+<ForAgents>
+
+<AgentUsers />
+
+</ForAgents>
 
 <GuidedNext />

@@ -15,6 +15,7 @@
  * - `YourArchitecture`: the final architecture, with its diagram, its bill of
  *   materials, and the matching reference architectures.
  * - `AllOptions`: the diagram of every option and rule.
+ * - `ForAgents`: the instructions for AI agents of a page.
  *
  * Every component renders the default view on the server, so the static HTML
  * holds all content and search indexes it. The Markdown export of a page (for
@@ -1301,6 +1302,20 @@ export function AllOptions({ children }: { children?: React.ReactNode }) {
         chosen.
       </p>
       <Mermaid value={diagram} />
+      {children}
+    </details>
+  );
+}
+
+/**
+ * The instructions for AI agents of a page: its questions and rules in the ids
+ * of the model, and the page to read next. Its children are generated, shown
+ * collapsed, and part of the Markdown export, where agents read them.
+ */
+export function ForAgents({ children }: { children?: React.ReactNode }) {
+  return (
+    <details className={styles.details} data-guided-agents="">
+      <summary>Instructions for AI agents</summary>
       {children}
     </details>
   );

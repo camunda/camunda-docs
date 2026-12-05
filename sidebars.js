@@ -1961,6 +1961,7 @@ module.exports = {
             "self-managed/reference-architecture/guided/platform",
             "self-managed/reference-architecture/guided/technical-options",
             "self-managed/reference-architecture/guided/your-architecture",
+            "self-managed/reference-architecture/guided/agent-interview",
           ],
         },
       ],

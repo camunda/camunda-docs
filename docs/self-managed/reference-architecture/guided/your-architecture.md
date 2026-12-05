@@ -7,11 +7,12 @@ pagination_prev: null
 pagination_next: null
 ---
 
-import { AllOptions, GuidedNext, GuidedProgress, YourArchitecture } from "@site/src/components/GuidedDeployment";
+import { AllOptions, ForAgents, GuidedNext, GuidedProgress, YourArchitecture } from "@site/src/components/GuidedDeployment";
 import DefaultArchitecture from "./_generated/_default-architecture.md";
 import Examples from "./_generated/_examples.md";
 import References from "./_generated/_references.md";
 import Rules from "./_generated/_rules.md";
+import AgentYourArchitecture from "./_generated/_agent-your-architecture.md";
 
 Your architecture is the Camunda 8 Self-Managed architecture that your answers in Find your architecture lead to. This page lists its components, links to the reference architectures that implement it, draws it, and gives you a link that reproduces it.
 
@@ -54,5 +55,11 @@ Find your architecture has one model of every option and the rules between them.
 Each example is a common architecture, with a link that opens it, its components, its reference architectures, and its diagram. Open one and change the answers that differ for you.
 
 <Examples />
+
+<ForAgents>
+
+<AgentYourArchitecture />
+
+</ForAgents>
 
 <GuidedNext />
