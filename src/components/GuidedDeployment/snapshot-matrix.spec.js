@@ -21,7 +21,7 @@ const snapshot = require("./snapshot");
 const engine = require("./engine");
 const graph = require("./graph");
 const model = require("./model");
-const { exported } = require("./markdownExport");
+const { exported, agentDownloads } = require("./markdownExport");
 
 const pin = snapshot.readPin();
 const dir = path.join(snapshot.STATIC_DIR, pin.name);
@@ -255,27 +255,10 @@ maybe("the pinned reference snapshot", () => {
     expect(counts.supported).toBeGreaterThan(0);
   });
 
-  test("names the bundle in the agent result contract for every choice set that the snapshot accepts", async () => {
-    // What an agent reads: the download table of the result contract.
-    const page = await exported("your-architecture");
-    const result = page.slice(page.indexOf("#### Downloads"));
-    const rows = result
-      .split("\n")
-      .filter((l) => l.startsWith("| `"))
-      .map((l) =>
-        l
-          .slice(1, -1)
-          .split("|")
-          .map((c) => c.trim())
-      );
-    /** @param {Record<string, string>} values */
-    const rowOf = (values) =>
-      rows.find(
-        (r) =>
-          r[0] === `\`${values.platform}\`` &&
-          [`\`${values.regions}\``, "Any"].includes(r[1]) &&
-          [`\`${values.storage}\``, "Any"].includes(r[2])
-      );
+  test("gives in the agent result contract the bundle of every choice set that the snapshot accepts, and none for the others", async () => {
+    // What an agent reads: the download table and the refusals of the
+    // result contract.
+    const contract = agentDownloads(await exported("your-architecture"));
     const kube = manifest.families[download.KUBERNETES];
     const axes = [
       ...new Set([
@@ -283,29 +266,24 @@ maybe("the pinned reference snapshot", () => {
         ...Object.values(download.ECS_CHOICES).map((c) => c.question),
       ]),
     ];
-    const counts = { offered: 0, refusedByPage: 0, none: 0 };
+    const counts = { offered: 0, none: 0 };
     for (const values of allowed(axes)) {
-      const row = rowOf(values);
       const got = download.resolveRequest(
         manifest,
         download.request(manifest, values)
       );
+      const said = contract.of(values);
       if ("bundle" in got) {
-        // Accepted: the row sends the user to the section, with the target.
         const target = manifest.bundles[got.bundle].target;
-        expect([values, row?.[3]]).toEqual([values, `\`${target}\``]);
+        expect([values, said]).toEqual([values, { bundle: target }]);
         counts.offered += 1;
-      } else if (row?.[3] === "None") {
-        // None in the contract: the snapshot refuses it too.
-        expect(got.refused.length).toBeGreaterThan(0);
-        counts.none += 1;
       } else {
-        // A row with a bundle, and the page refuses the other choices.
-        counts.refusedByPage += 1;
+        expect([values, said]).toEqual([values, { none: expect.any(String) }]);
+        counts.none += 1;
       }
     }
     console.log(
-      `Agent download table: ${counts.offered} accepted choice sets with their bundle, ${counts.none} None, ${counts.refusedByPage} with a bundle row that the page refuses`
+      `Agent result contract: ${counts.offered} accepted choice sets with their bundle, ${counts.none} with none, as the snapshot`
     );
   });
 

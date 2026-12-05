@@ -14,11 +14,12 @@
  * derives the architecture again.
  *
  * Downloads: the result contract sends the user to the download section of
- * Your architecture only for the platforms, region counts, and storages that
- * the pinned reference snapshot has a bundle for (`downloadRows`, from the
- * selector of the pin, as the coverage table of that section). The page
- * checks the whole choice set against the snapshot before it offers a zip;
- * the agent can't, so it never promises one.
+ * Your architecture only for the choice sets that the pinned reference
+ * snapshot has a bundle for: the selector of the pin, as the coverage table
+ * of that section (`downloadRows`), and the answers that each bundle refuses
+ * whatever the others are (`refusalItems`), which the pin records from the
+ * snapshot's entries. The page checks the choice set again before it offers
+ * a zip.
  */
 
 const model = require("./model");
@@ -631,9 +632,33 @@ function resultContract() {
 }
 
 /**
+ * The refusals of a target of the pin, as answers: the choices that it
+ * refuses whatever the other answers are (`download.refusalsOf`).
+ *
+ * @param {string} familyId
+ * @param {string} targetId
+ */
+function targetRefusals(familyId, targetId) {
+  return pin.families[familyId].targets[targetId].refusals.flatMap((r) => {
+    const answers = download.refusalAnswers(familyId, r.when);
+    return answers ? [{ answers, reasons: r.reasons }] : [];
+  });
+}
+
+/**
+ * The ECS refusals of a region count alone: the download table has a row
+ * for each region count of Amazon ECS.
+ *
+ * @param {{ answers: Record<string, string> }} r
+ */
+const regionsOnly = (r) =>
+  Object.keys(r.answers).length === 1 && "regions" in r.answers;
+
+/**
  * The rows of the download table: the bundle of each platform, region count,
  * and secondary storage of the pin's selector, or the reasons there is none.
- * Amazon ECS has one bundle family whatever the region count and storage.
+ * Amazon ECS has one bundle family whatever the storage, and a row for each
+ * region count.
  */
 function downloadRows() {
   const kubernetes = pin.families[download.KUBERNETES];
@@ -654,13 +679,36 @@ function downloadRows() {
         ? [...answers, ...bundle(kubernetes, entry.target)]
         : [...answers, "None", (entry.refused ?? []).join(" "), "-"];
     }),
-    ...Object.keys(ecs.targets).map((id) => [
-      "`ecs`",
-      "Any",
-      "Any",
-      ...bundle(ecs, id),
-    ]),
+    ...Object.keys(ecs.targets).flatMap((id) =>
+      model.questionsById.regions.options.map((/** @type {Option} */ o) => {
+        const refusal = targetRefusals(download.ECS, id).find(
+          (r) => regionsOnly(r) && r.answers.regions === o.id
+        );
+        const answers = ["`ecs`", `\`${o.id}\``, "Any"];
+        return refusal
+          ? [...answers, "None", refusal.reasons.join(" "), "-"]
+          : [...answers, ...bundle(ecs, id)];
+      })
+    ),
   ];
+}
+
+/** The refusals of every target, for the list after the download table. */
+function refusalItems() {
+  return [download.KUBERNETES, download.ECS].flatMap((familyId) =>
+    Object.keys(pin.families[familyId].targets).flatMap((id) =>
+      targetRefusals(familyId, id)
+        .filter((r) => familyId !== download.ECS || !regionsOnly(r))
+        .map(
+          (r) =>
+            `- \`${id}\` refuses ${condition(
+              Object.fromEntries(
+                Object.entries(r.answers).map(([k, v]) => [k, [v]])
+              )
+            )}: ${r.reasons.join(" ")}`
+        )
+    )
+  );
 }
 
 /** The downloads part of the result contract. */
@@ -669,10 +717,11 @@ function downloadsParts() {
     `A bundle is the deployment of the architecture as files, which the browser assembles from the reference snapshot \`${pin.name}\` on the Your architecture page, in ${DOWNLOAD_SECTION}. You can't download it for the user, and don't write a bundle or describe its files yourself.`,
     [
       "- When the row says **None**, or the platform has no row, there is no download. Say so, with the reasons of the row, and don't offer one.",
-      `- When the row names a bundle, give its name and the support status of its bundles, and send the user to ${DOWNLOAD_SECTION} on the page that the link opens. That section checks every choice against the snapshot, and offers the zip only when the snapshot accepts all of them; otherwise it lists the reasons. So say that the section offers the bundle if the snapshot accepts the choices, not that it will.`,
+      "- When the row names a bundle, and the list of refusals after the table has a line for that bundle whose condition holds, there is no download either. Say so, with the reasons of every such line, and don't offer one.",
+      `- Otherwise, give the name of the bundle and the support status of its bundles, and send the user to ${DOWNLOAD_SECTION} on the page that the link opens. The section checks the choices against the snapshot again before it offers the zip. If it lists reasons instead, the page is right.`,
       pin.zip.url
         ? "- When the section says that it offers no download, the site serves no snapshot: there is no download."
-        : "- No reference snapshot is published yet, so docs.camunda.io serves none, and its section offers no download for any choice set: there, Downloads is **None**. Name the bundle of the row as the one that the section offers once the snapshot is published, or on a build of the site with the snapshot.",
+        : "- No reference snapshot is published yet, so docs.camunda.io serves none, and its section offers no download for any choice set: there, Downloads is **None**. Only for a choice set that the two rules above don't refuse, name its bundle as the one that the section offers once the snapshot is published, or on a build of the site with the snapshot.",
     ].join("\n"),
     artifacts.table(
       [
@@ -685,6 +734,11 @@ function downloadsParts() {
       ],
       downloadRows()
     ),
+    "The refusals of each bundle: the answers that it refuses, whatever the other answers are. The reasons are the reference snapshot's own words.",
+    // Quoted from the reference catalog, not docs wording.
+    "<!-- vale all.glossary = NO -->",
+    refusalItems().join("\n"),
+    "<!-- vale all.glossary = YES -->",
   ];
 }
 

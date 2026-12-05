@@ -19,7 +19,7 @@ const graph = require("./graph");
 const agent = require("./agent");
 const download = require("./download");
 const pin = require("./snapshot.pin.json");
-const { GUIDED, exported } = require("./markdownExport");
+const { GUIDED, exported, agentDownloads } = require("./markdownExport");
 
 const DOCS = path.join(__dirname, "../../../docs");
 const GUIDED_DOCS = "/self-managed/reference-architecture/guided/";
@@ -329,17 +329,7 @@ async function interviewer() {
     orchestrationCluster: r[1],
     managementIdentity: r[2],
   }));
-  const downloads = tableAfter(
-    result,
-    "| `platform` | `regions` | `storage` | Bundle"
-  ).map((r) => ({
-    platform: code(r[0])[0],
-    // "Any" region count or storage: no code.
-    regions: code(r[1])[0],
-    storage: code(r[2])[0],
-    bundle: code(r[3])[0],
-    text: r[4],
-  }));
+  const downloads = agentDownloads(page);
   const experimental = result
     .slice(result.indexOf("The experimental warning of a listed reference"))
     .split("\n")
@@ -498,43 +488,47 @@ function derive(reader, values) {
 }
 
 /**
- * The download of the result: the bundle of the row of the download table,
- * or none with the row's reasons.
- *
- * @param {Interviewer} reader
- * @param {Record<string, string>} values
- */
-function downloadOf(reader, values) {
-  const row = reader.downloads.find(
-    (r) =>
-      r.platform === values.platform &&
-      (r.regions === undefined || r.regions === values.regions) &&
-      (r.storage === undefined || r.storage === values.storage)
-  );
-  if (!row) return { none: "no row" };
-  return row.bundle ? { bundle: row.bundle } : { none: row.text };
-}
-
-/**
- * The download that the pin's selector gives the answers: the target of the
- * family, or the reasons of its refusal. The page then checks the whole
- * choice set against the snapshot (snapshot-matrix.spec.js).
+ * The download that the pin gives the answers: the target of the selector of
+ * their family, unless the selector or a refusal of the target refuses them,
+ * with the reasons. snapshot-matrix.spec.js compares the contract with the
+ * snapshot itself.
  *
  * @param {Record<string, string>} values
  */
 function expectedDownload(values) {
-  const family = pin.families[download.familyFor(values.platform)];
+  const familyId = download.familyFor(values.platform);
+  const family = pin.families[familyId];
   const key =
-    family === pin.families[download.ECS]
+    familyId === download.ECS
       ? "[]"
       : JSON.stringify([values.platform, values.regions, values.storage]);
   const entry = family.selector.find(
     (/** @type {{ key: string }} */ e) => e.key === key
   );
   if (!entry) return { none: "no row" };
-  return entry.target
-    ? { bundle: entry.target }
-    : { none: (entry.refused ?? []).join(" ") };
+  if (!entry.target) return { none: (entry.refused ?? []).join(" ") };
+  const refused = family.targets[entry.target].refusals.filter(
+    (/** @type {{ when: Record<string, unknown> }} */ r) => {
+      const answers = download.refusalAnswers(familyId, r.when);
+      return (
+        answers !== undefined &&
+        Object.entries(answers).every(([k, v]) => values[k] === v)
+      );
+    }
+  );
+  // Amazon ECS has a row for each region count: a refused one is None there.
+  const row = refused.find(
+    (/** @type {{ when: Record<string, unknown> }} */ r) =>
+      familyId === download.ECS && Object.keys(r.when).join() === "regions"
+  );
+  if (row) return { none: row.reasons.join(" ") };
+  return refused.length > 0
+    ? {
+        none: refused
+          .map((/** @type {{ reasons: string[] }} */ r) => r.reasons.join(" "))
+          .join(" "),
+      }
+    : { bundle: entry.target };
 }
 
 /**
@@ -734,11 +728,23 @@ describe("the Markdown interview", () => {
       "When the row says **None**, or the platform has no row, there is no download."
     );
     expect(reader.result).not.toMatch(/\.zip\b/);
-    for (const row of reader.downloads) {
+    for (const row of reader.downloads.rows) {
       expect(row.bundle ? row.text : row.text.length).toBeTruthy();
     }
-    expect(reader.downloads.some((r) => r.bundle)).toBe(true);
-    expect(reader.downloads.some((r) => !r.bundle)).toBe(true);
+    expect(reader.downloads.rows.some((r) => r.bundle)).toBe(true);
+    expect(reader.downloads.rows.some((r) => !r.bundle)).toBe(true);
+    // Amazon ECS bundles are for one region.
+    expect(reader.downloads.of({ platform: "ecs", regions: "2" })).toEqual({
+      none: expect.stringContaining("Two or more regions are a runbook"),
+    });
+    expect(
+      reader.downloads.of({
+        platform: "eks",
+        regions: "1",
+        storage: "search",
+        signIn: "builtin",
+      })
+    ).toEqual({ none: expect.stringContaining("management-plane-needs-oidc") });
   });
 
   it("offers no download while no snapshot is published", () => {
@@ -832,7 +838,7 @@ describe("an agent that follows the Markdown interview", () => {
         want.resolution,
       ]);
       expect([choices, link(reader, chosen)]).toEqual([choices, want.link]);
-      expect([choices, downloadOf(reader, values)]).toEqual([
+      expect([choices, reader.downloads.of(values)]).toEqual([
         choices,
         expectedDownload(want.resolution.values),
       ]);
