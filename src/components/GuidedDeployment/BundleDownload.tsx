@@ -70,7 +70,7 @@ function useSnapshot(url: string): SnapshotState {
 
 function blobFetcher(url: string) {
   return async (digest: string) => {
-    const response = await fetch(`${url}blobs/${digest}`);
+    const response = await fetch(`${url}${download.blobPath(digest)}`);
     if (!response.ok) {
       throw new Error(`file ${digest} is missing (HTTP ${response.status})`);
     }

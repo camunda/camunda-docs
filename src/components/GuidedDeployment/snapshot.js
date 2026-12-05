@@ -29,7 +29,7 @@ const {
   zip,
   unzip,
 } = require("./bundle");
-const { compatibility, pinOf, SNAPSHOT_PATH } = require("./download");
+const { compatibility, pinOf, blobPath, SNAPSHOT_PATH } = require("./download");
 
 const ROOT = path.join(__dirname, "../../..");
 const PIN_FILE = path.join(__dirname, "snapshot.pin.json");
@@ -242,7 +242,7 @@ function unpack({ name, manifestBytes, manifest, blobs }, dir = STATIC_DIR) {
   fs.writeFileSync(path.join(target, "manifest.json"), manifestBytes);
   for (const digest of namedBlobs(manifest)) {
     const data = blobs.get(digest);
-    if (data) fs.writeFileSync(path.join(target, "blobs", digest), data);
+    if (data) fs.writeFileSync(path.join(target, blobPath(digest)), data);
   }
   return target;
 }
@@ -273,14 +273,17 @@ async function verifyUnpacked(pin, dir = STATIC_DIR) {
     fs.readFileSync(path.join(target, "manifest.json"))
   );
   const manifest = await loadManifest(manifestBytes, pin.manifestSha256);
-  const blobDir = path.join(target, "blobs");
-  const present = new Set(fs.readdirSync(blobDir));
+  const present = new Set(
+    fs
+      .readdirSync(path.join(target, "blobs"))
+      .map((file) => file.replace(/\.bin$/, ""))
+  );
   const named = namedBlobs(manifest);
   const problems = await problemsOf(
     manifest,
     (d) =>
       present.has(d)
-        ? new Uint8Array(fs.readFileSync(path.join(blobDir, d)))
+        ? new Uint8Array(fs.readFileSync(path.join(target, blobPath(d))))
         : undefined,
     pin
   );

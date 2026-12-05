@@ -674,12 +674,15 @@ describe("the snapshot in the build", () => {
     const out = path.join(dir, "static");
     const target = snapshot.unpack(verified, out);
     const [digest] = manifest.sets.s1[1].slice(2);
-    fs.writeFileSync(path.join(target, "blobs", digest), "#!/bin/bash\n");
+    fs.writeFileSync(
+      path.join(target, download.blobPath(digest)),
+      "#!/bin/bash\n"
+    );
     const extra = "0".repeat(64);
-    fs.writeFileSync(path.join(target, "blobs", extra), "x");
+    fs.writeFileSync(path.join(target, download.blobPath(extra)), "x");
     const other =
       manifest.bundles["camunda-8.11-aws-ecs-cluster-aaaa"].files[0][2];
-    fs.rmSync(path.join(target, "blobs", other));
+    fs.rmSync(path.join(target, download.blobPath(other)));
     const error = await snapshot.verifyUnpacked(pin, out).catch((e) => e);
     expect(error.message).toMatch(`blob ${digest} does not match its sha256`);
     expect(error.message).toMatch(`blob ${other} is missing`);
