@@ -52,6 +52,38 @@ Treat these ranges as planning inputs rather than fixed prices. The following fa
 
 Involve your SMEs early. ProcessOS Harness changes their role from main contributor to reviewer, which reduces their total effort, but they still need to be available at the review gates in each phase. A project stalls when a review cycle has no reviewer.
 
+## Use ProcessOS as a team
+
+With ProcessOS, several builders can work on one project.
+
+ProcessOS Harness has no separate team feature. Use the setup in this section as the recommended practice. For the components of a project, see [the main components of ProcessOS Harness](../overview.md#understand-the-main-components).
+
+Builders can't work in parallel on one project. They hand over work through the Git project.
+
+### Set up a ProcessOS project
+
+The first builder completes these steps:
+
+1. Installs ProcessOS Harness and runs `/process-os-governance-start`, which starts the governance process. See [install ProcessOS Harness](../installation.md).
+1. Shares the Git project details and the process instance key of the governance process with the other builders.
+
+Each additional builder completes these steps:
+
+1. Installs the ProcessOS Harness bundle that fits their AI coding agent. See [install ProcessOS Harness](../installation.md).
+1. Clones the Git repository shared by the first builder.
+1. Launches their AI coding agent in the project folder and selects a smart model, for example Opus or a similar model.
+1. Runs `/process-os-governance-start`.
+1. Enters the cluster type and the `c8ctl` profile name when the agent asks.
+1. Selects the process instance with the shared key.
+
+All builders share files through Git. Pull before you start working, and push what you change, with your team's normal branch and review process.
+
+### Understand what the governance cluster shares
+
+The governance cluster shares the project state with every builder: the current phase, milestones, and open jobs. SMEs answer review questions in Camunda Tasklist.
+
+The governance cluster doesn't share project files. Generated artifacts and collected feedback are files in each builder's clone. They reach the other builders only through Git.
+
 ## Next steps
 
 1. [Understand the builder workspace](builder-workspace.md).
