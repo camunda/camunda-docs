@@ -560,6 +560,31 @@ test("a choice set without a bundle gets the reasons and no download", async ({
   );
 });
 
+test("the result contract for AI agents sends to the download section only for a row with a bundle", async ({
+  page,
+}) => {
+  const markdown = await page.request.get(`${BASE}your-architecture.md`);
+  expect(markdown.status()).toBe(200);
+  const text = await markdown.text();
+  const downloads = text.slice(text.indexOf("#### Downloads"));
+  expect(downloads).toContain(
+    "self-managed/reference-architecture/guided/your-architecture.md#download-your-bundle)"
+  );
+  expect(downloads).toMatch(
+    /^\| `eks` +\| `1` +\| `search` +\| `eks-single-region` /m
+  );
+  expect(downloads).toMatch(
+    /^\| `ec2` +\| `1` +\| `search` +\| None +\| aws-ec2-single-region: Amazon EC2 is not Kubernetes\./m
+  );
+  expect(downloads).toMatch(
+    /^\| `ecs` +\| Any +\| Any +\| `ecs-single-region` /m
+  );
+  // The section that the contract links to.
+  await start(page, "your-architecture/");
+  await expect(page.locator("h2#download-your-bundle")).toBeVisible();
+  await expect(page.locator("[data-guided-download]")).toBeVisible();
+});
+
 test("a manifest that isn't the pinned one offers no download", async ({
   page,
 }) => {
