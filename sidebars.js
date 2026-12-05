@@ -1945,6 +1945,26 @@ module.exports = {
         "self-managed/reference-architecture/kubernetes",
         "self-managed/reference-architecture/containers",
         "self-managed/reference-architecture/manual",
+        {
+          type: "category",
+          label: "Find your architecture",
+          link: {
+            type: "doc",
+            id: "self-managed/reference-architecture/guided/guided-deployment",
+          },
+          items: [
+            "self-managed/reference-architecture/guided/capabilities",
+            "self-managed/reference-architecture/guided/users",
+            "self-managed/reference-architecture/guided/sign-in",
+            "self-managed/reference-architecture/guided/availability",
+            "self-managed/reference-architecture/guided/retention",
+            "self-managed/reference-architecture/guided/operations",
+            "self-managed/reference-architecture/guided/recommendation",
+            "self-managed/reference-architecture/guided/platform",
+            "self-managed/reference-architecture/guided/technical-options",
+            "self-managed/reference-architecture/guided/your-architecture",
+          ],
+        },
       ],
     },
     {

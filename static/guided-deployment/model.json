@@ -1,0 +1,5627 @@
+{
+  "title": "Find your architecture for Camunda 8 Self-Managed: model",
+  "description": "Every step, page, question, option, default, recommendation, and rule of Find your architecture, and the component graph that derives an architecture from the answers, generated from the sources that the interactive pages use. Validate choices with the choices schema, and open them with a link to the Your architecture page.",
+  "version": 2,
+  "camunda": "8.11",
+  "docsVersion": "next",
+  "source": "https://github.com/camunda/camunda-docs/blob/main/src/components/GuidedDeployment/",
+  "docs": "/docs/next/self-managed/reference-architecture/guided/guided-deployment/",
+  "choicesSchema": "/guided-deployment/choices.schema.json",
+  "link": {
+    "page": "your-architecture",
+    "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/",
+    "keys": [
+      "tasks",
+      "monitor",
+      "analyze",
+      "design",
+      "connect",
+      "users",
+      "signIn",
+      "availability",
+      "retention",
+      "operations",
+      "provider",
+      "platform",
+      "regions",
+      "zones",
+      "network",
+      "link",
+      "storage",
+      "backup",
+      "tls",
+      "managementPlane"
+    ],
+    "legacyKeys": {
+      "cloud": {
+        "key": "provider"
+      },
+      "compute": {
+        "key": "platform"
+      },
+      "vpc": {
+        "key": "network"
+      },
+      "auth": {
+        "key": "signIn",
+        "values": {
+          "basic": "builtin",
+          "oidc": "oidc"
+        }
+      },
+      "storage": {
+        "values": {
+          "aurora": "rdbms",
+          "opensearch": "search"
+        }
+      },
+      "managementPlane": {
+        "values": {
+          "deploy": "hub"
+        }
+      },
+      "zones": {
+        "values": {
+          "3-3": "4-4",
+          "3-3-1": "2-2-1"
+        }
+      }
+    },
+    "example": "/docs/next/self-managed/reference-architecture/guided/your-architecture/?connect=yes&operations=containers"
+  },
+  "semantics": [
+    "Choices are an object from question id to option id. The question id is also the query string key of a link, and the option id its value.",
+    "The engine resolves the questions in questionOrder. A rule only looks at the answers to earlier questions.",
+    "An answer applies when it is chosen, or else when it's the only enabled option, or else the first enabled option that earlier answers recommend (defaultWhen), or else the default of an enabled option. A question without such an answer is unset.",
+    "appliesWhen: the question is asked only when the condition holds. An unset question in a condition counts as holding.",
+    "requires: the option is disabled unless `needs` holds. With `when`, only while `when` holds, and an unset question in `when` counts as not holding. An unset question in `needs` counts as holding.",
+    "excludes: while this option applies, the named options of a later question are disabled.",
+    "unavailable: the option can't be chosen.",
+    "nearest: when a chosen option is disabled by a change, the first enabled option in its nearest list replaces it and counts as chosen. Without one, the choice is dropped with its reason, and the question falls back to its recommendation, default, or only option. Unknown keys and values are ignored.",
+    "The graph derives the architecture from the answers that apply: a component is part of it when one of its selectedWhen conditions holds, and a dependency when both ends are. Every derived component names the rules that selected it.",
+    "A reference architecture matches when its platform, region count, and secondary storage match the answers. Without one, the nearest references on the same platform are listed, and every reference lists the gaps between what it deploys and the architecture.",
+    "Keys of the infrastructure-first guided deployment (legacy) are translated when a link holds them."
+  ],
+  "questionOrder": [
+    "tasks",
+    "monitor",
+    "analyze",
+    "design",
+    "connect",
+    "users",
+    "signIn",
+    "availability",
+    "retention",
+    "operations",
+    "provider",
+    "platform",
+    "regions",
+    "zones",
+    "network",
+    "link",
+    "storage",
+    "backup",
+    "tls",
+    "managementPlane"
+  ],
+  "steps": [
+    {
+      "id": "capabilities",
+      "title": "Capabilities",
+      "phase": "discover",
+      "page": "capabilities",
+      "label": "What should Camunda do for your business?",
+      "always": [
+        "Automate processes"
+      ],
+      "questions": [
+        "tasks",
+        "monitor",
+        "analyze",
+        "design",
+        "connect"
+      ]
+    },
+    {
+      "id": "users",
+      "title": "Users",
+      "phase": "discover",
+      "page": "users",
+      "questions": [
+        "users"
+      ]
+    },
+    {
+      "id": "sign-in",
+      "title": "Sign-in",
+      "phase": "discover",
+      "page": "sign-in",
+      "questions": [
+        "signIn"
+      ]
+    },
+    {
+      "id": "availability",
+      "title": "Availability",
+      "phase": "discover",
+      "page": "availability",
+      "questions": [
+        "availability"
+      ]
+    },
+    {
+      "id": "retention",
+      "title": "Retention",
+      "phase": "discover",
+      "page": "retention",
+      "questions": [
+        "retention"
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "Operations",
+      "phase": "discover",
+      "page": "operations",
+      "questions": [
+        "operations"
+      ]
+    },
+    {
+      "id": "recommendation",
+      "title": "Recommendation",
+      "phase": "recommend",
+      "page": "recommendation",
+      "questions": []
+    },
+    {
+      "id": "platform",
+      "title": "Platform",
+      "phase": "platform",
+      "page": "platform",
+      "questions": [
+        "provider",
+        "platform"
+      ]
+    },
+    {
+      "id": "technical-options",
+      "title": "Technical options",
+      "phase": "refine",
+      "page": "technical-options",
+      "questions": [
+        "regions",
+        "zones",
+        "network",
+        "link",
+        "storage",
+        "backup",
+        "tls",
+        "managementPlane"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Find your architecture",
+      "url": "/docs/next/self-managed/reference-architecture/guided/guided-deployment/"
+    },
+    {
+      "id": "capabilities",
+      "title": "Capabilities",
+      "url": "/docs/next/self-managed/reference-architecture/guided/capabilities/",
+      "step": "capabilities"
+    },
+    {
+      "id": "users",
+      "title": "Users",
+      "url": "/docs/next/self-managed/reference-architecture/guided/users/",
+      "step": "users"
+    },
+    {
+      "id": "sign-in",
+      "title": "Sign-in",
+      "url": "/docs/next/self-managed/reference-architecture/guided/sign-in/",
+      "step": "sign-in"
+    },
+    {
+      "id": "availability",
+      "title": "Availability",
+      "url": "/docs/next/self-managed/reference-architecture/guided/availability/",
+      "step": "availability"
+    },
+    {
+      "id": "retention",
+      "title": "Retention",
+      "url": "/docs/next/self-managed/reference-architecture/guided/retention/",
+      "step": "retention"
+    },
+    {
+      "id": "operations",
+      "title": "Operations",
+      "url": "/docs/next/self-managed/reference-architecture/guided/operations/",
+      "step": "operations"
+    },
+    {
+      "id": "recommendation",
+      "title": "Recommendation",
+      "url": "/docs/next/self-managed/reference-architecture/guided/recommendation/",
+      "step": "recommendation"
+    },
+    {
+      "id": "platform",
+      "title": "Platform",
+      "url": "/docs/next/self-managed/reference-architecture/guided/platform/",
+      "step": "platform"
+    },
+    {
+      "id": "technical-options",
+      "title": "Technical options",
+      "url": "/docs/next/self-managed/reference-architecture/guided/technical-options/",
+      "step": "technical-options"
+    },
+    {
+      "id": "your-architecture",
+      "title": "Your architecture",
+      "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/"
+    }
+  ],
+  "questions": [
+    {
+      "id": "tasks",
+      "queryKey": "tasks",
+      "kind": "toggle",
+      "step": "capabilities",
+      "page": "capabilities",
+      "label": "People work on tasks in the processes",
+      "concepts": [
+        {
+          "label": "Tasklist",
+          "url": "/docs/next/components/tasklist/introduction-to-tasklist/"
+        }
+      ],
+      "default": "no",
+      "options": [
+        {
+          "id": "no",
+          "label": "No",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "yes",
+          "label": "Yes",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "monitor",
+      "queryKey": "monitor",
+      "kind": "toggle",
+      "step": "capabilities",
+      "page": "capabilities",
+      "label": "Operations teams monitor and troubleshoot running processes",
+      "concepts": [
+        {
+          "label": "Operate",
+          "url": "/docs/next/components/operate/operate-introduction/"
+        }
+      ],
+      "default": "no",
+      "options": [
+        {
+          "id": "no",
+          "label": "No",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "yes",
+          "label": "Yes",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "analyze",
+      "queryKey": "analyze",
+      "kind": "toggle",
+      "step": "capabilities",
+      "page": "capabilities",
+      "label": "Analysts analyze process performance and build reports",
+      "concepts": [
+        {
+          "label": "Optimize",
+          "url": "/docs/next/components/optimize/what-is-optimize/"
+        }
+      ],
+      "default": "no",
+      "options": [
+        {
+          "id": "no",
+          "label": "No",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "yes",
+          "label": "Yes",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "queryKey": "design",
+      "kind": "toggle",
+      "step": "capabilities",
+      "page": "capabilities",
+      "label": "Teams design processes in the browser and manage clusters centrally",
+      "concepts": [
+        {
+          "label": "Camunda Hub",
+          "url": "/docs/next/components/hub/camunda-hub/"
+        }
+      ],
+      "default": "no",
+      "options": [
+        {
+          "id": "no",
+          "label": "No",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "yes",
+          "label": "Yes",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "connect",
+      "queryKey": "connect",
+      "kind": "toggle",
+      "step": "capabilities",
+      "page": "capabilities",
+      "label": "Processes connect to external systems, such as REST APIs or queues",
+      "concepts": [
+        {
+          "label": "Connectors",
+          "url": "/docs/next/components/connectors/introduction-to-connectors/"
+        }
+      ],
+      "default": "no",
+      "options": [
+        {
+          "id": "no",
+          "label": "No",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "yes",
+          "label": "Yes",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "users",
+      "queryKey": "users",
+      "kind": "choice",
+      "step": "users",
+      "page": "users",
+      "label": "Who uses Camunda?",
+      "default": "team",
+      "options": [
+        {
+          "id": "team",
+          "label": "Your development and operations teams",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "organization",
+          "label": "People across your organization",
+          "description": "Such as business users who work on tasks.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "external",
+          "label": "Customers or partners, through your own applications",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "signIn",
+      "queryKey": "signIn",
+      "kind": "choice",
+      "step": "sign-in",
+      "page": "sign-in",
+      "label": "How do people and applications sign in?",
+      "concepts": [
+        {
+          "label": "How identity works in Camunda",
+          "url": "/docs/next/self-managed/components/identity/how-identity-works/"
+        }
+      ],
+      "default": "builtin",
+      "options": [
+        {
+          "id": "builtin",
+          "label": "Users that Camunda manages",
+          "description": "Basic authentication, with users and groups in Admin.",
+          "default": true,
+          "rules": [
+            "signIn.builtin.requires.analyze+design"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "oidc",
+          "label": "Your organization's identity provider",
+          "description": "OpenID Connect (OIDC), such as Microsoft Entra ID or Okta.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "users": [
+                "organization",
+                "external"
+              ]
+            },
+            {
+              "tasks": [
+                "yes"
+              ]
+            }
+          ],
+          "rules": [
+            "signIn.oidc.recommends.0",
+            "signIn.oidc.recommends.1"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "keycloak",
+          "label": "Keycloak",
+          "description": "Management Identity integrates with Keycloak directly. You run Keycloak.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "analyze": [
+                "yes"
+              ]
+            },
+            {
+              "design": [
+                "yes"
+              ]
+            }
+          ],
+          "rules": [
+            "signIn.keycloak.recommends.0",
+            "signIn.keycloak.recommends.1"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "availability",
+      "queryKey": "availability",
+      "kind": "choice",
+      "step": "availability",
+      "page": "availability",
+      "label": "What must happen when a whole cloud region fails?",
+      "concepts": [
+        {
+          "label": "Multi-region resilience",
+          "url": "/docs/next/self-managed/concepts/multi-region/resilience-tiers/"
+        }
+      ],
+      "default": "standard",
+      "options": [
+        {
+          "id": "standard",
+          "label": "Restore within hours",
+          "description": "Losing minutes to hours of data is acceptable. Zone failures don't interrupt processing.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "critical",
+          "label": "Recover in about 15 minutes, with no data loss",
+          "description": "Business critical. An operator runs the failover.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "continuous",
+          "label": "Keep processing without an operator",
+          "description": "Processing continues through the loss of a region.",
+          "default": false,
+          "nearest": [
+            "critical"
+          ],
+          "rules": [
+            "availability.continuous.requires.analyze",
+            "availability.continuous.nearest"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "retention",
+      "queryKey": "retention",
+      "kind": "choice",
+      "step": "retention",
+      "page": "retention",
+      "label": "How long do you keep the history of finished processes?",
+      "concepts": [
+        {
+          "label": "Data retention",
+          "url": "/docs/next/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention/"
+        }
+      ],
+      "default": "weeks",
+      "options": [
+        {
+          "id": "weeks",
+          "label": "Days or weeks",
+          "description": "Long enough to operate and troubleshoot.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "years",
+          "label": "Months or years",
+          "description": "For audits, compliance, or reporting.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "queryKey": "operations",
+      "kind": "choice",
+      "step": "operations",
+      "page": "operations",
+      "label": "How does your team prefer to run software?",
+      "concepts": [
+        {
+          "label": "Kubernetes reference architecture",
+          "url": "/docs/next/self-managed/reference-architecture/kubernetes/"
+        },
+        {
+          "label": "Containers reference architecture",
+          "url": "/docs/next/self-managed/reference-architecture/containers/"
+        },
+        {
+          "label": "Manual reference architecture",
+          "url": "/docs/next/self-managed/reference-architecture/manual/"
+        }
+      ],
+      "default": "kubernetes",
+      "options": [
+        {
+          "id": "kubernetes",
+          "label": "On Kubernetes",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "openshift",
+          "label": "On Red Hat OpenShift",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "containers",
+          "label": "In managed containers, without Kubernetes",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "vms",
+          "label": "On virtual machines",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "queryKey": "provider",
+      "kind": "choice",
+      "step": "platform",
+      "page": "platform",
+      "label": "Which cloud provider do you use?",
+      "default": "aws",
+      "options": [
+        {
+          "id": "aws",
+          "label": "Amazon Web Services (AWS)",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "azure",
+          "label": "Microsoft Azure",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "gcp",
+          "label": "Google Cloud",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "queryKey": "platform",
+      "kind": "choice",
+      "step": "platform",
+      "page": "platform",
+      "label": "Where does Camunda run?",
+      "default": "eks",
+      "options": [
+        {
+          "id": "eks",
+          "label": "Amazon EKS",
+          "description": "Kubernetes, with the Helm chart.",
+          "default": true,
+          "recommendedWhen": [
+            {
+              "provider": [
+                "aws"
+              ],
+              "operations": [
+                "kubernetes"
+              ]
+            }
+          ],
+          "nearest": [
+            "aks",
+            "gke"
+          ],
+          "rules": [
+            "platform.eks.requires.provider",
+            "platform.eks.recommends.0",
+            "platform.eks.nearest"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "rosa",
+          "label": "Red Hat OpenShift Service on AWS (ROSA)",
+          "description": "OpenShift with hosted control planes, with the Helm chart.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "provider": [
+                "aws"
+              ],
+              "operations": [
+                "openshift"
+              ]
+            }
+          ],
+          "nearest": [
+            "eks",
+            "aks",
+            "gke"
+          ],
+          "rules": [
+            "platform.rosa.requires.provider",
+            "platform.rosa.recommends.0",
+            "platform.rosa.nearest"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "ecs",
+          "label": "Amazon ECS with Fargate",
+          "description": "Containers without operating Kubernetes.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "provider": [
+                "aws"
+              ],
+              "operations": [
+                "containers"
+              ]
+            }
+          ],
+          "nearest": [
+            "eks",
+            "aks",
+            "gke"
+          ],
+          "rules": [
+            "platform.ecs.requires.provider",
+            "platform.ecs.requires.analyze",
+            "platform.ecs.recommends.0",
+            "platform.ecs.nearest"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "ec2",
+          "label": "Amazon EC2",
+          "description": "Virtual machines, with the Camunda application.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "provider": [
+                "aws"
+              ],
+              "operations": [
+                "vms"
+              ]
+            }
+          ],
+          "nearest": [
+            "ecs",
+            "eks",
+            "aks",
+            "gke"
+          ],
+          "rules": [
+            "platform.ec2.requires.provider",
+            "platform.ec2.requires.analyze+design",
+            "platform.ec2.recommends.0",
+            "platform.ec2.nearest"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "aks",
+          "label": "Azure Kubernetes Service (AKS)",
+          "description": "Kubernetes, with the Helm chart.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "provider": [
+                "azure"
+              ]
+            }
+          ],
+          "nearest": [
+            "eks",
+            "gke"
+          ],
+          "rules": [
+            "platform.aks.requires.provider",
+            "platform.aks.recommends.0",
+            "platform.aks.nearest"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "gke",
+          "label": "Google Kubernetes Engine (GKE)",
+          "description": "Kubernetes, with the Helm chart.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "provider": [
+                "gcp"
+              ]
+            }
+          ],
+          "nearest": [
+            "eks",
+            "aks"
+          ],
+          "rules": [
+            "platform.gke.requires.provider",
+            "platform.gke.recommends.0",
+            "platform.gke.nearest"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "regions",
+      "queryKey": "regions",
+      "kind": "choice",
+      "step": "technical-options",
+      "page": "technical-options",
+      "label": "How many regions does the Orchestration Cluster span?",
+      "concepts": [
+        {
+          "label": "Multi-region resilience",
+          "url": "/docs/next/self-managed/concepts/multi-region/resilience-tiers/"
+        }
+      ],
+      "default": "1",
+      "options": [
+        {
+          "id": "1",
+          "label": "One region, three availability zones",
+          "description": "Survives the loss of a zone. Restore from backups after the loss of a region.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "2",
+          "label": "Two regions",
+          "description": "Dual-region: recovery in about 15 minutes after a region loss, with a manual failover.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "availability": [
+                "critical"
+              ]
+            }
+          ],
+          "nearest": [
+            "1"
+          ],
+          "rules": [
+            "regions.2.requires.platform",
+            "regions.2.requires.design.when.platform",
+            "regions.2.recommends.0",
+            "regions.2.nearest"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "3",
+          "label": "Three regions",
+          "description": "Multi-region RDBMS: processing continues through the loss of a region.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "availability": [
+                "continuous"
+              ]
+            }
+          ],
+          "nearest": [
+            "2",
+            "1"
+          ],
+          "rules": [
+            "regions.3.requires.analyze",
+            "regions.3.requires.platform",
+            "regions.3.recommends.0",
+            "regions.3.nearest"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "zones",
+      "queryKey": "zones",
+      "kind": "choice",
+      "step": "technical-options",
+      "page": "technical-options",
+      "label": "How are brokers and replicas laid out over the regions?",
+      "default": "2-2-1",
+      "options": [
+        {
+          "id": "1-zone",
+          "label": "Three brokers, three replicas",
+          "description": "A single region, spread over three availability zones.",
+          "default": false,
+          "rules": [
+            "zones.1-zone.requires.regions"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "4-4",
+          "label": "Two regions: 4-4",
+          "description": "Eight brokers, four in each region. Each region holds a full copy of the data.",
+          "default": false,
+          "rules": [
+            "zones.4-4.requires.regions"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "2-2-1",
+          "label": "Three regions: six brokers, replicas 2-2-1",
+          "description": "Two brokers in each region. Two replicas of every partition in each database region and one in the third, replication factor 5, so no region holds half of the replicas.",
+          "default": true,
+          "rules": [
+            "zones.2-2-1.requires.regions"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "queryKey": "network",
+      "kind": "choice",
+      "step": "technical-options",
+      "page": "technical-options",
+      "label": "Where does the network come from?",
+      "appliesWhen": {
+        "platform": [
+          "eks",
+          "rosa",
+          "ecs",
+          "ec2",
+          "aks"
+        ]
+      },
+      "notApplicableReason": "Only with a Terraform reference architecture: on GKE, you bring the cluster and its network",
+      "rule": "network.appliesWhen",
+      "default": "create",
+      "options": [
+        {
+          "id": "create",
+          "label": "Create the network",
+          "description": "The reference architecture creates it.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "existing",
+          "label": "Use an existing network",
+          "description": "You deploy into a landing zone with its own address plan, routing, and egress. Adapt the network part of the reference architecture.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "link",
+      "queryKey": "link",
+      "kind": "choice",
+      "step": "technical-options",
+      "page": "technical-options",
+      "label": "How do the regions connect?",
+      "appliesWhen": {
+        "regions": [
+          "2",
+          "3"
+        ],
+        "platform": [
+          "eks",
+          "rosa",
+          "ecs"
+        ]
+      },
+      "notApplicableReason": "Only with two or more regions",
+      "rule": "link.appliesWhen",
+      "default": "peering",
+      "options": [
+        {
+          "id": "peering",
+          "label": "VPC peering",
+          "description": "Two regions, connected directly.",
+          "default": true,
+          "nearest": [
+            "tgw"
+          ],
+          "rules": [
+            "link.peering.requires.regions",
+            "link.peering.nearest"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "tgw",
+          "label": "Transit gateway",
+          "description": "A hub-and-spoke network, for three regions or an existing transit gateway.",
+          "default": false,
+          "nearest": [
+            "peering"
+          ],
+          "rules": [
+            "link.tgw.requires.platform.when.regions",
+            "link.tgw.nearest"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "queryKey": "storage",
+      "kind": "choice",
+      "step": "technical-options",
+      "page": "technical-options",
+      "label": "Which secondary storage does the Orchestration Cluster use?",
+      "concepts": [
+        {
+          "label": "Secondary storage",
+          "url": "/docs/next/self-managed/concepts/secondary-storage/"
+        }
+      ],
+      "default": "search",
+      "options": [
+        {
+          "id": "search",
+          "label": "Elasticsearch or OpenSearch",
+          "description": "Search-heavy, filter-heavy, and analytics-heavy workloads. Optimize uses it too.",
+          "default": true,
+          "nearest": [
+            "rdbms"
+          ],
+          "rules": [
+            "storage.search.requires.regions",
+            "storage.search.requires.platform",
+            "storage.search.nearest"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "rdbms",
+          "label": "A relational database (RDBMS)",
+          "description": "Relational operations and moderate query workloads. Optimize still needs Elasticsearch or OpenSearch.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "regions": [
+                "3"
+              ]
+            }
+          ],
+          "nearest": [
+            "search"
+          ],
+          "rules": [
+            "storage.rdbms.requires.platform.when.regions",
+            "storage.rdbms.recommends.0",
+            "storage.rdbms.nearest"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "queryKey": "backup",
+      "kind": "choice",
+      "step": "technical-options",
+      "page": "technical-options",
+      "label": "Do you create a backup bucket?",
+      "concepts": [
+        {
+          "label": "Backup and restore",
+          "url": "/docs/next/self-managed/operational-guides/backup-restore/backup-and-restore/"
+        }
+      ],
+      "default": "create",
+      "options": [
+        {
+          "id": "create",
+          "label": "Create a backup bucket",
+          "description": "Camunda writes its backups to object storage and restores from there.",
+          "default": true,
+          "rules": [],
+          "disabledBy": []
+        },
+        {
+          "id": "none",
+          "label": "No backup bucket",
+          "description": "You can't restore after losing data or a region.",
+          "default": false,
+          "rules": [],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "tls",
+      "queryKey": "tls",
+      "kind": "choice",
+      "step": "technical-options",
+      "page": "technical-options",
+      "label": "How do users reach the web applications and APIs?",
+      "default": "http",
+      "options": [
+        {
+          "id": "https",
+          "label": "HTTPS with your certificate and domain",
+          "description": "A certificate and a DNS name that you control.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "users": [
+                "organization",
+                "external"
+              ]
+            },
+            {
+              "tasks": [
+                "yes"
+              ]
+            }
+          ],
+          "rules": [
+            "tls.https.recommends.0",
+            "tls.https.recommends.1"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "http",
+          "label": "Without a domain",
+          "description": "Plain HTTP or port forwarding. Suited to an evaluation only.",
+          "default": true,
+          "nearest": [
+            "https"
+          ],
+          "rules": [
+            "tls.http.requires.signIn.when.platform",
+            "tls.http.nearest"
+          ],
+          "disabledBy": []
+        }
+      ]
+    },
+    {
+      "id": "managementPlane",
+      "queryKey": "managementPlane",
+      "kind": "choice",
+      "step": "technical-options",
+      "page": "technical-options",
+      "label": "What does the management plane hold?",
+      "concepts": [
+        {
+          "label": "Management plane",
+          "url": "/docs/next/self-managed/reference-architecture/reference-architecture/#camunda-hub"
+        }
+      ],
+      "default": "none",
+      "options": [
+        {
+          "id": "none",
+          "label": "No management plane",
+          "description": "The Orchestration Cluster manages its own access in Admin.",
+          "default": true,
+          "rules": [
+            "managementPlane.none.requires.analyze+design"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "identity",
+          "label": "Management Identity only",
+          "description": "For Optimize.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "analyze": [
+                "yes"
+              ]
+            }
+          ],
+          "nearest": [
+            "hub"
+          ],
+          "rules": [
+            "managementPlane.identity.requires.analyze",
+            "managementPlane.identity.requires.design",
+            "managementPlane.identity.recommends.0",
+            "managementPlane.identity.nearest"
+          ],
+          "disabledBy": []
+        },
+        {
+          "id": "hub",
+          "label": "Camunda Hub and Management Identity",
+          "description": "One management plane for several Orchestration Clusters.",
+          "default": false,
+          "recommendedWhen": [
+            {
+              "design": [
+                "yes"
+              ]
+            }
+          ],
+          "nearest": [
+            "identity"
+          ],
+          "rules": [
+            "managementPlane.hub.requires.signIn",
+            "managementPlane.hub.requires.platform",
+            "managementPlane.hub.requires.regions.when.platform",
+            "managementPlane.hub.recommends.0",
+            "managementPlane.hub.nearest"
+          ],
+          "disabledBy": []
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "signIn.builtin.requires.analyze+design",
+      "kind": "requires",
+      "question": "signIn",
+      "option": "builtin",
+      "needs": {
+        "analyze": [
+          "no"
+        ],
+        "design": [
+          "no"
+        ]
+      },
+      "reason": "Optimize and Camunda Hub sign in through Management Identity, which needs Keycloak or an OIDC provider"
+    },
+    {
+      "id": "signIn.oidc.recommends.0",
+      "kind": "recommends",
+      "question": "signIn",
+      "option": "oidc",
+      "condition": {
+        "users": [
+          "organization",
+          "external"
+        ]
+      },
+      "reason": "Recommended with People across your organization or Customers or partners, through your own applications"
+    },
+    {
+      "id": "signIn.oidc.recommends.1",
+      "kind": "recommends",
+      "question": "signIn",
+      "option": "oidc",
+      "condition": {
+        "tasks": [
+          "yes"
+        ]
+      },
+      "reason": "Recommended with Human tasks"
+    },
+    {
+      "id": "signIn.keycloak.recommends.0",
+      "kind": "recommends",
+      "question": "signIn",
+      "option": "keycloak",
+      "condition": {
+        "analyze": [
+          "yes"
+        ]
+      },
+      "reason": "Recommended with Analyze and report"
+    },
+    {
+      "id": "signIn.keycloak.recommends.1",
+      "kind": "recommends",
+      "question": "signIn",
+      "option": "keycloak",
+      "condition": {
+        "design": [
+          "yes"
+        ]
+      },
+      "reason": "Recommended with Design and manage centrally"
+    },
+    {
+      "id": "availability.continuous.requires.analyze",
+      "kind": "requires",
+      "question": "availability",
+      "option": "continuous",
+      "needs": {
+        "analyze": [
+          "no"
+        ]
+      },
+      "reason": "Optimize isn't available when processing continues through a region loss: that needs relational secondary storage, and Optimize requires Elasticsearch or OpenSearch"
+    },
+    {
+      "id": "availability.continuous.nearest",
+      "kind": "nearest",
+      "question": "availability",
+      "option": "continuous",
+      "nearest": [
+        "critical"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Recover in about 15 minutes, with no data loss"
+    },
+    {
+      "id": "platform.eks.requires.provider",
+      "kind": "requires",
+      "question": "platform",
+      "option": "eks",
+      "needs": {
+        "provider": [
+          "aws"
+        ]
+      },
+      "reason": "Runs on AWS"
+    },
+    {
+      "id": "platform.eks.recommends.0",
+      "kind": "recommends",
+      "question": "platform",
+      "option": "eks",
+      "condition": {
+        "provider": [
+          "aws"
+        ],
+        "operations": [
+          "kubernetes"
+        ]
+      },
+      "reason": "Recommended with Amazon Web Services (AWS), with On Kubernetes"
+    },
+    {
+      "id": "platform.eks.nearest",
+      "kind": "nearest",
+      "question": "platform",
+      "option": "eks",
+      "nearest": [
+        "aks",
+        "gke"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Azure Kubernetes Service (AKS), Google Kubernetes Engine (GKE)"
+    },
+    {
+      "id": "platform.rosa.requires.provider",
+      "kind": "requires",
+      "question": "platform",
+      "option": "rosa",
+      "needs": {
+        "provider": [
+          "aws"
+        ]
+      },
+      "reason": "Runs on AWS"
+    },
+    {
+      "id": "platform.rosa.recommends.0",
+      "kind": "recommends",
+      "question": "platform",
+      "option": "rosa",
+      "condition": {
+        "provider": [
+          "aws"
+        ],
+        "operations": [
+          "openshift"
+        ]
+      },
+      "reason": "Recommended with Amazon Web Services (AWS), with On Red Hat OpenShift"
+    },
+    {
+      "id": "platform.rosa.nearest",
+      "kind": "nearest",
+      "question": "platform",
+      "option": "rosa",
+      "nearest": [
+        "eks",
+        "aks",
+        "gke"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Amazon EKS, Azure Kubernetes Service (AKS), Google Kubernetes Engine (GKE)"
+    },
+    {
+      "id": "platform.ecs.requires.provider",
+      "kind": "requires",
+      "question": "platform",
+      "option": "ecs",
+      "needs": {
+        "provider": [
+          "aws"
+        ]
+      },
+      "reason": "Runs on AWS"
+    },
+    {
+      "id": "platform.ecs.requires.analyze",
+      "kind": "requires",
+      "question": "platform",
+      "option": "ecs",
+      "needs": {
+        "analyze": [
+          "no"
+        ]
+      },
+      "reason": "The Amazon ECS reference architectures don't deploy Optimize, and no guide runs it on Amazon ECS"
+    },
+    {
+      "id": "platform.ecs.recommends.0",
+      "kind": "recommends",
+      "question": "platform",
+      "option": "ecs",
+      "condition": {
+        "provider": [
+          "aws"
+        ],
+        "operations": [
+          "containers"
+        ]
+      },
+      "reason": "Recommended with Amazon Web Services (AWS), with In managed containers, without Kubernetes"
+    },
+    {
+      "id": "platform.ecs.nearest",
+      "kind": "nearest",
+      "question": "platform",
+      "option": "ecs",
+      "nearest": [
+        "eks",
+        "aks",
+        "gke"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Amazon EKS, Azure Kubernetes Service (AKS), Google Kubernetes Engine (GKE)"
+    },
+    {
+      "id": "platform.ec2.requires.provider",
+      "kind": "requires",
+      "question": "platform",
+      "option": "ec2",
+      "needs": {
+        "provider": [
+          "aws"
+        ]
+      },
+      "reason": "Runs on AWS"
+    },
+    {
+      "id": "platform.ec2.requires.analyze+design",
+      "kind": "requires",
+      "question": "platform",
+      "option": "ec2",
+      "needs": {
+        "analyze": [
+          "no"
+        ],
+        "design": [
+          "no"
+        ]
+      },
+      "reason": "The manual installation on virtual machines doesn't support Optimize, Management Identity, or Camunda Hub"
+    },
+    {
+      "id": "platform.ec2.recommends.0",
+      "kind": "recommends",
+      "question": "platform",
+      "option": "ec2",
+      "condition": {
+        "provider": [
+          "aws"
+        ],
+        "operations": [
+          "vms"
+        ]
+      },
+      "reason": "Recommended with Amazon Web Services (AWS), with On virtual machines"
+    },
+    {
+      "id": "platform.ec2.nearest",
+      "kind": "nearest",
+      "question": "platform",
+      "option": "ec2",
+      "nearest": [
+        "ecs",
+        "eks",
+        "aks",
+        "gke"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Amazon ECS with Fargate, Amazon EKS, Azure Kubernetes Service (AKS), Google Kubernetes Engine (GKE)"
+    },
+    {
+      "id": "platform.aks.requires.provider",
+      "kind": "requires",
+      "question": "platform",
+      "option": "aks",
+      "needs": {
+        "provider": [
+          "azure"
+        ]
+      },
+      "reason": "Runs on Microsoft Azure"
+    },
+    {
+      "id": "platform.aks.recommends.0",
+      "kind": "recommends",
+      "question": "platform",
+      "option": "aks",
+      "condition": {
+        "provider": [
+          "azure"
+        ]
+      },
+      "reason": "Recommended with Microsoft Azure"
+    },
+    {
+      "id": "platform.aks.nearest",
+      "kind": "nearest",
+      "question": "platform",
+      "option": "aks",
+      "nearest": [
+        "eks",
+        "gke"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Amazon EKS, Google Kubernetes Engine (GKE)"
+    },
+    {
+      "id": "platform.gke.requires.provider",
+      "kind": "requires",
+      "question": "platform",
+      "option": "gke",
+      "needs": {
+        "provider": [
+          "gcp"
+        ]
+      },
+      "reason": "Runs on Google Cloud"
+    },
+    {
+      "id": "platform.gke.recommends.0",
+      "kind": "recommends",
+      "question": "platform",
+      "option": "gke",
+      "condition": {
+        "provider": [
+          "gcp"
+        ]
+      },
+      "reason": "Recommended with Google Cloud"
+    },
+    {
+      "id": "platform.gke.nearest",
+      "kind": "nearest",
+      "question": "platform",
+      "option": "gke",
+      "nearest": [
+        "eks",
+        "aks"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Amazon EKS, Azure Kubernetes Service (AKS)"
+    },
+    {
+      "id": "regions.2.requires.platform",
+      "kind": "requires",
+      "question": "regions",
+      "option": "2",
+      "needs": {
+        "platform": [
+          "eks",
+          "rosa",
+          "ecs"
+        ]
+      },
+      "reason": "Requires Amazon EKS, ROSA, or Amazon ECS: they have a dual-region reference architecture"
+    },
+    {
+      "id": "regions.2.requires.design.when.platform",
+      "kind": "requires",
+      "question": "regions",
+      "option": "2",
+      "when": {
+        "platform": [
+          "ecs"
+        ]
+      },
+      "needs": {
+        "design": [
+          "no"
+        ]
+      },
+      "reason": "The Amazon ECS dual-region reference deploys the Orchestration Cluster and Connectors only, without Camunda Hub"
+    },
+    {
+      "id": "regions.2.recommends.0",
+      "kind": "recommends",
+      "question": "regions",
+      "option": "2",
+      "condition": {
+        "availability": [
+          "critical"
+        ]
+      },
+      "reason": "Recommended with Recover in about 15 minutes, with no data loss"
+    },
+    {
+      "id": "regions.2.nearest",
+      "kind": "nearest",
+      "question": "regions",
+      "option": "2",
+      "nearest": [
+        "1"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of One region, three availability zones"
+    },
+    {
+      "id": "regions.3.requires.analyze",
+      "kind": "requires",
+      "question": "regions",
+      "option": "3",
+      "needs": {
+        "analyze": [
+          "no"
+        ]
+      },
+      "reason": "Optimize isn't available with multi-region RDBMS: it requires Elasticsearch or OpenSearch"
+    },
+    {
+      "id": "regions.3.requires.platform",
+      "kind": "requires",
+      "question": "regions",
+      "option": "3",
+      "needs": {
+        "platform": [
+          "eks"
+        ]
+      },
+      "reason": "Requires Amazon EKS: it has the multi-region RDBMS reference architecture"
+    },
+    {
+      "id": "regions.3.recommends.0",
+      "kind": "recommends",
+      "question": "regions",
+      "option": "3",
+      "condition": {
+        "availability": [
+          "continuous"
+        ]
+      },
+      "reason": "Recommended with Keep processing without an operator"
+    },
+    {
+      "id": "regions.3.nearest",
+      "kind": "nearest",
+      "question": "regions",
+      "option": "3",
+      "nearest": [
+        "2",
+        "1"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Two regions, One region, three availability zones"
+    },
+    {
+      "id": "zones.1-zone.requires.regions",
+      "kind": "requires",
+      "question": "zones",
+      "option": "1-zone",
+      "needs": {
+        "regions": [
+          "1"
+        ]
+      },
+      "reason": "Requires one region"
+    },
+    {
+      "id": "zones.4-4.requires.regions",
+      "kind": "requires",
+      "question": "zones",
+      "option": "4-4",
+      "needs": {
+        "regions": [
+          "2"
+        ]
+      },
+      "reason": "Requires two regions"
+    },
+    {
+      "id": "zones.2-2-1.requires.regions",
+      "kind": "requires",
+      "question": "zones",
+      "option": "2-2-1",
+      "needs": {
+        "regions": [
+          "3"
+        ]
+      },
+      "reason": "Requires three regions"
+    },
+    {
+      "id": "network.appliesWhen",
+      "kind": "appliesWhen",
+      "question": "network",
+      "condition": {
+        "platform": [
+          "eks",
+          "rosa",
+          "ecs",
+          "ec2",
+          "aks"
+        ]
+      },
+      "reason": "Only with a Terraform reference architecture: on GKE, you bring the cluster and its network"
+    },
+    {
+      "id": "link.appliesWhen",
+      "kind": "appliesWhen",
+      "question": "link",
+      "condition": {
+        "regions": [
+          "2",
+          "3"
+        ],
+        "platform": [
+          "eks",
+          "rosa",
+          "ecs"
+        ]
+      },
+      "reason": "Only with two or more regions"
+    },
+    {
+      "id": "link.peering.requires.regions",
+      "kind": "requires",
+      "question": "link",
+      "option": "peering",
+      "needs": {
+        "regions": [
+          "2"
+        ]
+      },
+      "reason": "Requires two regions: the three-region reference connects them with a transit gateway"
+    },
+    {
+      "id": "link.peering.nearest",
+      "kind": "nearest",
+      "question": "link",
+      "option": "peering",
+      "nearest": [
+        "tgw"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Transit gateway"
+    },
+    {
+      "id": "link.tgw.requires.platform.when.regions",
+      "kind": "requires",
+      "question": "link",
+      "option": "tgw",
+      "when": {
+        "regions": [
+          "2"
+        ]
+      },
+      "needs": {
+        "platform": [
+          "ecs"
+        ]
+      },
+      "reason": "With two regions, requires Amazon ECS with Fargate: the EKS and ROSA dual-region references connect the regions with VPC peering"
+    },
+    {
+      "id": "link.tgw.nearest",
+      "kind": "nearest",
+      "question": "link",
+      "option": "tgw",
+      "nearest": [
+        "peering"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of VPC peering"
+    },
+    {
+      "id": "storage.search.requires.regions",
+      "kind": "requires",
+      "question": "storage",
+      "option": "search",
+      "needs": {
+        "regions": [
+          "1",
+          "2"
+        ]
+      },
+      "reason": "Requires one or two regions: multi-region RDBMS uses a relational database"
+    },
+    {
+      "id": "storage.search.requires.platform",
+      "kind": "requires",
+      "question": "storage",
+      "option": "search",
+      "needs": {
+        "platform": [
+          "eks",
+          "rosa",
+          "ec2",
+          "aks",
+          "gke"
+        ]
+      },
+      "reason": "The Amazon ECS reference architecture uses Aurora PostgreSQL"
+    },
+    {
+      "id": "storage.search.nearest",
+      "kind": "nearest",
+      "question": "storage",
+      "option": "search",
+      "nearest": [
+        "rdbms"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of A relational database (RDBMS)"
+    },
+    {
+      "id": "storage.rdbms.requires.platform.when.regions",
+      "kind": "requires",
+      "question": "storage",
+      "option": "rdbms",
+      "when": {
+        "regions": [
+          "2"
+        ]
+      },
+      "needs": {
+        "platform": [
+          "ecs"
+        ]
+      },
+      "reason": "Dual-region on Kubernetes uses Elasticsearch, one cluster for each region: only the experimental Amazon ECS dual-region reference uses a relational database"
+    },
+    {
+      "id": "storage.rdbms.recommends.0",
+      "kind": "recommends",
+      "question": "storage",
+      "option": "rdbms",
+      "condition": {
+        "regions": [
+          "3"
+        ]
+      },
+      "reason": "Recommended with Three regions"
+    },
+    {
+      "id": "storage.rdbms.nearest",
+      "kind": "nearest",
+      "question": "storage",
+      "option": "rdbms",
+      "nearest": [
+        "search"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Elasticsearch or OpenSearch"
+    },
+    {
+      "id": "tls.https.recommends.0",
+      "kind": "recommends",
+      "question": "tls",
+      "option": "https",
+      "condition": {
+        "users": [
+          "organization",
+          "external"
+        ]
+      },
+      "reason": "Recommended with People across your organization or Customers or partners, through your own applications"
+    },
+    {
+      "id": "tls.https.recommends.1",
+      "kind": "recommends",
+      "question": "tls",
+      "option": "https",
+      "condition": {
+        "tasks": [
+          "yes"
+        ]
+      },
+      "reason": "Recommended with Human tasks"
+    },
+    {
+      "id": "tls.http.requires.signIn.when.platform",
+      "kind": "requires",
+      "question": "tls",
+      "option": "http",
+      "when": {
+        "platform": [
+          "ecs"
+        ]
+      },
+      "needs": {
+        "signIn": [
+          "builtin"
+        ]
+      },
+      "reason": "On Amazon ECS, browser sign-in through OIDC doesn't complete over plain HTTP: the reference architecture needs an ACM certificate and a domain"
+    },
+    {
+      "id": "tls.http.nearest",
+      "kind": "nearest",
+      "question": "tls",
+      "option": "http",
+      "nearest": [
+        "https"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of HTTPS with your certificate and domain"
+    },
+    {
+      "id": "managementPlane.none.requires.analyze+design",
+      "kind": "requires",
+      "question": "managementPlane",
+      "option": "none",
+      "needs": {
+        "analyze": [
+          "no"
+        ],
+        "design": [
+          "no"
+        ]
+      },
+      "reason": "Optimize and Camunda Hub require Management Identity"
+    },
+    {
+      "id": "managementPlane.identity.requires.analyze",
+      "kind": "requires",
+      "question": "managementPlane",
+      "option": "identity",
+      "needs": {
+        "analyze": [
+          "yes"
+        ]
+      },
+      "reason": "Management Identity alone serves Optimize: choose analysis and reports in the capabilities"
+    },
+    {
+      "id": "managementPlane.identity.requires.design",
+      "kind": "requires",
+      "question": "managementPlane",
+      "option": "identity",
+      "needs": {
+        "design": [
+          "no"
+        ]
+      },
+      "reason": "Camunda Hub is part of your capabilities"
+    },
+    {
+      "id": "managementPlane.identity.recommends.0",
+      "kind": "recommends",
+      "question": "managementPlane",
+      "option": "identity",
+      "condition": {
+        "analyze": [
+          "yes"
+        ]
+      },
+      "reason": "Recommended with Analyze and report"
+    },
+    {
+      "id": "managementPlane.identity.nearest",
+      "kind": "nearest",
+      "question": "managementPlane",
+      "option": "identity",
+      "nearest": [
+        "hub"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Camunda Hub and Management Identity"
+    },
+    {
+      "id": "managementPlane.hub.requires.signIn",
+      "kind": "requires",
+      "question": "managementPlane",
+      "option": "hub",
+      "needs": {
+        "signIn": [
+          "oidc",
+          "keycloak"
+        ]
+      },
+      "reason": "Requires an identity provider: Camunda Hub signs in through Management Identity"
+    },
+    {
+      "id": "managementPlane.hub.requires.platform",
+      "kind": "requires",
+      "question": "managementPlane",
+      "option": "hub",
+      "needs": {
+        "platform": [
+          "eks",
+          "rosa",
+          "ecs",
+          "aks",
+          "gke"
+        ]
+      },
+      "reason": "Camunda Hub isn't supported on virtual machines"
+    },
+    {
+      "id": "managementPlane.hub.requires.regions.when.platform",
+      "kind": "requires",
+      "question": "managementPlane",
+      "option": "hub",
+      "when": {
+        "platform": [
+          "ecs"
+        ]
+      },
+      "needs": {
+        "regions": [
+          "1"
+        ]
+      },
+      "reason": "The Amazon ECS dual-region reference deploys the Orchestration Cluster and Connectors only"
+    },
+    {
+      "id": "managementPlane.hub.recommends.0",
+      "kind": "recommends",
+      "question": "managementPlane",
+      "option": "hub",
+      "condition": {
+        "design": [
+          "yes"
+        ]
+      },
+      "reason": "Recommended with Design and manage centrally"
+    },
+    {
+      "id": "managementPlane.hub.nearest",
+      "kind": "nearest",
+      "question": "managementPlane",
+      "option": "hub",
+      "nearest": [
+        "identity"
+      ],
+      "reason": "If a change rules it out, replaced by the first available of Management Identity only"
+    }
+  ],
+  "graph": {
+    "version": {
+      "graph": 2,
+      "camunda": "8.11",
+      "docs": "next"
+    },
+    "components": [
+      {
+        "id": "orchestration-cluster",
+        "label": "Orchestration Cluster",
+        "role": "Runs and stores processes. Bundles the engine, the web applications, and the APIs.",
+        "includes": [
+          "Zeebe",
+          "Operate",
+          "Tasklist",
+          "Admin"
+        ],
+        "url": "/docs/next/self-managed/reference-architecture/reference-architecture/#orchestration-cluster",
+        "selectedWhen": [
+          {
+            "rule": "component.orchestration-cluster.always",
+            "because": "Every architecture automates processes"
+          },
+          {
+            "rule": "component.orchestration-cluster.tasks",
+            "when": {
+              "tasks": [
+                "yes"
+              ]
+            },
+            "because": "People work on tasks in Tasklist, which is part of the Orchestration Cluster, not a separate deployment"
+          },
+          {
+            "rule": "component.orchestration-cluster.monitor",
+            "when": {
+              "monitor": [
+                "yes"
+              ]
+            },
+            "because": "Operations teams monitor and troubleshoot processes in Operate, which is part of the Orchestration Cluster, not a separate deployment"
+          }
+        ]
+      },
+      {
+        "id": "connectors",
+        "label": "Connectors",
+        "role": "Connects processes to external systems. A separate workload, deployed with the Orchestration Cluster in the same release.",
+        "url": "/docs/next/components/connectors/introduction-to-connectors/",
+        "selectedWhen": [
+          {
+            "rule": "component.connectors.connect",
+            "when": {
+              "connect": [
+                "yes"
+              ]
+            },
+            "because": "Processes connect to external systems"
+          }
+        ]
+      },
+      {
+        "id": "optimize",
+        "label": "Optimize",
+        "role": "Analyzes process performance and builds reports, from data that the Orchestration Cluster exports.",
+        "url": "/docs/next/components/optimize/what-is-optimize/",
+        "selectedWhen": [
+          {
+            "rule": "component.optimize.analyze",
+            "when": {
+              "analyze": [
+                "yes"
+              ]
+            },
+            "because": "Analysts analyze process performance and build reports"
+          }
+        ]
+      },
+      {
+        "id": "hub",
+        "label": "Camunda Hub",
+        "role": "Designs processes in the browser and manages Orchestration Clusters centrally.",
+        "url": "/docs/next/components/hub/camunda-hub/",
+        "selectedWhen": [
+          {
+            "rule": "component.hub.design",
+            "when": {
+              "design": [
+                "yes"
+              ],
+              "managementPlane": [
+                "hub"
+              ]
+            },
+            "because": "Teams design processes in the browser and manage clusters centrally"
+          },
+          {
+            "rule": "component.hub.managementPlane",
+            "when": {
+              "design": [
+                "no"
+              ],
+              "managementPlane": [
+                "hub"
+              ]
+            },
+            "because": "You chose Camunda Hub in the technical options"
+          }
+        ]
+      },
+      {
+        "id": "management-identity",
+        "label": "Management Identity",
+        "role": "Signs users in to Camunda Hub and Optimize, and holds their roles and permissions. Separate from Admin in the Orchestration Cluster.",
+        "url": "/docs/next/self-managed/components/management-identity/overview/",
+        "selectedWhen": [
+          {
+            "rule": "component.management-identity.hub",
+            "when": {
+              "managementPlane": [
+                "hub"
+              ]
+            },
+            "because": "Camunda Hub requires Management Identity"
+          },
+          {
+            "rule": "component.management-identity.optimize",
+            "when": {
+              "managementPlane": [
+                "identity"
+              ]
+            },
+            "because": "Optimize requires Management Identity"
+          }
+        ]
+      },
+      {
+        "id": "keycloak",
+        "label": "Keycloak",
+        "role": "The identity provider. Management Identity integrates with it directly.",
+        "url": "/docs/next/self-managed/components/identity/how-identity-works/",
+        "selectedWhen": [
+          {
+            "rule": "component.keycloak.signIn",
+            "when": {
+              "signIn": [
+                "keycloak"
+              ]
+            },
+            "because": "People and applications sign in through Keycloak"
+          }
+        ]
+      },
+      {
+        "id": "oidc-provider",
+        "label": "Your OIDC provider",
+        "role": "Your organization's identity provider, such as Microsoft Entra ID or Okta. You run it outside this architecture.",
+        "url": "/docs/next/self-managed/components/identity/how-identity-works/",
+        "selectedWhen": [
+          {
+            "rule": "component.oidc-provider.signIn",
+            "when": {
+              "signIn": [
+                "oidc"
+              ]
+            },
+            "because": "People and applications sign in through your identity provider"
+          }
+        ]
+      },
+      {
+        "id": "secondary-storage",
+        "label": "Secondary storage",
+        "role": "Holds the data that the web applications and APIs query, and the history of finished processes.",
+        "url": "/docs/next/self-managed/concepts/secondary-storage/",
+        "selectedWhen": [
+          {
+            "rule": "component.secondary-storage.always",
+            "because": "The Orchestration Cluster needs secondary storage"
+          }
+        ]
+      },
+      {
+        "id": "optimize-storage",
+        "label": "Elasticsearch or OpenSearch for Optimize",
+        "role": "Optimize imports the exported records from, and stores its reports in, Elasticsearch or OpenSearch, even when the Orchestration Cluster uses a relational database.",
+        "url": "/docs/next/self-managed/reference-architecture/reference-architecture/#optimize",
+        "selectedWhen": [
+          {
+            "rule": "component.optimize-storage.rdbms",
+            "when": {
+              "analyze": [
+                "yes"
+              ],
+              "storage": [
+                "rdbms"
+              ]
+            },
+            "because": "Optimize requires Elasticsearch or OpenSearch, and the Orchestration Cluster uses a relational database"
+          }
+        ]
+      },
+      {
+        "id": "management-database",
+        "label": "Relational database of the management plane",
+        "role": "Camunda Hub persists its data in a relational database. Management Identity needs its own database with a generic OIDC provider.",
+        "url": "/docs/next/self-managed/reference-architecture/reference-architecture/#camunda-hub",
+        "selectedWhen": [
+          {
+            "rule": "component.management-database.hub",
+            "when": {
+              "managementPlane": [
+                "hub"
+              ]
+            },
+            "because": "Camunda Hub persists its data in a relational database"
+          },
+          {
+            "rule": "component.management-database.oidc",
+            "when": {
+              "managementPlane": [
+                "identity"
+              ],
+              "signIn": [
+                "oidc"
+              ]
+            },
+            "because": "Management Identity needs its own database with a generic OIDC provider"
+          }
+        ]
+      },
+      {
+        "id": "backup",
+        "label": "Backup bucket",
+        "role": "Object storage that Camunda writes its backups to and restores from.",
+        "url": "/docs/next/self-managed/operational-guides/backup-restore/backup-and-restore/",
+        "selectedWhen": [
+          {
+            "rule": "component.backup.create",
+            "when": {
+              "backup": [
+                "create"
+              ]
+            },
+            "because": "You create a backup bucket"
+          }
+        ]
+      }
+    ],
+    "dependencies": [
+      {
+        "from": "orchestration-cluster",
+        "to": "secondary-storage",
+        "label": "Exports to, and queries, secondary storage"
+      },
+      {
+        "from": "connectors",
+        "to": "orchestration-cluster",
+        "label": "Activates jobs and starts processes through the APIs"
+      },
+      {
+        "from": "orchestration-cluster",
+        "to": "keycloak",
+        "label": "Signs in users and applications through OIDC"
+      },
+      {
+        "from": "orchestration-cluster",
+        "to": "oidc-provider",
+        "label": "Signs in users and applications through OIDC"
+      },
+      {
+        "from": "optimize",
+        "to": "secondary-storage",
+        "label": "Imports exported records from Elasticsearch or OpenSearch",
+        "when": {
+          "storage": [
+            "search"
+          ]
+        }
+      },
+      {
+        "from": "optimize",
+        "to": "optimize-storage",
+        "label": "Imports exported records and stores its data"
+      },
+      {
+        "from": "optimize",
+        "to": "management-identity",
+        "label": "Reads permissions and tenants"
+      },
+      {
+        "from": "hub",
+        "to": "management-identity",
+        "label": "Reads roles and permissions"
+      },
+      {
+        "from": "hub",
+        "to": "management-database",
+        "label": "Persists its data"
+      },
+      {
+        "from": "hub",
+        "to": "orchestration-cluster",
+        "label": "Deploys to and monitors the clusters"
+      },
+      {
+        "from": "management-identity",
+        "to": "keycloak",
+        "label": "Integrates with Keycloak directly"
+      },
+      {
+        "from": "management-identity",
+        "to": "oidc-provider",
+        "label": "Signs users in through OIDC"
+      },
+      {
+        "from": "management-identity",
+        "to": "management-database",
+        "label": "Persists users, roles, and permissions"
+      },
+      {
+        "from": "orchestration-cluster",
+        "to": "backup",
+        "label": "Writes backups"
+      }
+    ],
+    "references": [
+      {
+        "id": "aws-eks-single-region",
+        "title": "Amazon EKS, single region, with Amazon OpenSearch Service",
+        "provider": "aws",
+        "platform": "eks",
+        "regions": [
+          "1"
+        ],
+        "storage": [
+          "search"
+        ],
+        "storageLabel": "Amazon OpenSearch Service",
+        "status": "reference",
+        "docs": [
+          {
+            "label": "Amazon EKS: Terraform setup",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/eks-terraform/"
+          },
+          {
+            "label": "Amazon EKS: install with Helm",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/eks-helm/"
+          }
+        ],
+        "repo": "aws/kubernetes/eks-single-region",
+        "deploys": {
+          "optimize": true,
+          "managementIdentity": true,
+          "hub": false,
+          "auth": [
+            "oidc",
+            "keycloak"
+          ],
+          "backup": false
+        },
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/kubernetes/eks-single-region"
+      },
+      {
+        "id": "aws-eks-single-region-rdbms",
+        "title": "Amazon EKS, single region, with Aurora PostgreSQL",
+        "provider": "aws",
+        "platform": "eks",
+        "regions": [
+          "1"
+        ],
+        "storage": [
+          "rdbms"
+        ],
+        "storageLabel": "Aurora PostgreSQL",
+        "status": "reference",
+        "docs": [
+          {
+            "label": "Amazon EKS: Terraform setup",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/eks-terraform/"
+          },
+          {
+            "label": "Amazon EKS: install with Helm",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/eks-helm/"
+          }
+        ],
+        "repo": "aws/kubernetes/eks-single-region-rdbms",
+        "deploys": {
+          "optimize": false,
+          "managementIdentity": true,
+          "hub": false,
+          "auth": [
+            "oidc",
+            "keycloak"
+          ],
+          "backup": false
+        },
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/kubernetes/eks-single-region-rdbms"
+      },
+      {
+        "id": "aws-eks-dual-region",
+        "title": "Amazon EKS, dual-region, with Elasticsearch",
+        "provider": "aws",
+        "platform": "eks",
+        "regions": [
+          "2"
+        ],
+        "storage": [
+          "search"
+        ],
+        "storageLabel": "Elasticsearch, one cluster for each region",
+        "status": "reference",
+        "docs": [
+          {
+            "label": "Amazon EKS: dual-region",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/dual-region/"
+          },
+          {
+            "label": "Dual-region",
+            "url": "/docs/next/self-managed/concepts/multi-region/dual-region/"
+          }
+        ],
+        "repo": "aws/kubernetes/eks-dual-region",
+        "deploys": {
+          "optimize": false,
+          "managementIdentity": false,
+          "hub": false,
+          "auth": [
+            "builtin"
+          ],
+          "backup": true
+        },
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/kubernetes/eks-dual-region"
+      },
+      {
+        "id": "aws-eks-multi-region-rdbms",
+        "title": "Amazon EKS, three regions, with Aurora Global Database",
+        "provider": "aws",
+        "platform": "eks",
+        "regions": [
+          "3"
+        ],
+        "storage": [
+          "rdbms"
+        ],
+        "storageLabel": "Aurora Global Database",
+        "status": "experimental",
+        "docs": [
+          {
+            "label": "Amazon EKS: multi-region RDBMS",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/multi-region-rdbms/"
+          },
+          {
+            "label": "Multi-Region RDBMS",
+            "url": "/docs/next/self-managed/concepts/multi-region/multi-region-rdbms/"
+          }
+        ],
+        "repo": "aws/kubernetes/eks-multi-region-rdbms",
+        "deploys": {
+          "optimize": false,
+          "managementIdentity": false,
+          "hub": false,
+          "auth": [
+            "builtin"
+          ],
+          "backup": false
+        },
+        "note": "The reference implementation is explicitly experimental: for learning, evaluation, and design review, not production-ready as published.",
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/kubernetes/eks-multi-region-rdbms"
+      },
+      {
+        "id": "aws-ecs-single-region",
+        "title": "Amazon ECS with Fargate, single region, with Aurora PostgreSQL",
+        "provider": "aws",
+        "platform": "ecs",
+        "regions": [
+          "1"
+        ],
+        "storage": [
+          "rdbms"
+        ],
+        "storageLabel": "Aurora PostgreSQL",
+        "status": "reference",
+        "docs": [
+          {
+            "label": "Amazon ECS: single region",
+            "url": "/docs/next/self-managed/deployment/containers/cloud-providers/amazon/aws-ecs/"
+          }
+        ],
+        "repo": "aws/containers/ecs-single-region-fargate",
+        "deploys": {
+          "optimize": false,
+          "managementIdentity": true,
+          "hub": true,
+          "auth": [
+            "builtin",
+            "oidc",
+            "keycloak"
+          ],
+          "backup": true
+        },
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/containers/ecs-single-region-fargate"
+      },
+      {
+        "id": "aws-ecs-dual-region",
+        "title": "Amazon ECS with Fargate, dual-region, with Aurora Global Database",
+        "provider": "aws",
+        "platform": "ecs",
+        "regions": [
+          "2"
+        ],
+        "storage": [
+          "rdbms"
+        ],
+        "storageLabel": "Aurora Global Database",
+        "status": "experimental",
+        "docs": [
+          {
+            "label": "Amazon ECS: dual-region",
+            "url": "/docs/next/self-managed/deployment/containers/cloud-providers/amazon/aws-ecs-dual-region/"
+          }
+        ],
+        "repo": "aws/containers/ecs-dual-region-fargate",
+        "deploys": {
+          "optimize": false,
+          "managementIdentity": false,
+          "hub": false,
+          "auth": [
+            "builtin"
+          ],
+          "backup": true
+        },
+        "note": "Experimental, with a manual failover only. It deploys the Orchestration Cluster and Connectors only.",
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/containers/ecs-dual-region-fargate"
+      },
+      {
+        "id": "aws-ec2-single-region",
+        "title": "Amazon EC2, single region, with Amazon OpenSearch Service",
+        "provider": "aws",
+        "platform": "ec2",
+        "regions": [
+          "1"
+        ],
+        "storage": [
+          "search"
+        ],
+        "storageLabel": "Amazon OpenSearch Service",
+        "status": "reference",
+        "docs": [
+          {
+            "label": "Amazon EC2",
+            "url": "/docs/next/self-managed/deployment/manual/cloud-providers/amazon/aws-ec2/"
+          }
+        ],
+        "repo": "aws/compute/ec2-single-region",
+        "deploys": {
+          "optimize": false,
+          "managementIdentity": false,
+          "hub": false,
+          "auth": [
+            "builtin"
+          ],
+          "backup": false
+        },
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/compute/ec2-single-region"
+      },
+      {
+        "id": "aws-rosa-single-region",
+        "title": "ROSA, single region, with Elasticsearch",
+        "provider": "aws",
+        "platform": "rosa",
+        "regions": [
+          "1"
+        ],
+        "storage": [
+          "search"
+        ],
+        "storageLabel": "Elasticsearch, deployed with ECK",
+        "status": "reference",
+        "docs": [
+          {
+            "label": "ROSA: Terraform setup",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/openshift/terraform-setup/"
+          },
+          {
+            "label": "Red Hat OpenShift: install with Helm",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/openshift/redhat-openshift/"
+          }
+        ],
+        "repo": "aws/openshift/rosa-hcp-single-region",
+        "deploys": {
+          "optimize": true,
+          "managementIdentity": true,
+          "hub": false,
+          "auth": [
+            "oidc",
+            "keycloak"
+          ],
+          "backup": false
+        },
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/openshift/rosa-hcp-single-region"
+      },
+      {
+        "id": "aws-rosa-dual-region",
+        "title": "ROSA, dual-region, with Elasticsearch",
+        "provider": "aws",
+        "platform": "rosa",
+        "regions": [
+          "2"
+        ],
+        "storage": [
+          "search"
+        ],
+        "storageLabel": "Elasticsearch, one cluster for each region",
+        "status": "reference",
+        "docs": [
+          {
+            "label": "ROSA: dual-region Terraform setup",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/openshift/terraform-setup-dual-region/"
+          },
+          {
+            "label": "Red Hat OpenShift: dual-region",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/openshift/redhat-openshift-dual-region/"
+          }
+        ],
+        "repo": "aws/openshift/rosa-hcp-dual-region",
+        "deploys": {
+          "optimize": false,
+          "managementIdentity": false,
+          "hub": false,
+          "auth": [
+            "builtin"
+          ],
+          "backup": true
+        },
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/openshift/rosa-hcp-dual-region"
+      },
+      {
+        "id": "azure-aks-single-region",
+        "title": "AKS, single region, with Elasticsearch",
+        "provider": "azure",
+        "platform": "aks",
+        "regions": [
+          "1"
+        ],
+        "storage": [
+          "search"
+        ],
+        "storageLabel": "Elasticsearch, deployed with ECK",
+        "status": "reference",
+        "docs": [
+          {
+            "label": "AKS: Terraform setup",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/azure/microsoft-aks/aks-terraform/"
+          },
+          {
+            "label": "AKS: install with Helm",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/azure/microsoft-aks/aks-helm/"
+          }
+        ],
+        "repo": "azure/kubernetes/aks-single-region",
+        "deploys": {
+          "optimize": true,
+          "managementIdentity": true,
+          "hub": false,
+          "auth": [
+            "oidc",
+            "keycloak"
+          ],
+          "backup": false
+        },
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/azure/kubernetes/aks-single-region"
+      },
+      {
+        "id": "azure-aks-single-region-rdbms",
+        "title": "AKS, single region, with Azure Database for PostgreSQL",
+        "provider": "azure",
+        "platform": "aks",
+        "regions": [
+          "1"
+        ],
+        "storage": [
+          "rdbms"
+        ],
+        "storageLabel": "Azure Database for PostgreSQL",
+        "status": "reference",
+        "docs": [
+          {
+            "label": "AKS: Terraform setup",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/azure/microsoft-aks/aks-terraform/"
+          },
+          {
+            "label": "AKS: install with Helm",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/azure/microsoft-aks/aks-helm/"
+          }
+        ],
+        "repo": "azure/kubernetes/aks-single-region-rdbms",
+        "deploys": {
+          "optimize": false,
+          "managementIdentity": true,
+          "hub": false,
+          "auth": [
+            "oidc",
+            "keycloak"
+          ],
+          "backup": false
+        },
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/azure/kubernetes/aks-single-region-rdbms"
+      },
+      {
+        "id": "gcp-gke",
+        "title": "Google GKE, with the Helm chart",
+        "provider": "gcp",
+        "platform": "gke",
+        "regions": [
+          "1"
+        ],
+        "storage": [
+          "search",
+          "rdbms"
+        ],
+        "storageLabel": "Elasticsearch, OpenSearch, or a relational database that you provide",
+        "status": "guidance",
+        "docs": [
+          {
+            "label": "Google GKE",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/gcp/google-gke/"
+          },
+          {
+            "label": "Kubernetes reference architecture",
+            "url": "/docs/next/self-managed/reference-architecture/kubernetes/"
+          }
+        ],
+        "repo": null,
+        "deploys": {
+          "optimize": false,
+          "managementIdentity": false,
+          "hub": false,
+          "auth": [],
+          "backup": false
+        },
+        "note": "No Terraform reference architecture for Google Cloud: the documentation gives the cluster requirements and the load balancer settings for the Helm chart."
+      }
+    ],
+    "warnings": [
+      {
+        "id": "availability.critical.single-region",
+        "when": {
+          "availability": [
+            "critical"
+          ],
+          "regions": [
+            "1"
+          ]
+        },
+        "text": "Your availability goal recommends two regions. With one region, you restore from backups after a region loss, which takes hours. To evolve, keep the backup bucket, and move to dual-region when a platform with a dual-region reference fits.",
+        "links": [
+          {
+            "label": "Multi-region resilience",
+            "url": "/docs/next/self-managed/concepts/multi-region/resilience-tiers/"
+          },
+          {
+            "label": "Cold Recovery",
+            "url": "/docs/next/self-managed/concepts/multi-region/cold-recovery/"
+          },
+          {
+            "label": "Dual-region",
+            "url": "/docs/next/self-managed/concepts/multi-region/dual-region/"
+          }
+        ]
+      },
+      {
+        "id": "availability.continuous.regions",
+        "when": {
+          "availability": [
+            "continuous"
+          ]
+        },
+        "unless": {
+          "regions": [
+            "3"
+          ]
+        },
+        "text": "Processing continues through a region loss only with three regions and Multi-Region RDBMS, which has a reference implementation on Amazon EKS.",
+        "links": [
+          {
+            "label": "Multi-Region RDBMS",
+            "url": "/docs/next/self-managed/concepts/multi-region/multi-region-rdbms/"
+          }
+        ]
+      },
+      {
+        "id": "availability.standard.backup",
+        "when": {
+          "regions": [
+            "1"
+          ],
+          "backup": [
+            "none"
+          ]
+        },
+        "text": "Without a backup bucket, you can't restore after losing data or a region.",
+        "links": [
+          {
+            "label": "Backup and restore",
+            "url": "/docs/next/self-managed/operational-guides/backup-restore/backup-and-restore/"
+          },
+          {
+            "label": "Cold Recovery",
+            "url": "/docs/next/self-managed/concepts/multi-region/cold-recovery/"
+          }
+        ]
+      },
+      {
+        "id": "regions.dual.identity-provider",
+        "when": {
+          "regions": [
+            "2"
+          ],
+          "signIn": [
+            "oidc",
+            "keycloak"
+          ]
+        },
+        "text": "With OIDC, a failover restores processing only if clients and users can still get tokens: run the identity provider where it survives the loss of either region. The dual-region references configure Basic authentication.",
+        "links": [
+          {
+            "label": "Dual-region",
+            "url": "/docs/next/self-managed/concepts/multi-region/dual-region/"
+          }
+        ]
+      },
+      {
+        "id": "regions.dual.optimize",
+        "when": {
+          "regions": [
+            "2"
+          ],
+          "analyze": [
+            "yes"
+          ]
+        },
+        "text": "The dual-region reference configuration doesn't export the records that Optimize imports. Configure the Elasticsearch exporter on every broker in both regions.",
+        "links": [
+          {
+            "label": "Dual-region",
+            "url": "/docs/next/self-managed/concepts/multi-region/dual-region/"
+          }
+        ]
+      },
+      {
+        "id": "regions.multi.management-plane",
+        "when": {
+          "regions": [
+            "2",
+            "3"
+          ],
+          "managementPlane": [
+            "identity",
+            "hub"
+          ]
+        },
+        "text": "The multi-region references deploy the Orchestration Cluster only. Deploy the management plane as separate releases.",
+        "links": [
+          {
+            "label": "Install the deployment topology",
+            "url": "/docs/next/self-managed/deployment/helm/install/topology/"
+          }
+        ]
+      },
+      {
+        "id": "users.builtin",
+        "when": {
+          "users": [
+            "organization",
+            "external"
+          ],
+          "signIn": [
+            "builtin"
+          ]
+        },
+        "text": "With users that Camunda manages, every Orchestration Cluster keeps its own users in Admin. For people across your organization, sign in through your identity provider.",
+        "links": [
+          {
+            "label": "How identity works in Camunda",
+            "url": "/docs/next/self-managed/components/identity/how-identity-works/"
+          }
+        ]
+      },
+      {
+        "id": "tasks.http",
+        "when": {
+          "tasks": [
+            "yes"
+          ],
+          "tls": [
+            "http"
+          ]
+        },
+        "text": "People who work on tasks sign in to Tasklist in the browser without TLS. Use HTTPS with your certificate and domain.",
+        "links": []
+      },
+      {
+        "id": "tasks.builtin",
+        "when": {
+          "tasks": [
+            "yes"
+          ],
+          "signIn": [
+            "builtin"
+          ]
+        },
+        "text": "Everyone who works on tasks needs a user in Admin of the Orchestration Cluster. To use the accounts that people already have, sign in through your identity provider.",
+        "links": [
+          {
+            "label": "How identity works in Camunda",
+            "url": "/docs/next/self-managed/components/identity/how-identity-works/"
+          }
+        ]
+      },
+      {
+        "id": "users.http",
+        "when": {
+          "users": [
+            "organization",
+            "external"
+          ],
+          "tls": [
+            "http"
+          ]
+        },
+        "text": "People outside your team reach Camunda without TLS. Use HTTPS with your certificate and domain.",
+        "links": []
+      },
+      {
+        "id": "storage.rdbms.optimize",
+        "when": {
+          "storage": [
+            "rdbms"
+          ],
+          "analyze": [
+            "yes"
+          ]
+        },
+        "text": "You operate two storage technologies: a relational database for the Orchestration Cluster, and Elasticsearch or OpenSearch for Optimize.",
+        "links": [
+          {
+            "label": "Secondary storage architecture",
+            "url": "/docs/next/self-managed/reference-architecture/reference-architecture/#secondary-storage-architecture"
+          }
+        ]
+      },
+      {
+        "id": "platform.operations.mismatch",
+        "when": {
+          "operations": [
+            "containers"
+          ],
+          "provider": [
+            "azure",
+            "gcp"
+          ]
+        },
+        "text": "No reference architecture runs managed containers on your cloud provider without Kubernetes. The recommendation uses Kubernetes.",
+        "links": []
+      },
+      {
+        "id": "platform.operations.containers.optimize",
+        "when": {
+          "operations": [
+            "containers"
+          ],
+          "provider": [
+            "aws"
+          ],
+          "analyze": [
+            "yes"
+          ]
+        },
+        "unless": {
+          "platform": [
+            "ecs"
+          ]
+        },
+        "text": "The Amazon ECS reference architectures don't deploy Optimize, and no guide runs it on Amazon ECS. The recommendation uses Kubernetes.",
+        "links": []
+      },
+      {
+        "id": "platform.operations.vms",
+        "when": {
+          "operations": [
+            "vms"
+          ],
+          "provider": [
+            "aws"
+          ]
+        },
+        "unless": {
+          "platform": [
+            "ec2"
+          ]
+        },
+        "text": "The reference architecture on virtual machines runs on Amazon EC2, and doesn't support Optimize, Management Identity, or Camunda Hub. The recommendation uses another platform.",
+        "links": []
+      },
+      {
+        "id": "platform.operations.vms.provider",
+        "when": {
+          "operations": [
+            "vms"
+          ],
+          "provider": [
+            "azure",
+            "gcp"
+          ]
+        },
+        "text": "The reference architecture on virtual machines runs on Amazon EC2, on AWS. The recommendation uses the Kubernetes service of your cloud provider.",
+        "links": []
+      },
+      {
+        "id": "platform.operations.openshift",
+        "when": {
+          "operations": [
+            "openshift"
+          ]
+        },
+        "unless": {
+          "platform": [
+            "rosa"
+          ]
+        },
+        "text": "The OpenShift reference architecture runs on ROSA, on AWS. The recommendation uses the Kubernetes service of your cloud provider.",
+        "links": []
+      }
+    ],
+    "exposure": [
+      {
+        "id": "exposure.apis",
+        "text": "REST and gRPC APIs: job workers, Connectors, and your applications call them."
+      },
+      {
+        "id": "exposure.external",
+        "when": {
+          "users": [
+            "external"
+          ]
+        },
+        "text": "Your applications call the REST API on behalf of customers or partners, so the APIs are the part that your applications reach."
+      },
+      {
+        "id": "exposure.tasklist",
+        "when": {
+          "tasks": [
+            "yes"
+          ]
+        },
+        "text": "Tasklist: people who work on tasks reach it in the browser, through the load balancer or Ingress."
+      },
+      {
+        "id": "exposure.tasklist.unused",
+        "when": {
+          "tasks": [
+            "no"
+          ]
+        },
+        "text": "Tasklist: deployed with the Orchestration Cluster, but no one works on tasks in it."
+      },
+      {
+        "id": "exposure.operate",
+        "when": {
+          "monitor": [
+            "yes"
+          ]
+        },
+        "text": "Operate: operations teams reach it in the browser to monitor and troubleshoot running processes."
+      },
+      {
+        "id": "exposure.admin",
+        "text": "Admin: administrators manage the users, groups, and authorizations of the Orchestration Cluster."
+      }
+    ],
+    "storageGuidance": [
+      {
+        "id": "storage.same-region",
+        "text": "Keep secondary storage in the same region as the Orchestration Cluster, and give it its own backup, monitoring, and scaling plan.",
+        "links": []
+      },
+      {
+        "id": "storage.search",
+        "when": {
+          "storage": [
+            "search"
+          ]
+        },
+        "text": "Elasticsearch or OpenSearch fits search-heavy, filter-heavy, and dashboard-style queries. You can't migrate to a relational database in place later.",
+        "links": []
+      },
+      {
+        "id": "storage.rdbms",
+        "when": {
+          "storage": [
+            "rdbms"
+          ]
+        },
+        "text": "A relational database fits teams that operate relational databases already, with moderate query workloads. Validate query performance with production-like data. You can't migrate to Elasticsearch or OpenSearch in place later.",
+        "links": []
+      },
+      {
+        "id": "storage.retention.years",
+        "when": {
+          "retention": [
+            "years"
+          ]
+        },
+        "text": "You keep finished processes for months or years: plan the capacity of secondary storage for that history, and configure the retention of finished data to match.",
+        "links": [
+          {
+            "label": "Data retention",
+            "url": "/docs/next/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention/"
+          },
+          {
+            "label": "Sizing your environment",
+            "url": "/docs/next/components/best-practices/architecture/sizing-your-environment/"
+          }
+        ]
+      },
+      {
+        "id": "storage.retention.weeks",
+        "when": {
+          "retention": [
+            "weeks"
+          ]
+        },
+        "text": "You keep finished processes for days or weeks: configure the retention of finished data to delete them after that.",
+        "links": [
+          {
+            "label": "Data retention",
+            "url": "/docs/next/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention/"
+          }
+        ]
+      },
+      {
+        "id": "storage.retention.optimize",
+        "when": {
+          "retention": [
+            "years"
+          ],
+          "analyze": [
+            "yes"
+          ]
+        },
+        "text": "Optimize keeps its own copy of the process data for reports: plan its storage for the same history.",
+        "links": []
+      },
+      {
+        "id": "storage.backup",
+        "when": {
+          "backup": [
+            "create"
+          ]
+        },
+        "text": "Back up the Orchestration Cluster and its secondary storage together, so that a restore is consistent.",
+        "links": [
+          {
+            "label": "Backup and restore",
+            "url": "/docs/next/self-managed/operational-guides/backup-restore/backup-and-restore/"
+          }
+        ]
+      }
+    ],
+    "assumptions": [
+      {
+        "text": "Every region spreads the brokers over three availability zones.",
+        "links": [
+          {
+            "label": "High availability",
+            "url": "/docs/next/self-managed/reference-architecture/reference-architecture/#high-availability-ha"
+          }
+        ]
+      },
+      {
+        "text": "One Orchestration Cluster with the default tenant. Physical tenants aren't part of this recommendation.",
+        "links": [
+          {
+            "label": "Physical tenants",
+            "url": "/docs/next/self-managed/concepts/multi-tenancy/physical-tenants/"
+          }
+        ]
+      },
+      {
+        "text": "The recommendation doesn't size the cluster: size it from your load with benchmarks.",
+        "links": [
+          {
+            "label": "Sizing your environment",
+            "url": "/docs/next/components/best-practices/architecture/sizing-your-environment/"
+          }
+        ]
+      },
+      {
+        "text": "Databases and Elasticsearch or OpenSearch run as managed services or outside the Camunda clusters wherever the reference architecture allows it.",
+        "links": [
+          {
+            "label": "Databases",
+            "url": "/docs/next/self-managed/reference-architecture/reference-architecture/#databases"
+          }
+        ]
+      }
+    ]
+  },
+  "defaults": {
+    "choices": {},
+    "answers": {
+      "tasks": "no",
+      "monitor": "no",
+      "analyze": "no",
+      "design": "no",
+      "connect": "no",
+      "users": "team",
+      "signIn": "builtin",
+      "availability": "standard",
+      "retention": "weeks",
+      "operations": "kubernetes",
+      "provider": "aws",
+      "platform": "eks",
+      "regions": "1",
+      "zones": "1-zone",
+      "network": "create",
+      "storage": "search",
+      "backup": "create",
+      "tls": "http",
+      "managementPlane": "none"
+    },
+    "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/",
+    "components": [
+      {
+        "id": "orchestration-cluster",
+        "label": "Orchestration Cluster",
+        "role": "Runs and stores processes. Bundles the engine, the web applications, and the APIs.",
+        "includes": [
+          "Zeebe",
+          "Operate",
+          "Tasklist",
+          "Admin"
+        ],
+        "href": "/self-managed/reference-architecture/reference-architecture.md#orchestration-cluster",
+        "because": [
+          {
+            "rule": "component.orchestration-cluster.always",
+            "text": "Every architecture automates processes"
+          }
+        ]
+      },
+      {
+        "id": "secondary-storage",
+        "label": "Secondary storage",
+        "role": "Holds the data that the web applications and APIs query, and the history of finished processes.",
+        "href": "/self-managed/concepts/secondary-storage/index.md",
+        "because": [
+          {
+            "rule": "component.secondary-storage.always",
+            "text": "The Orchestration Cluster needs secondary storage"
+          }
+        ]
+      },
+      {
+        "id": "backup",
+        "label": "Backup bucket",
+        "role": "Object storage that Camunda writes its backups to and restores from.",
+        "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md",
+        "because": [
+          {
+            "rule": "component.backup.create",
+            "text": "You create a backup bucket"
+          }
+        ]
+      }
+    ],
+    "dependencies": [
+      {
+        "from": "orchestration-cluster",
+        "to": "secondary-storage",
+        "label": "Exports to, and queries, secondary storage"
+      },
+      {
+        "from": "orchestration-cluster",
+        "to": "backup",
+        "label": "Writes backups"
+      }
+    ],
+    "topology": {
+      "regions": 1,
+      "zones": "3",
+      "brokers": 3,
+      "brokersPerRegion": [
+        3
+      ],
+      "replicasPerRegion": [
+        3
+      ],
+      "replicationFactor": 3,
+      "text": "One region with 3 brokers over three availability zones, replication factor 3."
+    },
+    "storage": {
+      "orchestrationCluster": "Amazon OpenSearch Service",
+      "guidance": [
+        {
+          "id": "storage.same-region",
+          "text": "Keep secondary storage in the same region as the Orchestration Cluster, and give it its own backup, monitoring, and scaling plan.",
+          "links": []
+        },
+        {
+          "id": "storage.search",
+          "text": "Elasticsearch or OpenSearch fits search-heavy, filter-heavy, and dashboard-style queries. You can't migrate to a relational database in place later.",
+          "links": []
+        },
+        {
+          "id": "storage.retention.weeks",
+          "text": "You keep finished processes for days or weeks: configure the retention of finished data to delete them after that.",
+          "links": [
+            {
+              "label": "Data retention",
+              "href": "/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md"
+            }
+          ]
+        },
+        {
+          "id": "storage.backup",
+          "text": "Back up the Orchestration Cluster and its secondary storage together, so that a restore is consistent.",
+          "links": [
+            {
+              "label": "Backup and restore",
+              "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
+            }
+          ]
+        }
+      ]
+    },
+    "exposure": [
+      {
+        "id": "exposure.apis",
+        "text": "REST and gRPC APIs: job workers, Connectors, and your applications call them."
+      },
+      {
+        "id": "exposure.tasklist.unused",
+        "text": "Tasklist: deployed with the Orchestration Cluster, but no one works on tasks in it."
+      },
+      {
+        "id": "exposure.admin",
+        "text": "Admin: administrators manage the users, groups, and authorizations of the Orchestration Cluster."
+      }
+    ],
+    "identity": {
+      "orchestrationCluster": "Basic authentication, with users and groups in Admin",
+      "managementIdentity": null
+    },
+    "references": [
+      {
+        "id": "aws-eks-single-region",
+        "title": "Amazon EKS, single region, with Amazon OpenSearch Service",
+        "status": "reference",
+        "statusText": "Reference architecture",
+        "match": "exact",
+        "docs": [
+          {
+            "label": "Amazon EKS: Terraform setup",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/eks-terraform/"
+          },
+          {
+            "label": "Amazon EKS: install with Helm",
+            "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/eks-helm/"
+          }
+        ],
+        "repo": "aws/kubernetes/eks-single-region",
+        "gaps": [
+          "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak.",
+          "It doesn't create a backup bucket."
+        ],
+        "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/kubernetes/eks-single-region"
+      }
+    ],
+    "warnings": [],
+    "assumptions": [
+      {
+        "text": "Every region spreads the brokers over three availability zones.",
+        "links": [
+          {
+            "label": "High availability",
+            "href": "/self-managed/reference-architecture/reference-architecture.md#high-availability-ha"
+          }
+        ]
+      },
+      {
+        "text": "One Orchestration Cluster with the default tenant. Physical tenants aren't part of this recommendation.",
+        "links": [
+          {
+            "label": "Physical tenants",
+            "href": "/self-managed/concepts/multi-tenancy/physical-tenants.md"
+          }
+        ]
+      },
+      {
+        "text": "The recommendation doesn't size the cluster: size it from your load with benchmarks.",
+        "links": [
+          {
+            "label": "Sizing your environment",
+            "href": "/components/best-practices/architecture/sizing-your-environment.md"
+          }
+        ]
+      },
+      {
+        "text": "Databases and Elasticsearch or OpenSearch run as managed services or outside the Camunda clusters wherever the reference architecture allows it.",
+        "links": [
+          {
+            "label": "Databases",
+            "href": "/self-managed/reference-architecture/reference-architecture.md#databases"
+          }
+        ]
+      }
+    ],
+    "billOfMaterials": [
+      {
+        "step": "capabilities",
+        "title": "Capabilities",
+        "answers": [
+          {
+            "question": "tasks",
+            "label": "People work on tasks in the processes",
+            "value": "no",
+            "answer": "No",
+            "source": "default"
+          },
+          {
+            "question": "monitor",
+            "label": "Operations teams monitor and troubleshoot running processes",
+            "value": "no",
+            "answer": "No",
+            "source": "default"
+          },
+          {
+            "question": "analyze",
+            "label": "Analysts analyze process performance and build reports",
+            "value": "no",
+            "answer": "No",
+            "source": "default"
+          },
+          {
+            "question": "design",
+            "label": "Teams design processes in the browser and manage clusters centrally",
+            "value": "no",
+            "answer": "No",
+            "source": "default"
+          },
+          {
+            "question": "connect",
+            "label": "Processes connect to external systems, such as REST APIs or queues",
+            "value": "no",
+            "answer": "No",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "users",
+        "title": "Users",
+        "answers": [
+          {
+            "question": "users",
+            "label": "Who uses Camunda?",
+            "value": "team",
+            "answer": "Your development and operations teams",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "sign-in",
+        "title": "Sign-in",
+        "answers": [
+          {
+            "question": "signIn",
+            "label": "How do people and applications sign in?",
+            "value": "builtin",
+            "answer": "Users that Camunda manages",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "availability",
+        "title": "Availability",
+        "answers": [
+          {
+            "question": "availability",
+            "label": "What must happen when a whole cloud region fails?",
+            "value": "standard",
+            "answer": "Restore within hours",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "retention",
+        "title": "Retention",
+        "answers": [
+          {
+            "question": "retention",
+            "label": "How long do you keep the history of finished processes?",
+            "value": "weeks",
+            "answer": "Days or weeks",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "operations",
+        "title": "Operations",
+        "answers": [
+          {
+            "question": "operations",
+            "label": "How does your team prefer to run software?",
+            "value": "kubernetes",
+            "answer": "On Kubernetes",
+            "source": "default"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "recommendation",
+        "title": "Recommendation",
+        "answers": [],
+        "notes": []
+      },
+      {
+        "step": "platform",
+        "title": "Platform",
+        "answers": [
+          {
+            "question": "provider",
+            "label": "Which cloud provider do you use?",
+            "value": "aws",
+            "answer": "Amazon Web Services (AWS)",
+            "source": "default"
+          },
+          {
+            "question": "platform",
+            "label": "Where does Camunda run?",
+            "value": "eks",
+            "answer": "Amazon EKS",
+            "source": "recommended"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "step": "technical-options",
+        "title": "Technical options",
+        "answers": [
+          {
+            "question": "regions",
+            "label": "How many regions does the Orchestration Cluster span?",
+            "value": "1",
+            "answer": "One region, three availability zones",
+            "source": "default"
+          },
+          {
+            "question": "zones",
+            "label": "How are brokers and replicas laid out over the regions?",
+            "value": "1-zone",
+            "answer": "Three brokers, three replicas",
+            "source": "only"
+          },
+          {
+            "question": "network",
+            "label": "Where does the network come from?",
+            "value": "create",
+            "answer": "Create the network",
+            "source": "default"
+          },
+          {
+            "question": "storage",
+            "label": "Which secondary storage does the Orchestration Cluster use?",
+            "value": "search",
+            "answer": "Elasticsearch or OpenSearch",
+            "source": "default"
+          },
+          {
+            "question": "backup",
+            "label": "Do you create a backup bucket?",
+            "value": "create",
+            "answer": "Create a backup bucket",
+            "source": "default"
+          },
+          {
+            "question": "tls",
+            "label": "How do users reach the web applications and APIs?",
+            "value": "http",
+            "answer": "Without a domain",
+            "source": "default"
+          },
+          {
+            "question": "managementPlane",
+            "label": "What does the management plane hold?",
+            "value": "none",
+            "answer": "No management plane",
+            "source": "only"
+          }
+        ],
+        "notes": []
+      }
+    ],
+    "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  subgraph cloud[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"Backup bucket\")]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Amazon OpenSearch Service\")]\n        subgraph cluster_a[\"Amazon EKS cluster\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n          end\n        end\n      end\n    end\n  end\n  users -->|\"HTTP\"| web_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  oc_a -.->|\"Backups\"| backup_a\n  oc_a --> storage_a"
+  },
+  "examples": [
+    {
+      "id": "aws-ecs-single-region",
+      "title": "Automate processes on Amazon ECS",
+      "description": "A team that runs containers without Kubernetes automates processes that call external systems, with the history kept for weeks. The recommendation is the Orchestration Cluster and Connectors on Amazon ECS with Fargate, in one region, with Aurora PostgreSQL.",
+      "choices": {
+        "connect": "yes",
+        "operations": "containers"
+      },
+      "answers": {
+        "tasks": "no",
+        "monitor": "no",
+        "analyze": "no",
+        "design": "no",
+        "connect": "yes",
+        "users": "team",
+        "signIn": "builtin",
+        "availability": "standard",
+        "retention": "weeks",
+        "operations": "containers",
+        "provider": "aws",
+        "platform": "ecs",
+        "regions": "1",
+        "zones": "1-zone",
+        "network": "create",
+        "storage": "rdbms",
+        "backup": "create",
+        "tls": "http",
+        "managementPlane": "none"
+      },
+      "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/?connect=yes&operations=containers",
+      "components": [
+        {
+          "id": "orchestration-cluster",
+          "label": "Orchestration Cluster",
+          "role": "Runs and stores processes. Bundles the engine, the web applications, and the APIs.",
+          "includes": [
+            "Zeebe",
+            "Operate",
+            "Tasklist",
+            "Admin"
+          ],
+          "href": "/self-managed/reference-architecture/reference-architecture.md#orchestration-cluster",
+          "because": [
+            {
+              "rule": "component.orchestration-cluster.always",
+              "text": "Every architecture automates processes"
+            }
+          ]
+        },
+        {
+          "id": "connectors",
+          "label": "Connectors",
+          "role": "Connects processes to external systems. A separate workload, deployed with the Orchestration Cluster in the same release.",
+          "href": "/components/connectors/introduction.md",
+          "because": [
+            {
+              "rule": "component.connectors.connect",
+              "text": "Processes connect to external systems"
+            }
+          ]
+        },
+        {
+          "id": "secondary-storage",
+          "label": "Secondary storage",
+          "role": "Holds the data that the web applications and APIs query, and the history of finished processes.",
+          "href": "/self-managed/concepts/secondary-storage/index.md",
+          "because": [
+            {
+              "rule": "component.secondary-storage.always",
+              "text": "The Orchestration Cluster needs secondary storage"
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "label": "Backup bucket",
+          "role": "Object storage that Camunda writes its backups to and restores from.",
+          "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md",
+          "because": [
+            {
+              "rule": "component.backup.create",
+              "text": "You create a backup bucket"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        {
+          "from": "orchestration-cluster",
+          "to": "secondary-storage",
+          "label": "Exports to, and queries, secondary storage"
+        },
+        {
+          "from": "connectors",
+          "to": "orchestration-cluster",
+          "label": "Activates jobs and starts processes through the APIs"
+        },
+        {
+          "from": "orchestration-cluster",
+          "to": "backup",
+          "label": "Writes backups"
+        }
+      ],
+      "topology": {
+        "regions": 1,
+        "zones": "3",
+        "brokers": 3,
+        "brokersPerRegion": [
+          3
+        ],
+        "replicasPerRegion": [
+          3
+        ],
+        "replicationFactor": 3,
+        "text": "One region with 3 brokers over three availability zones, replication factor 3."
+      },
+      "storage": {
+        "orchestrationCluster": "Aurora PostgreSQL",
+        "guidance": [
+          {
+            "id": "storage.same-region",
+            "text": "Keep secondary storage in the same region as the Orchestration Cluster, and give it its own backup, monitoring, and scaling plan.",
+            "links": []
+          },
+          {
+            "id": "storage.rdbms",
+            "text": "A relational database fits teams that operate relational databases already, with moderate query workloads. Validate query performance with production-like data. You can't migrate to Elasticsearch or OpenSearch in place later.",
+            "links": []
+          },
+          {
+            "id": "storage.retention.weeks",
+            "text": "You keep finished processes for days or weeks: configure the retention of finished data to delete them after that.",
+            "links": [
+              {
+                "label": "Data retention",
+                "href": "/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md"
+              }
+            ]
+          },
+          {
+            "id": "storage.backup",
+            "text": "Back up the Orchestration Cluster and its secondary storage together, so that a restore is consistent.",
+            "links": [
+              {
+                "label": "Backup and restore",
+                "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
+              }
+            ]
+          }
+        ]
+      },
+      "exposure": [
+        {
+          "id": "exposure.apis",
+          "text": "REST and gRPC APIs: job workers, Connectors, and your applications call them."
+        },
+        {
+          "id": "exposure.tasklist.unused",
+          "text": "Tasklist: deployed with the Orchestration Cluster, but no one works on tasks in it."
+        },
+        {
+          "id": "exposure.admin",
+          "text": "Admin: administrators manage the users, groups, and authorizations of the Orchestration Cluster."
+        }
+      ],
+      "identity": {
+        "orchestrationCluster": "Basic authentication, with users and groups in Admin",
+        "managementIdentity": null
+      },
+      "references": [
+        {
+          "id": "aws-ecs-single-region",
+          "title": "Amazon ECS with Fargate, single region, with Aurora PostgreSQL",
+          "status": "reference",
+          "statusText": "Reference architecture",
+          "match": "exact",
+          "docs": [
+            {
+              "label": "Amazon ECS: single region",
+              "url": "/docs/next/self-managed/deployment/containers/cloud-providers/amazon/aws-ecs/"
+            }
+          ],
+          "repo": "aws/containers/ecs-single-region-fargate",
+          "gaps": [],
+          "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/containers/ecs-single-region-fargate"
+        }
+      ],
+      "warnings": [],
+      "assumptions": [
+        {
+          "text": "Every region spreads the brokers over three availability zones.",
+          "links": [
+            {
+              "label": "High availability",
+              "href": "/self-managed/reference-architecture/reference-architecture.md#high-availability-ha"
+            }
+          ]
+        },
+        {
+          "text": "One Orchestration Cluster with the default tenant. Physical tenants aren't part of this recommendation.",
+          "links": [
+            {
+              "label": "Physical tenants",
+              "href": "/self-managed/concepts/multi-tenancy/physical-tenants.md"
+            }
+          ]
+        },
+        {
+          "text": "The recommendation doesn't size the cluster: size it from your load with benchmarks.",
+          "links": [
+            {
+              "label": "Sizing your environment",
+              "href": "/components/best-practices/architecture/sizing-your-environment.md"
+            }
+          ]
+        },
+        {
+          "text": "Databases and Elasticsearch or OpenSearch run as managed services or outside the Camunda clusters wherever the reference architecture allows it.",
+          "links": [
+            {
+              "label": "Databases",
+              "href": "/self-managed/reference-architecture/reference-architecture.md#databases"
+            }
+          ]
+        }
+      ],
+      "billOfMaterials": [
+        {
+          "step": "capabilities",
+          "title": "Capabilities",
+          "answers": [
+            {
+              "question": "tasks",
+              "label": "People work on tasks in the processes",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "monitor",
+              "label": "Operations teams monitor and troubleshoot running processes",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "analyze",
+              "label": "Analysts analyze process performance and build reports",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "design",
+              "label": "Teams design processes in the browser and manage clusters centrally",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "connect",
+              "label": "Processes connect to external systems, such as REST APIs or queues",
+              "value": "yes",
+              "answer": "Yes",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "users",
+          "title": "Users",
+          "answers": [
+            {
+              "question": "users",
+              "label": "Who uses Camunda?",
+              "value": "team",
+              "answer": "Your development and operations teams",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "sign-in",
+          "title": "Sign-in",
+          "answers": [
+            {
+              "question": "signIn",
+              "label": "How do people and applications sign in?",
+              "value": "builtin",
+              "answer": "Users that Camunda manages",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "availability",
+          "title": "Availability",
+          "answers": [
+            {
+              "question": "availability",
+              "label": "What must happen when a whole cloud region fails?",
+              "value": "standard",
+              "answer": "Restore within hours",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "retention",
+          "title": "Retention",
+          "answers": [
+            {
+              "question": "retention",
+              "label": "How long do you keep the history of finished processes?",
+              "value": "weeks",
+              "answer": "Days or weeks",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "operations",
+          "title": "Operations",
+          "answers": [
+            {
+              "question": "operations",
+              "label": "How does your team prefer to run software?",
+              "value": "containers",
+              "answer": "In managed containers, without Kubernetes",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "recommendation",
+          "title": "Recommendation",
+          "answers": [],
+          "notes": []
+        },
+        {
+          "step": "platform",
+          "title": "Platform",
+          "answers": [
+            {
+              "question": "provider",
+              "label": "Which cloud provider do you use?",
+              "value": "aws",
+              "answer": "Amazon Web Services (AWS)",
+              "source": "default"
+            },
+            {
+              "question": "platform",
+              "label": "Where does Camunda run?",
+              "value": "ecs",
+              "answer": "Amazon ECS with Fargate",
+              "source": "recommended"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "technical-options",
+          "title": "Technical options",
+          "answers": [
+            {
+              "question": "regions",
+              "label": "How many regions does the Orchestration Cluster span?",
+              "value": "1",
+              "answer": "One region, three availability zones",
+              "source": "default"
+            },
+            {
+              "question": "zones",
+              "label": "How are brokers and replicas laid out over the regions?",
+              "value": "1-zone",
+              "answer": "Three brokers, three replicas",
+              "source": "only"
+            },
+            {
+              "question": "network",
+              "label": "Where does the network come from?",
+              "value": "create",
+              "answer": "Create the network",
+              "source": "default"
+            },
+            {
+              "question": "storage",
+              "label": "Which secondary storage does the Orchestration Cluster use?",
+              "value": "rdbms",
+              "answer": "A relational database (RDBMS)",
+              "source": "only"
+            },
+            {
+              "question": "backup",
+              "label": "Do you create a backup bucket?",
+              "value": "create",
+              "answer": "Create a backup bucket",
+              "source": "default"
+            },
+            {
+              "question": "tls",
+              "label": "How do users reach the web applications and APIs?",
+              "value": "http",
+              "answer": "Without a domain",
+              "source": "default"
+            },
+            {
+              "question": "managementPlane",
+              "label": "What does the management plane hold?",
+              "value": "none",
+              "answer": "No management plane",
+              "source": "only"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  subgraph cloud[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"Backup bucket\")]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Aurora PostgreSQL\")]\n        subgraph cluster_a[\"Amazon ECS cluster (Fargate)\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n            connectors_a[\"Connectors\"]\n          end\n        end\n      end\n    end\n  end\n  users -->|\"HTTP\"| web_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  oc_a -.->|\"Backups\"| backup_a\n  oc_a --> storage_a\n  connectors_a --> oc_a"
+    },
+    {
+      "id": "aws-eks-optimize",
+      "title": "Analyze processes on Amazon EKS",
+      "description": "People across the organization work on tasks and analysts build reports. The recommendation adds Optimize and Management Identity, with Elasticsearch or OpenSearch, and sign-in through your identity provider.",
+      "choices": {
+        "tasks": "yes",
+        "analyze": "yes",
+        "connect": "yes",
+        "users": "organization"
+      },
+      "answers": {
+        "tasks": "yes",
+        "monitor": "no",
+        "analyze": "yes",
+        "design": "no",
+        "connect": "yes",
+        "users": "organization",
+        "signIn": "oidc",
+        "availability": "standard",
+        "retention": "weeks",
+        "operations": "kubernetes",
+        "provider": "aws",
+        "platform": "eks",
+        "regions": "1",
+        "zones": "1-zone",
+        "network": "create",
+        "storage": "search",
+        "backup": "create",
+        "tls": "https",
+        "managementPlane": "identity"
+      },
+      "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/?tasks=yes&analyze=yes&connect=yes&users=organization",
+      "components": [
+        {
+          "id": "orchestration-cluster",
+          "label": "Orchestration Cluster",
+          "role": "Runs and stores processes. Bundles the engine, the web applications, and the APIs.",
+          "includes": [
+            "Zeebe",
+            "Operate",
+            "Tasklist",
+            "Admin"
+          ],
+          "href": "/self-managed/reference-architecture/reference-architecture.md#orchestration-cluster",
+          "because": [
+            {
+              "rule": "component.orchestration-cluster.always",
+              "text": "Every architecture automates processes"
+            },
+            {
+              "rule": "component.orchestration-cluster.tasks",
+              "text": "People work on tasks in Tasklist, which is part of the Orchestration Cluster, not a separate deployment"
+            }
+          ]
+        },
+        {
+          "id": "connectors",
+          "label": "Connectors",
+          "role": "Connects processes to external systems. A separate workload, deployed with the Orchestration Cluster in the same release.",
+          "href": "/components/connectors/introduction.md",
+          "because": [
+            {
+              "rule": "component.connectors.connect",
+              "text": "Processes connect to external systems"
+            }
+          ]
+        },
+        {
+          "id": "optimize",
+          "label": "Optimize",
+          "role": "Analyzes process performance and builds reports, from data that the Orchestration Cluster exports.",
+          "href": "/components/optimize/what-is-optimize.md",
+          "because": [
+            {
+              "rule": "component.optimize.analyze",
+              "text": "Analysts analyze process performance and build reports"
+            }
+          ]
+        },
+        {
+          "id": "management-identity",
+          "label": "Management Identity",
+          "role": "Signs users in to Camunda Hub and Optimize, and holds their roles and permissions. Separate from Admin in the Orchestration Cluster.",
+          "href": "/self-managed/components/management-identity/overview.md",
+          "because": [
+            {
+              "rule": "component.management-identity.optimize",
+              "text": "Optimize requires Management Identity"
+            }
+          ]
+        },
+        {
+          "id": "oidc-provider",
+          "label": "Your OIDC provider",
+          "role": "Your organization's identity provider, such as Microsoft Entra ID or Okta. You run it outside this architecture.",
+          "href": "/self-managed/components/identity/how-identity-works.md",
+          "because": [
+            {
+              "rule": "component.oidc-provider.signIn",
+              "text": "People and applications sign in through your identity provider"
+            }
+          ]
+        },
+        {
+          "id": "secondary-storage",
+          "label": "Secondary storage",
+          "role": "Holds the data that the web applications and APIs query, and the history of finished processes.",
+          "href": "/self-managed/concepts/secondary-storage/index.md",
+          "because": [
+            {
+              "rule": "component.secondary-storage.always",
+              "text": "The Orchestration Cluster needs secondary storage"
+            }
+          ]
+        },
+        {
+          "id": "management-database",
+          "label": "Relational database of the management plane",
+          "role": "Camunda Hub persists its data in a relational database. Management Identity needs its own database with a generic OIDC provider.",
+          "href": "/self-managed/reference-architecture/reference-architecture.md#camunda-hub",
+          "because": [
+            {
+              "rule": "component.management-database.oidc",
+              "text": "Management Identity needs its own database with a generic OIDC provider"
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "label": "Backup bucket",
+          "role": "Object storage that Camunda writes its backups to and restores from.",
+          "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md",
+          "because": [
+            {
+              "rule": "component.backup.create",
+              "text": "You create a backup bucket"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        {
+          "from": "orchestration-cluster",
+          "to": "secondary-storage",
+          "label": "Exports to, and queries, secondary storage"
+        },
+        {
+          "from": "connectors",
+          "to": "orchestration-cluster",
+          "label": "Activates jobs and starts processes through the APIs"
+        },
+        {
+          "from": "orchestration-cluster",
+          "to": "oidc-provider",
+          "label": "Signs in users and applications through OIDC"
+        },
+        {
+          "from": "optimize",
+          "to": "secondary-storage",
+          "label": "Imports exported records from Elasticsearch or OpenSearch"
+        },
+        {
+          "from": "optimize",
+          "to": "management-identity",
+          "label": "Reads permissions and tenants"
+        },
+        {
+          "from": "management-identity",
+          "to": "oidc-provider",
+          "label": "Signs users in through OIDC"
+        },
+        {
+          "from": "management-identity",
+          "to": "management-database",
+          "label": "Persists users, roles, and permissions"
+        },
+        {
+          "from": "orchestration-cluster",
+          "to": "backup",
+          "label": "Writes backups"
+        }
+      ],
+      "topology": {
+        "regions": 1,
+        "zones": "3",
+        "brokers": 3,
+        "brokersPerRegion": [
+          3
+        ],
+        "replicasPerRegion": [
+          3
+        ],
+        "replicationFactor": 3,
+        "text": "One region with 3 brokers over three availability zones, replication factor 3."
+      },
+      "storage": {
+        "orchestrationCluster": "Amazon OpenSearch Service",
+        "guidance": [
+          {
+            "id": "storage.same-region",
+            "text": "Keep secondary storage in the same region as the Orchestration Cluster, and give it its own backup, monitoring, and scaling plan.",
+            "links": []
+          },
+          {
+            "id": "storage.search",
+            "text": "Elasticsearch or OpenSearch fits search-heavy, filter-heavy, and dashboard-style queries. You can't migrate to a relational database in place later.",
+            "links": []
+          },
+          {
+            "id": "storage.retention.weeks",
+            "text": "You keep finished processes for days or weeks: configure the retention of finished data to delete them after that.",
+            "links": [
+              {
+                "label": "Data retention",
+                "href": "/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md"
+              }
+            ]
+          },
+          {
+            "id": "storage.backup",
+            "text": "Back up the Orchestration Cluster and its secondary storage together, so that a restore is consistent.",
+            "links": [
+              {
+                "label": "Backup and restore",
+                "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
+              }
+            ]
+          }
+        ]
+      },
+      "exposure": [
+        {
+          "id": "exposure.apis",
+          "text": "REST and gRPC APIs: job workers, Connectors, and your applications call them."
+        },
+        {
+          "id": "exposure.tasklist",
+          "text": "Tasklist: people who work on tasks reach it in the browser, through the load balancer or Ingress."
+        },
+        {
+          "id": "exposure.admin",
+          "text": "Admin: administrators manage the users, groups, and authorizations of the Orchestration Cluster."
+        }
+      ],
+      "identity": {
+        "orchestrationCluster": "OIDC, with your identity provider",
+        "managementIdentity": "Connects to your identity provider through OIDC, with its own database"
+      },
+      "references": [
+        {
+          "id": "aws-eks-single-region",
+          "title": "Amazon EKS, single region, with Amazon OpenSearch Service",
+          "status": "reference",
+          "statusText": "Reference architecture",
+          "match": "exact",
+          "docs": [
+            {
+              "label": "Amazon EKS: Terraform setup",
+              "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/eks-terraform/"
+            },
+            {
+              "label": "Amazon EKS: install with Helm",
+              "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/eks-helm/"
+            }
+          ],
+          "repo": "aws/kubernetes/eks-single-region",
+          "gaps": [
+            "It doesn't create a backup bucket."
+          ],
+          "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/kubernetes/eks-single-region"
+        }
+      ],
+      "warnings": [],
+      "assumptions": [
+        {
+          "text": "Every region spreads the brokers over three availability zones.",
+          "links": [
+            {
+              "label": "High availability",
+              "href": "/self-managed/reference-architecture/reference-architecture.md#high-availability-ha"
+            }
+          ]
+        },
+        {
+          "text": "One Orchestration Cluster with the default tenant. Physical tenants aren't part of this recommendation.",
+          "links": [
+            {
+              "label": "Physical tenants",
+              "href": "/self-managed/concepts/multi-tenancy/physical-tenants.md"
+            }
+          ]
+        },
+        {
+          "text": "The recommendation doesn't size the cluster: size it from your load with benchmarks.",
+          "links": [
+            {
+              "label": "Sizing your environment",
+              "href": "/components/best-practices/architecture/sizing-your-environment.md"
+            }
+          ]
+        },
+        {
+          "text": "Databases and Elasticsearch or OpenSearch run as managed services or outside the Camunda clusters wherever the reference architecture allows it.",
+          "links": [
+            {
+              "label": "Databases",
+              "href": "/self-managed/reference-architecture/reference-architecture.md#databases"
+            }
+          ]
+        }
+      ],
+      "billOfMaterials": [
+        {
+          "step": "capabilities",
+          "title": "Capabilities",
+          "answers": [
+            {
+              "question": "tasks",
+              "label": "People work on tasks in the processes",
+              "value": "yes",
+              "answer": "Yes",
+              "source": "chosen"
+            },
+            {
+              "question": "monitor",
+              "label": "Operations teams monitor and troubleshoot running processes",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "analyze",
+              "label": "Analysts analyze process performance and build reports",
+              "value": "yes",
+              "answer": "Yes",
+              "source": "chosen"
+            },
+            {
+              "question": "design",
+              "label": "Teams design processes in the browser and manage clusters centrally",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "connect",
+              "label": "Processes connect to external systems, such as REST APIs or queues",
+              "value": "yes",
+              "answer": "Yes",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "users",
+          "title": "Users",
+          "answers": [
+            {
+              "question": "users",
+              "label": "Who uses Camunda?",
+              "value": "organization",
+              "answer": "People across your organization",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "sign-in",
+          "title": "Sign-in",
+          "answers": [
+            {
+              "question": "signIn",
+              "label": "How do people and applications sign in?",
+              "value": "oidc",
+              "answer": "Your organization's identity provider",
+              "source": "recommended"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "availability",
+          "title": "Availability",
+          "answers": [
+            {
+              "question": "availability",
+              "label": "What must happen when a whole cloud region fails?",
+              "value": "standard",
+              "answer": "Restore within hours",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "retention",
+          "title": "Retention",
+          "answers": [
+            {
+              "question": "retention",
+              "label": "How long do you keep the history of finished processes?",
+              "value": "weeks",
+              "answer": "Days or weeks",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "operations",
+          "title": "Operations",
+          "answers": [
+            {
+              "question": "operations",
+              "label": "How does your team prefer to run software?",
+              "value": "kubernetes",
+              "answer": "On Kubernetes",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "recommendation",
+          "title": "Recommendation",
+          "answers": [],
+          "notes": []
+        },
+        {
+          "step": "platform",
+          "title": "Platform",
+          "answers": [
+            {
+              "question": "provider",
+              "label": "Which cloud provider do you use?",
+              "value": "aws",
+              "answer": "Amazon Web Services (AWS)",
+              "source": "default"
+            },
+            {
+              "question": "platform",
+              "label": "Where does Camunda run?",
+              "value": "eks",
+              "answer": "Amazon EKS",
+              "source": "recommended"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "technical-options",
+          "title": "Technical options",
+          "answers": [
+            {
+              "question": "regions",
+              "label": "How many regions does the Orchestration Cluster span?",
+              "value": "1",
+              "answer": "One region, three availability zones",
+              "source": "default"
+            },
+            {
+              "question": "zones",
+              "label": "How are brokers and replicas laid out over the regions?",
+              "value": "1-zone",
+              "answer": "Three brokers, three replicas",
+              "source": "only"
+            },
+            {
+              "question": "network",
+              "label": "Where does the network come from?",
+              "value": "create",
+              "answer": "Create the network",
+              "source": "default"
+            },
+            {
+              "question": "storage",
+              "label": "Which secondary storage does the Orchestration Cluster use?",
+              "value": "search",
+              "answer": "Elasticsearch or OpenSearch",
+              "source": "default"
+            },
+            {
+              "question": "backup",
+              "label": "Do you create a backup bucket?",
+              "value": "create",
+              "answer": "Create a backup bucket",
+              "source": "default"
+            },
+            {
+              "question": "tls",
+              "label": "How do users reach the web applications and APIs?",
+              "value": "https",
+              "answer": "HTTPS with your certificate and domain",
+              "source": "recommended"
+            },
+            {
+              "question": "managementPlane",
+              "label": "What does the management plane hold?",
+              "value": "identity",
+              "answer": "Management Identity only",
+              "source": "recommended"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  dns([\"Your domain\"]):::external\n  idp([\"Your OIDC provider\"]):::external\n  subgraph cloud[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"Backup bucket\")]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Amazon OpenSearch Service\")]\n        subgraph cluster_a[\"Amazon EKS cluster\"]\n          optimize_a[\"Optimize\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n            connectors_a[\"Connectors\"]\n          end\n          subgraph mp_a[\"Management plane\"]\n            mi_a[\"Management Identity\"]\n            mpdb_a[(\"Relational database of the management plane\")]\n          end\n        end\n      end\n    end\n  end\n  users -->|\"Resolves\"| dns\n  users -->|\"HTTPS\"| web_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  oc_a -.->|\"Backups\"| backup_a\n  oc_a --> storage_a\n  connectors_a --> oc_a\n  oc_a -.->|\"Sign-in\"| idp\n  optimize_a --> storage_a\n  optimize_a --> mi_a\n  mi_a -.->|\"Sign-in\"| idp\n  mi_a --> mpdb_a"
+    },
+    {
+      "id": "azure-aks-hub",
+      "title": "Manage processes centrally on Azure",
+      "description": "Teams design processes in the browser and manage clusters centrally, with Keycloak. The recommendation adds Camunda Hub and Management Identity on AKS.",
+      "choices": {
+        "design": "yes",
+        "connect": "yes",
+        "provider": "azure"
+      },
+      "answers": {
+        "tasks": "no",
+        "monitor": "no",
+        "analyze": "no",
+        "design": "yes",
+        "connect": "yes",
+        "users": "team",
+        "signIn": "keycloak",
+        "availability": "standard",
+        "retention": "weeks",
+        "operations": "kubernetes",
+        "provider": "azure",
+        "platform": "aks",
+        "regions": "1",
+        "zones": "1-zone",
+        "network": "create",
+        "storage": "search",
+        "backup": "create",
+        "tls": "http",
+        "managementPlane": "hub"
+      },
+      "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/?design=yes&connect=yes&provider=azure",
+      "components": [
+        {
+          "id": "orchestration-cluster",
+          "label": "Orchestration Cluster",
+          "role": "Runs and stores processes. Bundles the engine, the web applications, and the APIs.",
+          "includes": [
+            "Zeebe",
+            "Operate",
+            "Tasklist",
+            "Admin"
+          ],
+          "href": "/self-managed/reference-architecture/reference-architecture.md#orchestration-cluster",
+          "because": [
+            {
+              "rule": "component.orchestration-cluster.always",
+              "text": "Every architecture automates processes"
+            }
+          ]
+        },
+        {
+          "id": "connectors",
+          "label": "Connectors",
+          "role": "Connects processes to external systems. A separate workload, deployed with the Orchestration Cluster in the same release.",
+          "href": "/components/connectors/introduction.md",
+          "because": [
+            {
+              "rule": "component.connectors.connect",
+              "text": "Processes connect to external systems"
+            }
+          ]
+        },
+        {
+          "id": "hub",
+          "label": "Camunda Hub",
+          "role": "Designs processes in the browser and manages Orchestration Clusters centrally.",
+          "href": "/components/hub/index.md",
+          "because": [
+            {
+              "rule": "component.hub.design",
+              "text": "Teams design processes in the browser and manage clusters centrally"
+            }
+          ]
+        },
+        {
+          "id": "management-identity",
+          "label": "Management Identity",
+          "role": "Signs users in to Camunda Hub and Optimize, and holds their roles and permissions. Separate from Admin in the Orchestration Cluster.",
+          "href": "/self-managed/components/management-identity/overview.md",
+          "because": [
+            {
+              "rule": "component.management-identity.hub",
+              "text": "Camunda Hub requires Management Identity"
+            }
+          ]
+        },
+        {
+          "id": "keycloak",
+          "label": "Keycloak",
+          "role": "The identity provider. Management Identity integrates with it directly.",
+          "href": "/self-managed/components/identity/how-identity-works.md",
+          "because": [
+            {
+              "rule": "component.keycloak.signIn",
+              "text": "People and applications sign in through Keycloak"
+            }
+          ]
+        },
+        {
+          "id": "secondary-storage",
+          "label": "Secondary storage",
+          "role": "Holds the data that the web applications and APIs query, and the history of finished processes.",
+          "href": "/self-managed/concepts/secondary-storage/index.md",
+          "because": [
+            {
+              "rule": "component.secondary-storage.always",
+              "text": "The Orchestration Cluster needs secondary storage"
+            }
+          ]
+        },
+        {
+          "id": "management-database",
+          "label": "Relational database of the management plane",
+          "role": "Camunda Hub persists its data in a relational database. Management Identity needs its own database with a generic OIDC provider.",
+          "href": "/self-managed/reference-architecture/reference-architecture.md#camunda-hub",
+          "because": [
+            {
+              "rule": "component.management-database.hub",
+              "text": "Camunda Hub persists its data in a relational database"
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "label": "Backup bucket",
+          "role": "Object storage that Camunda writes its backups to and restores from.",
+          "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md",
+          "because": [
+            {
+              "rule": "component.backup.create",
+              "text": "You create a backup bucket"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        {
+          "from": "orchestration-cluster",
+          "to": "secondary-storage",
+          "label": "Exports to, and queries, secondary storage"
+        },
+        {
+          "from": "connectors",
+          "to": "orchestration-cluster",
+          "label": "Activates jobs and starts processes through the APIs"
+        },
+        {
+          "from": "orchestration-cluster",
+          "to": "keycloak",
+          "label": "Signs in users and applications through OIDC"
+        },
+        {
+          "from": "hub",
+          "to": "management-identity",
+          "label": "Reads roles and permissions"
+        },
+        {
+          "from": "hub",
+          "to": "management-database",
+          "label": "Persists its data"
+        },
+        {
+          "from": "hub",
+          "to": "orchestration-cluster",
+          "label": "Deploys to and monitors the clusters"
+        },
+        {
+          "from": "management-identity",
+          "to": "keycloak",
+          "label": "Integrates with Keycloak directly"
+        },
+        {
+          "from": "management-identity",
+          "to": "management-database",
+          "label": "Persists users, roles, and permissions"
+        },
+        {
+          "from": "orchestration-cluster",
+          "to": "backup",
+          "label": "Writes backups"
+        }
+      ],
+      "topology": {
+        "regions": 1,
+        "zones": "3",
+        "brokers": 3,
+        "brokersPerRegion": [
+          3
+        ],
+        "replicasPerRegion": [
+          3
+        ],
+        "replicationFactor": 3,
+        "text": "One region with 3 brokers over three availability zones, replication factor 3."
+      },
+      "storage": {
+        "orchestrationCluster": "Elasticsearch, deployed with ECK",
+        "guidance": [
+          {
+            "id": "storage.same-region",
+            "text": "Keep secondary storage in the same region as the Orchestration Cluster, and give it its own backup, monitoring, and scaling plan.",
+            "links": []
+          },
+          {
+            "id": "storage.search",
+            "text": "Elasticsearch or OpenSearch fits search-heavy, filter-heavy, and dashboard-style queries. You can't migrate to a relational database in place later.",
+            "links": []
+          },
+          {
+            "id": "storage.retention.weeks",
+            "text": "You keep finished processes for days or weeks: configure the retention of finished data to delete them after that.",
+            "links": [
+              {
+                "label": "Data retention",
+                "href": "/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md"
+              }
+            ]
+          },
+          {
+            "id": "storage.backup",
+            "text": "Back up the Orchestration Cluster and its secondary storage together, so that a restore is consistent.",
+            "links": [
+              {
+                "label": "Backup and restore",
+                "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
+              }
+            ]
+          }
+        ]
+      },
+      "exposure": [
+        {
+          "id": "exposure.apis",
+          "text": "REST and gRPC APIs: job workers, Connectors, and your applications call them."
+        },
+        {
+          "id": "exposure.tasklist.unused",
+          "text": "Tasklist: deployed with the Orchestration Cluster, but no one works on tasks in it."
+        },
+        {
+          "id": "exposure.admin",
+          "text": "Admin: administrators manage the users, groups, and authorizations of the Orchestration Cluster."
+        }
+      ],
+      "identity": {
+        "orchestrationCluster": "OIDC, with Keycloak",
+        "managementIdentity": "Integrates with Keycloak directly"
+      },
+      "references": [
+        {
+          "id": "azure-aks-single-region",
+          "title": "AKS, single region, with Elasticsearch",
+          "status": "reference",
+          "statusText": "Reference architecture",
+          "match": "exact",
+          "docs": [
+            {
+              "label": "AKS: Terraform setup",
+              "url": "/docs/next/self-managed/deployment/helm/cloud-providers/azure/microsoft-aks/aks-terraform/"
+            },
+            {
+              "label": "AKS: install with Helm",
+              "url": "/docs/next/self-managed/deployment/helm/cloud-providers/azure/microsoft-aks/aks-helm/"
+            }
+          ],
+          "repo": "azure/kubernetes/aks-single-region",
+          "gaps": [
+            "It doesn't deploy Camunda Hub: add the management plane as a separate release.",
+            "It doesn't create a backup bucket."
+          ],
+          "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/azure/kubernetes/aks-single-region"
+        }
+      ],
+      "warnings": [],
+      "assumptions": [
+        {
+          "text": "Every region spreads the brokers over three availability zones.",
+          "links": [
+            {
+              "label": "High availability",
+              "href": "/self-managed/reference-architecture/reference-architecture.md#high-availability-ha"
+            }
+          ]
+        },
+        {
+          "text": "One Orchestration Cluster with the default tenant. Physical tenants aren't part of this recommendation.",
+          "links": [
+            {
+              "label": "Physical tenants",
+              "href": "/self-managed/concepts/multi-tenancy/physical-tenants.md"
+            }
+          ]
+        },
+        {
+          "text": "The recommendation doesn't size the cluster: size it from your load with benchmarks.",
+          "links": [
+            {
+              "label": "Sizing your environment",
+              "href": "/components/best-practices/architecture/sizing-your-environment.md"
+            }
+          ]
+        },
+        {
+          "text": "Databases and Elasticsearch or OpenSearch run as managed services or outside the Camunda clusters wherever the reference architecture allows it.",
+          "links": [
+            {
+              "label": "Databases",
+              "href": "/self-managed/reference-architecture/reference-architecture.md#databases"
+            }
+          ]
+        }
+      ],
+      "billOfMaterials": [
+        {
+          "step": "capabilities",
+          "title": "Capabilities",
+          "answers": [
+            {
+              "question": "tasks",
+              "label": "People work on tasks in the processes",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "monitor",
+              "label": "Operations teams monitor and troubleshoot running processes",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "analyze",
+              "label": "Analysts analyze process performance and build reports",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "design",
+              "label": "Teams design processes in the browser and manage clusters centrally",
+              "value": "yes",
+              "answer": "Yes",
+              "source": "chosen"
+            },
+            {
+              "question": "connect",
+              "label": "Processes connect to external systems, such as REST APIs or queues",
+              "value": "yes",
+              "answer": "Yes",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "users",
+          "title": "Users",
+          "answers": [
+            {
+              "question": "users",
+              "label": "Who uses Camunda?",
+              "value": "team",
+              "answer": "Your development and operations teams",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "sign-in",
+          "title": "Sign-in",
+          "answers": [
+            {
+              "question": "signIn",
+              "label": "How do people and applications sign in?",
+              "value": "keycloak",
+              "answer": "Keycloak",
+              "source": "recommended"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "availability",
+          "title": "Availability",
+          "answers": [
+            {
+              "question": "availability",
+              "label": "What must happen when a whole cloud region fails?",
+              "value": "standard",
+              "answer": "Restore within hours",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "retention",
+          "title": "Retention",
+          "answers": [
+            {
+              "question": "retention",
+              "label": "How long do you keep the history of finished processes?",
+              "value": "weeks",
+              "answer": "Days or weeks",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "operations",
+          "title": "Operations",
+          "answers": [
+            {
+              "question": "operations",
+              "label": "How does your team prefer to run software?",
+              "value": "kubernetes",
+              "answer": "On Kubernetes",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "recommendation",
+          "title": "Recommendation",
+          "answers": [],
+          "notes": []
+        },
+        {
+          "step": "platform",
+          "title": "Platform",
+          "answers": [
+            {
+              "question": "provider",
+              "label": "Which cloud provider do you use?",
+              "value": "azure",
+              "answer": "Microsoft Azure",
+              "source": "chosen"
+            },
+            {
+              "question": "platform",
+              "label": "Where does Camunda run?",
+              "value": "aks",
+              "answer": "Azure Kubernetes Service (AKS)",
+              "source": "only"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "technical-options",
+          "title": "Technical options",
+          "answers": [
+            {
+              "question": "regions",
+              "label": "How many regions does the Orchestration Cluster span?",
+              "value": "1",
+              "answer": "One region, three availability zones",
+              "source": "only"
+            },
+            {
+              "question": "zones",
+              "label": "How are brokers and replicas laid out over the regions?",
+              "value": "1-zone",
+              "answer": "Three brokers, three replicas",
+              "source": "only"
+            },
+            {
+              "question": "network",
+              "label": "Where does the network come from?",
+              "value": "create",
+              "answer": "Create the network",
+              "source": "default"
+            },
+            {
+              "question": "storage",
+              "label": "Which secondary storage does the Orchestration Cluster use?",
+              "value": "search",
+              "answer": "Elasticsearch or OpenSearch",
+              "source": "default"
+            },
+            {
+              "question": "backup",
+              "label": "Do you create a backup bucket?",
+              "value": "create",
+              "answer": "Create a backup bucket",
+              "source": "default"
+            },
+            {
+              "question": "tls",
+              "label": "How do users reach the web applications and APIs?",
+              "value": "http",
+              "answer": "Without a domain",
+              "source": "default"
+            },
+            {
+              "question": "managementPlane",
+              "label": "What does the management plane hold?",
+              "value": "hub",
+              "answer": "Camunda Hub and Management Identity",
+              "source": "only"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  subgraph cloud[\"Microsoft Azure\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"Backup bucket\")]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Elasticsearch, deployed with ECK\")]\n        subgraph cluster_a[\"AKS cluster\"]\n          idp_a[\"Keycloak\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n            connectors_a[\"Connectors\"]\n          end\n          subgraph mp_a[\"Management plane\"]\n            hub_a[\"Camunda Hub\"]\n            mi_a[\"Management Identity\"]\n            mpdb_a[(\"Relational database of the management plane\")]\n          end\n        end\n      end\n    end\n  end\n  users -->|\"HTTP\"| web_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  users -->|\"Design and manage\"| hub_a\n  oc_a -.->|\"Backups\"| backup_a\n  oc_a --> storage_a\n  connectors_a --> oc_a\n  oc_a -.->|\"Sign-in\"| idp_a\n  hub_a --> mi_a\n  hub_a --> mpdb_a\n  hub_a --> oc_a\n  mi_a -.->|\"Sign-in\"| idp_a\n  mi_a --> mpdb_a"
+    },
+    {
+      "id": "aws-eks-dual-region",
+      "title": "Recover a business-critical deployment in minutes",
+      "description": "Business-critical processes that must recover in about 15 minutes after a region loss. The recommendation is the Orchestration Cluster on Amazon EKS across two regions, with Elasticsearch in each region.",
+      "choices": {
+        "tasks": "yes",
+        "monitor": "yes",
+        "users": "organization",
+        "availability": "critical"
+      },
+      "answers": {
+        "tasks": "yes",
+        "monitor": "yes",
+        "analyze": "no",
+        "design": "no",
+        "connect": "no",
+        "users": "organization",
+        "signIn": "oidc",
+        "availability": "critical",
+        "retention": "weeks",
+        "operations": "kubernetes",
+        "provider": "aws",
+        "platform": "eks",
+        "regions": "2",
+        "zones": "4-4",
+        "network": "create",
+        "link": "peering",
+        "storage": "search",
+        "backup": "create",
+        "tls": "https",
+        "managementPlane": "none"
+      },
+      "url": "/docs/next/self-managed/reference-architecture/guided/your-architecture/?tasks=yes&monitor=yes&users=organization&availability=critical",
+      "components": [
+        {
+          "id": "orchestration-cluster",
+          "label": "Orchestration Cluster",
+          "role": "Runs and stores processes. Bundles the engine, the web applications, and the APIs.",
+          "includes": [
+            "Zeebe",
+            "Operate",
+            "Tasklist",
+            "Admin"
+          ],
+          "href": "/self-managed/reference-architecture/reference-architecture.md#orchestration-cluster",
+          "because": [
+            {
+              "rule": "component.orchestration-cluster.always",
+              "text": "Every architecture automates processes"
+            },
+            {
+              "rule": "component.orchestration-cluster.tasks",
+              "text": "People work on tasks in Tasklist, which is part of the Orchestration Cluster, not a separate deployment"
+            },
+            {
+              "rule": "component.orchestration-cluster.monitor",
+              "text": "Operations teams monitor and troubleshoot processes in Operate, which is part of the Orchestration Cluster, not a separate deployment"
+            }
+          ]
+        },
+        {
+          "id": "oidc-provider",
+          "label": "Your OIDC provider",
+          "role": "Your organization's identity provider, such as Microsoft Entra ID or Okta. You run it outside this architecture.",
+          "href": "/self-managed/components/identity/how-identity-works.md",
+          "because": [
+            {
+              "rule": "component.oidc-provider.signIn",
+              "text": "People and applications sign in through your identity provider"
+            }
+          ]
+        },
+        {
+          "id": "secondary-storage",
+          "label": "Secondary storage",
+          "role": "Holds the data that the web applications and APIs query, and the history of finished processes.",
+          "href": "/self-managed/concepts/secondary-storage/index.md",
+          "because": [
+            {
+              "rule": "component.secondary-storage.always",
+              "text": "The Orchestration Cluster needs secondary storage"
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "label": "Backup bucket",
+          "role": "Object storage that Camunda writes its backups to and restores from.",
+          "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md",
+          "because": [
+            {
+              "rule": "component.backup.create",
+              "text": "You create a backup bucket"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        {
+          "from": "orchestration-cluster",
+          "to": "secondary-storage",
+          "label": "Exports to, and queries, secondary storage"
+        },
+        {
+          "from": "orchestration-cluster",
+          "to": "oidc-provider",
+          "label": "Signs in users and applications through OIDC"
+        },
+        {
+          "from": "orchestration-cluster",
+          "to": "backup",
+          "label": "Writes backups"
+        }
+      ],
+      "topology": {
+        "regions": 2,
+        "zones": "4-4",
+        "brokers": 8,
+        "brokersPerRegion": [
+          4,
+          4
+        ],
+        "replicasPerRegion": [
+          2,
+          2
+        ],
+        "replicationFactor": 4,
+        "text": "2 regions with 8 brokers, 4-4 by region, and replicas laid out 2-2 by region, replication factor 4."
+      },
+      "storage": {
+        "orchestrationCluster": "Elasticsearch, one cluster for each region",
+        "guidance": [
+          {
+            "id": "storage.same-region",
+            "text": "Keep secondary storage in the same region as the Orchestration Cluster, and give it its own backup, monitoring, and scaling plan.",
+            "links": []
+          },
+          {
+            "id": "storage.search",
+            "text": "Elasticsearch or OpenSearch fits search-heavy, filter-heavy, and dashboard-style queries. You can't migrate to a relational database in place later.",
+            "links": []
+          },
+          {
+            "id": "storage.retention.weeks",
+            "text": "You keep finished processes for days or weeks: configure the retention of finished data to delete them after that.",
+            "links": [
+              {
+                "label": "Data retention",
+                "href": "/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md"
+              }
+            ]
+          },
+          {
+            "id": "storage.backup",
+            "text": "Back up the Orchestration Cluster and its secondary storage together, so that a restore is consistent.",
+            "links": [
+              {
+                "label": "Backup and restore",
+                "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
+              }
+            ]
+          }
+        ]
+      },
+      "exposure": [
+        {
+          "id": "exposure.apis",
+          "text": "REST and gRPC APIs: job workers, Connectors, and your applications call them."
+        },
+        {
+          "id": "exposure.tasklist",
+          "text": "Tasklist: people who work on tasks reach it in the browser, through the load balancer or Ingress."
+        },
+        {
+          "id": "exposure.operate",
+          "text": "Operate: operations teams reach it in the browser to monitor and troubleshoot running processes."
+        },
+        {
+          "id": "exposure.admin",
+          "text": "Admin: administrators manage the users, groups, and authorizations of the Orchestration Cluster."
+        }
+      ],
+      "identity": {
+        "orchestrationCluster": "OIDC, with your identity provider",
+        "managementIdentity": null
+      },
+      "references": [
+        {
+          "id": "aws-eks-dual-region",
+          "title": "Amazon EKS, dual-region, with Elasticsearch",
+          "status": "reference",
+          "statusText": "Reference architecture",
+          "match": "exact",
+          "docs": [
+            {
+              "label": "Amazon EKS: dual-region",
+              "url": "/docs/next/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/dual-region/"
+            },
+            {
+              "label": "Dual-region",
+              "url": "/docs/next/self-managed/concepts/multi-region/dual-region/"
+            }
+          ],
+          "repo": "aws/kubernetes/eks-dual-region",
+          "gaps": [
+            "It doesn't configure sign-in through your organization's identity provider: it uses Basic authentication with users that Camunda manages."
+          ],
+          "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/kubernetes/eks-dual-region"
+        }
+      ],
+      "warnings": [
+        {
+          "id": "regions.dual.identity-provider",
+          "text": "With OIDC, a failover restores processing only if clients and users can still get tokens: run the identity provider where it survives the loss of either region. The dual-region references configure Basic authentication.",
+          "links": [
+            {
+              "label": "Dual-region",
+              "href": "/self-managed/concepts/multi-region/dual-region.md"
+            }
+          ]
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Every region spreads the brokers over three availability zones.",
+          "links": [
+            {
+              "label": "High availability",
+              "href": "/self-managed/reference-architecture/reference-architecture.md#high-availability-ha"
+            }
+          ]
+        },
+        {
+          "text": "One Orchestration Cluster with the default tenant. Physical tenants aren't part of this recommendation.",
+          "links": [
+            {
+              "label": "Physical tenants",
+              "href": "/self-managed/concepts/multi-tenancy/physical-tenants.md"
+            }
+          ]
+        },
+        {
+          "text": "The recommendation doesn't size the cluster: size it from your load with benchmarks.",
+          "links": [
+            {
+              "label": "Sizing your environment",
+              "href": "/components/best-practices/architecture/sizing-your-environment.md"
+            }
+          ]
+        },
+        {
+          "text": "Databases and Elasticsearch or OpenSearch run as managed services or outside the Camunda clusters wherever the reference architecture allows it.",
+          "links": [
+            {
+              "label": "Databases",
+              "href": "/self-managed/reference-architecture/reference-architecture.md#databases"
+            }
+          ]
+        }
+      ],
+      "billOfMaterials": [
+        {
+          "step": "capabilities",
+          "title": "Capabilities",
+          "answers": [
+            {
+              "question": "tasks",
+              "label": "People work on tasks in the processes",
+              "value": "yes",
+              "answer": "Yes",
+              "source": "chosen"
+            },
+            {
+              "question": "monitor",
+              "label": "Operations teams monitor and troubleshoot running processes",
+              "value": "yes",
+              "answer": "Yes",
+              "source": "chosen"
+            },
+            {
+              "question": "analyze",
+              "label": "Analysts analyze process performance and build reports",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "design",
+              "label": "Teams design processes in the browser and manage clusters centrally",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            },
+            {
+              "question": "connect",
+              "label": "Processes connect to external systems, such as REST APIs or queues",
+              "value": "no",
+              "answer": "No",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "users",
+          "title": "Users",
+          "answers": [
+            {
+              "question": "users",
+              "label": "Who uses Camunda?",
+              "value": "organization",
+              "answer": "People across your organization",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "sign-in",
+          "title": "Sign-in",
+          "answers": [
+            {
+              "question": "signIn",
+              "label": "How do people and applications sign in?",
+              "value": "oidc",
+              "answer": "Your organization's identity provider",
+              "source": "recommended"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "availability",
+          "title": "Availability",
+          "answers": [
+            {
+              "question": "availability",
+              "label": "What must happen when a whole cloud region fails?",
+              "value": "critical",
+              "answer": "Recover in about 15 minutes, with no data loss",
+              "source": "chosen"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "retention",
+          "title": "Retention",
+          "answers": [
+            {
+              "question": "retention",
+              "label": "How long do you keep the history of finished processes?",
+              "value": "weeks",
+              "answer": "Days or weeks",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "operations",
+          "title": "Operations",
+          "answers": [
+            {
+              "question": "operations",
+              "label": "How does your team prefer to run software?",
+              "value": "kubernetes",
+              "answer": "On Kubernetes",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "recommendation",
+          "title": "Recommendation",
+          "answers": [],
+          "notes": []
+        },
+        {
+          "step": "platform",
+          "title": "Platform",
+          "answers": [
+            {
+              "question": "provider",
+              "label": "Which cloud provider do you use?",
+              "value": "aws",
+              "answer": "Amazon Web Services (AWS)",
+              "source": "default"
+            },
+            {
+              "question": "platform",
+              "label": "Where does Camunda run?",
+              "value": "eks",
+              "answer": "Amazon EKS",
+              "source": "recommended"
+            }
+          ],
+          "notes": []
+        },
+        {
+          "step": "technical-options",
+          "title": "Technical options",
+          "answers": [
+            {
+              "question": "regions",
+              "label": "How many regions does the Orchestration Cluster span?",
+              "value": "2",
+              "answer": "Two regions",
+              "source": "recommended"
+            },
+            {
+              "question": "zones",
+              "label": "How are brokers and replicas laid out over the regions?",
+              "value": "4-4",
+              "answer": "Two regions: 4-4",
+              "source": "only"
+            },
+            {
+              "question": "network",
+              "label": "Where does the network come from?",
+              "value": "create",
+              "answer": "Create the network",
+              "source": "default"
+            },
+            {
+              "question": "link",
+              "label": "How do the regions connect?",
+              "value": "peering",
+              "answer": "VPC peering",
+              "source": "only"
+            },
+            {
+              "question": "storage",
+              "label": "Which secondary storage does the Orchestration Cluster use?",
+              "value": "search",
+              "answer": "Elasticsearch or OpenSearch",
+              "source": "only"
+            },
+            {
+              "question": "backup",
+              "label": "Do you create a backup bucket?",
+              "value": "create",
+              "answer": "Create a backup bucket",
+              "source": "default"
+            },
+            {
+              "question": "tls",
+              "label": "How do users reach the web applications and APIs?",
+              "value": "https",
+              "answer": "HTTPS with your certificate and domain",
+              "source": "recommended"
+            },
+            {
+              "question": "managementPlane",
+              "label": "What does the management plane hold?",
+              "value": "none",
+              "answer": "No management plane",
+              "source": "default"
+            }
+          ],
+          "notes": []
+        }
+      ],
+      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  dns([\"Your domain\"]):::external\n  idp([\"Your OIDC provider\"]):::external\n  subgraph cloud[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"Backup bucket\")]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Elasticsearch, one cluster for each region\")]\n        subgraph cluster_a[\"Amazon EKS cluster\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_3\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n          end\n        end\n      end\n    end\n    subgraph region_b[\"Region B\"]\n      subgraph network_b[\"New network\"]\n        web_b[\"Load balancer or ingress\"]\n        storage_b[(\"Elasticsearch, one cluster for each region\")]\n        subgraph cluster_b[\"Amazon EKS cluster\"]\n          subgraph oc_b[\"Orchestration Cluster, zone-b\"]\n            brokers_b[\"Zeebe brokers zone-b_0 to zone-b_3\"]\n            webapps_b[\"Operate, Tasklist, and Admin\"]\n          end\n        end\n      end\n    end\n  end\n  network_a <-->|\"VPC peering\"| network_b\n  users -->|\"Resolves\"| dns\n  users -->|\"HTTPS\"| web_a\n  users -->|\"HTTPS\"| web_b\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  web_b -->|\"REST, gRPC, web applications\"| oc_b\n  oc_a -.->|\"Backups\"| backup_a\n  oc_b -.->|\"Backups\"| backup_a\n  oc_a --> storage_a\n  oc_b --> storage_b\n  oc_a -.->|\"Sign-in\"| idp\n  oc_b -.->|\"Sign-in\"| idp"
+    }
+  ]
+}

@@ -1,0 +1,350 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`golden recommendations Azure with a relational database 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "secondary-storage",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak.",
+    "It doesn't create a backup bucket.",
+  ],
+  "platform": "aks",
+  "references": [
+    "azure-aks-single-region-rdbms (exact)",
+  ],
+  "regions": "1",
+  "signIn": "builtin",
+  "storage": "Azure Database for PostgreSQL",
+  "warnings": [],
+}
+`;
+
+exports[`golden recommendations Camunda Hub on Amazon ECS 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "hub",
+    "management-identity",
+    "oidc-provider",
+    "secondary-storage",
+    "management-database",
+    "backup",
+  ],
+  "gaps": [],
+  "platform": "ecs",
+  "references": [
+    "aws-ecs-single-region (exact)",
+  ],
+  "regions": "1",
+  "signIn": "oidc",
+  "storage": "Aurora PostgreSQL",
+  "warnings": [],
+}
+`;
+
+exports[`golden recommendations Camunda Hub on Azure with Keycloak 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "hub",
+    "management-identity",
+    "keycloak",
+    "secondary-storage",
+    "management-database",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't deploy Camunda Hub: add the management plane as a separate release.",
+    "It doesn't create a backup bucket.",
+  ],
+  "platform": "aks",
+  "references": [
+    "azure-aks-single-region (exact)",
+  ],
+  "regions": "1",
+  "signIn": "keycloak",
+  "storage": "Elasticsearch, deployed with ECK",
+  "warnings": [],
+}
+`;
+
+exports[`golden recommendations Google Cloud 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "optimize",
+    "management-identity",
+    "oidc-provider",
+    "secondary-storage",
+    "management-database",
+    "backup",
+  ],
+  "gaps": [],
+  "platform": "gke",
+  "references": [
+    "gcp-gke (exact)",
+  ],
+  "regions": "1",
+  "signIn": "oidc",
+  "storage": "Elasticsearch, OpenSearch, or a relational database that you provide",
+  "warnings": [],
+}
+`;
+
+exports[`golden recommendations OpenShift on AWS 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "optimize",
+    "management-identity",
+    "keycloak",
+    "secondary-storage",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't create a backup bucket.",
+  ],
+  "platform": "rosa",
+  "references": [
+    "aws-rosa-single-region (exact)",
+  ],
+  "regions": "1",
+  "signIn": "keycloak",
+  "storage": "Elasticsearch, deployed with ECK",
+  "warnings": [],
+}
+`;
+
+exports[`golden recommendations Optimize for the organization on Amazon EKS 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "optimize",
+    "management-identity",
+    "oidc-provider",
+    "secondary-storage",
+    "management-database",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't create a backup bucket.",
+  ],
+  "platform": "eks",
+  "references": [
+    "aws-eks-single-region (exact)",
+  ],
+  "regions": "1",
+  "signIn": "oidc",
+  "storage": "Amazon OpenSearch Service",
+  "warnings": [],
+}
+`;
+
+exports[`golden recommendations Optimize on a relational database on Amazon EKS 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "optimize",
+    "management-identity",
+    "keycloak",
+    "secondary-storage",
+    "optimize-storage",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't deploy Optimize: add it as a separate release, with Management Identity and Elasticsearch or OpenSearch.",
+    "It doesn't create a backup bucket.",
+  ],
+  "platform": "eks",
+  "references": [
+    "aws-eks-single-region-rdbms (exact)",
+  ],
+  "regions": "1",
+  "signIn": "keycloak",
+  "storage": "Aurora PostgreSQL",
+  "warnings": [
+    "storage.rdbms.optimize",
+  ],
+}
+`;
+
+exports[`golden recommendations business critical on Amazon EC2, single region with a warning 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "secondary-storage",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't create a backup bucket.",
+  ],
+  "platform": "ec2",
+  "references": [
+    "aws-ec2-single-region (exact)",
+  ],
+  "regions": "1",
+  "signIn": "builtin",
+  "storage": "Amazon OpenSearch Service",
+  "warnings": [
+    "availability.critical.single-region",
+  ],
+}
+`;
+
+exports[`golden recommendations business critical on Amazon ECS 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "secondary-storage",
+    "backup",
+  ],
+  "gaps": [],
+  "platform": "ecs",
+  "references": [
+    "aws-ecs-dual-region (exact)",
+  ],
+  "regions": "2",
+  "signIn": "builtin",
+  "storage": "Aurora Global Database",
+  "warnings": [
+    "reference.aws-ecs-dual-region.experimental",
+  ],
+}
+`;
+
+exports[`golden recommendations business critical on Amazon EKS 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "oidc-provider",
+    "secondary-storage",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't configure sign-in through your organization's identity provider: it uses Basic authentication with users that Camunda manages.",
+  ],
+  "platform": "eks",
+  "references": [
+    "aws-eks-dual-region (exact)",
+  ],
+  "regions": "2",
+  "signIn": "oidc",
+  "storage": "Elasticsearch, one cluster for each region",
+  "warnings": [
+    "regions.dual.identity-provider",
+  ],
+}
+`;
+
+exports[`golden recommendations business critical on Azure, single region with a warning 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "secondary-storage",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak.",
+    "It doesn't create a backup bucket.",
+  ],
+  "platform": "aks",
+  "references": [
+    "azure-aks-single-region (exact)",
+  ],
+  "regions": "1",
+  "signIn": "builtin",
+  "storage": "Elasticsearch, deployed with ECK",
+  "warnings": [
+    "availability.critical.single-region",
+  ],
+}
+`;
+
+exports[`golden recommendations containers on AWS with Connectors 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "connectors",
+    "secondary-storage",
+    "backup",
+  ],
+  "gaps": [],
+  "platform": "ecs",
+  "references": [
+    "aws-ecs-single-region (exact)",
+  ],
+  "regions": "1",
+  "signIn": "builtin",
+  "storage": "Aurora PostgreSQL",
+  "warnings": [],
+}
+`;
+
+exports[`golden recommendations continuous processing on Amazon EKS 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "secondary-storage",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't create a backup bucket.",
+  ],
+  "platform": "eks",
+  "references": [
+    "aws-eks-multi-region-rdbms (exact)",
+  ],
+  "regions": "3",
+  "signIn": "builtin",
+  "storage": "Aurora Global Database",
+  "warnings": [
+    "reference.aws-eks-multi-region-rdbms.experimental",
+  ],
+}
+`;
+
+exports[`golden recommendations defaults 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "secondary-storage",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak.",
+    "It doesn't create a backup bucket.",
+  ],
+  "platform": "eks",
+  "references": [
+    "aws-eks-single-region (exact)",
+  ],
+  "regions": "1",
+  "signIn": "builtin",
+  "storage": "Amazon OpenSearch Service",
+  "warnings": [],
+}
+`;
+
+exports[`golden recommendations virtual machines on AWS 1`] = `
+{
+  "components": [
+    "orchestration-cluster",
+    "secondary-storage",
+    "backup",
+  ],
+  "gaps": [
+    "It doesn't create a backup bucket.",
+  ],
+  "platform": "ec2",
+  "references": [
+    "aws-ec2-single-region (exact)",
+  ],
+  "regions": "1",
+  "signIn": "builtin",
+  "storage": "Amazon OpenSearch Service",
+  "warnings": [],
+}
+`;
