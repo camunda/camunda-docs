@@ -33,3 +33,6 @@ camunda-deployment-references
 camunda-deployment-references/**
 
 .claude/settings.local.json
+
+# Reference snapshot that src/components/GuidedDeployment/snapshot.js unpacks for the build
+/static/guided-deployment/snapshot/
