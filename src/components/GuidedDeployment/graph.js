@@ -1049,6 +1049,63 @@ function hubGap(reference) {
 }
 
 /**
+ * The gaps between what a reference architecture deploys and an
+ * architecture: the region count, the storage, the components, the sign-in,
+ * and the backup bucket.
+ *
+ * @param {Reference} reference
+ * @param {Record<string, string>} values
+ * @param {string[]} componentIds
+ */
+function referenceGaps(reference, values, componentIds) {
+  /** @type {string[]} */
+  const gaps = [];
+  if (!reference.regions.includes(values.regions)) {
+    gaps.push(
+      `It covers ${reference.regions.join(" or ")} region${
+        reference.regions.includes("1") && reference.regions.length === 1
+          ? ""
+          : "s"
+      }, not ${values.regions}.`
+    );
+  }
+  if (!reference.storage.includes(values.storage)) {
+    gaps.push(
+      `It uses ${reference.storageLabel}, not ${
+        engine.findOption("storage", values.storage)?.label ?? values.storage
+      }.`
+    );
+  }
+  if (reference.status !== "guidance") {
+    if (componentIds.includes("optimize") && !reference.deploys.optimize) {
+      gaps.push(
+        "It doesn't deploy Optimize: add it as a separate release, with Management Identity and Elasticsearch or OpenSearch."
+      );
+    }
+    if (componentIds.includes("hub") && !reference.deploys.hub) {
+      gaps.push(hubGap(reference));
+    } else if (
+      componentIds.includes("management-identity") &&
+      !reference.deploys.managementIdentity &&
+      !(componentIds.includes("optimize") && !reference.deploys.optimize)
+    ) {
+      gaps.push("It doesn't deploy Management Identity.");
+    }
+    if (values.signIn && !reference.deploys.auth.includes(values.signIn)) {
+      gaps.push(
+        `It doesn't configure sign-in through ${signInPhrase(
+          values.signIn
+        )}: it uses ${reference.deploys.auth.map(signInPhrase).join(" or ")}.`
+      );
+    }
+    if (values.backup === "create" && !reference.deploys.backup) {
+      gaps.push("It doesn't create a backup bucket.");
+    }
+  }
+  return gaps;
+}
+
+/**
  * The reference architectures for the answers: the ones that match the
  * platform, region count, and storage, or else the nearest ones on the same
  * platform. Each comes with the gaps between what it deploys and the
@@ -1074,50 +1131,7 @@ function matchReferences(values, componentIds) {
         ? sameRegions
         : onPlatform;
   return chosen.map((reference) => {
-    /** @type {string[]} */
-    const gaps = [];
-    if (!reference.regions.includes(values.regions)) {
-      gaps.push(
-        `It covers ${reference.regions.join(" or ")} region${
-          reference.regions.includes("1") && reference.regions.length === 1
-            ? ""
-            : "s"
-        }, not ${values.regions}.`
-      );
-    }
-    if (!reference.storage.includes(values.storage)) {
-      gaps.push(
-        `It uses ${reference.storageLabel}, not ${
-          engine.findOption("storage", values.storage)?.label ?? values.storage
-        }.`
-      );
-    }
-    if (reference.status !== "guidance") {
-      if (componentIds.includes("optimize") && !reference.deploys.optimize) {
-        gaps.push(
-          "It doesn't deploy Optimize: add it as a separate release, with Management Identity and Elasticsearch or OpenSearch."
-        );
-      }
-      if (componentIds.includes("hub") && !reference.deploys.hub) {
-        gaps.push(hubGap(reference));
-      } else if (
-        componentIds.includes("management-identity") &&
-        !reference.deploys.managementIdentity &&
-        !(componentIds.includes("optimize") && !reference.deploys.optimize)
-      ) {
-        gaps.push("It doesn't deploy Management Identity.");
-      }
-      if (values.signIn && !reference.deploys.auth.includes(values.signIn)) {
-        gaps.push(
-          `It doesn't configure sign-in through ${signInPhrase(
-            values.signIn
-          )}: it uses ${reference.deploys.auth.map(signInPhrase).join(" or ")}.`
-        );
-      }
-      if (values.backup === "create" && !reference.deploys.backup) {
-        gaps.push("It doesn't create a backup bucket.");
-      }
-    }
+    const gaps = referenceGaps(reference, values, componentIds);
     return {
       id: reference.id,
       title: reference.title,
@@ -1152,6 +1166,61 @@ function platformSupport(platform) {
 }
 
 /**
+ * The topology of the answers: the regions, and the brokers and replicas of
+ * the zone layout.
+ *
+ * @param {Record<string, string>} values
+ */
+function topology(values) {
+  const regionCount =
+    engine.findOption("regions", values.regions)?.regionCount ?? 1;
+  const zones = engine.findOption("zones", values.zones);
+  const layout = zones?.zoneLayout ?? [3];
+  const replicas = zones?.zoneReplicas ?? layout;
+  const brokers = layout.reduce((a, b) => a + b, 0);
+  const replicationFactor = replicas.reduce((a, b) => a + b, 0);
+  return {
+    regions: regionCount,
+    zones: zones?.zoneLabel ?? layout.join("-"),
+    brokers,
+    brokersPerRegion: layout,
+    replicasPerRegion: replicas,
+    replicationFactor,
+    text:
+      regionCount === 1
+        ? `One region with ${brokers} brokers over three availability zones, replication factor ${replicationFactor}.`
+        : `${regionCount} regions with ${brokers} brokers, ${layout.join(
+            "-"
+          )} by region, and replicas laid out ${replicas.join(
+            "-"
+          )} by region, replication factor ${replicationFactor}.`,
+  };
+}
+
+/**
+ * How people and applications sign in to the Orchestration Cluster and to
+ * Management Identity, when the architecture has it.
+ *
+ * @param {Record<string, string>} values
+ * @param {string[]} componentIds
+ */
+function identity(values, componentIds) {
+  return {
+    orchestrationCluster:
+      values.signIn === "builtin"
+        ? "Basic authentication, with users and groups in Admin"
+        : values.signIn === "keycloak"
+          ? "OIDC, with Keycloak"
+          : "OIDC, with your identity provider",
+    managementIdentity: componentIds.includes("management-identity")
+      ? values.signIn === "keycloak"
+        ? "Integrates with Keycloak directly"
+        : "Connects to your identity provider through OIDC, with its own database"
+      : null,
+  };
+}
+
+/**
  * The architecture of a set of choices.
  *
  * @param {import("./engine").Choices} choices
@@ -1183,13 +1252,6 @@ function derive(choices) {
     )
     .map((d) => ({ from: d.from, to: d.to, label: d.label }));
 
-  const regionCount =
-    engine.findOption("regions", values.regions)?.regionCount ?? 1;
-  const zones = engine.findOption("zones", values.zones);
-  const layout = zones?.zoneLayout ?? [3];
-  const replicas = zones?.zoneReplicas ?? layout;
-  const brokers = layout.reduce((a, b) => a + b, 0);
-  const replicationFactor = replicas.reduce((a, b) => a + b, 0);
   const matched = values.platform ? matchReferences(values, ids) : [];
   const primary = references.find((r) => r.id === matched[0]?.id);
   const storageLabel =
@@ -1217,22 +1279,7 @@ function derive(choices) {
     answers: values,
     components: selected,
     dependencies: edges,
-    topology: {
-      regions: regionCount,
-      zones: zones?.zoneLabel ?? layout.join("-"),
-      brokers,
-      brokersPerRegion: layout,
-      replicasPerRegion: replicas,
-      replicationFactor,
-      text:
-        regionCount === 1
-          ? `One region with ${brokers} brokers over three availability zones, replication factor ${replicationFactor}.`
-          : `${regionCount} regions with ${brokers} brokers, ${layout.join(
-              "-"
-            )} by region, and replicas laid out ${replicas.join(
-              "-"
-            )} by region, replication factor ${replicationFactor}.`,
-    },
+    topology: topology(values),
     storage: {
       orchestrationCluster: storageLabel,
       guidance: storageGuidance
@@ -1242,19 +1289,7 @@ function derive(choices) {
     exposure: exposure
       .filter((e) => active(e, values))
       .map((e) => ({ id: e.id, text: e.text })),
-    identity: {
-      orchestrationCluster:
-        values.signIn === "builtin"
-          ? "Basic authentication, with users and groups in Admin"
-          : values.signIn === "keycloak"
-            ? "OIDC, with Keycloak"
-            : "OIDC, with your identity provider",
-      managementIdentity: ids.includes("management-identity")
-        ? values.signIn === "keycloak"
-          ? "Integrates with Keycloak directly"
-          : "Connects to your identity provider through OIDC, with its own database"
-        : null,
-    },
+    identity: identity(values, ids),
     references: matched,
     warnings: derivedWarnings,
     assumptions,
@@ -1297,6 +1332,9 @@ module.exports = {
   STATUS_TEXT,
   active,
   matchReferences,
+  referenceGaps,
+  topology,
+  identity,
   platformSupport,
   derive,
   diagramContributions,
