@@ -258,6 +258,7 @@ async function fixture() {
           regions: { values: ["1", "2"] },
           storage: { values: ["search", "rdbms"] },
           signIn: { values: ["builtin", "oidc"] },
+          connect: { values: ["yes", "no"] },
         },
         selector: {
           axes: ["platform", "regions", "storage"],
@@ -558,6 +559,30 @@ describe("the mapping of graph answers", () => {
     });
   });
 
+  test("ECS lists the answers its bundles deploy the same whatever they are", async () => {
+    const { manifest } = await fixture();
+    const req = download.request(manifest, {
+      platform: "ecs",
+      regions: "1",
+      signIn: "builtin",
+      connect: "no",
+    });
+    const connect = model.questionsById.connect;
+    expect(req.unread).toEqual([
+      {
+        question: "connect",
+        label: connect.label,
+        answer: connect.options.find(
+          (/** @type {{ id: string }} */ o) => o.id === "no"
+        ).label,
+      },
+    ]);
+    // Kubernetes reads every one of its axes.
+    expect(
+      download.request(manifest, { platform: "eks", connect: "no" }).unread
+    ).toEqual([]);
+  });
+
   test("an answer that ECS has no choice for is refused with the answer", async () => {
     const { manifest } = await fixture();
     const req = download.request(manifest, {
@@ -593,6 +618,9 @@ describe("the mapping of graph answers", () => {
     expect(download.ecsAnswers({ database: "serverless" }).options).toEqual({
       database: "serverless",
     });
+    expect(
+      download.ecsAnswers({ management_plane: "existing" }).unmatched
+    ).toEqual(['management_plane = "existing"']);
   });
 });
 
@@ -600,6 +628,22 @@ describe("compatibility()", () => {
   test("accepts the pinned snapshot", async () => {
     const { manifest, pin } = await fixture();
     expect(download.compatibility(manifest, pin)).toEqual([]);
+  });
+
+  test("the pin counts the support status of the bundles, not only the target's", async () => {
+    const { pin } = await fixture();
+    expect(
+      pin.families[download.KUBERNETES].targets["eks-single-region"]
+    ).toMatchObject({
+      status: "reference",
+      bundleStatuses: { product: 1 },
+      bundles: 1,
+    });
+    expect(
+      pin.families[download.ECS].targets["ecs-single-region"].bundleStatuses
+    ).toEqual({
+      preview: 2,
+    });
   });
 
   test("fails on another graph version, catalog, snapshot, or graph reference", async () => {

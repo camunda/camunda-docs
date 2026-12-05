@@ -176,6 +176,38 @@ maybe("the pinned reference snapshot", () => {
     }
   });
 
+  test("never refuses a resolved answer set for a gap in the mapping", () => {
+    // Every answer set the engine can produce on the axes of both families,
+    // without skipping the ones where it replaces or drops an answer.
+    const kube = manifest.families[download.KUBERNETES];
+    const ids = [
+      ...new Set([
+        ...Object.keys(kube.choices).filter((a) => model.questionsById[a]),
+        ...Object.values(download.ECS_CHOICES).map((c) => c.question),
+      ]),
+    ];
+    const seen = new Set();
+    let checked = 0;
+    for (const choices of combinations(["provider", "operations", ...ids])) {
+      const { values } = engine.resolve(choices);
+      const key = JSON.stringify(values);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const req = download.request(manifest, values);
+      expect(req.unmapped).toEqual([]);
+      const got = download.resolveRequest(manifest, req);
+      if ("refused" in got) {
+        for (const reason of got.refused) {
+          expect(reason).not.toMatch(/^missing choice|^no entry|is not one of/);
+        }
+      }
+      checked += 1;
+    }
+    console.log(
+      `${checked} distinct resolved answer sets, none refused for a mapping gap`
+    );
+  });
+
   test("gives every ECS choice set that the graph allows its bundle or its refusal", () => {
     const ecs = manifest.families[download.ECS];
     const questions = [

@@ -31,6 +31,9 @@
             "aws-ecs-single-region"
           ],
           "status": "preview",
+          "bundleStatuses": {
+            "preview": 120
+          },
           "bundles": 120,
           "combinations": 864
         }
@@ -60,6 +63,9 @@
             "azure-aks-single-region"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 72
+          },
           "bundles": 72,
           "combinations": 576
         },
@@ -69,6 +75,9 @@
             "azure-aks-single-region-rdbms"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 36
+          },
           "bundles": 36,
           "combinations": 576
         },
@@ -78,6 +87,9 @@
             "aws-eks-dual-region"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 2
+          },
           "bundles": 2,
           "combinations": 576
         },
@@ -87,6 +99,9 @@
             "aws-eks-multi-region-rdbms"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 2
+          },
           "bundles": 2,
           "combinations": 576
         },
@@ -96,6 +111,9 @@
             "aws-eks-single-region"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 72
+          },
           "bundles": 72,
           "combinations": 576
         },
@@ -105,6 +123,9 @@
             "aws-eks-single-region-rdbms"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 36
+          },
           "bundles": 36,
           "combinations": 576
         },
@@ -114,6 +135,9 @@
             "gcp-gke"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 72
+          },
           "bundles": 72,
           "combinations": 576
         },
@@ -123,6 +147,9 @@
             "gcp-gke"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 36
+          },
           "bundles": 36,
           "combinations": 576
         },
@@ -132,6 +159,9 @@
             "aws-rosa-dual-region"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 2
+          },
           "bundles": 2,
           "combinations": 576
         },
@@ -141,6 +171,9 @@
             "aws-rosa-single-region"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 72
+          },
           "bundles": 72,
           "combinations": 576
         },
@@ -150,6 +183,9 @@
             "aws-rosa-single-region"
           ],
           "status": "reference",
+          "bundleStatuses": {
+            "product": 36
+          },
           "bundles": 36,
           "combinations": 576
         }

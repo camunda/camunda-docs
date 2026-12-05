@@ -1142,6 +1142,24 @@ function downloadsMarkdown(pin) {
     const target = family.targets[id];
     return `${target.bundles} of ${target.combinations}`;
   };
+  /**
+   * The support statuses of a target's bundles, with their counts: what a
+   * download carries, the weakest of the target and the chosen options.
+   *
+   * @param {import("./download").PinFamily} family
+   * @param {string} id
+   */
+  const statuses = (family, id) =>
+    Object.entries(family.targets[id].bundleStatuses)
+      .map(
+        ([status, count]) =>
+          `${
+            /** @type {Record<string, string>} */ (download.STATUS_WORDS)[
+              status
+            ] ?? status
+          } (${count})`
+      )
+      .join("; ");
   const axes = ["platform", "regions", "storage"];
   const order = (/** @type {string} */ key) =>
     JSON.parse(key).map(
@@ -1165,9 +1183,7 @@ function downloadsMarkdown(pin) {
       return [
         ...labels,
         `${target.title} (\`${entry.target}\`)`,
-        /** @type {Record<string, string>} */ (download.STATUS_WORDS)[
-          target.status ?? ""
-        ] ?? `${target.status}`,
+        statuses(kubernetes, entry.target),
         coverage(kubernetes, entry.target),
       ];
     }
@@ -1183,9 +1199,7 @@ function downloadsMarkdown(pin) {
     return [
       "Amazon ECS with Fargate",
       `${target.title} (\`${id}\`)`,
-      /** @type {Record<string, string>} */ (download.STATUS_WORDS)[
-        target.status ?? ""
-      ] ?? `${target.status}`,
+      statuses(ecs, id),
       coverage(ecs, id),
     ];
   });
@@ -1197,10 +1211,17 @@ function downloadsMarkdown(pin) {
     `- ${ecs.title}: contract \`${ecs.rules.schema}\`.`,
     `- ${kubernetes.title}: catalog ${kubernetes.rules.catalogVersion}, \`${kubernetes.rules.schema}\`, graph version ${kubernetes.rules.graphVersion}.`,
     "",
+    "A bundle's support status is the weakest of its reference architecture and of each option you choose, so it can be lower than the status of the reference architecture. The tables count the bundles of each status.",
+    "",
     "Amazon ECS bundles are Terraform only:",
     "",
     table(
-      ["Platform", "Bundle", "Support status", "Supported choice sets"],
+      [
+        "Platform",
+        "Bundle",
+        "Support status of the bundles",
+        "Supported choice sets",
+      ],
       ecsTargets
     ),
     "",
@@ -1212,7 +1233,7 @@ function downloadsMarkdown(pin) {
         "Regions",
         "Secondary storage",
         "Bundle",
-        "Support status",
+        "Support status of the bundles",
         "Supported choice sets",
       ],
       rows

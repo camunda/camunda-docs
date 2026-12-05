@@ -28,7 +28,9 @@ const { lookup } = require("./bundle");
  * @property {string} kind
  * @property {string} title
  * @property {Record<string, unknown>} rules
- * @property {Record<string, { title: string, graphReferences: string[], status: string | null, bundles: number, combinations: number }>} targets
+ * @property {Record<string, { title: string, graphReferences: string[], status: string | null, bundleStatuses: Record<string, number>, bundles: number, combinations: number }>} targets
+ *   `status` is the target's; `bundleStatuses` counts the support status of
+ *   its bundles, which is the weakest of the target and the chosen options.
  * @property {{ key: string, target?: string, refused?: string[] }[]} selector
  * @typedef {object} Request
  * @property {string} family
@@ -36,6 +38,10 @@ const { lookup } = require("./bundle");
  * @property {{ axis: string, description: string, values: unknown[], value: unknown }[]} options
  *   Choices of the family that no question of the graph answers.
  * @property {string[]} unmapped Why an answer has no choice in the family.
+ * @property {{ question: string, label: string, answer: string }[]} unread
+ *   Answers that the family has no choice for and doesn't refuse: its bundle
+ *   deploys the same thing whatever they are. Only ECS has them; they are the
+ *   questions that the Kubernetes family reads and the ECS contract doesn't.
  */
 
 const ECS = "aws-ecs-guided";
@@ -159,13 +165,35 @@ function request(manifest, values, options = {}) {
       choices[axis] = value;
     }
   }
-  return { family, choices, options: extra, unmapped };
+  /** @type {Request["unread"]} */
+  const unread = [];
+  if (family === ECS) {
+    const mapped = new Set(Object.values(ECS_CHOICES).map((c) => c.question));
+    for (const question of Object.keys(
+      manifest.families[KUBERNETES]?.choices ?? {}
+    )) {
+      const answer = values[question];
+      if (question === "platform" || mapped.has(question)) continue;
+      if (answer === undefined || !model.questionsById[question]) continue;
+      const q = model.questionsById[question];
+      const option = q.options.find(
+        (/** @type {{ id: string }} */ o) => o.id === answer
+      );
+      unread.push({
+        question,
+        label: q.label,
+        answer: option?.label ?? answer,
+      });
+    }
+  }
+  return { family, choices, options: extra, unmapped, unread };
 }
 
 /**
  * The graph answers of an ECS contract choice set: the reverse of `request`,
  * for a lock of an earlier bundle. Contract choices without a question are
- * returned as `options`.
+ * returned as `options`; values that no option of their question has are
+ * listed in `unmatched`, so the page can say that it opens the default.
  *
  * @param {Record<string, unknown>} choices
  */
@@ -174,6 +202,8 @@ function ecsAnswers(choices) {
   const answers = {};
   /** @type {Record<string, unknown>} */
   const options = {};
+  /** @type {string[]} */
+  const unmatched = [];
   for (const [axis, value] of Object.entries(choices)) {
     const mapping = ECS_CHOICES[axis];
     if (!mapping) {
@@ -184,8 +214,9 @@ function ecsAnswers(choices) {
       (key) => JSON.stringify(mapping.values[key]) === JSON.stringify(value)
     );
     if (option !== undefined) answers[mapping.question] = option;
+    else unmatched.push(`${axis} = ${JSON.stringify(value)}`);
   }
-  return { answers: { platform: "ecs", ...answers }, options };
+  return { answers: { platform: "ecs", ...answers }, options, unmatched };
 }
 
 /**
@@ -297,10 +328,22 @@ function pinOf(manifest, zip, manifestSha256) {
     for (const targetId of Object.keys(family.targets).sort()) {
       const target = family.targets[targetId];
       const entries = Object.values(target.entries);
+      /** @type {Record<string, number>} */
+      const bundleStatuses = {};
+      for (const e of entries) {
+        if (!e.bundle) continue;
+        const status = manifest.bundles[e.bundle].status;
+        bundleStatuses[status] = (bundleStatuses[status] ?? 0) + 1;
+      }
       targets[targetId] = {
         title: target.title,
         graphReferences: target.graphReferences,
         status: target.status ?? family.support?.status ?? null,
+        bundleStatuses: Object.fromEntries(
+          Object.entries(bundleStatuses).sort(([a], [b]) =>
+            a < b ? -1 : a > b ? 1 : 0
+          )
+        ),
         bundles: entries.filter((e) => e.bundle).length,
         combinations: entries.length,
       };
