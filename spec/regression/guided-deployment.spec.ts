@@ -220,6 +220,34 @@ test("the options and rules are on the page as text, and concept links work", as
   expect(response.status()).toBe(200);
 });
 
+test("every page has its instructions for AI agents, collapsed, and its Markdown export", async ({
+  page,
+}) => {
+  for (const [path, next] of [
+    ["users/", "sign-in.md"],
+    ["technical-options/", "your-architecture.md"],
+  ]) {
+    await start(page, path);
+    const agents = page.locator("[data-guided-agents]");
+    await expect(agents).not.toHaveAttribute("open", "");
+    await agents.locator("summary").click();
+    await expect(agents).toContainText("Next: read");
+    const markdown = await page.request.get(
+      `${BASE}${path.replace(/\/$/, ".md")}`
+    );
+    expect(markdown.status()).toBe(200);
+    expect(await markdown.text()).toContain(
+      `self-managed/reference-architecture/guided/${next})`
+    );
+  }
+  await start(page, "agent-interview/");
+  await expect(page.locator("h1")).toHaveText(
+    "Find your architecture with an AI agent"
+  );
+  const llms = await page.request.get("/llms.txt");
+  expect(await llms.text()).toContain(`${BASE}agent-interview.md`);
+});
+
 // How far below the sticky navbar an element is, in pixels.
 async function belowNavbar(page: Page, selector: string) {
   return page.evaluate((selector) => {
