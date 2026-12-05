@@ -4,7 +4,7 @@
 
 A team that runs containers without Kubernetes automates processes that call external systems, with the history kept for weeks. The recommendation is the Orchestration Cluster and Connectors on Amazon ECS with Fargate, in one region, with Aurora PostgreSQL.
 
-[Open this architecture](/self-managed/reference-architecture/guided/your-architecture.md?connect=yes&operations=containers). Its link holds `connect=yes`, `operations=containers`, and every other question takes its recommendation or default.
+[Open this architecture](/self-managed/reference-architecture/guided/your-architecture.md?connect=yes&operations=containers). Its link holds `connect=yes`, `operations=containers`, and every other question takes its recommendation or default. Link to share: `https://docs.camunda.io/docs/next/self-managed/reference-architecture/guided/your-architecture/?connect=yes&operations=containers`.
 
 #### Reference architectures
 
@@ -112,7 +112,7 @@ flowchart TB
 
 People across the organization work on tasks and analysts build reports. The recommendation adds Optimize and Management Identity, with Elasticsearch or OpenSearch, and sign-in through your identity provider.
 
-[Open this architecture](/self-managed/reference-architecture/guided/your-architecture.md?tasks=yes&analyze=yes&connect=yes&users=organization). Its link holds `tasks=yes`, `analyze=yes`, `connect=yes`, `users=organization`, and every other question takes its recommendation or default.
+[Open this architecture](/self-managed/reference-architecture/guided/your-architecture.md?tasks=yes&analyze=yes&connect=yes&users=organization). Its link holds `tasks=yes`, `analyze=yes`, `connect=yes`, `users=organization`, and every other question takes its recommendation or default. Link to share: `https://docs.camunda.io/docs/next/self-managed/reference-architecture/guided/your-architecture/?tasks=yes&analyze=yes&connect=yes&users=organization`.
 
 #### Reference architectures
 
@@ -244,7 +244,7 @@ flowchart TB
 
 Teams design processes in the browser and manage clusters centrally, with Keycloak. The recommendation adds Camunda Hub and Management Identity on AKS.
 
-[Open this architecture](/self-managed/reference-architecture/guided/your-architecture.md?design=yes&connect=yes&provider=azure). Its link holds `design=yes`, `connect=yes`, `provider=azure`, and every other question takes its recommendation or default.
+[Open this architecture](/self-managed/reference-architecture/guided/your-architecture.md?design=yes&connect=yes&provider=azure). Its link holds `design=yes`, `connect=yes`, `provider=azure`, and every other question takes its recommendation or default. Link to share: `https://docs.camunda.io/docs/next/self-managed/reference-architecture/guided/your-architecture/?design=yes&connect=yes&provider=azure`.
 
 #### Reference architectures
 
@@ -378,7 +378,7 @@ flowchart TB
 
 Business-critical processes that must recover in about 15 minutes after a region loss. The recommendation is the Orchestration Cluster on Amazon EKS across two regions, with Elasticsearch in each region.
 
-[Open this architecture](/self-managed/reference-architecture/guided/your-architecture.md?tasks=yes&monitor=yes&users=organization&availability=critical). Its link holds `tasks=yes`, `monitor=yes`, `users=organization`, `availability=critical`, and every other question takes its recommendation or default.
+[Open this architecture](/self-managed/reference-architecture/guided/your-architecture.md?tasks=yes&monitor=yes&users=organization&availability=critical). Its link holds `tasks=yes`, `monitor=yes`, `users=organization`, `availability=critical`, and every other question takes its recommendation or default. Link to share: `https://docs.camunda.io/docs/next/self-managed/reference-architecture/guided/your-architecture/?tasks=yes&monitor=yes&users=organization&availability=critical`.
 
 #### Reference architectures
 

@@ -37,6 +37,8 @@ const REFERENCES_REPO =
   "https://github.com/camunda/camunda-deployment-references/tree/main/";
 /** The published URL root of the `docs/` folder, the next version. */
 const DOCS_URL = "/docs/next";
+/** The site that the share links point to. */
+const SITE_URL = "https://docs.camunda.io";
 
 /** Stands for a question without an answer in the choices schema. */
 const UNSET = "unset";
@@ -1007,7 +1009,9 @@ function examplesMarkdown() {
           chosen
         )}). Its link holds ${choicesText(
           chosen
-        )}, and every other question takes its recommendation or default.`,
+        )}, and every other question takes its recommendation or default. Link to share: \`${SITE_URL}${
+          architecture(chosen).url
+        }\`.`,
         architectureMarkdown(chosen, "####"),
         "#### Bill of materials",
         bomList(chosen),
@@ -1100,6 +1104,7 @@ function docIds() {
 
 module.exports = {
   table,
+  SITE_URL,
   DOCS_PATH,
   PAGES_URL,
   MODEL_URL,

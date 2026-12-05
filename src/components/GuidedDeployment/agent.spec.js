@@ -655,6 +655,20 @@ describe("the Markdown interview", () => {
     }
   });
 
+  it("gives every example the link that the result contract builds", async () => {
+    const page = await exported("your-architecture");
+    const base = page.match(/\*\*Link\*\*: `([^`?]+)\?<choices>`/)?.[1];
+    expect(base).toBe(
+      "https://docs.camunda.io/docs/next/self-managed/reference-architecture/guided/your-architecture/"
+    );
+    for (const example of model.examples) {
+      const { chosen } = resolve(reader, example.choices);
+      expect(page).toContain(
+        `Link to share: \`${base}${link(reader, chosen)}\`.`
+      );
+    }
+  });
+
   it("offers no download", () => {
     expect(reader.result).toContain(`**Downloads**: ${agent.DOWNLOADS}`);
     expect(reader.result).not.toMatch(/\.zip\b/);

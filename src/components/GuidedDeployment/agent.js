@@ -33,7 +33,6 @@ const artifacts = require("./artifacts");
 
 const DOCS_PATH = "/self-managed/reference-architecture/guided/";
 const INTERVIEW_DOC = `${DOCS_PATH}agent-interview.md`;
-const SITE_URL = "https://docs.camunda.io";
 const REFERENCES_REPO =
   "https://github.com/camunda/camunda-deployment-references/tree/main/";
 
@@ -512,7 +511,7 @@ function resultContract() {
     "#### Result contract",
     "Present the result in these parts, in this order. Take every part from the tables below, for the answers that apply: the answers in the choices, and for every other question that applies, the answer that it takes without a choice. Don't add components, platforms, reference architectures, or downloads that the tables don't list.",
     [
-      `1. **Link**: \`${SITE_URL}/docs/next${DOCS_PATH}your-architecture/?<choices>\`, where \`<choices>\` holds every key of the choices as \`key=value\`, joined with \`&\`, in the order ${order}. Leave out the questions that take their answer without a choice. Without choices, it's the page without \`?\`.`,
+      `1. **Link**: \`${artifacts.SITE_URL}/docs/next${DOCS_PATH}your-architecture/?<choices>\`, where \`<choices>\` holds every key of the choices as \`key=value\`, joined with \`&\`, in the order ${order}. Leave out the questions that take their answer without a choice. Without choices, it's the page without \`?\`.`,
       "2. **Answers**: every question that applies, its answer, and whether the user chose it, or it's the recommendation, the default, or the only option left.",
       "3. **Reference architectures**: from the reference selection table, each with its status, its documentation and Terraform links, its note, and its gaps from the gap table. Mark the nearest match as such.",
       "4. **Components**: every component that an inclusion rule includes, in the order of the components table, with what it does and why it's here: the reasons of every rule that holds.",
