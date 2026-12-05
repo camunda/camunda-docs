@@ -42,11 +42,19 @@ const ECS = "aws-ecs-guided";
 const KUBERNETES = "kubernetes-production-bundles";
 const PIN_SCHEMA = "camunda-docs-reference-snapshot-pin/v1";
 
-/** The words of a support status, as the page shows them. */
+/**
+ * The words of a support status, as the page shows them. The statuses are
+ * the reference's: catalog.yml of the Kubernetes production bundles, from
+ * strongest to weakest `validated`, `reference`, `product`, and the ECS
+ * contract's `preview`.
+ */
 const STATUS_WORDS = {
-  product: "Product-supported configuration",
-  reference: "Reference architecture",
-  preview: "Preview",
+  validated: "Validated: the reference's CI deploys it",
+  reference:
+    "Reference: the reference architecture covers it, CI doesn't deploy it",
+  product:
+    "Product documentation only: rendered with the chart, never deployed",
+  preview: "Preview: checked offline, never applied",
   experimental: "Experimental",
 };
 
