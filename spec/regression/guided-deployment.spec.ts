@@ -560,7 +560,7 @@ test("a choice set without a bundle gets the reasons and no download", async ({
   );
 });
 
-test("the result contract for AI agents sends to the download section only for a row with a bundle", async ({
+test("the result contract for AI agents offers a download only where the page does", async ({
   page,
 }) => {
   const markdown = await page.request.get(`${BASE}your-architecture.md`);
@@ -577,12 +577,39 @@ test("the result contract for AI agents sends to the download section only for a
     /^\| `ec2` +\| `1` +\| `search` +\| None +\| aws-ec2-single-region: Amazon EC2 is not Kubernetes\./m
   );
   expect(downloads).toMatch(
-    /^\| `ecs` +\| Any +\| Any +\| `ecs-single-region` /m
+    /^\| `ecs` +\| `1` +\| Any +\| `ecs-single-region` /m
   );
-  // The section that the contract links to.
-  await start(page, "your-architecture/");
+  expect(downloads).toMatch(
+    /^\| `ecs` +\| `2` +\| Any +\| None +\| Two or more regions are a runbook/m
+  );
+  expect(downloads).toMatch(
+    /^- `eks-single-region` refuses `signIn` is `builtin`: management-plane-needs-oidc: /m
+  );
+  // The page agrees: the contract's bundle gets a download, its refusals don't.
+  const section = page.locator("[data-guided-download]");
+  await start(page, `your-architecture/?${EKS}`);
   await expect(page.locator("h2#download-your-bundle")).toBeVisible();
-  await expect(page.locator("[data-guided-download]")).toBeVisible();
+  await expect(
+    section.getByRole("button", { name: /^Download / })
+  ).toBeVisible();
+  for (const [query, reason] of [
+    [
+      EKS.replace("signIn=oidc", "signIn=builtin"),
+      "signIn=builtin on eks-single-region",
+    ],
+    [
+      ECS.replace("regions=1", "regions=2"),
+      "Two or more regions are a runbook",
+    ],
+  ]) {
+    await start(page, `your-architecture/?${query}`);
+    await expect(
+      section.locator("[data-guided-download-reasons]")
+    ).toContainText(reason);
+    await expect(
+      section.locator('[data-guided-action="download"]')
+    ).toHaveCount(0);
+  }
 });
 
 test("a manifest that isn't the pinned one offers no download", async ({
