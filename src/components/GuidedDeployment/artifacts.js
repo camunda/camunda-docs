@@ -24,6 +24,7 @@ const model = require("./model");
 const engine = require("./engine");
 const graph = require("./graph");
 const diagrams = require("./mermaid");
+const download = require("./download");
 
 /** The docs path of the guided pages, for Markdown links. */
 const DOCS_PATH = "/self-managed/reference-architecture/guided/";
@@ -1102,9 +1103,130 @@ function docIds() {
   return ids;
 }
 
+/**
+ * The labels of the selector axes of a key, such as `["eks","1","search"]`.
+ *
+ * @param {string[]} axes
+ * @param {string} key
+ */
+function keyLabels(axes, key) {
+  const values = JSON.parse(key);
+  return axes.map((axis, i) => {
+    const option = model.questionsById[axis]?.options?.find(
+      (/** @type {{ id: string }} */ o) => o.id === values[i]
+    );
+    return option?.label ?? String(values[i]);
+  });
+}
+
+/**
+ * The Markdown of the downloads, from the pin: the snapshot, the versions
+ * of each family, and what each platform, region count, and storage get.
+ * The page shows it as text, and the Markdown export holds it, so readers
+ * and agents learn what can be downloaded without running the page.
+ *
+ * @param {import("./download").Pin} pin
+ */
+function downloadsMarkdown(pin) {
+  const { reference } = pin;
+  const ref = reference.tag
+    ? `tag \`${reference.tag}\``
+    : `commit \`${reference.commit}\`, which has no release tag yet`;
+  const kubernetes = pin.families[download.KUBERNETES];
+  const ecs = pin.families[download.ECS];
+  /**
+   * @param {import("./download").PinFamily} family
+   * @param {string} id
+   */
+  const coverage = (family, id) => {
+    const target = family.targets[id];
+    return `${target.bundles} of ${target.combinations}`;
+  };
+  const axes = ["platform", "regions", "storage"];
+  const order = (/** @type {string} */ key) =>
+    JSON.parse(key).map(
+      (/** @type {string} */ value, /** @type {number} */ i) =>
+        model.questionsById[axes[i]].options.findIndex(
+          (/** @type {{ id: string }} */ o) => o.id === value
+        )
+    );
+  const selector = kubernetes.selector
+    // Amazon ECS has its own table: its bundles are Terraform only.
+    .filter((entry) => JSON.parse(entry.key)[0] !== "ecs")
+    .sort((a, b) => {
+      const x = order(a.key);
+      const y = order(b.key);
+      return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+    });
+  const rows = selector.map((entry) => {
+    const labels = keyLabels(axes, entry.key);
+    if (entry.target) {
+      const target = kubernetes.targets[entry.target];
+      return [
+        ...labels,
+        `${target.title} (\`${entry.target}\`)`,
+        /** @type {Record<string, string>} */ (download.STATUS_WORDS)[
+          target.status ?? ""
+        ] ?? `${target.status}`,
+        coverage(kubernetes, entry.target),
+      ];
+    }
+    return [
+      ...labels,
+      `No bundle: ${(entry.refused ?? []).join(" ")}`,
+      "-",
+      "-",
+    ];
+  });
+  const ecsTargets = Object.keys(ecs.targets).map((id) => {
+    const target = ecs.targets[id];
+    return [
+      "Amazon ECS with Fargate",
+      `${target.title} (\`${id}\`)`,
+      /** @type {Record<string, string>} */ (download.STATUS_WORDS)[
+        target.status ?? ""
+      ] ?? `${target.status}`,
+      coverage(ecs, id),
+    ];
+  });
+  return [
+    "<!-- Generated from src/components/GuidedDeployment/snapshot.pin.json by generate.js. Don't edit. -->",
+    "",
+    `The bundles come from the reference snapshot \`${pin.name}\` of [camunda-deployment-references](${reference.repository}), ${ref}. The docs build checks the snapshot against the sha256 that the docs pin, and your browser checks every file and the zip again before it saves the zip. A snapshot that doesn't match serves no download.`,
+    "",
+    `- ${ecs.title}: contract \`${ecs.rules.schema}\`.`,
+    `- ${kubernetes.title}: catalog ${kubernetes.rules.catalogVersion}, \`${kubernetes.rules.schema}\`, graph version ${kubernetes.rules.graphVersion}.`,
+    "",
+    "Amazon ECS bundles are Terraform only:",
+    "",
+    table(
+      ["Platform", "Bundle", "Support status", "Supported choice sets"],
+      ecsTargets
+    ),
+    "",
+    "Kubernetes bundles hold the reference Terraform and procedure, the merged Helm values of each release, and the component configuration (`extraConfiguration`). A choice set that the table counts as unsupported gets the reasons instead of a download.",
+    "",
+    table(
+      [
+        "Platform",
+        "Regions",
+        "Secondary storage",
+        "Bundle",
+        "Support status",
+        "Supported choice sets",
+      ],
+      rows
+    ),
+    "",
+    "An AI agent can't download a bundle for the user: the browser assembles it on this page. Give the user the link to share their architecture, and tell them to use **Download** in this section. A choice set without a bundle has no download link.",
+    "",
+  ].join("\n");
+}
+
 module.exports = {
   table,
   SITE_URL,
+  downloadsMarkdown,
   DOCS_PATH,
   PAGES_URL,
   MODEL_URL,
