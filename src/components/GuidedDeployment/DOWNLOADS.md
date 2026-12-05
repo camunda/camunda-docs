@@ -39,7 +39,7 @@ saves nothing and shows the reason.
    (`scripts/reference-snapshot/README.md`): `snapshot.py build OUT`, then `validate.sh`.
 2. `node src/components/GuidedDeployment/snapshot.js pin --from OUT [--url <release asset URL>]`.
    It verifies the snapshot and rewrites the pin. Review its diff: the catalog and contract
-   versions, the graph version, and the coverage of every target.
+   versions, the graph version, the coverage of every target, and its refusals.
 3. `node src/components/GuidedDeployment/snapshot.js fetch --from OUT`, then
    `node src/components/GuidedDeployment/generate.js` for the coverage partial.
 4. Record the new goldens in `snapshot-golden.json`: run the reference generators for the same
@@ -57,15 +57,20 @@ The coverage partial (`_generated/_downloads.md`) is plain Markdown: the snapsho
 for every platform, region count, and secondary storage the bundle or the reason there is none. An
 agent reads it without parsing JSON or running the page.
 
-The Markdown interview's result contract (`agent.js`, part 12 and **Downloads**) has the same
-selector of the pin as a table in option IDs. A row with a bundle sends the user to the **Download
-your bundle** section through the link of the choices; a row without one, or a platform without a
-row, is **None** with the reasons. The agent can't check the other choices against the snapshot, so
-it says that the section offers the bundle if the snapshot accepts them, never that it will. While
-the pin has no URL, the contract says that docs.camunda.io offers no download for any choice set.
-`agent.spec.js` compares the table with the pin's selector for random choices, and
-`snapshot-matrix.spec.js` checks that every choice set that the snapshot accepts has a row naming
-its target.
+The Markdown interview's result contract (`agent.js`, part 12 and **Downloads**) gives the agent the
+same selector as a table in option IDs, with a row for each region count of Amazon ECS, and then the
+refusals of each bundle. The pin records them (`refusalsOf` in `download.js`): from the snapshot's
+entries, every single choice and every pair of choices that a target refuses whatever the other
+choices are, with the snapshot's reasons. It decides nothing itself, and `snapshot.js fetch` checks
+it with the rest of the pin. A row with a bundle and no refusal that holds sends the user to the
+**Download your bundle** section through the link of the choices. A row without a bundle, a platform
+without a row, or a refusal that holds is **None** with the reasons. While the pin has no URL, the
+contract also says that docs.camunda.io offers no download for any choice set.
+
+`snapshot-matrix.spec.js` checks the contract against the snapshot for every choice set that the
+graph allows: the bundle of every accepted set, and None for every refused set. A new pin whose
+refusals need three choices fails that test. `agent.spec.js` checks the contract against the pin for
+random choices.
 
 ## Limits
 

@@ -28,9 +28,12 @@ const { lookup } = require("./bundle");
  * @property {string} kind
  * @property {string} title
  * @property {Record<string, unknown>} rules
- * @property {Record<string, { title: string, graphReferences: string[], status: string | null, bundleStatuses: Record<string, number>, bundles: number, combinations: number }>} targets
+ * @property {Record<string, { title: string, graphReferences: string[], status: string | null, bundleStatuses: Record<string, number>, bundles: number, combinations: number, refusals: Refusal[] }>} targets
  *   `status` is the target's; `bundleStatuses` counts the support status of
  *   its bundles, which is the weakest of the target and the chosen options.
+ *   `refusals` are the choices that the target refuses whatever the others
+ *   are (`refusalsOf`).
+ * @typedef {{ when: Record<string, unknown>, reasons: string[] }} Refusal
  * @property {{ key: string, target?: string, refused?: string[] }[]} selector
  * @typedef {object} Request
  * @property {string} family
@@ -220,6 +223,36 @@ function ecsAnswers(choices) {
 }
 
 /**
+ * The graph answers of a refusal of the pin (`refusalsOf`), or `undefined`
+ * when one of its choices isn't an answer: a choice that the reader picks
+ * next to the download, or a value that no option renames to.
+ *
+ * @param {string} family
+ * @param {Record<string, unknown>} when
+ * @returns {Record<string, string> | undefined}
+ */
+function refusalAnswers(family, when) {
+  /** @type {Record<string, string>} */
+  const answers = {};
+  for (const [axis, value] of Object.entries(when)) {
+    if (family !== ECS) {
+      if (!model.questionsById[axis]) return undefined;
+      answers[axis] = String(value);
+      continue;
+    }
+    const mapping = ECS_CHOICES[axis];
+    const option = mapping
+      ? Object.keys(mapping.values).find(
+          (key) => JSON.stringify(mapping.values[key]) === JSON.stringify(value)
+        )
+      : undefined;
+    if (option === undefined) return undefined;
+    answers[mapping.question] = option;
+  }
+  return answers;
+}
+
+/**
  * @param {Manifest} manifest
  * @param {string} family
  * @param {string} questionId
@@ -306,6 +339,89 @@ function compatibility(manifest, pin, graphVersion = graph.version.graph) {
 }
 
 /**
+ * The choices that a target refuses whatever its other choices are: every
+ * single choice whose entries are all refused, then every pair of choices,
+ * neither refused alone, whose entries are all refused and not already
+ * covered by the other refusals. Each comes with the
+ * reasons of the entries that only it refuses.
+ * The snapshot still decides: this only reads its entries, so the docs can
+ * say which answers get no bundle without running the page.
+ *
+ * @param {{ axes: string[], entries: Record<string, { bundle?: string, refused?: number[] }> }} target
+ * @param {string[]} reasons
+ * @returns {Refusal[]}
+ */
+function refusalsOf(target, reasons) {
+  const entries = Object.entries(target.entries).map(([key, entry]) => ({
+    values: /** @type {unknown[]} */ (JSON.parse(key)),
+    refused: entry.refused,
+  }));
+  // The axes that vary within the target, and their values in entry order.
+  const axes = target.axes
+    .map((axis, i) => ({
+      axis,
+      i,
+      values: [
+        ...new Map(
+          entries.map((e) => [JSON.stringify(e.values[i]), e.values[i]])
+        ).values(),
+      ],
+    }))
+    .filter((a) => a.values.length > 1);
+  /** @param {{ i: number, value: unknown }[]} when */
+  const matching = (when) =>
+    entries.filter((e) =>
+      when.every(
+        (w) => JSON.stringify(e.values[w.i]) === JSON.stringify(w.value)
+      )
+    );
+  /** @param {{ i: number, value: unknown }[]} when */
+  const refused = (when) => {
+    const hits = matching(when);
+    return hits.length > 0 && hits.every((e) => e.refused);
+  };
+  const choices = axes.flatMap((a) =>
+    a.values.map((value) => ({ axis: a.axis, i: a.i, value }))
+  );
+  /** @type {{ axis: string, i: number, value: unknown }[][]} */
+  const found = choices.filter((c) => refused([c])).map((c) => [c]);
+  const single = new Set(found.map(([c]) => c));
+  for (const [n, a] of choices.entries()) {
+    for (const b of choices.slice(n + 1)) {
+      if (a.axis === b.axis || single.has(a) || single.has(b)) continue;
+      if (refused([a, b])) found.push([a, b]);
+    }
+  }
+  // A pair whose entries other refusals already cover says nothing more.
+  for (const pair of found.filter((f) => f.length === 2)) {
+    const others = found.filter((f) => f !== pair);
+    if (
+      matching(pair).every((e) => others.some((f) => matching(f).includes(e)))
+    ) {
+      found.splice(found.indexOf(pair), 1);
+    }
+  }
+  // The reasons of a refusal: those shared by its entries that no other
+  // refusal covers, where only it applies; else every reason of them.
+  /** @param {{ i: number, value: unknown }[]} when */
+  const reasonsOf = (when) => {
+    const others = found.filter((f) => f !== when);
+    const own = matching(when).filter(
+      (e) => !others.some((f) => matching(f).includes(e))
+    );
+    const hits = own.length > 0 ? own : matching(when);
+    const sets = hits.map((e) => new Set(e.refused));
+    let ids = [...sets[0]].filter((id) => sets.every((set) => set.has(id)));
+    if (ids.length === 0) ids = [...new Set(sets.flatMap((set) => [...set]))];
+    return ids.sort((a, b) => a - b).map((id) => reasons[id]);
+  };
+  return found.map((when) => ({
+    when: Object.fromEntries(when.map((w) => [w.axis, w.value])),
+    reasons: reasonsOf(when),
+  }));
+}
+
+/**
  * What the pin records of a verified manifest: its name, reference, the
  * versions of each family's rules, and the coverage of every target. The
  * generated Markdown describes the downloads from it, so the pages need no
@@ -346,6 +462,7 @@ function pinOf(manifest, zip, manifestSha256) {
         ),
         bundles: entries.filter((e) => e.bundle).length,
         combinations: entries.length,
+        refusals: refusalsOf(target, manifest.reasons),
       };
     }
     families[id] = {
@@ -581,6 +698,8 @@ module.exports = {
   resolveRequest,
   compatibility,
   pinOf,
+  refusalsOf,
+  refusalAnswers,
   describeLock,
   choicesOfLock,
   compareLocks,

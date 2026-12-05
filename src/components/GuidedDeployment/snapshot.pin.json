@@ -35,7 +35,61 @@
             "preview": 120
           },
           "bundles": 120,
-          "combinations": 864
+          "combinations": 864,
+          "refusals": [
+            {
+              "when": {
+                "regions": 2
+              },
+              "reasons": [
+                "Two or more regions are a runbook (EVOLVE-DUAL.md), not a bundle: the steps are not all verified and there is no single command for them. (G6, G7, G8)"
+              ]
+            },
+            {
+              "when": {
+                "regions": 3
+              },
+              "reasons": [
+                "Two or more regions are a runbook (EVOLVE-DUAL.md), not a bundle: the steps are not all verified and there is no single command for them. (G6, G7, G8)"
+              ]
+            },
+            {
+              "when": {
+                "tls": "http",
+                "management_plane": "deploy"
+              },
+              "reasons": [
+                "The OIDC provider of the management plane redirects to hostnames declared before it first starts: serve the management plane and the cluster with TLS on hostnames you control. (G3)"
+              ]
+            },
+            {
+              "when": {
+                "identity": "basic",
+                "management_plane": "deploy"
+              },
+              "reasons": [
+                "With the management plane, the cluster signs in against the management plane's OIDC provider (identity = management-plane). A management plane with your own OIDC provider is not wired by compose.sh. (G3)"
+              ]
+            },
+            {
+              "when": {
+                "identity": "management-plane",
+                "management_plane": "none"
+              },
+              "reasons": [
+                "identity = management-plane needs the management plane. (G3)"
+              ]
+            },
+            {
+              "when": {
+                "identity": "oidc",
+                "management_plane": "deploy"
+              },
+              "reasons": [
+                "With the management plane, the cluster signs in against the management plane's OIDC provider (identity = management-plane). A management plane with your own OIDC provider is not wired by compose.sh. (G3)"
+              ]
+            }
+          ]
         }
       },
       "selector": [
@@ -67,7 +121,53 @@
             "product": 72
           },
           "bundles": 72,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "builtin"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "none"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design).",
+                "optimize-needs-management-identity: Optimize reads permissions and tenants from Management Identity.",
+                "managementPlane=none on aks-single-region: The reference always deploys Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "backup": "create"
+              },
+              "reasons": [
+                "backup=create on aks-single-region: The reference creates no backup bucket."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc",
+                "tls": "http"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes",
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            }
+          ]
         },
         "aks-single-region-rdbms": {
           "title": "AKS, single region, with Azure Database for PostgreSQL",
@@ -79,7 +179,60 @@
             "product": 36
           },
           "bundles": 36,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "builtin"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "analyze": "yes"
+              },
+              "reasons": [
+                "optimize-needs-search: Optimize needs Elasticsearch or OpenSearch. No Kubernetes reference architecture provisions a search engine next to a relational secondary storage yet (graph component optimize-storage)."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "none"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design).",
+                "managementPlane=none on aks-single-region-rdbms: The reference always deploys Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "backup": "create"
+              },
+              "reasons": [
+                "backup=create on aks-single-region-rdbms: The reference creates no backup bucket."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc",
+                "tls": "http"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes",
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            }
+          ]
         },
         "eks-dual-region": {
           "title": "Amazon EKS, dual-region, with Elasticsearch",
@@ -91,7 +244,81 @@
             "product": 2
           },
           "bundles": 2,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "keycloak"
+              },
+              "reasons": [
+                "signIn=keycloak on eks-dual-region: The dual-region reference runs the Orchestration Cluster with basic authentication only."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "tls": "https"
+              },
+              "reasons": [
+                "tls=https on eks-dual-region: The dual-region reference exposes no ingress; reach it through port-forward."
+              ]
+            },
+            {
+              "when": {
+                "connect": "no"
+              },
+              "reasons": [
+                "connect=no on eks-dual-region: The dual-region reference always deploys Connectors."
+              ]
+            },
+            {
+              "when": {
+                "analyze": "yes"
+              },
+              "reasons": [
+                "optimize-needs-management-identity: Optimize reads permissions and tenants from Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "hub"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "backup": "none"
+              },
+              "reasons": [
+                "backup=none on eks-dual-region: The dual-region reference always creates the Elasticsearch snapshot bucket."
+              ]
+            }
+          ]
         },
         "eks-multi-region-rdbms": {
           "title": "Amazon EKS, three regions, with Aurora Global Database",
@@ -103,7 +330,81 @@
             "product": 2
           },
           "bundles": 2,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "keycloak"
+              },
+              "reasons": [
+                "signIn=keycloak on eks-multi-region-rdbms: The multi-region reference runs the Orchestration Cluster with basic authentication only."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "tls": "https"
+              },
+              "reasons": [
+                "tls=https on eks-multi-region-rdbms: The multi-region reference exposes no ingress; reach it through port-forward."
+              ]
+            },
+            {
+              "when": {
+                "connect": "no"
+              },
+              "reasons": [
+                "connect=no on eks-multi-region-rdbms: The multi-region reference always deploys Connectors."
+              ]
+            },
+            {
+              "when": {
+                "analyze": "yes"
+              },
+              "reasons": [
+                "optimize-needs-management-identity: Optimize reads permissions and tenants from Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "hub"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "backup": "create"
+              },
+              "reasons": [
+                "backup=create on eks-multi-region-rdbms: The multi-region reference creates no backup bucket; the Aurora Global Database keeps its own backups."
+              ]
+            }
+          ]
         },
         "eks-single-region": {
           "title": "Amazon EKS, single region, with Amazon OpenSearch Service",
@@ -115,7 +416,53 @@
             "product": 72
           },
           "bundles": 72,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "builtin"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "none"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design).",
+                "optimize-needs-management-identity: Optimize reads permissions and tenants from Management Identity.",
+                "managementPlane=none on eks-single-region: The reference always deploys Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "backup": "create"
+              },
+              "reasons": [
+                "backup=create on eks-single-region: The reference creates no backup bucket."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc",
+                "tls": "http"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes",
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            }
+          ]
         },
         "eks-single-region-rdbms": {
           "title": "Amazon EKS, single region, with Aurora PostgreSQL",
@@ -127,7 +474,60 @@
             "product": 36
           },
           "bundles": 36,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "builtin"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "analyze": "yes"
+              },
+              "reasons": [
+                "optimize-needs-search: Optimize needs Elasticsearch or OpenSearch. No Kubernetes reference architecture provisions a search engine next to a relational secondary storage yet (graph component optimize-storage)."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "none"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design).",
+                "managementPlane=none on eks-single-region-rdbms: The reference always deploys Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "backup": "create"
+              },
+              "reasons": [
+                "backup=create on eks-single-region-rdbms: The reference creates no backup bucket."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc",
+                "tls": "http"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes",
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            }
+          ]
         },
         "gke-single-region": {
           "title": "Google GKE, single region, with Elasticsearch",
@@ -139,7 +539,53 @@
             "product": 72
           },
           "bundles": 72,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "builtin"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "none"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design).",
+                "optimize-needs-management-identity: Optimize reads permissions and tenants from Management Identity.",
+                "managementPlane=none on gke-single-region: The reference always deploys Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "backup": "create"
+              },
+              "reasons": [
+                "backup=create on gke-single-region: The reference creates no backup bucket."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc",
+                "tls": "http"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes",
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            }
+          ]
         },
         "gke-single-region-rdbms": {
           "title": "Google GKE, single region, with Cloud SQL for PostgreSQL",
@@ -151,7 +597,60 @@
             "product": 36
           },
           "bundles": 36,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "builtin"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "analyze": "yes"
+              },
+              "reasons": [
+                "optimize-needs-search: Optimize needs Elasticsearch or OpenSearch. No Kubernetes reference architecture provisions a search engine next to a relational secondary storage yet (graph component optimize-storage)."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "none"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design).",
+                "managementPlane=none on gke-single-region-rdbms: The reference always deploys Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "backup": "create"
+              },
+              "reasons": [
+                "backup=create on gke-single-region-rdbms: The reference creates no backup bucket."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc",
+                "tls": "http"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes",
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            }
+          ]
         },
         "rosa-dual-region": {
           "title": "ROSA, dual-region, with Elasticsearch",
@@ -163,7 +662,81 @@
             "product": 2
           },
           "bundles": 2,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "keycloak"
+              },
+              "reasons": [
+                "signIn=keycloak on rosa-dual-region: The dual-region reference runs the Orchestration Cluster with basic authentication only."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "tls": "https"
+              },
+              "reasons": [
+                "tls=https on rosa-dual-region: The dual-region reference exposes no route; reach it through port-forward."
+              ]
+            },
+            {
+              "when": {
+                "connect": "no"
+              },
+              "reasons": [
+                "connect=no on rosa-dual-region: The dual-region reference always deploys Connectors."
+              ]
+            },
+            {
+              "when": {
+                "analyze": "yes"
+              },
+              "reasons": [
+                "optimize-needs-management-identity: Optimize reads permissions and tenants from Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "hub"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "backup": "none"
+              },
+              "reasons": [
+                "backup=none on rosa-dual-region: The dual-region reference always creates the Elasticsearch snapshot bucket."
+              ]
+            }
+          ]
         },
         "rosa-single-region": {
           "title": "ROSA, single region, with Elasticsearch",
@@ -175,7 +748,53 @@
             "product": 72
           },
           "bundles": 72,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "builtin"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "none"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design).",
+                "optimize-needs-management-identity: Optimize reads permissions and tenants from Management Identity.",
+                "managementPlane=none on rosa-single-region: The reference always deploys Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "backup": "create"
+              },
+              "reasons": [
+                "backup=create on rosa-single-region: The reference creates no backup bucket."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc",
+                "tls": "http"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes",
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            }
+          ]
         },
         "rosa-single-region-rdbms": {
           "title": "ROSA, single region, with PostgreSQL (CloudNativePG)",
@@ -187,7 +806,60 @@
             "product": 36
           },
           "bundles": 36,
-          "combinations": 576
+          "combinations": 576,
+          "refusals": [
+            {
+              "when": {
+                "signIn": "builtin"
+              },
+              "reasons": [
+                "management-plane-needs-oidc: Management Identity and Camunda Hub sign users in through OIDC; the built-in sign-in cannot serve them."
+              ]
+            },
+            {
+              "when": {
+                "analyze": "yes"
+              },
+              "reasons": [
+                "optimize-needs-search: Optimize needs Elasticsearch or OpenSearch. No Kubernetes reference architecture provisions a search engine next to a relational secondary storage yet (graph component optimize-storage)."
+              ]
+            },
+            {
+              "when": {
+                "managementPlane": "none"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design).",
+                "managementPlane=none on rosa-single-region-rdbms: The reference always deploys Management Identity."
+              ]
+            },
+            {
+              "when": {
+                "backup": "create"
+              },
+              "reasons": [
+                "backup=create on rosa-single-region-rdbms: The reference creates no backup bucket."
+              ]
+            },
+            {
+              "when": {
+                "signIn": "oidc",
+                "tls": "http"
+              },
+              "reasons": [
+                "external-oidc-needs-https: An external OIDC provider only accepts HTTPS redirect URLs (generic/kubernetes/single-region/helm-values/values-oidc-no-domain.yml)."
+              ]
+            },
+            {
+              "when": {
+                "design": "yes",
+                "managementPlane": "identity"
+              },
+              "reasons": [
+                "design-needs-hub: Designing processes in the browser needs Camunda Hub (graph rule component.hub.design)."
+              ]
+            }
+          ]
         }
       },
       "selector": [

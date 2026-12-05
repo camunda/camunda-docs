@@ -850,3 +850,48 @@ describe("locks", () => {
     });
   });
 });
+
+describe("refusalsOf()", () => {
+  test("records the single answers and the pairs that a target always refuses, with the reasons only they cause", () => {
+    // a: x | y, b: 1 | 2, c: p | q. Refused: every a=y (reason 0), and
+    // b=2 with c=q (reason 1). The pair a=y, c=q is covered by a=y.
+    /** @type {Record<string, { bundle?: string, refused?: number[] }>} */
+    const entries = {};
+    for (const a of ["x", "y"]) {
+      for (const b of [1, 2]) {
+        for (const c of ["p", "q"]) {
+          const refused = [
+            ...(a === "y" ? [0] : []),
+            ...(b === 2 && c === "q" ? [1] : []),
+          ];
+          entries[JSON.stringify(["k", a, b, c])] =
+            refused.length > 0 ? { refused } : { bundle: `${a}${b}${c}` };
+        }
+      }
+    }
+    expect(
+      download.refusalsOf({ axes: ["platform", "a", "b", "c"], entries }, [
+        "a is y",
+        "b 2 needs c p",
+      ])
+    ).toEqual([
+      { when: { a: "y" }, reasons: ["a is y"] },
+      { when: { b: 2, c: "q" }, reasons: ["b 2 needs c p"] },
+    ]);
+  });
+
+  test("renames the refusals of ECS to graph answers, and skips the choices no step asks", () => {
+    expect(
+      download.refusalAnswers(download.ECS, {
+        identity: "management-plane",
+        management_plane: "none",
+      })
+    ).toEqual({ signIn: "keycloak", managementPlane: "none" });
+    expect(
+      download.refusalAnswers(download.ECS, { database: "serverless" })
+    ).toBeUndefined();
+    expect(
+      download.refusalAnswers(download.KUBERNETES, { signIn: "builtin" })
+    ).toEqual({ signIn: "builtin" });
+  });
+});
