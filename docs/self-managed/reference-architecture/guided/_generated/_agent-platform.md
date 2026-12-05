@@ -2,7 +2,7 @@
 
 These instructions are for AI agents that guide a user through Find your architecture with the Markdown pages only. Read the [agent instructions](/self-managed/reference-architecture/guided/agent-interview.md) first: they explain the choices, the order, and the notation.
 
-This step asks 2 questions, one at a time, in this order. Apply the rules to the choices that you hold, and offer the available options only. When only one option is available, don't ask: say that it applies, and why. Record the answer before you go on.
+This step asks 2 questions, one at a time, in this order. Apply the rules to the choices that you hold, and offer the available options only. Record the answer of the user before you go on. When only one option is available, don't ask, and record nothing: say that it applies, and why.
 
 #### Question `provider`
 

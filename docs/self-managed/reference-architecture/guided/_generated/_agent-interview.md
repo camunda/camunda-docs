@@ -18,7 +18,7 @@ Find your architecture follows the rules of graph version 2, for Camunda 8.11. R
 
 ### Choices
 
-Keep the choices as a list of `key=value` pairs, with the question IDs as keys and the option IDs as values: what the user chose, and the replacements of the rules. Show the list to the user when they ask, and with the result: the link to the result holds it. Every question without a choice takes the answer that its rules give it. The keys, in order: `tasks`, `monitor`, `analyze`, `design`, `connect`, `users`, `signIn`, `availability`, `retention`, `operations`, `provider`, `platform`, `regions`, `zones`, `network`, `link`, `storage`, `backup`, `tls`, `managementPlane`.
+Keep the choices as a list of `key=value` pairs, with the question IDs as keys and the option IDs as values: what the user chose, and the replacements of the rules. A choice is an option that the user names or picks, even when it's the default or the recommendation. When the user accepts your recommendation, doesn't know, or doesn't mind, record nothing. Show the list to the user when they ask, and with the result: the link to the result holds it. Every question without a choice takes the answer that its rules give it. The keys, in order: `tasks`, `monitor`, `analyze`, `design`, `connect`, `users`, `signIn`, `availability`, `retention`, `operations`, `provider`, `platform`, `regions`, `zones`, `network`, `link`, `storage`, `backup`, `tls`, `managementPlane`.
 
 ### Notation
 
@@ -36,4 +36,4 @@ After every answer, and after every change, apply the rules of every later quest
 2. A chosen answer that a rule makes unavailable is replaced by the first available option of its **replace it with** rule, which then counts as chosen. Without one, the answer is removed, and the question takes the answer that it takes without a choice.
 3. Every other answer stays as it is. Never restart the interview because of a change.
 
-Tell the user every answer that you replaced or removed, with the rule ID and its reason, and what applies now.
+Tell the user every answer that you replaced or removed, with the rule ID and its reason, and what applies now. Also tell the user every answer without a choice that changed, such as a recommendation that now gives another platform. Ask again only the questions without a choice whose available options changed.

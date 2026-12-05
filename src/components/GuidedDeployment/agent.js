@@ -226,7 +226,7 @@ function toggleBlock(step) {
       .map((a) => `${a} is always part of the architecture.`)
       .join(
         " "
-      )} Record each key as \`yes\` when the user picks it, and \`no\` when the user doesn't.`,
+      )} Record \`key=yes\` for each capability that the user picks, and nothing for the others: they stay \`no\`. To drop a capability later, remove its key.`,
     artifacts.table(
       ["Key", "Capability", "Values", "Learn more"],
       questions.map((q) => [
@@ -256,7 +256,13 @@ function nextMarkdown(pageId) {
   const parts = [];
   for (const page of model.pages.slice(index + 1)) {
     if (!page.shownWhen) {
-      parts.push(`read ${pageLink(page.id)}`);
+      parts.push(
+        `read ${pageLink(page.id)}${
+          page.id === "your-architecture"
+            ? ": its result contract is the last part of the page, after the examples"
+            : ""
+        }`
+      );
       break;
     }
     parts.push(
@@ -290,7 +296,7 @@ function pageMarkdown(page) {
         step.label || step.questions.length === 1
           ? "one question"
           : `${step.questions.length} questions, one at a time, in this order`
-      }. Apply the rules to the choices that you hold, and offer the available options only. When only one option is available, don't ask: say that it applies, and why. Record the answer before you go on.`
+      }. Apply the rules to the choices that you hold, and offer the available options only. Record the answer of the user before you go on. When only one option is available, don't ask, and record nothing: say that it applies, and why.`
     );
     if (step.label) parts.push(toggleBlock(step));
     else {
@@ -302,7 +308,7 @@ function pageMarkdown(page) {
     parts.push(
       `This step asks nothing. Present the recommendation of the answers so far: give every question that has no answer yet the answer that it takes without a choice, under the rules of its step, then derive the components, dependencies, topology, storage, identity, exposure, and warnings with the tables of the [result contract](${pageDoc(
         "your-architecture"
-      )}). Say which platform \`platform\` takes now, and that the user chooses it in the next step. Don't list reference architectures yet: they depend on the platform.`
+      )}). Say which provider and platform \`provider\` and \`platform\` take now, under the rules of the Platform step, and that the user chooses them in the next step. Don't list reference architectures yet: they depend on the platform.`
     );
   } else if (page.id === "your-architecture") {
     parts.push(
@@ -638,7 +644,7 @@ function interviewMarkdown() {
     `Find your architecture follows the rules of graph version ${graph.version.graph}, for Camunda ${graph.version.camunda}. Read the pages in this order. Each page lists its questions, options, and rules under **Instructions for AI agents**, and the page to read next:`,
     table(["Page", "Questions"], rows),
     "### Choices",
-    `Keep the choices as a list of \`key=value\` pairs, with the question IDs as keys and the option IDs as values: what the user chose, and the replacements of the rules. Show the list to the user when they ask, and with the result: the link to the result holds it. Every question without a choice takes the answer that its rules give it. The keys, in order: ${model.questionOrder
+    `Keep the choices as a list of \`key=value\` pairs, with the question IDs as keys and the option IDs as values: what the user chose, and the replacements of the rules. A choice is an option that the user names or picks, even when it's the default or the recommendation. When the user accepts your recommendation, doesn't know, or doesn't mind, record nothing. Show the list to the user when they ask, and with the result: the link to the result holds it. Every question without a choice takes the answer that its rules give it. The keys, in order: ${model.questionOrder
       .map((id) => `\`${id}\``)
       .join(", ")}.`,
     "### Notation",
@@ -657,7 +663,7 @@ function interviewMarkdown() {
       "2. A chosen answer that a rule makes unavailable is replaced by the first available option of its **replace it with** rule, which then counts as chosen. Without one, the answer is removed, and the question takes the answer that it takes without a choice.",
       "3. Every other answer stays as it is. Never restart the interview because of a change.",
       "",
-      "Tell the user every answer that you replaced or removed, with the rule ID and its reason, and what applies now.",
+      "Tell the user every answer that you replaced or removed, with the rule ID and its reason, and what applies now. Also tell the user every answer without a choice that changed, such as a recommendation that now gives another platform. Ask again only the questions without a choice whose available options changed.",
     ].join("\n"),
   ].join("\n\n");
 }

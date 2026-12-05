@@ -2,11 +2,11 @@
 
 These instructions are for AI agents that guide a user through Find your architecture with the Markdown pages only. Read the [agent instructions](/self-managed/reference-architecture/guided/agent-interview.md) first: they explain the choices, the order, and the notation.
 
-This step asks one question. Apply the rules to the choices that you hold, and offer the available options only. When only one option is available, don't ask: say that it applies, and why. Record the answer before you go on.
+This step asks one question. Apply the rules to the choices that you hold, and offer the available options only. Record the answer of the user before you go on. When only one option is available, don't ask, and record nothing: say that it applies, and why.
 
 #### Questions `tasks`, `monitor`, `analyze`, `design`, and `connect`
 
-Ask: "What should Camunda do for your business?" as one question: the user picks any number of these, or none. Automate processes is always part of the architecture. Record each key as `yes` when the user picks it, and `no` when the user doesn't.
+Ask: "What should Camunda do for your business?" as one question: the user picks any number of these, or none. Automate processes is always part of the architecture. Record `key=yes` for each capability that the user picks, and nothing for the others: they stay `no`. To drop a capability later, remove its key.
 
 | Key       | Capability                                                          | Values                | Learn more                                                   |
 | --------- | ------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------ |
