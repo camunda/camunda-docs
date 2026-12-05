@@ -136,7 +136,9 @@ function Guided() {
         </span>
         <section aria-labelledby="install-cli">
           <h3 id="install-cli">Install the Camunda CLI</h3>
-          <TerminalWindow title="Terminal">{INSTALL_COMMAND}</TerminalWindow>
+          <TerminalWindow title="Terminal" trackingTitle="install_cli">
+            {INSTALL_COMMAND}
+          </TerminalWindow>
           <Requirements />
         </section>
       </li>
@@ -146,7 +148,9 @@ function Guided() {
         </span>
         <section aria-labelledby="run-setup">
           <h3 id="run-setup">Run guided setup</h3>
-          <TerminalWindow title="Terminal">{SETUP_COMMAND}</TerminalWindow>
+          <TerminalWindow title="Terminal" trackingTitle="run_setup">
+            {SETUP_COMMAND}
+          </TerminalWindow>
           <p className={styles.stepNote}>
             <strong>Essentials:</strong> Keep the <strong>Local cluster</strong>
             , <strong>Desktop Modeler</strong>, and{" "}
