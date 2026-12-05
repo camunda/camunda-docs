@@ -13,16 +13,20 @@
  * authority: the Your architecture page, opened with the link of the choices,
  * derives the architecture again.
  *
- * Downloads: Find your architecture offers none yet, so the result contract
- * says so (`DOWNLOADS`). A bundle download takes the same choices as its input
- * and refuses the combinations that it hasn't validated. When it ships, list
- * the download here only for the combinations that it accepts.
+ * Downloads: the result contract sends the user to the download section of
+ * Your architecture only for the platforms, region counts, and storages that
+ * the pinned reference snapshot has a bundle for (`downloadRows`, from the
+ * selector of the pin, as the coverage table of that section). The page
+ * checks the whole choice set against the snapshot before it offers a zip;
+ * the agent can't, so it never promises one.
  */
 
 const model = require("./model");
 const engine = require("./engine");
 const graph = require("./graph");
 const artifacts = require("./artifacts");
+const download = require("./download");
+const pin = require("./snapshot.pin.json");
 
 /**
  * @typedef {import("./model").Condition} Condition
@@ -36,9 +40,8 @@ const INTERVIEW_DOC = `${DOCS_PATH}agent-interview.md`;
 const REFERENCES_REPO =
   "https://github.com/camunda/camunda-deployment-references/tree/main/";
 
-/** What the result says about downloads. */
-const DOWNLOADS =
-  "None. Find your architecture doesn't offer a download for any combination: don't offer one, and don't describe a file to download. The reference architectures link to their Terraform and procedures.";
+/** The download section of the Your architecture page. */
+const DOWNLOAD_SECTION = `[Download your bundle](${DOCS_PATH}your-architecture.md#download-your-bundle)`;
 
 /** @param {string} pageId */
 function pageDoc(pageId) {
@@ -528,7 +531,7 @@ function resultContract() {
       "9. **Exposure**: every exposure row that holds.",
       "10. **Warnings**: every warning row that holds, in table order, then the experimental warning of each listed reference that has one, in the order of the references.",
       "11. **Assumptions**: all of them.",
-      `12. **Downloads**: ${DOWNLOADS}`,
+      "12. **Downloads**: the row of the download table for `platform`, `regions`, and `storage`, as the downloads part below says. Never offer a download that it doesn't.",
     ].join("\n"),
     "When the answers that apply are the answers of an example on this page, your result must equal the architecture of that example. The Your architecture page, opened with the link, derives the architecture with the rules engine. That's the final check: if the user reports a difference, the page is right.",
     "#### Components",
@@ -622,7 +625,67 @@ function resultContract() {
     graph.assumptions
       .map((a) => `- ${a.text} See ${mdLinks(a.links)}.`)
       .join("\n"),
+    "#### Downloads",
+    ...downloadsParts(),
   ].join("\n\n");
+}
+
+/**
+ * The rows of the download table: the bundle of each platform, region count,
+ * and secondary storage of the pin's selector, or the reasons there is none.
+ * Amazon ECS has one bundle family whatever the region count and storage.
+ */
+function downloadRows() {
+  const kubernetes = pin.families[download.KUBERNETES];
+  const ecs = pin.families[download.ECS];
+  const bundle = (
+    /** @type {import("./download").PinFamily} */ family,
+    /** @type {string} */ id
+  ) => [
+    `\`${id}\``,
+    family.targets[id].title,
+    artifacts.bundleStatuses(family, id).join("; "),
+  ];
+  return [
+    ...artifacts.downloadSelector(pin).map((entry) => {
+      const [platform, regions, storage] = JSON.parse(entry.key);
+      const answers = [`\`${platform}\``, `\`${regions}\``, `\`${storage}\``];
+      return entry.target
+        ? [...answers, ...bundle(kubernetes, entry.target)]
+        : [...answers, "None", (entry.refused ?? []).join(" "), "-"];
+    }),
+    ...Object.keys(ecs.targets).map((id) => [
+      "`ecs`",
+      "Any",
+      "Any",
+      ...bundle(ecs, id),
+    ]),
+  ];
+}
+
+/** The downloads part of the result contract. */
+function downloadsParts() {
+  return [
+    `A bundle is the deployment of the architecture as files, which the browser assembles from the reference snapshot \`${pin.name}\` on the Your architecture page, in ${DOWNLOAD_SECTION}. You can't download it for the user, and don't write a bundle or describe its files yourself.`,
+    [
+      "- When the row says **None**, or the platform has no row, there is no download. Say so, with the reasons of the row, and don't offer one.",
+      `- When the row names a bundle, give its name and the support status of its bundles, and send the user to ${DOWNLOAD_SECTION} on the page that the link opens. That section checks every choice against the snapshot, and offers the zip only when the snapshot accepts all of them; otherwise it lists the reasons. So say that the section offers the bundle if the snapshot accepts the choices, not that it will.`,
+      pin.zip.url
+        ? "- When the section says that it offers no download, the site serves no snapshot: there is no download."
+        : "- No reference snapshot is published yet, so docs.camunda.io serves none, and its section offers no download for any choice set: there, Downloads is **None**. Name the bundle of the row as the one that the section offers once the snapshot is published, or on a build of the site with the snapshot.",
+    ].join("\n"),
+    artifacts.table(
+      [
+        "`platform`",
+        "`regions`",
+        "`storage`",
+        "Bundle",
+        "Bundle name, or why there is none",
+        "Support status of the bundles",
+      ],
+      downloadRows()
+    ),
+  ];
 }
 
 // The agent instructions page
@@ -683,7 +746,7 @@ function partials() {
 }
 
 module.exports = {
-  DOWNLOADS,
+  DOWNLOAD_SECTION,
   INTERVIEW_DOC,
   condition,
   gapRows,

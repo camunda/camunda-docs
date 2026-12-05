@@ -17,6 +17,8 @@ const model = require("./model");
 const engine = require("./engine");
 const graph = require("./graph");
 const agent = require("./agent");
+const download = require("./download");
+const pin = require("./snapshot.pin.json");
 const { GUIDED, exported } = require("./markdownExport");
 
 const DOCS = path.join(__dirname, "../../../docs");
@@ -327,6 +329,17 @@ async function interviewer() {
     orchestrationCluster: r[1],
     managementIdentity: r[2],
   }));
+  const downloads = tableAfter(
+    result,
+    "| `platform` | `regions` | `storage` | Bundle"
+  ).map((r) => ({
+    platform: code(r[0])[0],
+    // "Any" region count or storage: no code.
+    regions: code(r[1])[0],
+    storage: code(r[2])[0],
+    bundle: code(r[3])[0],
+    text: r[4],
+  }));
   const experimental = result
     .slice(result.indexOf("The experimental warning of a listed reference"))
     .split("\n")
@@ -346,6 +359,7 @@ async function interviewer() {
     gaps,
     identity,
     experimental,
+    downloads,
     guidance: guardedItems(result, "#### Storage guidance"),
     exposure: guardedItems(result, "#### Exposure"),
     warnings: guardedItems(result, "#### Warnings"),
@@ -481,6 +495,46 @@ function derive(reader, values) {
         : null,
     },
   };
+}
+
+/**
+ * The download of the result: the bundle of the row of the download table,
+ * or none with the row's reasons.
+ *
+ * @param {Interviewer} reader
+ * @param {Record<string, string>} values
+ */
+function downloadOf(reader, values) {
+  const row = reader.downloads.find(
+    (r) =>
+      r.platform === values.platform &&
+      (r.regions === undefined || r.regions === values.regions) &&
+      (r.storage === undefined || r.storage === values.storage)
+  );
+  if (!row) return { none: "no row" };
+  return row.bundle ? { bundle: row.bundle } : { none: row.text };
+}
+
+/**
+ * The download that the pin's selector gives the answers: the target of the
+ * family, or the reasons of its refusal. The page then checks the whole
+ * choice set against the snapshot (snapshot-matrix.spec.js).
+ *
+ * @param {Record<string, string>} values
+ */
+function expectedDownload(values) {
+  const family = pin.families[download.familyFor(values.platform)];
+  const key =
+    family === pin.families[download.ECS]
+      ? "[]"
+      : JSON.stringify([values.platform, values.regions, values.storage]);
+  const entry = family.selector.find(
+    (/** @type {{ key: string }} */ e) => e.key === key
+  );
+  if (!entry) return { none: "no row" };
+  return entry.target
+    ? { bundle: entry.target }
+    : { none: (entry.refused ?? []).join(" ") };
 }
 
 /**
@@ -669,9 +723,29 @@ describe("the Markdown interview", () => {
     }
   });
 
-  it("offers no download", () => {
-    expect(reader.result).toContain(`**Downloads**: ${agent.DOWNLOADS}`);
+  it("sends the user to the download section only for a row with a bundle", () => {
+    expect(reader.result).toMatch(
+      /^12\. \*\*Downloads\*\*: the row of the download table/m
+    );
+    expect(reader.result).toContain(
+      `send the user to ${agent.DOWNLOAD_SECTION} on the page that the link opens`
+    );
+    expect(reader.result).toContain(
+      "When the row says **None**, or the platform has no row, there is no download."
+    );
     expect(reader.result).not.toMatch(/\.zip\b/);
+    for (const row of reader.downloads) {
+      expect(row.bundle ? row.text : row.text.length).toBeTruthy();
+    }
+    expect(reader.downloads.some((r) => r.bundle)).toBe(true);
+    expect(reader.downloads.some((r) => !r.bundle)).toBe(true);
+  });
+
+  it("offers no download while no snapshot is published", () => {
+    const unpublished =
+      "No reference snapshot is published yet, so docs.camunda.io serves none, and its section offers no download for any choice set: there, Downloads is **None**.";
+    if (pin.zip.url) expect(reader.result).not.toContain(unpublished);
+    else expect(reader.result).toContain(unpublished);
   });
 
   it("covers every option note of the model", () => {
@@ -758,6 +832,10 @@ describe("an agent that follows the Markdown interview", () => {
         want.resolution,
       ]);
       expect([choices, link(reader, chosen)]).toEqual([choices, want.link]);
+      expect([choices, downloadOf(reader, values)]).toEqual([
+        choices,
+        expectedDownload(want.resolution.values),
+      ]);
       expect([choices, derive(reader, values)]).toEqual([
         choices,
         want.architecture,
