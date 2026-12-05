@@ -43,7 +43,7 @@ const GOLDEN = require("./snapshot-golden.json");
 
 /** @param {string} digest */
 const fetchBlob = async (digest) =>
-  new Uint8Array(fs.readFileSync(path.join(dir, "blobs", digest)));
+  new Uint8Array(fs.readFileSync(path.join(dir, download.blobPath(digest))));
 
 /**
  * Every combination of the options of some questions.

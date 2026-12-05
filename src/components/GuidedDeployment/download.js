@@ -54,6 +54,17 @@ const STATUS_WORDS = {
 const SNAPSHOT_PATH = "guided-deployment/snapshot";
 
 /**
+ * The path of a file of the snapshot in the site: `blobs/<sha256>.bin`. The
+ * extension keeps static servers from treating the name as a folder and
+ * redirecting it to a trailing slash.
+ *
+ * @param {string} sha256
+ */
+function blobPath(sha256) {
+  return `blobs/${sha256}.bin`;
+}
+
+/**
  * The bundle family of a platform. Amazon ECS has Terraform bundles; every
  * other platform goes to the Kubernetes family, whose snapshot refuses the
  * platforms it has no target for, with the reason.
@@ -511,6 +522,7 @@ module.exports = {
   KUBERNETES,
   PIN_SCHEMA,
   SNAPSHOT_PATH,
+  blobPath,
   familyFor,
   ECS_CHOICES,
   request,

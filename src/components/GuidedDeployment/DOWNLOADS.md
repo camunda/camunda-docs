@@ -26,6 +26,9 @@ manifest's sha256, every file, every bundle's zip, the compatibility with this g
 the pin records what the snapshot holds. Anything that doesn't match stops the build. Without a
 source, the build serves no snapshot, and the page says that it offers no download.
 
+The site serves each file as `blobs/<sha256>.bin`: without an extension, static servers such as
+`docusaurus serve` take the name for a folder and redirect it to a trailing slash.
+
 In the browser, the page fetches the manifest and checks it against the pinned sha256 and this
 graph again, then every file of a bundle and the zip against the manifest. A failed check
 saves nothing and shows the reason.
