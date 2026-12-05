@@ -1,9 +1,9 @@
 {
   "schema": "camunda-docs-reference-snapshot-pin/v1",
-  "name": "camunda-reference-8.11-a95b511f6db2",
+  "name": "camunda-reference-8.11-482b63255b2e",
   "reference": {
     "repository": "https://github.com/camunda/camunda-deployment-references",
-    "commit": "a95b511f6db256b60f880dd8d67823fdd6b7b355",
+    "commit": "482b63255b2e5ff5e982848d717624b2d78d1b38",
     "tag": null,
     "publishable": false,
     "camundaMinor": "8.11",
@@ -11,10 +11,10 @@
   },
   "zip": {
     "url": null,
-    "sha256": "f5395e9896d5782c34d9e4d3ca0a2c4d8c66fc9a310127b71bad129ab902707c",
-    "size": 28332939
+    "sha256": "5c51ca9a07be64028fde251149ba4b8aac2e6e43d9ab4339a338cf3ab64f550b",
+    "size": 28092455
   },
-  "manifestSha256": "eade7cc679592ca227e7876c89fe236cf06ca7603ed37f1b007a71ba51467149",
+  "manifestSha256": "339b0fc130a7030ee05cd75969806a4e38aedf0c586f30c791bbf6a271fac0b4",
   "families": {
     "aws-ecs-guided": {
       "kind": "terraform",

@@ -1,6 +1,6 @@
 <!-- Generated from src/components/GuidedDeployment/snapshot.pin.json by generate.js. Don't edit. -->
 
-The bundles come from the reference snapshot `camunda-reference-8.11-a95b511f6db2` of [camunda-deployment-references](https://github.com/camunda/camunda-deployment-references), commit `a95b511f6db256b60f880dd8d67823fdd6b7b355`, which has no release tag yet. The docs build checks the snapshot against the sha256 that the docs pin, and your browser checks every file and the zip again before it saves the zip. A snapshot that doesn't match serves no download.
+The bundles come from the reference snapshot `camunda-reference-8.11-482b63255b2e` of [camunda-deployment-references](https://github.com/camunda/camunda-deployment-references), commit `482b63255b2e5ff5e982848d717624b2d78d1b38`, which has no release tag yet. The docs build checks the snapshot against the sha256 that the docs pin, and your browser checks every file and the zip again before it saves the zip. A snapshot that doesn't match serves no download.
 
 - Amazon ECS on Fargate, guided stages (Terraform): contract `camunda-ecs-guided-contract/v1`.
 - Kubernetes production bundles (Helm values, reference Terraform and procedures): catalog 0.2.0, `production-bundles.camunda.io/v1alpha1`, graph version 2.
