@@ -600,7 +600,7 @@ describe("the Markdown interview", () => {
         return;
       }
       expect(text.trim().split("\n").pop()).toBe(
-        `**Next:** read [${next.title}](${GUIDED_DOCS}${next.path}.md).`
+        `**Next:** read [${next.title}](${GUIDED_DOCS}${next.path}.md)${next.id === "your-architecture" ? ": its result contract is the last part of the page, after the examples" : ""}.`
       );
     }
   );

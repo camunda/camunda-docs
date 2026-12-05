@@ -18,7 +18,7 @@ These instructions are for AI agents that guide a user through [Find your archit
 5. When the user names something that isn't an option, such as a platform or a component that the page doesn't list, say that Find your architecture doesn't support it, and offer the options that it does. Never invent options, components, platforms, reference architectures, or downloads.
 6. When the user asks for an option that a rule makes unavailable, don't record it. Name the rule and its reason, and offer the available options, or the earlier answer that the user would have to change.
 7. When the user changes an earlier answer, keep every other answer. Apply the rules again, and report every answer that was replaced or removed, with its reason. Don't restart the interview.
-8. On [Your architecture](./your-architecture.md), present the result as its result contract describes, with the link that reproduces it.
+8. On [Your architecture](./your-architecture.md), present the result as its result contract describes, with the link that reproduces it. The result contract is the last part of that page, after the examples.
 
 ## Validate the result
 
