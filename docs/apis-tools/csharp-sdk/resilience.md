@@ -11,7 +11,70 @@ mdx:
 
 ## HTTP Retry
 
-Automatic retry with exponential backoff and jitter for transient failures (429, 503, 500, timeouts).
+Automatic retry with exponential backoff and jitter for transient failures: 429, 502, 503, 504, a 500 carrying `RESOURCE_EXHAUSTED`, timeouts and transport errors. Other statuses, including a plain 500, fail fast. The retry decision is the shared Camunda SDK contract kernel (`Camunda.Orchestration.Sdk.Contract.Kernel.Step`), replayed in the tests against the golden traces from orchestration-cluster-api-ada.
+
+### Job commands
+
+Job commands (`CompleteJobAsync`, `FailJobAsync`, `ThrowJobErrorAsync`) are not idempotent: if a command was applied but the response was lost, a retry gets `404 Job not found`, or acts on a later activation of the job. Whether they are retried depends on the error class and on whether the command is **fenced by a job lease token**.
+
+Error classes:
+
+- **not-applied**: HTTP `429`, `503`, or a connection failure before the request was sent (connection refused, DNS, TLS handshake).
+- **unknown**: `500`, `502`, `504`, a client timeout, or a connection lost after the request was sent. The command may have been applied.
+
+| Command                   | Lease token present           | No lease token                                                             |
+| ------------------------- | ----------------------------- | -------------------------------------------------------------------------- |
+| `completeJob`             | Retry not-applied and unknown | Retry not-applied and unknown                                              |
+| `failJob`                 | Retry not-applied and unknown | Retry not-applied only (default). Unknown is governed by the switch below. |
+| `throwError` (BPMN error) | Retry not-applied and unknown | Same as `failJob`                                                          |
+
+On Camunda 8.10+, a job worker created with `WithLease = true` activates jobs with a lease, and each job carries `JobLeaseToken`. The worker sends the token on complete, fail and throwError. When you issue a command yourself, pass the `ActivatedJob` (`client.CompleteJobAsync(job, ...)`, `FailJobAsync(job, ...)`, `ThrowJobErrorAsync(job, ...)`) and the token is attached for you. A command with the current token is applied; a stale token is rejected with `409`, so a retry can never act on another worker's activation. `completeJob` is always safe to retry: the handler's work is done, and a late completion only completes the job early (the other worker then gets `404`).
+
+Outcome of a retry:
+
+- `404` on a retry (any command): the first attempt landed, or the job is gone. Treated as done, logged at debug.
+- `409` on a retry of a leased command: the job was re-activated (stale token). Treated as done, logged at info.
+- Retries exhausted: the SDK does **not** send `failJob` (the engine is unreachable, so it would fail the same way). It logs one warning, "job <key>: <command> outcome unknown after N attempts; the job will time out and be re-activated".
+
+An error from the SDK's own job command is never turned into `failJob`. `failJob` is only sent for errors thrown by your handler's code. A `404`/`409` on a first attempt is logged at warning level without a stack trace.
+
+**Handlers must be idempotent.** When a command's outcome is unknown, the job times out and is re-activated, and your handler runs again. This is already true under at-least-once delivery.
+
+#### Unfenced `failJob` / `throwError` after an unknown outcome
+
+| Setting                                | Env var                                     | Default | Values                |
+| -------------------------------------- | ------------------------------------------- | ------- | --------------------- |
+| `JobCommandRetry:UnfencedFailAndError` | `CAMUNDA_JOB_COMMAND_RETRY_UNFENCED`        | `off`   | `off`, `within-lease` |
+| `JobCommandRetry:LeaseMarginMs`        | `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS` | `2000`  | milliseconds          |
+
+- `off` (default): an unfenced `failJob`/`throwError` is not retried after an unknown outcome.
+- `within-lease`: it is retried, but only while this worker can still hold the job: retries stop at `deadline - margin`, with `deadline` from the activated job. A `failJob`/`throwError` called by job key from inside a job worker handler, for the job that handler is processing, inherits that activation's deadline and worker settings and is retried the same way. A standalone by-key call (outside a handler, or for another job) carries no deadline and is not retried.
+
+Whenever the deadline is known, every retry of an unfenced `failJob`/`throwError` (also one after a `429`/`503`) is checked against `deadline - margin` immediately before it is sent, after the backoff and any token acquisition. A retry that would leave at or after that point is dropped unsent, and the previous attempt's error is reported.
+
+The trade-off: before the job deadline no other worker can hold the job, so a retry that lands only shortens the time until the job is re-activated or the error path is taken. After the deadline another worker may have re-activated the job, and a late retry would fail or error-throw that worker's activation. That is why retries stop at the deadline and there is no `always` value. Jobs activated without `WithLease` are unfenced, so the default leaves their `failJob` behaviour unchanged.
+
+A job worker can override both values with `JobWorkerConfig.JobCommandRetry`. Precedence: per-worker option, then explicit client config, then environment, then the default `off`.
+
+<!-- snippet-source: docs/examples/ReadmeExamples.cs | regions: JobCommandRetry -->
+
+```csharp
+client.CreateJobWorker(new JobWorkerConfig
+{
+    JobType = "payment",
+    JobTimeoutMs = 30_000,
+    JobCommandRetry = new JobCommandRetryOptions
+    {
+        UnfencedFailAndError = UnfencedJobCommandRetry.WithinLease,
+        LeaseMarginMs = 5_000,
+    },
+}, async (job, ct) =>
+{
+    await SendNotification(job.GetVariables<NotificationInput>()!, ct);
+});
+```
+
+All other operations keep the retry policy above.
 
 | Variable                               | Default | Description                        |
 | -------------------------------------- | ------- | ---------------------------------- |
@@ -35,11 +98,12 @@ All other 5xx variants are treated as non-retryable (fail fast) and do **not** i
 
 ### How It Works
 
-1. Normal state starts with the concurrency cap from `CAMUNDA_SDK_BACKPRESSURE_INITIAL_MAX` (default 16).
-2. On backpressure signals the manager reduces available permits using the soft factor (70% by default).
+1. The gate starts unlimited. The first backpressure signal caps it at `CAMUNDA_SDK_BACKPRESSURE_INITIAL_MAX` (default 16), and every signal reduces the cap by the soft factor (70% by default, rounded up).
+2. Requests already in flight when the cap drops still count against it, so the gate never overshoots the new cap.
 3. Repeated consecutive signals escalate severity to `severe`, applying a stronger reduction factor (50%).
-4. Successful (non-backpressure) completions trigger passive recovery checks that gradually restore permits over time if the system stays quiet.
-5. Quiet periods (no signals for a configurable decay interval) downgrade severity and reset the consecutive counter.
+4. Successful (non-backpressure) completions trigger recovery checks, at most once per recovery interval: while still under pressure the cap steps back up by `recoveryStep` towards the initial cap; once healthy it grows by 3/2.
+5. Quiet periods (no signals for a configurable decay interval) downgrade severity and reset the consecutive counter. After 30 seconds healthy the gate returns to unlimited.
+6. Job commands (complete, fail, throwError) free capacity: they never wait for a permit and never feed the gate.
 
 The policy is intentionally conservative: it only engages after genuine pressure signals and recovers gradually to avoid oscillation.
 
@@ -91,7 +155,7 @@ The `LEGACY` profile disables adaptive gating entirely — signals are still tra
 var state = client.GetBackpressureState();
 // state.Severity: "healthy", "soft", or "severe"
 // state.Consecutive: consecutive backpressure signals observed
-// state.PermitsMax: current concurrency cap (null when LEGACY / not engaged)
+// state.PermitsMax: current concurrency cap (null while unlimited, or when LEGACY)
 ```
 
 ## Eventual Consistency

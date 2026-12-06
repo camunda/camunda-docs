@@ -57,6 +57,13 @@ The handler return value determines the job outcome:
 | Throw `JobFailureException`   | Fail with custom retries / back-off                   |
 | Throw any other exception     | Auto-fail with `retries - 1`                          |
 
+**Behaviour change:** if the handler itself already sent a terminal command for its own job
+(`CompleteJobAsync`, `FailJobAsync` or `ThrowJobErrorAsync`), the worker sends no automatic
+command afterwards. A handler that returns normally after such a call is not auto-completed, and
+one that throws after it is not auto-failed. The command's outcome is succeeded or unknown, so a
+second command would only fail or race the first. The skip is logged at debug level. Previously
+the worker still sent an automatic complete when the handler returned.
+
 <!-- snippet-source: docs/examples/ReadmeExamples.cs | regions: ErrorHandling+ErrorHandlingFailure -->
 
 ```csharp
@@ -242,6 +249,7 @@ client.CreateJobWorker(config, async (job, ct) =>
 | ------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `JobType`                 | _(required)_       | BPMN task type to subscribe to                                                                                                               |
 | `JobTimeoutMs`            | _(env / required)_ | Job lock duration (ms). Falls back to `CAMUNDA_WORKER_TIMEOUT` env var.                                                                      |
+| `JobCommandRetry`         | _(client config)_  | Per-worker override of `UnfencedFailAndError` / `LeaseMarginMs` for job-command retry. See [Job commands](resilience.md#job-commands).       |
 | `MaxConcurrentJobs`       | `10`               | Max in-flight jobs per worker. Falls back to `CAMUNDA_WORKER_MAX_CONCURRENT_JOBS` env var, then `10`.                                        |
 | `PollIntervalMs`          | `500`              | Delay between polls when idle                                                                                                                |
 | `PollTimeoutMs`           | `null`             | Long-poll timeout (null = broker default). Falls back to `CAMUNDA_WORKER_REQUEST_TIMEOUT` env var.                                           |
