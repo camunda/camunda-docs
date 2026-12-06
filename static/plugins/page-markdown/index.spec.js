@@ -66,6 +66,18 @@ describe("rewriteDocLinks", () => {
     );
   });
 
+  it("resolves pathname:// links against the site URL", () => {
+    expect(
+      rewriteDocLinks(
+        'Get the [model](pathname:///guided-deployment/model.json "Model").',
+        source,
+        ctx
+      )
+    ).toBe(
+      'Get the [model](https://docs.camunda.io/guided-deployment/model.json "Model").'
+    );
+  });
+
   it("preserves query strings and fragments", () => {
     expect(
       rewriteDocLinks(

@@ -1,0 +1,499 @@
+// @ts-check
+
+const model = require("./model");
+const engine = require("./engine");
+
+/** @param {import("./engine").Choices} choices @param {string} question */
+const optionStates = (choices, question) =>
+  Object.fromEntries(
+    engine
+      .resolve(choices)
+      .questions[question].options.map((o) => [o.option.id, o])
+  );
+
+describe("model", () => {
+  const order = model.questionOrder;
+  /** @param {import("./model").Condition | undefined} condition */
+  const keys = (condition) => Object.keys(condition ?? {});
+
+  it("only lets questions depend on earlier questions", () => {
+    for (const question of model.questions) {
+      const position = order.indexOf(question.id);
+      const referenced = [
+        ...keys(question.appliesWhen),
+        ...question.options.flatMap((o) => [
+          ...(o.requires ?? []).flatMap((r) => [
+            ...keys(r.needs),
+            ...keys(r.when),
+          ]),
+          ...(o.defaultWhen ?? []).flatMap(keys),
+        ]),
+      ];
+      for (const id of referenced) {
+        expect(order.indexOf(id)).toBeGreaterThanOrEqual(0);
+        expect(order.indexOf(id)).toBeLessThan(position);
+      }
+      for (const option of question.options) {
+        for (const id of keys(option.excludes)) {
+          expect(order.indexOf(id)).toBeGreaterThan(position);
+        }
+      }
+    }
+  });
+
+  it("references existing questions, options, steps, and pages", () => {
+    /** @param {import("./model").Condition | undefined} condition */
+    const check = (condition) => {
+      for (const [question, options] of Object.entries(condition ?? {})) {
+        for (const option of options) {
+          expect(engine.findOption(question, option)).toBeDefined();
+        }
+      }
+    };
+    for (const question of model.questions) {
+      expect(model.stepsById[question.step].questions).toContain(question.id);
+      expect(model.pagesById[question.page]).toBeDefined();
+      check(question.appliesWhen);
+      for (const option of question.options) {
+        check(option.excludes);
+        for (const r of option.requires ?? []) {
+          check(r.needs);
+          check(r.when);
+        }
+        (option.defaultWhen ?? []).forEach(check);
+        for (const id of option.nearest ?? []) {
+          expect(engine.findOption(question.id, id)).toBeDefined();
+          expect(id).not.toBe(option.id);
+        }
+      }
+    }
+    for (const step of model.steps) {
+      expect(model.pagesById[step.page].step).toBe(step.id);
+    }
+    for (const page of model.pages) check(page.shownWhen);
+  });
+
+  it("has one entry per question for every step and unique option ids", () => {
+    expect(new Set(order).size).toBe(order.length);
+    expect([...order].sort()).toEqual(model.questions.map((q) => q.id).sort());
+    for (const question of model.questions) {
+      const ids = question.options.map((o) => o.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+});
+
+describe("legacy keys", () => {
+  it("translate to current questions and options", () => {
+    for (const [key, legacy] of Object.entries(model.legacy)) {
+      const target = model.questionsById[legacy.key ?? key];
+      expect([key, target]).toEqual([key, expect.anything()]);
+      for (const value of Object.values(legacy.values ?? {})) {
+        expect(engine.findOption(target.id, value)).toBeDefined();
+      }
+    }
+  });
+});
+
+describe("discovery questions", () => {
+  it("are the six business questions, without workload or physical tenants", () => {
+    const discovery = model.steps.filter((s) => s.phase === "discover");
+    expect(discovery.map((s) => s.id)).toEqual([
+      "capabilities",
+      "users",
+      "sign-in",
+      "availability",
+      "retention",
+      "operations",
+    ]);
+    const ids = model.questions.map((q) => q.id.toLowerCase());
+    for (const banned of ["workload", "tenant", "physical", "isolation"]) {
+      expect(ids.filter((id) => id.includes(banned))).toEqual([]);
+    }
+  });
+
+  it("come before the recommendation, the platform, and the technical options", () => {
+    const phases = model.steps.map((s) => s.phase);
+    expect(phases).toEqual([
+      ...Array(6).fill("discover"),
+      "recommend",
+      "platform",
+      "refine",
+    ]);
+    const position = (id) => model.questionOrder.indexOf(id);
+    expect(position("operations")).toBeLessThan(position("provider"));
+    expect(position("platform")).toBeLessThan(position("regions"));
+  });
+
+  it("show capabilities as checkboxes, with automation always included", () => {
+    const step = model.stepsById.capabilities;
+    expect(step.always).toEqual(["Automate processes"]);
+    for (const id of step.questions) {
+      expect(model.questionsById[id].kind).toBe("toggle");
+    }
+  });
+});
+
+describe("option filtering", () => {
+  it("enables every platform of the cloud provider when nothing is chosen", () => {
+    const platform = optionStates({}, "platform");
+    for (const id of ["eks", "rosa", "ecs", "ec2"]) {
+      expect(platform[id].enabled).toBe(true);
+    }
+    expect(platform.aks.reasons).toEqual(["Runs on Microsoft Azure"]);
+    expect(platform.gke.reasons).toEqual(["Runs on Google Cloud"]);
+  });
+
+  it("disables basic sign-in when Optimize or Camunda Hub need Management Identity", () => {
+    for (const capability of ["analyze", "design"]) {
+      const signIn = optionStates({ [capability]: "yes" }, "signIn");
+      expect(signIn.builtin.enabled).toBe(false);
+      expect(signIn.builtin.reasons[0]).toMatch(/Management Identity/);
+      expect(signIn.oidc.enabled).toBe(true);
+      expect(signIn.keycloak.enabled).toBe(true);
+    }
+  });
+
+  it("disables continuous availability with Optimize", () => {
+    const availability = optionStates({ analyze: "yes" }, "availability");
+    expect(availability.continuous.enabled).toBe(false);
+    expect(availability.continuous.reasons[0]).toMatch(/Optimize/);
+  });
+
+  it("rules out the platforms that can't run the components", () => {
+    const withOptimize = optionStates({ analyze: "yes" }, "platform");
+    expect(withOptimize.ec2.enabled).toBe(false);
+    expect(withOptimize.ecs.enabled).toBe(false);
+    expect(withOptimize.eks.enabled).toBe(true);
+    expect(withOptimize.rosa.enabled).toBe(true);
+    const withHub = optionStates({ design: "yes" }, "platform");
+    expect(withHub.ec2.enabled).toBe(false);
+    expect(withHub.ecs.enabled).toBe(true);
+  });
+
+  it("offers two regions only on platforms with a dual-region reference", () => {
+    for (const [platform, enabled] of [
+      ["eks", true],
+      ["rosa", true],
+      ["ecs", true],
+      ["ec2", false],
+    ]) {
+      expect([
+        platform,
+        optionStates({ platform }, "regions")["2"].enabled,
+      ]).toEqual([platform, enabled]);
+    }
+    expect(optionStates({ provider: "azure" }, "regions")["2"].enabled).toBe(
+      false
+    );
+    expect(optionStates({ provider: "gcp" }, "regions")["2"].enabled).toBe(
+      false
+    );
+  });
+
+  it("offers three regions only on Amazon EKS, without Optimize", () => {
+    expect(optionStates({ platform: "eks" }, "regions")["3"].enabled).toBe(
+      true
+    );
+    expect(optionStates({ platform: "rosa" }, "regions")["3"].enabled).toBe(
+      false
+    );
+    const withOptimize = optionStates(
+      { analyze: "yes", platform: "eks" },
+      "regions"
+    );
+    expect(withOptimize["3"].enabled).toBe(false);
+  });
+
+  it("matches the secondary storage to the reference architectures", () => {
+    expect(optionStates({ platform: "ecs" }, "storage").search.enabled).toBe(
+      false
+    );
+    const dual = optionStates({ platform: "eks", regions: "2" }, "storage");
+    expect(dual.search.enabled).toBe(true);
+    expect(dual.rdbms.enabled).toBe(false);
+    const ecsDual = optionStates({ platform: "ecs", regions: "2" }, "storage");
+    expect(ecsDual.rdbms.enabled).toBe(true);
+    const three = optionStates({ platform: "eks", regions: "3" }, "storage");
+    expect(three.search.enabled).toBe(false);
+    expect(three.rdbms.enabled).toBe(true);
+  });
+
+  it("requires TLS for OIDC sign-in on Amazon ECS", () => {
+    const tls = optionStates({ signIn: "oidc", platform: "ecs" }, "tls");
+    expect(tls.http.enabled).toBe(false);
+    expect(tls.http.reasons[0]).toMatch(/ACM certificate/);
+    expect(
+      optionStates({ signIn: "oidc", platform: "eks" }, "tls").http.enabled
+    ).toBe(true);
+  });
+
+  it("keeps Management Identity whenever Optimize or Camunda Hub needs it", () => {
+    const optimize = optionStates({ analyze: "yes" }, "managementPlane");
+    expect(optimize.none.enabled).toBe(false);
+    expect(optimize.identity.enabled).toBe(true);
+    const hub = optionStates({ design: "yes" }, "managementPlane");
+    expect(hub.none.enabled).toBe(false);
+    expect(hub.identity.enabled).toBe(false);
+    expect(hub.hub.enabled).toBe(true);
+  });
+
+  it("asks about the cross-region network only with several regions", () => {
+    expect(engine.resolve({}).questions.link.applicable).toBe(false);
+    expect(
+      engine.resolve({ platform: "eks", regions: "2" }).questions.link
+        .applicable
+    ).toBe(true);
+    expect(
+      engine.resolve({ provider: "gcp" }).questions.network.applicable
+    ).toBe(false);
+  });
+
+  it("offers a transit gateway with two regions on ECS only", () => {
+    expect(
+      optionStates({ platform: "ecs", regions: "2" }, "link").tgw.enabled
+    ).toBe(true);
+    expect(
+      optionStates({ platform: "eks", regions: "2" }, "link").tgw.enabled
+    ).toBe(false);
+    expect(
+      optionStates({ platform: "rosa", regions: "2" }, "link").tgw.enabled
+    ).toBe(false);
+    expect(
+      optionStates({ platform: "eks", regions: "3" }, "link").tgw.enabled
+    ).toBe(true);
+  });
+});
+
+describe("recommendations", () => {
+  const values = (choices) => engine.resolve(choices).values;
+
+  it("recommend the platform from how the team runs software", () => {
+    expect(values({}).platform).toBe("eks");
+    expect(values({ operations: "containers" }).platform).toBe("ecs");
+    expect(values({ operations: "vms" }).platform).toBe("ec2");
+    expect(values({ operations: "openshift" }).platform).toBe("rosa");
+    expect(values({ provider: "azure" }).platform).toBe("aks");
+    expect(values({ provider: "gcp" }).platform).toBe("gke");
+    expect(engine.resolve({}).questions.platform.source).toBe("recommended");
+  });
+
+  it("recommend sign-in from the users and the components", () => {
+    expect(values({}).signIn).toBe("builtin");
+    expect(values({ users: "organization" }).signIn).toBe("oidc");
+    expect(values({ analyze: "yes" }).signIn).toBe("keycloak");
+    expect(values({ analyze: "yes", users: "external" }).signIn).toBe("oidc");
+  });
+
+  it("recommend the regions from the availability", () => {
+    expect(values({ availability: "critical" }).regions).toBe("2");
+    expect(values({ availability: "continuous" }).regions).toBe("3");
+    expect(values({ availability: "continuous" }).storage).toBe("rdbms");
+    expect(values({ availability: "continuous" }).zones).toBe("2-2-1");
+  });
+
+  it("fall back to one region when the platform has no dual-region reference", () => {
+    const resolution = engine.resolve({
+      availability: "critical",
+      operations: "vms",
+    });
+    expect(resolution.values.platform).toBe("ec2");
+    expect(resolution.values.regions).toBe("1");
+    expect(resolution.dropped).toEqual([]);
+  });
+
+  it("recommend the management plane from the capabilities", () => {
+    expect(values({}).managementPlane).toBe("none");
+    expect(values({ analyze: "yes" }).managementPlane).toBe("identity");
+    expect(values({ design: "yes" }).managementPlane).toBe("hub");
+    expect(values({ analyze: "yes", design: "yes" }).managementPlane).toBe(
+      "hub"
+    );
+  });
+
+  it("recommend HTTPS for people outside the team", () => {
+    expect(values({}).tls).toBe("http");
+    expect(values({ users: "organization" }).tls).toBe("https");
+    expect(values({ signIn: "oidc", operations: "containers" }).tls).toBe(
+      "https"
+    );
+  });
+});
+
+describe("no restart", () => {
+  it("replaces a platform that a new capability rules out with the nearest one, and says why", () => {
+    const start = { operations: "vms", platform: "ec2", backup: "none" };
+    const { choices, cleared } = engine.choose(start, "analyze", "yes");
+    expect(choices).toEqual({
+      operations: "vms",
+      analyze: "yes",
+      platform: "eks",
+      backup: "none",
+    });
+    expect(cleared.map(engine.describeCleared)).toEqual([
+      'Platform: "Amazon EC2" was replaced by the nearest alternative, "Amazon EKS". The manual installation on virtual machines doesn\'t support Optimize, Management Identity, or Camunda Hub.',
+    ]);
+  });
+
+  it("moves a platform to the new cloud provider", () => {
+    const { choices, cleared } = engine.choose(
+      { platform: "ecs", connect: "yes" },
+      "provider",
+      "azure"
+    );
+    expect(choices).toEqual({
+      provider: "azure",
+      platform: "aks",
+      connect: "yes",
+    });
+    expect(cleared[0]).toMatchObject({
+      question: "platform",
+      option: "ecs",
+      now: "aks",
+      replaced: true,
+    });
+  });
+
+  it("keeps every valid choice when the availability changes", () => {
+    const start = {
+      tasks: "yes",
+      users: "organization",
+      platform: "eks",
+      regions: "2",
+      storage: "search",
+      tls: "https",
+    };
+    const { choices, cleared } = engine.choose(
+      start,
+      "availability",
+      "standard"
+    );
+    expect(choices).toEqual({ ...start, availability: "standard" });
+    expect(cleared).toEqual([]);
+  });
+
+  it("steps back from three regions to two when Optimize is added", () => {
+    const { choices, cleared } = engine.choose(
+      { availability: "continuous", platform: "eks", regions: "3" },
+      "analyze",
+      "yes"
+    );
+    expect(choices.availability).toBe("critical");
+    expect(choices.regions).toBe("2");
+    expect(cleared.map((c) => [c.question, c.option, c.now])).toEqual([
+      ["availability", "continuous", "critical"],
+      ["regions", "3", "2"],
+    ]);
+  });
+
+  it("clears a choice without an alternative, and says what applies now", () => {
+    const { choices, cleared } = engine.choose(
+      { signIn: "builtin" },
+      "design",
+      "yes"
+    );
+    expect(choices).toEqual({ design: "yes" });
+    expect(engine.describeCleared(cleared[0])).toBe(
+      'Sign-in: "Users that Camunda manages" was cleared. Optimize and Camunda Hub sign in through Management Identity, which needs Keycloak or an OIDC provider. It\'s now "Keycloak".'
+    );
+  });
+
+  it("clears one answer without touching the others", () => {
+    const { choices } = engine.choose(
+      { users: "organization", platform: "rosa" },
+      "users",
+      undefined
+    );
+    expect(choices).toEqual({ platform: "rosa" });
+  });
+});
+
+describe("URL encoding", () => {
+  it("encodes choices in the order of the flow", () => {
+    expect(
+      engine.encodeChoices({ platform: "ecs", analyze: "yes", users: "team" })
+    ).toBe("analyze=yes&users=team&platform=ecs");
+  });
+
+  it("round-trips valid choices", () => {
+    const choices = { design: "yes", provider: "azure", storage: "rdbms" };
+    expect(engine.decodeChoices(`?${engine.encodeChoices(choices)}`)).toEqual(
+      choices
+    );
+  });
+
+  it("ignores unknown keys and values, and replaces forbidden combinations", () => {
+    expect(engine.decodeChoices("?utm=1")).toBeUndefined();
+    expect(engine.decodeChoices("?regions=4&size=large")).toEqual({});
+    expect(engine.decodeChoices("?analyze=yes&platform=ec2")).toEqual({
+      analyze: "yes",
+      platform: "eks",
+    });
+  });
+
+  it("translates the keys of the infrastructure-first guided deployment", () => {
+    expect(
+      engine.decodeChoices(
+        "?regions=2&compute=ecs&storage=aurora&auth=oidc&managementPlane=deploy&dbClass=r6g"
+      )
+    ).toEqual({
+      signIn: "oidc",
+      platform: "ecs",
+      regions: "2",
+      storage: "rdbms",
+      // The ECS dual-region reference deploys the Orchestration Cluster only,
+      // so the management plane is dropped.
+    });
+    expect(engine.withoutChoices("?compute=ecs&utm=1")).toBe("utm=1");
+  });
+
+  it("keeps other parameters when writing the choices", () => {
+    expect(
+      engine.searchWithChoices("?utm=1&platform=eks", { tasks: "yes" })
+    ).toBe("?utm=1&tasks=yes");
+    expect(engine.searchWithChoices("", {})).toBe("");
+  });
+});
+
+describe("flow and progress", () => {
+  it("follows the order of the pages", () => {
+    const ids = [];
+    let page = model.pagesById.overview;
+    while (page) {
+      ids.push(page.id);
+      page = engine.nextPage(page.id, {});
+    }
+    expect(ids).toEqual(model.pages.map((p) => p.id));
+    expect(engine.previousPage("recommendation", {})?.id).toBe("operations");
+  });
+
+  it("marks the capabilities done once a box is checked or cleared", () => {
+    const status = (choices) =>
+      engine
+        .progress(engine.resolve(choices))
+        .find((s) => s.step.id === "capabilities");
+    expect(status({}).status).toBe("open");
+    expect(status({}).selections.map((s) => s.label)).toEqual([
+      "Automate processes",
+    ]);
+    expect(status({ analyze: "yes" }).status).toBe("done");
+    expect(status({ analyze: "yes" }).selections.map((s) => s.label)).toEqual([
+      "Automate processes",
+      "Analyze and report",
+    ]);
+    expect(status({ analyze: "no" }).status).toBe("done");
+  });
+
+  it("marks a step done once every question that applies is answered", () => {
+    const step = (choices, id) =>
+      engine.progress(engine.resolve(choices)).find((s) => s.step.id === id);
+    expect(step({}, "platform").status).toBe("open");
+    expect(step({ platform: "eks" }, "platform").status).toBe("open");
+    expect(step({ provider: "aws", platform: "eks" }, "platform").status).toBe(
+      "done"
+    );
+    // On Azure, AKS is the only platform left.
+    expect(step({ provider: "azure" }, "platform").status).toBe("done");
+    expect(step({}, "recommendation").status).toBe("info");
+  });
+});

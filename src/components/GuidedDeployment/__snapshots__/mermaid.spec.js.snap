@@ -1,0 +1,68 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`architecture diagram draws Amazon EKS in a single region by default 1`] = `
+"flowchart TB
+  classDef external stroke-dasharray: 5 5
+  users(["Users and applications"]):::external
+  subgraph cloud["AWS"]
+    subgraph region_a["Region A"]
+      backup_a[("Backup bucket")]
+      subgraph network_a["New network"]
+        web_a["Load balancer or ingress"]
+        storage_a[("Amazon OpenSearch Service")]
+        subgraph cluster_a["Amazon EKS cluster"]
+          subgraph oc_a["Orchestration Cluster, zone-a"]
+            brokers_a["Zeebe brokers zone-a_0 to zone-a_2"]
+            webapps_a["Operate, Tasklist, and Admin"]
+          end
+        end
+      end
+    end
+  end
+  users -->|"HTTP"| web_a
+  web_a -->|"REST, gRPC, web applications"| oc_a
+  oc_a -.->|"Backups"| backup_a
+  oc_a --> storage_a"
+`;
+
+exports[`architecture diagram draws dual-region with Elasticsearch in each region and VPC peering 1`] = `
+"flowchart TB
+  classDef external stroke-dasharray: 5 5
+  users(["Users and applications"]):::external
+  subgraph cloud["AWS"]
+    subgraph region_a["Region A"]
+      backup_a[("Backup bucket")]
+      subgraph network_a["New network"]
+        web_a["Load balancer or ingress"]
+        storage_a[("Elasticsearch, one cluster for each region")]
+        subgraph cluster_a["Amazon EKS cluster"]
+          subgraph oc_a["Orchestration Cluster, zone-a"]
+            brokers_a["Zeebe brokers zone-a_0 to zone-a_3"]
+            webapps_a["Operate, Tasklist, and Admin"]
+          end
+        end
+      end
+    end
+    subgraph region_b["Region B"]
+      subgraph network_b["New network"]
+        web_b["Load balancer or ingress"]
+        storage_b[("Elasticsearch, one cluster for each region")]
+        subgraph cluster_b["Amazon EKS cluster"]
+          subgraph oc_b["Orchestration Cluster, zone-b"]
+            brokers_b["Zeebe brokers zone-b_0 to zone-b_3"]
+            webapps_b["Operate, Tasklist, and Admin"]
+          end
+        end
+      end
+    end
+  end
+  network_a <-->|"VPC peering"| network_b
+  users -->|"HTTP"| web_a
+  users -->|"HTTP"| web_b
+  web_a -->|"REST, gRPC, web applications"| oc_a
+  web_b -->|"REST, gRPC, web applications"| oc_b
+  oc_a -.->|"Backups"| backup_a
+  oc_b -.->|"Backups"| backup_a
+  oc_a --> storage_a
+  oc_b --> storage_b"
+`;
