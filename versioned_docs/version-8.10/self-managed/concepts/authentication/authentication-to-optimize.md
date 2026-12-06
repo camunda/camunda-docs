@@ -38,7 +38,9 @@ Note the following:
 If you deploy with the Camunda Helm chart, you don't need to set `issuer-uri`, `client-id`, `client-secret`, or `audiences` directly. The chart continues to read the same `global.identity.auth.optimize.*` values you already use, and renders them into the properties above for you.
 :::
 
-The chart doesn't set `username-claim` or `client-id-claim` for Optimize. Left unset, `username-claim` falls back to its software default of `sub`, and `client-id-claim` has no default at all, so Optimize can't classify any client token as M2M until you set it — every bearer token is then checked against your configured Optimize permission. Set both explicitly through `optimize.extraConfiguration`, matching the values your identity provider uses (for example, `preferred_username` and `client_id` for Keycloak). See the [setup instructions for your identity provider](/self-managed/deployment/helm/configure/authentication-and-authorization/index.md) for other providers:
+From Helm chart version 15.4.8, the chart sets `client-id-claim` for Optimize from `orchestration.security.authentication.oidc.clientIdClaim`, which defaults to `client_id`. To use a different claim, change that value. Earlier 8.10 chart versions don't set it. `client-id-claim` has no default, so with those versions Optimize can't classify any client token as M2M until you set it: every bearer token is checked against your configured Optimize permission, and the Optimize API rejects M2M tokens. If your chart version doesn't set `client-id-claim`, also set it through `optimize.extraConfiguration`, as shown below.
+
+The chart doesn't set `username-claim` for Optimize. Left unset, it falls back to its software default of `sub`. Set it explicitly through `optimize.extraConfiguration`, matching the value your identity provider uses (for example, `preferred_username` for Keycloak). See the [setup instructions for your identity provider](/self-managed/deployment/helm/configure/authentication-and-authorization/index.md) for other providers:
 
 ```yaml
 optimize:
