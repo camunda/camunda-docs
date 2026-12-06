@@ -650,6 +650,95 @@ clock: Clock
 - **Return type:**
   [_ConnectedJobContext_](#connectedjobcontext)
 
+### _exception_ JobCommandError(command, job_key, cause, msg)
+
+Bases: `Exception`
+
+An error raised by one of the worker’s own job commands (complete / fail / throw
+error), as opposed to an error raised by the handler. The worker never answers one of
+these with `fail_job`: the command may have landed, or the engine is unreachable.
+
+**Parameters:**
+
+| Parameter | Type            | Description |
+| --------- | --------------- | ----------- |
+| `command` | `str`           |             |
+| `job_key` | `object`        |             |
+| `cause`   | `BaseException` |             |
+| `msg`     | `str`           |             |
+
+- **Return type:**
+  None
+
+### _exception_ JobCommandJobNotFound(command, job_key, cause)
+
+Bases: [`JobCommandError`](#jobcommanderror)
+
+A job command got 404: the job was already completed, failed or timed out.
+
+**Parameters:**
+
+| Parameter | Type            | Description |
+| --------- | --------------- | ----------- |
+| `command` | `str`           |             |
+| `job_key` | `object`        |             |
+| `cause`   | `BaseException` |             |
+
+- **Return type:**
+  None
+
+### _exception_ JobCommandOutcomeUnknown(command, job_key, cause)
+
+Bases: [`JobCommandError`](#jobcommanderror)
+
+A job command’s outcome is unknown: it may or may not have been applied.
+
+**Parameters:**
+
+| Parameter | Type            | Description |
+| --------- | --------------- | ----------- |
+| `command` | `str`           |             |
+| `job_key` | `object`        |             |
+| `cause`   | `BaseException` |             |
+
+- **Return type:**
+  None
+
+### _exception_ JobCommandRejected(command, job_key, cause)
+
+Bases: [`JobCommandError`](#jobcommanderror)
+
+A job command was definitely rejected (e.g. 400, 409 on a first attempt).
+
+**Parameters:**
+
+| Parameter | Type            | Description |
+| --------- | --------------- | ----------- |
+| `command` | `str`           |             |
+| `job_key` | `object`        |             |
+| `cause`   | `BaseException` |             |
+
+- **Return type:**
+  None
+
+### _exception_ JobCommandRetriesExhausted(command, job_key, cause, attempts)
+
+Bases: [`JobCommandError`](#jobcommanderror)
+
+A job command was retried until its budget ran out without a definite outcome.
+
+**Parameters:**
+
+| Parameter  | Type            | Description |
+| ---------- | --------------- | ----------- |
+| `command`  | `str`           |             |
+| `job_key`  | `object`        |             |
+| `cause`    | `BaseException` |             |
+| `attempts` | `int`           |             |
+
+- **Return type:**
+  None
+
 ## JobContext
 
 ```python
@@ -980,10 +1069,18 @@ clock: Clock
 - **Return type:**
   [_SyncJobContext_](#syncjobcontext)
 
+### UnfencedFailAndErrorRetry
+
+Retry policy for `fail_job` / `throw_job_error` sent WITHOUT a job lease token after
+an unknown outcome (issue #501). `"off"` never retries them; `"within-lease"` retries
+them only until the job’s deadline minus the lease margin.
+
+alias of `Literal`[‘off’, ‘within-lease’]
+
 ## WorkerConfig
 
 ```python
-class WorkerConfig(job_type, job_timeout_milliseconds=None, request_timeout_milliseconds=None, max_concurrent_jobs=None, fetch_variables=None, worker_name=None, with_lease=False)
+class WorkerConfig(job_type, job_timeout_milliseconds=None, request_timeout_milliseconds=None, max_concurrent_jobs=None, fetch_variables=None, worker_name=None, with_lease=False, job_command_retry_unfenced_fail_and_error=None, job_command_retry_lease_margin_ms=None)
 ```
 
 Bases: `object`
@@ -996,21 +1093,42 @@ falling back to the hardcoded SDK default when neither is set.
 
 **Parameters:**
 
-| Parameter                      | Type                  | Description |
-| ------------------------------ | --------------------- | ----------- |
-| `job_type`                     | `str`                 |             |
-| `job_timeout_milliseconds`     | `int` \| `None`       |             |
-| `request_timeout_milliseconds` | `int` \| `None`       |             |
-| `max_concurrent_jobs`          | `int` \| `None`       |             |
-| `fetch_variables`              | list [str ] \| `None` |             |
-| `worker_name`                  | `str` \| `None`       |             |
-| `with_lease`                   | `bool`                |             |
+| Parameter                                   | Type                                         | Description |
+| ------------------------------------------- | -------------------------------------------- | ----------- |
+| `job_type`                                  | `str`                                        |             |
+| `job_timeout_milliseconds`                  | `int` \| `None`                              |             |
+| `request_timeout_milliseconds`              | `int` \| `None`                              |             |
+| `max_concurrent_jobs`                       | `int` \| `None`                              |             |
+| `fetch_variables`                           | list [str ] \| `None`                        |             |
+| `worker_name`                               | `str` \| `None`                              |             |
+| `with_lease`                                | `bool`                                       |             |
+| `job_command_retry_unfenced_fail_and_error` | Literal [ 'off' , 'within-lease' ] \| `None` |             |
+| `job_command_retry_lease_margin_ms`         | `int` \| `None`                              |             |
 
 ### fetch_variables
 
 ```python
 fetch_variables: list[str] | None* *= None
 ```
+
+### job_command_retry_lease_margin_ms
+
+```python
+job_command_retry_lease_margin_ms: int | None* *= None
+```
+
+With `"within-lease"`, retries stop at the job deadline minus this margin. Falls back
+to `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS`, then `2000`.
+
+### job_command_retry_unfenced_fail_and_error
+
+```python
+job_command_retry_unfenced_fail_and_error: Literal['off', 'within-lease'] | None* *= None
+```
+
+Whether `fail_job` / `throw_job_error` sent without a lease token are retried after
+an unknown outcome: `"off"` or `"within-lease"`. Falls back to
+`CAMUNDA_JOB_COMMAND_RETRY_UNFENCED` (client config, then env), then `"off"`.
 
 ### job_timeout_milliseconds
 
@@ -1067,6 +1185,21 @@ worker_name: str | None* *= None
 
 Worker identifier. Falls back to `CAMUNDA_WORKER_NAME` env var,
 then `"camunda-python-sdk-worker"`.
+
+### classify_job_command_error()
+
+```python
+def classify_job_command_error(exc)
+```
+
+Classify a job command failure: `"retry"` (not applied, safe to retry),
+`"unknown"` (may have been applied, never retry), `"not_found"` (404) or
+`"other"` (a definite rejection or a non-transport error).
+
+- **Parameters:**
+  **exc** (_BaseException_)
+- **Return type:**
+  str
 
 ### resolve_worker_config()
 
@@ -1145,6 +1278,18 @@ CAMUNDA_CLIENT_SECRET: str
 
 ```python
 CAMUNDA_HTTP_MAX_CONNECTIONS: str
+```
+
+### CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS
+
+```python
+CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS: str
+```
+
+### CAMUNDA_JOB_COMMAND_RETRY_UNFENCED
+
+```python
+CAMUNDA_JOB_COMMAND_RETRY_UNFENCED: str
 ```
 
 ### CAMUNDA_LOAD_ENVFILE
@@ -1300,7 +1445,7 @@ ZEEBE_REST_ADDRESS: str
 ## CamundaSdkConfiguration
 
 ```python
-class CamundaSdkConfiguration(, ZEEBE_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS_EXACT=False, CAMUNDA_TOKEN_AUDIENCE='zeebe.camunda.io', CAMUNDA_OAUTH_URL='https://login.cloud.camunda.io/oauth/token', CAMUNDA_CLIENT_ID=None, CAMUNDA_CLIENT_SECRET=None, CAMUNDA_CLIENT_AUTH_CLIENTID=None, CAMUNDA_CLIENT_AUTH_CLIENTSECRET=None, CAMUNDA_AUTH_STRATEGY='NONE', CAMUNDA_BASIC_AUTH_USERNAME=None, CAMUNDA_BASIC_AUTH_PASSWORD=None, CAMUNDA_SDK_LOG_LEVEL='error', CAMUNDA_TOKEN_CACHE_DIR=None, CAMUNDA_TOKEN_DISK_CACHE_DISABLE=False, CAMUNDA_SDK_BACKPRESSURE_PROFILE='BALANCED', CAMUNDA_TENANT_ID=None, CAMUNDA_TENANT_IDS=None, CAMUNDA_WORKER_TIMEOUT=None, CAMUNDA_WORKER_MAX_CONCURRENT_JOBS=None, CAMUNDA_WORKER_REQUEST_TIMEOUT=None, CAMUNDA_WORKER_NAME=None, CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS=None, CAMUNDA_HTTP_MAX_CONNECTIONS=None, CAMUNDA_USER_AGENT=None, CAMUNDA_MTLS_CERT_PATH=None, CAMUNDA_MTLS_KEY_PATH=None, CAMUNDA_MTLS_CA_PATH=None, CAMUNDA_MTLS_CERT=None, CAMUNDA_MTLS_KEY=None, CAMUNDA_MTLS_CA=None, CAMUNDA_MTLS_KEY_PASSPHRASE=None)
+class CamundaSdkConfiguration(, ZEEBE_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS_EXACT=False, CAMUNDA_TOKEN_AUDIENCE='zeebe.camunda.io', CAMUNDA_OAUTH_URL='https://login.cloud.camunda.io/oauth/token', CAMUNDA_CLIENT_ID=None, CAMUNDA_CLIENT_SECRET=None, CAMUNDA_CLIENT_AUTH_CLIENTID=None, CAMUNDA_CLIENT_AUTH_CLIENTSECRET=None, CAMUNDA_AUTH_STRATEGY='NONE', CAMUNDA_BASIC_AUTH_USERNAME=None, CAMUNDA_BASIC_AUTH_PASSWORD=None, CAMUNDA_SDK_LOG_LEVEL='error', CAMUNDA_TOKEN_CACHE_DIR=None, CAMUNDA_TOKEN_DISK_CACHE_DISABLE=False, CAMUNDA_SDK_BACKPRESSURE_PROFILE='BALANCED', CAMUNDA_TENANT_ID=None, CAMUNDA_TENANT_IDS=None, CAMUNDA_WORKER_TIMEOUT=None, CAMUNDA_WORKER_MAX_CONCURRENT_JOBS=None, CAMUNDA_WORKER_REQUEST_TIMEOUT=None, CAMUNDA_WORKER_NAME=None, CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS=None, CAMUNDA_JOB_COMMAND_RETRY_UNFENCED=None, CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS=None, CAMUNDA_HTTP_MAX_CONNECTIONS=None, CAMUNDA_USER_AGENT=None, CAMUNDA_MTLS_CERT_PATH=None, CAMUNDA_MTLS_KEY_PATH=None, CAMUNDA_MTLS_CA_PATH=None, CAMUNDA_MTLS_CERT=None, CAMUNDA_MTLS_KEY=None, CAMUNDA_MTLS_CA=None, CAMUNDA_MTLS_KEY_PASSPHRASE=None)
 ```
 
 Bases: `BaseModel`
@@ -1332,6 +1477,8 @@ Bases: `BaseModel`
 | `CAMUNDA_WORKER_REQUEST_TIMEOUT`            | `int` \| `None`                                                                |             |
 | `CAMUNDA_WORKER_NAME`                       | `str` \| `None`                                                                |             |
 | `CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS` | `float` \| `None`                                                              |             |
+| `CAMUNDA_JOB_COMMAND_RETRY_UNFENCED`        | Literal [ 'off' , 'within-lease' ] \| `None`                                   |             |
+| `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS` | `int` \| `None`                                                                |             |
 | `CAMUNDA_HTTP_MAX_CONNECTIONS`              | `int` \| `None`                                                                |             |
 | `CAMUNDA_USER_AGENT`                        | `str` \| `None`                                                                |             |
 | `CAMUNDA_MTLS_CERT_PATH`                    | `str` \| `None`                                                                |             |
@@ -1388,6 +1535,18 @@ CAMUNDA_CLIENT_SECRET: str | None
 
 ```python
 CAMUNDA_HTTP_MAX_CONNECTIONS: int | None
+```
+
+### CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS
+
+```python
+CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS: int | None
+```
+
+### CAMUNDA_JOB_COMMAND_RETRY_UNFENCED
+
+```python
+CAMUNDA_JOB_COMMAND_RETRY_UNFENCED: Literal['off', 'within-lease'] | None
 ```
 
 ### CAMUNDA_MTLS_CA
