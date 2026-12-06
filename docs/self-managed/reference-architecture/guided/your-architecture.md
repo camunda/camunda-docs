@@ -2,19 +2,20 @@
 id: your-architecture
 title: "Your architecture"
 sidebar_label: "Your architecture"
-description: "See the Camunda 8 Self-Managed architecture that your answers in Find your architecture lead to, with its components, reference architectures, diagram, bill of materials, and a link to share it."
+description: "See the Camunda 8 Self-Managed architecture that your answers in Find your architecture lead to, with its components, reference architectures, diagram, bill of materials, bundle download, and a link to share it."
 pagination_prev: null
 pagination_next: null
 ---
 
-import { AllOptions, ForAgents, GuidedNext, GuidedProgress, YourArchitecture } from "@site/src/components/GuidedDeployment";
+import { AllOptions, Downloads, ForAgents, GuidedNext, GuidedProgress, YourArchitecture } from "@site/src/components/GuidedDeployment";
 import DefaultArchitecture from "./_generated/_default-architecture.md";
+import DownloadCoverage from "./_generated/_downloads.md";
 import Examples from "./_generated/_examples.md";
 import References from "./_generated/_references.md";
 import Rules from "./_generated/_rules.md";
 import AgentYourArchitecture from "./_generated/_agent-your-architecture.md";
 
-Your architecture is the Camunda 8 Self-Managed architecture that your answers in Find your architecture lead to. This page lists its components, links to the reference architectures that implement it, draws it, and gives you a link that reproduces it.
+Your architecture is the Camunda 8 Self-Managed architecture that your answers in Find your architecture lead to. This page lists its components, links to the reference architectures that implement it, draws it, offers its bundle for download, and gives you a link that reproduces it.
 
 <GuidedProgress />
 
@@ -27,6 +28,20 @@ Your architecture starts with the reference architectures that match it, and wha
 <DefaultArchitecture />
 
 </YourArchitecture>
+
+## Download your bundle
+
+A bundle is the deployment of your architecture as files: the reference Terraform, its configuration for your choices, and the procedure to deploy, update, and destroy it. For Kubernetes platforms, it also holds the merged Helm values of each release with the component configuration. For Amazon ECS, it holds Terraform only. Your browser assembles the bundle from the reference snapshot that this site pins and checks every file against its sha256 before it saves the zip.
+
+Only the choice sets that a reference architecture supports get a bundle. For any other choice set, this section lists the reasons and offers no download. The support status says how far the bundle is validated. No bundle has been deployed by Camunda's CI, so review it before you apply it.
+
+The bundle holds no credentials. You fill in its placeholders, such as domains and network ranges, and create the passwords and Kubernetes Secrets that its README names. Keep those values and your Terraform state: you need them to update or destroy the deployment. Each bundle records its choices and versions in `camunda-bundle.lock.json`. To update, open that file below to generate the same choices from the current snapshot and compare the two locks.
+
+<Downloads>
+
+<DownloadCoverage />
+
+</Downloads>
 
 ## Share or change your architecture
 

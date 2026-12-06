@@ -13,16 +13,21 @@
  * authority: the Your architecture page, opened with the link of the choices,
  * derives the architecture again.
  *
- * Downloads: Find your architecture offers none yet, so the result contract
- * says so (`DOWNLOADS`). A bundle download takes the same choices as its input
- * and refuses the combinations that it hasn't validated. When it ships, list
- * the download here only for the combinations that it accepts.
+ * Downloads: the result contract sends the user to the download section of
+ * Your architecture only for the choice sets that the pinned reference
+ * snapshot has a bundle for: the selector of the pin, as the coverage table
+ * of that section (`downloadRows`), and the answers that each bundle refuses
+ * whatever the others are (`refusalItems`), which the pin records from the
+ * snapshot's entries. The page checks the choice set again before it offers
+ * a zip.
  */
 
 const model = require("./model");
 const engine = require("./engine");
 const graph = require("./graph");
 const artifacts = require("./artifacts");
+const download = require("./download");
+const pin = require("./snapshot.pin.json");
 
 /**
  * @typedef {import("./model").Condition} Condition
@@ -36,9 +41,8 @@ const INTERVIEW_DOC = `${DOCS_PATH}agent-interview.md`;
 const REFERENCES_REPO =
   "https://github.com/camunda/camunda-deployment-references/tree/main/";
 
-/** What the result says about downloads. */
-const DOWNLOADS =
-  "None. Find your architecture doesn't offer a download for any combination: don't offer one, and don't describe a file to download. The reference architectures link to their Terraform and procedures.";
+/** The download section of the Your architecture page. */
+const DOWNLOAD_SECTION = `[Download your bundle](${DOCS_PATH}your-architecture.md#download-your-bundle)`;
 
 /** @param {string} pageId */
 function pageDoc(pageId) {
@@ -528,7 +532,7 @@ function resultContract() {
       "9. **Exposure**: every exposure row that holds.",
       "10. **Warnings**: every warning row that holds, in table order, then the experimental warning of each listed reference that has one, in the order of the references.",
       "11. **Assumptions**: all of them.",
-      `12. **Downloads**: ${DOWNLOADS}`,
+      "12. **Downloads**: the row of the download table for `platform`, `regions`, and `storage`, as the downloads part below says. Never offer a download that it doesn't.",
     ].join("\n"),
     "When the answers that apply are the answers of an example on this page, your result must equal the architecture of that example. The Your architecture page, opened with the link, derives the architecture with the rules engine. That's the final check: if the user reports a difference, the page is right.",
     "#### Components",
@@ -622,7 +626,120 @@ function resultContract() {
     graph.assumptions
       .map((a) => `- ${a.text} See ${mdLinks(a.links)}.`)
       .join("\n"),
+    "#### Downloads",
+    ...downloadsParts(),
   ].join("\n\n");
+}
+
+/**
+ * The refusals of a target of the pin, as answers: the choices that it
+ * refuses whatever the other answers are (`download.refusalsOf`).
+ *
+ * @param {string} familyId
+ * @param {string} targetId
+ */
+function targetRefusals(familyId, targetId) {
+  return pin.families[familyId].targets[targetId].refusals.flatMap((r) => {
+    const answers = download.refusalAnswers(familyId, r.when);
+    return answers ? [{ answers, reasons: r.reasons }] : [];
+  });
+}
+
+/**
+ * The ECS refusals of a region count alone: the download table has a row
+ * for each region count of Amazon ECS.
+ *
+ * @param {{ answers: Record<string, string> }} r
+ */
+const regionsOnly = (r) =>
+  Object.keys(r.answers).length === 1 && "regions" in r.answers;
+
+/**
+ * The rows of the download table: the bundle of each platform, region count,
+ * and secondary storage of the pin's selector, or the reasons there is none.
+ * Amazon ECS has one bundle family whatever the storage, and a row for each
+ * region count.
+ */
+function downloadRows() {
+  const kubernetes = pin.families[download.KUBERNETES];
+  const ecs = pin.families[download.ECS];
+  const bundle = (
+    /** @type {import("./download").PinFamily} */ family,
+    /** @type {string} */ id
+  ) => [
+    `\`${id}\``,
+    family.targets[id].title,
+    artifacts.bundleStatuses(family, id).join("; "),
+  ];
+  return [
+    ...artifacts.downloadSelector(pin).map((entry) => {
+      const [platform, regions, storage] = JSON.parse(entry.key);
+      const answers = [`\`${platform}\``, `\`${regions}\``, `\`${storage}\``];
+      return entry.target
+        ? [...answers, ...bundle(kubernetes, entry.target)]
+        : [...answers, "None", (entry.refused ?? []).join(" "), "-"];
+    }),
+    ...Object.keys(ecs.targets).flatMap((id) =>
+      model.questionsById.regions.options.map((/** @type {Option} */ o) => {
+        const refusal = targetRefusals(download.ECS, id).find(
+          (r) => regionsOnly(r) && r.answers.regions === o.id
+        );
+        const answers = ["`ecs`", `\`${o.id}\``, "Any"];
+        return refusal
+          ? [...answers, "None", refusal.reasons.join(" "), "-"]
+          : [...answers, ...bundle(ecs, id)];
+      })
+    ),
+  ];
+}
+
+/** The refusals of every target, for the list after the download table. */
+function refusalItems() {
+  return [download.KUBERNETES, download.ECS].flatMap((familyId) =>
+    Object.keys(pin.families[familyId].targets).flatMap((id) =>
+      targetRefusals(familyId, id)
+        .filter((r) => familyId !== download.ECS || !regionsOnly(r))
+        .map(
+          (r) =>
+            `- \`${id}\` refuses ${condition(
+              Object.fromEntries(
+                Object.entries(r.answers).map(([k, v]) => [k, [v]])
+              )
+            )}: ${r.reasons.join(" ")}`
+        )
+    )
+  );
+}
+
+/** The downloads part of the result contract. */
+function downloadsParts() {
+  return [
+    `A bundle is the deployment of the architecture as files, which the browser assembles from the reference snapshot \`${pin.name}\` on the Your architecture page, in ${DOWNLOAD_SECTION}. You can't download it for the user, and don't write a bundle or describe its files yourself.`,
+    [
+      "- When the row says **None**, or the platform has no row, there is no download. Say so, with the reasons of the row, and don't offer one.",
+      "- When the row names a bundle, and the list of refusals after the table has a line for that bundle whose condition holds, there is no download either. Say so, with the reasons of every such line, and don't offer one.",
+      `- Otherwise, give the name of the bundle and the support status of its bundles, and send the user to ${DOWNLOAD_SECTION} on the page that the link opens. The section checks the choices against the snapshot again before it offers the zip. If it lists reasons instead, the page is right.`,
+      pin.zip.url
+        ? "- When the section says that it offers no download, the site serves no snapshot: there is no download."
+        : "- No reference snapshot is published yet, so docs.camunda.io serves none, and its section offers no download for any choice set: there, Downloads is **None**. Only for a choice set that the two rules above don't refuse, name its bundle as the one that the section offers once the snapshot is published, or on a build of the site with the snapshot.",
+    ].join("\n"),
+    artifacts.table(
+      [
+        "`platform`",
+        "`regions`",
+        "`storage`",
+        "Bundle",
+        "Bundle name, or why there is none",
+        "Support status of the bundles",
+      ],
+      downloadRows()
+    ),
+    "The refusals of each bundle: the answers that it refuses, whatever the other answers are. The reasons are the reference snapshot's own words.",
+    // Quoted from the reference catalog, not docs wording.
+    "<!-- vale all.glossary = NO -->",
+    refusalItems().join("\n"),
+    "<!-- vale all.glossary = YES -->",
+  ];
 }
 
 // The agent instructions page
@@ -683,7 +800,7 @@ function partials() {
 }
 
 module.exports = {
-  DOWNLOADS,
+  DOWNLOAD_SECTION,
   INTERVIEW_DOC,
   condition,
   gapRows,

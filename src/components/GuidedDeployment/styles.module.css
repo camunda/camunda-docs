@@ -378,3 +378,23 @@
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
 }
+
+.download {
+  margin: 1rem 0 1.5rem;
+}
+
+.bundleOptions {
+  margin: 0 0 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+}
+
+.bundleOptions legend {
+  padding: 0 0.25rem;
+  font-weight: var(--ifm-font-weight-semibold);
+}
+
+.bundleOptions p {
+  margin-bottom: 0.5rem;
+}

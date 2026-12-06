@@ -14,6 +14,8 @@
  *   the discovery answers lead to.
  * - `YourArchitecture`: the final architecture, with its diagram, its bill of
  *   materials, and the matching reference architectures.
+ * - `Downloads`: the bundle of the final architecture, assembled from the
+ *   pinned reference snapshot (`BundleDownload.tsx`).
  * - `AllOptions`: the diagram of every option and rule.
  * - `ForAgents`: the instructions for AI agents of a page.
  *
@@ -49,6 +51,7 @@ import {
   useGuided,
 } from "./store";
 import styles from "./styles.module.css";
+import { BundleDownload } from "./BundleDownload";
 
 const GUIDED_SEGMENT = "/reference-architecture/guided/";
 const FALLBACK_BASE = "/docs/next/self-managed/reference-architecture/guided/";
@@ -1281,6 +1284,22 @@ export function YourArchitecture({ children }: { children?: React.ReactNode }) {
         </details>
       )}
     </div>
+  );
+}
+
+/**
+ * The download of the final architecture. Its children are the generated
+ * description of the reference snapshot and its coverage, as text.
+ */
+export function Downloads({ children }: { children?: React.ReactNode }) {
+  const { base } = useGuidedLocation();
+  return (
+    <BundleDownload
+      platformUrl={pageUrl(base, "platform")}
+      architectureUrl={pageUrl(base, "your-architecture")}
+    >
+      {children}
+    </BundleDownload>
   );
 }
 

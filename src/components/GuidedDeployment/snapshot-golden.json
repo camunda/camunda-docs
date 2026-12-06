@@ -1,0 +1,223 @@
+[
+  {
+    "id": "ecs-http-basic",
+    "answers": {
+      "operations": "containers",
+      "provider": "aws",
+      "platform": "ecs",
+      "regions": "1",
+      "network": "create",
+      "backup": "create",
+      "tls": "http",
+      "signIn": "builtin",
+      "managementPlane": "none"
+    },
+    "options": {
+      "database": "burstable",
+      "internal_load_balancer": true
+    },
+    "bundle": "camunda-8.11-aws-ecs-cluster-28af5f5d",
+    "sha256": "29ed521e4b6a9a7d69d0fe1ccaab155b65a739ac37b585e546d6bbcaad2d46b2"
+  },
+  {
+    "id": "ecs-byo-https-oidc",
+    "answers": {
+      "operations": "containers",
+      "provider": "aws",
+      "platform": "ecs",
+      "regions": "1",
+      "network": "existing",
+      "backup": "create",
+      "tls": "https",
+      "signIn": "oidc",
+      "managementPlane": "none"
+    },
+    "options": {
+      "database": "provisioned",
+      "internal_load_balancer": true
+    },
+    "bundle": "camunda-8.11-aws-ecs-cluster-126991b0",
+    "sha256": "918641d3d36178353fe77e3e015abb58fe4671a5057f26e838d59f0e4cd6dbac"
+  },
+  {
+    "id": "ecs-management-plane",
+    "answers": {
+      "users": "organization",
+      "operations": "containers",
+      "provider": "aws",
+      "platform": "ecs",
+      "regions": "1",
+      "network": "create",
+      "backup": "create",
+      "tls": "https",
+      "signIn": "keycloak",
+      "managementPlane": "hub"
+    },
+    "options": {
+      "database": "serverless",
+      "internal_load_balancer": false
+    },
+    "bundle": "camunda-8.11-aws-ecs-management-26b90082",
+    "sha256": "7c3e6cce7677c2121c3b7e71a6e07c65a501f5b85105dd7b8e908b1d4f72f86a"
+  },
+  {
+    "id": "eks-single-region",
+    "answers": {
+      "connect": "yes",
+      "signIn": "oidc",
+      "retention": "weeks",
+      "operations": "kubernetes",
+      "provider": "aws",
+      "platform": "eks",
+      "regions": "1",
+      "storage": "search",
+      "backup": "none",
+      "tls": "https",
+      "managementPlane": "hub"
+    },
+    "bundle": "camunda-8.11-eks-single-region-62926d6a",
+    "sha256": "0df313493e9e1795b26004b558becc689493a5caf7a528186adb1dff66f28e81"
+  },
+  {
+    "id": "eks-dual-region",
+    "answers": {
+      "availability": "continuous",
+      "operations": "kubernetes",
+      "provider": "aws",
+      "platform": "eks",
+      "regions": "2",
+      "storage": "search",
+      "connect": "yes"
+    },
+    "bundle": "camunda-8.11-eks-dual-region-14fbc1a6",
+    "sha256": "97b574a0dc6a0b0b42a31c8c6eaeb41d0b4c9674d917bdcc850fde24bf63fa81"
+  },
+  {
+    "id": "rosa-single-region",
+    "answers": {
+      "connect": "yes",
+      "signIn": "keycloak",
+      "operations": "openshift",
+      "provider": "aws",
+      "platform": "rosa",
+      "regions": "1",
+      "storage": "search",
+      "backup": "none",
+      "tls": "https",
+      "managementPlane": "hub"
+    },
+    "bundle": "camunda-8.11-rosa-single-region-a1669e33",
+    "sha256": "a499c26c68a87ead80d51b45da94143a7fc61681a0010b7eeaad85126780e6f9"
+  },
+  {
+    "id": "rosa-single-region-rdbms",
+    "answers": {
+      "signIn": "oidc",
+      "operations": "openshift",
+      "provider": "aws",
+      "platform": "rosa",
+      "regions": "1",
+      "storage": "rdbms",
+      "backup": "none",
+      "tls": "https",
+      "managementPlane": "hub"
+    },
+    "bundle": "camunda-8.11-rosa-single-region-rdbms-88f7cc92",
+    "sha256": "168f83ba3a911a1f57e76d8be6b5556bcfc3e69a79d2620046e44aae31468e5b"
+  },
+  {
+    "id": "aks-single-region",
+    "answers": {
+      "analyze": "yes",
+      "signIn": "oidc",
+      "operations": "kubernetes",
+      "provider": "azure",
+      "platform": "aks",
+      "regions": "1",
+      "storage": "search",
+      "backup": "none",
+      "tls": "https",
+      "managementPlane": "identity"
+    },
+    "bundle": "camunda-8.11-aks-single-region-58a6178a",
+    "sha256": "2ca711e8ff57e3f37868de6c2831da2c326b95992d4d3cafca2634a9efc2a0a9"
+  },
+  {
+    "id": "aks-single-region-rdbms",
+    "answers": {
+      "signIn": "keycloak",
+      "operations": "kubernetes",
+      "provider": "azure",
+      "platform": "aks",
+      "regions": "1",
+      "storage": "rdbms",
+      "backup": "none",
+      "tls": "https",
+      "managementPlane": "hub"
+    },
+    "bundle": "camunda-8.11-aks-single-region-rdbms-b1fd569f",
+    "sha256": "3562be7508632a79cc4ba9f42a78a8dc131530725d4655b901129bc793695eea"
+  },
+  {
+    "id": "gke-single-region",
+    "answers": {
+      "connect": "yes",
+      "signIn": "oidc",
+      "operations": "kubernetes",
+      "provider": "gcp",
+      "platform": "gke",
+      "regions": "1",
+      "storage": "search",
+      "backup": "none",
+      "tls": "https",
+      "managementPlane": "hub"
+    },
+    "bundle": "camunda-8.11-gke-single-region-ff95ee0a",
+    "sha256": "138fefc84728772bdc49716c4700dbd96d44df9ee9b5f2e30667c75ffa35e757"
+  },
+  {
+    "id": "gke-single-region-rdbms",
+    "answers": {
+      "signIn": "keycloak",
+      "operations": "kubernetes",
+      "provider": "gcp",
+      "platform": "gke",
+      "regions": "1",
+      "storage": "rdbms",
+      "backup": "none",
+      "tls": "https",
+      "managementPlane": "hub"
+    },
+    "bundle": "camunda-8.11-gke-single-region-rdbms-ff264a88",
+    "sha256": "1534d473b8581f753afae230214c8398d5995d515d27e54c5d24599497f4c5f6"
+  },
+  {
+    "id": "rosa-dual-region",
+    "answers": {
+      "connect": "yes",
+      "availability": "continuous",
+      "operations": "openshift",
+      "provider": "aws",
+      "platform": "rosa",
+      "regions": "2",
+      "storage": "search"
+    },
+    "bundle": "camunda-8.11-rosa-dual-region-06f66473",
+    "sha256": "ec3f1f126d3f5516e17b6eabe9473302d01511adc3e19e1da7ab3ba5b332fb2b"
+  },
+  {
+    "id": "eks-multi-region-rdbms",
+    "answers": {
+      "connect": "yes",
+      "availability": "continuous",
+      "operations": "kubernetes",
+      "provider": "aws",
+      "platform": "eks",
+      "regions": "3",
+      "storage": "rdbms",
+      "backup": "none"
+    },
+    "bundle": "camunda-8.11-eks-multi-region-rdbms-54dbac99",
+    "sha256": "6880492bbd690a797b79257062d6650d69303a24d93792a4bd8365680b443ced"
+  }
+]

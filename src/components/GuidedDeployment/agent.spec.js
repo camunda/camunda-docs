@@ -17,7 +17,9 @@ const model = require("./model");
 const engine = require("./engine");
 const graph = require("./graph");
 const agent = require("./agent");
-const { GUIDED, exported } = require("./markdownExport");
+const download = require("./download");
+const pin = require("./snapshot.pin.json");
+const { GUIDED, exported, agentDownloads } = require("./markdownExport");
 
 const DOCS = path.join(__dirname, "../../../docs");
 const GUIDED_DOCS = "/self-managed/reference-architecture/guided/";
@@ -327,6 +329,7 @@ async function interviewer() {
     orchestrationCluster: r[1],
     managementIdentity: r[2],
   }));
+  const downloads = agentDownloads(page);
   const experimental = result
     .slice(result.indexOf("The experimental warning of a listed reference"))
     .split("\n")
@@ -346,6 +349,7 @@ async function interviewer() {
     gaps,
     identity,
     experimental,
+    downloads,
     guidance: guardedItems(result, "#### Storage guidance"),
     exposure: guardedItems(result, "#### Exposure"),
     warnings: guardedItems(result, "#### Warnings"),
@@ -481,6 +485,50 @@ function derive(reader, values) {
         : null,
     },
   };
+}
+
+/**
+ * The download that the pin gives the answers: the target of the selector of
+ * their family, unless the selector or a refusal of the target refuses them,
+ * with the reasons. snapshot-matrix.spec.js compares the contract with the
+ * snapshot itself.
+ *
+ * @param {Record<string, string>} values
+ */
+function expectedDownload(values) {
+  const familyId = download.familyFor(values.platform);
+  const family = pin.families[familyId];
+  const key =
+    familyId === download.ECS
+      ? "[]"
+      : JSON.stringify([values.platform, values.regions, values.storage]);
+  const entry = family.selector.find(
+    (/** @type {{ key: string }} */ e) => e.key === key
+  );
+  if (!entry) return { none: "no row" };
+  if (!entry.target) return { none: (entry.refused ?? []).join(" ") };
+  const refused = family.targets[entry.target].refusals.filter(
+    (/** @type {{ when: Record<string, unknown> }} */ r) => {
+      const answers = download.refusalAnswers(familyId, r.when);
+      return (
+        answers !== undefined &&
+        Object.entries(answers).every(([k, v]) => values[k] === v)
+      );
+    }
+  );
+  // Amazon ECS has a row for each region count: a refused one is None there.
+  const row = refused.find(
+    (/** @type {{ when: Record<string, unknown> }} */ r) =>
+      familyId === download.ECS && Object.keys(r.when).join() === "regions"
+  );
+  if (row) return { none: row.reasons.join(" ") };
+  return refused.length > 0
+    ? {
+        none: refused
+          .map((/** @type {{ reasons: string[] }} */ r) => r.reasons.join(" "))
+          .join(" "),
+      }
+    : { bundle: entry.target };
 }
 
 /**
@@ -669,9 +717,41 @@ describe("the Markdown interview", () => {
     }
   });
 
-  it("offers no download", () => {
-    expect(reader.result).toContain(`**Downloads**: ${agent.DOWNLOADS}`);
+  it("sends the user to the download section only for a row with a bundle", () => {
+    expect(reader.result).toMatch(
+      /^12\. \*\*Downloads\*\*: the row of the download table/m
+    );
+    expect(reader.result).toContain(
+      `send the user to ${agent.DOWNLOAD_SECTION} on the page that the link opens`
+    );
+    expect(reader.result).toContain(
+      "When the row says **None**, or the platform has no row, there is no download."
+    );
     expect(reader.result).not.toMatch(/\.zip\b/);
+    for (const row of reader.downloads.rows) {
+      expect(row.bundle ? row.text : row.text.length).toBeTruthy();
+    }
+    expect(reader.downloads.rows.some((r) => r.bundle)).toBe(true);
+    expect(reader.downloads.rows.some((r) => !r.bundle)).toBe(true);
+    // Amazon ECS bundles are for one region.
+    expect(reader.downloads.of({ platform: "ecs", regions: "2" })).toEqual({
+      none: expect.stringContaining("Two or more regions are a runbook"),
+    });
+    expect(
+      reader.downloads.of({
+        platform: "eks",
+        regions: "1",
+        storage: "search",
+        signIn: "builtin",
+      })
+    ).toEqual({ none: expect.stringContaining("management-plane-needs-oidc") });
+  });
+
+  it("offers no download while no snapshot is published", () => {
+    const unpublished =
+      "No reference snapshot is published yet, so docs.camunda.io serves none, and its section offers no download for any choice set: there, Downloads is **None**.";
+    if (pin.zip.url) expect(reader.result).not.toContain(unpublished);
+    else expect(reader.result).toContain(unpublished);
   });
 
   it("covers every option note of the model", () => {
@@ -758,6 +838,10 @@ describe("an agent that follows the Markdown interview", () => {
         want.resolution,
       ]);
       expect([choices, link(reader, chosen)]).toEqual([choices, want.link]);
+      expect([choices, reader.downloads.of(values)]).toEqual([
+        choices,
+        expectedDownload(want.resolution.values),
+      ]);
       expect([choices, derive(reader, values)]).toEqual([
         choices,
         want.architecture,
