@@ -144,6 +144,28 @@ Internal invocation helper to apply global backpressure gating + retry + normali
 
 `boolean`
 
+###### jobCommand?
+
+\{
+`body?`: `any`;
+`retry?`: `JobCommandRetryOptions`;
+`signal?`: `AbortSignal`;
+\}
+
+Job commands: request body, caller signal and per-call retry options.
+
+###### jobCommand.body?
+
+`any`
+
+###### jobCommand.retry?
+
+`JobCommandRetryOptions`
+
+###### jobCommand.signal?
+
+`AbortSignal`
+
 ###### opId
 
 `string`
@@ -8872,6 +8894,75 @@ async function getVariableExample(variableKey: VariableKey) {
 #### Operation Id
 
 getVariable
+
+#### Tags
+
+Variable
+
+#### Consistency
+
+eventual - this endpoint is backed by data that is eventually consistent with the system state.
+
+---
+
+### getVariableHistoryItem()
+
+```ts
+getVariableHistoryItem(
+   input,
+   consistencyManagement,
+   options?
+): CancelablePromise<VariableHistoryItemResult>;
+```
+
+Get variable history item
+
+Get a variable history item by its key.
+
+A variable history item records one change of a variable. Unlike the variable history
+search, this endpoint returns the full value of the variable after the change and doesn't
+truncate it. *
+
+#### Parameters
+
+##### input
+
+[`getVariableHistoryItemInput`](../type-aliases/getVariableHistoryItemInput.md)
+
+##### consistencyManagement
+
+[`getVariableHistoryItemConsistency`](../type-aliases/getVariableHistoryItemConsistency.md)
+
+##### options?
+
+[`OperationOptions`](../interfaces/OperationOptions.md)
+
+#### Returns
+
+[`CancelablePromise`](../interfaces/CancelablePromise.md)\<[`VariableHistoryItemResult`](../type-aliases/VariableHistoryItemResult.md)\>
+
+#### Example
+
+**Get a variable history item**
+
+```ts
+async function getVariableHistoryItemExample(
+  variableHistoryItemKey: VariableHistoryItemKey
+) {
+  const camunda = createCamundaClient();
+
+  const item = await camunda.getVariableHistoryItem(
+    { variableHistoryItemKey },
+    { consistency: { waitUpToMs: 5000 } }
+  );
+
+  console.log(`${item.name} = ${item.value}`);
+}
+```
+
+#### Operation Id
+
+getVariableHistoryItem
 
 #### Tags
 
