@@ -234,6 +234,34 @@ The dashboards of 8.11 require Grafana 13 or later. Earlier Grafana versions can
 </div>
 </div>
 
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Physical tenant ids must be lowercase alphanumeric as written {#physical-tenant-id-validation}
+
+In Camunda 8.10, a physical tenant declared as `camunda.physical-tenants.tenant-a`, `TenantA`, or `tenant_a` was registered as `tenanta`, because Spring normalized the id (removing dashes and underscores and lowercasing it) before Camunda validated it.
+
+Starting with 8.11, Camunda validates the id as you wrote it, against `^[a-z0-9]{1,64}$`. An id that was only valid after normalization stops the startup. The error message names the id to use instead. This applies to YAML, properties files, `SPRING_APPLICATION_JSON`, and environment variables named like properties. Underscore-style environment variables (`CAMUNDA_PHYSICALTENANTS_<ID>_…`) aren't affected. The 8.11 Helm chart is to apply the same rule to the keys of `orchestration.secretStore.physicalTenants` and fail the render. _Unverified: this depends on an open Helm chart pull request._
+
+**Action:** Before you upgrade from 8.10, rename each affected tenant id to its normalized form, and change only that. For example, rename `tenant-a`, `TenantA`, and `tenant_a` to `tenanta`. Update every place that declares the id, including your Helm values and the `camunda.physical-tenants` keys in `orchestration.extraConfiguration`. Clients already address the tenant by the normalized id.
+
+:::warning
+Rename only to the normalized id. Any other id creates a new, empty tenant, and the data of the existing tenant stays behind in an orphaned partition group that you can't delete. _Unverified: this behavior comes from earlier code investigations by the engineering team, not from a check of the code or a test run._
+:::
+
+**Rollback:** _Unverified: these limits come from earlier code investigations by the engineering team._
+
+- After you rename a tenant to its normalized id, going back to 8.10 keeps the tenant key, but this isn't a supported path. Restore an 8.10 backup instead.
+- After you rename a tenant to any other id, the data of the original tenant stays orphaned.
+
+<p className="link-arrow">[camunda/camunda#66012](https://github.com/camunda/camunda/pull/66012)</p>
+
+</div>
+</div>
+
 ## Engine
 
 <div className="release-announcement-row">
