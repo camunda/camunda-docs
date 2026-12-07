@@ -9,7 +9,7 @@ Zeebe versions can be upgraded:
 - From any patch version to a newer patch of the same minor version
 - To any patch of the next minor version.
 
-Since Zeebe 8.5, upgrades to a newer version can be rolling or offline. Zeebe 8.4 and older don't contain necessary safety checks that make rolling upgrades safe, and we recommend offline upgrades instead to ensure processing behaves correctly.
+Upgrades can be rolling or offline.
 
 :::info
 Review the [upgrade guide](/self-managed/upgrade/components/index.md) for general upgrade procedures you must follow and to check for known issues relating to the specific upgrade you are planning.
@@ -34,6 +34,8 @@ The procedure to do a rolling update of Zeebe brokers is the following:
 3. Upgrade the broker software to the new version.
 4. Start the broker and wait for it to become ready and healthy.
 5. Repeat until all brokers are upgraded.
+
+Upgrade all brokers to the same patch version of the new minor version. A cluster checks that each broker supports the behavior the cluster has enabled. A patch version can add behavior, so the cluster can refuse a broker that runs a lower patch version if it doesn't support that behavior. If a broker is refused, see [broker is refused after an upgrade](#broker-is-refused-after-an-upgrade).
 
 Gateways are upgraded with the same procedure, upgrading each replica one by one.
 
@@ -197,6 +199,20 @@ This should resolve automatically once the broker is upgraded.
 :::
 
 If this persists, you can [force the upgrade](#rolling-update-is-not-completing). Alternatively, it is possible to restart Zeebe with the "skipped" minor version. Note that version rollbacks are not supported in most other instances.
+
+#### Broker is refused after an upgrade
+
+If an upgraded broker continues running but reports it's not ready, the cluster might have refused it. The broker logs the reason and doesn't start its partitions. Check the broker logs for the reason it was refused.
+
+A cluster refuses a broker when the broker doesn't support all the behavior the cluster has enabled. Examples of when this can happen include:
+
+- Brokers run different patch versions of the same minor version, and the broker runs a lower patch version that doesn't support behavior added by a later patch.
+- A broker was down while the cluster enabled new behavior, or it started with an empty data directory.
+- You roll back a broker to a lower version after the cluster enabled new behavior.
+
+To recover, stop the broker and restart it with the same patch version as the other brokers, or a newer one. The log message names what the broker doesn't support.
+
+To avoid this, upgrade all brokers to the same patch version, and wait until the cluster is healthy before you upgrade again.
 
 ## Offline upgrade
 
