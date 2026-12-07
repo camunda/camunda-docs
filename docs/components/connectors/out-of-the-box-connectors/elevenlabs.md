@@ -91,7 +91,7 @@ The audio is always stored in the document store, and the document reference is 
 | Property                   | Type     | Required | Description                                                                                                                                                                                                     | Example                |
 | :------------------------- | :------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------- |
 | Voice ID                   | String   | Yes      | The ID of the voice to use. Use [List voices](#list-voices) to find a voice ID.                                                                                                                                 | `21m00Tcm4TlvDq8ikWAM` |
-| Enable logging             | Dropdown | No       | Set to `false` to use zero retention mode, which disables history features for this request. Zero retention mode is only available to ElevenLabs enterprise customers.                                          |                        |
+| Enable logging             | Dropdown | No       | Defaults to `true`. Set to `false` to use zero retention mode, which disables history features for this request. Zero retention mode is only available to ElevenLabs enterprise customers.                      |                        |
 | Optimize streaming latency | String   | No       | Latency optimization level from `0` (none) to `4` (maximum, with the text normalizer turned off). Higher values reduce latency at some cost of quality.                                                         |                        |
 | Output format              | String   | No       | The audio format, as `codec_sample_rate_bitrate`. Some formats require a higher ElevenLabs subscription tier.                                                                                                   | `mp3_44100_128`        |
 | Request body               | String   | Yes      | The request as a FEEL context. Requires `text`. See [Create speech](https://elevenlabs.io/docs/api-reference/text-to-speech/convert) for all fields, such as `model_id`, `language_code`, and `voice_settings`. | See below.             |
@@ -113,28 +113,28 @@ All parameters are optional. A parameter you leave empty is not sent.
 
 #### Input parameters
 
-| Property               | Type     | Required | Description                                                                                                                    | Example    |
-| :--------------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------- | :--------- |
-| Next page token        | String   | No       | The `next_page_token` returned by the previous request, to get the next page. Use it with the `has_more` flag of the response. |            |
-| Page size              | String   | No       | The maximum number of voices to return, up to `100`. Defaults to `10`.                                                         | `25`       |
-| Search                 | String   | No       | A search term, matched against the voice name, description, labels, and category.                                              | `narrator` |
-| Sort                   | String   | No       | The field to sort by: `created_at_unix` or `name`.                                                                             | `name`     |
-| Sort direction         | String   | No       | `asc` or `desc`.                                                                                                               | `asc`      |
-| Voice type             | String   | No       | One of `personal`, `community`, `default`, `workspace`, `non-default`, `non-community`, or `saved`.                            | `default`  |
-| Category               | String   | No       | One of `premade`, `cloned`, `generated`, or `professional`.                                                                    | `premade`  |
-| Fine tuning state      | String   | No       | The fine tuning state of professional voice clones, such as `fine_tuned`.                                                      |            |
-| Collection ID          | String   | No       | A collection ID to filter by.                                                                                                  |            |
-| Gender                 | String   | No       | Filters on the voice's `gender` label.                                                                                         | `female`   |
-| Age                    | String   | No       | Filters on the voice's `age` label.                                                                                            | `young`    |
-| Language               | String   | No       | Filters on the voice's `language` label. Enter a single value.                                                                 | `en`       |
-| Accent                 | String   | No       | Filters on the voice's `accent` label.                                                                                         | `american` |
-| Use cases              | String   | No       | Filters on the voice's `use_case` label. Enter a single value.                                                                 |            |
-| Min notice period days | String   | No       | Returns voices whose sharing notice period is at least this number of days.                                                    |            |
-| Include custom rates   | String   | No       | Whether to include voices with a custom sharing rate. Defaults to including them.                                              |            |
-| Include live moderated | String   | No       | Whether to include voices with live moderation enabled. Defaults to including them.                                            |            |
-| High quality           | String   | No       | Set to `true` to return only studio-quality voices.                                                                            |            |
-| Include total count    | Dropdown | No       | Whether to include `total_count` in the response. The count is a live snapshot, so rely on `has_more` for pagination.          |            |
-| Voice IDs              | String   | No       | A voice ID to look up. Enter a single value.                                                                                   |            |
+| Property               | Type     | Required | Description                                                                                                                                | Example    |
+| :--------------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------- | :--------- |
+| Next page token        | String   | No       | The `next_page_token` returned by the previous request, to get the next page. Use it with the `has_more` flag of the response.             |            |
+| Page size              | String   | No       | The maximum number of voices to return, up to `100`. Defaults to `10`.                                                                     | `25`       |
+| Search                 | String   | No       | A search term, matched against the voice name, description, labels, and category.                                                          | `narrator` |
+| Sort                   | String   | No       | The field to sort by: `created_at_unix` or `name`.                                                                                         | `name`     |
+| Sort direction         | String   | No       | `asc` or `desc`.                                                                                                                           | `asc`      |
+| Voice type             | String   | No       | One of `personal`, `community`, `default`, `workspace`, `non-default`, `non-community`, or `saved`.                                        | `default`  |
+| Category               | String   | No       | One of `premade`, `cloned`, `generated`, or `professional`.                                                                                | `premade`  |
+| Fine tuning state      | String   | No       | The fine tuning state of professional voice clones, such as `fine_tuned`.                                                                  |            |
+| Collection ID          | String   | No       | A collection ID to filter by.                                                                                                              |            |
+| Gender                 | String   | No       | Filters on the voice's `gender` label.                                                                                                     | `female`   |
+| Age                    | String   | No       | Filters on the voice's `age` label.                                                                                                        | `young`    |
+| Language               | String   | No       | Filters on the voice's `language` label. Enter a single value.                                                                             | `en`       |
+| Accent                 | String   | No       | Filters on the voice's `accent` label.                                                                                                     | `american` |
+| Use cases              | String   | No       | Filters on the voice's `use_case` label. Enter a single value.                                                                             |            |
+| Min notice period days | String   | No       | Returns voices whose sharing notice period is at least this number of days.                                                                |            |
+| Include custom rates   | String   | No       | Whether to include voices with a custom sharing rate. Defaults to including them.                                                          |            |
+| Include live moderated | String   | No       | Whether to include voices with live moderation enabled. Defaults to including them.                                                        |            |
+| High quality           | String   | No       | Set to `true` to return only studio-quality voices.                                                                                        |            |
+| Include total count    | Dropdown | No       | Whether to include `total_count` in the response. Defaults to `false`. The count is a live snapshot, so rely on `has_more` for pagination. |            |
+| Voice IDs              | String   | No       | A voice ID to look up. Enter a single value.                                                                                               |            |
 
 :::note
 **Language**, **Use cases**, and **Voice IDs** accept one value. To filter by several values, run the operation once per value.
@@ -199,7 +199,7 @@ The request is sent as `multipart/form-data`. Pass the audio as a [document refe
 | Property       | Type     | Required | Description                                                                                                                                                                                                                                         | Example    |
 | :------------- | :------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------- |
 | Token          | String   | No       | A single-use ElevenLabs token. Not needed when the task authenticates with an API key or a credential.                                                                                                                                              |            |
-| Enable logging | Dropdown | No       | Set to `false` to use zero retention mode, which disables log and transcript storage for this request. Zero retention mode is only available to ElevenLabs enterprise customers.                                                                    |            |
+| Enable logging | Dropdown | No       | Defaults to `true`. Set to `false` to use zero retention mode, which disables log and transcript storage for this request. Zero retention mode is only available to ElevenLabs enterprise customers.                                                |            |
 | Request body   | String   | Yes      | The request as a FEEL context. Requires `model_id`, and either `file` (a document) or `source_url`. See [Create transcript](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) for all fields, such as `language_code` and `diarize`. | See below. |
 
 For example, where `audioDocument` is a process variable that holds a document reference:
