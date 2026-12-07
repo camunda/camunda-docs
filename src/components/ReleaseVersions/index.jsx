@@ -160,16 +160,22 @@ function ReleaseEntry({ release }) {
 
   // Tab values are the minor line, so the chosen tab is shared across the page.
   // Two releases of the same minor on one date (for example a SaaS generation
-  // and a Helm chart fix) need distinct values, so the later one gets its train
-  // name as a suffix.
-  const seenMinors = new Set();
+  // and a Helm chart fix) would otherwise give the date two identical tabs, so
+  // both fall back to the train name.
+  const minorCounts = new Map();
+  for (const version of versions) {
+    const minor = minorVersion(version);
+    minorCounts.set(minor, (minorCounts.get(minor) || 0) + 1);
+  }
+
   const tabs = versions.map((version) => {
     const minor = minorVersion(version);
-    const value = seenMinors.has(minor)
-      ? `${minor}-${version.trainName}`
-      : minor;
-    seenMinors.add(minor);
-    return { version, minor, value };
+    const repeated = minorCounts.get(minor) > 1;
+    return {
+      version,
+      value: repeated ? `${minor}-${version.trainName}` : minor,
+      tabLabel: repeated ? version.trainName : minor,
+    };
   });
 
   return (
@@ -186,8 +192,10 @@ function ReleaseEntry({ release }) {
       </Heading>
       {multiVersion ? (
         <Tabs groupId="camunda-version" defaultValue={tabs[0].value}>
-          {tabs.map(({ version, minor, value }) => {
-            const label = version.label ? `${minor} ${version.label}` : minor;
+          {tabs.map(({ version, tabLabel, value }) => {
+            const label = version.label
+              ? `${tabLabel} ${version.label}`
+              : tabLabel;
             return (
               <TabItem key={version.trainName} value={value} label={label}>
                 <VersionContent version={version} />
