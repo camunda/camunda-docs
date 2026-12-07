@@ -12,6 +12,10 @@ To revert the effects of an activity, a compensation boundary event is attached 
 the [compensation handler](../compensation-handler/compensation-handler.md), an activity with a compensation marker that
 is in charge of reverting the effects of the compensation activity.
 
+Each activity supports only one compensation boundary event. If an activity has more than one, the deployment still
+succeeds, but the process instance invokes only one of the attached compensation handlers. Which handler it invokes
+isn't defined.
+
 ![Process with compensation throw event](assets/compensation-throw-event.png)
 
 The example above shows the execution of compensation events:
