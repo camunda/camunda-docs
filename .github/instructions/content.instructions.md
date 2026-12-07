@@ -68,7 +68,7 @@ applyTo: "**/*.md"
 - Use **"process automation"** and **"process instance"** — not "workflow automation" or "workflow instance".
 - Use **"upgrade"** for version changes (for example, 8.8 to 8.9). Use **"update"** for in-place changes within the same version (configuration files, values, license). Use "switch to" or "move from" for edition changes.
 - Use **"sub-process"** (hyphenated) in running text. Use `subProcess`, `AdHocSubProcess`, or `subprocess` only when directly quoting BPMN XML, code, or API identifiers.
-- Spell out acronyms on first use for general audiences. For technical audiences, standard industry acronyms (BPMN, DMN) are acceptable without expansion. For new or less-common acronyms, always spell out on first use.
+- Spell out acronyms on first use for general audiences. For technical audiences, standard industry acronyms (BPMN, DMN) are acceptable without expansion. For new or less-common acronyms, always spell out on first use. When you spell out an acronym, write the full term in lowercase followed by the uppercase acronym in parentheses, for example "artificial intelligence (AI)". Capitalize the full term only if it is a proper noun, for example "OpenID Connect (OIDC)".
 - Do **not** capitalize file extensions (.pdf, .doc, .yaml).
 - Semantic versioning: use **X** (uppercase) for all patch releases since a minor release (for example, "8.4.X"); use a specific patch number followed by **+** to indicate a minimum patch release (for example, "8.4.10+"). Do not combine X with + (avoid "8.4.X+").
 - Do not capitalize general terms like "cluster", "process instance", or "task" unless they start a sentence.
