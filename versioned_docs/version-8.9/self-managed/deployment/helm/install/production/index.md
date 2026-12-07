@@ -406,14 +406,26 @@ Keep the following in mind when configuring topology spread constraints:
 
 For an overview of all pod scheduling values, see [configure pod scheduling](/self-managed/deployment/helm/configure/pod-scheduling.md).
 
-#### Avoid spot or preemptible nodes for secondary storage
+#### Avoid spot or preemptible nodes
 
-Run all Elasticsearch or OpenSearch master and data nodes on on-demand or reserved capacity, not spot or preemptible nodes. Cloud providers can reclaim spot capacity at short notice, often several nodes at the same time, which can leave a three-node cluster without quorum. While secondary storage is unavailable, exporting stops and processing eventually pauses. For details, see [node type](/components/best-practices/architecture/sizing-self-managed.md#elasticsearch-scaling).
+Spot and preemptible nodes are not suitable for Elasticsearch/OpenSearch nodes or Orchestration Cluster brokers. Cloud providers can reclaim this capacity at short notice, and often reclaim several nodes at the same time. Because both Elasticsearch/OpenSearch and the Orchestration Cluster depend on a quorum of nodes, losing several nodes at once can leave either cluster without quorum. Run these workloads on on-demand or reserved capacity instead.
 
-If Elasticsearch or OpenSearch runs in a Kubernetes cluster that also has spot node pools:
+When Elasticsearch/OpenSearch loses quorum, secondary storage becomes unavailable and the Orchestration Cluster can no longer export records. Brokers cannot compact their logs until records are exported, so broker disk usage grows until disk monitoring pauses processing. For background, see [node type](/components/best-practices/architecture/sizing-self-managed.md#elasticsearch-scaling). If Elasticsearch/OpenSearch runs in a Kubernetes cluster that also contains spot node pools:
 
-- Schedule Elasticsearch or OpenSearch pods only on on-demand nodes. Use a `nodeSelector` or required node affinity on your provider's capacity type node label, or on the label of a dedicated on-demand node pool.
-- Spread the nodes across availability zones, as described for broker pods in [topology spread constraints](#topology-spread-constraints).
+- Schedule Elasticsearch/OpenSearch pods on on-demand nodes only. Use a `nodeSelector` or a required node affinity rule that matches your provider's capacity type label, or the label of a dedicated on-demand node pool.
+- Spread master-eligible and data nodes across availability zones, with a separate constraint for each node group, so a zonal outage cannot take down two of three master-eligible nodes. Configure this in your Elasticsearch/OpenSearch chart or operator, because `orchestration.topologySpreadConstraints` applies to broker pods only.
+
+Zeebe brokers replicate each partition using the Raft protocol, which requires a majority of replicas to be available. With a replication factor of three, losing two brokers at the same time leaves the affected partitions without quorum, and processing stops until enough brokers rejoin.
+
+The default `podAntiAffinity` configuration ensures broker pods run on distinct nodes, but does not prevent them from being scheduled on spot nodes. With `orchestration.nodeSelector`, you can restrict broker pods to on-demand nodes. Use a label that only your on-demand nodes carry, such as your provider's capacity type label or a node pool label:
+
+```yaml
+orchestration:
+  nodeSelector:
+    node.example.com/capacity-type: on-demand
+```
+
+A `nodeSelector` applies in addition to the default anti-affinity rule. Before you apply it, verify that every zone holding a broker volume has enough matching on-demand nodes. Otherwise, broker pods remain `Pending`.
 
 #### Secondary storage index replicas
 
