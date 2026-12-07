@@ -54,10 +54,10 @@ Do these steps once on each computer where you install ProcessOS Harness. Repeat
 
 Do these steps once for each new project.
 
-1. **Optional**: Create profiles for the governance and target cluster. See [add a profile](/apis-tools/c8ctl/getting-started.md#add-a-profile).
+1. **Optional**: Create profiles for the governance and deployment cluster. See [add a profile](/apis-tools/c8ctl/getting-started.md#add-a-profile).
 
    :::tip
-   If one cluster serves both governance and target roles, use one profile for that cluster. If they are separate, keep distinct profiles and select the intended profile for each cluster-touching operation.
+   If one cluster serves both governance and deployment roles, use one profile for that cluster. If they are separate, keep distinct profiles and select the intended profile for each cluster-touching operation.
    :::
 
 1. Create a project folder:
