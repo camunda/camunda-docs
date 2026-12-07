@@ -21,6 +21,11 @@ The example above shows the execution of compensation events:
 3. Once the compensation handler `Undo A` is completed, the process completes the compensation intermediate throw event
    and takes the outgoing sequence flow.
 
+:::note
+Each activity supports only one compensation boundary event. If an activity has more than one, the deployment still
+succeeds, but the process instance invokes only one of the attached compensation handlers.
+:::
+
 ## Triggering compensation
 
 When a process instance enters a compensation intermediate throw or end event, it triggers the compensation within its
@@ -33,9 +38,6 @@ The process instance invokes all compensation handlers at once without any speci
 important, the compensation can be triggered for a specific activity. Read more about this
 case in [triggering compensation for an activity](#triggering-compensation-for-a-specific-activity).
 :::
-
-Each activity supports only one compensation boundary event. If an activity has more than one, the deployment still
-succeeds, but the process instance invokes only one of the attached compensation handlers.
 
 ## Compensating embedded subprocesses
 
