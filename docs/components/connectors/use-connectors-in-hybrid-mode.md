@@ -104,7 +104,7 @@ becomes `KAFKA_CONSUMER`. Therefore, to override it one would need to pass in th
 | RabbitMQ (Outbound)       | `CONNECTOR_RABBITMQ_PRODUCER_TYPE` | `io.camunda:connector-rabbitmq:local` |
 | Managed script            | `CONNECTOR_MANAGED_SCRIPT_TYPE`    | `io.camunda:managed-script:local`     |
 
-On Camunda SaaS, the Camunda-managed connector runtime rejects the `io.camunda:managed-script:1` job type: each job of that type fails at once with an incident. To run managed scripts against a SaaS cluster, use a hybrid runtime with its own job type, set both in `CONNECTOR_MANAGED_SCRIPT_TYPE` and in the hybrid element template. See [reject job types with an incident](/self-managed/components/connectors/connectors-configuration.md#reject-job-types-with-an-incident) to learn how a runtime rejects job types.
+On Camunda SaaS, the Camunda-managed connector runtime rejects the `io.camunda:managed-script:1` job type: each job of that type fails at once with an incident. To run managed scripts against a SaaS cluster, use a hybrid runtime with its own job type, set both in `CONNECTOR_MANAGED_SCRIPT_TYPE` and in the hybrid element template. The hybrid template defaults to `io.camunda:managed-script:1`, so if you keep the default, the job fails with an incident instead of reaching your runtime. See [reject job types with an incident](/self-managed/components/connectors/connectors-configuration.md#reject-job-types-with-an-incident) to learn how a runtime rejects job types.
 
 For a complete list of all available connectors and their types, see the [available connectors overview](/components/connectors/out-of-the-box-connectors/available-connectors-overview.md) or check the [official connectors repository](https://github.com/camunda/connectors).
 
