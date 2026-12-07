@@ -407,6 +407,15 @@ Keep the following in mind when configuring topology spread constraints:
 
 For an overview of all pod scheduling values, see [configure pod scheduling](/self-managed/deployment/helm/configure/pod-scheduling.md).
 
+#### Avoid spot or preemptible nodes for secondary storage
+
+Run all Elasticsearch or OpenSearch master and data nodes on on-demand or reserved capacity, not spot or preemptible nodes. Cloud providers can reclaim spot capacity at short notice, often several nodes at the same time, which can leave a three-node cluster without quorum. While secondary storage is unavailable, exporting stops and processing eventually pauses. For details, see [node type](/components/best-practices/architecture/sizing-self-managed.md#elasticsearch-scaling).
+
+If Elasticsearch or OpenSearch runs in a Kubernetes cluster that also has spot node pools:
+
+- Schedule Elasticsearch or OpenSearch pods only on on-demand nodes. Use a `nodeSelector` or required node affinity on your provider's capacity type node label, or on the label of a dedicated on-demand node pool.
+- Spread the nodes across availability zones, as described for broker pods in [topology spread constraints](#topology-spread-constraints).
+
 #### Secondary storage index replicas
 
 :::warning Single point of failure without replicas
