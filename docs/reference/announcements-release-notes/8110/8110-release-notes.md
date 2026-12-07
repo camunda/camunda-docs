@@ -11,6 +11,7 @@ import PageDescription from '@site/src/components/PageDescription';
 
 <PageDescription />
 
+<!--
 ## 8.11.0-alpha3
 
 | Release date    | Changelog(s)                                                                                                                                                                                 |
@@ -21,7 +22,7 @@ import PageDescription from '@site/src/components/PageDescription';
 
 #### Snowflake connector
 
-<!-- https://github.com/camunda/connectors/issues/10897 -->
+Issue: https://github.com/camunda/connectors/issues/10897
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -33,7 +34,7 @@ Authenticate with a reusable Snowflake credential, which holds the account URL a
 
 #### Notion connector
 
-<!-- https://github.com/camunda/connectors/issues/10929 -->
+Issue: https://github.com/camunda/connectors/issues/10929
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -42,6 +43,7 @@ The new Notion connector creates, updates, finds, and reads Notion pages and dat
 Authenticate with a reusable Notion credential or with an access token on the task. The connector accepts a Notion personal access token or an internal connection token.
 
 <p class="link-arrow">[Notion connector](/components/connectors/out-of-the-box-connectors/notion.md)</p>
+-->
 
 ## 8.11.0-alpha2
 
@@ -145,13 +147,13 @@ The Desktop Modeler welcome page has a new design and puts Camunda 8 first, whil
 
 <p class="link-arrow">[Get started with c8ctl](/apis-tools/c8ctl/getting-started.md)</p>
 
-#### Task testing is now Validate
+#### Task testing renamed to Validate
 
 <!-- https://github.com/camunda/experience-pdp/issues/77 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span><span class="badge badge--medium" title="This feature affects Desktop Modeler">Desktop Modeler</span></div>
 
-The single-element testing panel is now called **Validate**. Its buttons read **Execute** (previously **Run test**) and **Cancel** (previously **Stop test**), which makes clear that the action runs for real against your connected cluster. This applies to a task, a sub-process, or a call activity.
+The single-element testing panel is now renamed to **Validate**. Panel buttons now read **Execute** (previously **Run test**) and **Cancel** (previously **Stop test**), to make it clear that the action runs for real against your connected cluster. This applies to a task, a sub-process, or a call activity.
 
 <p class="link-arrow">[Task testing](/components/modeler/task-testing.md)</p>
 
