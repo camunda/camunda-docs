@@ -119,6 +119,7 @@ For a production Orchestration Cluster, use these baseline assumptions regardles
 - Use one secondary storage backend family for the Orchestration Cluster's web applications and APIs.
 - Keep the secondary storage backend in the same region as the Orchestration Cluster to reduce latency and failure domains.
 - Treat secondary storage as part of your production data layer, with its own backup, monitoring, and scaling plan.
+- Run Elasticsearch or OpenSearch on on-demand or reserved nodes, not spot or preemptible nodes. See [node type](/components/best-practices/architecture/sizing-self-managed.md#elasticsearch-scaling).
 
 #### Compare Elasticsearch/OpenSearch and RDBMS
 
