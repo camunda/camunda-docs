@@ -22,12 +22,16 @@ test("guided setup is primary and manual downloads stay optional", async ({
     "Run guided setup",
     "Explore your process",
   ]);
+  await expect(setup.getByText("Terminal", { exact: true })).toHaveCount(3);
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {
     origin: new URL(page.url()).origin,
   });
 
   const commands = ["npm install -g @camunda8/cli", "c8ctl setup"];
-  const terminals = setup.locator("pre:visible");
+  const trackingTitles = ["install_cli", "run_setup"];
+  const terminals = setup.locator("pre:visible").filter({
+    hasText: /\$ (?:npm install -g @camunda8\/cli|c8ctl setup)/,
+  });
   await expect(terminals).toHaveCount(commands.length);
   for (const [index, command] of commands.entries()) {
     const terminal = terminals.nth(index);
@@ -49,17 +53,17 @@ test("guided setup is primary and manual downloads stay optional", async ({
       )
       // objectContaining: production GTM may add keys like gtm.uniqueEventId
       .toEqual(
-        commands.slice(0, index + 1).map((copiedCommand) =>
+        commands.slice(0, index + 1).map((copiedCommand, copiedIndex) =>
           expect.objectContaining({
             event: "copy_command",
-            terminal_title: "Terminal",
+            terminal_title: trackingTitles[copiedIndex],
             command: copiedCommand,
           })
         )
       );
   }
 
-  const manual = setup.locator("details");
+  const manual = page.locator("details#manual-setup");
   await expect(manual).toHaveJSProperty("open", false);
   const examples = manual.getByRole("link", {
     name: /Download the example projects/,
@@ -160,4 +164,52 @@ test("downloads fit on phones and open the manual setup", async ({ page }) => {
     "open",
     true
   );
+});
+
+test("downloads track copied Camunda CLI commands by step", async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "dataLayer", {
+      configurable: true,
+      value: [],
+      writable: true,
+    });
+  });
+  await page.goto("/downloads/", { waitUntil: "domcontentloaded" });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin: new URL(page.url()).origin,
+  });
+
+  const terminal = page
+    .locator("pre:visible")
+    .filter({ hasText: "npm install -g @camunda8/cli" });
+  await expect(terminal).toHaveCount(1);
+  await expect(page.getByText("Terminal", { exact: true })).toHaveCount(1);
+  await terminal
+    .locator("..")
+    .getByRole("button", {
+      name: "Copy npm install -g @camunda8/cli",
+      exact: true,
+    })
+    .click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe("npm install -g @camunda8/cli");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Reflect.get(window, "dataLayer").filter(
+          (event: { event?: string }) => event.event === "copy_command"
+        )
+      )
+    )
+    .toEqual([
+      expect.objectContaining({
+        event: "copy_command",
+        terminal_title: "camunda_cli_setup",
+        command: "npm install -g @camunda8/cli",
+      }),
+    ]);
 });

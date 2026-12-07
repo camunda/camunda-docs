@@ -89,6 +89,32 @@ async function _readmeDisableRetry(jobKey: JobKey) {
 }
 
 // ---------------------------------------------------------------------------
+// Job Command Retries (issue #744)
+// ---------------------------------------------------------------------------
+
+async function _readmeJobCommandRetry(jobKey: JobKey, deadline: number) {
+  //#region ReadmeJobCommandRetry
+  const client = createCamundaClient({
+    jobCommandRetry: {
+      unfencedFailAndError: "within-lease",
+      leaseMarginMs: 5000,
+    },
+  });
+  client.createJobWorker({
+    jobType: "payment",
+    withLease: true,
+    jobCommandRetry: { unfencedFailAndError: "off" }, // overrides the client setting
+    jobHandler: async (job) => job.complete(),
+  });
+  // Direct calls: pass the job deadline so `within-lease` can apply.
+  await client.failJob(
+    { jobKey, errorMessage: "x" },
+    { jobCommandRetry: { deadline } }
+  );
+  //#endregion ReadmeJobCommandRetry
+}
+
+// ---------------------------------------------------------------------------
 // Override Retry Settings
 // ---------------------------------------------------------------------------
 

@@ -1255,6 +1255,13 @@
       "label": "Get a variable"
     }
   ],
+  "getVariableHistoryItem": [
+    {
+      "file": "VariableElement.cs",
+      "region": "GetVariableHistoryItem",
+      "label": "Get a variable history item"
+    }
+  ],
   "searchVariableHistory": [
     {
       "file": "VariableElement.cs",

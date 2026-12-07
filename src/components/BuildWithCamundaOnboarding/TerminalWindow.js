@@ -45,7 +45,12 @@ function CopyButton({ label, copied, inline, onClick }) {
   );
 }
 
-export default function TerminalWindow({ title, children, copyable = true }) {
+export default function TerminalWindow({
+  title,
+  trackingTitle = title,
+  children,
+  copyable = true,
+}) {
   const text = typeof children === "string" ? children : String(children);
   const lines = text.split("\n");
   // Several commands get one copy button each, so a paste runs one command
@@ -80,7 +85,7 @@ export default function TerminalWindow({ title, children, copyable = true }) {
           // still creates dataLayer as a plain array, so the push does nothing.
           window.dataLayer?.push({
             event: "copy_command",
-            terminal_title: title,
+            terminal_title: trackingTitle,
             command: value,
           });
         },
