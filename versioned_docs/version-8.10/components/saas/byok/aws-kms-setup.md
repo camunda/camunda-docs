@@ -295,7 +295,7 @@ curl --request PUT https://api.cloud.camunda.io/clusters/<cluster-id>/encryption
 | `primaryEncryptionKeyId`   | Yes              | The ARN of the AWS KMS key in the cluster's region. Single-region keys and multi-Region keys (`mrk-...`) are supported.                                       |
 | `secondaryEncryptionKeyId` | Dual region only | The ARN of the AWS KMS key in the backup region. It must be a different key from `primaryEncryptionKeyId`. Don't send this field for a single-region cluster. |
 
-The API returns `400 Bad Request` if an ARN is not a valid AWS KMS key ARN or is in the wrong region. It returns `409 Conflict` if the cluster wasn't created with `"encryption": "External"`.
+The API returns `400 Bad Request` if an ARN isn't a valid AWS KMS key ARN or is in the wrong region. It returns `404 Not Found` if the cluster doesn't exist, and `409 Conflict` if the cluster wasn't created with `"encryption": "External"`.
 
 ### Check the encryption status
 
