@@ -269,6 +269,7 @@ for the same direction. If you set both, the runtime throws an `IllegalStateExce
 ## Reject job types with an incident {#reject-job-types-with-an-incident}
 
 Reject an outbound job type to make every job of that type fail at once with an incident that explains why.
+
 A disabled connector leaves its jobs waiting for a worker that never comes, and no incident shows the cause. A rejected job type stops the process instance with an incident carrying the reason you configure.
 
 | Spring property                               | Environment variable                       | Description                                               |
@@ -277,9 +278,10 @@ A disabled connector leaves its jobs waiting for a worker that never comes, and 
 | `camunda.connector.rejected-jobs[n].reason`   | `CAMUNDA_CONNECTOR_REJECTEDJOBS_n_REASON`  | Message of the incident raised for each job of this type. |
 
 The list is empty by default. For each entry, the runtime opens a job worker that fails every job of that type with no retries left and the reason as the error message.
+
 The process instance gets one incident even if the task defines retries.
 
-A rejected job type wins over a connector that serves it. If a connector on the classpath has the rejected job type, the runtime opens no worker for that connector. One entry therefore disables a connector and tells process users why.
+A rejected job type wins over a connector that serves it. If a connector in this runtime serves the rejected job type, the runtime opens no worker for that connector. One entry therefore disables a connector and tells process users why.
 
 Rejection applies to outbound connectors only. The job type must match exactly, including its case.
 
