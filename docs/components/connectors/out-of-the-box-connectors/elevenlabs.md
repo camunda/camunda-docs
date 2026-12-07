@@ -109,7 +109,7 @@ For example:
 
 Lists the voices available to your ElevenLabs account, for example to find a voice ID for **Text to speech**. Uses the ElevenLabs API operation [List voices](https://elevenlabs.io/docs/api-reference/voices/search).
 
-All parameters are optional. A parameter you leave empty is not sent.
+All parameters except **Include total count** are optional. A parameter you leave empty is not sent.
 
 #### Input parameters
 
