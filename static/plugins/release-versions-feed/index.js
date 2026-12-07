@@ -113,7 +113,7 @@ module.exports = function releaseVersionsFeedPlugin(_context, opts = {}) {
    * Generate RSS item for a release
    */
   function generateRssItem(release) {
-    const title = `Camunda release — ${formatDate(release.date)}`;
+    const title = `Camunda release: ${formatDate(release.date)}`;
     const description = release.metaText || title;
 
     const spacedContent = release.fullContent.replace(
@@ -136,7 +136,7 @@ module.exports = function releaseVersionsFeedPlugin(_context, opts = {}) {
    * Generate RSS feed content
    */
   function generateRssFeed(releases, pagePath) {
-    const title = "Camunda — Release Versions";
+    const title = "Camunda release versions";
     const description = "Camunda 8 release versions";
     const feedPath = "rss/releases/versions.xml";
 
