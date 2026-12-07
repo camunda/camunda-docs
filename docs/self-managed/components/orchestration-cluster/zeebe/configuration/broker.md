@@ -733,6 +733,23 @@ camunda:
     io-thread-count: 2
 ```
 
+### camunda.system.upgrade
+
+This section contains properties that control how the cluster behaves during an upgrade.
+
+| Field                        | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Example Value |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| behavior-version-commit-mode | Selects how the cluster commits new behavior after an upgrade. Accepted values are `automatic` (default) and `manual`. An empty or unset value means `automatic`. In 8.11, this property has no effect. You can set it before you upgrade to 8.12, where it takes effect. Set the same value on every broker. Only one broker's value applies at a time, and which broker that is can change after a failover. A value that this version doesn't recognize is accepted and ignored. The brokers read the value at startup, so a change requires a restart. This setting can also be overridden using the environment variable `CAMUNDA_SYSTEM_UPGRADE_BEHAVIORVERSIONCOMMITMODE`. | manual        |
+
+#### YAML snippet
+
+```yaml
+camunda:
+  system:
+    upgrade:
+      behavior-version-commit-mode: manual
+```
+
 ### camunda.processing.flow-control.request
 
 Configure flow control for user requests.
