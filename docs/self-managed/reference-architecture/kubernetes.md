@@ -320,6 +320,10 @@ Camunda 8 supports both [Amazon OpenSearch](https://aws.amazon.com/opensearch-se
 
 For backend trade-offs and production guidance, see [secondary storage architecture](/self-managed/reference-architecture/reference-architecture.md#secondary-storage-architecture). For more general context, see the [reference architecture overview](/self-managed/reference-architecture/reference-architecture.md#architecture).
 
+:::warning Avoid spot or preemptible nodes for secondary storage
+Providers can reclaim them at short notice, which can stop exporting and pause processing. See [node type](/components/best-practices/architecture/sizing-self-managed.md#elasticsearch-scaling).
+:::
+
 Sizing is use case dependent. It is crucial to conduct thorough load testing and benchmarking to determine the appropriate sizing for your specific environment and workload.
 
 :::note Secondary storage disk requirements

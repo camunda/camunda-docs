@@ -264,6 +264,7 @@ Starting with Camunda 8.9, the platform supports three secondary storage backend
 - The **most mature and most benchmarked** option.
 - Required if you use Optimize.
 - Provides full-text search capabilities used by Operate and Tasklist.
+- In Self-Managed, avoid spot or preemptible nodes. See [node type](sizing-self-managed.md#elasticsearch-scaling).
 
 :::important
 Sizing data provided throughout this guide assumes Elasticsearch unless stated otherwise.
