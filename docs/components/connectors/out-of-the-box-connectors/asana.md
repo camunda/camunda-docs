@@ -30,9 +30,12 @@ Use secrets to avoid exposing your Asana personal access token as plain text. Re
 
 ### Authentication
 
-| Property              | Type   | Required | Description                                                                                                                                          | Example                 |
-| :-------------------- | :----- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------- |
-| Personal access token | String | Yes      | Your Asana personal access token. [Learn how to obtain a token](https://developers.asana.com/docs/personal-access-token) in the Asana documentation. | `{{secrets.ASANA_PAT}}` |
+Choose a reusable **Authentication credential**, or enter a **Personal access token** in the task.
+
+| Property                  | Type          | Required                                             | Description                                                                                                                                                                                                          | Example                 |
+| :------------------------ | :------------ | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------- |
+| Authentication credential | Configuration | No                                                   | A reusable Asana credential. If you select a credential, you don't need to enter a **Personal access token** in the task. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                         |
+| Personal access token     | String        | Yes, if no **Authentication credential** is selected | Your Asana personal access token. [Learn how to obtain a token](https://developers.asana.com/docs/personal-access-token) in the Asana documentation.                                                                 | `{{secrets.ASANA_PAT}}` |
 
 ### Operation
 

@@ -54,6 +54,14 @@ If you select **GitHub App**, provide the following:
 - **App ID**: The ID of your GitHub App.
 - **Installation ID**: The installation ID of your GitHub App. Refer to the [GitHub documentation](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation#generating-an-installation-access-token) for more information on how to obtain the installation ID.
 
+### Use a reusable credential
+
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the personal access token on each element. When you select a credential, the authentication fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+A GitHub credential can hold a personal access token only. To authenticate as a GitHub App, leave the field empty and configure the **GitHub App** fields on the task.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ## Select operation to execute
 
 The **GitHub connector** currently supports the following operations.

@@ -43,6 +43,25 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+## Job Variables Are Untrusted Input
+
+`job.variables` reaches your handler from the server, but its content is set by whoever started or advanced the process instance — an API caller, another worker, or a message payload. Treat it as untrusted input.
+
+`job.custom_headers` has a different origin: it is defined in the BPMN model at modelling time, so it is trustworthy exactly as far as your control over who may deploy a process definition to the cluster. Everything below about what the SDK does and does not check applies to both.
+
+What the SDK does:
+
+- **Deserialisation is JSON-only.** Variables and custom headers are parsed with `json` into plain `dict`, `list`, `str`, `int`, `float`, `bool` and `None` values. No class is ever instantiated from the payload, so nothing a variable contains can decide what code runs. `job.variables.to_dict()` returns those plain values.
+- **Each job gets its own context.** Variables are not shared or mutated across concurrently running jobs.
+
+What the SDK does **not** do:
+
+- **No size limit.** The SDK does not bound the size of a variable payload. Name the variables your handler needs with `WorkerConfig.fetch_variables`; that is the supported way to bound what a worker receives.
+- **No depth limit.** Nesting is bounded only by CPython's own recursion limit during parsing. A handler that walks a variable recursively should bound its own recursion rather than assume the payload is shallow.
+- **No content validation.** A variable's value is whatever was written to it; the SDK does not check it against a schema. Validate it in your handler — `MyModel.model_validate(job.variables.to_dict())` is the shortest route. (`search_variables_as_dto` is a different tool: it derives a query from a model's fields to bound what a _search_ fetches, and returns a `VariableMap` whose values are unvalidated until you call `.validate()`.)
+
+A separate question, what crosses the process pool's pickle boundary, is covered under [Execution Strategies](#execution-strategies).
+
 ## Using the Client in a Job Handler
 
 Because `ConnectedJobContext` and `SyncJobContext` include a `client` reference, your handler can make API calls during job execution — for example, publishing a message to trigger another part of the process.
@@ -96,6 +115,15 @@ def handle_order(job: SyncJobContext) -> dict[str, object]:
 ```
 
 > **Note:** The SDK automatically provides the right client type for each strategy — async handlers get `CamundaAsyncClient` (use `await`), thread handlers get `CamundaClient` (call directly). You don't need to create or manage these clients yourself.
+
+### Completing, failing or throwing an error from the handler
+
+> **Behaviour change:** a handler may finish its own job itself through `job.client` (`complete_job`, `fail_job` or `throw_job_error` for `job.job_key`). The worker records every such terminal command in a per-activation command ledger, as soon as it is sent. Before sending any automatic command, the worker checks that ledger. If the handler has already sent a terminal command for this job, whether it succeeded or its outcome is unknown (still in flight, cancelled, or failed), the worker:
+>
+> - does **not** send its automatic `complete_job` when the handler returns normally, and
+> - does **not** send an automatic `fail_job` when the handler then raises.
+>
+> The skipped command is logged at debug level. So a handler that calls `fail_job` and then returns sends exactly one command (the fail), and so does a handler that calls `complete_job` itself. Commands for other jobs do not affect the current job.
 
 ## Job Logger
 
@@ -163,18 +191,29 @@ client.create_job_worker(
 - `job.log` degrades to a silent no-op logger in the child process (see [Job Logger](#job-logger)).
 - There is additional overhead per job from serialisation and inter-process communication.
 
+**Process strategy trust model:** Pickle is used across the process boundary, and nowhere else in the SDK. Both ends are processes the worker starts itself, connected only by the private queues of the `ProcessPoolExecutor`.
+
+- _Worker to child process:_ your handler and the `JobContext`. The context is built from the server's activated-job JSON, which is parsed with `json`; job variables and custom headers stay plain `dict`/`list`/`str`/`int`/`float`/`bool`/`None` values and are never deserialised into arbitrary classes. The rest of the context is SDK models, enums and semantic-type strings (such as `JobKey`).
+- _Child process to worker:_ your handler's result. **Your handler's return value is pickled in the child process and unpickled in the worker's parent process**, so your handler and the libraries it uses are inside the trust boundary. Return a `dict` of JSON-compatible values or a `JobCompletionRequest`, not arbitrary objects.
+- Bytes from the server, the OAuth token cache (JSON), configuration files or any other source outside the worker's own process pool are never unpickled.
+
+The SDK's acceptance tests guard these properties (`tests/acceptance/test_process_strategy_trust_model.py` in the SDK repository).
+
 ## Worker Configuration
 
 `WorkerConfig` supports:
 
-| Parameter                      | Default                             | Description                                    |
-| ------------------------------ | ----------------------------------- | ---------------------------------------------- |
-| `job_type`                     | _(required)_                        | The BPMN service task type to poll for         |
-| `job_timeout_milliseconds`     | env / _(required)_                  | How long the worker has to complete the job    |
-| `request_timeout_milliseconds` | env / `0`                           | Long-poll request timeout (0 = server default) |
-| `max_concurrent_jobs`          | env / `10`                          | Maximum jobs executing concurrently            |
-| `fetch_variables`              | `None`                              | List of variable names to fetch (None = all)   |
-| `worker_name`                  | env / `"camunda-python-sdk-worker"` | Identifier for this worker in Camunda          |
+| Parameter                                   | Default                             | Description                                                                                                                  |
+| ------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `job_type`                                  | _(required)_                        | The BPMN service task type to poll for                                                                                       |
+| `job_timeout_milliseconds`                  | env / _(required)_                  | How long the worker has to complete the job                                                                                  |
+| `request_timeout_milliseconds`              | env / `0`                           | Long-poll request timeout (0 = server default)                                                                               |
+| `max_concurrent_jobs`                       | env / `10`                          | Maximum jobs executing concurrently                                                                                          |
+| `fetch_variables`                           | `None`                              | List of variable names to fetch (None = all)                                                                                 |
+| `worker_name`                               | env / `"camunda-python-sdk-worker"` | Identifier for this worker in Camunda                                                                                        |
+| `with_lease`                                | `False`                             | Activate jobs with a lease; the worker then sends each job's lease token on complete, fail and throw-error                   |
+| `job_command_retry_unfenced_fail_and_error` | env / `"off"`                       | `"off"` or `"within-lease"`. See [Job Command Retries](#job-command-retries)                                                 |
+| `job_command_retry_lease_margin_ms`         | env / `2000`                        | With `within-lease`, unfenced fail / throw-error retries after an unknown outcome stop at the job deadline minus this margin |
 
 The following are keyword-only arguments on `create_job_worker`, not part of `WorkerConfig`:
 
@@ -187,13 +226,15 @@ The following are keyword-only arguments on `create_job_worker`, not part of `Wo
 
 Worker configuration fields marked "env" in the table above can be set globally via environment variables or the client constructor. Individual `WorkerConfig` values take precedence.
 
-| Environment variable                        | Maps to                        |
-| ------------------------------------------- | ------------------------------ |
-| `CAMUNDA_WORKER_TIMEOUT`                    | `job_timeout_milliseconds`     |
-| `CAMUNDA_WORKER_MAX_CONCURRENT_JOBS`        | `max_concurrent_jobs`          |
-| `CAMUNDA_WORKER_REQUEST_TIMEOUT`            | `request_timeout_milliseconds` |
-| `CAMUNDA_WORKER_NAME`                       | `worker_name`                  |
-| `CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS` | `startup_jitter_max_seconds`   |
+| Environment variable                        | Maps to                                     |
+| ------------------------------------------- | ------------------------------------------- |
+| `CAMUNDA_WORKER_TIMEOUT`                    | `job_timeout_milliseconds`                  |
+| `CAMUNDA_WORKER_MAX_CONCURRENT_JOBS`        | `max_concurrent_jobs`                       |
+| `CAMUNDA_WORKER_REQUEST_TIMEOUT`            | `request_timeout_milliseconds`              |
+| `CAMUNDA_WORKER_NAME`                       | `worker_name`                               |
+| `CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS` | `startup_jitter_max_seconds`                |
+| `CAMUNDA_JOB_COMMAND_RETRY_UNFENCED`        | `job_command_retry_unfenced_fail_and_error` |
+| `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS` | `job_command_retry_lease_margin_ms`         |
 
 **Precedence:** explicit `WorkerConfig` value > environment variable / client constructor > hardcoded default.
 
@@ -239,6 +280,32 @@ client.create_job_worker(
     callback=handle_shipping,
 )
 ```
+
+## Job Command Retries
+
+The worker sends a job command (complete, fail or throw error) after your handler returns or raises. If that command fails, the worker classifies the error:
+
+- **not applied** — 429, 503, or a connection refused / DNS failure before the request was sent;
+- **unknown outcome** — 500, 502, 504, a timeout, or a connection reset after the request was sent: the command may have been applied;
+- **not found** — 404.
+
+Whether it retries depends on whether the command is **fenced by a job lease token** (jobs activated with `with_lease=True` carry one, and the worker sends it on every command):
+
+| Command     | Lease token present           | No lease token                                                            |
+| ----------- | ----------------------------- | ------------------------------------------------------------------------- |
+| complete    | Retry not-applied and unknown | Retry not-applied and unknown                                             |
+| fail        | Retry not-applied and unknown | Retry not-applied only (default); unknown is governed by the switch below |
+| throw error | Retry not-applied and unknown | Same as fail                                                              |
+
+Retries use exponential backoff with jitter. A **404 on a retry** means the first attempt landed or the job is gone, and counts as done. A **409 on a retry of a leased command** means the job was re-activated (stale token), and counts as superseded. When **retries are exhausted**, the worker does not send `fail_job` (the engine is unreachable, so it would fail the same way); it logs one warning, and the job times out and is re-activated. An error from the worker's own job command is never turned into `fail_job`; only errors raised by your handler are. The same rule covers commands your handler sends for its own job through `job.client` (`complete_job`, `fail_job`, `throw_job_error`): they are retried the same way, raise a `JobCommandError` (from `camunda_orchestration_sdk.runtime.job_worker`) when they do not succeed, and once one of them has been sent the worker sends no automatic complete or fail for that job, even if the handler then raises.
+
+**The switch** `job_command_retry_unfenced_fail_and_error` (client/env: `CAMUNDA_JOB_COMMAND_RETRY_UNFENCED`) decides what happens to a fail / throw error _without_ a lease token after an unknown outcome. `"off"` (the default) never retries it. `"within-lease"` retries it only while this worker can still hold the job: until the job's deadline minus `job_command_retry_lease_margin_ms` (client/env: `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS`, default 2000). The trade-off: without a token the engine cannot tell this activation from a later one, so a retry that lands after the deadline could fail, or send down the error path, a job another worker has since activated. Before the deadline no other worker can hold _this_ activation, but the deadline does not fully protect a successor: if the first attempt was applied and only its response was lost, the engine drops the deadline, and a fail with retries left and no `retry_back_off` (or an error caught by a boundary event that loops back) makes the job activatable at once. A retry can then fail, or send down the error path, that new activation. Use `with_lease=True` (token fencing) if you need that guarantee; with `"within-lease"`, give unfenced fails a `retry_back_off` longer than the remaining retry window. Precedence: `WorkerConfig` value, then client configuration, then environment, then `"off"`.
+
+**Every** job-command retry, with or without a lease token, also stops at the job deadline minus the margin: once the lease has expired no retry is sent, so it cannot reach a later activation. And if a handler sends its own complete / fail / throw error (through `job.client` or a client it captured) and lets an error from it propagate that leaves the command possibly applied (unknown outcome or 404), the worker sends no `fail_job` for that job; a definitely rejected command is an ordinary handler error.
+
+Jobs activated without `with_lease` are unfenced, so the default leaves their fail behaviour unchanged.
+
+**Handlers must be idempotent.** Delivery is at-least-once: a command whose outcome stays unknown leaves the job to time out, and your handler runs again.
 
 ## Failing a Job
 

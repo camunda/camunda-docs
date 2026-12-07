@@ -86,7 +86,7 @@
       "label": "Agentic orchestration",
       "link": {
         "type": "doc",
-        "id": "guides/build-with-ai/overview"
+        "id": "components/agentic-orchestration/overview"
       },
       "items": [
         {
@@ -101,6 +101,10 @@
         {
           "type": "category",
           "label": "Build",
+          "link": {
+            "type": "doc",
+            "id": "components/agentic-orchestration/build-agents"
+          },
           "items": [
             "components/agentic-orchestration/camunda-provided-llm",
             "components/agentic-orchestration/add-tool-to-ai-agent",
@@ -3202,7 +3206,8 @@
               ]
             }
           ]
-        }
+        },
+        "apis-tools/choose-between-rest-and-grpc"
       ]
     },
     {

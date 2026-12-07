@@ -19,6 +19,7 @@ import CamundaImg from "../img/connector-camunda.png";
 import CSVImg from "../img/connector-csv.png";
 import DatabricksImg from "../img/connector-databricks.png";
 import EasypostImg from "../img/connector-easypost.png";
+import ElevenlabsImg from "../img/connector-elevenlabs.png";
 import EmailImg from "../img/connector-email.png";
 import GithubImg from "../img/connector-github.png";
 import GitlabImg from "../img/connector-gitlab.png";
@@ -34,6 +35,8 @@ import KafkaImg from "../img/connector-kafka.png";
 import MessageSendImg from "../img/connector-message-send.png";
 import Microsoft365Img from "../img/connector-365.png";
 import MicrosoftTeamsImg from "../img/connector-teams.png";
+import MixpanelImg from "../img/connector-mixpanel.png";
+import NotionImg from "../img/connector-notion.png";
 import OpenaiImg from "../img/connector-openai.png";
 import RestImg from "../img/connector-rest.png";
 import RabbitmqImg from "../img/connector-rabbitmq.png";
@@ -42,6 +45,7 @@ import ODataImg from "../img/connector-sap-odata.png";
 import RFCImg from "../img/connector-sap-rfc.png";
 import SendgridImg from "../img/connector-sendgrid.png";
 import SlackImg from "../img/connector-slack.png";
+import SnowflakeImg from "../img/connector-snowflake.png";
 import SoapImg from "../img/connector-soap.png";
 import SqlImg from "../img/connector-sql.png";
 import TwilioImg from "../img/connector-twilio.png";
@@ -242,6 +246,14 @@ const SearchableTable = () => {
       image: EasypostImg,
     },
     {
+      name: "ElevenLabs",
+      description:
+        "Generate speech, transcribe audio, and run AI voice agent calls from your processes.",
+      type: "Outbound",
+      link: "../elevenlabs/",
+      image: ElevenlabsImg,
+    },
+    {
       name: "Email",
       description:
         "Connect your BPMN service to an email POP3, IMAP or SMTP server.",
@@ -388,6 +400,22 @@ const SearchableTable = () => {
       image: MicrosoftTeamsImg,
     },
     {
+      name: "Mixpanel",
+      description:
+        "Record process milestones as events and read saved reports from your processes.",
+      type: "Outbound",
+      link: "../mixpanel/",
+      image: MixpanelImg,
+    },
+    {
+      name: "Notion",
+      description:
+        "Create, update, find, and read Notion pages and database items from your processes.",
+      type: "Outbound",
+      link: "../notion/",
+      image: NotionImg,
+    },
+    {
       name: "OpenAI",
       description: "Interact with ChatGPT and OpenAI Moderation API.",
       type: "Outbound",
@@ -475,6 +503,14 @@ const SearchableTable = () => {
       type: "Outbound",
       link: "../slack/?slack=outbound",
       image: SlackImg,
+    },
+    {
+      name: "Snowflake",
+      description:
+        "Run SQL statements on Snowflake to query and write data from your processes.",
+      type: "Outbound",
+      link: "../snowflake/",
+      image: SnowflakeImg,
     },
     {
       name: "SOAP",
