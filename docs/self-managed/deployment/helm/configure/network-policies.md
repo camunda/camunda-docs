@@ -2,14 +2,14 @@
 id: network-policies
 sidebar_label: Network policies
 title: Configure network policies
-description: Enable opt-in Kubernetes NetworkPolicies for Camunda components in Self-Managed Helm deployments, and control ingress, egress, and cross-namespace traffic.
+description: Enable opt-in Kubernetes NetworkPolicies for Camunda components in Self-Managed Helm deployments, and control Ingress, egress, and cross-namespace traffic.
 ---
 
 :::note
 This page describes the Camunda 8.11 Helm chart (`charts/camunda-platform-8.11`) as implemented in unmerged draft work in the `camunda-platform-helm` repository. Values and behavior might change before release. Statements that could not be confirmed from the chart files are marked as unverified.
 :::
 
-The Camunda 8.11 Helm chart can render one Kubernetes [`NetworkPolicy`](https://kubernetes.io/docs/concepts/services-networking/network-policies/) for each Camunda component, with ingress rules, egress rules, or both. The feature is opt-in: with the default values, the chart renders no `NetworkPolicy`, and egress rules stay off until you set `global.networkPolicy.egress.enabled`.
+The Camunda 8.11 Helm chart can render one Kubernetes [`NetworkPolicy`](https://kubernetes.io/docs/concepts/services-networking/network-policies/) for each Camunda component, with Ingress rules, egress rules, or both. The feature is opt-in: with the default values, the chart renders no `NetworkPolicy`, and egress rules stay off until you set `global.networkPolicy.egress.enabled`.
 
 For more detail, see the chart's [network policies guide](https://github.com/camunda/camunda-platform-helm/blob/main/docs/network-policies.md) in the `camunda-platform-helm` repository.
 
@@ -19,7 +19,7 @@ Kubernetes enforces a `NetworkPolicy` only when the cluster CNI plugin supports 
 
 ## Enable network policies
 
-1. Set the master switch in your `values.yaml`:
+1. Set the main switch in your `values.yaml`:
 
    ```yaml
    global:
@@ -41,8 +41,8 @@ The following values control the feature:
 
 | Value                                                 | Default | Description                                                                                |
 | ----------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------ |
-| `global.networkPolicy.enabled`                        | `false` | Master switch.                                                                             |
-| `global.networkPolicy.ingress.enabled`                | `true`  | Renders the ingress rules when the master switch is on.                                    |
+| `global.networkPolicy.enabled`                        | `false` | Main switch.                                                                               |
+| `global.networkPolicy.ingress.enabled`                | `true`  | Renders the Ingress rules when the main switch is on.                                      |
 | `global.networkPolicy.ingress.allowedNamespaces`      | `[]`    | Namespaces allowed to reach the client ports of every component.                           |
 | `global.networkPolicy.ingress.extraRules`             | `[]`    | `NetworkPolicyIngressRule` entries appended to every rendered policy. Rendered with `tpl`. |
 | `global.networkPolicy.egress.enabled`                 | `false` | Adds egress rules to the rendered policies.                                                |
@@ -50,14 +50,14 @@ The following values control the feature:
 | `global.networkPolicy.egress.allowedNamespaces`       | `[]`    | Namespaces every component may send traffic to.                                            |
 | `global.networkPolicy.egress.extraRules`              | `[]`    | `NetworkPolicyEgressRule` entries appended to every rendered policy. Rendered with `tpl`.  |
 | `<component>.networkPolicy.enabled`                   | `true`  | Per-component switch.                                                                      |
-| `<component>.networkPolicy.ingress.allowedNamespaces` | unset   | Replaces the global ingress list for that component.                                       |
+| `<component>.networkPolicy.ingress.allowedNamespaces` | unset   | Replaces the global Ingress list for that component.                                       |
 | `<component>.networkPolicy.egress.enabled`            | `true`  | Per-component egress switch.                                                               |
 | `<component>.networkPolicy.egress.allowedNamespaces`  | unset   | Replaces the global egress list for that component.                                        |
 | `<component>.networkPolicy.egress.extraRules`         | `[]`    | `NetworkPolicyEgressRule` entries appended to that component only, after the global ones.  |
 
 Replace `<component>` with `orchestration`, `connectors`, `identity`, `optimize`, `camundaHub.restapi`, or `camundaHub.websockets`.
 
-A policy is rendered for a component only when the component itself is enabled. Each component has one policy. Its `policyTypes` includes `Ingress` when ingress rules are on, and `Egress` when both `global.networkPolicy.egress.enabled` and the component's `networkPolicy.egress.enabled` are on. If both are off for a component, no policy is rendered for it.
+A policy is rendered for a component only when the component itself is enabled. Each component has one policy. Its `policyTypes` includes `Ingress` when Ingress rules are on, and `Egress` when both `global.networkPolicy.egress.enabled` and the component's `networkPolicy.egress.enabled` are on. If both are off for a component, no policy is rendered for it.
 
 ## Policies the chart renders
 
@@ -74,9 +74,9 @@ The Optimize policy is also skipped when `global.noSecondaryStorage` is set.
 
 ## Ingress rules
 
-Each policy selects the component's pods by their match labels. With ingress on, the policy allows traffic from any pod in the release namespace on the ports in the previous table. Traffic from outside the namespace, such as an ingress controller or Prometheus, is blocked unless you allow it with `allowedNamespaces` or `extraRules`.
+Each policy selects the component's pods by their match labels. With Ingress on, the policy allows traffic from any pod in the release namespace on the ports in the previous table. Traffic from outside the namespace, such as an Ingress controller or Prometheus, is blocked unless you allow it with `allowedNamespaces` or `extraRules`.
 
-The ingress rules appear in this order:
+The Ingress rules appear in this order:
 
 1. Any pod in the release namespace.
 2. One rule for each resolved `allowedNamespaces` entry.
@@ -109,7 +109,7 @@ An `extraRules` entry without `ports` allows traffic on every port. Because each
 
 ## Allow other namespaces
 
-With `allowedNamespaces`, you let pods in other namespaces reach a component without writing `NetworkPolicyIngressRule` entries by hand. Each entry renders one ingress rule.
+With `allowedNamespaces`, you let pods in other namespaces reach a component without writing `NetworkPolicyIngressRule` entries by hand. Each entry renders one Ingress rule.
 
 An allowed namespace reaches only the component client ports:
 
@@ -190,7 +190,7 @@ When egress is on, `global.identity.auth.enabled` or a secondary storage is conf
 
 ### Allow egress to other namespaces
 
-Egress `allowedNamespaces` lists take the same entry forms as the ingress lists and follow the same inherit-or-replace rule. Unlike ingress, an egress entry has no default ports: an entry without `ports` allows every port in the selected namespace. Add a `ports` list to narrow it:
+Egress `allowedNamespaces` lists take the same entry forms as the Ingress lists and follow the same inherit-or-replace rule. Unlike Ingress, an egress entry has no default ports: an entry without `ports` allows every port in the selected namespace. Add a `ports` list to narrow it:
 
 ```yaml
 global:
@@ -291,11 +291,11 @@ global:
               port: 26500
 ```
 
-Without `ports`, the egress entry allows every port in that namespace. The Orchestration Cluster ingress policy still limits Camunda Hub to ports 8080 and 26500.
+Without `ports`, the egress entry allows every port in that namespace. The Orchestration Cluster Ingress policy still limits Camunda Hub to ports 8080 and 26500.
 
 ### Connectors in another namespace
 
-A Connectors release in `camunda-connectors` that calls an Orchestration Cluster in `camunda` needs both directions. On the Orchestration Cluster release, allow the ingress half, plus the egress half if Connectors exposes inbound webhooks that the cluster calls:
+A Connectors release in `camunda-connectors` that calls an Orchestration Cluster in `camunda` needs both directions. On the Orchestration Cluster release, allow the Ingress half, plus the egress half if Connectors exposes inbound webhooks that the cluster calls:
 
 ```yaml
 orchestration:
@@ -327,7 +327,7 @@ global:
 
 ### Ingress controller
 
-Allow the namespace of your ingress controller:
+Allow the namespace of your Ingress controller:
 
 ```yaml
 global:
@@ -399,15 +399,15 @@ global:
               port: 5432
 ```
 
-If the datastore namespace has its own ingress policies, it must also allow the Camunda namespace. A managed service outside the cluster has no namespace: add it with an `ipBlock` in `global.networkPolicy.egress.extraRules`.
+If the datastore namespace has its own Ingress policies, it must also allow the Camunda namespace. A managed service outside the cluster has no namespace: add it with an `ipBlock` in `global.networkPolicy.egress.extraRules`.
 
 ### Upgrade order
 
-When one release starts calling another, upgrade the receiving release first, so its ingress policy allows the caller before the caller sends traffic. Turn egress on last, on the calling release. If the two releases are separate Argo CD Applications, sync waves don't order them, so expect brief denials until both have synced.
+When one release starts calling another, upgrade the receiving release first, so its Ingress policy allows the caller before the caller sends traffic. Turn egress on last, on the calling release. If the two releases are separate Argo CD Applications, sync waves don't order them, so expect brief denials until both have synced.
 
-### Migrate ingress `extraRules` to `allowedNamespaces`
+### Migrate Ingress `extraRules` to `allowedNamespaces`
 
-An ingress rule that selects a namespace by name:
+An Ingress rule that selects a namespace by name:
 
 ```yaml
 global:
@@ -434,7 +434,7 @@ The `extraRules` form without `ports` opens every port to that namespace. The `a
 
 ### Turn on egress for an existing deployment
 
-Egress is off by default, so an upgrade doesn't change existing ingress-only policies. To turn egress on, list the external dependencies of each component, add them as `extraRules` or egress `allowedNamespaces`, and then set `global.networkPolicy.egress.enabled: true`. The policies keep their names and are updated in place.
+Egress is off by default, so an upgrade doesn't change existing Ingress-only policies. To turn egress on, list the external dependencies of each component, add them as `extraRules` or egress `allowedNamespaces`, and then set `global.networkPolicy.egress.enabled: true`. The policies keep their names and are updated in place.
 
 ## What is and isn't isolated
 
