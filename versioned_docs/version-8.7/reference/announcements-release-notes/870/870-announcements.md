@@ -57,6 +57,7 @@ The following key changes were also released as part of an 8.7.x patch release.
 | [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)  |
 | [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core       | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                   |
 | [8.7.33](https://github.com/camunda/camunda/releases/tag/8.7.33-optimize) | Optimize   | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                       |
+| 8.7.30                                                                    | Web Modeler | Breaking change | [Git sync rejects Git provider hosts on private networks by default](#git-sync-private-ip-addresses)             |
 | [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)          | Core       | Regression      | [Multi-instance sub-process output mapping variable scope regression](#multi-instance-output-mapping-regression) |
 | [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)          | Core       | Regression      | [Output mapping behavior change for object variables](#output-mapping-behavior-change)                           |
 | [8.7.28](https://github.com/camunda/connectors/releases/tag/8.7.28)       | Connectors | Breaking change | [Intrinsic function allow-list](#connector-intrinsic-function-allow-list)                                        |
@@ -244,6 +245,16 @@ Starting in Camunda 8.7.27, expired-message cleanup `MessageBatchExpireProcessor
 `zeebe.broker.experimental.engine.messages.ttlCheckerBatchLimit` defaults to `100`.
 
 **Action:** If you previously tuned `ttlCheckerBatchLimit` down (for example, to `10`) on an earlier patch to avoid latency peaks, revalidate it after upgrading to 8.7.27 or later. Increasing it (for example, to `500`) reduces the number of restart-scans needed to drain a backlog and restores expected throughput.
+
+### Git sync rejects Git provider hosts on private networks by default <span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span> {#git-sync-private-ip-addresses}
+
+Starting with Camunda 8.7.30, Git sync in Web Modeler rejects Git provider URLs that resolve to private, loopback, or link-local IP addresses. Git sync requests to these hosts fail with a `400 Bad Request` error.
+
+This affects Self-Managed installations that sync with a self-hosted GitLab or GitHub instance on a private network. If you set the Java proxy properties `http.proxyHost`, `https.proxyHost`, or `socksProxyHost`, the proxy resolves hostnames and the connect-time check is disabled. Hostname protection then depends on the egress rules of your proxy.
+
+**Action:** If your Git provider runs on a private network, set `CAMUNDA_MODELER_GITSYNC_ALLOWPRIVATEIPADDRESS` to `true` before you upgrade.
+
+[Git sync configuration](/self-managed/modeler/web-modeler/configuration/configuration.md#git-sync)
 
 ### Deploy diagram change <span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span> {#web-modeler-deploy-diagram-change}
 

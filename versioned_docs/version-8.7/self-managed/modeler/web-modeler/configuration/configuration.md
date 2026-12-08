@@ -144,14 +144,15 @@ Refer to the [advanced SSL configuration guide](./ssl.md) for additional details
 
 ### Git Sync
 
-Web Modeler supports syncing files via [Git Sync](../../../../components/modeler/web-modeler/git-sync.md). You need to provide the base url for you provider if you are using a self-hosted GitLab or GitHub instance.
+Web Modeler supports syncing files via [Git Sync](../../../../components/modeler/web-modeler/git-sync.md). You need to provide the base url for you provider if you are using a self-hosted GitLab or GitHub instance. By default, Git sync rejects provider URLs that resolve to private, loopback, or link-local IP addresses. If your self-hosted provider runs on a private network, set the environment variable `CAMUNDA_MODELER_GITSYNC_ALLOWPRIVATEIPADDRESS` to `true`.
 
-| Provider      | Environment variable                      | Description                                                                                                                   | Default value               |
-| ------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| All providers | `CAMUNDA_MODELER_GITSYNC_MAXFILES`        | Maximum number of allowed files for sync operations.                                                                          | `50`                        |
-| All providers | `CAMUNDA_MODELER_GITSYNC_MAXINMEMORYSIZE` | Maximum memory size that can be processed by calls to the Git provider. This limits the maximum file size that can be synced. | `4MB`                       |
-| GitHub        | `CAMUNDA_MODELER_GITSYNC_GITHUB_BASEURL`  | The base URL of your self-hosted GitHub instance.                                                                             | `https://api.github.com`    |
-| GitLab        | `CAMUNDA_MODELER_GITSYNC_GITLAB_BASEURL`  | The base URL of your self-hosted GitLab instance.                                                                             | `https://gitlab.com/api/v4` |
+| Provider      | Environment variable                            | Description                                                                                                                                                                  | Default value               |
+| ------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| All providers | `CAMUNDA_MODELER_GITSYNC_MAXFILES`              | Maximum number of allowed files for sync operations.                                                                                                                         | `50`                        |
+| All providers | `CAMUNDA_MODELER_GITSYNC_MAXINMEMORYSIZE`       | Maximum memory size that can be processed by calls to the Git provider. This limits the maximum file size that can be synced.                                                | `4MB`                       |
+| All providers | `CAMUNDA_MODELER_GITSYNC_ALLOWPRIVATEIPADDRESS` | Allows Git sync to connect to Git provider hosts on private, loopback, or link-local IP addresses. Set to `true` if your self-hosted Git provider runs on a private network. | `false`                     |
+| GitHub        | `CAMUNDA_MODELER_GITSYNC_GITHUB_BASEURL`        | The base URL of your self-hosted GitHub instance.                                                                                                                            | `https://api.github.com`    |
+| GitLab        | `CAMUNDA_MODELER_GITSYNC_GITLAB_BASEURL`        | The base URL of your self-hosted GitLab instance.                                                                                                                            | `https://gitlab.com/api/v4` |
 
 ## Configuration of the `webapp` component
 
