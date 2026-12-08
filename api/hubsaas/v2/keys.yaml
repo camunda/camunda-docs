@@ -21,6 +21,20 @@ components:
       x-semantic-type: CatalogAssetKey
       example: 1e8f0c3a-5b6d-4f2e-9c1a-2d3e4f5a6b7c
 
+    CredentialKey:
+      description: System-generated key for a credential.
+      type: string
+      format: CredentialKey
+      x-semantic-type: CredentialKey
+      example: 7d2e4a1b-9c3f-4e8a-b5d6-0f1e2a3b4c5d
+
+    EnvironmentKey:
+      description: System-generated key for an environment.
+      type: string
+      format: EnvironmentKey
+      x-semantic-type: EnvironmentKey
+      example: 3f1c2b9e-5a7d-4e8f-9c0b-1a2d3e4f5a6b
+
     FileKey:
       description: System-generated key for a file.
       type: string
