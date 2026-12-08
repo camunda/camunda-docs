@@ -128,7 +128,7 @@ The default configuration is not exploitable. In the default `extended` query mo
 
 An installation is only exposed if the query mode is changed to `simple`, for example in the JDBC URL or through datasource properties.
 
-Installations that use Elasticsearch, OpenSearch, or another relational database are not affected. Optimize is not affected.
+Installations that use Elasticsearch, OpenSearch, or another relational database are not affected. Optimize is not affected. Camunda 8 SaaS is not affected.
 
 ### How to determine if the installation is affected
 
