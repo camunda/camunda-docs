@@ -104,7 +104,7 @@ The result contains the `placeId` variable with the ID of the place:
 
 ```json
 {
-  "placeId": "place....."
+  "placeId": "ChIJrTLr-GyuEmsRBfy61i59si0"
 }
 ```
 
