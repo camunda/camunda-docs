@@ -65,9 +65,20 @@ The **Google Sheets connector** supports three methods for authentication and au
 - A refresh token.
 - A service account key. Available from Camunda 8.11.
 
+To authenticate with a service account key, take the following steps:
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a service account and a JSON key for it. Refer to the [Google documentation](https://cloud.google.com/iam/docs/keys-create-delete) to find out more.
+2. Store the full content of the JSON key as a secret in your cluster. For example, `GSHEETS_SERVICE_ACCOUNT_KEY`.
+3. Share each spreadsheet the connector must access with the email address of the service account (the `client_email` value in the key file). Use the **Editor** role for operations that change the spreadsheet.
+4. In the **Authentication** section, set **Type** to **Service account key**, and set **Service account key (JSON)** to the secret. For example, `{{secrets.GSHEETS_SERVICE_ACCOUNT_KEY}}`.
+
+The connector requests the access scope it needs and renews its access token automatically. You can also select **Service account key** in a reusable Google credential.
+
 Google supports multiple ways to obtain a bearer token and a refresh token. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) for current instructions, or see the following examples.
 
 ##### Example 1: Obtain a JWT bearer token with a service account
+
+Use this approach only if you need a bearer token. To authenticate with a service account directly, use a service account key instead.
 
 :::danger
 The following code snippet is for demonstration purposes only and must not be used for real production systems due to
@@ -210,6 +221,8 @@ The result contains the following fields:
 | :--------------- | :--------------------------------------------- |
 | `spreadsheetId`  | The ID of the new spreadsheet.                 |
 | `spreadsheetUrl` | The human-readable URL of the new spreadsheet. |
+
+The **Create spreadsheet** operation does not work with a service account key. Google rejects the request with `403 The caller does not have permission`. Use a bearer token or refresh token for this operation, or create the spreadsheet yourself and share it with the service account.
 
 ### Create worksheet
 

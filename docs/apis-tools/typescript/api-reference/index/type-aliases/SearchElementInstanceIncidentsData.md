@@ -13,10 +13,10 @@ type SearchElementInstanceIncidentsData = object;
 
 ## Properties
 
-### body
+### body?
 
 ```ts
-body: IncidentSearchQuery;
+body?: IncidentSearchQuery;
 ```
 
 ---

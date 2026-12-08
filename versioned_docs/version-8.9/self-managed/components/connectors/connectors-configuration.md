@@ -749,11 +749,9 @@ To configure the truststore, use the following environment variables:
 
 ## Multi-tenancy
 
-The Connector Runtime supports multiple tenants for inbound and outbound connectors. These are configurable in [Orchestration Cluster Admin](/components/admin/tenant.md).
+The Connector Runtime supports multiple [logical tenants](/self-managed/concepts/multi-tenancy/logical-tenants.md) for inbound and outbound connectors. You can configure logical tenants in [Orchestration Cluster Admin](/components/admin/tenant.md).
 
-A single Connector Runtime can serve a single tenant or can be configured to serve
-multiple tenants. By default, the runtime uses the tenant ID `<default>` for all
-Zeebe-related operations like handling jobs and publishing messages.
+A single Connector Runtime can serve one or more logical tenants. By default, it uses the tenant ID `<default>` for all Zeebe-related operations, such as handling jobs and publishing messages.
 
 :::info
 Support for **outbound connectors** with multiple tenants requires a dedicated

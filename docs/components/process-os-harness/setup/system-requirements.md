@@ -9,6 +9,7 @@ keywords:
     "system requirements",
     "Claude Code",
     "Copilot CLI",
+    "OpenCode",
     "bundle",
     "c8ctl",
   ]
@@ -52,7 +53,7 @@ ProcessOS Harness drives an AI coding agent to do the work of re-engineering.
 
 | Aspect          | Supported                                                                                                                                     |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| AI coding agent | Currently supported are **Claude Code CLI** and **GitHub Copilot CLI**, each installed as a [bundles](#processos-bundles).                    |
+| AI coding agent | Currently supported are **Claude Code CLI**, **GitHub Copilot CLI**, and **OpenCode**, each installed as a [bundle](#processos-bundles).      |
 | AI platform     | Platforms such as Amazon Bedrock, Azure OpenAI, and Ollama, where the coding agent supports them.                                             |
 | Models          | Models natively used by a supported coding agent. Anthropic Claude models are tested the most, with Opus or smarter alternatives recommended. |
 

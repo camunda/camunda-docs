@@ -12,7 +12,7 @@ mdx:
 ### \_\_raw
 
 ```ts
-__raw: Record<string, string | undefined>;
+__raw: Record<string, string | Secret | undefined>;
 ```
 
 ---
@@ -32,7 +32,7 @@ basic?: object;
 ##### basic.password?
 
 ```ts
-password?: string;
+password?: Secret;
 ```
 
 ##### basic.username?
@@ -189,6 +189,28 @@ maxDelayMs: number;
 
 ---
 
+### jobCommandRetry
+
+```ts
+jobCommandRetry: object;
+```
+
+Job-command retry rule for unfenced failJob/throwJobError (issue #744).
+
+#### leaseMarginMs
+
+```ts
+leaseMarginMs: number;
+```
+
+#### unfencedFailAndError
+
+```ts
+unfencedFailAndError: "off" | "within-lease";
+```
+
+---
+
 ### logLevel
 
 ```ts
@@ -230,13 +252,13 @@ certPath?: string;
 #### key?
 
 ```ts
-key?: string;
+key?: Secret;
 ```
 
 #### keyPassphrase?
 
 ```ts
-keyPassphrase?: string;
+keyPassphrase?: Secret;
 ```
 
 #### keyPath?
@@ -268,7 +290,7 @@ clientId?: string;
 #### clientSecret?
 
 ```ts
-clientSecret?: string;
+clientSecret?: Secret;
 ```
 
 #### grantType

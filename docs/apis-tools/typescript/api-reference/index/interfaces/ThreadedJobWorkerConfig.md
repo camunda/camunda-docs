@@ -77,6 +77,17 @@ Zod schema for variables in the activated job
 
 ---
 
+### jobCommandRetry?
+
+```ts
+jobCommandRetry?: Partial<JobCommandRetryConfig>;
+```
+
+Job-command retry rule for this worker; overrides the client config. See
+[JobWorkerConfig.jobCommandRetry](JobWorkerConfig.md#jobcommandretry).
+
+---
+
 ### jobTimeoutMs?
 
 ```ts
