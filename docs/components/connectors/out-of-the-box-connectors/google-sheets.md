@@ -94,8 +94,8 @@ that prints the JWT token in the terminal:
 import google.auth
 import google.auth.transport.requests
 from google.oauth2 import service_account
-# Scopes required to execute 'create' endpoind with Google Sheets API
-SCOPES = ['https://www.googleapis.com/auth/drive', 'https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/drive.appdata']
+# Scope required by the connector
+SCOPES = ['https://www.googleapis.com/auth/drive']
 # File with keys
 SERVICE_ACCOUNT_FILE = 'google-service-account-creds.json'
 credentials = service_account.Credentials.from_service_account_file(SERVICE_ACCOUNT_FILE, scopes=SCOPES)
@@ -364,8 +364,7 @@ place, worksheet index should be set as **1**.
 
 ### What is a row index?
 
-Row index is the unique identifier for each row in some worksheet, which is used both for reading and writing operations
-with row. This index is defined to the left of the row.
+The row index is the row number shown to the left of each row in Google Sheets. Unlike the worksheet index, the start and end indexes, and the column numeric index, the row index starts from **1**, so the first row of the worksheet is row 1. Use it to read a row with **Get row by index** or to write to a row with **Create row**.
 
 ### How can I define which column will be deleted?
 
