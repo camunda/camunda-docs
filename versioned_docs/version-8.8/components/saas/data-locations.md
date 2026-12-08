@@ -92,18 +92,24 @@ You can choose a [region](regions.md) in **GCP** or **AWS**. Each [Orchestration
 
 :::
 
-## REST connector (traffic routing)
+<a id="rest-connector-traffic-routing"></a>
 
-For security reasons, REST API requests made by the [REST connector](/components/connectors/protocol/rest.md) are all routed through a dedicated HTTPS proxy hosted by Camunda in the EU. The REST connector uses either an AWS or a GCP-hosted HTTPS proxy, depending on your chosen Orchestration Cluster cloud provider.
+## Connector traffic routing
 
-As a customer, you can either use the Camunda‑hosted REST connector, or [host your own connector runtime](/components/connectors/custom-built-connectors/host-custom-connector.md) (hybrid mode) to keep traffic in your chosen location.
+For security reasons, the outbound HTTP requests of the following connectors are all routed through a dedicated proxy hosted by Camunda in the EU. These connectors use either an AWS or a GCP-hosted proxy, depending on your chosen Orchestration Cluster cloud provider.
 
-| Host location                                                                   | Data handled                                                                                                                                                                                                    | Personal data processing                                                                                                  |
-| :------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
-| <ul><li>Belgium, EU (GCP clusters)</li><li>Germany, EU (AWS clusters)</li></ul> | <p>All data uploaded to Camunda in an Orchestration Cluster and processed specifically by the REST API Connector.</p><p>Use of the REST API Connector is optional, and depends on the customers’ workflows.</p> | Dependent on the data you send to Camunda in an Orchestration Cluster. Camunda does not process personal data by default. |
+- [REST connector](/components/connectors/protocol/rest.md), and the connectors built on it, such as the [GraphQL connector](/components/connectors/protocol/graphql.md) and the [HTTP Polling connector](/components/connectors/protocol/polling.md)
+
+The proxy forwards requests without storing their content. For `https://` targets, TLS runs end to end between the connector and the target service, so the proxy only sees the target host name and port. For plain `http://` targets, the proxy can see the content of the requests.
+
+As a customer, you can either use the Camunda‑hosted connectors, or [host your own connector runtime](/components/connectors/custom-built-connectors/host-custom-connector.md) (hybrid mode) to keep traffic in your chosen location.
+
+| Host location                                                                   | Data handled                                                                                                                                                                                      | Personal data processing                                                                                                  |
+| :------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------ |
+| <ul><li>Belgium, EU (GCP clusters)</li><li>Germany, EU (AWS clusters)</li></ul> | <p>All data uploaded to Camunda in an Orchestration Cluster and processed by the connectors listed above.</p><p>Use of these connectors is optional, and depends on the customers’ workflows.</p> | Dependent on the data you send to Camunda in an Orchestration Cluster. Camunda does not process personal data by default. |
 
 :::note optional
-Use of the REST connector is optional. This information only applies if you use the REST connector.
+Use of these connectors is optional. This information only applies if you use them.
 :::
 
 ## Web Modeler
