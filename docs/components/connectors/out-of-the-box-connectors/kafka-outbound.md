@@ -266,11 +266,22 @@ If any of the fields are not populated, you must configure your security method 
   metadata.cluster.check.enable=false
   ```
 
+- Schema registry properties (only if **Schema source** is **From registry**, available from 8.11):
+
+  ```
+  auto.register.schemas=false
+  use.latest.version=false
+  use.schema.id=<resolved schema ID>
+  value.subject.name.strategy=<fixed subject name strategy>
+  ```
+
+  The connector also sets the subject of the resolved schema as the fixed subject. These properties take precedence over **Additional properties**.
+
 To learn more about supported producer configurations, see the [official Kafka documentation](https://kafka.apache.org/41/configuration/producer-configs/).
 
 ### What is the precedence of client properties loading?
 
-Properties loading consists of three steps:
+Properties loading consists of three steps. If **Schema source** is **From registry**, the connector then sets the schema registry properties, which take precedence over **Additional properties**.
 
 1. Construct client properties from the BPMN diagram: authentication, bootstrap server, message properties. If selected, the **Connection credential** supplies authentication and bootstrap servers instead of the inline fields.
 2. Load miscellaneous properties.
