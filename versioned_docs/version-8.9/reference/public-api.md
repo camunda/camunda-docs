@@ -85,6 +85,12 @@ Public API components follow strict compatibility guarantees so you can upgrade 
 - **Forward-compatible**: A client can work with a _newer_ version of the Orchestration Cluster than the client version.
 - **Backward-compatible**: A client can be upgraded to a _newer_ version without requiring changes to your application code.
 
+:::note
+These guarantees apply to clients that are the same version as, or older than, the Orchestration Cluster. A client, SDK, Spring SDK, or Connectors runtime that is _newer_ than the cluster, including a newer patch version, might call endpoints, properties, or filters that the cluster doesn't support yet. The cluster rejects such requests, for example with an HTTP 400 error such as `Request property [filter.state] cannot be parsed`.
+
+The Connectors runtime is a client of the Orchestration Cluster API, so the same applies to it.
+:::
+
 ### Clients and SDKs
 
 The Camunda Java client, Spring SDK, Node.js SDK, and Camunda Process Test (CPT) are both **forward-compatible** with new releases of the Orchestration Cluster while being **backward-compatible** regarding application integration.
@@ -110,7 +116,9 @@ As REST API endpoints are part of the Orchestration Cluster itself, forward comp
 
 ### Recommended upgrade order
 
-When upgrading across minor versions, the recommended approach is:
+When upgrading to a new minor or patch version, the recommended approach is:
 
 1. **Upgrade the Orchestration Cluster first.** Forward compatibility of clients ensures your existing applications continue to work.
-2. **Upgrade your client libraries.** Backward compatibility of clients ensures no code changes are needed.
+2. **Upgrade your client libraries, SDKs, and the Connectors runtime.** Backward compatibility of clients ensures no code changes are needed.
+
+Don't run clients, SDKs, or the Connectors runtime at a higher minor or patch version than the Orchestration Cluster. For example, a client built on a later patch release might send a request property that was added in that patch, which a cluster on an earlier patch doesn't recognize.
