@@ -61,6 +61,14 @@ Select the **UiPath connector** and fill out the following properties under the 
 
 Find more information about the OAuth client credentials flow in the [RFC reference](https://www.rfc-editor.org/rfc/rfc6749#section-4.4).
 
+### Use a reusable credential
+
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the authentication details and the UiPath instance URL, organization, and tenant on each element. When you select a credential, the authentication fields and the **UiPath instance URL**, **UiPath organization**, and **UiPath tenant** fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+A UiPath credential can hold a bearer token or OAuth 2.0 client credentials.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ### Add queue item
 
 This operation allows you to create a new item and add it to a queue from UiPath Orchestrator. To execute it, take the following steps:

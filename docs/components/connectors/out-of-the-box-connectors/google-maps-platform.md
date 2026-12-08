@@ -25,6 +25,10 @@ All the mandatory and non-mandatory fields and required settings depending on th
 
 In the **Authentication** section, set the relevant API key. Refer to the [official documentation](https://cloud.google.com/docs/authentication/api-keys#create) for more information on creating an API key.
 
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the API key on each element. When you select a credential, the **API key** field is hidden, and the credential supplies it. Leave the field empty to configure authentication manually.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 :::note
 We advise you to keep your authentications and secrets data safe and avoid exposing it in the BPMN XML file by creating a secret:
 
