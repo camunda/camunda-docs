@@ -735,10 +735,11 @@ camunda:
 
 ### camunda.system.upgrade
 
-This section contains properties that control how the cluster behaves during an upgrade.
+Configure how the cluster behaves during an upgrade.
 
 | Field                        | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Example Value |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| enable-version-check         | Controls whether the version compatibility check is enforced during migration. Use this to test migration logic with snapshot or alpha versions. The default value is `true`, which means you cannot migrate to incompatible versions such as `SNAPSHOT` or `alpha`.                                                                                                                                                                                                                                                                                                        | false         |
 | behavior-version-commit-mode | Selects how the cluster commits new behavior after an upgrade. Accepted values are `automatic` (default) and `manual`. An empty or unset value means `automatic`. In 8.11, this property has no effect. You can set it before you upgrade to 8.12, where it takes effect. Set the same value on every broker. A value this version doesn't recognize is accepted and ignored. The brokers read the value at startup, so a change requires a restart. This setting can also be overridden using the environment variable `CAMUNDA_SYSTEM_UPGRADE_BEHAVIORVERSIONCOMMITMODE`. | manual        |
 
 #### YAML snippet
@@ -747,6 +748,7 @@ This section contains properties that control how the cluster behaves during an 
 camunda:
   system:
     upgrade:
+      enable-version-check: false
       behavior-version-commit-mode: manual
 ```
 
