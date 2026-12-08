@@ -1749,6 +1749,13 @@ An instruction to mock a DMN decision. See the [utilities documentation](utiliti
     <td>No</td>
     <td></td>
   </tr>
+  <tr>
+    <td>versionTag</td>
+    <td>The version tag for the deployed stub decision. Required when the business rule task uses <code>bindingType="versionTag"</code>.</td>
+    <td>string</td>
+    <td>No</td>
+    <td></td>
+  </tr>
 </tbody></table>
 
 Example:
@@ -1758,6 +1765,17 @@ Example:
   "type": "MOCK_DMN_DECISION",
   "decisionDefinitionId": "ChooseRocket",
   "decisionOutput": "Falcon Heavy"
+}
+```
+
+Example with a version tag, for a business rule task with `bindingType="versionTag"`:
+
+```json
+{
+  "type": "MOCK_DMN_DECISION",
+  "decisionDefinitionId": "ChooseRocket",
+  "decisionOutput": "Falcon Heavy",
+  "versionTag": "1.7.1"
 }
 ```
 

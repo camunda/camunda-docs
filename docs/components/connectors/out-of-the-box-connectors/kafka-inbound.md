@@ -245,6 +245,10 @@ The corresponding Avro schema to describe this message's structure is:
 
 This schema defines a structure for a record that includes a name (string), an age (integer), and emails (an array of strings), aligning with the value format of the Kafka message.
 
+### Avro unions
+
+The Kafka inbound connector doesn't use a schema to read messages, so Avro union handling applies to the [Kafka outbound connector](/components/connectors/out-of-the-box-connectors/kafka-outbound.md#avro-unions) only.
+
 ## Kafka client properties
 
 ### What mechanism is used to authenticate against Kafka?

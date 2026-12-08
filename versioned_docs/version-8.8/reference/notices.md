@@ -5,6 +5,8 @@ description: "Let's take a closer look at security notices, reporting vulnerabil
 toc_max_heading_level: 2
 ---
 
+import NoticesFilter from '@site/src/components/NoticesFilter';
+
 Camunda publishes security notices after fixes are available.
 
 :::tip Subscribe to security notices
@@ -30,6 +32,86 @@ To check whether your Helm deployment is affected:
 1. Identify the Helm chart version you are running.
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
+
+<NoticesFilter>
+
+## Browse security notices
+
+Search or filter security notices to find those that affect your components and versions. Notices are listed newest first.
+
+</NoticesFilter>
+
+## Notice 107
+
+### Publication date
+
+December 3, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe and Operate (8.7 and earlier)
+- Camunda Optimize
+- Camunda Connectors
+
+### Impact
+
+When Camunda parsed a BPMN or DMN model, it followed the schema location hints (`xsi:schemaLocation`) in the model and downloaded the schemas they pointed to. This allowed server-side request forgery (SSRF):
+
+- A user who can deploy a model could make the Orchestration Cluster (or Zeebe) send HTTP GET requests to any address it can reach, including internal services. If an internal service answers without authentication, an attacker could read data from it this way.
+- A user with access to Optimize could make Optimize send such requests. Optimize doesn't return anything from the responses.
+
+The requests are plain GET requests without custom headers. The vulnerability doesn't allow code execution.
+
+This issue affects Camunda 8 SaaS and Self-Managed.
+
+Camunda found no sign of exploitation on Camunda 8 SaaS, in its logs or in the models deployed to its clusters. Camunda is not aware of any exploitation on Self-Managed.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.12, ≤ 8.9.30, ≤ 8.8.48, or 8.11.0-alpha1
+- Camunda Zeebe and Operate ≤ 8.7.46 or ≤ 8.6.43
+- Camunda Optimize ≤ 8.7.32 or ≤ 8.6.30. Optimize 8.8 and later has the same versions as the Orchestration Cluster.
+- Camunda Connectors ≤ 8.10.10, ≤ 8.9.24, ≤ 8.8.31, ≤ 8.7.36, or ≤ 8.6.40
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster and Optimize 8.10.13, 8.9.31, 8.8.49, 8.11.0-alpha2
+- Camunda Zeebe and Operate 8.7.47, 8.6.44
+- Camunda Optimize 8.7.33, 8.6.31
+- Camunda Connectors 8.10.11, 8.9.25, 8.8.32, 8.7.37, 8.6.41
+
+With the fix, Camunda ignores schema location hints and validates models only against the schemas bundled with Camunda. By default, Camunda no longer downloads anything while it parses a model.
+
+This is a breaking change. Camunda no longer uses the schemas that a model's schema location hints point to. A model that relied on such a schema, for example for default values of attributes it leaves out, can be rejected or behave differently after the update. If Camunda can't read such a model after the update, the partition that holds it fails. Restarting alone doesn't recover the partition, and Camunda 8.8 and later don't support downgrading to an earlier patch version.
+
+Before you update, check deployed models whose `xsi:schemaLocation` hints point to a schema they rely on. Hints for the BPMN namespace, or to the official OMG schemas, are safe. To find models that would fail, deploy them to a test installation that runs the fixed version.
+
+For each affected model, change it so that it no longer relies on the hinted schema, and deploy it as a new version. Migrate the running instances of the old version, or let them complete. Then delete the old version.
+
+If you can't fix the models before you update, enable the setting that makes Camunda follow schema location hints before you update, for the Orchestration Cluster (or Zeebe) and for Optimize. This brings the vulnerability back for the whole installation. Disable it again once you've deleted the old versions.
+
+If a partition fails or Optimize stops importing process definitions after the update, enable the setting for that component and restart it. The partition or Optimize then recovers. Then fix the models as described above, and disable the setting again.
+
+The setting covers only BPMN. A DMN model that relied on a hinted schema doesn't stop a partition: Camunda rejects its deployment, and evaluating it raises an incident. Fix such a model and deploy it again.
+
+The setting is `camunda.security.bpmn.follow-schema-location-hints` in 8.8 and later. For its name in 8.6 and 8.7, and for Optimize, see the [Zeebe broker configuration](https://unsupported.docs.camunda.io/8.7/docs/self-managed/zeebe-deployment/configuration/broker-config/#zeebebrokerexperimentalenginebpmn) and the [Optimize configuration](/self-managed/components/optimize/configuration/system-configuration-platform-8.md).
+
+On Camunda 8 SaaS, contact Camunda Support to get the setting enabled for a cluster.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+On Camunda 8 SaaS, the fix is in generations 8.7+gen46, 8.8+gen49, 8.9+gen31, and 8.10+gen12. Clusters on 8.8 and later with automatic patch updates received it on December 3, 2026. Update your other clusters in Console.
+
+**Interim mitigation**:
+
+- Restrict who can deploy models and who can access Optimize.
+- Use network policies or egress filtering to block the Orchestration Cluster, Zeebe, Operate, Optimize, and Connectors from reaching internal services they don't need.
+- Require authentication on internal services, such as Elasticsearch and OpenSearch.
 
 ## Notice 106
 
@@ -698,6 +780,10 @@ If you can't upgrade immediately:
 
 Disabling evaluation does not protect the BPMN-error callback described in Notice 93.
 
+### Credits {#notice-95-credits}
+
+Camunda thanks [Aspandiyar Kurman](https://aspandos.com) for responsibly disclosing this vulnerability.
+
 ## Notice 94
 
 ### Publication date
@@ -729,6 +815,10 @@ Upgrade to [RPA worker 1.3.3](https://github.com/camunda/rpa-worker/releases/tag
 The patched worker validates exact Host authorities, including ports, and requires authentication for privileged API requests. Additional authorities for intentional remote deployments must be explicitly configured. Host validation complements authentication and network restrictions; it does not replace them.
 
 If you can't upgrade immediately, disable local evaluation when it is not needed, stop development workers when they are not in use, and avoid browsing untrusted websites from an account running a worker. These measures reduce exposure but do not correct the missing checks. Network restrictions remain necessary but do not alone resolve browser-mediated loopback access. Browser local-network protections provide defense in depth, not a substitute for upgrading.
+
+### Credits {#notice-94-credits}
+
+Camunda thanks [Aspandiyar Kurman](https://aspandos.com) for responsibly disclosing this vulnerability.
 
 ## Notice 93
 
@@ -763,6 +853,10 @@ The patched worker requires a separate short-lived credential for each script ex
 The updated `Camunda` Python library sends execution credentials automatically. Upgrade the worker and its Python runtime together; older libraries cannot authenticate callbacks to an upgraded worker. Static runtimes must include the updated library.
 
 If you can't upgrade immediately, prevent untrusted access to the worker API through loopback binding, firewalls, and container network restrictions. Production jobs do not require a published container HTTP port. Restrict the worker's cluster permissions to those required by its tasks. Do not disable runtime callbacks as a workaround, because doing so breaks script functionality.
+
+### Credits {#notice-93-credits}
+
+Camunda thanks [Aspandiyar Kurman](https://aspandos.com) for responsibly disclosing this vulnerability.
 
 ## Notice 92
 
@@ -2714,7 +2808,7 @@ Camunda has provided the following releases which contain the fix:
 
 ### Publication date
 
-Apr 7, 2026
+April 7, 2026
 
 ### Products affected
 
@@ -2757,7 +2851,7 @@ The fix was deployed to Web Modeler SaaS on March 23, 2026, 17:26 CET.
 
 ### Publication date
 
-Mar 09, 2026
+March 9, 2026
 
 ### Products affected
 
@@ -2783,7 +2877,7 @@ Camunda has provided the following releases which contain the fix:
 
 ### Publication date
 
-Mar 9, 2026
+March 9, 2026
 
 ### Products affected
 
@@ -2811,7 +2905,7 @@ This issue does not affect Web Modeler SaaS.
 
 ### Publication date
 
-Feb 23, 2026
+February 23, 2026
 
 ### Products affected
 
@@ -2839,7 +2933,7 @@ Camunda has released the **C7 to C8 Migration Tooling 0.2.1**, which includes th
 
 ### Publication date
 
-Feb 10, 2026
+February 10, 2026
 
 ### Products affected
 
@@ -2867,7 +2961,7 @@ The fix was deployed to Web Modeler SaaS on February 2, 2026, 15:15 CET.
 
 ### Publication date
 
-Jan 8, 2026
+January 8, 2026
 
 ### Products affected
 
@@ -2923,7 +3017,7 @@ Camunda has provided the following releases which contain the fix:
 
 ### Publication date
 
-December 03, 2025
+December 3, 2025
 
 ### Products affected
 
@@ -2992,7 +3086,7 @@ The version of the MSSQL JDBC driver `com.microsoft.sqlserver:mssql-jdbc` used b
 
 ### How to determine if the installation is affected
 
-You are using Web Modeler Self-Managed version &lt;= 8.8.1 and Microsoft SQL Server as database vendor.
+You are using Web Modeler Self-Managed version ≤ 8.8.1 and Microsoft SQL Server as database vendor.
 
 ### Solution
 
@@ -3090,7 +3184,7 @@ The fix was deployed to Web Modeler SaaS on October 14, 2025, 14:26 CET.
 
 ### Publication date
 
-October 7th, 2025
+October 7, 2025
 
 ### Products affected
 
@@ -3683,15 +3777,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 10
 
-### Publication Date:
+### Publication date
 
 November 10, 2022
 
-### Products affected:
+### Products affected
 
 Tasklist
 
-### Impact:
+### Impact
 
 The Tasklist Docker image contain an OpenSSL version 3.0.2 for which the following CVEs have been published:
 
@@ -3713,15 +3807,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 9
 
-### Publication Date:
+### Publication date
 
 April 11, 2022
 
-### Products affected:
+### Products affected
 
 Zeebe, Operate, Tasklist, IAM
 
-### Impact:
+### Impact
 
 Zeebe, Operate, Tasklist and IAM are using the Spring framework for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2022-22965
 
@@ -3740,15 +3834,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 8
 
-### Publication Date:
+### Publication date
 
 December 31, 2021
 
-### Products affected:
+### Products affected
 
 Zeebe, Operate, Tasklist
 
-### Impact:
+### Impact
 
 Zeebe, Operate and Tasklist bundle log4j-core for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-44832.
 At this point, Camunda is not aware of any specific attack vector in Zeebe, Operate or Tasklist allowing attackers to exploit the vulnerability but recommends applying fixes as mentioned in the Solution section below.
@@ -3766,15 +3860,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 7
 
-### Publication Date:
+### Publication date
 
 December 31, 2021
 
-### Products affected:
+### Products affected
 
 IAM
 
-### Impact:
+### Impact
 
 IAM bundles log4j libraries for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-44832.
 Specifically, IAM bundles log4j-api and log4j-to-slf4j. However, IAM does not bundle the log4j-core library which contains the vulnerability referred to by the CVE. As a result, Camunda does not consider IAM to be affected by the vulnerability. Still, Camunda recommends applying fixes as mentioned in the Solution section below.
@@ -3791,15 +3885,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 6
 
-### Publication Date:
+### Publication date
 
 December 22, 2021
 
-### Products affected:
+### Products affected
 
 Zeebe, Operate, Tasklist
 
-### Impact:
+### Impact
 
 Zeebe, Operate and Tasklist bundle log4j-core for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-45105.
 At this point, Camunda is not aware of any specific attack vector in Zeebe, Operate or Tasklist allowing attackers to exploit the vulnerability but recommends applying fixes as mentioned in the Solution section below.
@@ -3817,15 +3911,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 5
 
-### Publication Date:
+### Publication date
 
 December 22, 2021
 
-### Products affected:
+### Products affected
 
 IAM
 
-### Impact:
+### Impact
 
 IAM bundles log4j libraries for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-45105.
 Specifically, IAM bundles log4j-api and log4j-to-slf4j. However, IAM does not bundle the log4j-core library which contains the vulnerability referred to by the CVE. As a result, Camunda does not consider IAM to be affected by the vulnerability. Still, Camunda recommends applying fixes as mentioned in the Solution section below.
@@ -3845,15 +3939,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 4
 
-### Publication Date:
+### Publication date
 
 December 17, 2021
 
-### Products affected:
+### Products affected
 
 Zeebe, Operate, Tasklist
 
-### Impact:
+### Impact
 
 Zeebe, Operate and Tasklist bundle log4j-core for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-45046.
 At this point, Camunda is not aware of any specific attack vector in Zeebe, Operate or Tasklist allowing attackers to exploit the vulnerability but recommends applying fixes as mentioned in the Solution section below.
@@ -3871,15 +3965,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 3
 
-### Publication Date:
+### Publication date
 
 December 17, 2021
 
-### Products affected:
+### Products affected
 
 IAM
 
-### Impact:
+### Impact
 
 IAM bundles log4j libraries for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-45046.
 Specifically, IAM bundles log4j-api and log4j-to-slf4j. However, IAM does not bundle the log4j-core library which contains the vulnerability referred to by the CVE. As a result, Camunda does not consider IAM to be affected by the vulnerability. Still, Camunda recommends applying fixes as mentioned in the Solution section below.
@@ -3899,15 +3993,15 @@ Camunda has provided the following releases which contain a fix
 
 ## Notice 2
 
-### Publication Date:
+### Publication date
 
 December 14, 2021
 
-### Products affected:
+### Products affected
 
 Zeebe, Operate, Tasklist
 
-### Impact:
+### Impact
 
 Zeebe, Operate and Tasklist bundle log4j-core for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-44228.
 At this point, Camunda is not aware of any specific attack vector in Zeebe, Operate or Tasklist allowing attackers to exploit the vulnerability but recommends applying fixes as mentioned in the Solution section below.
@@ -3927,15 +4021,15 @@ Apply the patches mentioned above or set the JVM option `-Dlog4j2.formatMsgNoLoo
 
 ## Notice 1
 
-### Publication Date:
+### Publication date
 
 December 14, 2021
 
-### Products affected:
+### Products affected
 
 IAM
 
-### Impact:
+### Impact
 
 IAM bundles log4j libraries for which the following CVE has been published: https://nvd.nist.gov/vuln/detail/CVE-2021-44228.
 Specifically, IAM bundles log4j-api and log4j-to-slf4j. However, IAM does not bundle the log4j-core library which contains the vulnerability referred to by the CVE. As a result, Camunda does not consider IAM to be affected by the vulnerability.

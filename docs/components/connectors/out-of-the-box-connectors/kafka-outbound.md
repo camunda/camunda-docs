@@ -7,6 +7,7 @@ description: Produce messages to Apache Kafka topics from your BPMN process.
 
 import OutboundConnectorBasics from '../../../components/react-components/\_connector-outbound-basics.md'
 import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
+import KafkaAvroUnions from '../../../components/react-components/\_kafka-avro-unions.md'
 
 Use the Kafka outbound connector to produce messages to a topic in [Apache Kafka](https://kafka.apache.org/) from your BPMN process.
 
@@ -204,6 +205,12 @@ A matching Kafka message uses the following values:
     "emails": ["johndoe@example.com"]
   }
   ```
+
+### Avro unions
+
+This section describes how the Kafka outbound connector handles Avro unions. For changes compared to earlier versions, see the [8.11 release announcements](/reference/announcements-release-notes/8110/8110-announcements.md#kafka-producer-avro-union-record-selection).
+
+<KafkaAvroUnions />
 
 ## Kafka client properties
 

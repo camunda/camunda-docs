@@ -62,6 +62,12 @@ RewriteRule ^(docs/.+?)/?$ /$1.md [L]
 SetEnvIf Request_URI "^/docs/" DOCS_PATH
 Header append Vary Accept env=DOCS_PATH
 
+# Keep the generated Markdown copies out of search indexes so they do not
+# compete with the HTML pages. noindex does not block fetching by agents.
+<FilesMatch "\.md$">
+  Header set X-Robots-Tag "noindex"
+</FilesMatch>
+
 # workaround for 404 with trailing slashes https://github.com/camunda-cloud/camunda-cloud-documentation/issues/403
 RewriteRule ^(.*\.(yaml|bpmn|xml|png|jpeg|jpg|yml|pdf|svg|graphqls|diff))/$ /$1 [R=301,L]
 

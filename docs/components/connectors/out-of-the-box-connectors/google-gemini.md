@@ -21,7 +21,7 @@ The connector supports system instructions, grounding with a Vertex AI data stor
 To use the **Google Gemini connector**, you need:
 
 - A Google Cloud project with access to Vertex AI. You enter the project ID and region in the connector.
-- Credentials for Google Cloud: a short-lived JWT bearer token, or an OAuth client ID, client secret, and refresh token. See [Google authentication types](#google-authentication-types).
+- Credentials for Google Cloud: the JSON key of a service account, a short-lived JWT bearer token, or an OAuth client ID, client secret, and refresh token. See [Google authentication types](#google-authentication-types).
 - (Optional) A Vertex AI data store, if you want to use grounding.
 
 :::note
@@ -37,25 +37,40 @@ See [managing secrets](/components/saas/clusters/manage-secrets.md).
 
 Select a reusable Google credential, or choose an authentication type and enter the authentication details on the element.
 
-| Property          | Type          | Required                                     | Description                                                                                                                                                                                                                                                                             | Example                            |
-| :---------------- | :------------ | :------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------- |
-| Google credential | Configuration | No                                           | A reusable Google credential. Available from Camunda 8.11. If you select a credential, it supplies the authentication details and the **Type** property and the properties below are hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                                    |
-| Type              | Dropdown      | Yes, if no **Google credential** is selected | The authentication type: **Bearer token** or **Refresh token**. The default is **Refresh token**. See [Google authentication types](#google-authentication-types).                                                                                                                      |                                    |
-| Bearer token      | String        | Yes, if **Type** is **Bearer token**         | A short-lived JWT bearer token with access to Vertex AI.                                                                                                                                                                                                                                | `{{secrets.GOOGLE_BEARER_TOKEN}}`  |
-| Client ID         | String        | Yes, if **Type** is **Refresh token**        | The client ID of your OAuth client.                                                                                                                                                                                                                                                     |                                    |
-| Client secret     | String        | Yes, if **Type** is **Refresh token**        | The client secret of your OAuth client.                                                                                                                                                                                                                                                 | `{{secrets.GOOGLE_CLIENT_SECRET}}` |
-| Refresh token     | String        | Yes, if **Type** is **Refresh token**        | The refresh token of your OAuth client.                                                                                                                                                                                                                                                 | `{{secrets.GOOGLE_REFRESH_TOKEN}}` |
+| Property                   | Type          | Required                                     | Description                                                                                                                                                                                                                                                                             | Example                                  |
+| :------------------------- | :------------ | :------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------- |
+| Google credential          | Configuration | No                                           | A reusable Google credential. Available from Camunda 8.11. If you select a credential, it supplies the authentication details and the **Type** property and the properties below are hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                                          |
+| Type                       | Dropdown      | Yes, if no **Google credential** is selected | The authentication type: **Service account key**, **Bearer token**, or **Refresh token**. The default is **Refresh token**. See [Google authentication types](#google-authentication-types).                                                                                            |                                          |
+| Service account key (JSON) | String        | Yes, if **Type** is **Service account key**  | The full JSON key of a Google service account. Available from Camunda 8.11.0-alpha2.                                                                                                                                                                                                    | `{{secrets.GEMINI_SERVICE_ACCOUNT_KEY}}` |
+| Bearer token               | String        | Yes, if **Type** is **Bearer token**         | A short-lived JWT bearer token with access to Vertex AI.                                                                                                                                                                                                                                | `{{secrets.GOOGLE_BEARER_TOKEN}}`        |
+| Client ID                  | String        | Yes, if **Type** is **Refresh token**        | The client ID of your OAuth client.                                                                                                                                                                                                                                                     |                                          |
+| Client secret              | String        | Yes, if **Type** is **Refresh token**        | The client secret of your OAuth client.                                                                                                                                                                                                                                                 | `{{secrets.GOOGLE_CLIENT_SECRET}}`       |
+| Refresh token              | String        | Yes, if **Type** is **Refresh token**        | The refresh token of your OAuth client.                                                                                                                                                                                                                                                 | `{{secrets.GOOGLE_REFRESH_TOKEN}}`       |
 
 #### Google authentication types
 
-The **Google Gemini connector** supports two methods for authentication and authorization:
+The **Google Gemini connector** supports three methods for authentication and authorization:
 
+- The JSON key of a service account.
 - A short-lived JWT bearer token.
 - A refresh token.
 
 Google supports multiple ways to obtain both types of token. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) for current instructions, or see the following examples.
 
+##### Service account key
+
+Starting from version 8.11.0-alpha2, you can authenticate with the JSON key of a Google service account. The connector renews its access token automatically, so the credentials do not expire after an hour and no manual token step is needed.
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a service account and a JSON key for it. Refer to the [Google documentation](https://cloud.google.com/iam/docs/keys-create-delete) to find out more.
+2. Give the service account an IAM role on the project that allows it to call Vertex AI, such as **Vertex AI User** (`roles/aiplatform.user`).
+3. Store the full content of the JSON key as a secret in your cluster. For example, `GEMINI_SERVICE_ACCOUNT_KEY`.
+4. In the **Authentication** section, set **Type** to **Service account key**, and set **Service account key (JSON)** to the secret. For example, `{{secrets.GEMINI_SERVICE_ACCOUNT_KEY}}`.
+
+You can also select **Service account key** in a reusable Google credential.
+
 ##### Example 1: Obtain a JWT bearer token with a service account
+
+Use this approach only if you need a bearer token. To authenticate with a service account directly, use the [service account key](#service-account-key) instead.
 
 :::danger
 The following code snippet is for demonstration purposes only and must not be used for real production systems due to security concerns.
