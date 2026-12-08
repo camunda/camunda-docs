@@ -1721,5 +1721,75 @@
       "region": "DeleteUser",
       "label": "Delete user"
     }
+  ],
+  "addClock": [
+    {
+      "file": "clock.php",
+      "region": "AddClock",
+      "label": "Advance internal clock (alpha)"
+    }
+  ],
+  "getClock": [
+    {
+      "file": "clock.php",
+      "region": "GetClock",
+      "label": "Get internal clock (alpha)"
+    }
+  ],
+  "lookupUserTask": [
+    {
+      "file": "user_task.php",
+      "region": "LookupUserTask",
+      "label": "Look up user task"
+    }
+  ],
+  "suspendProcessDefinitions": [
+    {
+      "file": "process_definition.php",
+      "region": "SuspendProcessDefinitions",
+      "label": "Suspend process definitions"
+    }
+  ],
+  "resumeProcessDefinitions": [
+    {
+      "file": "process_definition.php",
+      "region": "ResumeProcessDefinitions",
+      "label": "Resume process definitions"
+    }
+  ],
+  "activateProbes": [
+    {
+      "file": "probe.php",
+      "region": "ActivateProbes",
+      "label": "Activate probes"
+    }
+  ],
+  "answerProbe": [
+    {
+      "file": "probe.php",
+      "region": "AnswerProbe",
+      "label": "Answer a probe"
+    }
+  ],
+  "createProbe": [
+    {
+      "file": "probe.php",
+      "region": "CreateProbe",
+      "label": "Create a probe"
+    }
+  ],
+  "searchVariableHistory": [
+    {
+      "file": "variable.php",
+      "region": "SearchVariableHistory",
+      "label": "Search variable history"
+    }
+  ],
+  "getVariableHistoryItem": [
+    {
+      "file": "variable.php",
+      "region": "GetVariableHistoryItem",
+      "label": "Get variable history item"
+    }
   ]
 }

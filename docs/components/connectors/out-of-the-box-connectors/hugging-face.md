@@ -28,6 +28,10 @@ To work with the **Hugging Face connector**, fill all mandatory fields.
 
 Fill the **Hugging Face API key** field with a valid Hugging Face API key.
 
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the API key on each element. When you select a credential, the **Hugging Face API key** field is hidden, and the credential supplies it. Leave the field empty to configure authentication manually.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ### Create a new connector secret
 
 Keep your **API key** safe and avoid exposing it in the BPMN `xml` file by creating a secret:

@@ -59,9 +59,7 @@ For full exporter configuration and retention options, see [Zeebe Elasticsearch 
 | -------------------------------------------------------- | ------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `orchestration.history.waitPeriodBeforeArchiving`        | string  | `1h`                                     | Grace period before archiving completed processes. Processes finished within this window are not yet archived.                                                                                         |
 | `orchestration.history.rolloverInterval`                 | string  | `1d`                                     | Time range for creating dated indices (for example, `1d` creates daily indices).                                                                                                                       |
-| `orchestration.history.rolloverBatchSize`                | integer | `500`                                    | Maximum number of process instances selected for archiving per run. Defaults to 500 when `archiveByIdEnabled` is `true`, and 100 when `false`.                                                         |
-| `orchestration.history.archiveByIdEnabled`               | boolean | `true`                                   | When `true`, archiving moves documents in small, targeted batches.                                                                                                                                     |
-| `orchestration.history.reindexBatchSize`                 | integer | `2500`                                   | Number of individual Elasticsearch/OpenSearch documents archived in each targeted batch when `archiveByIdEnabled` is `true`.                                                                           |
+| `orchestration.history.rolloverBatchSize`                | integer | `100`                                    | Maximum number of process instances in each archiver run. On 8.8.29+, set it to `500` or higher.                                                                                                       |
 | `orchestration.history.elsRolloverDateFormat`            | string  | `date`                                   | Date format for historical indices in Java DateTimeFormatter syntax                                                                                                                                    |
 | `orchestration.history.delayBetweenRuns`                 | integer | `2000`                                   | Millisecond interval between archiver runs                                                                                                                                                             |
 | `orchestration.history.maxDelayBetweenRuns`              | integer | `60000`                                  | Maximum millisecond interval between archiver runs due to failure backoffs                                                                                                                             |
@@ -70,6 +68,8 @@ For full exporter configuration and retention options, see [Zeebe Elasticsearch 
 | `orchestration.history.retention.policyName`             | string  | `camunda-history-retention-policy`       | Name of the ILM/ISM policy for historical data                                                                                                                                                         |
 | `orchestration.history.retention.usageMetricsMinimumAge` | string  | `730d`                                   | Retention period for usage metrics indices (2 years by default)                                                                                                                                        |
 | `orchestration.history.retention.usageMetricsPolicyName` | string  | `camunda-usage-metrics-retention-policy` | Name of the ILM/ISM policy for usage metrics                                                                                                                                                           |
+
+The chart has no values for `archiveByIdEnabled` and `reindexBatchSize`. Set them with `orchestration.configuration` or `orchestration.extraConfiguration`, as described in [application configs](./application-configs.md). The [Camunda Exporter history options](/self-managed/components/orchestration-cluster/zeebe/exporters/camunda-exporter.md?configuration=history#options) list the option names. For the patches that support `archiveByIdEnabled`, see [archive by ID](/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md#archive-by-id).
 
 ### Performance
 
@@ -115,8 +115,6 @@ orchestration:
     waitPeriodBeforeArchiving: 1h
     rolloverInterval: 1d
     rolloverBatchSize: 500
-    archiveByIdEnabled: true
-    reindexBatchSize: 2500
     elsRolloverDateFormat: date
     delayBetweenRuns: 2000
     maxDelayBetweenRuns: 60000
