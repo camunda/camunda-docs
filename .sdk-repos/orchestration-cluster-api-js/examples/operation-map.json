@@ -1010,6 +1010,13 @@
       "label": "Search variable history"
     }
   ],
+  "getVariableHistoryItem": [
+    {
+      "file": "extended-operations.ts",
+      "region": "GetVariableHistoryItem",
+      "label": "Get a variable history item"
+    }
+  ],
   "getElementInstance": [
     {
       "file": "extended-operations.ts",

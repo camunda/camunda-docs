@@ -20,11 +20,24 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
   };
   config: {
      __raw: {
-      [key: string]: string | undefined;
+      [key: string]:
+        | string
+        | {
+        [toPrimitive](...a): string;
+        reveal(...a): string;
+        toJSON(...a): string;
+        toString(...a): string;
+      }
+        | undefined;
      };
      auth: {
         basic?: {
-           password?: string;
+           password?: {
+              [toPrimitive](...a): string;
+              reveal(...a): string;
+              toJSON(...a): string;
+              toString(...a): string;
+           };
            username?: string;
         };
         strategy: AuthStrategy;
@@ -54,20 +67,39 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
         maxAttempts: number;
         maxDelayMs: number;
      };
+     jobCommandRetry: {
+        leaseMarginMs: number;
+        unfencedFailAndError: "off" | "within-lease";
+     };
      logLevel: "trace" | "error" | "silent" | "warn" | "info" | "debug";
      mtls?: {
         ca?: string;
         caPath?: string;
         cert?: string;
         certPath?: string;
-        key?: string;
-        keyPassphrase?: string;
+        key?: {
+           [toPrimitive](...a): string;
+           reveal(...a): string;
+           toJSON(...a): string;
+           toString(...a): string;
+        };
+        keyPassphrase?: {
+           [toPrimitive](...a): string;
+           reveal(...a): string;
+           toJSON(...a): string;
+           toString(...a): string;
+        };
         keyPath?: string;
      };
      oauth: {
         cacheDir?: string;
         clientId?: string;
-        clientSecret?: string;
+        clientSecret?: {
+           [toPrimitive](...a): string;
+           reveal(...a): string;
+           toJSON(...a): string;
+           toString(...a): string;
+        };
         grantType: string;
         oauthUrl: string;
         retry: {
@@ -707,11 +739,24 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
   }>;
   getConfig(...a): {
      __raw: {
-      [key: string]: string | undefined;
+      [key: string]:
+        | string
+        | {
+        [toPrimitive](...a): string;
+        reveal(...a): string;
+        toJSON(...a): string;
+        toString(...a): string;
+      }
+        | undefined;
      };
      auth: {
         basic?: {
-           password?: string;
+           password?: {
+              [toPrimitive](...a): string;
+              reveal(...a): string;
+              toJSON(...a): string;
+              toString(...a): string;
+           };
            username?: string;
         };
         strategy: AuthStrategy;
@@ -741,20 +786,39 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
         maxAttempts: number;
         maxDelayMs: number;
      };
+     jobCommandRetry: {
+        leaseMarginMs: number;
+        unfencedFailAndError: "off" | "within-lease";
+     };
      logLevel: "trace" | "error" | "silent" | "warn" | "info" | "debug";
      mtls?: {
         ca?: string;
         caPath?: string;
         cert?: string;
         certPath?: string;
-        key?: string;
-        keyPassphrase?: string;
+        key?: {
+           [toPrimitive](...a): string;
+           reveal(...a): string;
+           toJSON(...a): string;
+           toString(...a): string;
+        };
+        keyPassphrase?: {
+           [toPrimitive](...a): string;
+           reveal(...a): string;
+           toJSON(...a): string;
+           toString(...a): string;
+        };
         keyPath?: string;
      };
      oauth: {
         cacheDir?: string;
         clientId?: string;
-        clientSecret?: string;
+        clientSecret?: {
+           [toPrimitive](...a): string;
+           reveal(...a): string;
+           toJSON(...a): string;
+           toString(...a): string;
+        };
         grantType: string;
         oauthUrl: string;
         retry: {
@@ -1405,6 +1469,42 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      tenantId: string;
      value: string;
      variableKey: string;
+  }>;
+  getVariableHistoryItem(...a): CancelablePromise<{
+     actorId: string | null;
+     actorType: VariableHistoryItemActorTypeEnum;
+     agentElementId:   | {
+      [key: number]: string;
+        __brand: "ElementId";
+      }
+        | null;
+     elementId:   | {
+      [key: number]: string;
+        __brand: "ElementId";
+      }
+        | null;
+     elementInstanceKey:   | {
+      [key: number]: string;
+        __brand: "ElementInstanceKey";
+      }
+        | null;
+     name: string;
+     operationType: VariableHistoryItemOperationTypeEnum;
+     processDefinitionId: string;
+     processDefinitionKey: string;
+     processInstanceKey: string;
+     rootProcessInstanceKey:   | {
+      [key: number]: string;
+        __brand: "ProcessInstanceKey";
+      }
+        | null;
+     scopeKey: string;
+     tenantId: string;
+     timestamp: string;
+     value: string;
+     variableHistoryItemKey: string;
+     variableKey: string;
+     variableOperationType: VariableHistoryItemVariableOperationTypeEnum;
   }>;
   getWorkers(...a): any[];
   listHistoryBackups(...a): CancelablePromise<object[]>;
@@ -2538,11 +2638,24 @@ signatures), matching the runtime wrappers the constructor installs.
 \};
 `config`: \{
 `__raw`: \{
-\[`key`: `string`\]: `string` \| `undefined`;
+\[`key`: `string`\]:
+\| `string`
+\| \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\}
+\| `undefined`;
 \};
 `auth`: \{
 `basic?`: \{
-`password?`: `string`;
+`password?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
 `username?`: `string`;
 \};
 `strategy`: [`AuthStrategy`](../type-aliases/AuthStrategy.md);
@@ -2572,20 +2685,39 @@ signatures), matching the runtime wrappers the constructor installs.
 `maxAttempts`: `number`;
 `maxDelayMs`: `number`;
 \};
+`jobCommandRetry`: \{
+`leaseMarginMs`: `number`;
+`unfencedFailAndError`: `"off"` \| `"within-lease"`;
+\};
 `logLevel`: `"trace"` \| `"error"` \| `"silent"` \| `"warn"` \| `"info"` \| `"debug"`;
 `mtls?`: \{
 `ca?`: `string`;
 `caPath?`: `string`;
 `cert?`: `string`;
 `certPath?`: `string`;
-`key?`: `string`;
-`keyPassphrase?`: `string`;
+`key?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
+`keyPassphrase?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
 `keyPath?`: `string`;
 \};
 `oauth`: \{
 `cacheDir?`: `string`;
 `clientId?`: `string`;
-`clientSecret?`: `string`;
+`clientSecret?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
 `grantType`: `string`;
 `oauthUrl`: `string`;
 `retry`: \{
@@ -3225,11 +3357,24 @@ signatures), matching the runtime wrappers the constructor installs.
 \}\>;
 `getConfig`(...`a`): \{
 `__raw`: \{
-\[`key`: `string`\]: `string` \| `undefined`;
+\[`key`: `string`\]:
+\| `string`
+\| \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\}
+\| `undefined`;
 \};
 `auth`: \{
 `basic?`: \{
-`password?`: `string`;
+`password?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
 `username?`: `string`;
 \};
 `strategy`: [`AuthStrategy`](../type-aliases/AuthStrategy.md);
@@ -3259,20 +3404,39 @@ signatures), matching the runtime wrappers the constructor installs.
 `maxAttempts`: `number`;
 `maxDelayMs`: `number`;
 \};
+`jobCommandRetry`: \{
+`leaseMarginMs`: `number`;
+`unfencedFailAndError`: `"off"` \| `"within-lease"`;
+\};
 `logLevel`: `"trace"` \| `"error"` \| `"silent"` \| `"warn"` \| `"info"` \| `"debug"`;
 `mtls?`: \{
 `ca?`: `string`;
 `caPath?`: `string`;
 `cert?`: `string`;
 `certPath?`: `string`;
-`key?`: `string`;
-`keyPassphrase?`: `string`;
+`key?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
+`keyPassphrase?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
 `keyPath?`: `string`;
 \};
 `oauth`: \{
 `cacheDir?`: `string`;
 `clientId?`: `string`;
-`clientSecret?`: `string`;
+`clientSecret?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
 `grantType`: `string`;
 `oauthUrl`: `string`;
 `retry`: \{
@@ -3923,6 +4087,42 @@ signatures), matching the runtime wrappers the constructor installs.
 `tenantId`: `string`;
 `value`: `string`;
 `variableKey`: `string`;
+\}\>;
+`getVariableHistoryItem`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<\{
+`actorId`: `string` \| `null`;
+`actorType`: [`VariableHistoryItemActorTypeEnum`](../type-aliases/VariableHistoryItemActorTypeEnum.md);
+`agentElementId`: \| \{
+\[`key`: `number`\]: `string`;
+`__brand`: `"ElementId"`;
+\}
+\| `null`;
+`elementId`: \| \{
+\[`key`: `number`\]: `string`;
+`__brand`: `"ElementId"`;
+\}
+\| `null`;
+`elementInstanceKey`: \| \{
+\[`key`: `number`\]: `string`;
+`__brand`: `"ElementInstanceKey"`;
+\}
+\| `null`;
+`name`: `string`;
+`operationType`: [`VariableHistoryItemOperationTypeEnum`](../type-aliases/VariableHistoryItemOperationTypeEnum.md);
+`processDefinitionId`: `string`;
+`processDefinitionKey`: `string`;
+`processInstanceKey`: `string`;
+`rootProcessInstanceKey`: \| \{
+\[`key`: `number`\]: `string`;
+`__brand`: `"ProcessInstanceKey"`;
+\}
+\| `null`;
+`scopeKey`: `string`;
+`tenantId`: `string`;
+`timestamp`: `string`;
+`value`: `string`;
+`variableHistoryItemKey`: `string`;
+`variableKey`: `string`;
+`variableOperationType`: [`VariableHistoryItemVariableOperationTypeEnum`](../type-aliases/VariableHistoryItemVariableOperationTypeEnum.md);
 \}\>;
 `getWorkers`(...`a`): `any`[];
 `listHistoryBackups`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<`object`[]\>;
