@@ -256,6 +256,18 @@ async function updateReleaseNotesFile(filePath, releases) {
       return false;
     }
 
+    // Expect exactly one pair of placeholder tags. With more than one pair,
+    // every block would receive the full list and the links would be duplicated
+    // on the published page.
+    const placeholderCount = content.split(CONFIG.releaseLinksTag).length - 1;
+    if (placeholderCount !== 2) {
+      console.error(
+        `❌ Skipping ${filePath}: Expected exactly 2 release links placeholders (${CONFIG.releaseLinksTag}), found ${placeholderCount}`
+      );
+      process.exitCode = 1;
+      return false;
+    }
+
     // Generate the latest changelog links for this version
     const newChangelogLinks = generateChangelogLinks(releases, version);
 
@@ -263,10 +275,9 @@ async function updateReleaseNotesFile(filePath, releases) {
       // Create the content to replace the placeholder with
       const replacementContent = `${CONFIG.releaseLinksTag}\n${newChangelogLinks}\n${CONFIG.releaseLinksTag}`;
 
-      // Use regex to find and replace content between placeholder tags
+      // Use regex to find and replace the content between the placeholder tags
       const placeholderRegex = new RegExp(
-        `${CONFIG.releaseLinksTag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]*?${CONFIG.releaseLinksTag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
-        "g"
+        `${CONFIG.releaseLinksTag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]*?${CONFIG.releaseLinksTag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`
       );
 
       const updatedContent = content.replace(
