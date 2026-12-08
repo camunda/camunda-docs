@@ -49,7 +49,11 @@ Load the plugin into c8ctl from its Git repository:
 c8ctl load plugin --from https://github.com/camunda/c8ctl-plugin-csap-cli
 ```
 
-To select a specific branch or tag, append `#` and the branch or tag name to the repository URL.
+To load the plugin from a specific branch or tag, append `#` and the branch or tag name to the repository URL. For example, to load the plugin from the `main` branch:
+
+```bash
+c8ctl load plugin --from https://github.com/camunda/c8ctl-plugin-csap-cli#main
+```
 
 To verify the installation, run `c8ctl help`. The `csap-setup` command appears under **Plugin Commands**. To manage the plugin afterward, see [extend c8ctl with plugins](/apis-tools/c8ctl/plugins.md#manage-plugins).
 
