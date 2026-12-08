@@ -58,7 +58,7 @@ const SearchableTable = () => {
   const connectors = [
     {
       name: "AI Agent",
-      description: "Integrate Large Language Models (LLMs) with AI agents.",
+      description: "Integrate large language models (LLMs) with AI agents.",
       type: "Outbound",
       link: "../agentic-ai-aiagent",
       image: AiagentImg,
@@ -517,7 +517,7 @@ const SearchableTable = () => {
     {
       name: "Vector database",
       description:
-        "Embed, store, and retrieve Large Language Model (LLM) embeddings.",
+        "Embed, store, and retrieve large language model (LLM) embeddings.",
       type: "Outbound",
       link: "../embeddings-vector-db/",
       image: VectorImg,
