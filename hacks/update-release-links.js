@@ -262,7 +262,7 @@ async function updateReleaseNotesFile(filePath, releases) {
     const placeholderCount = content.split(CONFIG.releaseLinksTag).length - 1;
     if (placeholderCount !== 2) {
       console.error(
-        `❌ Skipping ${filePath}: Expected exactly 2 release links placeholders (${CONFIG.releaseLinksTag}), found ${placeholderCount}`
+        `Skipping ${filePath}: Expected exactly 2 release links placeholders (${CONFIG.releaseLinksTag}), found ${placeholderCount}`
       );
       process.exitCode = 1;
       return false;
