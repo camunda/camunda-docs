@@ -159,15 +159,15 @@ To migrate from `ZeebeClient`, see [REST vs gRPC selection](/apis-tools/migratio
 
 If any of these limitations affect you, use gRPC for job activation, or work around them as follows:
 
-| Limitation                              | Effect                                                                                                                                      | Mitigation                                                                                                                                               |
-| :-------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Long polls can outlive a closed client  | The gateway doesn't detect the closed connection, so the request can still activate jobs. They stay locked until their job timeout elapses. | Use gRPC for job activation, or disable long polling for REST job activation.                                                                            |
-| Client-side response size isn't limited | Jobs from all partitions are combined into one response, which can be several times the maximum message size.                               | Lower `maxJobsActive` and use `fetchVariables` to fetch only what the handler needs.                                                                     |
-| Higher broker CPU under load            | REST uses about 10 to 15% more broker CPU than gRPC at the same load.                                                                       | Size your brokers with headroom. See [Protocol: REST or gRPC](/components/best-practices/architecture/sizing-your-environment.md#protocol-rest-or-grpc). |
+| Limitation                              | Effect                                                                                                                                                                                  | Mitigation                                                                           |
+| :-------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| Long polls can outlive a closed client  | The gateway doesn't detect the closed connection, so the request can still activate jobs. They stay locked until their job timeout elapses.                                             | Use gRPC for job activation, or disable long polling for REST job activation.        |
+| Client-side response size isn't limited | Jobs from all partitions are combined into one response, which can be several times the maximum message size.                                                                           | Lower `maxJobsActive` and use `fetchVariables` to fetch only what the handler needs. |
+| Higher broker CPU under load            | REST typically uses more broker CPU than gRPC at the same load. See [Protocol: REST or gRPC](/components/best-practices/architecture/sizing-your-environment.md#protocol-rest-or-grpc). | Size your brokers with headroom.                                                     |
 
 ## Deployment and network considerations
 
-gRPC needs HTTP/2 end to end, its own port and ingress, and its own TLS settings. REST needs none of these.
+gRPC needs HTTP/2 end to end, its own port and Ingress, and its own TLS settings. REST needs none of these.
 
 - **Protocol:** REST works over HTTP/1.1 or HTTP/2. gRPC requires HTTP/2 through every proxy and load balancer between the client and the gateway.
 - **Ports:** REST listens on 8080. gRPC listens on 26500.

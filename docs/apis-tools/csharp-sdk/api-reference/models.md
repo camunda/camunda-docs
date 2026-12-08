@@ -7,7 +7,7 @@ mdx:
 
 # Models
 
-Request and response model classes (767 types).
+Request and response model classes (770 types).
 
 ## Quick Reference
 
@@ -146,7 +146,7 @@ Request and response model classes (767 types).
 - [AuthorizationSearchQuery](#authorizationsearchquery) — AuthorizationSearchQuery
 - [AuthorizationSearchQuerySortRequest](#authorizationsearchquerysortrequest) — AuthorizationSearchQuerySortRequest
 - [AuthorizationSearchResult](#authorizationsearchresult) — AuthorizationSearchResult
-- [BackpressureState](#backpressurestate)
+- [BackpressureState](#backpressurestate) — A snapshot of the client's adaptive backpressure gate
 - [BackupId](#backupid) — The id of the backup
 - [BackupIdPrefix](#backupidprefix) — A prefix of a backup id, followed by a single '*' as a wildcard, matching any backup id starting with the given prefix
 - [BackupInfo](#backupinfo) — Detailed status of a runtime backup
@@ -415,6 +415,8 @@ Request and response model classes (767 types).
 - [JobActivationResult](#jobactivationresult) — The list of activated jobs
 - [JobBatchUpdateRequest](#jobbatchupdaterequest) — The filter and changeset for a batch job update operation
 - [JobChangeset](#jobchangeset) — JSON object with changed job attribute values
+- [JobCommandRetryConfig](#jobcommandretryconfig) — Client-level job-command retry settings
+- [JobCommandRetryOptions](#jobcommandretryoptions) — Per-worker override of `JobCommandRetryConfig`
 - [JobCompletionRequest](#jobcompletionrequest) — JobCompletionRequest
 - [JobErrorRequest](#joberrorrequest) — JobErrorRequest
 - [JobErrorStatisticsFilter](#joberrorstatisticsfilter) — Job error statistics search filter
@@ -618,7 +620,7 @@ Request and response model classes (767 types).
 - [RestoreRequest](#restorerequest) — Describes a restore request
 - [RestoreStatusResponse](#restorestatusresponse) — The status of the restore that is currently in progress
 - [ResumeProcessInstanceRequest](#resumeprocessinstancerequest) — ResumeProcessInstanceRequest
-- [RetryDecision](#retrydecision)
+- [RetryDecision](#retrydecision) — A retry classification: whether a failure is retryable, and why
 - [RoleClientResult](#roleclientresult) — RoleClientResult
 - [RoleClientSearchQueryRequest](#roleclientsearchqueryrequest) — RoleClientSearchQueryRequest
 - [RoleClientSearchQuerySortRequest](#roleclientsearchquerysortrequest) — RoleClientSearchQuerySortRequest
@@ -753,6 +755,7 @@ Request and response model classes (767 types).
 - [VariableHistoryItemKeyFilterProperty](#variablehistoryitemkeyfilterproperty) — VariableHistoryItemKey property with full advanced search capabilities
 - [VariableHistoryItemOperationTypeExactMatch](#variablehistoryitemoperationtypeexactmatch) — Matches the value exactly
 - [VariableHistoryItemOperationTypeFilterProperty](#variablehistoryitemoperationtypefilterproperty) — VariableHistoryItemOperationTypeEnum property with full advanced search capabilities
+- [VariableHistoryItemResult](#variablehistoryitemresult) — Variable history item response
 - [VariableHistoryItemResultBase](#variablehistoryitemresultbase) — Variable history item response base
 - [VariableHistoryItemSearchQuery](#variablehistoryitemsearchquery) — Variable history item search query request
 - [VariableHistoryItemSearchQueryResult](#variablehistoryitemsearchqueryresult) — Variable history item search query response
@@ -2978,15 +2981,17 @@ public sealed class AuthorizationSearchResult
 
 ## BackpressureState
 
+A snapshot of the client's adaptive backpressure gate.
+
 ```csharp
 public sealed class BackpressureState
 ```
 
-| Property      | Type              | Description |
-| ------------- | ----------------- | ----------- |
-| `Severity`    | `String`          |             |
-| `PermitsMax`  | `Nullable<Int32>` |             |
-| `Consecutive` | `Int32`           |             |
+| Property      | Type              | Description                                                                                            |
+| ------------- | ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `Severity`    | `String`          | `healthy`, `soft` or `severe`.                                                                         |
+| `PermitsMax`  | `Nullable<Int32>` | The current concurrency cap, or null when nothing caps requests (unlimited, observe-only or disabled). |
+| `Consecutive` | `Int32`           | Consecutive backpressure signals since the gate last became healthy.                                   |
 
 ## BackupId
 
@@ -4490,16 +4495,16 @@ CreateProcessInstanceResult
 public sealed class CreateProcessInstanceResult
 ```
 
-| Property                   | Type                   | Description                                                                                                                                            |
-| -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ProcessDefinitionId`      | `ProcessDefinitionId`  | The BPMN process id of the process definition which was used to create the process. instance                                                           |
-| `ProcessDefinitionVersion` | `Int32`                | The version of the process definition which was used to create the process instance.                                                                   |
-| `TenantId`                 | `TenantId`             | The tenant id of the created process instance.                                                                                                         |
-| `Variables`                | `Object`               | All the variables visible in the root scope.                                                                                                           |
-| `ProcessDefinitionKey`     | `ProcessDefinitionKey` | The key of the process definition which was used to create the process instance.                                                                       |
-| `ProcessInstanceKey`       | `ProcessInstanceKey`   | The unique identifier of the created process instance; to be used wherever a request needs a process instance key (e.g. CancelProcessInstanceRequest). |
-| `Tags`                     | `List<Tag>`            | List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.                                               |
-| `BusinessId`               | `Nullable<BusinessId>` | Business id as provided on creation.                                                                                                                   |
+| Property                   | Type                   | Description                                                                                                                                                                                                 |
+| -------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ProcessDefinitionId`      | `ProcessDefinitionId`  | The BPMN process id of the process definition which was used to create the process. instance                                                                                                                |
+| `ProcessDefinitionVersion` | `Int32`                | The version of the process definition which was used to create the process instance.                                                                                                                        |
+| `TenantId`                 | `TenantId`             | The tenant id of the created process instance.                                                                                                                                                              |
+| `Variables`                | `Object`               | The result variables of the process instance. Only filled when the request sets `awaitCompletion` to `true`; otherwise this is an empty object. Use `fetchVariables` to limit which variables are returned. |
+| `ProcessDefinitionKey`     | `ProcessDefinitionKey` | The key of the process definition which was used to create the process instance.                                                                                                                            |
+| `ProcessInstanceKey`       | `ProcessInstanceKey`   | The unique identifier of the created process instance; to be used wherever a request needs a process instance key (e.g. CancelProcessInstanceRequest).                                                      |
+| `Tags`                     | `List<Tag>`            | List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.                                                                                                    |
+| `BusinessId`               | `Nullable<BusinessId>` | Business id as provided on creation.                                                                                                                                                                        |
 
 ## CursorBackwardPagination
 
@@ -6939,6 +6944,32 @@ public sealed class JobChangeset
 | `Retries`  | `Nullable<Int32>` | The new number of retries for the job.                                |
 | `Timeout`  | `Nullable<Int64>` | The new timeout for the job in milliseconds.                          |
 | `Priority` | `Nullable<Int32>` | The new priority for the job. Higher values indicate higher priority. |
+
+## JobCommandRetryConfig
+
+Client-level job-command retry settings. Hydrated from `CAMUNDA_JOB_COMMAND_RETRY_UNFENCED` (`off` | `within-lease`) and `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS` (default 2000), or from `JobCommandRetry:UnfencedFailAndError` / `JobCommandRetry:LeaseMarginMs` in explicit config. A job worker can override both with `JobWorkerConfig.JobCommandRetry`.
+
+```csharp
+public sealed class JobCommandRetryConfig
+```
+
+| Property               | Type                      | Description                                                                                                           |
+| ---------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `UnfencedFailAndError` | `UnfencedJobCommandRetry` | Retry of unfenced `failJob`/`throwError` after an unknown outcome. Default `UnfencedJobCommandRetry.Off`.             |
+| `LeaseMarginMs`        | `Int32`                   | Safety margin (ms) before the job deadline at which `UnfencedJobCommandRetry.WithinLease` retries stop. Default 2000. |
+
+## JobCommandRetryOptions
+
+Per-worker override of `JobCommandRetryConfig`. A `null` property falls back to the client value (explicit config, then environment, then default).
+
+```csharp
+public sealed class JobCommandRetryOptions
+```
+
+| Property               | Type                                | Description                                                             |
+| ---------------------- | ----------------------------------- | ----------------------------------------------------------------------- |
+| `UnfencedFailAndError` | `Nullable<UnfencedJobCommandRetry>` | Overrides `JobCommandRetryConfig.UnfencedFailAndError` for this worker. |
+| `LeaseMarginMs`        | `Nullable<Int32>`                   | Overrides `JobCommandRetryConfig.LeaseMarginMs` for this worker.        |
 
 ## JobCompletionRequest
 
@@ -9943,6 +9974,8 @@ public sealed class ResumeProcessInstanceRequest
 
 ## RetryDecision
 
+A retry classification: whether a failure is retryable, and why.
+
 ```csharp
 public readonly record struct RetryDecision : IEquatable<RetryDecision>
 ```
@@ -11403,6 +11436,7 @@ public sealed class UserTaskFilter
 | `UserTaskKey`              | `Nullable<UserTaskKey>`              | The key for this user task.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `ProcessDefinitionKey`     | `ProcessDefinitionKeyFilterProperty` | The key of the process definition.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `ProcessInstanceKey`       | `ProcessInstanceKeyFilterProperty`   | The key of the process instance.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `RootProcessInstanceKey`   | `ProcessInstanceKeyFilterProperty`   | The key of the root process instance. The root process instance is the top-level ancestor in the process instance hierarchy. Filters user tasks belonging to a specific call hierarchy, including user tasks of called process instances. User tasks created before version 8.9 do not have a root process instance key and are not matched by this filter.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `ElementInstanceKey`       | `Nullable<ElementInstanceKey>`       | The key of the element instance.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `Tags`                     | `List<Tag>`                          | List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `Or`                       | `List<UserTaskFilterFields>`         | Defines a list of alternative filter groups combined using OR logic. Each object in the array is evaluated independently, and the filter matches if any one of them is satisfied. Top-level fields and the `$or` clause are combined using AND logic — meaning: (top-level filters) AND (any of the `$or` filters) must match. <br> <em>Example:</em> `json {   "assignee": "user1",   "$or": [     { "candidateGroup": "groupA" },     { "candidateUser": "user2" }   ] } ` This matches user tasks that: <ul style="padding-left: 20px; margin-left: 20px;"> <li style="list-style-type: disc;">are assigned to <em>user1</em></li> <li style="list-style-type: disc;">and match either: <ul style="padding-left: 20px; margin-left: 20px;"> <li style="list-style-type: circle;"><code>candidateGroup</code> is <em>groupA</em>, or</li> <li style="list-style-type: circle;"><code>candidateUser</code> is <em>user2</em></li> </ul> </li> </ul> <br> <p>Note: Using complex <code>$or</code> conditions may impact performance, use with caution in high-volume environments. |
@@ -11415,30 +11449,31 @@ User task filter fields.
 public sealed class UserTaskFilterFields
 ```
 
-| Property                   | Type                                 | Description                                                                                                                                                                                                   |
-| -------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `State`                    | `UserTaskStateFilterProperty`        | The user task state.                                                                                                                                                                                          |
-| `IsSuspended`              | `Nullable<Boolean>`                  | Whether the user task is suspended because its owning process instance is suspended.                                                                                                                          |
-| `Assignee`                 | `StringFilterProperty`               | The assignee of the user task.                                                                                                                                                                                |
-| `BusinessId`               | `StringFilterProperty`               | The business ID of the owning process instance the user task belongs to. This only works for user tasks created with 8.10 and onwards. Tasks from prior versions don't contain this data and cannot be found. |
-| `Priority`                 | `IntegerFilterProperty`              | The priority of the user task.                                                                                                                                                                                |
-| `ElementId`                | `Nullable<ElementId>`                | The element ID of the user task.                                                                                                                                                                              |
-| `Name`                     | `StringFilterProperty`               | The task name. This only works for data created with 8.8 and onwards. Instances from prior versions don't contain this data and cannot be found.                                                              |
-| `CandidateGroup`           | `StringFilterProperty`               | The candidate group for this user task.                                                                                                                                                                       |
-| `CandidateUser`            | `StringFilterProperty`               | The candidate user for this user task.                                                                                                                                                                        |
-| `TenantId`                 | `StringFilterProperty`               | Tenant ID of this user task.                                                                                                                                                                                  |
-| `ProcessDefinitionId`      | `ProcessDefinitionIdFilterProperty`  | The ID of the process definition.                                                                                                                                                                             |
-| `CreationDate`             | `DateTimeFilterProperty`             | The user task creation date.                                                                                                                                                                                  |
-| `CompletionDate`           | `DateTimeFilterProperty`             | The user task completion date.                                                                                                                                                                                |
-| `FollowUpDate`             | `DateTimeFilterProperty`             | The user task follow-up date.                                                                                                                                                                                 |
-| `DueDate`                  | `DateTimeFilterProperty`             | The user task due date.                                                                                                                                                                                       |
-| `ProcessInstanceVariables` | `List<VariableValueFilterProperty>`  | The variables of the process instance.                                                                                                                                                                        |
-| `LocalVariables`           | `List<VariableValueFilterProperty>`  | The local variables of the user task.                                                                                                                                                                         |
-| `UserTaskKey`              | `Nullable<UserTaskKey>`              | The key for this user task.                                                                                                                                                                                   |
-| `ProcessDefinitionKey`     | `ProcessDefinitionKeyFilterProperty` | The key of the process definition.                                                                                                                                                                            |
-| `ProcessInstanceKey`       | `ProcessInstanceKeyFilterProperty`   | The key of the process instance.                                                                                                                                                                              |
-| `ElementInstanceKey`       | `Nullable<ElementInstanceKey>`       | The key of the element instance.                                                                                                                                                                              |
-| `Tags`                     | `List<Tag>`                          | List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.                                                                                                      |
+| Property                   | Type                                 | Description                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `State`                    | `UserTaskStateFilterProperty`        | The user task state.                                                                                                                                                                                                                                                                                                                                        |
+| `IsSuspended`              | `Nullable<Boolean>`                  | Whether the user task is suspended because its owning process instance is suspended.                                                                                                                                                                                                                                                                        |
+| `Assignee`                 | `StringFilterProperty`               | The assignee of the user task.                                                                                                                                                                                                                                                                                                                              |
+| `BusinessId`               | `StringFilterProperty`               | The business ID of the owning process instance the user task belongs to. This only works for user tasks created with 8.10 and onwards. Tasks from prior versions don't contain this data and cannot be found.                                                                                                                                               |
+| `Priority`                 | `IntegerFilterProperty`              | The priority of the user task.                                                                                                                                                                                                                                                                                                                              |
+| `ElementId`                | `Nullable<ElementId>`                | The element ID of the user task.                                                                                                                                                                                                                                                                                                                            |
+| `Name`                     | `StringFilterProperty`               | The task name. This only works for data created with 8.8 and onwards. Instances from prior versions don't contain this data and cannot be found.                                                                                                                                                                                                            |
+| `CandidateGroup`           | `StringFilterProperty`               | The candidate group for this user task.                                                                                                                                                                                                                                                                                                                     |
+| `CandidateUser`            | `StringFilterProperty`               | The candidate user for this user task.                                                                                                                                                                                                                                                                                                                      |
+| `TenantId`                 | `StringFilterProperty`               | Tenant ID of this user task.                                                                                                                                                                                                                                                                                                                                |
+| `ProcessDefinitionId`      | `ProcessDefinitionIdFilterProperty`  | The ID of the process definition.                                                                                                                                                                                                                                                                                                                           |
+| `CreationDate`             | `DateTimeFilterProperty`             | The user task creation date.                                                                                                                                                                                                                                                                                                                                |
+| `CompletionDate`           | `DateTimeFilterProperty`             | The user task completion date.                                                                                                                                                                                                                                                                                                                              |
+| `FollowUpDate`             | `DateTimeFilterProperty`             | The user task follow-up date.                                                                                                                                                                                                                                                                                                                               |
+| `DueDate`                  | `DateTimeFilterProperty`             | The user task due date.                                                                                                                                                                                                                                                                                                                                     |
+| `ProcessInstanceVariables` | `List<VariableValueFilterProperty>`  | The variables of the process instance.                                                                                                                                                                                                                                                                                                                      |
+| `LocalVariables`           | `List<VariableValueFilterProperty>`  | The local variables of the user task.                                                                                                                                                                                                                                                                                                                       |
+| `UserTaskKey`              | `Nullable<UserTaskKey>`              | The key for this user task.                                                                                                                                                                                                                                                                                                                                 |
+| `ProcessDefinitionKey`     | `ProcessDefinitionKeyFilterProperty` | The key of the process definition.                                                                                                                                                                                                                                                                                                                          |
+| `ProcessInstanceKey`       | `ProcessInstanceKeyFilterProperty`   | The key of the process instance.                                                                                                                                                                                                                                                                                                                            |
+| `RootProcessInstanceKey`   | `ProcessInstanceKeyFilterProperty`   | The key of the root process instance. The root process instance is the top-level ancestor in the process instance hierarchy. Filters user tasks belonging to a specific call hierarchy, including user tasks of called process instances. User tasks created before version 8.9 do not have a root process instance key and are not matched by this filter. |
+| `ElementInstanceKey`       | `Nullable<ElementInstanceKey>`       | The key of the element instance.                                                                                                                                                                                                                                                                                                                            |
+| `Tags`                     | `List<Tag>`                          | List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.                                                                                                                                                                                                                                                    |
 
 ## UserTaskLookupRequest
 
@@ -11863,6 +11898,35 @@ public sealed class VariableHistoryItemOperationTypeFilterProperty
 | `Exists`     | `Nullable<Boolean>`                              | Checks if the current property exists.                                                                                                                                                                                                                    |
 | `In`         | `List<VariableHistoryItemOperationTypeEnum>`     | Checks if the property matches any of the provided values.                                                                                                                                                                                                |
 | `Like`       | `Nullable<LikeFilter>`                           | Checks if the property matches the provided like value. Supported wildcard characters are: * `*`: matches zero, one, or multiple characters. * `?`: matches one, single character. Wildcard characters can be escaped with backslash, for instance: `\*`. |
+
+## VariableHistoryItemResult
+
+Variable history item response.
+
+```csharp
+public sealed class VariableHistoryItemResult
+```
+
+| Property                 | Type                                           | Description                                                                                                                                                                                                                                 |
+| ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Value`                  | `String`                                       | Full value of this variable after the change.                                                                                                                                                                                               |
+| `VariableHistoryItemKey` | `VariableHistoryItemKey`                       | The unique key of this variable history item.                                                                                                                                                                                               |
+| `VariableKey`            | `VariableKey`                                  | The key of the variable this history item belongs to.                                                                                                                                                                                       |
+| `Name`                   | `String`                                       | Name of the variable.                                                                                                                                                                                                                       |
+| `ScopeKey`               | `ScopeKey`                                     | The key of the scope where this variable is directly defined. For process-level variables, this is the process instance key. For local variables, this is the key of the specific element instance where the variable is directly defined.  |
+| `ElementInstanceKey`     | `Nullable<ElementInstanceKey>`                 | The key of the element instance that caused this change, if any.                                                                                                                                                                            |
+| `ElementId`              | `Nullable<ElementId>`                          | The model-defined id of the element that caused this change, if any.                                                                                                                                                                        |
+| `ProcessInstanceKey`     | `ProcessInstanceKey`                           | The key of the process instance of this variable.                                                                                                                                                                                           |
+| `RootProcessInstanceKey` | `Nullable<ProcessInstanceKey>`                 | The key of the root process instance. The root process instance is the top-level ancestor in the process instance hierarchy. This field is only present for data belonging to process instance hierarchies created in version 8.9 or later. |
+| `ProcessDefinitionKey`   | `ProcessDefinitionKey`                         | The key of the process definition.                                                                                                                                                                                                          |
+| `ProcessDefinitionId`    | `ProcessDefinitionId`                          | The id of the process definition.                                                                                                                                                                                                           |
+| `TenantId`               | `TenantId`                                     | The tenant id of this variable.                                                                                                                                                                                                             |
+| `Timestamp`              | `DateTimeOffset`                               | The timestamp when this change occurred.                                                                                                                                                                                                    |
+| `OperationType`          | `VariableHistoryItemOperationTypeEnum`         | The type of operation that produced this variable change. Camunda can add values in later versions; clients must handle unknown values gracefully.                                                                                          |
+| `VariableOperationType`  | `VariableHistoryItemVariableOperationTypeEnum` | What wrote this variable value, for example a job completion, a script result, or a multi-instance output collection. Camunda can add values in later versions; clients must handle unknown values gracefully.                              |
+| `ActorType`              | `VariableHistoryItemActorTypeEnum`             | The type of the actor who performed the operation. Camunda can add values in later versions; clients must handle unknown values gracefully.                                                                                                 |
+| `ActorId`                | `String`                                       | The id of the user or client that caused this change, if known.                                                                                                                                                                             |
+| `AgentElementId`         | `Nullable<ElementId>`                          | The element id of the agent that caused this change, for example the element id of an ad-hoc sub-process, if any.                                                                                                                           |
 
 ## VariableHistoryItemResultBase
 

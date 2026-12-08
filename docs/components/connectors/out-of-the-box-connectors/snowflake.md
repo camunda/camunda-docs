@@ -57,7 +57,7 @@ Choose a reusable **Snowflake Authentication** credential, or enter the account 
 | Access token              | String        | Conditional | A Snowflake programmatic access token or External OAuth access token. Required if you do not select an **Authentication credential**. Use a secret to avoid exposing the token.                                                                                                              | `{{secrets.SNOWFLAKE_TOKEN}}`                    |
 | Account URL               | String        | Conditional | Your Snowflake account URL, starting with `https://`, without a path, query, or trailing slash. Required if you do not select an **Authentication credential**.                                                                                                                              | `https://myorg-myaccount.snowflakecomputing.com` |
 
-The **Snowflake Authentication** credential has the same two properties: **Account URL** and **Access token**.
+The **Snowflake Authentication** credential has the same two properties: **Account URL** and **Access token**. In the credential, **Account URL** accepts the URL or a secret reference, `camunda.secrets.NAME`. It doesn't accept a FEEL expression or the legacy `{{secrets.NAME}}` syntax.
 
 Key-pair authentication with a JSON Web Token (JWT) and the Snowflake OAuth implicit flow are not supported.
 

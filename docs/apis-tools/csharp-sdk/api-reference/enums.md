@@ -7,7 +7,7 @@ mdx:
 
 # Enums
 
-Enumeration types (118 enums).
+Enumeration types (119 enums).
 
 ## AgentDefinitionSearchQuerySortRequestField
 
@@ -163,6 +163,7 @@ The type of entity affected by the operation.
 | `USERTASK`        |             |
 | `VARIABLE`        |             |
 | `CLIENT`          |             |
+| `PROBE`           |             |
 
 ## AuditLogOperationTypeEnum
 
@@ -1477,6 +1478,15 @@ The field to sort by.
 | ---------- | ----------- |
 | `Username` |             |
 
+## UnfencedJobCommandRetry
+
+Whether job commands that are not fenced by a job lease token (`failJob` and `throwError`) are retried after an unknown outcome (HTTP 504 or another 5xx except 503, a client timeout, or a connection lost after the request was sent).
+
+| Value         | Description                                                                                                                                                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `False`       | Do not retry an unfenced `failJob`/`throwError` after an unknown outcome (default). Retry only when the command was certainly not applied (429, 503, or a connection failure before sending).                                                   |
+| `WithinLease` | Retry them, but only while this worker can still hold the job's lease: retries stop at `deadline - leaseMargin`. After that, another worker may have re-activated the job, and a late retry would fail or error-throw that worker's activation. |
+
 ## UserSearchQuerySortRequestField
 
 The field to sort by.
@@ -1587,6 +1597,7 @@ What wrote this variable value, for example a job completion, a script result, o
 | `JOBFAILURE`                      |             |
 | `JOBERROR`                        |             |
 | `EXECUTIONLISTENERCOMPLETION`     |             |
+| `TASKLISTENERCOMPLETION`          |             |
 | `MESSAGECORRELATION`              |             |
 | `SIGNALBROADCAST`                 |             |
 | `CONDITIONALEVALUATION`           |             |

@@ -979,6 +979,13 @@
       "label": "Get a variable"
     }
   ],
+  "get_variable_history_item": [
+    {
+      "file": "extended_operations.py",
+      "region": "GetVariableHistoryItem",
+      "label": "Get a variable history item"
+    }
+  ],
   "list_history_backups": [
     {
       "file": "backup.py",

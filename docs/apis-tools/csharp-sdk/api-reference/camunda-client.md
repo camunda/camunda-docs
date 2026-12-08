@@ -3744,6 +3744,54 @@ public static void CreateJobWorkerExample()
 }
 ```
 
+#### CompleteJobAsync(ActivatedJob, JobCompletionRequest?, CancellationToken)
+
+```csharp
+public Task CompleteJobAsync(ActivatedJob job, JobCompletionRequest? body = null, CancellationToken ct = default)
+```
+
+Complete an activated job. When the job was activated with a lease, its `ActivatedJob.JobLeaseToken` is sent with the command (a leased job rejects a command without it), and the job's deadline governs the job-command retry rule.
+
+| Parameter | Type                   | Description |
+| --------- | ---------------------- | ----------- |
+| `job`     | `ActivatedJob`         |             |
+| `body`    | `JobCompletionRequest` |             |
+| `ct`      | `CancellationToken`    |             |
+
+**Returns:** `Task`
+
+#### FailJobAsync(ActivatedJob, JobFailRequest?, CancellationToken)
+
+```csharp
+public Task FailJobAsync(ActivatedJob job, JobFailRequest? body = null, CancellationToken ct = default)
+```
+
+Fail an activated job. When the job was activated with a lease, its `ActivatedJob.JobLeaseToken` is sent with the command, and the job's deadline bounds `UnfencedJobCommandRetry.WithinLease` retries.
+
+| Parameter | Type                | Description |
+| --------- | ------------------- | ----------- |
+| `job`     | `ActivatedJob`      |             |
+| `body`    | `JobFailRequest`    |             |
+| `ct`      | `CancellationToken` |             |
+
+**Returns:** `Task`
+
+#### ThrowJobErrorAsync(ActivatedJob, JobErrorRequest, CancellationToken)
+
+```csharp
+public Task ThrowJobErrorAsync(ActivatedJob job, JobErrorRequest body, CancellationToken ct = default)
+```
+
+Throw a BPMN error for an activated job. When the job was activated with a lease, its `ActivatedJob.JobLeaseToken` is sent with the command, and the job's deadline bounds `UnfencedJobCommandRetry.WithinLease` retries.
+
+| Parameter | Type                | Description |
+| --------- | ------------------- | ----------- |
+| `job`     | `ActivatedJob`      |             |
+| `body`    | `JobErrorRequest`   |             |
+| `ct`      | `CancellationToken` |             |
+
+**Returns:** `Task`
+
 #### CreateJobWorker(JobWorkerConfig, Func\<ActivatedJob, CancellationToken, Task\>)
 
 ```csharp
@@ -7005,6 +7053,39 @@ public static async Task GetVariableExample(VariableKey variableKey)
 }
 ```
 
+#### GetVariableHistoryItemAsync(VariableHistoryItemKey, ConsistencyOptions\<VariableHistoryItemResult\>?, CancellationToken)
+
+```csharp
+public Task<VariableHistoryItemResult> GetVariableHistoryItemAsync(VariableHistoryItemKey variableHistoryItemKey, ConsistencyOptions<VariableHistoryItemResult>? consistency = null, CancellationToken ct = default)
+```
+
+Get variable history item
+
+Get a variable history item by its key.
+
+A variable history item records one change of a variable. Unlike the variable history search, this endpoint returns the full value of the variable after the change and doesn't truncate it.
+
+| Parameter                | Type                                            | Description |
+| ------------------------ | ----------------------------------------------- | ----------- |
+| `variableHistoryItemKey` | `VariableHistoryItemKey`                        |             |
+| `consistency`            | `ConsistencyOptions<VariableHistoryItemResult>` |             |
+| `ct`                     | `CancellationToken`                             |             |
+
+**Returns:** `Task<VariableHistoryItemResult>`
+
+**Example**
+
+```csharp
+public static async Task GetVariableHistoryItemExample(
+    VariableHistoryItemKey variableHistoryItemKey)
+{
+    using var client = CamundaClient.Create();
+
+    var result = await client.GetVariableHistoryItemAsync(variableHistoryItemKey);
+    Console.WriteLine($"{result.Timestamp}: {result.Name} = {result.Value}");
+}
+```
+
 #### SearchClusterVariablesAsync(ClusterVariableSearchQueryRequest?, bool?, ConsistencyOptions\<ClusterVariableSearchQueryResult\>?, CancellationToken)
 
 ```csharp
@@ -7769,10 +7850,10 @@ public static async Task ResolveIncidentExample(IncidentKey incidentKey)
 }
 ```
 
-#### SearchElementInstanceIncidentsAsync(ElementInstanceKey, IncidentSearchQuery, ConsistencyOptions\<IncidentSearchQueryResult\>?, CancellationToken)
+#### SearchElementInstanceIncidentsAsync(ElementInstanceKey, IncidentSearchQuery?, ConsistencyOptions\<IncidentSearchQueryResult\>?, CancellationToken)
 
 ```csharp
-public Task<IncidentSearchQueryResult> SearchElementInstanceIncidentsAsync(ElementInstanceKey elementInstanceKey, IncidentSearchQuery body, ConsistencyOptions<IncidentSearchQueryResult>? consistency = null, CancellationToken ct = default)
+public Task<IncidentSearchQueryResult> SearchElementInstanceIncidentsAsync(ElementInstanceKey elementInstanceKey, IncidentSearchQuery? body = null, ConsistencyOptions<IncidentSearchQueryResult>? consistency = null, CancellationToken ct = default)
 ```
 
 Search for incidents of a specific element instance

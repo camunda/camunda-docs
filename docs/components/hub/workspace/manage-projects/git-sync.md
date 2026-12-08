@@ -312,6 +312,8 @@ In the case of a merge conflict, select between your local Camunda Hub changes a
 
 Once the pull is complete and any merge conflicts are resolved, Camunda Hub will push its changes. The newly created snapshot is now accessible via the **View snapshot** button in the success notification.
 
+On push, Camunda Hub writes its project ID to `hub.projectId` in `camunda.json` at the Git sync root (the repository root or the configured **Repository path**). Desktop Modeler and `c8ctl` use this descriptor to recognize the local folder as a Camunda project linked to Hub. Hub does not overwrite a link to another project.
+
 ## Manage existing configurations
 
 Existing Git configurations can be edited from the gear icon beside the **Sync with \<GitProvider\>** button. Permission to update these settings are limited to **Workspace Admins**.
