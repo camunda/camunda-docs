@@ -94,6 +94,7 @@ RewriteRule ^p/administration-api-authentication/?$ /docs/apis-tools/administrat
 RewriteRule ^p/available-connectors/?$ /docs/components/connectors/out-of-the-box-connectors/available-connectors-overview/ [R=301,NE,L]
 RewriteRule ^p/cluster-auto-pause/?$ /docs/components/saas/clusters/#auto-pause [R=301,NE,L]
 RewriteRule ^p/defining-templates/?$ /docs/components/modeler/element-templates/defining-templates/ [R=301,NE,L]
+RewriteRule ^p/desktop-modeler-configuring-templates/?$ /docs/components/modeler/desktop-modeler/element-templates/configuring-templates/ [R=301,NE,L]
 RewriteRule ^p/dmn/?$ /docs/components/modeler/dmn/ [R=301,NE,L]
 RewriteRule ^p/feel-data-types/?$ /docs/components/modeler/feel/language-guide/feel-data-types/ [R=301,NE,L]
 RewriteRule ^p/feel-introduction/?$ /docs/components/modeler/feel/language-guide/feel-expressions-introduction/ [R=301,NE,L]
