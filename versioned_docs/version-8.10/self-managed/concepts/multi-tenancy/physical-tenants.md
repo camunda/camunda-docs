@@ -39,7 +39,7 @@ Every Orchestration Cluster automatically includes a default Physical Tenant cre
 
 ### Cluster-wide operation
 
-An operation that affects the entire Orchestration Cluster, such as cluster configuration updates, cluster-level health checks, or cluster backups. Cluster-wide operations are protected by the cluster-admin role and are not scoped to a specific Physical Tenant.
+An operation that affects the entire Orchestration Cluster, such as cluster configuration updates, cluster-level health checks, or cluster backups. Cluster-wide operations are protected by the cluster-admin role, except `GET /cluster/v2/status`, which is deliberately unauthenticated so load balancers can use it as a health check. Cluster-wide operations are not scoped to a specific Physical Tenant.
 
 ### Tenant-scoped operation
 
