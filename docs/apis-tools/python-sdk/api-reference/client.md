@@ -7023,6 +7023,58 @@ def get_variable_example(variable_key: VariableKey) -> None:
     print(f"Variable: {result.name} = {result.value}")
 ```
 
+### get_variable_history_item()
+
+```python
+def get_variable_history_item(variable_history_item_key, *, consistency=None, **kwargs)
+```
+
+Get variable history item
+
+> Get a variable history item by its key.
+>
+> A variable history item records one change of a variable. Unlike the variable history
+> search, this endpoint returns the full value of the variable after the change and doesn’t
+> truncate it.
+
+**Parameters:**
+
+| Parameter                   | Type                           | Description                                                                  |
+| --------------------------- | ------------------------------ | ---------------------------------------------------------------------------- |
+| `variable_history_item_key` | `str`                          | System-generated key for a variable history item. Example: 2251799813683999. |
+| `consistency`               | `ConsistencyOptions` \| `None` |                                                                              |
+| `kwargs`                    | `Any`                          |                                                                              |
+
+- **Raises:**
+  - **errors.BadRequestError** – If the response status code is 400. The provided data is not valid.
+  - **errors.UnauthorizedError** – If the response status code is 401. The request lacks valid authentication credentials.
+  - **errors.ForbiddenError** – If the response status code is 403. Forbidden. The request is not allowed.
+  - **errors.NotFoundError** – If the response status code is 404. The variable history item with the given key was not found.
+  - **errors.InternalServerErrorError** – If the response status code is 500. An internal error occurred while processing the request.
+  - **errors.UnexpectedStatus** – If the response status code is not documented.
+  - **httpx.TimeoutException** – If the request takes longer than Client.timeout.
+- **Returns:**
+  VariableHistoryItemResult
+- **Return type:**
+  VariableHistoryItemResult
+
+#### Examples
+
+**Get a variable history item:**
+
+```python
+def get_variable_history_item_example(
+    variable_history_item_key: VariableHistoryItemKey,
+) -> None:
+    client = CamundaClient()
+
+    result = client.get_variable_history_item(
+        variable_history_item_key=variable_history_item_key,
+    )
+
+    print(f"{result.timestamp}: {result.name} = {result.value}")
+```
+
 ### list_history_backups()
 
 ```python
@@ -9215,7 +9267,7 @@ def search_decision_requirements_example() -> None:
 ### search_element_instance_incidents()
 
 ```python
-def search_element_instance_incidents(element_instance_key, *, data, consistency=None, **kwargs)
+def search_element_instance_incidents(element_instance_key, *, data=<camunda_orchestration_sdk.types.Unset object>, consistency=None, **kwargs)
 ```
 
 Search for incidents of a specific element instance
@@ -9234,12 +9286,12 @@ Search for incidents of a specific element instance
 
 **Parameters:**
 
-| Parameter              | Type                           | Description                                                             |
-| ---------------------- | ------------------------------ | ----------------------------------------------------------------------- |
-| `element_instance_key` | `str`                          | System-generated key for a element instance. Example: 2251799813686789. |
-| `data`                 | `IncidentSearchQuery`          |                                                                         |
-| `consistency`          | `ConsistencyOptions` \| `None` |                                                                         |
-| `kwargs`               | `Any`                          |                                                                         |
+| Parameter              | Type                             | Description                                                             |
+| ---------------------- | -------------------------------- | ----------------------------------------------------------------------- |
+| `element_instance_key` | `str`                            | System-generated key for a element instance. Example: 2251799813686789. |
+| `data`                 | `IncidentSearchQuery` \| `Unset` |                                                                         |
+| `consistency`          | `ConsistencyOptions` \| `None`   |                                                                         |
+| `kwargs`               | `Any`                            |                                                                         |
 
 - **Raises:**
   - **errors.BadRequestError** – If the response status code is 400. The provided data is not valid.

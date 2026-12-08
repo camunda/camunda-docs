@@ -63,6 +63,19 @@ Zod schema for variables in the activated job
 
 ---
 
+### jobCommandRetry?
+
+```ts
+jobCommandRetry?: Partial<JobCommandRetryConfig>;
+```
+
+Job-command retry rule for this worker; overrides the client config
+(`jobCommandRetry` / `CAMUNDA_JOB_COMMAND_RETRY_*`). `unfencedFailAndError`:
+`'off'` (default) or `'within-lease'`; `leaseMarginMs` default 2000. See the README
+section "Job-command retries".
+
+---
+
 ### jobHandler
 
 ```ts

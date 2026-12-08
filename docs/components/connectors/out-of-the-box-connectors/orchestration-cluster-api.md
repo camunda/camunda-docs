@@ -65,6 +65,14 @@ For Self-Managed clusters, you can additionally specify:
 - **Audience**: The OAuth audience expected by your identity provider. Leave empty unless your identity provider requires a specific value.
 - **Scopes**: Space-separated OAuth 2.0 scopes. Required by some identity providers, for example Microsoft Entra ID, which requires `api://<client-id>/.default`.
 
+### Use a reusable credential
+
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the cluster information and the client credentials on each element. When you select a credential, the cluster and authentication fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+An Orchestration credential can hold a SaaS or a Self-Managed cluster.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ## Choose endpoint and operation
 
 In the **Entity** dropdown list, select the Orchestration Cluster API v2 entity you want to query. The following entities are available:

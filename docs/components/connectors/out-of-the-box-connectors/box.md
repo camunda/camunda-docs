@@ -35,6 +35,12 @@ To authenticate the connector with Box, select an authentication type from the *
 - **Devoloper Token** : Authenticate using a developer token. These tokens are usually only valid for 60 minutes, and should be used for testing purposes only.
 - **JWT JSON Config**: Authenticate using a JSON configuration file created and downloaded from your Box App Configuration page.
 
+In Camunda 8.11 and later, you can select a reusable credential in the **Box credential** field instead of entering the authentication details on each element. When you select a credential, the authentication fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+A Box credential can hold **Client Credentials Enterprise**, **Client Credentials User**, or **JWT JSON Config** authentication. To use a developer token, leave the field empty and configure it on the task.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ## Operations
 
 The **Box connector** supports the following operations that allow you to interact with the items stored in your Box account.

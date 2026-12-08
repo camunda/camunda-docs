@@ -324,7 +324,10 @@ void shouldMockChildProcess() {
 ## Mock DMN decisions
 
 You can mock a DMN decision for a business rule task to simulate its output without evaluating the actual DMN decision.
-The mock deploys a dummy DMN decision with the given decision ID that returns the given variables.
+The mock deploys a dummy DMN decision with the given decision ID that returns the given output.
+The output can be a value, a list, or a map.
+You can optionally add a version tag. This is required when the business rule task uses `bindingType="versionTag"` to resolve the decision by a specific version.
+To mock the same decision for several version tags, create one mock per version tag. Each business rule task with `bindingType="versionTag"` gets the output of the mock with its version tag.
 
 When to use it:
 
@@ -336,12 +339,23 @@ When to use it:
 @Test
 void shouldMockDmnDecision() {
     // given: mock DMN decision with the decision ID "credit-check-decision"
-    final Map<String, Object> variables = Map.of(
+    final Map<String, Object> decisionOutput = Map.of(
         "approved", true,
         "riskLevel", "low",
         "creditLimit", 5000
     );
-    processTestContext.mockDmnDecision("credit-check-decision", variables);
+
+    // 1) Return the decision output
+    processTestContext.mockDmnDecision()
+        .withDecisionId("credit-check-decision")
+        .thenReturn(decisionOutput);
+
+    // 2) Return the decision output with a version tag
+    // Use when the business rule task has bindingType="versionTag"
+    processTestContext.mockDmnDecision()
+        .withDecisionId("credit-check-decision")
+        .withVersionTag("1.7.1")
+        .thenReturn(decisionOutput);
 
     // when: create a process instance
     // then: verify that the process instance completed the business rule task
