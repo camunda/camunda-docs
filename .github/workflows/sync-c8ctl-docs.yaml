@@ -76,23 +76,55 @@ jobs:
         run: |
           TARGET="docs/${{ steps.resolve.outputs.docs_root }}/apis-tools/c8ctl"
           mkdir -p "$TARGET"
-          # Explicit allowlist of pages synced from the c8ctl repo (source of truth).
-          # Repo-only docs in c8ctl/docs (e.g. plugin-collisions.md) are intentionally NOT listed.
-          SYNCED_FILES="getting-started.md cluster-inspection.md identity-management.md development-workflows.md camunda-json.md plugins.md command-reference.md sidebar-schema.js"
-          for f in $SYNCED_FILES; do
-            if [ -f "c8ctl/docs/$f" ]; then
-              cp "c8ctl/docs/$f" "$TARGET/$f"
-              echo "Copied $f → $TARGET/"
-            elif [ -f "$TARGET/$f" ]; then
-              # The page is missing on this c8ctl ref but still exists here. Do NOT
-              # delete it automatically: a wrong ref, a failed checkout, or a
-              # transiently absent file would otherwise silently remove a published
-              # page. Removing a page also requires a manual static/.htaccess
-              # redirect, so a human must prune it deliberately. Surface a warning
-              # instead of failing or deleting silently.
-              echo "::warning::Stale c8ctl page '$f' exists in camunda-docs but is missing on this c8ctl ref. If it was intentionally removed upstream, delete $TARGET/$f and add a static/.htaccess redirect in a manual PR."
-            else
-              echo "Skipped $f (not present on this c8ctl ref)"
+          # c8ctl/docs/sidebar-schema.js is the allowlist: the pages it lists are synced,
+          # and repo-only docs in c8ctl/docs (e.g. plugin-collisions.md) are not, because
+          # they are not in the sidebar. A page c8ctl adds is picked up without editing
+          # this workflow, and a sidebar entry with no page fails here, not in the build.
+          SCHEMA="c8ctl/docs/sidebar-schema.js"
+          if [ ! -f "$SCHEMA" ]; then
+            echo "::error::$SCHEMA is missing on this c8ctl ref; cannot tell which pages to sync."
+            exit 1
+          fi
+          # Read the schema from its copy in camunda-docs: c8ctl is "type": "module",
+          # so Node would load it there as ESM and ignore module.exports.
+          cp "$SCHEMA" "$TARGET/sidebar-schema.js"
+          PAGES=$(node -e '
+            const ids = new Set();
+            const walk = (n) => {
+              if (typeof n === "string") return ids.add(n);
+              if (Array.isArray(n)) return n.forEach(walk);
+              if (n && typeof n === "object") {
+                if (typeof n.id === "string") ids.add(n.id);
+                if (n.link && typeof n.link.id === "string") ids.add(n.link.id);
+                if (n.items) walk(n.items);
+              }
+            };
+            walk(require(process.argv[1]));
+            for (const id of ids) {
+              const m = id.match(/^apis-tools\/c8ctl\/([\w-]+)$/);
+              if (!m) { console.error("Unexpected doc id in sidebar: " + id); process.exit(1); }
+              console.log(m[1]);
+            }
+          ' "$PWD/$TARGET/sidebar-schema.js")
+          MISSING=""
+          for p in $PAGES; do
+            [ -f "c8ctl/docs/$p.md" ] || MISSING="$MISSING $p.md"
+          done
+          if [ -n "$MISSING" ]; then
+            echo "::error::$SCHEMA lists pages that do not exist in c8ctl/docs:$MISSING"
+            exit 1
+          fi
+          for p in $PAGES; do
+            cp "c8ctl/docs/$p.md" "$TARGET/$p.md"
+            echo "Copied $p.md → $TARGET/"
+          done
+          # A page that is no longer in the sidebar is never deleted automatically: a
+          # wrong ref or a bad checkout would otherwise silently remove a published
+          # page, and removing one also needs a manual static/.htaccess redirect.
+          for f in "$TARGET"/*.md; do
+            p=$(basename "$f" .md)
+            if ! printf '%s\n' "$PAGES" | grep -qx "$p"; then
+              echo "::warning::Stale c8ctl page '$p.md' exists in camunda-docs but is not in the c8ctl sidebar on this ref. If it was intentionally removed upstream, delete $f and add a static/.htaccess redirect in a manual PR."
             fi
           done
 
