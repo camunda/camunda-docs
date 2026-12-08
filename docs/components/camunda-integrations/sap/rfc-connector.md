@@ -61,7 +61,7 @@ c8ctl csap-setup --for rfc \
 #### Manual configuration
 
 1. Select an RFC release matching your Camunda 8 SaaS major and minor version from the [SAP Connectors releases](https://github.com/camunda/sap-connectors/releases). For example, [RFC 8.10.5](https://github.com/camunda/sap-connectors/releases/tag/rfc-8.10.5) provides `rfc-8.10.5.war` for Camunda 8.10.
-2. Download the WAR, `mtad.yaml.example`, and `sap-rfc-connector.json` from the same release. Keep the JSON file for importing the element template into Modeler.
+2. Download the WAR, `mtad.yaml.example`, and `sap-rfc-connector.json` from the same release. Keep the JSON file for importing the element template into Desktop Modeler or Camunda Hub.
 3. In your deployment directory, save `mtad.yaml.example` as `mtad.yaml`. Replace the placeholders for your deployment and Camunda 8 SaaS cluster, including the API client credentials. Replace `<app-version>` in the module's `path` with your RFC release version and place the WAR at that path relative to `mtad.yaml`. For example, use `target/rfc-8.10.5.war` for RFC 8.10.5.
 
 ### Deploying to BTP
