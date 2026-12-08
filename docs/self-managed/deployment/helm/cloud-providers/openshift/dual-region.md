@@ -407,7 +407,7 @@ chmod +x create-elasticsearch-secrets.sh
 
 ### Deploy the ECK operator and Elasticsearch clusters
 
-Before deploying the Elasticsearch cluster, install the ECK operator and its Custom Resource Definitions (CRDs) in both clusters. The ECK operator manages the lifecycle of Elasticsearch resources in Kubernetes.
+Before deploying the Elasticsearch cluster, install the ECK operator and its custom resource definitions (CRDs) in both clusters. The ECK operator manages the lifecycle of Elasticsearch resources in Kubernetes.
 
 Run [deploy.sh](https://github.com/camunda/camunda-deployment-references/blob/main/generic/kubernetes/operator-based/elasticsearch/deploy.sh) from `generic/kubernetes/operator-based/elasticsearch/`:
 
@@ -592,7 +592,7 @@ https://github.com/camunda/camunda-deployment-references/blob/main/generic/opens
 The DNS propagation timeout defaults to 300 seconds and can be customized via the `DNS_WAIT_TIMEOUT` environment variable.
 :::
 
-Alternatively, you can manage each service individually using the `ServiceExport` Custom Resource Definition (CRD). If you do so manually, ensure you wait for the corresponding `ServiceImport` resources to appear before proceeding.
+Alternatively, you can manage each service individually using the `ServiceExport` custom resource definition (CRD). If you do so manually, ensure you wait for the corresponding `ServiceImport` resources to appear before proceeding.
 
 <details>
    <summary>Example of the ServiceExport manifest</summary>
