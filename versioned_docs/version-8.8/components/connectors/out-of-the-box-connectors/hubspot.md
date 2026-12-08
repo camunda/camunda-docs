@@ -58,17 +58,19 @@ Use secrets to avoid exposing your token credentials as plain text. Refer to [ma
 
 Each operation returns the response of the HubSpot API. See [handle the response](/components/connectors/protocol/rest.md#response) in the REST connector documentation to learn how to use the `response` in your **Result variable** or **Result expression**.
 
-### Get all contacts
+### Contacts
+
+#### Get all contacts
 
 Retrieves a page of contacts.
 
-#### Input parameters
+##### Input parameters
 
 | Property                  | Type   | Required | Description                                                                                                                                                                                                                 |
 | :------------------------ | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Next page after object id | String | No       | HubSpot limits the number of results to 100 and provides pagination. To retrieve the first page, keep this field empty. To retrieve the following page, set it to `response.body.paging.next.after` from the previous page. |
 
-#### Output
+##### Output
 
 To get the value for the next page, use the following FEEL expression in the **Result expression**:
 
@@ -76,11 +78,11 @@ To get the value for the next page, use the following FEEL expression in the **R
 ={nextPage: response.body.paging.next.after}
 ```
 
-### Get contact by id
+#### Get contact by id
 
 Retrieves a single contact.
 
-#### Input parameters
+##### Input parameters
 
 | Property                                      | Type   | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                      | Example              |
 | :-------------------------------------------- | :----- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------- |
@@ -96,43 +98,45 @@ address, annualrevenue, associatedcompanyid, associatedcompanylastupdated, city,
 
 </details>
 
-### Get multiple contacts by id
+#### Get multiple contacts by id
 
 Retrieves up to 100 contacts by their IDs.
 
-#### Input parameters
+##### Input parameters
 
 | Property    | Type   | Required | Description                                                           | Example                             |
 | :---------- | :----- | :------- | :-------------------------------------------------------------------- | :---------------------------------- |
 | Contact ids | String | Yes      | The IDs of the contacts to retrieve. This is limited to 100 contacts. | `=["237433423042", "230280910052"]` |
 
-### Search contact
+#### Search contact
 
 Searches for contacts where the **Search field** exactly matches the **Search value**.
 
-#### Input parameters
+The connector returns only the first page of results, using the default page size of HubSpot, and doesn't support paging. If you expect many matches, use a more specific **Search value**.
+
+##### Input parameters
 
 | Property     | Type   | Required | Description              | Example    |
 | :----------- | :----- | :------- | :----------------------- | :--------- |
 | Search field | String | Yes      | The field to search for. | `lastname` |
 | Search value | String | Yes      | The value to search for. | `Smith`    |
 
-### Create contact
+#### Create contact
 
 Creates a contact.
 
-#### Input parameters
+##### Input parameters
 
 | Property   | Type   | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                          | Example                                                                      |
 | :--------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
 | Properties | String | Yes      | The properties of the contact to create. Learn more about [properties](https://developers.hubspot.com/docs/guides/api/crm/properties) and [default properties of contacts](https://knowledge.hubspot.com/properties/hubspots-default-contact-properties).                                                                                                                                                            | `={"lastname": "Doe", "firstname": "Jane", "email": "jane.doe@example.com"}` |
 | Company id | String | No       | The ID of the company the contact is associated with. HubSpot automatically adds the contact to the company if the email address domain matches the company domain. For example, `jane.doe@camunda.com` is automatically added to the company with the domain `camunda.com`. If you set the company ID manually, the contact is added to the company with the given ID **and** the company with the matching domain. |                                                                              |
 
-### Update contact
+#### Update contact
 
 Updates the properties of a contact.
 
-#### Input parameters
+##### Input parameters
 
 | Property   | Type   | Required | Description                                                                                                                                                                                                                                                                                           | Example                                                                      |
 | :--------- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
@@ -143,27 +147,29 @@ Updates the properties of a contact.
 You can't update associations to companies with this operation. To do so, use the **Add contact to company** or **Remove contact from company** operations under **Companies**.
 :::
 
-### Delete contact
+#### Delete contact
 
 Deletes a contact.
 
-#### Input parameters
+##### Input parameters
 
 | Property   | Type   | Required | Description                      |
 | :--------- | :----- | :------- | :------------------------------- |
 | Contact id | String | Yes      | The ID of the contact to delete. |
 
-### Get all companies
+### Companies
+
+#### Get all companies
 
 Retrieves a page of companies.
 
-#### Input parameters
+##### Input parameters
 
 | Property                  | Type   | Required | Description                                                                                                                                                                                                                 |
 | :------------------------ | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Next page after object id | String | No       | HubSpot limits the number of results to 100 and provides pagination. To retrieve the first page, keep this field empty. To retrieve the following page, set it to `response.body.paging.next.after` from the previous page. |
 
-#### Output
+##### Output
 
 To get the value for the next page, use the following FEEL expression in the **Result expression**:
 
@@ -171,90 +177,94 @@ To get the value for the next page, use the following FEEL expression in the **R
 ={nextPage: response.body.paging.next.after}
 ```
 
-### Get company by id
+#### Get company by id
 
 Retrieves a single company.
 
-#### Input parameters
+##### Input parameters
 
 | Property   | Type   | Required | Description            |
 | :--------- | :----- | :------- | :--------------------- |
 | Company id | String | Yes      | The ID of the company. |
 
-### Search company
+#### Search company
 
 Searches for companies where the **Search field** exactly matches the **Search value**.
 
-#### Input parameters
+The connector returns only the first page of results, using the default page size of HubSpot, and doesn't support paging. If you expect many matches, use a more specific **Search value**.
+
+##### Input parameters
 
 | Property     | Type   | Required | Description              | Example   |
 | :----------- | :----- | :------- | :----------------------- | :-------- |
 | Search field | String | Yes      | The field to search for. | `name`    |
 | Search value | String | Yes      | The value to search for. | `Camunda` |
 
-### Get all contacts of a company
+#### Get all contacts of a company
 
 Retrieves the contacts associated with a company.
 
-#### Input parameters
+##### Input parameters
 
 | Property   | Type   | Required | Description            |
 | :--------- | :----- | :------- | :--------------------- |
 | Company id | String | Yes      | The ID of the company. |
 
-### Add contact to company
+#### Add contact to company
 
 Associates a contact with a company.
 
-#### Input parameters
+##### Input parameters
 
 | Property   | Type   | Required | Description            |
 | :--------- | :----- | :------- | :--------------------- |
 | Contact id | String | Yes      | The ID of the contact. |
 | Company id | String | Yes      | The ID of the company. |
 
-### Remove contact from company
+#### Remove contact from company
 
 Removes the association between a contact and a company.
 
-#### Input parameters
+##### Input parameters
 
 | Property   | Type   | Required | Description            |
 | :--------- | :----- | :------- | :--------------------- |
 | Contact id | String | Yes      | The ID of the contact. |
 | Company id | String | Yes      | The ID of the company. |
 
-### Create company
+#### Create company
 
 Creates a company.
 
-#### Input parameters
+##### Input parameters
 
 | Property           | Type   | Required | Description                                                                                                                                                                                                                                                   | Example                                                         |
 | :----------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------- |
 | Company properties | String | Yes      | The properties of the company to create. Learn more about [properties](https://developers.hubspot.com/docs/guides/api/crm/properties) and [default properties of companies](https://knowledge.hubspot.com/properties/hubspot-crm-default-company-properties). | `={"properties": {"name": "HubSpot", "domain": "hubspot.com"}}` |
 
-### Delete company
+#### Delete company
 
 Deletes a company.
 
-#### Input parameters
+##### Input parameters
 
 | Property   | Type   | Required | Description                      |
 | :--------- | :----- | :------- | :------------------------------- |
 | Company id | String | Yes      | The ID of the company to delete. |
 
-### Get all deals
+### Deals
+
+#### Get all deals
 
 Retrieves a page of deals.
 
-#### Input parameters
+##### Input parameters
 
 | Property                  | Type   | Required | Description                                                                                                                                                                                                                 |
 | :------------------------ | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Next page after object id | String | No       | HubSpot limits the number of results to 100 and provides pagination. To retrieve the first page, keep this field empty. To retrieve the following page, set it to `response.body.paging.next.after` from the previous page. |
 
-#### Output
+##### Output
 
 To get the value for the next page, use the following FEEL expression in the **Result expression**:
 
@@ -262,42 +272,46 @@ To get the value for the next page, use the following FEEL expression in the **R
 ={nextPage: response.body.paging.next.after}
 ```
 
-### Get deal by id
+#### Get deal by id
 
 Retrieves a single deal.
 
-#### Input parameters
+##### Input parameters
 
 | Property | Type   | Required | Description         |
 | :------- | :----- | :------- | :------------------ |
 | Deal id  | String | Yes      | The ID of the deal. |
 
-### Search deal
+#### Search deal
 
 Searches for deals where the **Search field** exactly matches the **Search value**.
 
-#### Input parameters
+The connector returns only the first page of results, using the default page size of HubSpot, and doesn't support paging. If you expect many matches, use a more specific **Search value**.
+
+##### Input parameters
 
 | Property     | Type   | Required | Description              | Example                    |
 | :----------- | :----- | :------- | :----------------------- | :------------------------- |
 | Search field | String | Yes      | The field to search for. | `dealname`                 |
 | Search value | String | Yes      | The value to search for. | `Initial Deal for Camunda` |
 
-### Delete deal
+#### Delete deal
 
 Deletes a deal.
 
-#### Input parameters
+##### Input parameters
 
 | Property | Type   | Required | Description                   |
 | :------- | :----- | :------- | :---------------------------- |
 | Deal id  | String | Yes      | The ID of the deal to delete. |
 
-### Submit form
+### Miscellaneous
+
+#### Submit form
 
 Submits data to a HubSpot form.
 
-#### Input parameters
+##### Input parameters
 
 | Property    | Type   | Required | Description                                                                                                                                                               | Example                                                                                                     |
 | :---------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------- |
@@ -305,11 +319,11 @@ Submits data to a HubSpot form.
 | Form id     | String | Yes      | The unique ID of the form you are sending data to. [Learn more](https://knowledge.hubspot.com/forms/find-your-form-guid).                                                 |                                                                                                             |
 | Form fields | String | Yes      | The values of the input fields of the form. [Learn more](https://developers.hubspot.com/docs/reference/api/marketing/forms/v3-legacy).                                    | `={"fields": [{"name": "firstname", "value": "Jane"}, {"name": "email", "value": "jane.doe@example.com"}]}` |
 
-### Add element to list
+#### Add element to list
 
 Adds objects to a HubSpot list.
 
-#### Input parameters
+##### Input parameters
 
 | Property   | Type   | Required | Description                                | Example         |
 | :--------- | :----- | :------- | :----------------------------------------- | :-------------- |
@@ -320,11 +334,11 @@ Adds objects to a HubSpot list.
 Adding elements to a list can take a few seconds to be reflected in the HubSpot UI.
 :::
 
-### Enroll contact to workflow
+#### Enroll contact to workflow
 
 Enrolls a contact in a HubSpot workflow.
 
-#### Input parameters
+##### Input parameters
 
 | Property      | Type   | Required | Description                                                                                                                                                                                                   |
 | :------------ | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
