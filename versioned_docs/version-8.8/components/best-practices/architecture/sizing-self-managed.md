@@ -83,7 +83,7 @@ These are the exact Helm values that Camunda uses in its continuous realistic-lo
 | Brokers                        | 3                   |         |       |
 | Partitions                     | 3                   |         |       |
 | Replication factor             | 3                   |         |       |
-|                                | vCPU \[cores\]      |       3 |     3 |
+|                                | vCPU \[cores\]      |       4 |     4 |
 |                                | Memory \[GB\]       |       4 |     4 |
 |                                | Disk \[GB\]         |         |    64 |
 |                                | Disk IOPS           |         | 4,000 |
@@ -210,6 +210,23 @@ By default, this data is stored in the following directories:
 :::caution Avoid unbounded log growth
 Do not configure an exporter that does not advance its record position, such as the Debug Exporter. If you configure an exporter, monitor its availability and the health of its dependencies. An exporter that stops advancing prevents log truncation, causing data to accumulate on disk until the issue is resolved. See [effects on disk growth](#effects-on-disk-growth).
 :::
+
+#### Segment size and preallocation
+
+Keep the default segment size of 128 MB. A larger segment does not improve throughput. Segments can only be deleted in full, so larger segments mean each partition retains more of its event log on disk on every broker that hosts it.
+
+The cost of a larger segment depends on the preallocation strategy and the disk’s write speed, measured in bytes written per second:
+
+- **`FILL`:** The broker writes zeros throughout the new segment and flushes it before use. The time this takes increases with segment size and is limited by disk write speed. This write burst occurs only when a segment is allocated, so it is separate from the steady-state IOPS requirements described in [Disk IOPS](#disk-iops). The broker prepares the next segment in the background, but on a slower disk the zero-fill competes with log flushes for disk bandwidth. This results in slow commits, longer tail latency, and, in tests, lower throughput. If the next segment is not ready when the current one is full, the log waits for it.
+- **`POSIX_OR_FILL`:** The broker reserves the segment using `fallocate` without writing data. Allocation is fast and does not depend on segment size or disk write speed. The broker falls back to `FILL` if the file system does not support `fallocate`. The file system marks the reserved blocks as unwritten, so the first write to each block also updates file system metadata. On some file systems, this adds device writes during every flush, increasing the steady-state IOPS requirements described in [disk IOPS](#disk-iops).
+
+`FILL` is the default. You can enable `POSIX_OR_FILL` with `zeebe.broker.experimental.raft.segmentPreallocationStrategy` (`ZEEBE_BROKER_EXPERIMENTAL_RAFT_SEGMENTPREALLOCATIONSTRATEGY`).
+
+Neither strategy is better in every situation. On Google Cloud persistent disks, `POSIX_OR_FILL` avoids the allocation cost of large `FILL` segments, and tests showed no latency penalty. At the default segment size, both strategies gave the same throughput. On AWS EBS `gp3` volumes with `ext4`, `POSIX_OR_FILL` increased flush, commit, and processing latency, and a switch of all brokers to `FILL` removed the increase. If you run on AWS EBS, keep the default `FILL`.
+
+Compare both strategies under a representative load on your platform and volume type before changing the default. Compare segment allocation, flush, and commit latency using the `atomix_segment_allocation_time_seconds`, `atomix_journal_flush_time_seconds`, and `zeebe_log_appender_commit_latency_seconds` metrics.
+
+If you change one broker first, compare its flush time with that of an unchanged broker, and check the commit latency of the partitions it leads. A commit requires only a quorum, so changing a follower that is not needed for the quorum does not affect commit latency.
 
 ### Event log
 

@@ -86,7 +86,7 @@
       "label": "Agentic orchestration",
       "link": {
         "type": "doc",
-        "id": "guides/build-with-ai/overview"
+        "id": "components/agentic-orchestration/overview"
       },
       "items": [
         {
@@ -101,6 +101,10 @@
         {
           "type": "category",
           "label": "Build",
+          "link": {
+            "type": "doc",
+            "id": "components/agentic-orchestration/build-agents"
+          },
           "items": [
             "components/agentic-orchestration/camunda-provided-llm",
             "components/agentic-orchestration/add-tool-to-ai-agent",
@@ -1077,7 +1081,12 @@
                 "components/connectors/out-of-the-box-connectors/amazon-bedrock",
                 "components/connectors/out-of-the-box-connectors/amazon-comprehend",
                 "components/connectors/out-of-the-box-connectors/amazon-dynamodb",
-                "components/connectors/out-of-the-box-connectors/amazon-eventbridge",
+                {
+                  "AWS EventBridge": [
+                    "components/connectors/out-of-the-box-connectors/amazon-eventbridge-inbound",
+                    "components/connectors/out-of-the-box-connectors/amazon-eventbridge-outbound"
+                  ]
+                },
                 "components/connectors/out-of-the-box-connectors/aws-lambda",
                 "components/connectors/out-of-the-box-connectors/amazon-sagemaker",
                 {
@@ -3197,7 +3206,8 @@
               ]
             }
           ]
-        }
+        },
+        "apis-tools/choose-between-rest-and-grpc"
       ]
     },
     {
@@ -4206,7 +4216,8 @@
                 "self-managed/components/management-identity/configuration/connect-to-an-existing-keycloak",
                 "self-managed/components/management-identity/configuration/configure-external-identity-provider",
                 "self-managed/components/management-identity/configuration/alternative-db",
-                "self-managed/components/management-identity/configuration/initialize-tenants"
+                "self-managed/components/management-identity/configuration/initialize-tenants",
+                "self-managed/components/management-identity/configuration/scope-permissions-by-component"
               ]
             },
             "self-managed/components/management-identity/authentication",
