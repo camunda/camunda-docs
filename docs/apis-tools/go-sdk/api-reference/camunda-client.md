@@ -16,7 +16,7 @@ Cluster API. It wraps the generated REST client with configuration,
 authentication, adaptive backpressure, and transient retry. Its per-operation
 methods are generated in facade_generated.go.
 
-`CamundaClient` exposes **252** methods covering the full Orchestration Cluster REST API surface, with authentication, retries, and backpressure applied automatically.
+`CamundaClient` exposes **265** methods covering the full Orchestration Cluster REST API surface, with authentication, retries, and backpressure applied automatically.
 
 ```go
 import camunda "github.com/camunda/orchestration-cluster-api-go/v11"
@@ -35,260 +35,273 @@ a ready-to-use client. Options take precedence over the environment.
 
 ## Methods
 
-| Method                                                                                                    | Description                                                                                                                                                              |
-| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`ActivateAdHocSubProcessActivities`](#activateadhocsubprocessactivities)                                 | ActivateAdHocSubProcessActivities calls the ActivateAdHocSubProcessActivities operation.                                                                                 |
-| [`ActivateJobs`](#activatejobs)                                                                           | ActivateJobs calls the ActivateJobs operation.                                                                                                                           |
-| [`AssignClientToGroup`](#assignclienttogroup)                                                             | AssignClientToGroup calls the AssignClientToGroup operation.                                                                                                             |
-| [`AssignClientToTenant`](#assignclienttotenant)                                                           | AssignClientToTenant calls the AssignClientToTenant operation.                                                                                                           |
-| [`AssignGroupToTenant`](#assigngrouptotenant)                                                             | AssignGroupToTenant calls the AssignGroupToTenant operation.                                                                                                             |
-| [`AssignMappingRuleToGroup`](#assignmappingruletogroup)                                                   | AssignMappingRuleToGroup calls the AssignMappingRuleToGroup operation.                                                                                                   |
-| [`AssignMappingRuleToTenant`](#assignmappingruletotenant)                                                 | AssignMappingRuleToTenant calls the AssignMappingRuleToTenant operation.                                                                                                 |
-| [`AssignProcessInstanceBusinessId`](#assignprocessinstancebusinessid)                                     | AssignProcessInstanceBusinessId calls the AssignProcessInstanceBusinessId operation.                                                                                     |
-| [`AssignRoleToClient`](#assignroletoclient)                                                               | AssignRoleToClient calls the AssignRoleToClient operation.                                                                                                               |
-| [`AssignRoleToGroup`](#assignroletogroup)                                                                 | AssignRoleToGroup calls the AssignRoleToGroup operation.                                                                                                                 |
-| [`AssignRoleToMappingRule`](#assignroletomappingrule)                                                     | AssignRoleToMappingRule calls the AssignRoleToMappingRule operation.                                                                                                     |
-| [`AssignRoleToTenant`](#assignroletotenant)                                                               | AssignRoleToTenant calls the AssignRoleToTenant operation.                                                                                                               |
-| [`AssignRoleToUser`](#assignroletouser)                                                                   | AssignRoleToUser calls the AssignRoleToUser operation.                                                                                                                   |
-| [`AssignUserTask`](#assignusertask)                                                                       | AssignUserTask calls the AssignUserTask operation.                                                                                                                       |
-| [`AssignUserToGroup`](#assignusertogroup)                                                                 | AssignUserToGroup calls the AssignUserToGroup operation.                                                                                                                 |
-| [`AssignUserToTenant`](#assignusertotenant)                                                               | AssignUserToTenant calls the AssignUserToTenant operation.                                                                                                               |
-| [`BroadcastSignal`](#broadcastsignal)                                                                     | BroadcastSignal calls the BroadcastSignal operation.                                                                                                                     |
-| [`CancelBatchOperation`](#cancelbatchoperation)                                                           | CancelBatchOperation calls the CancelBatchOperation operation.                                                                                                           |
-| [`CancelClusterRebalance`](#cancelclusterrebalance)                                                       | CancelClusterRebalance calls the CancelClusterRebalance operation.                                                                                                       |
-| [`CancelProcessInstance`](#cancelprocessinstance)                                                         | CancelProcessInstance calls the CancelProcessInstance operation.                                                                                                         |
-| [`CancelProcessInstancesBatchOperation`](#cancelprocessinstancesbatchoperation)                           | CancelProcessInstancesBatchOperation calls the CancelProcessInstancesBatchOperation operation.                                                                           |
-| [`ChangeClusterMode`](#changeclustermode)                                                                 | ChangeClusterMode calls the ChangeClusterMode operation.                                                                                                                 |
-| [`ChangeClusterModeAsClusterAdmin`](#changeclustermodeasclusteradmin)                                     | ChangeClusterModeAsClusterAdmin calls the ChangeClusterModeAsClusterAdmin operation.                                                                                     |
-| [`Clock`](#clock)                                                                                         | Clock returns the clock this client resolves cadence through.                                                                                                            |
-| [`CompleteJob`](#completejob)                                                                             | CompleteJob calls the CompleteJob operation.                                                                                                                             |
-| [`CompleteUserTask`](#completeusertask)                                                                   | CompleteUserTask calls the CompleteUserTask operation.                                                                                                                   |
-| [`Config`](#config)                                                                                       | Config returns the resolved configuration.                                                                                                                               |
-| [`CorrelateMessage`](#correlatemessage)                                                                   | CorrelateMessage calls the CorrelateMessage operation.                                                                                                                   |
-| [`CreateAdminUser`](#createadminuser)                                                                     | CreateAdminUser calls the CreateAdminUser operation.                                                                                                                     |
-| [`CreateAgentInstance`](#createagentinstance)                                                             | CreateAgentInstance calls the CreateAgentInstance operation.                                                                                                             |
-| [`CreateAuthorization`](#createauthorization)                                                             | CreateAuthorization calls the CreateAuthorization operation.                                                                                                             |
-| [`CreateDeployment`](#createdeployment)                                                                   | CreateDeployment calls the CreateDeployment operation.                                                                                                                   |
-| [`CreateDocument`](#createdocument)                                                                       | CreateDocument calls the CreateDocument operation.                                                                                                                       |
-| [`CreateDocumentLink`](#createdocumentlink)                                                               | CreateDocumentLink calls the CreateDocumentLink operation.                                                                                                               |
-| [`CreateDocuments`](#createdocuments)                                                                     | CreateDocuments calls the CreateDocuments operation.                                                                                                                     |
-| [`CreateElementInstanceVariables`](#createelementinstancevariables)                                       | CreateElementInstanceVariables calls the CreateElementInstanceVariables operation.                                                                                       |
-| [`CreateGlobalClusterVariable`](#createglobalclustervariable)                                             | CreateGlobalClusterVariable calls the CreateGlobalClusterVariable operation.                                                                                             |
-| [`CreateGlobalTaskListener`](#createglobaltasklistener)                                                   | CreateGlobalTaskListener calls the CreateGlobalTaskListener operation.                                                                                                   |
-| [`CreateGroup`](#creategroup)                                                                             | CreateGroup calls the CreateGroup operation.                                                                                                                             |
-| [`CreateMappingRule`](#createmappingrule)                                                                 | CreateMappingRule calls the CreateMappingRule operation.                                                                                                                 |
-| [`CreateProcessInstance`](#createprocessinstance)                                                         | CreateProcessInstance creates (starts) a process instance.                                                                                                               |
-| [`CreateRole`](#createrole)                                                                               | CreateRole calls the CreateRole operation.                                                                                                                               |
-| [`CreateTenant`](#createtenant)                                                                           | CreateTenant calls the CreateTenant operation.                                                                                                                           |
-| [`CreateTenantClusterVariable`](#createtenantclustervariable)                                             | CreateTenantClusterVariable calls the CreateTenantClusterVariable operation.                                                                                             |
-| [`CreateUser`](#createuser)                                                                               | CreateUser calls the CreateUser operation.                                                                                                                               |
-| [`DeleteAuthorization`](#deleteauthorization)                                                             | DeleteAuthorization calls the DeleteAuthorization operation.                                                                                                             |
-| [`DeleteDecisionInstance`](#deletedecisioninstance)                                                       | DeleteDecisionInstance calls the DeleteDecisionInstance operation.                                                                                                       |
-| [`DeleteDecisionInstancesBatchOperation`](#deletedecisioninstancesbatchoperation)                         | DeleteDecisionInstancesBatchOperation calls the DeleteDecisionInstancesBatchOperation operation.                                                                         |
-| [`DeleteDocument`](#deletedocument)                                                                       | DeleteDocument calls the DeleteDocument operation.                                                                                                                       |
-| [`DeleteGlobalClusterVariable`](#deleteglobalclustervariable)                                             | DeleteGlobalClusterVariable calls the DeleteGlobalClusterVariable operation.                                                                                             |
-| [`DeleteGlobalTaskListener`](#deleteglobaltasklistener)                                                   | DeleteGlobalTaskListener calls the DeleteGlobalTaskListener operation.                                                                                                   |
-| [`DeleteGroup`](#deletegroup)                                                                             | DeleteGroup calls the DeleteGroup operation.                                                                                                                             |
-| [`DeleteHistoryBackup`](#deletehistorybackup)                                                             | DeleteHistoryBackup calls the DeleteHistoryBackup operation.                                                                                                             |
-| [`DeleteHistoryBackupAsClusterAdmin`](#deletehistorybackupasclusteradmin)                                 | DeleteHistoryBackupAsClusterAdmin calls the DeleteHistoryBackupAsClusterAdmin operation.                                                                                 |
-| [`DeleteMappingRule`](#deletemappingrule)                                                                 | DeleteMappingRule calls the DeleteMappingRule operation.                                                                                                                 |
-| [`DeleteProcessInstance`](#deleteprocessinstance)                                                         | DeleteProcessInstance calls the DeleteProcessInstance operation.                                                                                                         |
-| [`DeleteProcessInstancesBatchOperation`](#deleteprocessinstancesbatchoperation)                           | DeleteProcessInstancesBatchOperation calls the DeleteProcessInstancesBatchOperation operation.                                                                           |
-| [`DeleteResource`](#deleteresource)                                                                       | DeleteResource calls the DeleteResource operation.                                                                                                                       |
-| [`DeleteRole`](#deleterole)                                                                               | DeleteRole calls the DeleteRole operation.                                                                                                                               |
-| [`DeleteRuntimeBackup`](#deleteruntimebackup)                                                             | DeleteRuntimeBackup calls the DeleteRuntimeBackup operation.                                                                                                             |
-| [`DeleteRuntimeBackupAsClusterAdmin`](#deleteruntimebackupasclusteradmin)                                 | DeleteRuntimeBackupAsClusterAdmin calls the DeleteRuntimeBackupAsClusterAdmin operation.                                                                                 |
-| [`DeleteRuntimeBackupState`](#deleteruntimebackupstate)                                                   | DeleteRuntimeBackupState calls the DeleteRuntimeBackupState operation.                                                                                                   |
-| [`DeleteRuntimeBackupStateAsClusterAdmin`](#deleteruntimebackupstateasclusteradmin)                       | DeleteRuntimeBackupStateAsClusterAdmin calls the DeleteRuntimeBackupStateAsClusterAdmin operation.                                                                       |
-| [`DeleteTenant`](#deletetenant)                                                                           | DeleteTenant calls the DeleteTenant operation.                                                                                                                           |
-| [`DeleteTenantClusterVariable`](#deletetenantclustervariable)                                             | DeleteTenantClusterVariable calls the DeleteTenantClusterVariable operation.                                                                                             |
-| [`DeleteUser`](#deleteuser)                                                                               | DeleteUser calls the DeleteUser operation.                                                                                                                               |
-| [`EvaluateConditionals`](#evaluateconditionals)                                                           | EvaluateConditionals calls the EvaluateConditionals operation.                                                                                                           |
-| [`EvaluateDecision`](#evaluatedecision)                                                                   | EvaluateDecision calls the EvaluateDecision operation.                                                                                                                   |
-| [`EvaluateExpression`](#evaluateexpression)                                                               | EvaluateExpression calls the EvaluateExpression operation.                                                                                                               |
-| [`FailJob`](#failjob)                                                                                     | FailJob calls the FailJob operation.                                                                                                                                     |
-| [`GetAgentDefinition`](#getagentdefinition)                                                               | GetAgentDefinition calls the GetAgentDefinition operation.                                                                                                               |
-| [`GetAgentInstance`](#getagentinstance)                                                                   | GetAgentInstance calls the GetAgentInstance operation.                                                                                                                   |
-| [`GetAuditLog`](#getauditlog)                                                                             | GetAuditLog calls the GetAuditLog operation.                                                                                                                             |
-| [`GetAuthentication`](#getauthentication)                                                                 | GetAuthentication calls the GetAuthentication operation.                                                                                                                 |
-| [`GetAuthorization`](#getauthorization)                                                                   | GetAuthorization calls the GetAuthorization operation.                                                                                                                   |
-| [`GetBatchOperation`](#getbatchoperation)                                                                 | GetBatchOperation calls the GetBatchOperation operation.                                                                                                                 |
-| [`GetClusterExportingStatus`](#getclusterexportingstatus)                                                 | GetClusterExportingStatus calls the GetClusterExportingStatus operation.                                                                                                 |
-| [`GetClusterRebalance`](#getclusterrebalance)                                                             | GetClusterRebalance calls the GetClusterRebalance operation.                                                                                                             |
-| [`GetClusterStatus`](#getclusterstatus)                                                                   | GetClusterStatus calls the GetClusterStatus operation.                                                                                                                   |
-| [`GetClusterTopology`](#getclustertopology)                                                               | GetClusterTopology calls the GetClusterTopology operation.                                                                                                               |
-| [`GetClusterUpgradeStatus`](#getclusterupgradestatus)                                                     | GetClusterUpgradeStatus calls the GetClusterUpgradeStatus operation.                                                                                                     |
-| [`GetDecisionDefinition`](#getdecisiondefinition)                                                         | GetDecisionDefinition calls the GetDecisionDefinition operation.                                                                                                         |
-| [`GetDecisionDefinitionXML`](#getdecisiondefinitionxml)                                                   | GetDecisionDefinitionXML calls the GetDecisionDefinitionXML operation.                                                                                                   |
-| [`GetDecisionInstance`](#getdecisioninstance)                                                             | GetDecisionInstance calls the GetDecisionInstance operation.                                                                                                             |
-| [`GetDecisionRequirements`](#getdecisionrequirements)                                                     | GetDecisionRequirements calls the GetDecisionRequirements operation.                                                                                                     |
-| [`GetDecisionRequirementsXML`](#getdecisionrequirementsxml)                                               | GetDecisionRequirementsXML calls the GetDecisionRequirementsXML operation.                                                                                               |
-| [`GetDocument`](#getdocument)                                                                             | GetDocument calls the GetDocument operation.                                                                                                                             |
-| [`GetElementInstance`](#getelementinstance)                                                               | GetElementInstance calls the GetElementInstance operation.                                                                                                               |
-| [`GetExportingStatus`](#getexportingstatus)                                                               | GetExportingStatus calls the GetExportingStatus operation.                                                                                                               |
-| [`GetFormByKey`](#getformbykey)                                                                           | GetFormByKey calls the GetFormByKey operation.                                                                                                                           |
-| [`GetGlobalClusterVariable`](#getglobalclustervariable)                                                   | GetGlobalClusterVariable calls the GetGlobalClusterVariable operation.                                                                                                   |
-| [`GetGlobalJobStatistics`](#getglobaljobstatistics)                                                       | GetGlobalJobStatistics calls the GetGlobalJobStatistics operation.                                                                                                       |
-| [`GetGlobalTaskListener`](#getglobaltasklistener)                                                         | GetGlobalTaskListener calls the GetGlobalTaskListener operation.                                                                                                         |
-| [`GetGroup`](#getgroup)                                                                                   | GetGroup calls the GetGroup operation.                                                                                                                                   |
-| [`GetHistoryBackup`](#gethistorybackup)                                                                   | GetHistoryBackup calls the GetHistoryBackup operation.                                                                                                                   |
-| [`GetHistoryBackupAsClusterAdmin`](#gethistorybackupasclusteradmin)                                       | GetHistoryBackupAsClusterAdmin calls the GetHistoryBackupAsClusterAdmin operation.                                                                                       |
-| [`GetIncident`](#getincident)                                                                             | GetIncident calls the GetIncident operation.                                                                                                                             |
-| [`GetJobErrorStatistics`](#getjoberrorstatistics)                                                         | GetJobErrorStatistics calls the GetJobErrorStatistics operation.                                                                                                         |
-| [`GetJobTimeSeriesStatistics`](#getjobtimeseriesstatistics)                                               | GetJobTimeSeriesStatistics calls the GetJobTimeSeriesStatistics operation.                                                                                               |
-| [`GetJobTypeStatistics`](#getjobtypestatistics)                                                           | GetJobTypeStatistics calls the GetJobTypeStatistics operation.                                                                                                           |
-| [`GetJobWorkerStatistics`](#getjobworkerstatistics)                                                       | GetJobWorkerStatistics calls the GetJobWorkerStatistics operation.                                                                                                       |
-| [`GetLicense`](#getlicense)                                                                               | GetLicense calls the GetLicense operation.                                                                                                                               |
-| [`GetMappingRule`](#getmappingrule)                                                                       | GetMappingRule calls the GetMappingRule operation.                                                                                                                       |
-| [`GetProcessDefinition`](#getprocessdefinition)                                                           | GetProcessDefinition calls the GetProcessDefinition operation.                                                                                                           |
-| [`GetProcessDefinitionInstanceStatistics`](#getprocessdefinitioninstancestatistics)                       | GetProcessDefinitionInstanceStatistics calls the GetProcessDefinitionInstanceStatistics operation.                                                                       |
-| [`GetProcessDefinitionInstanceVersionStatistics`](#getprocessdefinitioninstanceversionstatistics)         | GetProcessDefinitionInstanceVersionStatistics calls the GetProcessDefinitionInstanceVersionStatistics operation.                                                         |
-| [`GetProcessDefinitionMessageSubscriptionStatistics`](#getprocessdefinitionmessagesubscriptionstatistics) | GetProcessDefinitionMessageSubscriptionStatistics calls the GetProcessDefinitionMessageSubscriptionStatistics operation.                                                 |
-| [`GetProcessDefinitionStatistics`](#getprocessdefinitionstatistics)                                       | GetProcessDefinitionStatistics calls the GetProcessDefinitionStatistics operation.                                                                                       |
-| [`GetProcessDefinitionXML`](#getprocessdefinitionxml)                                                     | GetProcessDefinitionXML calls the GetProcessDefinitionXML operation.                                                                                                     |
-| [`GetProcessInstance`](#getprocessinstance)                                                               | GetProcessInstance calls the GetProcessInstance operation.                                                                                                               |
-| [`GetProcessInstanceCallHierarchy`](#getprocessinstancecallhierarchy)                                     | GetProcessInstanceCallHierarchy calls the GetProcessInstanceCallHierarchy operation.                                                                                     |
-| [`GetProcessInstanceSequenceFlows`](#getprocessinstancesequenceflows)                                     | GetProcessInstanceSequenceFlows calls the GetProcessInstanceSequenceFlows operation.                                                                                     |
-| [`GetProcessInstanceStatistics`](#getprocessinstancestatistics)                                           | GetProcessInstanceStatistics calls the GetProcessInstanceStatistics operation.                                                                                           |
-| [`GetProcessInstanceStatisticsByDefinition`](#getprocessinstancestatisticsbydefinition)                   | GetProcessInstanceStatisticsByDefinition calls the GetProcessInstanceStatisticsByDefinition operation.                                                                   |
-| [`GetProcessInstanceStatisticsByError`](#getprocessinstancestatisticsbyerror)                             | GetProcessInstanceStatisticsByError calls the GetProcessInstanceStatisticsByError operation.                                                                             |
-| [`GetProcessInstanceWaitStateStatistics`](#getprocessinstancewaitstatestatistics)                         | GetProcessInstanceWaitStateStatistics calls the GetProcessInstanceWaitStateStatistics operation.                                                                         |
-| [`GetResource`](#getresource)                                                                             | GetResource calls the GetResource operation.                                                                                                                             |
-| [`GetResourceContent`](#getresourcecontent)                                                               | GetResourceContent calls the GetResourceContent operation.                                                                                                               |
-| [`GetResourceContentBinary`](#getresourcecontentbinary)                                                   | GetResourceContentBinary calls the GetResourceContentBinary operation.                                                                                                   |
-| [`GetRestoreStatus`](#getrestorestatus)                                                                   | GetRestoreStatus calls the GetRestoreStatus operation.                                                                                                                   |
-| [`GetRole`](#getrole)                                                                                     | GetRole calls the GetRole operation.                                                                                                                                     |
-| [`GetRuntimeBackup`](#getruntimebackup)                                                                   | GetRuntimeBackup calls the GetRuntimeBackup operation.                                                                                                                   |
-| [`GetRuntimeBackupAsClusterAdmin`](#getruntimebackupasclusteradmin)                                       | GetRuntimeBackupAsClusterAdmin calls the GetRuntimeBackupAsClusterAdmin operation.                                                                                       |
-| [`GetRuntimeBackupState`](#getruntimebackupstate)                                                         | GetRuntimeBackupState calls the GetRuntimeBackupState operation.                                                                                                         |
-| [`GetRuntimeBackupStateAsClusterAdmin`](#getruntimebackupstateasclusteradmin)                             | GetRuntimeBackupStateAsClusterAdmin calls the GetRuntimeBackupStateAsClusterAdmin operation.                                                                             |
-| [`GetStartProcessForm`](#getstartprocessform)                                                             | GetStartProcessForm calls the GetStartProcessForm operation.                                                                                                             |
-| [`GetStatus`](#getstatus)                                                                                 | GetStatus calls the GetStatus operation.                                                                                                                                 |
-| [`GetSystemConfiguration`](#getsystemconfiguration)                                                       | GetSystemConfiguration calls the GetSystemConfiguration operation.                                                                                                       |
-| [`GetTenant`](#gettenant)                                                                                 | GetTenant calls the GetTenant operation.                                                                                                                                 |
-| [`GetTenantClusterVariable`](#gettenantclustervariable)                                                   | GetTenantClusterVariable calls the GetTenantClusterVariable operation.                                                                                                   |
-| [`GetTopology`](#gettopology)                                                                             | GetTopology calls the GetTopology operation.                                                                                                                             |
-| [`GetUsageMetrics`](#getusagemetrics)                                                                     | GetUsageMetrics calls the GetUsageMetrics operation.                                                                                                                     |
-| [`GetUser`](#getuser)                                                                                     | GetUser calls the GetUser operation.                                                                                                                                     |
-| [`GetUserTask`](#getusertask)                                                                             | GetUserTask calls the GetUserTask operation.                                                                                                                             |
-| [`GetUserTaskForm`](#getusertaskform)                                                                     | GetUserTaskForm calls the GetUserTaskForm operation.                                                                                                                     |
-| [`GetVariable`](#getvariable)                                                                             | GetVariable calls the GetVariable operation.                                                                                                                             |
-| [`ListHistoryBackups`](#listhistorybackups)                                                               | ListHistoryBackups calls the ListHistoryBackups operation.                                                                                                               |
-| [`ListHistoryBackupsAsClusterAdmin`](#listhistorybackupsasclusteradmin)                                   | ListHistoryBackupsAsClusterAdmin calls the ListHistoryBackupsAsClusterAdmin operation.                                                                                   |
-| [`ListRuntimeBackups`](#listruntimebackups)                                                               | ListRuntimeBackups calls the ListRuntimeBackups operation.                                                                                                               |
-| [`ListRuntimeBackupsAsClusterAdmin`](#listruntimebackupsasclusteradmin)                                   | ListRuntimeBackupsAsClusterAdmin calls the ListRuntimeBackupsAsClusterAdmin operation.                                                                                   |
-| [`ListSecrets`](#listsecrets)                                                                             | ListSecrets calls the ListSecrets operation.                                                                                                                             |
-| [`MigrateProcessInstance`](#migrateprocessinstance)                                                       | MigrateProcessInstance calls the MigrateProcessInstance operation.                                                                                                       |
-| [`MigrateProcessInstancesBatchOperation`](#migrateprocessinstancesbatchoperation)                         | MigrateProcessInstancesBatchOperation calls the MigrateProcessInstancesBatchOperation operation.                                                                         |
-| [`ModifyProcessInstance`](#modifyprocessinstance)                                                         | ModifyProcessInstance calls the ModifyProcessInstance operation.                                                                                                         |
-| [`ModifyProcessInstancesBatchOperation`](#modifyprocessinstancesbatchoperation)                           | ModifyProcessInstancesBatchOperation calls the ModifyProcessInstancesBatchOperation operation.                                                                           |
-| [`NewJobWorker`](#newjobworker)                                                                           | NewJobWorker creates a worker for jobType. Defaults are seeded from the client's CAMUNDA_WORKER_* configuration and can be overridden with options.                      |
-| [`NewStreamJobWorker`](#newstreamjobworker)                                                               | NewStreamJobWorker creates a gRPC streaming worker for jobType. Defaults are seeded from the client's CAMUNDA_WORKER_* configuration and can be overridden with options. |
-| [`PauseClusterExporting`](#pauseclusterexporting)                                                         | PauseClusterExporting calls the PauseClusterExporting operation.                                                                                                         |
-| [`PauseExporting`](#pauseexporting)                                                                       | PauseExporting calls the PauseExporting operation.                                                                                                                       |
-| [`PinAt`](#pinat)                                                                                         | PinAt moves the engine clock to t.                                                                                                                                       |
-| [`PinClock`](#pinclock)                                                                                   | PinClock calls the PinClock operation.                                                                                                                                   |
-| [`PublishMessage`](#publishmessage)                                                                       | PublishMessage calls the PublishMessage operation.                                                                                                                       |
-| [`Random`](#random)                                                                                       | Random returns the source this client draws jitter from.                                                                                                                 |
-| [`Raw`](#raw)                                                                                             | Raw returns the underlying generated client for operations or options not yet surfaced on the ergonomic facade.                                                          |
-| [`ResetClock`](#resetclock)                                                                               | ResetClock calls the ResetClock operation.                                                                                                                               |
-| [`ResetToLive`](#resettolive)                                                                             | ResetToLive returns the engine clock to real time.                                                                                                                       |
-| [`ResolveIncident`](#resolveincident)                                                                     | ResolveIncident calls the ResolveIncident operation.                                                                                                                     |
-| [`ResolveIncidentsBatchOperation`](#resolveincidentsbatchoperation)                                       | ResolveIncidentsBatchOperation calls the ResolveIncidentsBatchOperation operation.                                                                                       |
-| [`ResolveProcessInstanceIncidents`](#resolveprocessinstanceincidents)                                     | ResolveProcessInstanceIncidents calls the ResolveProcessInstanceIncidents operation.                                                                                     |
-| [`ResolveSecrets`](#resolvesecrets)                                                                       | ResolveSecrets calls the ResolveSecrets operation.                                                                                                                       |
-| [`Restore`](#restore)                                                                                     | Restore calls the Restore operation.                                                                                                                                     |
-| [`RestoreAsClusterAdmin`](#restoreasclusteradmin)                                                         | RestoreAsClusterAdmin calls the RestoreAsClusterAdmin operation.                                                                                                         |
-| [`ResumeBatchOperation`](#resumebatchoperation)                                                           | ResumeBatchOperation calls the ResumeBatchOperation operation.                                                                                                           |
-| [`ResumeClusterExporting`](#resumeclusterexporting)                                                       | ResumeClusterExporting calls the ResumeClusterExporting operation.                                                                                                       |
-| [`ResumeExporting`](#resumeexporting)                                                                     | ResumeExporting calls the ResumeExporting operation.                                                                                                                     |
-| [`ResumeProcessInstance`](#resumeprocessinstance)                                                         | ResumeProcessInstance calls the ResumeProcessInstance operation.                                                                                                         |
-| [`ResumeProcessInstancesBatchOperation`](#resumeprocessinstancesbatchoperation)                           | ResumeProcessInstancesBatchOperation calls the ResumeProcessInstancesBatchOperation operation.                                                                           |
-| [`SearchAgentDefinitions`](#searchagentdefinitions)                                                       | SearchAgentDefinitions calls the SearchAgentDefinitions operation.                                                                                                       |
-| [`SearchAgentInstanceHistory`](#searchagentinstancehistory)                                               | SearchAgentInstanceHistory calls the SearchAgentInstanceHistory operation.                                                                                               |
-| [`SearchAgentInstances`](#searchagentinstances)                                                           | SearchAgentInstances calls the SearchAgentInstances operation.                                                                                                           |
-| [`SearchAuditLogs`](#searchauditlogs)                                                                     | SearchAuditLogs calls the SearchAuditLogs operation.                                                                                                                     |
-| [`SearchAuthorizations`](#searchauthorizations)                                                           | SearchAuthorizations calls the SearchAuthorizations operation.                                                                                                           |
-| [`SearchBatchOperationItems`](#searchbatchoperationitems)                                                 | SearchBatchOperationItems calls the SearchBatchOperationItems operation.                                                                                                 |
-| [`SearchBatchOperations`](#searchbatchoperations)                                                         | SearchBatchOperations calls the SearchBatchOperations operation.                                                                                                         |
-| [`SearchClientsForGroup`](#searchclientsforgroup)                                                         | SearchClientsForGroup calls the SearchClientsForGroup operation.                                                                                                         |
-| [`SearchClientsForRole`](#searchclientsforrole)                                                           | SearchClientsForRole calls the SearchClientsForRole operation.                                                                                                           |
-| [`SearchClientsForTenant`](#searchclientsfortenant)                                                       | SearchClientsForTenant calls the SearchClientsForTenant operation.                                                                                                       |
-| [`SearchClusterVariables`](#searchclustervariables)                                                       | SearchClusterVariables calls the SearchClusterVariables operation.                                                                                                       |
-| [`SearchCorrelatedMessageSubscriptions`](#searchcorrelatedmessagesubscriptions)                           | SearchCorrelatedMessageSubscriptions calls the SearchCorrelatedMessageSubscriptions operation.                                                                           |
-| [`SearchDecisionDefinitions`](#searchdecisiondefinitions)                                                 | SearchDecisionDefinitions calls the SearchDecisionDefinitions operation.                                                                                                 |
-| [`SearchDecisionInstances`](#searchdecisioninstances)                                                     | SearchDecisionInstances calls the SearchDecisionInstances operation.                                                                                                     |
-| [`SearchDecisionRequirements`](#searchdecisionrequirements)                                               | SearchDecisionRequirements calls the SearchDecisionRequirements operation.                                                                                               |
-| [`SearchElementInstanceIncidents`](#searchelementinstanceincidents)                                       | SearchElementInstanceIncidents calls the SearchElementInstanceIncidents operation.                                                                                       |
-| [`SearchElementInstanceWaitStates`](#searchelementinstancewaitstates)                                     | SearchElementInstanceWaitStates calls the SearchElementInstanceWaitStates operation.                                                                                     |
-| [`SearchElementInstances`](#searchelementinstances)                                                       | SearchElementInstances calls the SearchElementInstances operation.                                                                                                       |
-| [`SearchGlobalTaskListeners`](#searchglobaltasklisteners)                                                 | SearchGlobalTaskListeners calls the SearchGlobalTaskListeners operation.                                                                                                 |
-| [`SearchGroupIdsForTenant`](#searchgroupidsfortenant)                                                     | SearchGroupIdsForTenant calls the SearchGroupIdsForTenant operation.                                                                                                     |
-| [`SearchGroups`](#searchgroups)                                                                           | SearchGroups calls the SearchGroups operation.                                                                                                                           |
-| [`SearchGroupsForRole`](#searchgroupsforrole)                                                             | SearchGroupsForRole calls the SearchGroupsForRole operation.                                                                                                             |
-| [`SearchIncidents`](#searchincidents)                                                                     | SearchIncidents calls the SearchIncidents operation.                                                                                                                     |
-| [`SearchJobs`](#searchjobs)                                                                               | SearchJobs calls the SearchJobs operation.                                                                                                                               |
-| [`SearchMappingRule`](#searchmappingrule)                                                                 | SearchMappingRule calls the SearchMappingRule operation.                                                                                                                 |
-| [`SearchMappingRulesForGroup`](#searchmappingrulesforgroup)                                               | SearchMappingRulesForGroup calls the SearchMappingRulesForGroup operation.                                                                                               |
-| [`SearchMappingRulesForRole`](#searchmappingrulesforrole)                                                 | SearchMappingRulesForRole calls the SearchMappingRulesForRole operation.                                                                                                 |
-| [`SearchMappingRulesForTenant`](#searchmappingrulesfortenant)                                             | SearchMappingRulesForTenant calls the SearchMappingRulesForTenant operation.                                                                                             |
-| [`SearchMessageSubscriptions`](#searchmessagesubscriptions)                                               | SearchMessageSubscriptions calls the SearchMessageSubscriptions operation.                                                                                               |
-| [`SearchOwnAuthorizations`](#searchownauthorizations)                                                     | SearchOwnAuthorizations calls the SearchOwnAuthorizations operation.                                                                                                     |
-| [`SearchProcessDefinitionVariableNames`](#searchprocessdefinitionvariablenames)                           | SearchProcessDefinitionVariableNames calls the SearchProcessDefinitionVariableNames operation.                                                                           |
-| [`SearchProcessDefinitions`](#searchprocessdefinitions)                                                   | SearchProcessDefinitions calls the SearchProcessDefinitions operation.                                                                                                   |
-| [`SearchProcessInstanceIncidents`](#searchprocessinstanceincidents)                                       | SearchProcessInstanceIncidents calls the SearchProcessInstanceIncidents operation.                                                                                       |
-| [`SearchProcessInstances`](#searchprocessinstances)                                                       | SearchProcessInstances calls the SearchProcessInstances operation.                                                                                                       |
-| [`SearchResources`](#searchresources)                                                                     | SearchResources calls the SearchResources operation.                                                                                                                     |
-| [`SearchRoles`](#searchroles)                                                                             | SearchRoles calls the SearchRoles operation.                                                                                                                             |
-| [`SearchRolesForGroup`](#searchrolesforgroup)                                                             | SearchRolesForGroup calls the SearchRolesForGroup operation.                                                                                                             |
-| [`SearchRolesForTenant`](#searchrolesfortenant)                                                           | SearchRolesForTenant calls the SearchRolesForTenant operation.                                                                                                           |
-| [`SearchTenants`](#searchtenants)                                                                         | SearchTenants calls the SearchTenants operation.                                                                                                                         |
-| [`SearchUserTaskAuditLogs`](#searchusertaskauditlogs)                                                     | SearchUserTaskAuditLogs calls the SearchUserTaskAuditLogs operation.                                                                                                     |
-| [`SearchUserTaskEffectiveVariables`](#searchusertaskeffectivevariables)                                   | SearchUserTaskEffectiveVariables calls the SearchUserTaskEffectiveVariables operation.                                                                                   |
-| [`SearchUserTaskVariables`](#searchusertaskvariables)                                                     | SearchUserTaskVariables calls the SearchUserTaskVariables operation.                                                                                                     |
-| [`SearchUserTasks`](#searchusertasks)                                                                     | SearchUserTasks calls the SearchUserTasks operation.                                                                                                                     |
-| [`SearchUsers`](#searchusers)                                                                             | SearchUsers calls the SearchUsers operation.                                                                                                                             |
-| [`SearchUsersForGroup`](#searchusersforgroup)                                                             | SearchUsersForGroup calls the SearchUsersForGroup operation.                                                                                                             |
-| [`SearchUsersForRole`](#searchusersforrole)                                                               | SearchUsersForRole calls the SearchUsersForRole operation.                                                                                                               |
-| [`SearchUsersForTenant`](#searchusersfortenant)                                                           | SearchUsersForTenant calls the SearchUsersForTenant operation.                                                                                                           |
-| [`SearchVariables`](#searchvariables)                                                                     | SearchVariables calls the SearchVariables operation.                                                                                                                     |
-| [`SuspendBatchOperation`](#suspendbatchoperation)                                                         | SuspendBatchOperation calls the SuspendBatchOperation operation.                                                                                                         |
-| [`SuspendProcessInstance`](#suspendprocessinstance)                                                       | SuspendProcessInstance calls the SuspendProcessInstance operation.                                                                                                       |
-| [`SuspendProcessInstancesBatchOperation`](#suspendprocessinstancesbatchoperation)                         | SuspendProcessInstancesBatchOperation calls the SuspendProcessInstancesBatchOperation operation.                                                                         |
-| [`SyncRuntimeBackupState`](#syncruntimebackupstate)                                                       | SyncRuntimeBackupState calls the SyncRuntimeBackupState operation.                                                                                                       |
-| [`SyncRuntimeBackupStateAsClusterAdmin`](#syncruntimebackupstateasclusteradmin)                           | SyncRuntimeBackupStateAsClusterAdmin calls the SyncRuntimeBackupStateAsClusterAdmin operation.                                                                           |
-| [`TakeHistoryBackup`](#takehistorybackup)                                                                 | TakeHistoryBackup calls the TakeHistoryBackup operation.                                                                                                                 |
-| [`TakeHistoryBackupAsClusterAdmin`](#takehistorybackupasclusteradmin)                                     | TakeHistoryBackupAsClusterAdmin calls the TakeHistoryBackupAsClusterAdmin operation.                                                                                     |
-| [`TakeRuntimeBackup`](#takeruntimebackup)                                                                 | TakeRuntimeBackup calls the TakeRuntimeBackup operation.                                                                                                                 |
-| [`TakeRuntimeBackupAsClusterAdmin`](#takeruntimebackupasclusteradmin)                                     | TakeRuntimeBackupAsClusterAdmin calls the TakeRuntimeBackupAsClusterAdmin operation.                                                                                     |
-| [`ThrowJobError`](#throwjoberror)                                                                         | ThrowJobError calls the ThrowJobError operation.                                                                                                                         |
-| [`TriggerClusterRebalance`](#triggerclusterrebalance)                                                     | TriggerClusterRebalance calls the TriggerClusterRebalance operation.                                                                                                     |
-| [`UnassignClientFromGroup`](#unassignclientfromgroup)                                                     | UnassignClientFromGroup calls the UnassignClientFromGroup operation.                                                                                                     |
-| [`UnassignClientFromTenant`](#unassignclientfromtenant)                                                   | UnassignClientFromTenant calls the UnassignClientFromTenant operation.                                                                                                   |
-| [`UnassignGroupFromTenant`](#unassigngroupfromtenant)                                                     | UnassignGroupFromTenant calls the UnassignGroupFromTenant operation.                                                                                                     |
-| [`UnassignMappingRuleFromGroup`](#unassignmappingrulefromgroup)                                           | UnassignMappingRuleFromGroup calls the UnassignMappingRuleFromGroup operation.                                                                                           |
-| [`UnassignMappingRuleFromTenant`](#unassignmappingrulefromtenant)                                         | UnassignMappingRuleFromTenant calls the UnassignMappingRuleFromTenant operation.                                                                                         |
-| [`UnassignRoleFromClient`](#unassignrolefromclient)                                                       | UnassignRoleFromClient calls the UnassignRoleFromClient operation.                                                                                                       |
-| [`UnassignRoleFromGroup`](#unassignrolefromgroup)                                                         | UnassignRoleFromGroup calls the UnassignRoleFromGroup operation.                                                                                                         |
-| [`UnassignRoleFromMappingRule`](#unassignrolefrommappingrule)                                             | UnassignRoleFromMappingRule calls the UnassignRoleFromMappingRule operation.                                                                                             |
-| [`UnassignRoleFromTenant`](#unassignrolefromtenant)                                                       | UnassignRoleFromTenant calls the UnassignRoleFromTenant operation.                                                                                                       |
-| [`UnassignRoleFromUser`](#unassignrolefromuser)                                                           | UnassignRoleFromUser calls the UnassignRoleFromUser operation.                                                                                                           |
-| [`UnassignUserFromGroup`](#unassignuserfromgroup)                                                         | UnassignUserFromGroup calls the UnassignUserFromGroup operation.                                                                                                         |
-| [`UnassignUserFromTenant`](#unassignuserfromtenant)                                                       | UnassignUserFromTenant calls the UnassignUserFromTenant operation.                                                                                                       |
-| [`UnassignUserTask`](#unassignusertask)                                                                   | UnassignUserTask calls the UnassignUserTask operation.                                                                                                                   |
-| [`UpdateAgentInstance`](#updateagentinstance)                                                             | UpdateAgentInstance calls the UpdateAgentInstance operation.                                                                                                             |
-| [`UpdateAuthorization`](#updateauthorization)                                                             | UpdateAuthorization calls the UpdateAuthorization operation.                                                                                                             |
-| [`UpdateGlobalClusterVariable`](#updateglobalclustervariable)                                             | UpdateGlobalClusterVariable calls the UpdateGlobalClusterVariable operation.                                                                                             |
-| [`UpdateGlobalTaskListener`](#updateglobaltasklistener)                                                   | UpdateGlobalTaskListener calls the UpdateGlobalTaskListener operation.                                                                                                   |
-| [`UpdateGroup`](#updategroup)                                                                             | UpdateGroup calls the UpdateGroup operation.                                                                                                                             |
-| [`UpdateJob`](#updatejob)                                                                                 | UpdateJob calls the UpdateJob operation.                                                                                                                                 |
-| [`UpdateJobsBatchOperation`](#updatejobsbatchoperation)                                                   | UpdateJobsBatchOperation calls the UpdateJobsBatchOperation operation.                                                                                                   |
-| [`UpdateMappingRule`](#updatemappingrule)                                                                 | UpdateMappingRule calls the UpdateMappingRule operation.                                                                                                                 |
-| [`UpdateRole`](#updaterole)                                                                               | UpdateRole calls the UpdateRole operation.                                                                                                                               |
-| [`UpdateTenant`](#updatetenant)                                                                           | UpdateTenant calls the UpdateTenant operation.                                                                                                                           |
-| [`UpdateTenantClusterVariable`](#updatetenantclustervariable)                                             | UpdateTenantClusterVariable calls the UpdateTenantClusterVariable operation.                                                                                             |
-| [`UpdateUser`](#updateuser)                                                                               | UpdateUser calls the UpdateUser operation.                                                                                                                               |
-| [`UpdateUserTask`](#updateusertask)                                                                       | UpdateUserTask calls the UpdateUserTask operation.                                                                                                                       |
+| Method                                                                                                    | Description                                                                                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`ActivateAdHocSubProcessActivities`](#activateadhocsubprocessactivities)                                 | ActivateAdHocSubProcessActivities calls the ActivateAdHocSubProcessActivities operation.                                                                                                                                                                                |
+| [`ActivateJobs`](#activatejobs)                                                                           | ActivateJobs calls the ActivateJobs operation.                                                                                                                                                                                                                          |
+| [`ActivateProbes`](#activateprobes)                                                                       | ActivateProbes calls the ActivateProbes operation.                                                                                                                                                                                                                      |
+| [`AddClock`](#addclock)                                                                                   | AddClock calls the AddClock operation.                                                                                                                                                                                                                                  |
+| [`AnswerProbe`](#answerprobe)                                                                             | AnswerProbe calls the AnswerProbe operation.                                                                                                                                                                                                                            |
+| [`AssignClientToGroup`](#assignclienttogroup)                                                             | AssignClientToGroup calls the AssignClientToGroup operation.                                                                                                                                                                                                            |
+| [`AssignClientToTenant`](#assignclienttotenant)                                                           | AssignClientToTenant calls the AssignClientToTenant operation.                                                                                                                                                                                                          |
+| [`AssignGroupToTenant`](#assigngrouptotenant)                                                             | AssignGroupToTenant calls the AssignGroupToTenant operation.                                                                                                                                                                                                            |
+| [`AssignMappingRuleToGroup`](#assignmappingruletogroup)                                                   | AssignMappingRuleToGroup calls the AssignMappingRuleToGroup operation.                                                                                                                                                                                                  |
+| [`AssignMappingRuleToTenant`](#assignmappingruletotenant)                                                 | AssignMappingRuleToTenant calls the AssignMappingRuleToTenant operation.                                                                                                                                                                                                |
+| [`AssignProcessInstanceBusinessId`](#assignprocessinstancebusinessid)                                     | AssignProcessInstanceBusinessId calls the AssignProcessInstanceBusinessId operation.                                                                                                                                                                                    |
+| [`AssignRoleToClient`](#assignroletoclient)                                                               | AssignRoleToClient calls the AssignRoleToClient operation.                                                                                                                                                                                                              |
+| [`AssignRoleToGroup`](#assignroletogroup)                                                                 | AssignRoleToGroup calls the AssignRoleToGroup operation.                                                                                                                                                                                                                |
+| [`AssignRoleToMappingRule`](#assignroletomappingrule)                                                     | AssignRoleToMappingRule calls the AssignRoleToMappingRule operation.                                                                                                                                                                                                    |
+| [`AssignRoleToTenant`](#assignroletotenant)                                                               | AssignRoleToTenant calls the AssignRoleToTenant operation.                                                                                                                                                                                                              |
+| [`AssignRoleToUser`](#assignroletouser)                                                                   | AssignRoleToUser calls the AssignRoleToUser operation.                                                                                                                                                                                                                  |
+| [`AssignUserTask`](#assignusertask)                                                                       | AssignUserTask calls the AssignUserTask operation.                                                                                                                                                                                                                      |
+| [`AssignUserToGroup`](#assignusertogroup)                                                                 | AssignUserToGroup calls the AssignUserToGroup operation.                                                                                                                                                                                                                |
+| [`AssignUserToTenant`](#assignusertotenant)                                                               | AssignUserToTenant calls the AssignUserToTenant operation.                                                                                                                                                                                                              |
+| [`BroadcastSignal`](#broadcastsignal)                                                                     | BroadcastSignal calls the BroadcastSignal operation.                                                                                                                                                                                                                    |
+| [`CancelBatchOperation`](#cancelbatchoperation)                                                           | CancelBatchOperation calls the CancelBatchOperation operation.                                                                                                                                                                                                          |
+| [`CancelClusterRebalance`](#cancelclusterrebalance)                                                       | CancelClusterRebalance calls the CancelClusterRebalance operation.                                                                                                                                                                                                      |
+| [`CancelProcessInstance`](#cancelprocessinstance)                                                         | CancelProcessInstance calls the CancelProcessInstance operation.                                                                                                                                                                                                        |
+| [`CancelProcessInstancesBatchOperation`](#cancelprocessinstancesbatchoperation)                           | CancelProcessInstancesBatchOperation calls the CancelProcessInstancesBatchOperation operation.                                                                                                                                                                          |
+| [`ChangeClusterMode`](#changeclustermode)                                                                 | ChangeClusterMode calls the ChangeClusterMode operation.                                                                                                                                                                                                                |
+| [`ChangeClusterModeAsClusterAdmin`](#changeclustermodeasclusteradmin)                                     | ChangeClusterModeAsClusterAdmin calls the ChangeClusterModeAsClusterAdmin operation.                                                                                                                                                                                    |
+| [`Clock`](#clock)                                                                                         | Clock returns the clock this client resolves cadence through.                                                                                                                                                                                                           |
+| [`CompleteActivatedJob`](#completeactivatedjob)                                                           | CompleteActivatedJob completes an activated job, sending its lease token when it has one, under the job-command retry rule (see the README, "Job commands"). Use it instead of CompleteJob when you hold the *Job, so a leased job is not rejected for a missing token. |
+| [`CompleteJob`](#completejob)                                                                             | CompleteJob calls the CompleteJob operation.                                                                                                                                                                                                                            |
+| [`CompleteUserTask`](#completeusertask)                                                                   | CompleteUserTask calls the CompleteUserTask operation.                                                                                                                                                                                                                  |
+| [`Config`](#config)                                                                                       | Config returns the resolved configuration.                                                                                                                                                                                                                              |
+| [`CorrelateMessage`](#correlatemessage)                                                                   | CorrelateMessage calls the CorrelateMessage operation.                                                                                                                                                                                                                  |
+| [`CreateAdminUser`](#createadminuser)                                                                     | CreateAdminUser calls the CreateAdminUser operation.                                                                                                                                                                                                                    |
+| [`CreateAgentInstance`](#createagentinstance)                                                             | CreateAgentInstance calls the CreateAgentInstance operation.                                                                                                                                                                                                            |
+| [`CreateAuthorization`](#createauthorization)                                                             | CreateAuthorization calls the CreateAuthorization operation.                                                                                                                                                                                                            |
+| [`CreateDeployment`](#createdeployment)                                                                   | CreateDeployment calls the CreateDeployment operation.                                                                                                                                                                                                                  |
+| [`CreateDocument`](#createdocument)                                                                       | CreateDocument calls the CreateDocument operation.                                                                                                                                                                                                                      |
+| [`CreateDocumentLink`](#createdocumentlink)                                                               | CreateDocumentLink calls the CreateDocumentLink operation.                                                                                                                                                                                                              |
+| [`CreateDocuments`](#createdocuments)                                                                     | CreateDocuments calls the CreateDocuments operation.                                                                                                                                                                                                                    |
+| [`CreateElementInstanceVariables`](#createelementinstancevariables)                                       | CreateElementInstanceVariables calls the CreateElementInstanceVariables operation.                                                                                                                                                                                      |
+| [`CreateGlobalClusterVariable`](#createglobalclustervariable)                                             | CreateGlobalClusterVariable calls the CreateGlobalClusterVariable operation.                                                                                                                                                                                            |
+| [`CreateGlobalTaskListener`](#createglobaltasklistener)                                                   | CreateGlobalTaskListener calls the CreateGlobalTaskListener operation.                                                                                                                                                                                                  |
+| [`CreateGroup`](#creategroup)                                                                             | CreateGroup calls the CreateGroup operation.                                                                                                                                                                                                                            |
+| [`CreateMappingRule`](#createmappingrule)                                                                 | CreateMappingRule calls the CreateMappingRule operation.                                                                                                                                                                                                                |
+| [`CreateProbe`](#createprobe)                                                                             | CreateProbe calls the CreateProbe operation.                                                                                                                                                                                                                            |
+| [`CreateProcessInstance`](#createprocessinstance)                                                         | CreateProcessInstance creates (starts) a process instance.                                                                                                                                                                                                              |
+| [`CreateRole`](#createrole)                                                                               | CreateRole calls the CreateRole operation.                                                                                                                                                                                                                              |
+| [`CreateTenant`](#createtenant)                                                                           | CreateTenant calls the CreateTenant operation.                                                                                                                                                                                                                          |
+| [`CreateTenantClusterVariable`](#createtenantclustervariable)                                             | CreateTenantClusterVariable calls the CreateTenantClusterVariable operation.                                                                                                                                                                                            |
+| [`CreateUser`](#createuser)                                                                               | CreateUser calls the CreateUser operation.                                                                                                                                                                                                                              |
+| [`DeleteAuthorization`](#deleteauthorization)                                                             | DeleteAuthorization calls the DeleteAuthorization operation.                                                                                                                                                                                                            |
+| [`DeleteDecisionInstance`](#deletedecisioninstance)                                                       | DeleteDecisionInstance calls the DeleteDecisionInstance operation.                                                                                                                                                                                                      |
+| [`DeleteDecisionInstancesBatchOperation`](#deletedecisioninstancesbatchoperation)                         | DeleteDecisionInstancesBatchOperation calls the DeleteDecisionInstancesBatchOperation operation.                                                                                                                                                                        |
+| [`DeleteDocument`](#deletedocument)                                                                       | DeleteDocument calls the DeleteDocument operation.                                                                                                                                                                                                                      |
+| [`DeleteGlobalClusterVariable`](#deleteglobalclustervariable)                                             | DeleteGlobalClusterVariable calls the DeleteGlobalClusterVariable operation.                                                                                                                                                                                            |
+| [`DeleteGlobalTaskListener`](#deleteglobaltasklistener)                                                   | DeleteGlobalTaskListener calls the DeleteGlobalTaskListener operation.                                                                                                                                                                                                  |
+| [`DeleteGroup`](#deletegroup)                                                                             | DeleteGroup calls the DeleteGroup operation.                                                                                                                                                                                                                            |
+| [`DeleteHistoryBackup`](#deletehistorybackup)                                                             | DeleteHistoryBackup calls the DeleteHistoryBackup operation.                                                                                                                                                                                                            |
+| [`DeleteHistoryBackupAsClusterAdmin`](#deletehistorybackupasclusteradmin)                                 | DeleteHistoryBackupAsClusterAdmin calls the DeleteHistoryBackupAsClusterAdmin operation.                                                                                                                                                                                |
+| [`DeleteMappingRule`](#deletemappingrule)                                                                 | DeleteMappingRule calls the DeleteMappingRule operation.                                                                                                                                                                                                                |
+| [`DeleteProcessInstance`](#deleteprocessinstance)                                                         | DeleteProcessInstance calls the DeleteProcessInstance operation.                                                                                                                                                                                                        |
+| [`DeleteProcessInstancesBatchOperation`](#deleteprocessinstancesbatchoperation)                           | DeleteProcessInstancesBatchOperation calls the DeleteProcessInstancesBatchOperation operation.                                                                                                                                                                          |
+| [`DeleteResource`](#deleteresource)                                                                       | DeleteResource calls the DeleteResource operation.                                                                                                                                                                                                                      |
+| [`DeleteRole`](#deleterole)                                                                               | DeleteRole calls the DeleteRole operation.                                                                                                                                                                                                                              |
+| [`DeleteRuntimeBackup`](#deleteruntimebackup)                                                             | DeleteRuntimeBackup calls the DeleteRuntimeBackup operation.                                                                                                                                                                                                            |
+| [`DeleteRuntimeBackupAsClusterAdmin`](#deleteruntimebackupasclusteradmin)                                 | DeleteRuntimeBackupAsClusterAdmin calls the DeleteRuntimeBackupAsClusterAdmin operation.                                                                                                                                                                                |
+| [`DeleteRuntimeBackupState`](#deleteruntimebackupstate)                                                   | DeleteRuntimeBackupState calls the DeleteRuntimeBackupState operation.                                                                                                                                                                                                  |
+| [`DeleteRuntimeBackupStateAsClusterAdmin`](#deleteruntimebackupstateasclusteradmin)                       | DeleteRuntimeBackupStateAsClusterAdmin calls the DeleteRuntimeBackupStateAsClusterAdmin operation.                                                                                                                                                                      |
+| [`DeleteTenant`](#deletetenant)                                                                           | DeleteTenant calls the DeleteTenant operation.                                                                                                                                                                                                                          |
+| [`DeleteTenantClusterVariable`](#deletetenantclustervariable)                                             | DeleteTenantClusterVariable calls the DeleteTenantClusterVariable operation.                                                                                                                                                                                            |
+| [`DeleteUser`](#deleteuser)                                                                               | DeleteUser calls the DeleteUser operation.                                                                                                                                                                                                                              |
+| [`EvaluateConditionals`](#evaluateconditionals)                                                           | EvaluateConditionals calls the EvaluateConditionals operation.                                                                                                                                                                                                          |
+| [`EvaluateDecision`](#evaluatedecision)                                                                   | EvaluateDecision calls the EvaluateDecision operation.                                                                                                                                                                                                                  |
+| [`EvaluateExpression`](#evaluateexpression)                                                               | EvaluateExpression calls the EvaluateExpression operation.                                                                                                                                                                                                              |
+| [`FailActivatedJob`](#failactivatedjob)                                                                   | FailActivatedJob fails an activated job with cause, decrementing its retries and sending its lease token when it has one, under the job-command retry rule.                                                                                                             |
+| [`FailJob`](#failjob)                                                                                     | FailJob calls the FailJob operation.                                                                                                                                                                                                                                    |
+| [`GetAgentDefinition`](#getagentdefinition)                                                               | GetAgentDefinition calls the GetAgentDefinition operation.                                                                                                                                                                                                              |
+| [`GetAgentInstance`](#getagentinstance)                                                                   | GetAgentInstance calls the GetAgentInstance operation.                                                                                                                                                                                                                  |
+| [`GetAuditLog`](#getauditlog)                                                                             | GetAuditLog calls the GetAuditLog operation.                                                                                                                                                                                                                            |
+| [`GetAuthentication`](#getauthentication)                                                                 | GetAuthentication calls the GetAuthentication operation.                                                                                                                                                                                                                |
+| [`GetAuthorization`](#getauthorization)                                                                   | GetAuthorization calls the GetAuthorization operation.                                                                                                                                                                                                                  |
+| [`GetBatchOperation`](#getbatchoperation)                                                                 | GetBatchOperation calls the GetBatchOperation operation.                                                                                                                                                                                                                |
+| [`GetClock`](#getclock)                                                                                   | GetClock calls the GetClock operation.                                                                                                                                                                                                                                  |
+| [`GetClusterExportingStatus`](#getclusterexportingstatus)                                                 | GetClusterExportingStatus calls the GetClusterExportingStatus operation.                                                                                                                                                                                                |
+| [`GetClusterRebalance`](#getclusterrebalance)                                                             | GetClusterRebalance calls the GetClusterRebalance operation.                                                                                                                                                                                                            |
+| [`GetClusterStatus`](#getclusterstatus)                                                                   | GetClusterStatus calls the GetClusterStatus operation.                                                                                                                                                                                                                  |
+| [`GetClusterTopology`](#getclustertopology)                                                               | GetClusterTopology calls the GetClusterTopology operation.                                                                                                                                                                                                              |
+| [`GetClusterUpgradeStatus`](#getclusterupgradestatus)                                                     | GetClusterUpgradeStatus calls the GetClusterUpgradeStatus operation.                                                                                                                                                                                                    |
+| [`GetDecisionDefinition`](#getdecisiondefinition)                                                         | GetDecisionDefinition calls the GetDecisionDefinition operation.                                                                                                                                                                                                        |
+| [`GetDecisionDefinitionXML`](#getdecisiondefinitionxml)                                                   | GetDecisionDefinitionXML calls the GetDecisionDefinitionXML operation.                                                                                                                                                                                                  |
+| [`GetDecisionInstance`](#getdecisioninstance)                                                             | GetDecisionInstance calls the GetDecisionInstance operation.                                                                                                                                                                                                            |
+| [`GetDecisionRequirements`](#getdecisionrequirements)                                                     | GetDecisionRequirements calls the GetDecisionRequirements operation.                                                                                                                                                                                                    |
+| [`GetDecisionRequirementsXML`](#getdecisionrequirementsxml)                                               | GetDecisionRequirementsXML calls the GetDecisionRequirementsXML operation.                                                                                                                                                                                              |
+| [`GetDocument`](#getdocument)                                                                             | GetDocument calls the GetDocument operation.                                                                                                                                                                                                                            |
+| [`GetElementInstance`](#getelementinstance)                                                               | GetElementInstance calls the GetElementInstance operation.                                                                                                                                                                                                              |
+| [`GetExportingStatus`](#getexportingstatus)                                                               | GetExportingStatus calls the GetExportingStatus operation.                                                                                                                                                                                                              |
+| [`GetFormByKey`](#getformbykey)                                                                           | GetFormByKey calls the GetFormByKey operation.                                                                                                                                                                                                                          |
+| [`GetGlobalClusterVariable`](#getglobalclustervariable)                                                   | GetGlobalClusterVariable calls the GetGlobalClusterVariable operation.                                                                                                                                                                                                  |
+| [`GetGlobalJobStatistics`](#getglobaljobstatistics)                                                       | GetGlobalJobStatistics calls the GetGlobalJobStatistics operation.                                                                                                                                                                                                      |
+| [`GetGlobalTaskListener`](#getglobaltasklistener)                                                         | GetGlobalTaskListener calls the GetGlobalTaskListener operation.                                                                                                                                                                                                        |
+| [`GetGroup`](#getgroup)                                                                                   | GetGroup calls the GetGroup operation.                                                                                                                                                                                                                                  |
+| [`GetHistoryBackup`](#gethistorybackup)                                                                   | GetHistoryBackup calls the GetHistoryBackup operation.                                                                                                                                                                                                                  |
+| [`GetHistoryBackupAsClusterAdmin`](#gethistorybackupasclusteradmin)                                       | GetHistoryBackupAsClusterAdmin calls the GetHistoryBackupAsClusterAdmin operation.                                                                                                                                                                                      |
+| [`GetIncident`](#getincident)                                                                             | GetIncident calls the GetIncident operation.                                                                                                                                                                                                                            |
+| [`GetJobErrorStatistics`](#getjoberrorstatistics)                                                         | GetJobErrorStatistics calls the GetJobErrorStatistics operation.                                                                                                                                                                                                        |
+| [`GetJobTimeSeriesStatistics`](#getjobtimeseriesstatistics)                                               | GetJobTimeSeriesStatistics calls the GetJobTimeSeriesStatistics operation.                                                                                                                                                                                              |
+| [`GetJobTypeStatistics`](#getjobtypestatistics)                                                           | GetJobTypeStatistics calls the GetJobTypeStatistics operation.                                                                                                                                                                                                          |
+| [`GetJobWorkerStatistics`](#getjobworkerstatistics)                                                       | GetJobWorkerStatistics calls the GetJobWorkerStatistics operation.                                                                                                                                                                                                      |
+| [`GetLicense`](#getlicense)                                                                               | GetLicense calls the GetLicense operation.                                                                                                                                                                                                                              |
+| [`GetMappingRule`](#getmappingrule)                                                                       | GetMappingRule calls the GetMappingRule operation.                                                                                                                                                                                                                      |
+| [`GetProcessDefinition`](#getprocessdefinition)                                                           | GetProcessDefinition calls the GetProcessDefinition operation.                                                                                                                                                                                                          |
+| [`GetProcessDefinitionInstanceStatistics`](#getprocessdefinitioninstancestatistics)                       | GetProcessDefinitionInstanceStatistics calls the GetProcessDefinitionInstanceStatistics operation.                                                                                                                                                                      |
+| [`GetProcessDefinitionInstanceVersionStatistics`](#getprocessdefinitioninstanceversionstatistics)         | GetProcessDefinitionInstanceVersionStatistics calls the GetProcessDefinitionInstanceVersionStatistics operation.                                                                                                                                                        |
+| [`GetProcessDefinitionMessageSubscriptionStatistics`](#getprocessdefinitionmessagesubscriptionstatistics) | GetProcessDefinitionMessageSubscriptionStatistics calls the GetProcessDefinitionMessageSubscriptionStatistics operation.                                                                                                                                                |
+| [`GetProcessDefinitionStatistics`](#getprocessdefinitionstatistics)                                       | GetProcessDefinitionStatistics calls the GetProcessDefinitionStatistics operation.                                                                                                                                                                                      |
+| [`GetProcessDefinitionXML`](#getprocessdefinitionxml)                                                     | GetProcessDefinitionXML calls the GetProcessDefinitionXML operation.                                                                                                                                                                                                    |
+| [`GetProcessInstance`](#getprocessinstance)                                                               | GetProcessInstance calls the GetProcessInstance operation.                                                                                                                                                                                                              |
+| [`GetProcessInstanceCallHierarchy`](#getprocessinstancecallhierarchy)                                     | GetProcessInstanceCallHierarchy calls the GetProcessInstanceCallHierarchy operation.                                                                                                                                                                                    |
+| [`GetProcessInstanceSequenceFlows`](#getprocessinstancesequenceflows)                                     | GetProcessInstanceSequenceFlows calls the GetProcessInstanceSequenceFlows operation.                                                                                                                                                                                    |
+| [`GetProcessInstanceStatistics`](#getprocessinstancestatistics)                                           | GetProcessInstanceStatistics calls the GetProcessInstanceStatistics operation.                                                                                                                                                                                          |
+| [`GetProcessInstanceStatisticsByDefinition`](#getprocessinstancestatisticsbydefinition)                   | GetProcessInstanceStatisticsByDefinition calls the GetProcessInstanceStatisticsByDefinition operation.                                                                                                                                                                  |
+| [`GetProcessInstanceStatisticsByError`](#getprocessinstancestatisticsbyerror)                             | GetProcessInstanceStatisticsByError calls the GetProcessInstanceStatisticsByError operation.                                                                                                                                                                            |
+| [`GetProcessInstanceWaitStateStatistics`](#getprocessinstancewaitstatestatistics)                         | GetProcessInstanceWaitStateStatistics calls the GetProcessInstanceWaitStateStatistics operation.                                                                                                                                                                        |
+| [`GetResource`](#getresource)                                                                             | GetResource calls the GetResource operation.                                                                                                                                                                                                                            |
+| [`GetResourceContent`](#getresourcecontent)                                                               | GetResourceContent calls the GetResourceContent operation.                                                                                                                                                                                                              |
+| [`GetResourceContentBinary`](#getresourcecontentbinary)                                                   | GetResourceContentBinary calls the GetResourceContentBinary operation.                                                                                                                                                                                                  |
+| [`GetRestoreStatus`](#getrestorestatus)                                                                   | GetRestoreStatus calls the GetRestoreStatus operation.                                                                                                                                                                                                                  |
+| [`GetRole`](#getrole)                                                                                     | GetRole calls the GetRole operation.                                                                                                                                                                                                                                    |
+| [`GetRuntimeBackup`](#getruntimebackup)                                                                   | GetRuntimeBackup calls the GetRuntimeBackup operation.                                                                                                                                                                                                                  |
+| [`GetRuntimeBackupAsClusterAdmin`](#getruntimebackupasclusteradmin)                                       | GetRuntimeBackupAsClusterAdmin calls the GetRuntimeBackupAsClusterAdmin operation.                                                                                                                                                                                      |
+| [`GetRuntimeBackupState`](#getruntimebackupstate)                                                         | GetRuntimeBackupState calls the GetRuntimeBackupState operation.                                                                                                                                                                                                        |
+| [`GetRuntimeBackupStateAsClusterAdmin`](#getruntimebackupstateasclusteradmin)                             | GetRuntimeBackupStateAsClusterAdmin calls the GetRuntimeBackupStateAsClusterAdmin operation.                                                                                                                                                                            |
+| [`GetStartProcessForm`](#getstartprocessform)                                                             | GetStartProcessForm calls the GetStartProcessForm operation.                                                                                                                                                                                                            |
+| [`GetStatus`](#getstatus)                                                                                 | GetStatus calls the GetStatus operation.                                                                                                                                                                                                                                |
+| [`GetSystemConfiguration`](#getsystemconfiguration)                                                       | GetSystemConfiguration calls the GetSystemConfiguration operation.                                                                                                                                                                                                      |
+| [`GetTenant`](#gettenant)                                                                                 | GetTenant calls the GetTenant operation.                                                                                                                                                                                                                                |
+| [`GetTenantClusterVariable`](#gettenantclustervariable)                                                   | GetTenantClusterVariable calls the GetTenantClusterVariable operation.                                                                                                                                                                                                  |
+| [`GetTopology`](#gettopology)                                                                             | GetTopology calls the GetTopology operation.                                                                                                                                                                                                                            |
+| [`GetUsageMetrics`](#getusagemetrics)                                                                     | GetUsageMetrics calls the GetUsageMetrics operation.                                                                                                                                                                                                                    |
+| [`GetUser`](#getuser)                                                                                     | GetUser calls the GetUser operation.                                                                                                                                                                                                                                    |
+| [`GetUserTask`](#getusertask)                                                                             | GetUserTask calls the GetUserTask operation.                                                                                                                                                                                                                            |
+| [`GetUserTaskForm`](#getusertaskform)                                                                     | GetUserTaskForm calls the GetUserTaskForm operation.                                                                                                                                                                                                                    |
+| [`GetVariable`](#getvariable)                                                                             | GetVariable calls the GetVariable operation.                                                                                                                                                                                                                            |
+| [`GetVariableHistoryItem`](#getvariablehistoryitem)                                                       | GetVariableHistoryItem calls the GetVariableHistoryItem operation.                                                                                                                                                                                                      |
+| [`ListHistoryBackups`](#listhistorybackups)                                                               | ListHistoryBackups calls the ListHistoryBackups operation.                                                                                                                                                                                                              |
+| [`ListHistoryBackupsAsClusterAdmin`](#listhistorybackupsasclusteradmin)                                   | ListHistoryBackupsAsClusterAdmin calls the ListHistoryBackupsAsClusterAdmin operation.                                                                                                                                                                                  |
+| [`ListRuntimeBackups`](#listruntimebackups)                                                               | ListRuntimeBackups calls the ListRuntimeBackups operation.                                                                                                                                                                                                              |
+| [`ListRuntimeBackupsAsClusterAdmin`](#listruntimebackupsasclusteradmin)                                   | ListRuntimeBackupsAsClusterAdmin calls the ListRuntimeBackupsAsClusterAdmin operation.                                                                                                                                                                                  |
+| [`ListSecrets`](#listsecrets)                                                                             | ListSecrets calls the ListSecrets operation.                                                                                                                                                                                                                            |
+| [`LookupUserTask`](#lookupusertask)                                                                       | LookupUserTask calls the LookupUserTask operation.                                                                                                                                                                                                                      |
+| [`MigrateProcessInstance`](#migrateprocessinstance)                                                       | MigrateProcessInstance calls the MigrateProcessInstance operation.                                                                                                                                                                                                      |
+| [`MigrateProcessInstancesBatchOperation`](#migrateprocessinstancesbatchoperation)                         | MigrateProcessInstancesBatchOperation calls the MigrateProcessInstancesBatchOperation operation.                                                                                                                                                                        |
+| [`ModifyProcessInstance`](#modifyprocessinstance)                                                         | ModifyProcessInstance calls the ModifyProcessInstance operation.                                                                                                                                                                                                        |
+| [`ModifyProcessInstancesBatchOperation`](#modifyprocessinstancesbatchoperation)                           | ModifyProcessInstancesBatchOperation calls the ModifyProcessInstancesBatchOperation operation.                                                                                                                                                                          |
+| [`NewJobWorker`](#newjobworker)                                                                           | NewJobWorker creates a worker for jobType. Defaults are seeded from the client's CAMUNDA_WORKER_* configuration and can be overridden with options.                                                                                                                     |
+| [`NewStreamJobWorker`](#newstreamjobworker)                                                               | NewStreamJobWorker creates a gRPC streaming worker for jobType. Defaults are seeded from the client's CAMUNDA_WORKER_* configuration and can be overridden with options.                                                                                                |
+| [`PauseClusterExporting`](#pauseclusterexporting)                                                         | PauseClusterExporting calls the PauseClusterExporting operation.                                                                                                                                                                                                        |
+| [`PauseExporting`](#pauseexporting)                                                                       | PauseExporting calls the PauseExporting operation.                                                                                                                                                                                                                      |
+| [`PinAt`](#pinat)                                                                                         | PinAt moves the engine clock to t.                                                                                                                                                                                                                                      |
+| [`PinClock`](#pinclock)                                                                                   | PinClock calls the PinClock operation.                                                                                                                                                                                                                                  |
+| [`PublishMessage`](#publishmessage)                                                                       | PublishMessage calls the PublishMessage operation.                                                                                                                                                                                                                      |
+| [`Random`](#random)                                                                                       | Random returns the source this client draws jitter from.                                                                                                                                                                                                                |
+| [`Raw`](#raw)                                                                                             | Raw returns the underlying generated client for operations or options not yet surfaced on the ergonomic facade.                                                                                                                                                         |
+| [`ResetClock`](#resetclock)                                                                               | ResetClock calls the ResetClock operation.                                                                                                                                                                                                                              |
+| [`ResetToLive`](#resettolive)                                                                             | ResetToLive returns the engine clock to real time.                                                                                                                                                                                                                      |
+| [`ResolveIncident`](#resolveincident)                                                                     | ResolveIncident calls the ResolveIncident operation.                                                                                                                                                                                                                    |
+| [`ResolveIncidentsBatchOperation`](#resolveincidentsbatchoperation)                                       | ResolveIncidentsBatchOperation calls the ResolveIncidentsBatchOperation operation.                                                                                                                                                                                      |
+| [`ResolveProcessInstanceIncidents`](#resolveprocessinstanceincidents)                                     | ResolveProcessInstanceIncidents calls the ResolveProcessInstanceIncidents operation.                                                                                                                                                                                    |
+| [`ResolveSecrets`](#resolvesecrets)                                                                       | ResolveSecrets calls the ResolveSecrets operation.                                                                                                                                                                                                                      |
+| [`Restore`](#restore)                                                                                     | Restore calls the Restore operation.                                                                                                                                                                                                                                    |
+| [`RestoreAsClusterAdmin`](#restoreasclusteradmin)                                                         | RestoreAsClusterAdmin calls the RestoreAsClusterAdmin operation.                                                                                                                                                                                                        |
+| [`ResumeBatchOperation`](#resumebatchoperation)                                                           | ResumeBatchOperation calls the ResumeBatchOperation operation.                                                                                                                                                                                                          |
+| [`ResumeClusterExporting`](#resumeclusterexporting)                                                       | ResumeClusterExporting calls the ResumeClusterExporting operation.                                                                                                                                                                                                      |
+| [`ResumeExporting`](#resumeexporting)                                                                     | ResumeExporting calls the ResumeExporting operation.                                                                                                                                                                                                                    |
+| [`ResumeProcessDefinitions`](#resumeprocessdefinitions)                                                   | ResumeProcessDefinitions calls the ResumeProcessDefinitions operation.                                                                                                                                                                                                  |
+| [`ResumeProcessInstance`](#resumeprocessinstance)                                                         | ResumeProcessInstance calls the ResumeProcessInstance operation.                                                                                                                                                                                                        |
+| [`ResumeProcessInstancesBatchOperation`](#resumeprocessinstancesbatchoperation)                           | ResumeProcessInstancesBatchOperation calls the ResumeProcessInstancesBatchOperation operation.                                                                                                                                                                          |
+| [`SearchAgentDefinitions`](#searchagentdefinitions)                                                       | SearchAgentDefinitions calls the SearchAgentDefinitions operation.                                                                                                                                                                                                      |
+| [`SearchAgentInstanceHistory`](#searchagentinstancehistory)                                               | SearchAgentInstanceHistory calls the SearchAgentInstanceHistory operation.                                                                                                                                                                                              |
+| [`SearchAgentInstances`](#searchagentinstances)                                                           | SearchAgentInstances calls the SearchAgentInstances operation.                                                                                                                                                                                                          |
+| [`SearchAuditLogs`](#searchauditlogs)                                                                     | SearchAuditLogs calls the SearchAuditLogs operation.                                                                                                                                                                                                                    |
+| [`SearchAuthorizations`](#searchauthorizations)                                                           | SearchAuthorizations calls the SearchAuthorizations operation.                                                                                                                                                                                                          |
+| [`SearchBatchOperationItems`](#searchbatchoperationitems)                                                 | SearchBatchOperationItems calls the SearchBatchOperationItems operation.                                                                                                                                                                                                |
+| [`SearchBatchOperations`](#searchbatchoperations)                                                         | SearchBatchOperations calls the SearchBatchOperations operation.                                                                                                                                                                                                        |
+| [`SearchClientsForGroup`](#searchclientsforgroup)                                                         | SearchClientsForGroup calls the SearchClientsForGroup operation.                                                                                                                                                                                                        |
+| [`SearchClientsForRole`](#searchclientsforrole)                                                           | SearchClientsForRole calls the SearchClientsForRole operation.                                                                                                                                                                                                          |
+| [`SearchClientsForTenant`](#searchclientsfortenant)                                                       | SearchClientsForTenant calls the SearchClientsForTenant operation.                                                                                                                                                                                                      |
+| [`SearchClusterVariables`](#searchclustervariables)                                                       | SearchClusterVariables calls the SearchClusterVariables operation.                                                                                                                                                                                                      |
+| [`SearchCorrelatedMessageSubscriptions`](#searchcorrelatedmessagesubscriptions)                           | SearchCorrelatedMessageSubscriptions calls the SearchCorrelatedMessageSubscriptions operation.                                                                                                                                                                          |
+| [`SearchDecisionDefinitions`](#searchdecisiondefinitions)                                                 | SearchDecisionDefinitions calls the SearchDecisionDefinitions operation.                                                                                                                                                                                                |
+| [`SearchDecisionInstances`](#searchdecisioninstances)                                                     | SearchDecisionInstances calls the SearchDecisionInstances operation.                                                                                                                                                                                                    |
+| [`SearchDecisionRequirements`](#searchdecisionrequirements)                                               | SearchDecisionRequirements calls the SearchDecisionRequirements operation.                                                                                                                                                                                              |
+| [`SearchElementInstanceIncidents`](#searchelementinstanceincidents)                                       | SearchElementInstanceIncidents calls the SearchElementInstanceIncidents operation.                                                                                                                                                                                      |
+| [`SearchElementInstanceWaitStates`](#searchelementinstancewaitstates)                                     | SearchElementInstanceWaitStates calls the SearchElementInstanceWaitStates operation.                                                                                                                                                                                    |
+| [`SearchElementInstances`](#searchelementinstances)                                                       | SearchElementInstances calls the SearchElementInstances operation.                                                                                                                                                                                                      |
+| [`SearchGlobalTaskListeners`](#searchglobaltasklisteners)                                                 | SearchGlobalTaskListeners calls the SearchGlobalTaskListeners operation.                                                                                                                                                                                                |
+| [`SearchGroupIdsForTenant`](#searchgroupidsfortenant)                                                     | SearchGroupIdsForTenant calls the SearchGroupIdsForTenant operation.                                                                                                                                                                                                    |
+| [`SearchGroups`](#searchgroups)                                                                           | SearchGroups calls the SearchGroups operation.                                                                                                                                                                                                                          |
+| [`SearchGroupsForRole`](#searchgroupsforrole)                                                             | SearchGroupsForRole calls the SearchGroupsForRole operation.                                                                                                                                                                                                            |
+| [`SearchIncidents`](#searchincidents)                                                                     | SearchIncidents calls the SearchIncidents operation.                                                                                                                                                                                                                    |
+| [`SearchJobs`](#searchjobs)                                                                               | SearchJobs calls the SearchJobs operation.                                                                                                                                                                                                                              |
+| [`SearchMappingRule`](#searchmappingrule)                                                                 | SearchMappingRule calls the SearchMappingRule operation.                                                                                                                                                                                                                |
+| [`SearchMappingRulesForGroup`](#searchmappingrulesforgroup)                                               | SearchMappingRulesForGroup calls the SearchMappingRulesForGroup operation.                                                                                                                                                                                              |
+| [`SearchMappingRulesForRole`](#searchmappingrulesforrole)                                                 | SearchMappingRulesForRole calls the SearchMappingRulesForRole operation.                                                                                                                                                                                                |
+| [`SearchMappingRulesForTenant`](#searchmappingrulesfortenant)                                             | SearchMappingRulesForTenant calls the SearchMappingRulesForTenant operation.                                                                                                                                                                                            |
+| [`SearchMessageSubscriptions`](#searchmessagesubscriptions)                                               | SearchMessageSubscriptions calls the SearchMessageSubscriptions operation.                                                                                                                                                                                              |
+| [`SearchOwnAuthorizations`](#searchownauthorizations)                                                     | SearchOwnAuthorizations calls the SearchOwnAuthorizations operation.                                                                                                                                                                                                    |
+| [`SearchProcessDefinitionVariableNames`](#searchprocessdefinitionvariablenames)                           | SearchProcessDefinitionVariableNames calls the SearchProcessDefinitionVariableNames operation.                                                                                                                                                                          |
+| [`SearchProcessDefinitions`](#searchprocessdefinitions)                                                   | SearchProcessDefinitions calls the SearchProcessDefinitions operation.                                                                                                                                                                                                  |
+| [`SearchProcessInstanceIncidents`](#searchprocessinstanceincidents)                                       | SearchProcessInstanceIncidents calls the SearchProcessInstanceIncidents operation.                                                                                                                                                                                      |
+| [`SearchProcessInstances`](#searchprocessinstances)                                                       | SearchProcessInstances calls the SearchProcessInstances operation.                                                                                                                                                                                                      |
+| [`SearchResources`](#searchresources)                                                                     | SearchResources calls the SearchResources operation.                                                                                                                                                                                                                    |
+| [`SearchRoles`](#searchroles)                                                                             | SearchRoles calls the SearchRoles operation.                                                                                                                                                                                                                            |
+| [`SearchRolesForGroup`](#searchrolesforgroup)                                                             | SearchRolesForGroup calls the SearchRolesForGroup operation.                                                                                                                                                                                                            |
+| [`SearchRolesForTenant`](#searchrolesfortenant)                                                           | SearchRolesForTenant calls the SearchRolesForTenant operation.                                                                                                                                                                                                          |
+| [`SearchTenants`](#searchtenants)                                                                         | SearchTenants calls the SearchTenants operation.                                                                                                                                                                                                                        |
+| [`SearchUserTaskAuditLogs`](#searchusertaskauditlogs)                                                     | SearchUserTaskAuditLogs calls the SearchUserTaskAuditLogs operation.                                                                                                                                                                                                    |
+| [`SearchUserTaskEffectiveVariables`](#searchusertaskeffectivevariables)                                   | SearchUserTaskEffectiveVariables calls the SearchUserTaskEffectiveVariables operation.                                                                                                                                                                                  |
+| [`SearchUserTaskVariables`](#searchusertaskvariables)                                                     | SearchUserTaskVariables calls the SearchUserTaskVariables operation.                                                                                                                                                                                                    |
+| [`SearchUserTasks`](#searchusertasks)                                                                     | SearchUserTasks calls the SearchUserTasks operation.                                                                                                                                                                                                                    |
+| [`SearchUsers`](#searchusers)                                                                             | SearchUsers calls the SearchUsers operation.                                                                                                                                                                                                                            |
+| [`SearchUsersForGroup`](#searchusersforgroup)                                                             | SearchUsersForGroup calls the SearchUsersForGroup operation.                                                                                                                                                                                                            |
+| [`SearchUsersForRole`](#searchusersforrole)                                                               | SearchUsersForRole calls the SearchUsersForRole operation.                                                                                                                                                                                                              |
+| [`SearchUsersForTenant`](#searchusersfortenant)                                                           | SearchUsersForTenant calls the SearchUsersForTenant operation.                                                                                                                                                                                                          |
+| [`SearchVariableHistory`](#searchvariablehistory)                                                         | SearchVariableHistory calls the SearchVariableHistory operation.                                                                                                                                                                                                        |
+| [`SearchVariables`](#searchvariables)                                                                     | SearchVariables calls the SearchVariables operation.                                                                                                                                                                                                                    |
+| [`SuspendBatchOperation`](#suspendbatchoperation)                                                         | SuspendBatchOperation calls the SuspendBatchOperation operation.                                                                                                                                                                                                        |
+| [`SuspendProcessDefinitions`](#suspendprocessdefinitions)                                                 | SuspendProcessDefinitions calls the SuspendProcessDefinitions operation.                                                                                                                                                                                                |
+| [`SuspendProcessInstance`](#suspendprocessinstance)                                                       | SuspendProcessInstance calls the SuspendProcessInstance operation.                                                                                                                                                                                                      |
+| [`SuspendProcessInstancesBatchOperation`](#suspendprocessinstancesbatchoperation)                         | SuspendProcessInstancesBatchOperation calls the SuspendProcessInstancesBatchOperation operation.                                                                                                                                                                        |
+| [`SyncRuntimeBackupState`](#syncruntimebackupstate)                                                       | SyncRuntimeBackupState calls the SyncRuntimeBackupState operation.                                                                                                                                                                                                      |
+| [`SyncRuntimeBackupStateAsClusterAdmin`](#syncruntimebackupstateasclusteradmin)                           | SyncRuntimeBackupStateAsClusterAdmin calls the SyncRuntimeBackupStateAsClusterAdmin operation.                                                                                                                                                                          |
+| [`TakeHistoryBackup`](#takehistorybackup)                                                                 | TakeHistoryBackup calls the TakeHistoryBackup operation.                                                                                                                                                                                                                |
+| [`TakeHistoryBackupAsClusterAdmin`](#takehistorybackupasclusteradmin)                                     | TakeHistoryBackupAsClusterAdmin calls the TakeHistoryBackupAsClusterAdmin operation.                                                                                                                                                                                    |
+| [`TakeRuntimeBackup`](#takeruntimebackup)                                                                 | TakeRuntimeBackup calls the TakeRuntimeBackup operation.                                                                                                                                                                                                                |
+| [`TakeRuntimeBackupAsClusterAdmin`](#takeruntimebackupasclusteradmin)                                     | TakeRuntimeBackupAsClusterAdmin calls the TakeRuntimeBackupAsClusterAdmin operation.                                                                                                                                                                                    |
+| [`ThrowActivatedJobError`](#throwactivatedjoberror)                                                       | ThrowActivatedJobError throws a BPMN error for an activated job, sending its lease token when it has one, under the job-command retry rule.                                                                                                                             |
+| [`ThrowJobError`](#throwjoberror)                                                                         | ThrowJobError calls the ThrowJobError operation.                                                                                                                                                                                                                        |
+| [`TriggerClusterRebalance`](#triggerclusterrebalance)                                                     | TriggerClusterRebalance calls the TriggerClusterRebalance operation.                                                                                                                                                                                                    |
+| [`UnassignClientFromGroup`](#unassignclientfromgroup)                                                     | UnassignClientFromGroup calls the UnassignClientFromGroup operation.                                                                                                                                                                                                    |
+| [`UnassignClientFromTenant`](#unassignclientfromtenant)                                                   | UnassignClientFromTenant calls the UnassignClientFromTenant operation.                                                                                                                                                                                                  |
+| [`UnassignGroupFromTenant`](#unassigngroupfromtenant)                                                     | UnassignGroupFromTenant calls the UnassignGroupFromTenant operation.                                                                                                                                                                                                    |
+| [`UnassignMappingRuleFromGroup`](#unassignmappingrulefromgroup)                                           | UnassignMappingRuleFromGroup calls the UnassignMappingRuleFromGroup operation.                                                                                                                                                                                          |
+| [`UnassignMappingRuleFromTenant`](#unassignmappingrulefromtenant)                                         | UnassignMappingRuleFromTenant calls the UnassignMappingRuleFromTenant operation.                                                                                                                                                                                        |
+| [`UnassignRoleFromClient`](#unassignrolefromclient)                                                       | UnassignRoleFromClient calls the UnassignRoleFromClient operation.                                                                                                                                                                                                      |
+| [`UnassignRoleFromGroup`](#unassignrolefromgroup)                                                         | UnassignRoleFromGroup calls the UnassignRoleFromGroup operation.                                                                                                                                                                                                        |
+| [`UnassignRoleFromMappingRule`](#unassignrolefrommappingrule)                                             | UnassignRoleFromMappingRule calls the UnassignRoleFromMappingRule operation.                                                                                                                                                                                            |
+| [`UnassignRoleFromTenant`](#unassignrolefromtenant)                                                       | UnassignRoleFromTenant calls the UnassignRoleFromTenant operation.                                                                                                                                                                                                      |
+| [`UnassignRoleFromUser`](#unassignrolefromuser)                                                           | UnassignRoleFromUser calls the UnassignRoleFromUser operation.                                                                                                                                                                                                          |
+| [`UnassignUserFromGroup`](#unassignuserfromgroup)                                                         | UnassignUserFromGroup calls the UnassignUserFromGroup operation.                                                                                                                                                                                                        |
+| [`UnassignUserFromTenant`](#unassignuserfromtenant)                                                       | UnassignUserFromTenant calls the UnassignUserFromTenant operation.                                                                                                                                                                                                      |
+| [`UnassignUserTask`](#unassignusertask)                                                                   | UnassignUserTask calls the UnassignUserTask operation.                                                                                                                                                                                                                  |
+| [`UpdateAgentInstance`](#updateagentinstance)                                                             | UpdateAgentInstance calls the UpdateAgentInstance operation.                                                                                                                                                                                                            |
+| [`UpdateAuthorization`](#updateauthorization)                                                             | UpdateAuthorization calls the UpdateAuthorization operation.                                                                                                                                                                                                            |
+| [`UpdateGlobalClusterVariable`](#updateglobalclustervariable)                                             | UpdateGlobalClusterVariable calls the UpdateGlobalClusterVariable operation.                                                                                                                                                                                            |
+| [`UpdateGlobalTaskListener`](#updateglobaltasklistener)                                                   | UpdateGlobalTaskListener calls the UpdateGlobalTaskListener operation.                                                                                                                                                                                                  |
+| [`UpdateGroup`](#updategroup)                                                                             | UpdateGroup calls the UpdateGroup operation.                                                                                                                                                                                                                            |
+| [`UpdateJob`](#updatejob)                                                                                 | UpdateJob calls the UpdateJob operation.                                                                                                                                                                                                                                |
+| [`UpdateJobsBatchOperation`](#updatejobsbatchoperation)                                                   | UpdateJobsBatchOperation calls the UpdateJobsBatchOperation operation.                                                                                                                                                                                                  |
+| [`UpdateMappingRule`](#updatemappingrule)                                                                 | UpdateMappingRule calls the UpdateMappingRule operation.                                                                                                                                                                                                                |
+| [`UpdateRole`](#updaterole)                                                                               | UpdateRole calls the UpdateRole operation.                                                                                                                                                                                                                              |
+| [`UpdateTenant`](#updatetenant)                                                                           | UpdateTenant calls the UpdateTenant operation.                                                                                                                                                                                                                          |
+| [`UpdateTenantClusterVariable`](#updatetenantclustervariable)                                             | UpdateTenantClusterVariable calls the UpdateTenantClusterVariable operation.                                                                                                                                                                                            |
+| [`UpdateUser`](#updateuser)                                                                               | UpdateUser calls the UpdateUser operation.                                                                                                                                                                                                                              |
+| [`UpdateUserTask`](#updateusertask)                                                                       | UpdateUserTask calls the UpdateUserTask operation.                                                                                                                                                                                                                      |
 
 ## Method details
 
@@ -337,6 +350,94 @@ if err != nil {
 }
 for _, job := range result.GetJobs() {
 	fmt.Printf("activated job %v\n", job.GetJobKey())
+}
+```
+
+### ActivateProbes
+
+```go
+func (c *CamundaClient) ActivateProbes(ctx context.Context, body ProbeActivationRequest, opts ...func(ApiActivateProbesRequest) ApiActivateProbesRequest) (*ProbeActivationResult, error)
+```
+
+**Types:** [`ProbeActivationRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ProbeActivationRequest), [`ApiActivateProbesRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiActivateProbesRequest), [`ProbeActivationResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ProbeActivationResult)
+
+ActivateProbes calls the ActivateProbes operation.
+
+Example:
+
+```go
+req := camunda.NewProbeActivationRequest([]camunda.ProbeId{
+	camunda.MustProbeId("validate-configuration/io.camunda:aws-credential:1"),
+	camunda.MustProbeId("validate-configuration/io.camunda:slack:1"),
+}, 10)
+req.SetWorker("connectors-runtime")
+// A negative timeout turns long polling off: the request returns at once,
+// with an empty list when no probe is waiting.
+req.SetRequestTimeout(-1)
+
+result, err := client.ActivateProbes(ctx, *req)
+if err != nil {
+	return err
+}
+
+// The activated input holds resolved secret values, so log identifiers only.
+for _, probe := range result.GetProbes() {
+	fmt.Printf("Probe %v (%v) must be answered by %d\n", probe.GetProbeKey(), probe.GetProbeId(), probe.GetDeadline())
+
+	// Answer before the deadline.
+	answer := camunda.ProbeOkAnswerRequestAsProbeAnswerRequest(
+		camunda.NewProbeOkAnswerRequest("OK", map[string]interface{}{"valid": true}),
+	)
+	if err := client.AnswerProbe(ctx, probe.GetProbeKey(), answer); err != nil {
+		return err
+	}
+}
+```
+
+### AddClock
+
+```go
+func (c *CamundaClient) AddClock(ctx context.Context, body ClockAddRequest, opts ...func(ApiAddClockRequest) ApiAddClockRequest) (*ClockResult, error)
+```
+
+**Types:** [`ClockAddRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ClockAddRequest), [`ApiAddClockRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiAddClockRequest), [`ClockResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ClockResult)
+
+AddClock calls the AddClock operation.
+
+Example:
+
+```go
+// Move the cluster clock forward by an ISO 8601 duration (negative moves it back).
+clock, err := client.AddClock(ctx, *camunda.NewClockAddRequest("PT1H"))
+if err != nil {
+	return err
+}
+fmt.Println("cluster clock is now:", clock.GetTimestamp().Format(time.RFC3339))
+```
+
+### AnswerProbe
+
+```go
+func (c *CamundaClient) AnswerProbe(ctx context.Context, probeKey ProbeKey, body ProbeAnswerRequest, opts ...func(ApiAnswerProbeRequest) ApiAnswerProbeRequest) error
+```
+
+**Types:** [`ProbeKey`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ProbeKey), [`ProbeAnswerRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ProbeAnswerRequest), [`ApiAnswerProbeRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiAnswerProbeRequest)
+
+AnswerProbe calls the AnswerProbe operation.
+
+Example:
+
+```go
+// Answer with `UNSUPPORTED`, or with `ERROR` and a message, when the worker
+// cannot produce a result.
+answer := camunda.ProbeOkAnswerRequestAsProbeAnswerRequest(
+	camunda.NewProbeOkAnswerRequest("OK", map[string]interface{}{
+		"valid":  true,
+		"region": "eu-west-1",
+	}),
+)
+if err := client.AnswerProbe(ctx, camunda.MustProbeKey("2251799813685249"), answer); err != nil {
+	return err
 }
 ```
 
@@ -725,6 +826,17 @@ func (c *CamundaClient) Clock() Clock
 
 Clock returns the clock this client resolves cadence through.
 
+### CompleteActivatedJob
+
+```go
+func (c *CamundaClient) CompleteActivatedJob(ctx context.Context, job *Job, vars map[string]any) error
+```
+
+CompleteActivatedJob completes an activated job, sending its lease token when
+it has one, under the job-command retry rule (see the README, "Job commands").
+Use it instead of CompleteJob when you hold the *Job, so a leased job is not
+rejected for a missing token.
+
 ### CompleteJob
 
 ```go
@@ -1081,6 +1193,47 @@ if err != nil {
 	return err
 }
 fmt.Printf("%v\n", result)
+```
+
+### CreateProbe
+
+```go
+func (c *CamundaClient) CreateProbe(ctx context.Context, body ProbeCreationRequest, opts ...func(ApiCreateProbeRequest) ApiCreateProbeRequest) (*ProbeResult, error)
+```
+
+**Types:** [`ProbeCreationRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ProbeCreationRequest), [`ApiCreateProbeRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiCreateProbeRequest), [`ProbeResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ProbeResult)
+
+CreateProbe calls the CreateProbe operation.
+
+Example:
+
+```go
+// Ask the worker registered for this probe ID a question and wait for its answer.
+// `input` is a FEEL expression; secrets are injected by the engine, never by the client.
+req := camunda.NewProbeCreationRequest(
+	camunda.MustProbeId("validate-configuration/io.camunda:aws-credential:1"),
+	`={region: "eu-west-1", accessKey: camunda.secrets.awsKey}`,
+)
+req.SetRequestTimeout(10_000)
+
+result, err := client.CreateProbe(ctx, *req)
+if camunda.IsNotFound(err) {
+	// 404: no worker collected the probe, so nothing can answer it.
+	fmt.Println("No worker is polling this probe ID")
+	return nil
+}
+if err != nil {
+	return err
+}
+
+switch {
+case result.ProbeOkResult != nil:
+	fmt.Printf("Worker %s answered: %v\n", result.ProbeOkResult.GetWorker(), result.ProbeOkResult.GetData())
+case result.ProbeUnsupportedResult != nil:
+	fmt.Printf("Worker %s does not support this probe\n", result.ProbeUnsupportedResult.GetWorker())
+case result.ProbeErrorResult != nil:
+	fmt.Printf("Worker %s failed: %s\n", result.ProbeErrorResult.GetWorker(), result.ProbeErrorResult.GetMessage())
+}
 ```
 
 ### CreateProcessInstance
@@ -1639,6 +1792,15 @@ if err != nil {
 fmt.Printf("result: %v\n", result.GetResult())
 ```
 
+### FailActivatedJob
+
+```go
+func (c *CamundaClient) FailActivatedJob(ctx context.Context, job *Job, cause error) error
+```
+
+FailActivatedJob fails an activated job with cause, decrementing its retries
+and sending its lease token when it has one, under the job-command retry rule.
+
 ### FailJob
 
 ```go
@@ -1778,6 +1940,27 @@ if err != nil {
 	return err
 }
 fmt.Printf("%v\n", op)
+```
+
+### GetClock
+
+```go
+func (c *CamundaClient) GetClock(ctx context.Context, opts ...func(ApiGetClockRequest) ApiGetClockRequest) (*ClockResult, error)
+```
+
+**Types:** [`ApiGetClockRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiGetClockRequest), [`ClockResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ClockResult)
+
+GetClock calls the GetClock operation.
+
+Example:
+
+```go
+// Read the cluster clock. While the clock is pinned this reports the pinned instant.
+clock, err := client.GetClock(ctx)
+if err != nil {
+	return err
+}
+fmt.Println("cluster clock:", clock.GetTimestamp().Format(time.RFC3339))
 ```
 
 ### GetClusterExportingStatus
@@ -3037,6 +3220,26 @@ if err != nil {
 fmt.Printf("%v\n", variable)
 ```
 
+### GetVariableHistoryItem
+
+```go
+func (c *CamundaClient) GetVariableHistoryItem(ctx context.Context, variableHistoryItemKey VariableHistoryItemKey, opts ...func(ApiGetVariableHistoryItemRequest) ApiGetVariableHistoryItemRequest) (*VariableHistoryItemResult, error)
+```
+
+**Types:** [`VariableHistoryItemKey`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#VariableHistoryItemKey), [`ApiGetVariableHistoryItemRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiGetVariableHistoryItemRequest), [`VariableHistoryItemResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#VariableHistoryItemResult)
+
+GetVariableHistoryItem calls the GetVariableHistoryItem operation.
+
+Example:
+
+```go
+item, err := client.GetVariableHistoryItem(ctx, camunda.MustVariableHistoryItemKey("2251799813685391"))
+if err != nil {
+	return err
+}
+fmt.Printf("%s changed to %s at %s\n", item.GetName(), item.GetValue(), item.GetTimestamp())
+```
+
 ### ListHistoryBackups
 
 ```go
@@ -3131,10 +3334,10 @@ for _, backup := range backups {
 ### ListSecrets
 
 ```go
-func (c *CamundaClient) ListSecrets(ctx context.Context, opts ...func(ApiListSecretsRequest) ApiListSecretsRequest) (*SecretListResult, error)
+func (c *CamundaClient) ListSecrets(ctx context.Context, body SecretListRequest, opts ...func(ApiListSecretsRequest) ApiListSecretsRequest) (*SecretListResult, error)
 ```
 
-**Types:** [`ApiListSecretsRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiListSecretsRequest), [`SecretListResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#SecretListResult)
+**Types:** [`SecretListRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#SecretListRequest), [`ApiListSecretsRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiListSecretsRequest), [`SecretListResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#SecretListResult)
 
 ListSecrets calls the ListSecrets operation.
 
@@ -3142,13 +3345,43 @@ Example:
 
 ```go
 // Returns only the references the caller is authorized to see — never values.
-result, err := client.ListSecrets(ctx)
+filter := camunda.NewSecretListFilter()
+status := camunda.SecretStatusExactMatch(camunda.SECRETSTATUSENUM_ACTIVE)
+filter.SetStatus(camunda.SecretStatusExactMatchAsSecretStatusFilterProperty(&status))
+req := camunda.NewSecretListRequest()
+req.SetFilter(*filter)
+
+result, err := client.ListSecrets(ctx, *req)
 if err != nil {
 	return err
 }
 for _, reference := range result.GetReferences() {
 	fmt.Printf("%v\n", reference)
 }
+```
+
+### LookupUserTask
+
+```go
+func (c *CamundaClient) LookupUserTask(ctx context.Context, userTaskKey UserTaskKey, body UserTaskLookupRequest, opts ...func(ApiLookupUserTaskRequest) ApiLookupUserTaskRequest) (*UserTaskLookupResult, error)
+```
+
+**Types:** [`UserTaskKey`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#UserTaskKey), [`UserTaskLookupRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#UserTaskLookupRequest), [`ApiLookupUserTaskRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiLookupUserTaskRequest), [`UserTaskLookupResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#UserTaskLookupResult)
+
+LookupUserTask calls the LookupUserTask operation.
+
+Example:
+
+```go
+body := camunda.NewUserTaskLookupRequest()
+body.SetFetchVariables([]string{"recommendation", "applicant"})
+result, err := client.LookupUserTask(ctx,
+	camunda.MustUserTaskKey("2251799813685380"),
+	*body)
+if err != nil {
+	return err
+}
+fmt.Printf("state: %s, assignee: %s\n", result.GetState(), result.GetAssignee())
 ```
 
 ### MigrateProcessInstance
@@ -3577,6 +3810,31 @@ Example:
 if err := client.ResumeExporting(ctx); err != nil {
 	return err
 }
+```
+
+### ResumeProcessDefinitions
+
+```go
+func (c *CamundaClient) ResumeProcessDefinitions(ctx context.Context, body ProcessDefinitionResumptionInstruction, opts ...func(ApiResumeProcessDefinitionsRequest) ApiResumeProcessDefinitionsRequest) (*ProcessDefinitionResumptionResult, error)
+```
+
+**Types:** [`ProcessDefinitionResumptionInstruction`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ProcessDefinitionResumptionInstruction), [`ApiResumeProcessDefinitionsRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiResumeProcessDefinitionsRequest), [`ProcessDefinitionResumptionResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ProcessDefinitionResumptionResult)
+
+ResumeProcessDefinitions calls the ResumeProcessDefinitions operation.
+
+Example:
+
+```go
+// ProcessDefinitionResumptionInstruction is a union; resume one version by key.
+byKey := camunda.NewProcessDefinitionResumptionInstructionByKey(
+	camunda.MustProcessDefinitionKey("2251799813685330"))
+
+result, err := client.ResumeProcessDefinitions(ctx,
+	camunda.ProcessDefinitionResumptionInstructionByKeyAsProcessDefinitionResumptionInstruction(byKey))
+if err != nil {
+	return err
+}
+fmt.Printf("%v\n", result)
 ```
 
 ### ResumeProcessInstance
@@ -4633,6 +4891,39 @@ if err != nil {
 fmt.Printf("%v\n", result)
 ```
 
+### SearchVariableHistory
+
+```go
+func (c *CamundaClient) SearchVariableHistory(ctx context.Context, body VariableHistoryItemSearchQuery, opts ...func(ApiSearchVariableHistoryRequest) ApiSearchVariableHistoryRequest) (*VariableHistoryItemSearchQueryResult, error)
+```
+
+**Types:** [`VariableHistoryItemSearchQuery`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#VariableHistoryItemSearchQuery), [`ApiSearchVariableHistoryRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiSearchVariableHistoryRequest), [`VariableHistoryItemSearchQueryResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#VariableHistoryItemSearchQueryResult)
+
+SearchVariableHistory calls the SearchVariableHistory operation.
+
+Example:
+
+```go
+query := camunda.NewVariableHistoryItemSearchQuery()
+
+filter := camunda.NewVariableHistoryItemFilter()
+variableName := "orderTotal"
+filter.SetName(camunda.StringAsStringFilterProperty(&variableName))
+query.SetFilter(*filter)
+
+page := camunda.NewLimitPagination()
+page.SetLimit(20)
+query.SetPage(camunda.LimitPaginationAsSearchQueryPageRequest(page))
+
+result, err := client.SearchVariableHistory(ctx, *query)
+if err != nil {
+	return err
+}
+for _, item := range result.GetItems() {
+	fmt.Printf("%s changed to %s at %s\n", item.GetName(), item.GetValue(), item.GetTimestamp())
+}
+```
+
 ### SearchVariables
 
 ```go
@@ -4669,6 +4960,34 @@ Example:
 
 ```go
 return client.SuspendBatchOperation(ctx, "2251799813685290")
+```
+
+### SuspendProcessDefinitions
+
+```go
+func (c *CamundaClient) SuspendProcessDefinitions(ctx context.Context, body ProcessDefinitionSuspensionInstruction, opts ...func(ApiSuspendProcessDefinitionsRequest) ApiSuspendProcessDefinitionsRequest) (*ProcessDefinitionSuspensionResult, error)
+```
+
+**Types:** [`ProcessDefinitionSuspensionInstruction`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ProcessDefinitionSuspensionInstruction), [`ApiSuspendProcessDefinitionsRequest`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ApiSuspendProcessDefinitionsRequest), [`ProcessDefinitionSuspensionResult`](https://pkg.go.dev/github.com/camunda/orchestration-cluster-api-go/v11/client#ProcessDefinitionSuspensionResult)
+
+SuspendProcessDefinitions calls the SuspendProcessDefinitions operation.
+
+Example:
+
+```go
+// ProcessDefinitionSuspensionInstruction is a union; suspend every version
+// of a process definition id, including its running process instances.
+byID := camunda.NewProcessDefinitionSuspensionInstructionById("order-process")
+byID.SetIncludeProcessInstances(true)
+
+result, err := client.SuspendProcessDefinitions(ctx,
+	camunda.ProcessDefinitionSuspensionInstructionByIdAsProcessDefinitionSuspensionInstruction(byID))
+if err != nil {
+	return err
+}
+if key, ok := result.GetBatchOperationKeyOk(); ok && key != nil {
+	fmt.Printf("Batch operation: %s\n", *key)
+}
 ```
 
 ### SuspendProcessInstance
@@ -4855,6 +5174,15 @@ for _, tenant := range result.GetPhysicalTenants() {
 	fmt.Printf("%v\n", tenant)
 }
 ```
+
+### ThrowActivatedJobError
+
+```go
+func (c *CamundaClient) ThrowActivatedJobError(ctx context.Context, job *Job, bpmn *BpmnError) error
+```
+
+ThrowActivatedJobError throws a BPMN error for an activated job, sending its
+lease token when it has one, under the job-command retry rule.
 
 ### ThrowJobError
 

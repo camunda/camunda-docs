@@ -63,6 +63,12 @@ readonly JOB: "JOB" = 'JOB';
 readonly MAPPING_RULE: "MAPPING_RULE" = 'MAPPING_RULE';
 ```
 
+### PROBE
+
+```ts
+readonly PROBE: "PROBE" = 'PROBE';
+```
+
 ### PROCESS\_INSTANCE
 
 ```ts

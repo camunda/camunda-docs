@@ -55,6 +55,14 @@ Select the **Blue Prism connector** and fill out the following properties under 
 
 Find more information about the OAuth client credentials flow in the [RFC reference](https://www.rfc-editor.org/rfc/rfc6749#section-4.4).
 
+### Use a reusable credential
+
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the authentication details and the Blue Prism API base URL on each element. When you select a credential, the authentication fields and the **Blue Prism API base URL** field are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+A Blue Prism credential can hold a bearer token or OAuth 2.0 client credentials.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ## Operation types
 
 The **Blue Prism connector** currently supports two operation types in the **Operation type** dropdown list: _Get item from a queue by ID_ and _Create work queue item_.

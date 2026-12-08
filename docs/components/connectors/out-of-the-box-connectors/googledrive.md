@@ -20,12 +20,12 @@ For example, use this connector to generate a personalized letter from a templat
 
 The following prerequisites are required to use this connector:
 
-| Prerequisite                         | Description                                                                                                                                                                                                                          |
-| :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Google Drive API and Google Docs API | Enable both APIs for every client that uses the connector. You can do this on the [Google Cloud API Library](https://console.cloud.google.com/apis/library) page.                                                                    |
-| OAuth token                          | A bearer token, or a client ID, client secret, and refresh token. The token must have permission to read and create folders and files in the Google Drive you want to use. Store it as a secret in your cluster, not in the diagram. |
+| Prerequisite                         | Description                                                                                                                                                                                                                                                                                       |
+| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Google Drive API and Google Docs API | Enable both APIs for every client that uses the connector. You can do this on the [Google Cloud API Library](https://console.cloud.google.com/apis/library) page.                                                                                                                                 |
+| Service account key or OAuth token   | The JSON key of a Google service account, a bearer token, or a client ID, client secret, and refresh token. The service account or token must have permission to read and create folders and files in the Google Drive you want to use. Store it as a secret in your cluster, not in the diagram. |
 
-For instructions to obtain a token, see [obtain an OAuth token](#obtain-an-oauth-token).
+For instructions to create a service account key, see [service account key](#service-account-key). To obtain a token, see [obtain an OAuth token](#obtain-an-oauth-token).
 
 <OutboundConnectorBasics />
 
@@ -35,14 +35,15 @@ For instructions to obtain a token, see [obtain an OAuth token](#obtain-an-oauth
 
 Choose a reusable credential, or enter the authentication details in the task.
 
-| Property          | Type          | Required    | Description                                                                                                                                                                                                                                                                                             | Example                            |
-| :---------------- | :------------ | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------- |
-| Google credential | Configuration | No          | A reusable Google credential. Available from Camunda 8.11. If you select a credential, its authentication details take precedence and the **Type** property and the properties that depend on it are hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                                    |
-| Type              | Dropdown      | Conditional | The authentication method: **Bearer token** or **Refresh token** (default). Required if you do not select a **Google credential**.                                                                                                                                                                      | Refresh token                      |
-| Bearer token      | String        | Conditional | A valid Google API bearer token, which is short-lived. Shown when **Type** is **Bearer token**. Use a secret to avoid exposing the token.                                                                                                                                                               | `{{secrets.GOOGLE_BEARER_TOKEN}}`  |
-| Client ID         | String        | Conditional | The Google API client ID. Shown when **Type** is **Refresh token**.                                                                                                                                                                                                                                     |                                    |
-| Client secret     | String        | Conditional | The Google API client secret. Shown when **Type** is **Refresh token**. Use a secret to avoid exposing the value.                                                                                                                                                                                       | `{{secrets.GOOGLE_CLIENT_SECRET}}` |
-| Refresh token     | String        | Conditional | A valid Google API refresh token. Shown when **Type** is **Refresh token**. Use a secret to avoid exposing the value.                                                                                                                                                                                   | `{{secrets.GOOGLE_REFRESH_TOKEN}}` |
+| Property                   | Type          | Required    | Description                                                                                                                                                                                                                                                                                             | Example                                  |
+| :------------------------- | :------------ | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------- |
+| Google credential          | Configuration | No          | A reusable Google credential. Available from Camunda 8.11. If you select a credential, its authentication details take precedence and the **Type** property and the properties that depend on it are hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                                          |
+| Type                       | Dropdown      | Conditional | The authentication method: **Service account key**, **Bearer token**, or **Refresh token** (default). Required if you do not select a **Google credential**.                                                                                                                                            | Refresh token                            |
+| Service account key (JSON) | String        | Conditional | The full JSON key of a Google service account. Shown when **Type** is **Service account key**. Available from Camunda 8.11.0-alpha2. Use a secret to avoid exposing the value.                                                                                                                          | `{{secrets.GDRIVE_SERVICE_ACCOUNT_KEY}}` |
+| Bearer token               | String        | Conditional | A valid Google API bearer token, which is short-lived. Shown when **Type** is **Bearer token**. Use a secret to avoid exposing the token.                                                                                                                                                               | `{{secrets.GOOGLE_BEARER_TOKEN}}`        |
+| Client ID                  | String        | Conditional | The Google API client ID. Shown when **Type** is **Refresh token**.                                                                                                                                                                                                                                     |                                          |
+| Client secret              | String        | Conditional | The Google API client secret. Shown when **Type** is **Refresh token**. Use a secret to avoid exposing the value.                                                                                                                                                                                       | `{{secrets.GOOGLE_CLIENT_SECRET}}`       |
+| Refresh token              | String        | Conditional | A valid Google API refresh token. Shown when **Type** is **Refresh token**. Use a secret to avoid exposing the value.                                                                                                                                                                                   | `{{secrets.GOOGLE_REFRESH_TOKEN}}`       |
 
 ## Operations
 
@@ -91,6 +92,8 @@ The connector supports only Google Docs files as templates (MIME type `applicati
 | Template ID        | String | Yes      | The ID of the Google Docs template to copy. See [where do I get a template ID?](#where-do-i-get-a-template-id)                                                                                                                                                                           | `1whNL0a6WjZtYRHF2522FrCYUYxHve9ju-DHNkaTm9Sk` |
 | Template variables | String | No       | The requests that replace placeholders in the copied template. Must be compatible with the Google Docs [Requests API](https://developers.google.com/docs/api/reference/rest/v1/documents/request). Requires a FEEL expression. See the [template example](#example-of-a-valid-template). |                                                |
 
+If you authenticate with a [service account key](#service-account-key), the new file belongs to the service account, which has no Google Drive storage of its own. Creating the file in a folder owned by a user fails with `403 Service Accounts do not have storage quota`, and leaving **Parent folder ID** empty does not create the file in a user's root folder.
+
 #### Output
 
 The connector exposes the Google Drive API response as a local variable named `response`. The following fields are available:
@@ -123,6 +126,8 @@ Select one of the following document sources, then complete the fields it reveal
 :::note
 Use **Inline Content** to build a file directly from process variables without first storing it in the Camunda document store.
 :::
+
+If you authenticate with a [service account key](#service-account-key), the new file belongs to the service account, which has no Google Drive storage of its own. Creating the file in a folder owned by a user fails with `403 Service Accounts do not have storage quota`, and leaving **Parent folder ID** empty does not create the file in a user's root folder.
 
 #### Output
 
@@ -173,13 +178,33 @@ When a Google API request fails, the connector throws an error with the HTTP sta
 
 ## Appendix and FAQ
 
+### Service account key
+
+Starting from version 8.11.0-alpha2, you can authenticate with the JSON key of a Google service account. The connector requests the access scope it needs and renews its access token automatically, so the credentials do not expire after an hour and no manual token step is needed.
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a service account and a JSON key for it. Refer to the [Google documentation](https://cloud.google.com/iam/docs/keys-create-delete) to find out more.
+2. Store the full content of the JSON key as a secret in your cluster. For example, `GDRIVE_SERVICE_ACCOUNT_KEY`.
+3. Share each folder or file the connector must access with the email address of the service account (the `client_email` value in the key file). Use the **Editor** role for a folder in which the connector creates folders.
+4. In the **Authentication** section, set **Type** to **Service account key**, and set **Service account key (JSON)** to the secret. For example, `{{secrets.GDRIVE_SERVICE_ACCOUNT_KEY}}`.
+
+You can also select **Service account key** in a reusable Google credential.
+
+A service account behaves differently from a user:
+
+- A service account has no Google Drive storage of its own. It can read and download files and create folders, but creating a file with content in a folder owned by a user fails with `403 Service Accounts do not have storage quota`. This affects the **Upload file** and **Create file from template** operations.
+- A folder shared with the service account is not a Google Workspace shared drive. For where a service account can create files, see the Google [shared drives overview](https://developers.google.com/workspace/drive/api/guides/about-shareddrives).
+- When you create a folder, set the **Parent folder ID** to a folder that is shared with the service account.
+- Domain-wide delegation, which lets a service account act as a user, is not supported.
+
 ### Obtain an OAuth token
 
-The connector supports two methods for authentication and authorization: a short-lived JWT bearer token, or a refresh token.
+The connector supports two methods for authentication and authorization with a token: a short-lived JWT bearer token, or a refresh token.
 
 Google supports multiple ways to obtain both. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) for up-to-date instructions, or use the following examples.
 
 #### Example 1: Obtain a JWT bearer token with a service account
+
+Use this approach only if you need a bearer token. To authenticate with a service account directly, use the [service account key](#service-account-key) instead.
 
 :::danger
 The following code snippet is for demonstration purposes only and must not be used for real production systems due to security concerns.
@@ -203,7 +228,7 @@ credentials.refresh(auth_req)
 print(credentials.token)
 ```
 
-When using shared drives, you must use an OAuth client instead of a service account. The service account does not have access to shared drives.
+A folder shared with a service account is not the same as a Google Workspace shared drive. For how service accounts work with shared drives, see the Google [shared drives overview](https://developers.google.com/workspace/drive/api/guides/about-shareddrives).
 
 #### Example 2: Obtain a refresh token with an OAuth client
 
