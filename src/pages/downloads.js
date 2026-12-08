@@ -454,7 +454,9 @@ function CamundaCliCard() {
         connect your AI coding assistant.
       </p>
       <div className={styles.cliTerminal}>
-        <TerminalWindow title="Terminal">{SETUP_COMMANDS}</TerminalWindow>
+        <TerminalWindow title="Terminal" trackingTitle="camunda_cli_setup">
+          {SETUP_COMMANDS}
+        </TerminalWindow>
       </div>
       <p className={styles.downloadCardNote}>
         Requires{" "}

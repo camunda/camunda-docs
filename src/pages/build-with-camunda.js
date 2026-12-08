@@ -674,14 +674,20 @@ function BuildWithCamunda() {
             <div className={styles.commandGrid}>
               <div className={styles.commandCard}>
                 <h4>Manage your clusters</h4>
-                <TerminalWindow title="Terminal">
+                <TerminalWindow
+                  title="Terminal"
+                  trackingTitle="manage_clusters"
+                >
                   {`$ c8ctl cluster start ${CAMUNDA_RUN_STABLE_MINOR}
 $ c8ctl cluster stop`}
                 </TerminalWindow>
               </div>
               <div className={styles.commandCard}>
                 <h4>Deploy and start processes</h4>
-                <TerminalWindow title="Terminal">
+                <TerminalWindow
+                  title="Terminal"
+                  trackingTitle="deploy_and_start_processes"
+                >
                   {`$ c8ctl deploy ./rocket-launch.bpmn plot-destination.dmn
 # Save {"missionName": "Odyssey", "fuelLevel": 95} as variables.json
 $ c8ctl create pi --id=rocket-launch --variables=@variables.json`}
@@ -689,7 +695,10 @@ $ c8ctl create pi --id=rocket-launch --variables=@variables.json`}
               </div>
               <div className={styles.commandCard}>
                 <h4>Inspect process instances</h4>
-                <TerminalWindow title="Terminal">
+                <TerminalWindow
+                  title="Terminal"
+                  trackingTitle="inspect_process_instances"
+                >
                   {`$ c8ctl search pi --id=rocket-launch
 $ c8ctl get pi <process-instance-key> --variables
 $ c8ctl search vars --name=missionResult`}
@@ -697,7 +706,10 @@ $ c8ctl search vars --name=missionResult`}
               </div>
               <div className={styles.commandCard}>
                 <h4>Monitor and debug</h4>
-                <TerminalWindow title="Terminal">
+                <TerminalWindow
+                  title="Terminal"
+                  trackingTitle="monitor_and_debug"
+                >
                   {`$ c8ctl list inc --state=ACTIVE
 $ c8ctl get inc <incident-key>
 $ c8ctl resolve inc <incident-key>`}
@@ -776,7 +788,10 @@ $ c8ctl resolve inc <incident-key>`}
                     coding assistants on your machine. It requires GitHub CLI
                     2.95 or later.
                   </p>
-                  <TerminalWindow title="Terminal">
+                  <TerminalWindow
+                    title="Terminal"
+                    trackingTitle="install_camunda_skills"
+                  >
                     {`$ c8ctl skills install
 $ c8ctl skills list`}
                   </TerminalWindow>
@@ -784,7 +799,10 @@ $ c8ctl skills list`}
                     If c8ctl is not available, install the same skills as a
                     Claude Code plugin:
                   </p>
-                  <TerminalWindow title="Claude Code">
+                  <TerminalWindow
+                    title="Claude Code"
+                    trackingTitle="install_skills_with_claude_code"
+                  >
                     {`$ claude plugin marketplace add camunda/skills
 $ claude plugin install camunda-skills@camunda-skills`}
                   </TerminalWindow>
@@ -811,7 +829,10 @@ $ claude plugin install camunda-skills@camunda-skills`}
                     supported AI coding assistants. The Docs server asks you to
                     sign in on first use.
                   </p>
-                  <TerminalWindow title="Terminal">
+                  <TerminalWindow
+                    title="Terminal"
+                    trackingTitle="connect_ai_assistant_via_mcp"
+                  >
                     {`$ c8ctl mcp install --docs --orchestration
 $ c8ctl mcp list`}
                   </TerminalWindow>
@@ -819,7 +840,10 @@ $ c8ctl mcp list`}
                     If c8ctl is not available, add the servers manually in VS
                     Code:
                   </p>
-                  <TerminalWindow title="mcp.json">
+                  <TerminalWindow
+                    title="mcp.json"
+                    trackingTitle="configure_mcp_manually"
+                  >
                     {`{
   "servers": {
     // Locally running Camunda 8 Run instance

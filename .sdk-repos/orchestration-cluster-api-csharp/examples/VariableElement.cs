@@ -16,6 +16,19 @@ public static class VariableElementExamples
     // </GetVariable>
     #endregion GetVariable
 
+    #region GetVariableHistoryItem
+    // <GetVariableHistoryItem>
+    public static async Task GetVariableHistoryItemExample(
+        VariableHistoryItemKey variableHistoryItemKey)
+    {
+        using var client = CamundaClient.Create();
+
+        var result = await client.GetVariableHistoryItemAsync(variableHistoryItemKey);
+        Console.WriteLine($"{result.Timestamp}: {result.Name} = {result.Value}");
+    }
+    // </GetVariableHistoryItem>
+    #endregion GetVariableHistoryItem
+
     #region SearchVariableHistory
 
     // <SearchVariableHistory>

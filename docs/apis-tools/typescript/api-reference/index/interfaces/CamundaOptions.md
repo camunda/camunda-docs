@@ -37,17 +37,19 @@ clock?: Clock;
 ```ts
 config?: Partial<{
   CAMUNDA_AUTH_STRATEGY: "OAUTH" | "NONE" | "BASIC";
-  CAMUNDA_BASIC_AUTH_PASSWORD: string;
+  CAMUNDA_BASIC_AUTH_PASSWORD: string | SecretLike;
   CAMUNDA_BASIC_AUTH_USERNAME: string;
   CAMUNDA_CLIENT_ID: string;
-  CAMUNDA_CLIENT_SECRET: string;
+  CAMUNDA_CLIENT_SECRET: string | SecretLike;
   CAMUNDA_DEFAULT_TENANT_ID: string;
+  CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS: number;
+  CAMUNDA_JOB_COMMAND_RETRY_UNFENCED: "off" | "within-lease";
   CAMUNDA_MTLS_CA: string;
   CAMUNDA_MTLS_CA_PATH: string;
   CAMUNDA_MTLS_CERT: string;
   CAMUNDA_MTLS_CERT_PATH: string;
-  CAMUNDA_MTLS_KEY: string;
-  CAMUNDA_MTLS_KEY_PASSPHRASE: string;
+  CAMUNDA_MTLS_KEY: string | SecretLike;
+  CAMUNDA_MTLS_KEY_PASSPHRASE: string | SecretLike;
   CAMUNDA_MTLS_KEY_PATH: string;
   CAMUNDA_OAUTH_CACHE_DIR: string;
   CAMUNDA_OAUTH_GRANT_TYPE: string;
@@ -120,6 +122,22 @@ fetch?: (input, init?) => Promise<Response>;
 #### Returns
 
 `Promise`\<`Response`\>
+
+---
+
+### jobCommandRetry?
+
+```ts
+jobCommandRetry?: Partial<JobCommandRetryConfig>;
+```
+
+Job-command retry rule (explicit client config; wins over `config` and the environment):
+
+- `unfencedFailAndError`: `'off'` (default) or `'within-lease'` — retry of failJob /
+  throwJobError without a lease token after an unknown outcome
+  (`CAMUNDA_JOB_COMMAND_RETRY_UNFENCED`).
+- `leaseMarginMs`: stop `within-lease` retries this long before the job deadline
+  (default 2000; `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS`).
 
 ---
 
