@@ -819,7 +819,7 @@ module.exports = {
           title: "Community",
           items: [
             {
-              html: `<a href="https://www.youtube.com/@CamundaTeam" target="_blank" rel="noreferrer noopener"><img src= "/img/youtube.svg" alt="Camunda on YouTube" class="footer-logos" /></a> <a href="https://github.com/camunda" target="_blank" rel="noreferrer noopener"><img src= "/img/github-mark-white.svg" alt="Camunda on GitHub" class="footer-logos" /></a>`,
+              html: `<a href="https://github.com/camunda" target="_blank" rel="noreferrer noopener"><img src= "/img/github-mark-white.svg" alt="Camunda on GitHub" class="footer-logos" /></a> <a href="https://www.youtube.com/@CamundaTeam" target="_blank" rel="noreferrer noopener"><img src= "/img/youtube.svg" alt="Camunda on YouTube" class="footer-logos" /></a>`,
             },
             {
               label: "Forum",
