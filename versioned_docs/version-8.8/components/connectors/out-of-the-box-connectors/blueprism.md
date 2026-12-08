@@ -93,14 +93,14 @@ Creates a work queue item in the specified queue. This operation maps to the Blu
 
 #### Input parameters
 
-| Property      | Type     | Required | Description                                                                                                                                 | Example      |
-| :------------ | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------ | :----------- |
-| Work queue ID | String   | Yes      | The identifier of the queue the item is created in.                                                                                         |              |
-| Item type     | Dropdown | Yes      | The data type of the value you submit to the queue item: `Text`, `Number`, `Date`, `Flag`, `Password`, or `Collection`. Defaults to `Text`. | `Text`       |
-| Item value    | String   | No       | The data value you submit to the queue item. The **Item type** dropdown sets its type. Leave empty to create the item without a data value. |              |
-| Defer date    | String   | No       | The date the item is deferred until. Format: `yyyy-MM-dd`.                                                                                  | `2026-01-31` |
-| Priority      | String   | No       | The priority value assigned to the item. Must be an integer. Defaults to `3`.                                                               | `3`          |
-| Status        | String   | No       | A user-supplied status value. Do not confuse it with the queue item `state` property, which Blue Prism sets.                                |              |
+| Property      | Type     | Required | Description                                                                                                                                 | Example                     |
+| :------------ | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------- |
+| Work queue ID | String   | Yes      | The identifier of the queue the item is created in.                                                                                         |                             |
+| Item type     | Dropdown | Yes      | The data type of the value you submit to the queue item: `Text`, `Number`, `Date`, `Flag`, `Password`, or `Collection`. Defaults to `Text`. | `Text`                      |
+| Item value    | String   | No       | The data value you submit to the queue item. The **Item type** dropdown sets its type. Leave empty to create the item without a data value. |                             |
+| Defer date    | String   | No       | The date and time the item is deferred until, in ISO 8601 date-time format with a UTC offset.                                               | `2026-01-31T12:00:00+00:00` |
+| Priority      | String   | No       | The priority value assigned to the item. Must be an integer. Defaults to `3`.                                                               | `3`                         |
+| Status        | String   | No       | A user-supplied status value. Do not confuse it with the queue item `state` property, which Blue Prism sets.                                |                             |
 
 #### Output
 
