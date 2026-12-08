@@ -1,4 +1,5 @@
 import React from "react";
+import IconExternalLink from "@theme/Icon/ExternalLink";
 import IconEventImg from "@site/docs/components/assets/icon-event.svg";
 
 // Promo banner for events. Styled to match the "Build your first AI agent"
@@ -72,9 +73,7 @@ export default function EventBanner({
           >
             {title}
           </div>
-          <div style={{ color: "rgba(255, 255, 255, 0.88)" }}>
-            {description}
-          </div>
+          <div style={{ color: "#ffffff" }}>{description}</div>
         </div>
       </div>
       <div
@@ -93,7 +92,7 @@ export default function EventBanner({
           target="_blank"
           rel="noopener noreferrer"
         >
-          {buttonLabel}
+          {buttonLabel} <IconExternalLink />
         </a>
         {note && (
           <span
