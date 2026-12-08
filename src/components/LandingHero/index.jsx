@@ -607,3 +607,49 @@ export function HeroCardRow({ cards }) {
     </div>
   );
 }
+
+// The landing hero's cards (the first, with the rest floated over its
+// bottom-right corner) without the copy or the pixel grid, for a narrow space
+// such as a tab panel. Like LandingHero, a single link can wrap all of them:
+// pass href (see LandingHero for href, ariaLabel and unversioned).
+export function HeroCards({ cards, href, ariaLabel, unversioned }) {
+  const version = useActiveVersion();
+  const basePath = version?.path?.replace(/\/$/, "") ?? "";
+  const to = href && (unversioned ? href : `${basePath}${href}`);
+  const items = cards.map((card, i) => {
+    const Body = KINDS[card.kind];
+    return (
+      <div
+        key={card.title}
+        className={clsx(styles.card, i > 0 && styles.overlay)}
+        aria-hidden={i > 0 ? "true" : undefined}
+      >
+        <Body card={card} />
+      </div>
+    );
+  });
+  return (
+    <div
+      className={clsx(
+        styles.inline,
+        styles.cardsWrap,
+        cards.length === 1 && styles.cardsSingle
+      )}
+    >
+      {href ? (
+        <Link
+          to={to}
+          className={clsx(styles.cardsRow, styles.cardLink)}
+          aria-label={ariaLabel}
+          title={ariaLabel}
+        >
+          {items}
+        </Link>
+      ) : (
+        <div className={styles.cardsRow} aria-hidden="true">
+          {items}
+        </div>
+      )}
+    </div>
+  );
+}

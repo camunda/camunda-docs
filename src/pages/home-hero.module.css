@@ -1,0 +1,710 @@
+/* Homepage hero: pixel-grid background with two cards (Ask AI, Start building).
+   Colors mirror the landing hero tokens (src/components/LandingHero) and the
+   neutral design system palette. */
+.hero {
+  --hh-glow: #7d7dff;
+  --hh-glow-soft: #c4c4ff;
+  --hh-glow-warm: #ffcdb3;
+  --hh-grid-cell: 16px;
+  --hh-page: var(--ifm-background-color);
+  --hh-card-bg: #ffffff;
+  --hh-card-line: #e0e0e3;
+  --hh-card-shadow:
+    0 1px 2px rgba(23, 23, 40, 0.05), 0 12px 32px -12px rgba(23, 23, 60, 0.18);
+  --hh-heading: #171717;
+  --hh-fg: #3f3f46;
+  --hh-muted: #6b6b73;
+  --hh-soft: #f4f4f5;
+  --hh-term: #171717;
+  --hh-term-fg: #f4f4f5;
+  --hh-focus: #171717;
+  --hh-agent: #6967ff;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 4rem 0 6rem;
+  background: var(--hh-page);
+  color: var(--hh-fg);
+}
+
+:global([data-theme="dark"]) .hero {
+  --hh-glow: #4a4ad8;
+  --hh-glow-soft: #23234f;
+  --hh-glow-warm: #5a3220;
+  --hh-page: #0a0a0a;
+  --hh-card-bg: #151517;
+  --hh-card-line: #2c2c31;
+  --hh-card-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px -12px rgba(0, 0, 0, 0.7);
+  --hh-heading: #fafafa;
+  --hh-fg: #d4d4d4;
+  --hh-muted: #a1a1aa;
+  --hh-soft: #1f1f23;
+  --hh-term: #0a0a0a;
+  --hh-focus: #fafafa;
+  --hh-agent: #8785ff;
+}
+
+/* Background: a gradient dome image (periwinkle with orange and green rim on
+   warm off-white that was shifted to the site background, #fafafa), anchored to the bottom of the hero and fading in from the top. The
+   image has a light background, so dark mode uses a CSS version of the same
+   idea: a glow cut into pixels by a grid of lines in the page color. */
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--hh-bg);
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: max(100%, 1280px) auto;
+}
+
+:global([data-theme="dark"]) .grid {
+  background-image:
+    linear-gradient(var(--hh-page) 2px, transparent 2px),
+    linear-gradient(90deg, var(--hh-page) 2px, transparent 2px),
+    radial-gradient(
+      ellipse 45% 65% at 88% 105%,
+      var(--hh-glow-warm) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 85% 80% at 38% 112%,
+      var(--hh-glow) 0%,
+      var(--hh-glow-soft) 55%,
+      transparent 85%
+    );
+  background-repeat: repeat, repeat, no-repeat, no-repeat;
+  background-size:
+    var(--hh-grid-cell) var(--hh-grid-cell),
+    var(--hh-grid-cell) var(--hh-grid-cell),
+    100% 100%,
+    100% 100%;
+  background-position:
+    -1px -1px,
+    -1px -1px,
+    0 0,
+    0 0;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 22%,
+    #000 78%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 22%,
+    #000 78%,
+    #000 100%
+  );
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.title {
+  margin: 0 auto 0.75rem;
+  text-wrap: balance;
+  padding: 0;
+  border: 0;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  color: var(--hh-heading);
+}
+
+.subtitle {
+  margin: 0 auto;
+  text-wrap: balance;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--hh-fg);
+}
+
+/* Wider than the 1140px .container, so the cards get more room. */
+.cardsWrap {
+  padding: 0 1.5rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+@media (max-width: 800px) {
+  .hero {
+    padding: 2.5rem 0 3rem;
+  }
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.5rem;
+  text-align: left;
+  background: var(--hh-card-bg);
+  border: 1px solid var(--hh-card-line);
+  border-radius: 12px;
+  box-shadow: var(--hh-card-shadow);
+}
+
+.cardHead h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--hh-heading);
+}
+
+.cardHead p {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+  color: var(--hh-muted);
+}
+
+.askIcon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background-color: var(--hh-agent);
+  -webkit-mask: var(--ai-star) center / contain no-repeat;
+  mask: var(--ai-star) center / contain no-repeat;
+}
+
+/* Ask AI */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.4rem 0 0.9rem;
+  min-height: 52px;
+  background: var(--hh-card-bg);
+  border: 1.5px solid var(--hh-heading);
+  border-radius: 10px;
+}
+
+.field:focus-within {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--hh-heading);
+}
+
+.field input::placeholder {
+  color: var(--hh-muted);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 1px solid var(--hh-heading);
+  border-radius: 8px;
+  background: var(--hh-heading);
+  color: var(--hh-page);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.button:hover {
+  opacity: 0.88;
+  color: var(--hh-page);
+  text-decoration: none;
+}
+
+.button:focus-visible,
+.chip:focus-visible,
+.copy:focus-visible,
+.textLink:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--hh-heading);
+  border-color: var(--hh-card-line);
+  font-weight: 500;
+}
+
+.ghost:hover {
+  color: var(--hh-heading);
+  border-color: var(--hh-heading);
+  opacity: 1;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chipsLabel {
+  font-size: 0.85rem;
+  color: var(--hh-muted);
+}
+
+.chip {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--hh-card-line);
+  border-radius: 999px;
+  background: var(--hh-card-bg);
+  color: var(--hh-heading);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--hh-heading);
+}
+
+.note {
+  margin: auto 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hh-card-line);
+  font-size: 0.875rem;
+  color: var(--hh-muted);
+}
+
+.note a,
+.noteLink {
+  color: var(--hh-heading);
+  text-decoration: underline;
+}
+
+/* A button that looks like the links beside it. */
+.noteLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.noteLink:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+/* Start building: tabbed card */
+.tabbed {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.tabBar {
+  display: flex;
+  border-bottom: 1px solid var(--hh-card-line);
+  background: var(--hh-soft);
+}
+
+.tab {
+  padding: 0.8rem 1.1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--hh-muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--hh-heading);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--hh-card-bg);
+  color: var(--hh-heading);
+  border-bottom-color: var(--hh-heading);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: -2px;
+}
+
+/* Every panel sits in the same grid cell, so the card is as tall as the
+   tallest panel and the buttons stay put when the tab changes. */
+.tabPanels {
+  display: grid;
+  flex: 1;
+}
+
+.tabPanelHidden {
+  visibility: hidden;
+}
+
+.tabPanel {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.5rem;
+}
+
+.tabPanel h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--hh-heading);
+}
+
+.panelText {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--hh-muted);
+}
+
+.cmd {
+  display: flex;
+  align-items: stretch;
+  background: var(--hh-card-bg);
+  border: 1px solid var(--hh-card-line);
+  border-radius: 8px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  color: var(--hh-heading);
+}
+
+.cmd code {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  border: 0;
+  border-left: 1px solid var(--hh-card-line);
+  border-radius: 0 8px 8px 0;
+  background: none;
+  color: var(--hh-muted);
+  cursor: pointer;
+}
+
+.copy:hover {
+  color: var(--hh-heading);
+  background: var(--hh-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: auto;
+}
+
+.textLink {
+  color: var(--hh-heading);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.promptBlock {
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  background: var(--hh-soft);
+  border: 1px solid var(--hh-card-line);
+  border-radius: 8px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--hh-heading);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.promptBlock code {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--hh-text, inherit);
+}
+
+.checksSide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-top: 2.25rem;
+}
+
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.checkIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@media (max-width: 600px) {
+  .checks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.legal {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--hh-muted);
+}
+
+.legal a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.legal a:hover {
+  color: var(--hh-heading);
+}
+
+/* The shared copy prompt button, black in light mode like the other primary
+   buttons. Dark mode keeps the button's own styling. */
+:global([data-theme="light"]) .promptBtn button {
+  background: #171717;
+  border-color: #171717;
+  color: #ffffff;
+}
+
+:global([data-theme="light"]) .promptBtn button:hover {
+  background: #3a3a3a;
+  border-color: #3a3a3a;
+}
+
+/* Same height as the other buttons in the card, so the button row lines up on
+   every tab. */
+.promptBtn button {
+  min-height: 40px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* "View instructions": a button that looks like the links beside it. */
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Dialog showing prompt.md. It is in the top layer but still inherits the
+   hero's color variables from its place in the page. */
+.dialog {
+  width: min(760px, calc(100vw - 2rem));
+  max-height: calc(100vh - 4rem);
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--hh-card-bg);
+  color: var(--hh-fg);
+  border: 1px solid var(--hh-card-line);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.45);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dialog::backdrop {
+  background: rgba(10, 10, 10, 0.55);
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dialogHead h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--hh-heading);
+}
+
+.dialogClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--hh-muted);
+  cursor: pointer;
+}
+
+.dialogClose:hover {
+  background: var(--hh-soft);
+  color: var(--hh-heading);
+}
+
+.dialogClose:focus-visible,
+.dialogBody:focus-visible,
+.linkButton:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+.dialogText {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--hh-muted);
+}
+
+.dialogText a {
+  color: var(--hh-heading);
+  text-decoration: underline;
+}
+
+.dialogBody {
+  margin: 0;
+  min-height: 0;
+  padding: 0.9rem 1rem;
+  overflow: auto;
+  background: var(--hh-soft);
+  border: 1px solid var(--hh-card-line);
+  border-radius: 8px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--hh-heading);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dialogBody code {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+
+/* Get started tab: text and buttons beside the "Build your first agent" card. */
+.startGrid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.startText {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0.85rem;
+}
+
+.startText h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--hh-heading);
+}
+
+@media (max-width: 600px) {
+  .startGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Between 801px and 1100px the two hero cards are too narrow to fit the
+   agent card beside the text, so only the text and buttons show. */
+@media (min-width: 801px) and (max-width: 1100px) {
+  .startGrid:not(.splitGrid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .startGrid > :nth-child(2):not(.checksSide) {
+    display: none;
+  }
+}
