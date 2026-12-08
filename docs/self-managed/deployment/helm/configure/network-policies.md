@@ -97,7 +97,7 @@ With `component` and egress on, a component reaches these components in the rele
 | Camunda Hub REST API   | Orchestration on 8080 and 26500; Identity on 8084; Camunda Hub WebSockets on 8060     |
 | Camunda Hub WebSockets | None                                                                                  |
 
-A rule is rendered only when the called component is enabled in the release. A database, search engine, or OIDC provider that runs in the release namespace isn't a component. Allow it with an egress `allowedNamespaces` entry that names the release namespace, with a `podSelector` and `ports`, or with an `extraRules` entry.
+A rule is rendered only when the called component is enabled in the release. A database, search engine, or OIDC provider that runs in the release namespace isn't a component. If its endpoint is set in the values as a short host or `<service>.<release namespace>.svc`, the chart derives a rule to every pod of the release namespace on that port. See [Derived dependency rules](#derived-dependency-rules). Otherwise, allow it with an egress `allowedNamespaces` entry that names the release namespace, with a `podSelector` and `ports`, or with an `extraRules` entry.
 
 #### Open a management port
 
@@ -240,7 +240,7 @@ Egress is off by default. When you set `global.networkPolicy.egress.enabled: tru
 
 1. The release namespace rules, as set by [`releaseNamespace`](#traffic-inside-the-release-namespace).
 2. With `allowDNS`, the `kube-dns` pods (label `k8s-app: kube-dns`) in `kube-system` on port 53 over UDP and TCP. If your cluster DNS uses other labels or another namespace, set `allowDNS: false` and add your own rule. For an example, see [OpenShift DNS](#openshift-dns).
-3. The rules derived from the dependency endpoints in the chart values. See [Derived dependency rules](#derived-dependency-rules).
+3. The rules derived from the dependency endpoints in the chart values. See [Derived dependency rules](#derived-dependency-rules). With `releaseNamespace: component`, a dependency inside the release namespace gets a rule to every pod of the release namespace on its port, which also reaches non-Camunda pods.
 4. One rule for each resolved egress `allowedNamespaces` entry.
 5. The `global.networkPolicy.egress.extraRules` entries, then the component `extraRules` entries.
 
@@ -261,17 +261,17 @@ The chart reads each dependency endpoint that you configure in the values, and a
 
 A URL without a port uses the default port of its scheme: http 80, https 443, PostgreSQL 5432, MySQL and MariaDB 3306, SQL Server 1433, and Oracle 1521. The host decides the rule:
 
-| Host                                                                          | Rule                                                                                         |
-| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| A short name, such as `elasticsearch`, or `<service>.<release namespace>.svc` | None. The release namespace rule covers it.                                                  |
-| `<service>.<namespace>.svc` or `<service>.<namespace>.svc.cluster.local`      | A `namespaceSelector` on `kubernetes.io/metadata.name: <namespace>`, on the dependency port. |
-| An IPv4 address                                                               | An `ipBlock` of `<address>/32`, on the dependency port.                                      |
-| Any other DNS name                                                            | No rule. The render fails unless an egress rule of the component covers the port.            |
+| Host                                                                          | Rule                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A short name, such as `elasticsearch`, or `<service>.<release namespace>.svc` | With `releaseNamespace: component`, a rule to every pod of the release namespace on the dependency port. With `releaseNamespace: namespace`, none: the release namespace rule covers it. |
+| `<service>.<namespace>.svc` or `<service>.<namespace>.svc.cluster.local`      | A `namespaceSelector` on `kubernetes.io/metadata.name: <namespace>`, on the dependency port.                                                                                             |
+| An IPv4 address                                                               | An `ipBlock` of `<address>/32`, on the dependency port.                                                                                                                                  |
+| Any other DNS name                                                            | No rule. The render fails unless an egress rule of the component covers the port.                                                                                                        |
 
 A derived namespace rule opens the dependency port to every pod of that namespace. Rules are additive, so an `allowedNamespaces` entry with a `podSelector` for the same namespace doesn't narrow it.
 
-:::note
-With `releaseNamespace: component`, the release namespace rule covers only the Camunda components. A short-name dependency that isn't a Camunda component, such as an Elasticsearch in the release namespace, needs an egress `allowedNamespaces` or `extraRules` entry. The two chart changes are separate draft pull requests, and the derived rules haven't been tested together with the `component` setting.
+:::warning
+With `releaseNamespace: component`, a derived dependency inside the release namespace, set as a short host or `<service>.<release namespace>.svc`, adds an egress rule with an empty `podSelector` on that one port. The port is open to every pod of the release namespace, including pods that aren't Camunda components. Other rules can't narrow it, because rules are additive. The chart renders no such rule when the dependency has no port, or when the host is external, in another namespace, or an IP address. With `releaseNamespace: namespace`, the chart adds nothing, because the release namespace rule already allows it.
 :::
 
 The chart doesn't derive rules for endpoints that come from `env`, `configuration`, `extraConfiguration`, or secrets, or for the document store, backup store, or exporters. Add those through `extraRules` or `allowedNamespaces`.
@@ -563,14 +563,15 @@ The policies select only the pods of the components listed in [Policies the char
 
 With `global.networkPolicy.releaseNamespace: component` (default):
 
-| Isolated                                                                                                                                                        | Not isolated                                                                                                                                                |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Orchestration command (26501) and internal (26502) ports: only Orchestration pods reach them.                                                                   | Client ports from any Camunda pod of the release: every Camunda component reaches the client ports of every other one, not only of the components it calls. |
-| Management ports (9600, 8082, 8092, 8091): no pod reaches them unless an `extraRules` or `allowedNamespaces` entry allows it.                                   | Pods that carry the `app.kubernetes.io/instance: <release>` and `app.kubernetes.io/part-of: camunda-platform` labels without being Camunda components.      |
-| Non-Camunda pods of the release namespace: they reach no component port unless you allow them.                                                                  | Pods the chart doesn't render a policy for, such as companion charts, a database, or Keycloak in the release namespace: no policy selects them.             |
-| Ingress from outside the release namespace, beyond `allowedNamespaces` and `extraRules`.                                                                        | Components with `networkPolicy.enabled: false`, and egress for components with `networkPolicy.egress.enabled: false`.                                       |
-| With egress on, each component reaches only the components and client ports it calls, DNS, and the egress derived rules, `allowedNamespaces`, and `extraRules`. | Host-network pods and node traffic: most CNIs always allow kubelet probes from the node.                                                                    |
-|                                                                                                                                                                 | Layer-7 traffic: a rule allows a port, not a path, method, or hostname.                                                                                     |
+| Isolated                                                                                                                                                        | Not isolated                                                                                                                                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Orchestration command (26501) and internal (26502) ports: only Orchestration pods reach them.                                                                   | Client ports from any Camunda pod of the release: every Camunda component reaches the client ports of every other one, not only of the components it calls.                                                                                     |
+| Management ports (9600, 8082, 8092, 8091): no pod reaches them unless an `extraRules` or `allowedNamespaces` entry allows it.                                   | Pods that carry the `app.kubernetes.io/instance: <release>` and `app.kubernetes.io/part-of: camunda-platform` labels without being Camunda components.                                                                                          |
+| Non-Camunda pods of the release namespace: they reach no component port unless you allow them.                                                                  | Pods the chart doesn't render a policy for, such as companion charts, a database, or Keycloak in the release namespace: no policy selects them.                                                                                                 |
+| Ingress from outside the release namespace, beyond `allowedNamespaces` and `extraRules`.                                                                        | Components with `networkPolicy.enabled: false`, and egress for components with `networkPolicy.egress.enabled: false`.                                                                                                                           |
+| With egress on, each component reaches only the components and client ports it calls, DNS, and the egress derived rules, `allowedNamespaces`, and `extraRules`. | With egress on, a derived dependency inside the release namespace (short host or `<service>.<release namespace>.svc`): its one port is open to every pod of the release namespace, including non-Camunda pods, and other rules can't narrow it. |
+|                                                                                                                                                                 | Host-network pods and node traffic: most CNIs always allow kubelet probes from the node.                                                                                                                                                        |
+|                                                                                                                                                                 | Layer-7 traffic: a rule allows a port, not a path, method, or hostname.                                                                                                                                                                         |
 
 The management ports that `component` leaves closed, also to pods of the release namespace such as a Prometheus or a probe, are:
 
@@ -593,6 +594,18 @@ Also not isolated:
 - Egress, unless `global.networkPolicy.egress.enabled` is `true`.
 - Ingress, if you set `global.networkPolicy.ingress.enabled` to `false`. A policy is then rendered only if egress is on.
 - Clusters whose CNI doesn't enforce `NetworkPolicy`.
+
+## Test coverage of the chart policies
+
+The chart's enforcement runner (`scripts/networkpolicy-enforcement`) ran on KIND with Calico, with busybox stand-in images instead of the Camunda images. It reads the combined chart branch, where `values-slim.yaml` sets `releaseNamespace: namespace` for every step except one:
+
+| Steps  | Mode        | What they cover                                                                                                                                                                                                      |
+| ------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1–S15 | `namespace` | Ingress, egress, `extraRules`, `allowedNamespaces`, the namespace label, split releases, and rollback.                                                                                                               |
+| S16    | `namespace` | The derived egress rule for an Elasticsearch URL in another namespace opens that namespace on port 9200 only.                                                                                                        |
+| S18    | `component` | A non-Camunda pod of the release namespace reaches the Orchestration client ports only through an `allowedNamespaces` entry, and not 9600, 26501, or 26502. Connectors reach Orchestration on its client ports only. |
+
+No step probes a derived dependency inside the release namespace with `releaseNamespace: component`, so the rule in [Derived dependency rules](#derived-dependency-rules) is covered by chart unit tests only. S17 isn't part of this branch, and S18 is newer than the recorded S1–S15 evidence. Tests with the real Camunda images, on GKE, and on a live OpenShift cluster haven't been run, and their behavior is unverified.
 
 ## Chart NetworkPolicies vs CNI-specific policies
 
