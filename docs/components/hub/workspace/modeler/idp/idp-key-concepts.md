@@ -83,7 +83,7 @@ The fallback output value is the value returned when a document cannot be classi
 
 IDP provides a set of preconfigured document types (such as invoice, contract, identity document) to help you get started quickly when creating a [classification template](idp-document-classification.md#define-document-types). You can also create custom document types for categories specific to your business.
 
-## Extraction model/Large Language Models (LLM) {#llms}
+## Extraction model/large language models (LLM) {#llms}
 
 LLM Foundation models are large-scale, pre-trained AI models that can be adapted for various document processing tasks without extensive retraining.
 

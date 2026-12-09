@@ -27,7 +27,7 @@ The user task heatmap is designed to offer stakeholders a panoramic view of all 
 
 ### Measure targets on a heatmap
 
-To maintain adherence to Service Level Agreements (SLAs), it is essential to establish clear and measurable targets for each user task within a process. These targets serve as performance benchmarks, guiding users and helping maintain the quality and timeliness of task completion. Optimize allows users to define target values for user tasks on the heatmap.
+To maintain adherence to service level agreements (SLAs), it is essential to establish clear and measurable targets for each user task within a process. These targets serve as performance benchmarks, guiding users and helping maintain the quality and timeliness of task completion. Optimize allows users to define target values for user tasks on the heatmap.
 
 ![user task target example](./img/userTask_target_heatMap.png)
 
