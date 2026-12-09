@@ -119,10 +119,13 @@ By default, job workers will not track any metrics, and it's up to the caller to
 
 ### Available metrics
 
-The API currently supports two metrics: the count of jobs activated, and the count of jobs handled.
+The API reports the following events:
 
 - **The count of jobs activated** is incremented every time a worker activates new jobs. This is done by calling `JobWorkerMetrics#jobActivated(int)`, with the first argument being the count of jobs newly activated. The method is called before the job is passed to the job handler.
 - **The count of jobs handled** is incremented every time a worker's `JobHandler` (passed to the builder via `JobWorkerBuilderStep2#handler(JobHandler)`) returns (regardless of whether it was successful). This is done by calling `JobWorkerMetrics#jobHandled(int)`, with the first argument being the count of jobs newly handled.
+- **The count of jobs refused** is incremented when the executor that runs the job handler refuses jobs before the handler could run. This is done by calling `JobWorkerMetrics#jobRefused(int)`. Such jobs are reported as activated but never as handled.
+- **The count of jobs expired** is incremented when jobs wait for a free job handler thread for longer than the timeout they were activated with, so the worker drops them. This is done by calling `JobWorkerMetrics#jobExpired(int)`. A count that keeps climbing means the worker takes on more jobs than it can start in time.
+- **The polls in flight** are the job activation polls that were sent and have no response yet. The worker calls `JobWorkerMetrics#pollStarted()` before each poll and runs the returned callback when the poll ends. Measuring how long the oldest poll is in flight shows a worker that silently stopped polling, which the job counters can't show. See [detect stuck job workers](#detect-stuck-job-workers).
 
 For both counters, the expectation is that implementations will simply increment an underlying counter, and track the rate or increase of this counter to derive the speed at which jobs are activated/handled by a given worker.
 
@@ -176,14 +179,17 @@ public final JobWorker openWorker(final CamundaClient client, final JobHandler h
 There are currently no built-in tags, primarily because these are likely to be high cardinality, which can become an issue with some metric registries. If you want per-worker tags, create a different `JobWorkerMetrics` instance per worker.
 :::
 
-This implementation creates four metrics:
+This implementation creates the following metrics:
 
-| Metric name                         | Description                           | Notes                                                                     |
-| ----------------------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
-| camunda.client.worker.job.activated | Counts the number of jobs activated   | New                                                                       |
-| camunda.client.worker.job.handled   | Counts the number of jobs handled     | New                                                                       |
-| zeebe.client.worker.job.activated   | Deprecated counter for jobs activated | Will be removed at 8.10. Use camunda.client.worker.job.activated instead. |
-| zeebe.client.worker.job.handled     | Deprecated counter for jobs handled   | Will be removed at 8.10. Use camunda.client.worker.job.handled instead.   |
+| Metric name                          | Description                                                                   | Notes                                                                     |
+| ------------------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| camunda.client.worker.job.activated  | Counts the number of jobs activated                                           | New                                                                       |
+| camunda.client.worker.job.handled    | Counts the number of jobs handled                                             | New                                                                       |
+| camunda.client.worker.job.refused    | Counts the number of jobs refused before the handler ran                      |                                                                           |
+| camunda.client.worker.job.expired    | Counts the number of jobs dropped after waiting too long for a handler thread |                                                                           |
+| camunda.client.worker.poll.in.flight | Long task timer for job activation polls that have no response yet            | Its maximum is the age of the oldest such poll                            |
+| zeebe.client.worker.job.activated    | Deprecated counter for jobs activated                                         | Will be removed at 8.10. Use camunda.client.worker.job.activated instead. |
+| zeebe.client.worker.job.handled      | Deprecated counter for jobs handled                                           | Will be removed at 8.10. Use camunda.client.worker.job.handled instead.   |
 
 :::warning Deprecated metrics
 The following metrics are deprecated and will be removed in version 8.10:
@@ -193,6 +199,64 @@ The following metrics are deprecated and will be removed in version 8.10:
 
 Please update your monitoring integrations to use the new metrics before upgrading to version 8.10.
 :::
+
+### Detect stuck job workers
+
+A stuck job worker stops activating jobs without logging an error, so jobs pile up in your processes while the worker looks healthy. An idle worker and a stalled worker look the same in the job counters, because both activate nothing. To tell them apart, combine a broker signal and a client signal.
+
+Job worker metrics are off by default. With the Spring Boot starter, add Spring Boot Actuator and the starter registers them. With the Java client, pass a `JobWorkerMetrics` implementation to each worker, as described in [Usage](#usage).
+
+These signals indicate a stuck worker but don't catch every case. Tune the thresholds to your workload, and treat an alert as a prompt to investigate.
+
+#### Alert on jobs that nobody takes
+
+The broker counts every job event in `zeebe_job_events_total`. Compare jobs created with jobs activated by polling or pushed by [job streaming](/components/concepts/job-workers.md#job-streaming), per job `type`. The following query returns job types that received more than 10 new jobs in 15 minutes while no worker took any:
+
+```promql
+sum by (type) (increase(zeebe_job_events_total{action="created"}[15m])) > 10
+unless
+sum by (type) (increase(zeebe_job_events_total{action=~"activated|pushed"}[15m])) > 0
+```
+
+An empty result suggests every job type with traffic is being picked up. Adjust the threshold to your traffic, and add a `for` duration to your alert rule so short pauses don't fire it. The query sums over all workers of a job type, so it can't show one stuck worker among healthy ones. A worker you scaled to zero or redeployed looks the same as a stuck one.
+
+#### Alert on a poll that never returns
+
+`camunda.client.worker.poll.in.flight` is a long task timer for job activation polls that were sent and have no response yet. Its maximum is the age of the oldest such poll, per job type. A healthy long poll waits up to the request timeout, so some age is normal.
+
+1. Find the longest request timeout of the workers of the job type. With the Spring Boot starter, this is [`camunda.client.request-timeout`](/apis-tools/camunda-spring-boot-starter/properties-reference.md#camundaclientrequesttimeout) unless you override it per worker. With the Java client, it is the `requestTimeout` of the job worker builder.
+1. Fire the alert when the maximum age stays above the request timeout plus a margin, for example twice the timeout, for several minutes.
+1. Add an alert on the scrape target, such as `up == 0`. A frozen or crashed application exposes no metrics, so the poll metric can't alert on it.
+
+The name of the series in your metrics backend depends on the registry and its version. For Prometheus, dots become underscores and a long task timer exports several series, so check the exact names on your own scrape before you write the rule.
+
+A value of 0 doesn't prove the worker is healthy, because a worker with no poll in flight also reads 0. A threshold at or below the request timeout fires on healthy workers. The age includes the time a poll waits for a pooled HTTP connection, so a busy connection pool can raise it.
+
+#### Check the client thread pool
+
+With the Spring Boot starter, the client thread pool is instrumented with Micrometer executor metrics: `executor_active_threads`, `executor_queued_tasks`, and `executor_completed_tasks_total`, all with `name="zeebe_client_thread_pool"`. If the active threads stay at the pool size, the queue grows, and the completed tasks stop increasing, your job handlers are probably blocked or too slow. Blocked handlers are a different failure than a stuck poll. With the Java client alone, use the [executor metrics](#executor-metrics) workaround.
+
+#### What each signal can't detect
+
+| Situation                                             | Signal that covers it                                                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| A poll is sent and never answered                     | `camunda.client.worker.poll.in.flight`                                                                 |
+| Jobs are created but no worker of the type takes them | `zeebe_job_events_total`, comparing `created` with `activated` and `pushed`                            |
+| The application is down or frozen                     | Alert on the scrape target, for example `up == 0`                                                      |
+| Job handlers are blocked or the thread pool is full   | Executor metrics, and the job `activated` count compared with the `handled` count                      |
+| The poll loop stopped with no poll in flight          | `zeebe_job_events_total` on the broker, comparing `created` with `activated`. The poll metric reads 0. |
+| A job stream dies while polls still complete          | `zeebe_job_events_total` on the broker, comparing `created` with `activated` and `pushed`              |
+
+#### Respond to an alert
+
+A poll that gets neither a response nor an error can leave the worker waiting, so it stops asking for jobs. Restarting the application usually clears the hang, and the logs, thread dumps, and network path show what caused the hang.
+
+1. Identify the job type, and for the client alert the application instance, from the labels.
+1. Check the application logs around the time the metric started to rise. Warnings about failed polls often point to a network or gateway problem. No warnings at all often points to a silent hang.
+1. Check the network path from the application to the gateway, for example a proxy, a load balancer, or a recent gateway restart. For streaming workers, see [job streaming troubleshooting](/components/concepts/job-workers.md#troubleshooting).
+1. Before you restart, take two or three thread dumps of the application, 10 to 30 seconds apart, for example with `jcmd <pid> Thread.print`. A restart removes the evidence of where the threads were waiting. Don't take a heap dump unless Camunda support asks for one, because it is large and contains your process data.
+1. Restart the affected application instance. Afterward, the maximum age of the poll metric should return to near 0 and jobs should be activated again.
+1. If the problem returns, keep the alert history, logs, and thread dumps, and share them with [Camunda support](/reference/contact.md).
 
 ### Workarounds for additional metrics
 
