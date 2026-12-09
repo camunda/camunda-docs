@@ -1162,7 +1162,7 @@ function downloadSelector(pin) {
 }
 
 /**
- * The Markdown of the downloads, from the pin: the snapshot, the versions
+ * The Markdown of the downloads, from the pin: the release, the versions
  * of each family, and what each platform, region count, and storage get.
  * The page shows it as text, and the Markdown export holds it, so readers
  * and agents learn what can be downloaded without running the page.
@@ -1171,9 +1171,9 @@ function downloadSelector(pin) {
  */
 function downloadsMarkdown(pin) {
   const { reference } = pin;
-  const ref = reference.tag
-    ? `tag \`${reference.tag}\``
-    : `commit \`${reference.commit}\`, which has no release tag yet`;
+  const source = pin.release
+    ? `the release [\`${pin.release.tag}\`](${pin.release.url}) of [camunda-deployment-references](${reference.repository}), commit \`${reference.commit}\``
+    : `commit \`${reference.commit}\` of [camunda-deployment-references](${reference.repository}), which has no release yet`;
   const kubernetes = pin.families[download.KUBERNETES];
   const ecs = pin.families[download.ECS];
   /**
@@ -1218,9 +1218,13 @@ function downloadsMarkdown(pin) {
     ];
   });
   return [
-    "<!-- Generated from src/components/GuidedDeployment/snapshot.pin.json by generate.js. Don't edit. -->",
+    "<!-- Generated from src/components/GuidedDeployment/release.pin.json by generate.js. Don't edit. -->",
     "",
-    `The bundles come from the reference snapshot \`${pin.name}\` of [camunda-deployment-references](${reference.repository}), ${ref}. The docs build checks the snapshot against the sha256 that the docs pin, and your browser checks every file and the zip again before it saves the zip. A snapshot that doesn't match serves no download.`,
+    `The bundles come from the docs manifest \`${pin.name}\` of ${source}. Every bundle is a zip that the reference release builds, attests with GitHub artifact attestations, and publishes as a release asset. The docs host no bundle: the docs build checks the manifest against the SHA-256 that the docs pin, and this section links the zip of your choices on the release, with its SHA-256 and the commands that check its provenance. A manifest that doesn't match offers no download.`,
+    "",
+    pin.release
+      ? "Download links name the release by its tag, never `latest` or a branch, so a link always gets the same zip."
+      : "No release of the reference is pinned in these docs yet, so this section offers no download. The tables say which bundle each choice set gets once a release is pinned.",
     "",
     `- ${ecs.title}: contract \`${ecs.rules.schema}\`.`,
     `- ${kubernetes.title}: catalog ${kubernetes.rules.catalogVersion}, \`${kubernetes.rules.schema}\`, graph version ${kubernetes.rules.graphVersion}.`,
@@ -1253,7 +1257,7 @@ function downloadsMarkdown(pin) {
       rows
     ),
     "",
-    "An AI agent can't download a bundle for the user: the browser assembles it on this page. Give the user the link to share their architecture, and tell them to use **Download** in this section. A choice set without a bundle has no download link.",
+    "An AI agent gives the user the link to share their architecture, and tells them to use **Download** in this section, which names the exact release asset and its SHA-256. A choice set without a bundle has no download link.",
     "",
   ].join("\n");
 }

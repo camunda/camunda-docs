@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Writes the generated files of Find your architecture: the Markdown partials
- * that the guided pages import (the downloads partial from the snapshot pin), the published model and choices schema, and
+ * that the guided pages import (the downloads partial from the release pin), the published model and choices schema, and
  * the doc ids of the pages that the components link to.
  * The files are committed: the build reads them as they are, and a unit test
  * fails when they are out of date.
@@ -37,7 +37,7 @@ function files() {
       ])
     ),
     [`${PARTIALS}/_downloads.md`]: artifacts.downloadsMarkdown(
-      require("./snapshot.pin.json")
+      require("./release.pin.json")
     ),
     [`${STATIC}/model.json`]: json(artifacts.modelDocument()),
     [`${STATIC}/choices.schema.json`]: json(artifacts.choicesSchema()),

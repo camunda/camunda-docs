@@ -14,12 +14,12 @@
  * derives the architecture again.
  *
  * Downloads: the result contract sends the user to the download section of
- * Your architecture only for the choice sets that the pinned reference
- * snapshot has a bundle for: the selector of the pin, as the coverage table
- * of that section (`downloadRows`), and the answers that each bundle refuses
- * whatever the others are (`refusalItems`), which the pin records from the
- * snapshot's entries. The page checks the choice set again before it offers
- * a zip.
+ * Your architecture only for the choice sets that the docs manifest of the
+ * pinned reference release has a bundle for: the selector of the pin, as the
+ * coverage table of that section (`downloadRows`), and the answers that each
+ * bundle refuses whatever the others are (`refusalItems`), which the pin
+ * records from the manifest's entries. The page looks the choice set up again
+ * before it links the zip among the release assets.
  */
 
 const model = require("./model");
@@ -27,7 +27,8 @@ const engine = require("./engine");
 const graph = require("./graph");
 const artifacts = require("./artifacts");
 const download = require("./download");
-const pin = require("./snapshot.pin.json");
+const manifestLib = require("./manifest");
+const pin = require("./release.pin.json");
 
 /**
  * @typedef {import("./model").Condition} Condition
@@ -714,14 +715,14 @@ function refusalItems() {
 /** The downloads part of the result contract. */
 function downloadsParts() {
   return [
-    `A bundle is the deployment of the architecture as files, which the browser assembles from the reference snapshot \`${pin.name}\` on the Your architecture page, in ${DOWNLOAD_SECTION}. You can't download it for the user, and don't write a bundle or describe its files yourself.`,
+    `A bundle is the deployment of the architecture as files: a zip that the reference release of [camunda-deployment-references](${manifestLib.REPOSITORY_URL}) builds, attests, and publishes as a release asset. The docs host no bundle and assemble none. ${DOWNLOAD_SECTION} on the Your architecture page links the zip of the user's choices among the assets of the pinned release, with its SHA-256 and the commands that check its provenance. Don't write a bundle or describe its files yourself, and never link a branch, \`/releases/latest\`, or another release than the one that the section names.`,
     [
       "- When the row says **None**, or the platform has no row, there is no download. Say so, with the reasons of the row, and don't offer one.",
       "- When the row names a bundle, and the list of refusals after the table has a line for that bundle whose condition holds, there is no download either. Say so, with the reasons of every such line, and don't offer one.",
-      `- Otherwise, give the name of the bundle and the support status of its bundles, and send the user to ${DOWNLOAD_SECTION} on the page that the link opens. The section checks the choices against the snapshot again before it offers the zip. If it lists reasons instead, the page is right.`,
-      pin.zip.url
-        ? "- When the section says that it offers no download, the site serves no snapshot: there is no download."
-        : "- No reference snapshot is published yet, so docs.camunda.io serves none, and its section offers no download for any choice set: there, Downloads is **None**. Only for a choice set that the two rules above don't refuse, name its bundle as the one that the section offers once the snapshot is published, or on a build of the site with the snapshot.",
+      `- Otherwise, give the name of the bundle and the support status of its bundles, and send the user to ${DOWNLOAD_SECTION} on the page that the link opens. The section looks the choices up in the docs manifest of the release again, and gives the exact download URL of the zip and its SHA-256. Tell the user to check the SHA-256 and the attestation, as the section says, before they deploy. If the section lists reasons instead, the page is right.`,
+      pin.release
+        ? `- The zips are assets of the release [\`${pin.release.tag}\`](${pin.release.url}). When the section says that it offers no download, there is none.`
+        : "- No release of the reference is pinned in these docs yet, so the section offers no download for any choice set: there, Downloads is **None**. Only for a choice set that the two rules above don't refuse, name its bundle as the one that the section links once a release is pinned.",
     ].join("\n"),
     artifacts.table(
       [
@@ -734,7 +735,7 @@ function downloadsParts() {
       ],
       downloadRows()
     ),
-    "The refusals of each bundle: the answers that it refuses, whatever the other answers are. The reasons are the reference snapshot's own words.",
+    "The refusals of each bundle: the answers that it refuses, whatever the other answers are. The reasons are the docs manifest's own words.",
     // Quoted from the reference catalog, not docs wording.
     "<!-- vale all.glossary = NO -->",
     refusalItems().join("\n"),

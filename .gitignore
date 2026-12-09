@@ -34,5 +34,5 @@ camunda-deployment-references/**
 
 .claude/settings.local.json
 
-# Reference snapshot that src/components/GuidedDeployment/snapshot.js unpacks for the build
-/static/guided-deployment/snapshot/
+# Docs manifest of the pinned reference release that src/components/GuidedDeployment/release.js fetches for the build
+/static/guided-deployment/release/

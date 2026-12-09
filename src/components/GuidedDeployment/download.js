@@ -1,28 +1,34 @@
 // @ts-check
 /**
- * What Find your architecture adds to a reference snapshot to offer a
- * download: which bundle family serves a platform, how the answers map to the
- * choices of that family, the checks that the snapshot is the pinned one and
- * maps this graph, what a bundle lock says, and how two locks differ.
+ * What Find your architecture adds to the docs manifest of a reference
+ * release to offer a download: which bundle family serves a platform, how the
+ * answers map to the choices of that family, the checks that the manifest is
+ * the pinned one and maps this graph, the link and the checks of a bundle's
+ * release asset, and what a bundle lock records.
  *
- * The rules that accept or refuse a choice set stay in the snapshot: this file
+ * The rules that accept or refuse a choice set stay in the manifest: this file
  * renames answers, it doesn't decide anything about them. The pin
- * (`snapshot.pin.json`) is written by `snapshot.js pin` from a verified
- * snapshot, and checked again by `snapshot.js fetch` in the build.
+ * (`release.pin.json`) is written by `release.js pin` from a verified
+ * manifest, and checked again by `release.js fetch` in the build.
  */
 
 const graph = require("./graph");
 const model = require("./model");
-const { lookup } = require("./bundle");
+const manifestLib = require("./manifest");
+
+const { lookup } = manifestLib;
 
 /**
- * @typedef {import("./bundle").Manifest} Manifest
+ * @typedef {import("./manifest").Manifest} Manifest
  * @typedef {object} Pin
  * @property {string} schema
  * @property {string} name
  * @property {{ repository: string, commit: string, tag: string | null, publishable: boolean, camundaMinor: string, channel: string }} reference
- * @property {{ url: string | null, sha256: string, size: number }} zip
- * @property {string} manifestSha256
+ * @property {{ tag: string, url: string, attestation: import("./manifest").Release["attestation"] } | null} release
+ *   The release whose assets the downloads link to, or `null`: no release is
+ *   pinned, and the site offers no download.
+ * @property {{ url: string | null, sha256: string, size: number }} manifest
+ *   The docs manifest: its release asset, and the sha256 and size of its bytes.
  * @property {Record<string, PinFamily>} families
  * @typedef {object} PinFamily
  * @property {string} kind
@@ -49,7 +55,7 @@ const { lookup } = require("./bundle");
 
 const ECS = "aws-ecs-guided";
 const KUBERNETES = "kubernetes-production-bundles";
-const PIN_SCHEMA = "camunda-docs-reference-snapshot-pin/v1";
+const PIN_SCHEMA = "camunda-docs-reference-release-pin/v1";
 
 /**
  * The words of a support status, as the page shows them. The statuses are
@@ -67,23 +73,16 @@ const STATUS_WORDS = {
   experimental: "Experimental",
 };
 
-/** Where the build serves a snapshot, under the site's base URL. */
-const SNAPSHOT_PATH = "guided-deployment/snapshot";
-
 /**
- * The path of a file of the snapshot in the site: `blobs/<sha256>.bin`. The
- * extension keeps static servers from treating the name as a folder and
- * redirecting it to a trailing slash.
- *
- * @param {string} sha256
+ * Where the build serves the docs manifest of the pinned release, under the
+ * site's base URL: `<RELEASE_PATH>/<name>/manifest.json`. It's the only file
+ * there; the bundles stay release assets.
  */
-function blobPath(sha256) {
-  return `blobs/${sha256}.bin`;
-}
+const RELEASE_PATH = "guided-deployment/release";
 
 /**
  * The bundle family of a platform. Amazon ECS has Terraform bundles; every
- * other platform goes to the Kubernetes family, whose snapshot refuses the
+ * other platform goes to the Kubernetes family, whose manifest refuses the
  * platforms it has no target for, with the reason.
  *
  * @param {string | undefined} platform
@@ -281,8 +280,9 @@ function selectorKey(family, choices) {
 
 /**
  * Why a manifest can't serve downloads for this graph, or an empty list. The
- * manifest must be the pinned snapshot, and every family must carry the rules
- * the pin recorded; the Kubernetes family must map this graph version.
+ * manifest must pass `validate()` and be the pinned one: its name, commit and
+ * release, and every family with the rules the pin recorded. The Kubernetes
+ * family must map this graph version.
  *
  * @param {Manifest} manifest
  * @param {Pin} pin
@@ -290,27 +290,34 @@ function selectorKey(family, choices) {
  * @returns {string[]}
  */
 function compatibility(manifest, pin, graphVersion = graph.version.graph) {
-  const problems = [];
+  const problems = manifestLib.validate(manifest);
+  if (problems.length > 0) return problems;
   if (pin.schema !== PIN_SCHEMA) {
     problems.push(`the pin is ${pin.schema}, this code reads ${PIN_SCHEMA}`);
   }
   if (manifest.name !== pin.name) {
-    problems.push(`the snapshot is ${manifest.name}, the pin ${pin.name}`);
+    problems.push(`the manifest is ${manifest.name}, the pin ${pin.name}`);
   }
-  if (manifest.reference?.commit !== pin.reference.commit) {
+  if (manifest.reference.commit !== pin.reference.commit) {
     problems.push(
-      `the snapshot is of ${manifest.reference?.commit}, the pin of ${pin.reference.commit}`
+      `the manifest is of ${manifest.reference.commit}, the pin of ${pin.reference.commit}`
+    );
+  }
+  const release = releaseOf(manifest);
+  if (JSON.stringify(release) !== JSON.stringify(pin.release)) {
+    problems.push(
+      `the manifest is of release ${release?.tag ?? "none"}, the pin of ${pin.release?.tag ?? "none"}`
     );
   }
   for (const [id, family] of Object.entries(pin.families)) {
     const actual = manifest.families[id];
     if (!actual) {
-      problems.push(`the snapshot has no family ${id}`);
+      problems.push(`the manifest has no family ${id}`);
       continue;
     }
     if (JSON.stringify(actual.rules) !== JSON.stringify(family.rules)) {
       problems.push(
-        `${id}: the snapshot has rules ${JSON.stringify(actual.rules)}, the pin ${JSON.stringify(family.rules)}`
+        `${id}: the manifest has rules ${JSON.stringify(actual.rules)}, the pin ${JSON.stringify(family.rules)}`
       );
     }
   }
@@ -344,7 +351,7 @@ function compatibility(manifest, pin, graphVersion = graph.version.graph) {
  * neither refused alone, whose entries are all refused and not already
  * covered by the other refusals. Each comes with the
  * reasons of the entries that only it refuses.
- * The snapshot still decides: this only reads its entries, so the docs can
+ * The manifest still decides: this only reads its entries, so the docs can
  * say which answers get no bundle without running the page.
  *
  * @param {{ axes: string[], entries: Record<string, { bundle?: string, refused?: number[] }> }} target
@@ -422,17 +429,37 @@ function refusalsOf(target, reasons) {
 }
 
 /**
- * What the pin records of a verified manifest: its name, reference, the
- * versions of each family's rules, and the coverage of every target. The
- * generated Markdown describes the downloads from it, so the pages need no
- * snapshot to build.
+ * The release of a manifest as the pin records it, or `null`.
  *
  * @param {Manifest} manifest
- * @param {{ url: string | null, sha256: string, size: number }} zip
- * @param {string} manifestSha256
+ * @returns {Pin["release"]}
+ */
+function releaseOf(manifest) {
+  if (!manifest.release) return null;
+  const { tag, attestation } = manifest.release;
+  return {
+    tag,
+    url: manifestLib.releaseUrl(tag),
+    attestation: {
+      repository: attestation.repository,
+      signerWorkflow: attestation.signerWorkflow,
+      sourceRef: attestation.sourceRef,
+      predicateType: attestation.predicateType,
+    },
+  };
+}
+
+/**
+ * What the pin records of a verified manifest: its name, reference, release,
+ * sha256 and size, the versions of each family's rules, and the coverage of
+ * every target. The generated Markdown describes the downloads from it, so
+ * the pages need no manifest to build.
+ *
+ * @param {Manifest} manifest
+ * @param {{ sha256: string, size: number }} bytes Of the manifest file.
  * @returns {Pin}
  */
-function pinOf(manifest, zip, manifestSha256) {
+function pinOf(manifest, bytes) {
   const { repository, commit, tag, publishable, camundaMinor, channel } =
     manifest.reference;
   /** @type {Record<string, PinFamily>} */
@@ -485,13 +512,61 @@ function pinOf(manifest, zip, manifestSha256) {
         }),
     };
   }
+  const release = releaseOf(manifest);
   return {
     schema: PIN_SCHEMA,
     name: manifest.name,
     reference: { repository, commit, tag, publishable, camundaMinor, channel },
-    zip,
-    manifestSha256,
+    release,
+    manifest: {
+      url: release
+        ? manifestLib.assetUrl(release.tag, manifestLib.MANIFEST_ASSET)
+        : null,
+      sha256: bytes.sha256,
+      size: bytes.size,
+    },
     families,
+  };
+}
+
+/**
+ * What the page offers for a bundle of the manifest: the link to its release
+ * asset, the sha256 and size of the zip, its support status, and the commands
+ * that check the zip and its provenance after the download. Without a
+ * release, `url` is `null`: there is nothing to download.
+ *
+ * @param {Manifest} manifest
+ * @param {string} name
+ */
+function offerOf(manifest, name) {
+  const bundle = manifest.bundles[name];
+  const release = manifest.release;
+  const file = `${name}.zip`;
+  const url =
+    release && bundle.asset?.url === manifestLib.assetUrl(release.tag, file)
+      ? bundle.asset.url
+      : null;
+  return {
+    name,
+    file,
+    url,
+    sha256: bundle.zip.sha256,
+    size: bundle.zip.size,
+    status: bundle.status,
+    release: release ? releaseOf(manifest) : null,
+    verify:
+      url && release
+        ? [
+            `sha256sum ${file}`,
+            [
+              `gh attestation verify ${file}`,
+              `--repo ${release.attestation.repository}`,
+              `--signer-workflow ${release.attestation.signerWorkflow}`,
+              `--source-ref ${release.attestation.sourceRef}`,
+              `--predicate-type ${release.attestation.predicateType}`,
+            ].join(" \\\n  "),
+          ]
+        : [],
   };
 }
 
@@ -508,79 +583,8 @@ function familyOfLock(lock) {
 }
 
 /**
- * What a bundle lock says, the same way for both families: the support
- * status and its statement, what to fill in, the Secrets you create, the
- * notes to read before deploying, and the pinned versions.
- *
- * @param {any} lock The parsed `camunda-bundle.lock.json`.
- */
-function describeLock(lock) {
-  if (familyOfLock(lock) === KUBERNETES) {
-    return {
-      family: KUBERNETES,
-      status: lock.support.status,
-      statement: null,
-      placeholders: lock.placeholders.map((/** @type {any} */ p) => ({
-        name: p.name,
-        description: p.description,
-      })),
-      secrets: lock.secrets.map((/** @type {any} */ s) => ({
-        name: s.name,
-        keys: s.keys,
-        createdBy: s.createdBy,
-      })),
-      notes: [...lock.support.notes, ...lock.support.securityNotes],
-      versions: [
-        ["Reference commit", lock.reference.commit],
-        ["Catalog", `${lock.generator.catalogVersion}`],
-        ["Graph version", `${lock.graph.version}`],
-        [
-          "Helm chart",
-          `${lock.chart.name} ${lock.chart.version}, ${lock.chart.source.repository} at ${lock.chart.source.commit}`,
-        ],
-        ...lock.images.map((/** @type {any} */ i) => [
-          `Image ${i.valuesPath}`,
-          `${i.repository}@${i.digest}`,
-        ]),
-        ...lock.thirdParty.map((/** @type {any} */ t) => [
-          `Module ${t.source}`,
-          `${t.version} (${t.commit ?? t.repository})`,
-        ]),
-      ],
-    };
-  }
-  return {
-    family: ECS,
-    status: lock.support.status,
-    statement: lock.support.statement,
-    placeholders: lock.placeholders.map((/** @type {any} */ p) => ({
-      name: p.name,
-      description: p.description,
-    })),
-    secrets: [],
-    notes: lock.warnings,
-    versions: [
-      ["Reference commit", lock.reference.ref],
-      ["Contract", `${lock.contract.schema}, sha256 ${lock.contract.sha256}`],
-      ...Object.entries(lock.camunda.images).map(([name, image]) => [
-        `Image ${name}`,
-        `${image}`,
-      ]),
-      ...Object.entries(lock.providers).map(([source, versions]) => [
-        `Provider ${source}`,
-        `${versions}`,
-      ]),
-      ...lock.third_party.map((/** @type {any} */ t) => [
-        `Module ${t.source}`,
-        `${t.version} (${t.commit ?? t.repository})`,
-      ]),
-    ],
-  };
-}
-
-/**
- * The family and choices a bundle lock was generated with, to generate it
- * again against this snapshot. A Kubernetes lock of another graph version is
+ * The family and choices a bundle lock was generated with, to look them up
+ * again in the pinned manifest. A Kubernetes lock of another graph version is
  * refused: its option ids don't mean what this graph means.
  *
  * @param {any} lock
@@ -600,81 +604,6 @@ function choicesOfLock(lock, graphVersion = graph.version.graph) {
 }
 
 /**
- * Flattens a lock to `path: value` lines, for a comparison.
- *
- * @param {unknown} value
- * @param {string} prefix
- * @param {Record<string, string>} out
- */
-function flatten(value, prefix, out) {
-  if (value && typeof value === "object") {
-    for (const [key, child] of Object.entries(value)) {
-      flatten(child, prefix ? `${prefix}.${key}` : key, out);
-    }
-  } else {
-    out[prefix] = JSON.stringify(value);
-  }
-  return out;
-}
-
-/**
- * The files of a lock, by path: the ECS lock lists `{ path, sha256 }`, the
- * Kubernetes lock maps the path to its sha256.
- *
- * @param {any} lock
- * @returns {Record<string, string>}
- */
-function lockFiles(lock) {
-  if (Array.isArray(lock.files)) {
-    return Object.fromEntries(
-      lock.files.map((/** @type {any} */ f) => [f.path, f.sha256])
-    );
-  }
-  return { ...lock.files };
-}
-
-/**
- * How a newer lock differs from an older one: the files added, removed and
- * changed, and every other recorded value that changed (versions, pins,
- * support status, choices).
- *
- * @param {any} before
- * @param {any} after
- */
-function compareLocks(before, after) {
-  const filesBefore = lockFiles(before);
-  const filesAfter = lockFiles(after);
-  const paths = [
-    ...new Set([...Object.keys(filesBefore), ...Object.keys(filesAfter)]),
-  ].sort();
-  const strip = (/** @type {any} */ lock) => {
-    const { files, name, ...rest } = lock;
-    return rest;
-  };
-  const valuesBefore = flatten(strip(before), "", {});
-  const valuesAfter = flatten(strip(after), "", {});
-  const keys = [
-    ...new Set([...Object.keys(valuesBefore), ...Object.keys(valuesAfter)]),
-  ].sort();
-  return {
-    name: { before: before.name, after: after.name },
-    added: paths.filter((p) => !(p in filesBefore)),
-    removed: paths.filter((p) => !(p in filesAfter)),
-    changed: paths.filter(
-      (p) =>
-        p in filesBefore && p in filesAfter && filesBefore[p] !== filesAfter[p]
-    ),
-    values: keys
-      .filter((k) => valuesBefore[k] !== valuesAfter[k])
-      .map((k) => ({
-        path: k,
-        before: valuesBefore[k] ?? null,
-        after: valuesAfter[k] ?? null,
-      })),
-  };
-}
-
-/**
  * The bundle of a request, or why there's none.
  *
  * @param {Manifest} manifest
@@ -689,19 +618,19 @@ module.exports = {
   ECS,
   KUBERNETES,
   PIN_SCHEMA,
-  SNAPSHOT_PATH,
-  blobPath,
+  RELEASE_PATH,
   familyFor,
   ECS_CHOICES,
   request,
   ecsAnswers,
   resolveRequest,
   compatibility,
+  releaseOf,
   pinOf,
+  offerOf,
   refusalsOf,
   refusalAnswers,
-  describeLock,
+  familyOfLock,
   choicesOfLock,
-  compareLocks,
   STATUS_WORDS,
 };

@@ -14,8 +14,8 @@
  *   the discovery answers lead to.
  * - `YourArchitecture`: the final architecture, with its diagram, its bill of
  *   materials, and the matching reference architectures.
- * - `Downloads`: the bundle of the final architecture, assembled from the
- *   pinned reference snapshot (`BundleDownload.tsx`).
+ * - `Downloads`: the bundle of the final architecture, a link to its zip
+ *   among the assets of the pinned reference release (`BundleDownload.tsx`).
  * - `AllOptions`: the diagram of every option and rule.
  * - `ForAgents`: the instructions for AI agents of a page.
  *
@@ -1289,7 +1289,7 @@ export function YourArchitecture({ children }: { children?: React.ReactNode }) {
 
 /**
  * The download of the final architecture. Its children are the generated
- * description of the reference snapshot and its coverage, as text.
+ * description of the reference release and its coverage, as text.
  */
 export function Downloads({ children }: { children?: React.ReactNode }) {
   const { base } = useGuidedLocation();
