@@ -21,7 +21,7 @@ You can now delete a process definition that still has running instances. Instea
 blocks new instances immediately, lets running instances complete, and removes the definition once its last instance
 finishes. The deletion no longer holds up the cluster-wide deployment distribution queue.
 
-If you use draining, upgrade to 8.8.38 or later. See the
+If you use draining, upgrade to 8.8.39 or later. See the
 [8.8 upgrade target known issue](./870-announcements.md#draining-deletion-upgrade-constraint) and
 [resource deletion](../../../components/concepts/resource-deletion.md#draining).
 

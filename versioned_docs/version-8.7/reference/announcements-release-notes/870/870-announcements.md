@@ -52,7 +52,7 @@ The following key changes were also released as part of an 8.7.x patch release.
 
 | Patch release                                                             | Artifact    | Type            | Key change                                                                                                       |
 | :------------------------------------------------------------------------ | :---------- | :-------------- | :--------------------------------------------------------------------------------------------------------------- |
-| [8.7.48](https://github.com/camunda/camunda/releases/tag/8.7.48)          | Core        | Known issue     | [Process definition draining deletion requires an 8.8.38+ upgrade target](#draining-deletion-upgrade-constraint) |
+| [8.7.48](https://github.com/camunda/camunda/releases/tag/8.7.48)          | Core        | Known issue     | [Process definition draining deletion requires an 8.8.39+ upgrade target](#draining-deletion-upgrade-constraint) |
 | [8.7.47](https://github.com/camunda/camunda/releases/tag/8.7.47)          | Core        | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                       |
 | [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core        | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)  |
 | [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core        | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                   |
@@ -65,7 +65,7 @@ The following key changes were also released as part of an 8.7.x patch release.
 | [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)          | Core        | Change          | [Message TTL cleanup batch size pacing change](#message-ttl-cleanup-batch-size-pacing-change)                    |
 | [8.7.25](https://github.com/camunda/connectors/releases/tag/8.7.25)       | Connectors  | Breaking change | [Connector secret filter](#connector-secret-filter)                                                              |
 
-### Process definition draining deletion requires an 8.8.38+ upgrade target {#draining-deletion-upgrade-constraint}
+### Process definition draining deletion requires an 8.8.39+ upgrade target {#draining-deletion-upgrade-constraint}
 
 Before 8.7.48, deleting a process definition that still had running instances stalled the cluster-wide deployment
 distribution queue. No further process deployments or deletions were distributed until those instances finished running.
@@ -75,14 +75,14 @@ immediately and removed once its instances finish. See [resource
 deletion](/components/concepts/resource-deletion.md#draining). As a result, this draining introduces new records that
 older 8.8 patches cannot replay.
 
-**Safe upgrade targets:** 8.8.38 or later.
+**Safe upgrade targets:** 8.8.39 or later.
 
 - This constraint primarily affects Self-Managed operators, who choose their own target patch.
 - Camunda 8 SaaS is not affected as its upgrade path is gated to safe targets.
 
 **Action:**
 
-- When upgrading a Self-Managed cluster from 8.7 to 8.8, target **8.8.38 or later**. We recommend the latest 8.8 patch,
+- When upgrading a Self-Managed cluster from 8.7 to 8.8, target **8.8.39 or later**. We recommend the latest 8.8 patch,
   which includes later draining fixes.
 - Don't delete process definitions during a [rolling
   update](/self-managed/zeebe-deployment/operations/update-zeebe.md#rolling-update) to 8.7.48. Brokers on an older
