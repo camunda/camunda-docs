@@ -192,11 +192,12 @@ The connector sends the configured query or mutation to the endpoint. The input 
 
 The HTTP response is available in a temporary local `response` variable. Map it to the process with **Result variable** or **Result expression**. The `response` variable contains these fields:
 
-| Field     | Description                |
-| :-------- | :------------------------- |
-| `status`  | The HTTP response status.  |
-| `headers` | The HTTP response headers. |
-| `body`    | The response body.         |
+| Field      | Description                                                                                 |
+| :--------- | :------------------------------------------------------------------------------------------ |
+| `status`   | The HTTP response status.                                                                   |
+| `headers`  | The HTTP response headers.                                                                  |
+| `body`     | The response body. Empty when **Store response** is on.                                     |
+| `document` | A reference to the response in the document store. Populated when **Store response** is on. |
 
 For example, a successful query returns:
 
