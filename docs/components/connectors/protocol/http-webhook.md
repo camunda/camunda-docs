@@ -5,171 +5,179 @@ sidebar_label: HTTP Webhook
 description: Start a process instance with your custom webhook configuration, triggered by an external HTTP call.
 ---
 
-The **HTTP Webhook connector** is an inbound connector that starts a BPMN process instance, or correlates a message to a running process instance, when it receives an external HTTP call.
+import InboundConnectorBasics from '../../react-components/\_connector-inbound-basics.md'
+import ErrorHandling from '../../react-components/\_connector-error-handling.md'
 
-## Create an HTTP Webhook connector event
+Start a process instance, or correlate a message to a running process instance, when an external system sends an HTTP request to your webhook endpoint.
 
-1. Start building your BPMN diagram. You can use the HTTP Webhook connector with **Start Event**, **Message Start Event**, **Intermediate Catch Event**, **Boundary Event**, or **Receive Task** building blocks.
-2. Select the applicable element and change its template to an HTTP Webhook.
-3. Fill in all required properties.
-4. Complete your BPMN diagram.
-5. Deploy the diagram to activate the webhook.
-6. Navigate to the **Webhooks** tab in the properties panel to see the webhook URL.
+## About this connector
 
-## Make your HTTP Webhook connector executable
+The **HTTP Webhook connector** is an inbound connector that exposes a webhook endpoint for external callers. When the endpoint receives a request, the connector starts a BPMN process instance or correlates a message to a running process instance.
 
-1. In the **Webhook Configuration** section, configure the **Webhook ID**. By default, **Webhook ID** is pre-filled with a random value. This value will be part of the Webhook URL. You will find more details about HTTP Webhook URLs [below](#activate-the-http-webhook-connector-by-deploying-your-diagram).
-   In **Webhook method**, select the HTTP method the webhook accepts: **Any** (default), **GET**, **POST**, **PUT**, or **DELETE**. Requests that use a different method are rejected with HTTP `405`.
-2. Configure [**HMAC authentication**](https://en.wikipedia.org/wiki/HMAC) if required in the **Authentication** section:
-   If you require HMAC authentication for your webhook, you can set up the HMAC shared secret key, HMAC header, HMAC algorithm, and an array of HMAC scopes.
-   - **HMAC secret key**: Set the HMAC shared secret key that will be used to calculate the message hash. The value of this key should be provided by the webhook provider to ensure secure communication.
-   - **HMAC header**: Set the HMAC header whose value contains an encrypted hash message. The exact value of this header should be provided by the external caller when invoking your webhook.
-   - **HMAC algorithm**: Select the HMAC algorithm to be used in the HMAC signature calculation. The exact value of this algorithm should also be provided by the external caller when invoking your webhook.
-   - **HMAC scopes** (optional): Here, you can define an array of HMAC scopes to specify which parts of the webhook request are included in the HMAC signature calculation. The available HMAC scopes are:
-     - `BODY` (default value): Includes the body of the webhook request in the HMAC signature calculation.
-     - `URL`: Includes the URL of the webhook request in the HMAC signature calculation.
-     - `PARAMETERS`: Includes the query parameters of the URL in the HMAC signature calculation.
-     - `TIMESTAMP`: Prefixes the signature data with the request timestamp. See **HMAC timestamp validation** below.
+You can use the HTTP Webhook connector with the following BPMN elements:
 
-     Example: `=["URL","PARAMETERS"]`
+- **Start event**
+- **Message start event**
+- **Intermediate catch event**
+- **Boundary event**
+- **Receive task**
 
-     Based on the selected HMAC scopes, the connector selects the strategy used to build the signature data. The selected scopes must match one of the following combinations exactly, in any order:
-
-     | HMAC scopes                 | Strategy                                                                                                      |
-     | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
-     | `BODY`, or leave empty      | **Body encoding** (default): the signature data is the raw request body.                                      |
-     | `URL`, `PARAMETERS`         | **URL and parameters encoding**, for any HTTP method.                                                         |
-     | `URL`, `BODY`               | **URL and body encoding**, for any HTTP method.                                                               |
-     | `URL`, `PARAMETERS`, `BODY` | **URL and parameters encoding** for `GET` requests, and **URL and body encoding** for all other HTTP methods. |
-
-     `TIMESTAMP` is not part of these combinations. It is added on top of them, and selecting only `TIMESTAMP` is the same as selecting `TIMESTAMP` and `BODY`.
-     Any other combination, for example `URL` alone or a scope listed twice, fails when you deploy the process.
-
-     In both URL strategies, the URL is the request URL received by the connector runtime, without the query string.
-
-     **URL and parameters encoding**: The signature data is the URL, followed by `?`, followed by the query parameters as `key=value` pairs joined with `&`. Keys and values are form URL-encoded, so a space is encoded as `+`. The parameters are not sorted. They keep the order in which they appear in the request. If a parameter appears more than once, only its first value is used.
-
-     For example, for the following request:
-
-     ```
-     HTTP Method: GET
-     Webhook URL: https://example.com/webhook?id=123456&name=John%20Doe
-     ```
-
-     The signature data is `https://example.com/webhook?id=123456&name=John+Doe`.
-
-     **URL and body encoding**: The signature data is the URL, followed by a representation of the request body:
-
-     - If the `Content-Type` header is exactly `application/x-www-form-urlencoded`, or the body is a non-empty JSON object whose values are all strings, the keys are sorted alphabetically and each key is followed directly by its value, without separators.
-     - If the body is JSON but not an object, for example an array, the body is serialized as compact JSON.
-     - If the body is an empty JSON object, or a JSON object with any value that isn't a string, the signature data can't be built and the request fails with an error.
-     - If the body is neither form data with the exact `Content-Type` above nor valid JSON, for example XML, plain text, an empty body, or form data sent with `Content-Type: application/x-www-form-urlencoded; charset=UTF-8`, the request fails with an error.
-
-     For example, for the following request:
-
-     ```
-     HTTP Method: POST
-     Webhook URL: https://example.com/webhook
-     Content-Type: application/json
-     Webhook Body: {"name": "John Doe", "id": "123456"}
-     ```
-
-     The signature data is `https://example.com/webhookid123456nameJohn Doe`.
-
-     The signature data is then used to calculate the HMAC signature with the provided secret key and algorithm.
-
-     **HMAC timestamp validation**: If **HMAC scopes** include `TIMESTAMP`, the connector also validates a request timestamp to reject replayed requests. Configure the following fields:
-
-     - **HMAC timestamp header**: The name of the header carrying the request timestamp, as a base-10 Unix epoch timestamp in seconds (not milliseconds, not ISO 8601). This field is required when **HMAC scopes** include `TIMESTAMP`, and must be different from **HMAC header**.
-     - **HMAC timestamp tolerance**: The maximum allowed difference between the signed timestamp and the current time, as a whole-second ISO 8601 duration. The default is `PT5M` (5 minutes).
-
-     The signature data is `<timestamp>:<signature data>`, where `<timestamp>` is the exact value of the timestamp header and `<signature data>` is built by the strategy selected for the other scopes. A request with a missing or malformed timestamp, or a timestamp outside the tolerance, is rejected with HTTP `401`.
-
-     Deploying the process fails if the timestamp header isn't set, if it's the same as **HMAC header**, or if the tolerance isn't a positive whole-second ISO 8601 duration.
-
-3. Configure authorization if required in the **Authorization** section. The HTTP Webhook connector supports the following authorization methods:
-
-- **Basic** - The incoming requests must contain an `Authorization` header that contains the word `Basic` followed by a space and a base64-encoded string username:password.
-  - Set the **Username** and **Password** properties which will be used to validate the incoming requests.
-  - Provide the values in plain text, not base64-encoded.
-
-- **API Key** - The API key can be provided anywhere in the request, for example, in the `Authorization` header or in the request body.
-  - Set the **API Key** property to the expected value of the API key.
-  - Set the **API Key locator** property that will be evaluated against the incoming request to extract the API key. [See the example](#how-to-configure-api-key-authorization).
-
-- **[JWT authorization](https://jwt.io/)** - The token should be in the _Authorization_ header of the request in the format of Bearer `{JWT_TOKEN}`.
-  - Set JWK URL which is used as a well-known public URL to fetch the [JWKs](https://auth0.com/docs/secure/tokens/json-web-tokens/json-web-key-sets).
-  - Set **Issuer** to the expected value of the JWT `iss` claim. This field is required.
-  - Set **Audience** to the expected value of the JWT `aud` claim. This field is required.
-  - Set JWT role property expression which will be evaluated against the content of the JWT to extract the list of roles. See more details on extracting roles from JWT data [here](#how-to-extract-roles-from-jwt-data).
-  - Set the required roles which will be used to validate if the JWT contains all required roles. See more details on extracting roles from JWT data [here](#how-to-extract-roles-from-jwt-data).
-  - The JWT must contain an `exp` (expiration time) claim. A JWT is rejected if its `iss` claim doesn't match **Issuer**, if its `aud` claim doesn't include **Audience**, or if it has no `exp` claim.
-  - If **Issuer** or **Audience** is empty, the webhook fails to activate with an error such as `issuer is required for JWT webhook authorization`. For existing JWT webhooks, update the element template to the latest version, set both fields, and redeploy the process.
-
-4. Configure **Activation Condition**. For example, given external caller triggers a webhook endpoint with the body `{"id": 1, "status": "OK"}`, the **Activation Condition** value might look like `=(request.body.status = "OK")`. Leave this field empty to trigger your webhook every time.
-5. Use **Variable Mapping** to map specific fields from the request into process variables using [FEEL](/components/modeler/feel/what-is-feel.md).
-   For example, given the external caller triggers a webhook endpoint with the body `{"id": 1, "status": "OK"}` and you would like to extract `id` as a process variable `myDocumentId`, the **Result Expression** might look like this:
-
-```
-= {
-  myDocumentId: request.body.id
-}
-```
-
-6. Fill in the **Correlation** parameters if they are required by the element template.
-
-### Correlation
-
-The **Correlation** section allows you to configure the message correlation parameters.
-
-The **Message ID expression** and **Message TTL** fields are only available when **Response mode** is set to **Asynchronous**.
+For example, use this connector to start a process when a payment provider reports a completed payment, or to resume a waiting process instance when a third-party system confirms an order.
 
 :::note
-The **Correlation** section is not applicable for the plain **start event** element template of the Webhook connector. Plain **start events** are triggered by process instance creation and do not rely on message correlation.
+For GitHub, there is a simplified [GitHub Webhook connector](/components/connectors/out-of-the-box-connectors/github-inbound.md).
 :::
 
-#### Correlation key
+## Prerequisites
 
-- **Correlation key (process)** is a FEEL expression that defines the correlation key for the subscription. This corresponds to the **Correlation key** property of a regular **Message Intermediate Catch Event**.
-- **Correlation key (payload)** is a FEEL expression used to extract the correlation key from the incoming message. This expression is evaluated in the connector Runtime and the result is used to correlate the message.
+- An external system, or webhook provider, that can send HTTP requests to your connector runtime. The URL pattern is described in [Activate the HTTP Webhook connector by deploying your diagram](#activate-the-http-webhook-connector-by-deploying-your-diagram).
+- The details your provider requires you to match, such as the HMAC shared secret key and header name, or the credentials for Basic, API key, or JWT authorization.
 
-For example, given that your correlation key is defined with `orderId` process variable, and the request body contains `{"orderId": "123"}`, your correlation key settings will look like this:
+:::note
+Use secrets to avoid exposing sensitive data such as HMAC keys and passwords as plain text.
+See [managing secrets](/components/saas/clusters/manage-secrets.md).
+:::
 
-- **Correlation key (process)**: `=orderId`
-- **Correlation key (payload)**: `=request.body.orderId`
+<InboundConnectorBasics />
 
-Learn more about correlation keys in the [messages guide](../../../concepts/messages).
+## Configure the HTTP Webhook connector {#make-your-http-webhook-connector-executable}
 
-#### Message ID expression
+<a id="make-your-http-webhook-connector-for-receiving-messages-executable"></a>
 
-The **Message ID expression** is an optional field that allows you to extract the message ID from the incoming request. The message ID serves as a unique identifier for the message and is used for message correlation.
-This expression is evaluated in the connector Runtime and the result is used to correlate the message.
+Configure the properties in the following sections. The properties that appear depend on the element type and on your selections. For example, the **Correlation** properties do not appear for the plain **start event** element template. Deploying the diagram activates the webhook.
 
-In most cases, it is not necessary to configure the **Message ID expression**. However, it is useful if you want to ensure message deduplication or achieve a certain message correlation behavior.
-Learn more about how message IDs influence message correlation in the [messages guide](../../../concepts/messages#message-correlation-overview).
+### Webhook configuration
 
-For example, if you want to set the message ID to the value of the `transactionId` field in the incoming message, you can configure the **Message ID expression** as follows:
+| Property       | Type     | Required | Description                                                                                                                                                                                                                                                                                  | Example         |
+| -------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Webhook method | Dropdown | Yes      | HTTP method the webhook accepts: **Any** (default), **GET**, **POST**, **PUT**, or **DELETE**. Requests that use a different method are rejected with HTTP `405`.                                                                                                                            | `POST`          |
+| Webhook ID     | String   | Yes      | Part of the webhook URL. The field is pre-filled with a random value. It can contain letters, numbers, and single hyphens or underscores, and can't begin or end with a hyphen or underscore. See [the webhook URL pattern](#activate-the-http-webhook-connector-by-deploying-your-diagram). | `myWebhookPath` |
+
+### Authentication
+
+Use [HMAC authentication](https://en.wikipedia.org/wiki/HMAC) to verify that a request comes from the expected sender and wasn't modified.
+
+| Property                 | Type     | Required | Description                                                                                                                                                                                            | Example                    |
+| ------------------------ | -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| HMAC authentication      | Dropdown | Yes      | Select **Enabled** or **Disabled** (default). The following HMAC properties appear when you select **Enabled**.                                                                                        |                            |
+| HMAC secret key          | String   | No       | Shared secret key used to calculate the message hash. The webhook provider gives you this value. Set it when HMAC authentication is enabled.                                                           | `{{secrets.MY_GH_SECRET}}` |
+| HMAC header              | String   | No       | Name of the header that contains the hash. The external caller sets the exact value of this header. Set it when HMAC authentication is enabled.                                                        | `X-Hub-Signature-256`      |
+| HMAC algorithm           | Dropdown | Yes      | HMAC algorithm used for the signature calculation: **SHA-1**, **SHA-256**, or **SHA-512**. The external caller must use the same algorithm.                                                            | `SHA-256`                  |
+| HMAC scopes              | String   | No       | FEEL array of scopes that select which parts of the request the signature covers. Defaults to `BODY`. See [HMAC scopes](#hmac-scopes).                                                                 | `=["URL","PARAMETERS"]`    |
+| HMAC timestamp header    | String   | No       | Name of the header that carries the request timestamp. Required when **HMAC scopes** include `TIMESTAMP`. See [HMAC timestamp validation](#hmac-timestamp-validation).                                 | `X-Request-Timestamp`      |
+| HMAC timestamp tolerance | String   | No       | Maximum allowed difference between the signed timestamp and the current time, as a whole-second ISO 8601 duration. The default is `PT5M`. See [HMAC timestamp validation](#hmac-timestamp-validation). | `PT5M`                     |
+
+#### HMAC scopes
+
+**HMAC scopes** is an array that specifies which parts of the webhook request are included in the HMAC signature calculation. The available scopes are:
+
+- `BODY` (default value): Includes the body of the webhook request in the HMAC signature calculation.
+- `URL`: Includes the URL of the webhook request in the HMAC signature calculation.
+- `PARAMETERS`: Includes the query parameters of the URL in the HMAC signature calculation.
+- `TIMESTAMP`: Prefixes the signature data with the request timestamp. See [HMAC timestamp validation](#hmac-timestamp-validation).
+
+Example: `=["URL","PARAMETERS"]`
+
+Based on the selected HMAC scopes, the connector selects the strategy used to build the signature data. The selected scopes must match one of the following combinations exactly, in any order:
+
+| HMAC scopes                 | Strategy                                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `BODY`, or leave empty      | **Body encoding** (default): the signature data is the raw request body.                                      |
+| `URL`, `PARAMETERS`         | **URL and parameters encoding**, for any HTTP method.                                                         |
+| `URL`, `BODY`               | **URL and body encoding**, for any HTTP method.                                                               |
+| `URL`, `PARAMETERS`, `BODY` | **URL and parameters encoding** for `GET` requests, and **URL and body encoding** for all other HTTP methods. |
+
+`TIMESTAMP` is not part of these combinations. It is added on top of them, and selecting only `TIMESTAMP` is the same as selecting `TIMESTAMP` and `BODY`.
+Any other combination, for example `URL` alone or a scope listed twice, fails when you deploy the process.
+
+In both URL strategies, the URL is the request URL received by the connector runtime, without the query string.
+
+**URL and parameters encoding**: The signature data is the URL, followed by `?`, followed by the query parameters as `key=value` pairs joined with `&`. Keys and values are form URL-encoded, so a space is encoded as `+`. The parameters are not sorted. They keep the order in which they appear in the request. If a parameter appears more than once, only its first value is used.
+
+For example, for the following request:
 
 ```
-= request.body.transactionId
+HTTP Method: GET
+Webhook URL: https://example.com/webhook?id=123456&name=John%20Doe
 ```
 
-#### Message TTL
+The signature data is `https://example.com/webhook?id=123456&name=John+Doe`.
 
-The **Message TTL** is an optional field that allows you to set the time-to-live (TTL) for the correlated messages. TTL defines the time for which the message is buffered in Zeebe before being correlated to the process instance (if it can't be correlated immediately).
-The value is specified as an ISO 8601 duration. For example, `PT1H` sets the TTL to one hour. Learn more about the TTL concept in Zeebe in the [message correlation guide](../../../concepts/messages#message-buffering).
+**URL and body encoding**: The signature data is the URL, followed by a representation of the request body:
 
-### XML payloads
+- If the `Content-Type` header is exactly `application/x-www-form-urlencoded`, or the body is a non-empty JSON object whose values are all strings, the keys are sorted alphabetically and each key is followed directly by its value, without separators.
+- If the body is JSON but not an object, for example an array, the body is serialized as compact JSON.
+- If the body is an empty JSON object, or a JSON object with any value that isn't a string, the signature data can't be built and the request fails with an error.
+- If the body is neither form data with the exact `Content-Type` above nor valid JSON, for example XML, plain text, an empty body, or form data sent with `Content-Type: application/x-www-form-urlencoded; charset=UTF-8`, the request fails with an error.
 
-You can send XML to the webhook or return XML using the response expression, but XML content is treated as a plain string. It will not be parsed or extracted into process variables.
+For example, for the following request:
 
-If you need to use correlation keys with XML payloads, send the correlation key in a request header and retrieve it using the **Correlation key (payload)** property. For example:
-
-```feel
-=request.headers["x-correlation-id"]
 ```
+HTTP Method: POST
+Webhook URL: https://example.com/webhook
+Content-Type: application/json
+Webhook Body: {"name": "John Doe", "id": "123456"}
+```
+
+The signature data is `https://example.com/webhookid123456nameJohn Doe`.
+
+The signature data is then used to calculate the HMAC signature with the provided secret key and algorithm.
+
+#### HMAC timestamp validation
+
+If **HMAC scopes** include `TIMESTAMP`, the connector also validates a request timestamp to reject replayed requests. Configure the following fields:
+
+- **HMAC timestamp header**: The name of the header carrying the request timestamp, as a base-10 Unix epoch timestamp in seconds (not milliseconds, not ISO 8601). This field is required when **HMAC scopes** include `TIMESTAMP`, and must be different from **HMAC header**.
+- **HMAC timestamp tolerance**: The maximum allowed difference between the signed timestamp and the current time, as a whole-second ISO 8601 duration. The default is `PT5M` (5 minutes).
+
+The signature data is `<timestamp>:<signature data>`, where `<timestamp>` is the exact value of the timestamp header and `<signature data>` is built by the strategy selected for the other scopes. A request with a missing or malformed timestamp, or a timestamp outside the tolerance, is rejected with HTTP `401`.
+
+Deploying the process fails if the timestamp header isn't set, if it's the same as **HMAC header**, or if the tolerance isn't a positive whole-second ISO 8601 duration.
+
+### Authorization
+
+Use the **Authorization type** property to require callers to authorize their requests.
+
+| Property                     | Type     | Required | Description                                                                                                                                                                                           | Example                                   |
+| ---------------------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Authorization type           | Dropdown | Yes      | Authorization method for incoming requests: **None**, **Basic**, **API key**, or **JWT**.                                                                                                             |                                           |
+| Username                     | String   | Yes      | Shown when **Authorization type** is **Basic**. Expected username. Enter plain text, not base64-encoded.                                                                                              | `myUser`                                  |
+| Password                     | String   | Yes      | Shown when **Authorization type** is **Basic**. Expected password. Enter plain text, not base64-encoded.                                                                                              | `{{secrets.WEBHOOK_PASSWORD}}`            |
+| API key                      | String   | Yes      | Shown when **Authorization type** is **API key**. Expected value of the API key.                                                                                                                      | `{{secrets.WEBHOOK_API_KEY}}`             |
+| API key locator              | String   | Yes      | Shown when **Authorization type** is **API key**. FEEL expression evaluated against the request to extract the API key. See [API key authorization](#how-to-configure-api-key-authorization).         | `=request.body.secret`                    |
+| JWK URL                      | String   | Yes      | Shown when **Authorization type** is **JWT**. Well-known public URL used to fetch the [JWKs](https://auth0.com/docs/secure/tokens/json-web-tokens/json-web-key-sets).                                 | `https://idp.local/.well-known/jwks.json` |
+| Issuer                       | String   | Yes      | Shown when **Authorization type** is **JWT**. Expected value of the JWT `iss` claim.                                                                                                                  | `https://idp.local`                       |
+| Audience                     | String   | Yes      | Shown when **Authorization type** is **JWT**. Expected value of the JWT `aud` claim.                                                                                                                  | `api1`                                    |
+| JWT role property expression | String   | Yes      | Shown when **Authorization type** is **JWT**. FEEL expression evaluated against the JWT payload to extract the list of roles. See [extract roles from JWT data](#how-to-extract-roles-from-jwt-data). | `=roles`                                  |
+| Required roles               | String   | Yes      | Shown when **Authorization type** is **JWT**. FEEL array of roles that the JWT must all contain. See [extract roles from JWT data](#how-to-extract-roles-from-jwt-data).                              | `=["admin"]`                              |
+
+- **Basic**: The incoming requests must contain an `Authorization` header that contains the word `Basic` followed by a space and a base64-encoded string `username:password`.
+- **API key**: The caller can provide the API key anywhere in the request, for example in the `Authorization` header or in the request body.
+- **[JWT](https://jwt.io/)**: The token must be in the `Authorization` header of the request in the format `Bearer {JWT_TOKEN}`.
+
+The JWT must contain an `exp` (expiration time) claim. A JWT is rejected if its `iss` claim doesn't match **Issuer**, if its `aud` claim doesn't include **Audience**, or if it has no `exp` claim.
+
+If **Issuer** or **Audience** is empty, the webhook fails to activate with an error such as `issuer is required for JWT webhook authorization`. For existing JWT webhooks, update the element template to the latest version, set both fields, and redeploy the process.
+
+### Webhook response
+
+| Property                                  | Type | Required | Description                                                                                                                                                   | Example                                                                                                     |
+| ----------------------------------------- | ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| One time verification response expression | Text | No       | FEEL expression that returns a custom HTTP response without triggering process correlation. See [verification expression](#verification-expression).          | `=if request.body.type = "url_verification" then {"body": {"challenge": request.body.challenge}} else null` |
+| Response expression                       | Text | No       | FEEL expression that builds the HTTP response (body, headers, and status code) after the webhook is invoked. See [response expression](#response-expression). | `={"body": {"myCustomKey": request.body.myDataKey1}}`                                                       |
+
+### Activation
+
+| Property                 | Type    | Required | Description                                                                                                                                                                                                                                                          | Example                         |
+| ------------------------ | ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Activation condition     | String  | No       | FEEL expression that decides whether the webhook triggers. For example, if the caller sends the body `{"id": 1, "status": "OK"}`, the example value triggers on status `OK`. Leave empty to trigger on every request. You can't use process variables in this field. | `=(request.body.status = "OK")` |
+| Consume unmatched events | Boolean | Yes      | Select to return a success response for events that don't match the activation condition. Clear to reject them. The default is selected. See [consume unmatched events](/components/connectors/use-connectors/inbound.md#consume-unmatched-events).                  |                                 |
 
 ### Response mode
+
+| Property      | Type     | Required | Description                                                                                                                   | Example |
+| ------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Response mode | Dropdown | Yes      | **Asynchronous** (default) returns immediately. **Synchronous** waits for the correlation to complete and returns its result. |         |
 
 **Response mode** controls whether the webhook waits for the correlation to complete (synchronous) or returns immediately (asynchronous).
 
@@ -183,10 +191,87 @@ In asynchronous mode:
 - **Start event**: Returns the process instance key of the newly created process.
 - **Message-based events**: Publishes the message and returns the message key.
 
+### Correlation
+
+The **Correlation** section configures the message correlation parameters.
+
+The **Message ID expression** and **Message TTL** fields are only available when **Response mode** is set to **Asynchronous**.
+
+:::note
+The **Correlation** section is not applicable for the plain **start event** element template of the Webhook connector. Plain **start events** are triggered by process instance creation and do not rely on message correlation.
+:::
+
+| Property                        | Type     | Required | Description                                                                                                                                                                                                                    | Example                       |
+| ------------------------------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| Subprocess correlation required | Dropdown | Yes      | Message start event only. Select **Correlation required** for event-based sub-process message start events, or **Correlation not required** (default).                                                                         |                               |
+| Correlation key (process)       | String   | Yes      | FEEL expression that defines the correlation key for the subscription. For the message start event, shown when **Subprocess correlation required** is **Correlation required**. See [correlation key](#correlation-key).       | `=orderId`                    |
+| Correlation key (payload)       | String   | Yes      | FEEL expression that extracts the correlation key from the incoming request. For the message start event, shown when **Subprocess correlation required** is **Correlation required**. See [correlation key](#correlation-key). | `=request.body.orderId`       |
+| Message ID expression           | String   | No       | FEEL expression that extracts a unique message ID from the request. See [message ID expression](#message-id-expression).                                                                                                       | `=request.body.transactionId` |
+| Message TTL                     | String   | No       | Time-to-live of the correlated message as an ISO 8601 duration. See [message TTL](#message-ttl).                                                                                                                               | `PT1H`                        |
+| Message name                    | String   | No       | Name of the message. Pre-filled with a random UUID. Use a unique name for each connector element in the diagram, or override it to set a custom name.                                                                          |                               |
+
+#### Correlation key
+
+- **Correlation key (process)** is a FEEL expression that defines the correlation key for the subscription. This corresponds to the **Correlation key** property of a regular **Message Intermediate Catch Event**.
+- **Correlation key (payload)** is a FEEL expression used to extract the correlation key from the incoming message. This expression is evaluated in the connector Runtime and the result is used to correlate the message.
+
+For example, given that your correlation key is defined with `orderId` process variable, and the request body contains `{"orderId": "123"}`, your correlation key settings will look like this:
+
+- **Correlation key (process)**: `=orderId`
+- **Correlation key (payload)**: `=request.body.orderId`
+
+Learn more about correlation keys in the [messages guide](/components/concepts/messages.md).
+
+#### Message ID expression
+
+The **Message ID expression** is an optional field that allows you to extract the message ID from the incoming request. The message ID serves as a unique identifier for the message and is used for message correlation.
+This expression is evaluated in the connector Runtime and the result is used to correlate the message.
+
+In most cases, it is not necessary to configure the **Message ID expression**. However, it is useful if you want to ensure message deduplication or achieve a certain message correlation behavior.
+Learn more about how message IDs influence message correlation in the [messages guide](/components/concepts/messages.md#message-correlation-overview).
+
+For example, if you want to set the message ID to the value of the `transactionId` field in the incoming message, you can configure the **Message ID expression** as follows:
+
+```
+= request.body.transactionId
+```
+
+#### Message TTL
+
+The **Message TTL** is an optional field that allows you to set the time-to-live (TTL) for the correlated messages. TTL defines the time for which the message is buffered in Zeebe before being correlated to the process instance (if it can't be correlated immediately).
+The value is specified as an ISO 8601 duration. For example, `PT1H` sets the TTL to one hour. Learn more about the TTL concept in Zeebe in the [message correlation guide](/components/concepts/messages.md#message-buffering).
+
+### Deduplication
+
+| Property         | Type    | Required | Description                                                                                                                                                     | Example      |
+| ---------------- | ------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Manual mode      | Boolean | Yes      | By default, similar connectors receive the same deduplication ID. Select to set your own ID. The default is cleared.                                            |              |
+| Deduplication ID | String  | Yes      | Shown when **Manual mode** is selected. Can contain alphanumeric characters, dashes, and underscores. See [deduplication](../advanced-topics/deduplication.md). | `my-webhook` |
+
+### Output mapping
+
+Use the **Result variable** and **Result expression** properties to map the request into process variables using [FEEL](/components/modeler/feel/what-is-feel.md). Learn more about the [result variable](/components/connectors/use-connectors/index.md#result-variable) and the [result expression](/components/connectors/use-connectors/index.md#result-expression).
+
+| Property          | Type   | Required | Description                                                                                                                                                                                | Example                            |
+| ----------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| Result variable   | String | No       | Name of the process variable that stores the connector result.                                                                                                                             | `webhookResult`                    |
+| Result expression | Text   | Yes      | FEEL expression that maps fields of the request into process variables. For example, to extract `id` from the body `{"id": 1, "status": "OK"}` into `myDocumentId`, use the example value. | `={myDocumentId: request.body.id}` |
+
+### XML payloads
+
+You can send XML to the webhook or return XML using the response expression, but XML content is treated as a plain string. It will not be parsed or extracted into process variables.
+
+If you need to use correlation keys with XML payloads, send the correlation key in a request header and retrieve it using the **Correlation key (payload)** property. For example:
+
+```feel
+=request.headers["x-correlation-id"]
+```
+
 ## Activate the HTTP Webhook connector by deploying your diagram
 
 Once you click the **Deploy** button, your HTTP Webhook will be activated and publicly available.
 You can trigger it by sending a request to the generated URL, using the HTTP method selected in **Webhook method**.
+If you make changes to your HTTP Webhook connector configuration, you need to redeploy the BPMN diagram for the changes to take effect.
 
 :::warning Webhook endpoints and process versions
 When you deploy a new process version that uses the same webhook endpoint as an existing version:
@@ -205,8 +290,6 @@ URLs of the exposed HTTP Webhooks adhere to the following pattern:
 
 - `<base URL>` is the URL of connectors component deployment. When using the Camunda 8 SaaS offering, this will typically contain your **region Id** and **cluster Id**, found in your client credentials under the **API** tab within your cluster.
 - `<webhook ID>` is the ID (path) you configured in the properties of your HTTP Webhook connector.
-
-If you make changes to your HTTP Webhook connector configuration, you need to redeploy the BPMN diagram for the changes to take effect.
 
 When you click on the event with HTTP Webhook connector applied to it, a new **Webhooks** tab will appear in the properties panel.
 This tab displays the URL of the HTTP Webhook connector for every cluster where you have deployed your BPMN diagram.
@@ -240,13 +323,13 @@ One global rate limiter is shared by all webhook paths, including unregistered p
 
 For Self-Managed deployments, you can [configure the request limits](/self-managed/components/connectors/connectors-configuration.md#configure-inbound-webhook-request-limits).
 
-### Example
+## Example
 
-Give a use-case when you need to configure a GitHub webhook with an **HTTP Webhook connector** in such a way that: (1) your BPMN process starts on every opened PR, and (2) the PR URL is exposed as a process variable.
-Let's say you choose `mySecretKey` as a shared secret passphrase. GitHub [declares](https://docs.github.com/en/developers/webhooks-and-events/webhooks/securing-your-webhooks) that they use `X-Hub-Signature-256` header for `SHA-256` HMAC.
+Consider a use case where you configure a GitHub webhook with an **HTTP Webhook connector** so that your BPMN process starts on every opened pull request (PR) and the PR URL is exposed as a process variable.
+Say you choose `mySecretKey` as a shared secret passphrase. GitHub [declares](https://docs.github.com/en/developers/webhooks-and-events/webhooks/securing-your-webhooks) that they use the `X-Hub-Signature-256` header for `SHA-256` HMAC.
 Therefore, you would need to set the following:
 
-1. **Webhook ID**: any unique to your cluster webhook ID. This will generate a URL to trigger your webhook. In example, `myWebhookPath`.
+1. **Webhook ID**: any webhook ID that is unique to your cluster. This will generate a URL to trigger your webhook. For example, `myWebhookPath`.
 2. **HMAC authentication**: `enabled`.
 3. **HMAC secret key**: `mySecretKey` or `{{secrets.MY_GH_SECRET}}`.
 4. **HMAC header**: `X-Hub-Signature-256`.
@@ -256,7 +339,7 @@ Therefore, you would need to set the following:
 8. **Variable Mapping**: `={prUrl: request.body.pull_request.url}`.
 9. Click **Deploy**.
 
-### How to configure API key authorization
+## How to configure API key authorization
 
 External callers can provide an API key anywhere in the requests. Some webhook providers use an `Authorization` header, while others pass the API key in the request body.
 To support any scenario, you can configure the HTTP Webhook connector to extract the API key from the request.
@@ -266,7 +349,7 @@ The result of this expression will be used as the API key and compared against t
 
 Use the **API Key** field to provide the expected API key value.
 
-#### API key locator examples
+### API key locator examples
 
 Suppose an external caller triggers a webhook endpoint with the following request body:
 
@@ -299,7 +382,7 @@ If your `Authorization` header contains the **Bearer** prefix, you can use the [
 =split(request.headers.authorization, " ")[2]
 ```
 
-### How to extract roles from JWT data
+## How to extract roles from JWT data
 
 To extract roles from the JWT payload, specify the **JWT role property expression** using the FEEL expression syntax.
 
@@ -307,7 +390,7 @@ To extract roles from the JWT payload, specify the **JWT role property expressio
 This expression will be evaluated only against the JWT payload, therefore you cannot access process variables or secrets here.
 :::
 
-#### JWT payload and role property expression example
+### JWT payload and role property expression example
 
 Let's observe a typical JWT payload example below:
 
@@ -342,10 +425,6 @@ In this particular case, the if statement is evaluated to true, the extracted ro
 If you provide _["admin"]_ for **Required roles**, the message _can be correlated_.
 
 If you provide _["superadmin"]_ or _["admin","superadmin"]_, for **Required roles**, for example, the message _can NOT be correlated_ and the connector will throw an exception.
-
-:::note
-For GitHub, there is a simplified [GitHub Webhook connector](/components/connectors/out-of-the-box-connectors/github-inbound.md).
-:::
 
 ## Return data from your HTTP Webhook connector
 
@@ -385,12 +464,12 @@ Use the following references to access incoming request data:
 
 To construct a response, use these fields in the returned object:
 
-- **`body`** – for example:  
+- **`body`** – for example:
   `{"body": {"challenge": request.body.challenge}}`
-- **`statusCode`** – for example:  
-  `{"statusCode": 201, "body": {"result": "ok"}}`  
+- **`statusCode`** – for example:
+  `{"statusCode": 201, "body": {"result": "ok"}}`
   If omitted, the default status code is **200**.
-- **`headers`** – for example:  
+- **`headers`** – for example:
   `{"headers": {"Content-Type": "application/json"}, "body": {"result": "ok"}}`
 
 Use FEEL expressions to build and transform the response content as needed.
@@ -553,11 +632,11 @@ The result type determines what is available in the **response expression** cont
 </tr>
 <tr>
   <td>**Start Event**</td>
-  <td> 
+  <td>
   ```
-  { 
+  {
     "processInstanceKey": 123,
-    "tenantId": "abc", 
+    "tenantId": "abc",
     "variables": {...}
   }
 ```
@@ -565,7 +644,7 @@ The `variables` contain the result of the process execution.
 </td>
 <td>
   ```
-  { 
+  {
     "processInstanceKey": 123,
     "tenantId": "abc"
   }
@@ -584,9 +663,9 @@ The result of the process execution is not available, but it can be fetched via 
     **Receive Task**
 
   </td>
-  <td> 
+  <td>
   ```
-  { 
+  {
     "processInstanceKey": 123,
     "messageKey": 123,
     "tenantId": "abc"
@@ -596,7 +675,7 @@ The `processInstanceKey` contains the first process instance key with which the 
 </td>
 <td>
   ```
-  { 
+  {
     "messageKey": 123,
     "tenantId": "abc"
   }
@@ -676,3 +755,5 @@ Request parts are automatically stored in the configured document store when sen
 :::
 
 To extract a document from a base64-encoded field in a non-multipart request body, use the [`createDocument` FEEL function](/components/connectors/use-connectors/index.md#createdocument-function) in the **Result expression** field.
+
+<ErrorHandling />
