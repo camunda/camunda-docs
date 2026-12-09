@@ -5,134 +5,145 @@ sidebar_label: Orchestration Cluster API
 description: Query process, decision, user task, and audit data from the Camunda 8 Orchestration Cluster REST API (v2).
 ---
 
-The **Orchestration Cluster API connector** allows you to query data from the [Camunda 8 Orchestration Cluster REST API (v2)](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md)
-in your BPMN process. This connector is compatible with both Camunda 8 SaaS and Camunda 8 Self-Managed deployments.
+import OutboundConnectorBasics from '../../../components/react-components/\_connector-outbound-basics.md'
+import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
 
-:::note
+Query process, decision, user task, and audit data from the Camunda 8 Orchestration Cluster REST API (v2) in your BPMN process.
+
+## About this connector
+
+The **Orchestration Cluster API connector** reads data from the [Camunda 8 Orchestration Cluster REST API (v2)](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md). It is compatible with both Camunda 8 SaaS and Camunda 8 Self-Managed.
+
+For example, use this connector to look up the active process instances of a process definition, fetch an incident by key, or list the user tasks assigned to a group.
+
 This connector replaces the deprecated Camunda Operate connector, which was compatible with Camunda 8.8 and earlier.
-:::
 
-This connector is read-only by design. It only issues `GET` and `POST /search` requests; no state-changing operations (create, update, delete, cancel, migrate, modify, resolve, etc.) are exposed. If you need to trigger state-changing calls against the Orchestration Cluster API, use the [REST connector](../protocol/rest.md) instead.
+This connector is read-only by design. It only issues `GET` and `POST /search` requests, and exposes no state-changing operations such as create, update, delete, cancel, migrate, modify, or resolve. To trigger state-changing calls against the Orchestration Cluster API, use the [REST connector](../protocol/rest.md) instead.
 
 ## Prerequisites
 
-To use the **Orchestration Cluster API connector**, you need an active Camunda 8.9 or later cluster. This connector is compatible with both Camunda 8 SaaS and Camunda 8 Self-Managed.
+To use the **Orchestration Cluster API connector**, you need:
 
-You also need OAuth 2.0 client credentials with permission to call the Orchestration Cluster API. Follow the links below to learn more about API client configuration.
+- An active Camunda 8.9 or later cluster, either Camunda 8 SaaS or Camunda 8 Self-Managed.
+- OAuth 2.0 client credentials with permission to call the Orchestration Cluster API. Basic authentication (username and password) is not supported.
+
+Learn more about API client configuration:
 
 - [API client configuration in Camunda 8 SaaS](/components/saas/clusters/manage-api-clients.md)
 - [Token-based authentication in Camunda 8 Self-Managed](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-authentication.md#using-a-token-oidcjwt)
-
-Basic authentication (username and password) is not supported. Only OAuth 2.0 client credentials are accepted.
 
 :::note
 Use secrets to store credentials so you don't expose sensitive information directly from the process. See [managing secrets](/components/saas/clusters/manage-secrets.md) to learn more.
 :::
 
-## Create an Orchestration Cluster API connector task
+<OutboundConnectorBasics />
 
-import ConnectorTask from '../../../components/react-components/connector-task.md'
+## Configuration
 
-<ConnectorTask/>
+The following sections describe the properties that apply to all operations.
 
-## Enter your cluster information
+### Cluster
 
-Choose between **Camunda SaaS** and **Camunda Self-managed** depending on your Camunda 8 installation type. The input fields will update accordingly.
+In the **Type** field, choose **Camunda SaaS** or **Camunda Self-managed**, depending on your Camunda 8 installation type. The other cluster fields update accordingly.
 
-### SaaS clusters
+| Property             | Type     | Required              | Description                                                                                       | Example                                                                             |
+| :------------------- | :------- | :-------------------- | :------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------- |
+| Type                 | Dropdown | Yes                   | **Camunda SaaS** for SaaS clusters, or **Camunda Self-managed** for clusters you host yourself.   | `Camunda SaaS`                                                                      |
+| Region               | String   | Yes, for SaaS         | The region of your SaaS cluster. Accepts a secret reference or a FEEL expression.                 | `bru-2`                                                                             |
+| Cluster ID           | String   | Yes, for SaaS         | The UUID of your SaaS cluster. Accepts a secret reference or a FEEL expression.                   | `2f1d5c1e-4b7a-4c1e-9a54-0c8e2d6b7f31`                                              |
+| OAuth token endpoint | String   | Yes, for Self-Managed | The token endpoint of your identity provider, for example Keycloak, Microsoft Entra ID, or Auth0. | `http://localhost:18080/auth/realms/camunda-platform/protocol/openid-connect/token` |
+| Base URL             | String   | Yes, for Self-Managed | The base URL of the Orchestration Cluster REST API. Must end with `/v2`.                          | `http://localhost:8080/v2`                                                          |
 
-If you are using a SaaS cluster, you will be required to provide your **Region** and **Cluster ID**. You will see these values when you [create an API client](/components/saas/clusters/manage-api-clients.md#create-a-client) for your cluster.
+For SaaS clusters, you see the **Region** and **Cluster ID** values when you [create an API client](/components/saas/clusters/manage-api-clients.md#create-a-client) for your cluster.
 
-### Self-Managed clusters
+To test this connector on your local machine with the [full Camunda 8 Docker Compose configuration](/self-managed/quickstart/developer-quickstart/docker-compose/configuration.md#full-configuration), which includes Keycloak, use the example values for **OAuth token endpoint** and **Base URL** in the table.
 
-If you are using a Self-Managed cluster, you need to provide two URLs:
+### Authentication
 
-- URL of your OAuth token endpoint
-- Base URL of the Orchestration Cluster REST API (must end with `/v2`)
+For both SaaS and Self-Managed clusters, provide the **Client ID** and **Client secret** of your API client. You see these values when you [create an API client](/components/saas/clusters/manage-api-clients.md#create-a-client) for your cluster.
 
-If you are testing this connector on your local machine with the [full Camunda 8 Docker Compose configuration](/self-managed/quickstart/developer-quickstart/docker-compose/configuration.md#full-configuration), which includes Keycloak, set the following URLs:
+| Property      | Type   | Required | Description                                                                                                                                                            | Example                            |
+| :------------ | :----- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------- |
+| Client ID     | String | Yes      | The OAuth 2.0 client ID with permission to call the Orchestration Cluster API.                                                                                         | `my-client-id`                     |
+| Client secret | String | Yes      | The OAuth 2.0 client secret. Use a secret reference in production.                                                                                                     | `{{secrets.ORCHESTRATION_SECRET}}` |
+| Audience      | String | No       | Self-Managed only. The OAuth audience expected by your identity provider. Leave empty unless your identity provider requires a specific value.                         | `orchestration-api`                |
+| Scopes        | String | No       | Self-Managed only. Space-separated OAuth 2.0 scopes. Required by some identity providers, for example Microsoft Entra ID, which requires `api://<client-id>/.default`. | `api://<client-id>/.default`       |
 
-- OAuth Token endpoint: `http://localhost:18080/auth/realms/camunda-platform/protocol/openid-connect/token`
-- Base URL: `http://localhost:8080/v2`
+### Output mapping
 
-## Configure authentication
+| Property          | Type   | Required | Description                                                                                                                                 | Example                                                               |
+| :---------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------- |
+| Result variable   | String | No       | The name of a process variable to store the full response in.                                                                               | `orchestrationResult`                                                 |
+| Result expression | Text   | No       | A FEEL expression that returns a context whose keys become process variables. Defaults to `={orchestrationClusterResponse: response.body}`. | `={items: response.body.items, total: response.body.page.totalItems}` |
 
-For both SaaS and Self-Managed clusters, you need to provide **Client ID** and **Client secret**.
-You will see these values when you [create an API client](/components/saas/clusters/manage-api-clients.md#create-a-client) for your cluster.
+To learn more, see [result variable](/components/connectors/use-connectors/index.md#result-variable) and [result expression](/components/connectors/use-connectors/index.md#result-expression).
 
-For Self-Managed clusters, you can additionally specify:
+### Error handling
 
-- **Audience**: The OAuth audience expected by your identity provider. Leave empty unless your identity provider requires a specific value.
-- **Scopes**: Space-separated OAuth 2.0 scopes. Required by some identity providers, for example Microsoft Entra ID, which requires `api://<client-id>/.default`.
+| Property           | Type   | Required | Description                                                                                                                                                                                                     | Example                                                                       |
+| :----------------- | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
+| Connection timeout | String | No       | The number of seconds the connector waits to connect to the Orchestration Cluster and to receive the response. Defaults to `20`. Setting it to `0` disables the timeout, which isn't recommended in production. | `30`                                                                          |
+| Error expression   | Text   | No       | A FEEL expression that maps connector errors to a BPMN error.                                                                                                                                                   | `=if error.code = "404" then bpmnError("NOT_FOUND", error.message) else null` |
 
-## Choose endpoint and operation
+To learn more, see [BPMN errors](/components/connectors/use-connectors/index.md#bpmn-errors).
 
-In the **Entity** dropdown list, select the Orchestration Cluster API v2 entity you want to query. The following entities are available:
+### Retries
 
-- Process instances
-- Process definitions
-- Element instances
-- Incidents
-- Variables
-- User tasks
-- Jobs
-- Decision instances
-- Decision definitions
-- Decision requirements
-- Batch operations
-- Batch operation items
-- Message subscriptions
-- Correlated message subscriptions
-- Audit logs
-- Authorizations
-- Groups
-- Roles
-- Tenants
-- Mapping rules
+| Property      | Type   | Required | Description                                                                                                                        | Example |
+| :------------ | :----- | :------- | :--------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Retries       | String | Yes      | The number of times the job is retried when it fails. Defaults to `3`.                                                             | `3`     |
+| Retry backoff | String | Yes      | The ISO-8601 duration to wait between retries. Defaults to `PT30S`.                                                                | `PT30S` |
+| Job timeout   | String | No       | The ISO-8601 duration after which Zeebe considers the job timed out if it isn't completed. Leave empty to use the default timeout. | `PT5M`  |
 
-In the **Operation** dropdown list, select one of the supported operations: **Search** or **Get by key**.
+## Operations
 
-:::note Search-only entities
-**Batch operation items**, **Message subscriptions**, and **Correlated message subscriptions** only support the **Search** operation; **Get by key** is not available for these entities.
-:::
+In the **Entity** field, select the Orchestration Cluster API v2 entity to query. Then, in the **Operation** field, select an operation. The operations available depend on the entity.
+
+| Entity                           | Search | Get by key |
+| :------------------------------- | :----- | :--------- |
+| Process instances                | Yes    | Yes        |
+| Process definitions              | Yes    | Yes        |
+| Element instances                | Yes    | Yes        |
+| Incidents                        | Yes    | Yes        |
+| Variables                        | Yes    | Yes        |
+| User tasks                       | Yes    | Yes        |
+| Jobs                             | Yes    | Yes        |
+| Decision instances               | Yes    | Yes        |
+| Decision definitions             | Yes    | Yes        |
+| Decision requirements            | Yes    | Yes        |
+| Batch operations                 | Yes    | Yes        |
+| Batch operation items            | Yes    | No         |
+| Message subscriptions            | Yes    | No         |
+| Correlated message subscriptions | Yes    | No         |
+| Audit logs                       | Yes    | Yes        |
+| Authorizations                   | Yes    | Yes        |
+| Groups                           | Yes    | Yes        |
+| Roles                            | Yes    | Yes        |
+| Tenants                          | Yes    | Yes        |
+| Mapping rules                    | Yes    | Yes        |
 
 Refer to the [Orchestration Cluster API REST documentation](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md) for the full list of endpoints, filter fields, and response shapes per entity.
 
-## Configure operation parameters
+### Search entities
 
-For **Get by key**, you must provide a single input, **Key / ID**: the numeric key (for example `processInstanceKey`, `incidentKey`, `userTaskKey`) or string identifier (for example `groupId`, `roleId`, `tenantId`) of the entity you want to retrieve.
+Search returns a page of entities that match a filter, with optional sorting and pagination. It issues a `POST` request to `/{entity}/search`.
 
-For **Search**, the following search parameters can be configured:
+#### Input parameters
 
-- **Filter**: A FEEL context with per-entity filter fields. For example, the following filter returns active process instances for the `order-process` process definition:
-
-  `{state: "ACTIVE", processDefinitionId: "order-process"}`
-
-  Filters also support advanced operators (`$eq`, `$neq`, `$gt`, `$gte`, `$lt`, `$lte`, `$like`, `$in`, `$notIn`, `$exists`, `$or`). See [advanced search filters](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-data-fetching.md#advanced-search-filters) for details.
-
-- **Sort**: A list of sort objects. For example, the following sorts results by start date in ascending order:
-
-  `[{field: "startDate", order: "ASC"}]`
-
-- **Limit**: The maximum number of results to return per page. Defaults to `100`; the maximum is `10000`. Leave empty to use the server default.
-- **Page after (forward cursor)**: Pass the `page.endCursor` value from the previous response to fetch the next page.
-- **Page before (backward cursor)**: Pass the `page.startCursor` value from the previous response to fetch the previous page.
-- **Page from (offset)**: Zero-based index of the first result, for offset-based pagination.
+| Property                      | Type   | Required | Description                                                                                                                                                                                                                                                                                                                               | Example                                                    |
+| :---------------------------- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------- |
+| Filter                        | String | No       | A FEEL context with per-entity filter fields. Filters also support the advanced operators `$eq`, `$neq`, `$gt`, `$gte`, `$lt`, `$lte`, `$like`, `$in`, `$notIn`, `$exists`, and `$or`. See [advanced search filters](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-data-fetching.md#advanced-search-filters). | `={state: "ACTIVE", processDefinitionId: "order-process"}` |
+| Sort                          | String | No       | A list of sort objects. The order is `ASC` or `DESC`.                                                                                                                                                                                                                                                                                     | `=[{field: "startDate", order: "ASC"}]`                    |
+| Limit                         | String | No       | The maximum number of results to return per page. Defaults to `100`; the maximum is `10000`. Leave empty to use the server default.                                                                                                                                                                                                       | `50`                                                       |
+| Page after (forward cursor)   | String | No       | The `page.endCursor` value from the previous response, to fetch the next page.                                                                                                                                                                                                                                                            | `negbkjeh84tzh4gk0kwegj`                                   |
+| Page before (backward cursor) | String | No       | The `page.startCursor` value from the previous response, to fetch the previous page.                                                                                                                                                                                                                                                      | `jfenj8vhekgj98uzfafhu7`                                   |
+| Page from (offset)            | String | No       | The zero-based index of the first result, for offset-based pagination.                                                                                                                                                                                                                                                                    | `20`                                                       |
 
 **Page after**, **Page before**, and **Page from** are mutually exclusive. See [pagination](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-data-fetching.md#page) for more details.
 
-## Set the connection timeout
+#### Output
 
-In the **Error handling** section, **Connection timeout** sets how many seconds the connector waits to connect to the Orchestration Cluster and to receive the response. The default is 20 seconds. Setting it to `0` disables the timeout, which isn't recommended in production.
-
-## Handle the API response
-
-You can use an output mapping to map the response:
-
-1. Use **Result variable** to store the response in a process variable.
-2. Use **Result expression** to map fields from the response into process variables. By default, this connector sets the result expression to `={orchestrationClusterResponse: response.body}`.
-
-Response example for a **Search** operation on process instances:
+The response body contains the matching entities in `items` and pagination information in `page`. The following example shows a **Search** on process instances:
 
 ```json
 {
@@ -169,3 +180,30 @@ Response example for a **Search** operation on process instances:
   }
 }
 ```
+
+By default, the connector stores `response.body` in the `orchestrationClusterResponse` variable. To keep only the items and the total count, use the following result expression:
+
+```feel
+={items: response.body.items, total: response.body.page.totalItems}
+```
+
+### Get an entity by key
+
+Get by key returns a single entity. It issues a `GET` request to `/{entity}/{key}`. This operation isn't available for **Batch operation items**, **Message subscriptions**, and **Correlated message subscriptions**.
+
+#### Input parameters
+
+| Property | Type   | Required | Description                                                                                                                                                                                                                                                                                                                 | Example            |
+| :------- | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------- |
+| Key / ID | String | Yes      | The numeric key (for example `processInstanceKey`, `incidentKey`, or `userTaskKey`) or string identifier (for example `groupId`, `roleId`, or `tenantId`) of the entity to retrieve. It can't contain path separators (`/`, `..`) or whitespace. If you use a FEEL expression, make sure the result contains none of these. | `2251799814052469` |
+
+#### Output
+
+The response body contains the requested entity. For the fields per entity, see the [Orchestration Cluster API REST documentation](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md).
+
+<ErrorHandling />
+
+## Further resources
+
+- [Orchestration Cluster REST API overview](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md)
+- [Search and pagination in the Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-data-fetching.md)
