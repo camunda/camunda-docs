@@ -347,8 +347,6 @@ Retrieves a prompt and its messages, optionally customized by arguments.
 
 **Output:** an object with a `description` and a `messages` list.
 
-## Troubleshooting
-
 <ErrorHandling />
 
 The MCP Client connector can throw the following error codes. Handle them with an [error expression](#error-handling).

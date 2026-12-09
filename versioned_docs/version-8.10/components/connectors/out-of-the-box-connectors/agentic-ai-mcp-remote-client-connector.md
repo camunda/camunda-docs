@@ -63,9 +63,9 @@ Select the transport protocol for connecting to the remote MCP server. Streamabl
 
 Authentication is configured per transport type. The same options are available for both transports.
 
-| Property       | Type     | Required | Description                                                                                                                  |
-| :------------- | :------- | :------- | :--------------------------------------------------------------------------------------------------------------------------- |
-| Authentication | Dropdown | Yes      | The authentication method: **None** (default), **Basic**, **Bearer token**, or **OAuth 2.0**. The other inputs depend on it. |
+| Property | Type     | Required | Description                                                                                                                  |
+| :------- | :------- | :------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| Type     | Dropdown | Yes      | The authentication method: **None** (default), **Basic**, **Bearer token**, or **OAuth 2.0**. The other inputs depend on it. |
 
 #### None
 
@@ -172,8 +172,6 @@ camunda.connector.agenticai.mcp.remote-client.client.cache.enabled=true
 camunda.connector.agenticai.mcp.remote-client.client.cache.expire-after=PT10M
 camunda.connector.agenticai.mcp.remote-client.client.cache.maximum-size=15
 ```
-
-## Troubleshooting
 
 <ErrorHandling />
 
