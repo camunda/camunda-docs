@@ -62,8 +62,8 @@ Use secrets to store credentials so you don't expose sensitive information direc
 | ----------------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | Additional HTTP headers | Text   | No       | Extra headers to send with the request. The `User-Agent` header required for Databricks partner attribution is set by the template and cannot be overridden. See [partner telemetry](#partner-telemetry).                    |         |
 | Read timeout in seconds | Number | Yes      | Maximum time to wait for the response. Must exceed the SQL **Wait timeout**. Model Serving allows up to 597 seconds of model execution per request, so raise this value for slow inference. Use `0` for an infinite timeout. | `60`    |
-| Retries                 | String | Yes      | Number of retries for a failed request. Defaults to `0` because several operations are non-idempotent. See [avoid duplicate writes on retry](#avoid-duplicate-writes-on-retry).                                              | `0`     |
-| Retry backoff           | String | Yes      | ISO 8601 duration to wait between retries.                                                                                                                                                                                   | `PT30S` |
+| Retries                 | String | No       | Number of retries for a failed request. Defaults to `0` because several operations are non-idempotent. See [avoid duplicate writes on retry](#avoid-duplicate-writes-on-retry).                                              | `0`     |
+| Retry backoff           | String | No       | ISO 8601 duration to wait between retries.                                                                                                                                                                                   | `PT30S` |
 | Job timeout             | String | No       | Time after which Zeebe considers the job timed out. Must exceed **Read timeout in seconds**. See [raise the job timeout for slow calls](#raise-the-job-timeout-for-slow-calls).                                              |         |
 
 #### Avoid duplicate writes on retry
@@ -102,7 +102,7 @@ In the **Databricks API** dropdown, select the API you want to call. In the **Op
 | Model Serving           | Get endpoint                      | `GET /api/2.0/serving-endpoints/{name}`                                  |
 | Vector Search           | Query index                       | `POST /api/2.0/vector-search/indexes/{index_name}/query`                 |
 
-Model Serving invocations are the only requests without an `/api/2.0` prefix. Every other operation, including **Get endpoint**, is prefixed.
+Model Serving invocations are the only requests without an `/api/<version>` prefix. Every other operation, including **Get endpoint**, is prefixed.
 
 All operations return the HTTP response from Databricks. Use the **Result variable** or **Result expression** to map the response body into process variables, for example `=response.body.status.state`.
 
