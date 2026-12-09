@@ -43,7 +43,7 @@ Check your build system meets the following requirements:
 
 ## Installation
 
-Load the plugin into the Camunda 8 CLI from its Git repository:
+Load the plugin into the Camunda 8 CLI from its Git repository. The CLI installs two equivalent commands, `c8ctl` and `c8`. The examples on this page use `c8`:
 
 ```bash
 c8 load plugin --from https://github.com/camunda/c8ctl-plugin-csap-cli
