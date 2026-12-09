@@ -162,16 +162,15 @@ function AskAiCard() {
         ))}
       </div>
       <p className={heroStyles.note}>
-        Ask from your editor with the{" "}
-        <Link to={useBaseUrl("docs/reference/mcp-docs/")}>Docs MCP server</Link>{" "}
-        or{" "}
         <button
           className={heroStyles.noteLink}
           type="button"
           onClick={() => document.querySelector(".DocSearch-Button")?.click()}
         >
-          search the site
-        </button>
+          Search the docs
+        </button>{" "}
+        or ask from your editor using the{" "}
+        <Link to={useBaseUrl("docs/reference/mcp-docs/")}>Docs MCP server</Link>
         .
       </p>
     </section>
@@ -437,9 +436,8 @@ function StartBuildingCard() {
       <>
         <h2>Set up with your AI assistant</h2>
         <p className={heroStyles.panelText}>
-          Copy a prompt that has your AI coding assistant install and run
-          Camunda for you. It explains each step and asks before installing
-          anything.
+          Copy a prompt so your AI coding assistant can install and run Camunda
+          for you. It explains each step and asks before installing anything.
         </p>
         <pre className={heroStyles.promptBlock}>
           <code>{AGENT_PROMPT}</code>

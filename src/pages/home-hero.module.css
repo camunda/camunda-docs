@@ -197,8 +197,25 @@
   padding: 0 0.4rem 0 0.9rem;
   min-height: 52px;
   background: var(--hh-card-bg);
-  border: 1.5px solid var(--hh-heading);
+  border: 1px solid #d4d4d4;
   border-radius: 10px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.field:hover {
+  border-color: #171717;
+  box-shadow: inset 0 0 0 1px #171717;
+}
+
+:global([data-theme="dark"]) .field {
+  border-color: #a0a0a0;
+}
+
+:global([data-theme="dark"]) .field:hover {
+  border-color: #ffffff;
+  box-shadow: inset 0 0 0 1px #ffffff;
 }
 
 .field:focus-within {
@@ -265,6 +282,22 @@
 .ghost:hover {
   color: var(--hh-heading);
   border-color: var(--hh-heading);
+  opacity: 1;
+}
+
+/* Dark mode: card buttons are outlines instead of filled. */
+:global([data-theme="dark"]) .button:not(.ghost),
+:global([data-theme="dark"]) .promptBtn button {
+  background: transparent;
+  border-color: var(--hh-heading);
+  color: var(--hh-heading);
+}
+
+:global([data-theme="dark"]) .button:not(.ghost):hover,
+:global([data-theme="dark"]) .promptBtn button:hover {
+  background: var(--hh-soft);
+  border-color: var(--hh-heading);
+  color: var(--hh-heading);
   opacity: 1;
 }
 
