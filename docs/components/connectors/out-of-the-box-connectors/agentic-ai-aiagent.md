@@ -8,7 +8,7 @@ description: AI agent connector implementing an agent loop for tool calls with a
 import AoGrid from '../../react-components/\_ao-card';
 import { advancedCards, connectorCards, fundamentalCards } from '../../react-components/\_aiagent-card-data';
 
-Use the **AI Agent** connector to integrate Large Language Models (LLMs) with AI agents to build solutions using [agentic orchestration](../../agentic-orchestration/agentic-orchestration-overview.md).
+Use the **AI Agent** connector to integrate large language models (LLMs) with AI agents to build solutions using [agentic orchestration](../../agentic-orchestration/agentic-orchestration-overview.md).
 
 ## About this connector
 

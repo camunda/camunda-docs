@@ -135,6 +135,89 @@ Starting with 8.11, when you suspend a process instance, Camunda marks its user 
 </div>
 </div>
 
+## Connectors
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### AWS connectors reject a custom endpoint unless the runtime opts in {#aws-custom-endpoint-opt-in}
+
+Starting with 8.11, the AWS connectors send requests to a custom endpoint only if the connector runtime allows it. Previously, any process could set the hidden `configuration.endpoint` property, which isn't shown in the Modeler, to redirect requests away from AWS. This applies to the AWS connectors, including Amazon S3, Lambda, SQS, SNS, EventBridge, DynamoDB, SageMaker, Textract, Comprehend, Bedrock, Bedrock AgentCore, Bedrock Knowledge Base, and Bedrock Code Interpreter.
+
+The runtime now rejects a non-blank `configuration.endpoint` by default. The job fails with an incident that names the `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED` environment variable. A blank endpoint is still ignored.
+
+**Action:** If any process sets `configuration.endpoint`, for example to reach a LocalStack instance, do one of the following before you upgrade to 8.11:
+
+- Set `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED=true` on the connector runtime to keep the current behavior. Enable it only if you trust the authors of your process models.
+- Remove the property from the process, and configure the endpoint on the runtime with the AWS SDK's `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_<SERVICE>` environment variables.
+
+<p className="link-arrow">[AWS custom endpoint override](/self-managed/components/connectors/connectors-configuration.md#aws-custom-endpoint-override)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Kafka producer connector no longer converts Avro union values to the first record {#kafka-producer-avro-union-record-selection}
+
+Starting with 8.11, the [Kafka producer connector](/components/connectors/out-of-the-box-connectors/kafka.md) selects the record type of an Avro union value from the value itself, instead of always using the first record of the union.
+
+This change affects you only if you use the **Kafka producer connector** with the **Schema registry** schema strategy and the Avro schema type. The **No schema** and **Inline schema** strategies, JSON schemas in the schema registry, the **Kafka consumer connector**, and Avro schemas without union fields are not affected.
+
+Previously, the connector converted every object value of a union field to the first record type of the union. For example, for the field `"payload": ["null", "CreateTask", "CancelTask"]`, the connector always converted the value to `CreateTask` and silently dropped keys that don't belong to that record.
+
+Now, the connector selects the record type as follows:
+
+1. If the value is an object with exactly one key, and that key is the name of a type in the union, the connector uses that type. For example, `{"test.CancelTask": {"taskId": "1", "reason": "duplicate"}}`. The short name also works if only one type in the union has that name.
+2. Otherwise, the connector selects the record that has a field for every key in the value and whose required fields all appear in the value. A field is required if it has no default value and isn't nullable. If no record has a field for every key, the connector ignores unknown keys and applies the required-fields rule only.
+3. If the value fits several records or none, the task fails. The error lists the types of the union and shows the type name wrapper to use.
+
+This applies to union fields in a record, array items whose type is a union, and top-level unions. If a union contains only one record type, for example `["null", "Address"]`, the connector uses that record as before.
+
+For example, a `payload` value of `{"taskId": "1", "title": "t", "priority": 1, "reason": "r"}` was previously sent as `CreateTask`, and `reason` was lost. Now, the task fails with the error `The value matches several types of the union [null, test.CreateTask, test.CancelTask]`.
+
+If a union contains several records and a `map` type, a value that matches none of the records is now written as the map. Previously, it was written as the first record.
+
+The following related changes apply to the **Schema registry** strategy with Avro:
+
+- A topic can now carry several record types if its value subject holds a top-level Avro union. Register the union in the schema registry and set the schema source to **From registry**. Previously, every message to such a topic failed with `Not a record schema`.
+- A field that you omit from the message value now gets its default value from the schema. Previously, the connector serialized the field as `null`, and the task failed for non-nullable fields with a non-null default.
+- Arrays whose items are a union, and maps whose values are records, are now converted correctly. Previously, they failed with `Error serializing Avro message`.
+- A union schema with the **Inline** schema source now fails with an error that asks you to register the union and select **From registry**. Previously, it failed with `Not a record schema`.
+
+**Action:** Check the message values that you send to Avro union fields with several record types. If a value contains fields of more than one record, wrap it with the name of the intended type, for example `{"test.CreateTask": {"taskId": "1", "title": "t", "priority": 1}}`, or remove the keys that don't belong to the intended record.
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### ServiceNow connector sends the query exactly as typed {#servicenow-query-sent-as-typed}
+
+Starting with Camunda 8.11, the latest [ServiceNow outbound connector](/components/camunda-integrations/servicenow/connectors/outbound-connector.md) template (version 4) sends the **Query parameters** (`sysparm_query`) value exactly as you type it.
+
+Earlier template versions removed every space from the query. For example, `short_description=Reset my password` was sent as `short_description=Resetmypassword`, so values that contain spaces could not match. Now, spaces are kept, including a space directly after an operator, which ServiceNow treats as part of the value. For example, `short_description=Test` matches "Test", but `short_description= Test` matches " Test".
+
+Operators that contain a space, such as `NOT LIKE` and `NOT IN`, are now sent with the space, as in ServiceNow's [operator reference](https://github.com/ServiceNow/ServiceNowDocs/blob/brazil/markdown/api-reference/MobileGlideRecordScopedAPI.md). Earlier template versions sent them as `NOTLIKE` and `NOTIN`.
+
+Processes you deployed earlier keep their current behavior until you update the element template and redeploy the process.
+
+**Action:** When you update a ServiceNow element to template version 4, check its query and remove any space directly after an operator, for example `short_description=Test`. To update, open the process in Modeler, select the ServiceNow element, click **Update element template** in the properties panel, and redeploy the process.
+
+</div>
+</div>
+
 ## Deployment
 
 <div className="release-announcement-row">
@@ -181,6 +264,39 @@ The dashboards of 8.11 require Grafana 13 or later. Earlier Grafana versions can
 </div>
 <div className="release-announcement-content">
 
+#### Schema location hints in BPMN and DMN models are ignored {#schema-location-hints-ignored}
+
+Starting with 8.11.0-alpha2, Camunda validates BPMN and DMN models only against the schemas it ships with, and ignores the `xsi:schemaLocation` and `xsi:noNamespaceSchemaLocation` attributes in models. The same change is available in the 8.8.49, 8.9.31, and 8.10.13 patch releases.
+
+You're affected if:
+
+- Your BPMN models carry `xsi:schemaLocation` hints for a schema they rely on, for example for default values of attributes the model leaves out. Camunda then rejects or reads such a model differently. If Camunda can't read a deployed model after the update, its partition fails, and Optimize stops importing process definitions.
+
+  Check and fix these models before you update. For each affected model, change it so it no longer relies on the hinted schema, and deploy it as a new version. [Migrate](/components/concepts/process-instance-migration.md) the running instances of the old version, or let them complete. Then [delete the old version](/components/concepts/resource-deletion.md).
+
+  If you can't fix the models before you update, enable the setting that follows schema location hints, for both the Orchestration Cluster (`camunda.security.bpmn.follow-schema-location-hints`) and Optimize (`zeebe.followSchemaLocationHints`), before you update. Disable it once you've deleted the old versions.
+
+  If a partition fails or Optimize stops importing process definitions after the update, enable the setting for that component and restart it. Then fix the models as described above.
+
+  On Camunda 8 SaaS, [contact Camunda support](/reference/contact.md) to enable the setting.
+
+  DMN models have no such setting. Camunda rejects a DMN model that relies on such hints, or raises an incident when it evaluates one, so fix those before you update.
+
+- Your models carry `xsi:schemaLocation` hints for your own extension namespaces, and you rely on Camunda to reject models whose extensions don't match those schemas. Camunda now deploys these models. Validate those extensions in your own tooling instead, for example in your CI pipeline.
+- Your application embeds zeebe-bpmn-model (for example through the Camunda Java client) or dmn-scala, and takes the XML parser (`javax.xml.parsers.DocumentBuilderFactory`) and the schema factory (`javax.xml.validation.SchemaFactory`) from different libraries, for example by adding Apache Xerces and overriding only one of them. Reading models then fails. Take both from the same library.
+
+<p className="link-arrow">[Orchestration Cluster setting to follow schema location hints](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#camundasecuritybpmn)</p>
+<p className="link-arrow">[Optimize setting to follow schema location hints](/self-managed/components/optimize/configuration/system-configuration-platform-8.md#general-settings)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
 #### Unchanged variable values no longer propagate past the scope that holds them {#unchanged-variable-propagation}
 
 Starting with 8.11, variable propagation stops at the first scope that already has a variable with that name, even if the new value is the same as the existing one. This matches the documented [variable propagation](/components/concepts/variables.md#variable-propagation) and fixes a [known bug](https://github.com/camunda/camunda/issues/55491): previously, an unchanged value kept propagating to higher scopes, where it could create the variable or silently overwrite a different value.
@@ -202,6 +318,27 @@ Multi-instance activities, elements without output mappings, and job-based ad-ho
 Whether a process is affected depends on the variable values at runtime, so you can't reliably spot it in the BPMN diagram alone.
 
 <p className="link-arrow">[Variable propagation by BPMN element](/components/concepts/variables.md#variable-propagation-by-bpmn-element)</p>
+
+</div>
+</div>
+
+## Hub
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Git sync rejects Git provider hosts on private networks by default {#git-sync-private-ip-addresses}
+
+Git sync in Camunda Hub rejects Git provider URLs that resolve to private, loopback, or link-local IP addresses. Git sync requests to these hosts fail with a `400 Bad Request` error. Git sync with Azure DevOps keeps its existing checks.
+
+This affects Self-Managed installations that sync with a self-hosted GitLab, GitHub Enterprise, or Bitbucket Data Center instance on a private network. If you set the Java proxy properties `http.proxyHost`, `https.proxyHost`, or `socksProxyHost`, the proxy resolves hostnames and the connect-time check is disabled. Hostname protection then depends on the egress rules of your proxy.
+
+**Action:** If your Git provider runs on a private network, set `camunda.hub.git-sync.allow-private-ip-address` (environment variable `CAMUNDA_HUB_GITSYNC_ALLOWPRIVATEIPADDRESS`) to `true` before you upgrade.
+
+<p className="link-arrow">[Git sync configuration](/self-managed/components/hub/configuration/properties.md#git-sync)</p>
 
 </div>
 </div>

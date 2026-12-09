@@ -9,7 +9,9 @@ keywords:
     "system requirements",
     "Claude Code",
     "Copilot CLI",
+    "OpenCode",
     "bundle",
+    "Camunda 8 CLI",
     "c8ctl",
   ]
 ---
@@ -52,7 +54,7 @@ ProcessOS Harness drives an AI coding agent to do the work of re-engineering.
 
 | Aspect          | Supported                                                                                                                                     |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| AI coding agent | Currently supported are **Claude Code CLI** and **GitHub Copilot CLI**, each installed as a [bundles](#processos-bundles).                    |
+| AI coding agent | Currently supported are **Claude Code CLI**, **GitHub Copilot CLI**, and **OpenCode**, each installed as a [bundle](#processos-bundles).      |
 | AI platform     | Platforms such as Amazon Bedrock, Azure OpenAI, and Ollama, where the coding agent supports them.                                             |
 | Models          | Models natively used by a supported coding agent. Anthropic Claude models are tested the most, with Opus or smarter alternatives recommended. |
 
@@ -70,15 +72,15 @@ The agent needs these permissions in your environment:
 
 The AI coding agent runs on the builder's own computer (Windows, macOS, or Unix). The following tools are required in the `latest` version:
 
-| Requirement        | Details                                                                                                               | When to install                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| AI coding agent    | See [AI coding agent](#ai-coding-agent).                                                                              | Before [installation](../installation.md#install-processos-harness) |
-| Camunda Modeler    | For editing BPMN and DMN files during review.                                                                         | Before [installation](../installation.md#install-processos-harness) |
-| Node.js            | Used as scripting language by ProcessOS Harness skills.                                                               | Before [installation](../installation.md#install-processos-harness) |
-| Git and GitHub CLI | `git`, and the `gh` CLI for the GitHub discovery specialist.                                                          | Before [installation](../installation.md#install-processos-harness) |
-| Maven              | For Java workers only.                                                                                                | Before [installation](../installation.md#install-processos-harness) |
-| c8ctl              | The Camunda 8 CLI, used to deploy and manage Camunda resources and clusters. Available as `c8ctl` and its alias `c8`. | During [installation](../installation.md#install-processos-harness) |
-| Camunda c8run      | A local cluster started with `c8run`, used to validate generated solutions.                                           | During ProcessOS run                                                |
+| Requirement        | Details                                                                                            | When to install                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| AI coding agent    | See [AI coding agent](#ai-coding-agent).                                                           | Before [installation](../installation.md#install-processos-harness) |
+| Camunda Modeler    | For editing BPMN and DMN files during review.                                                      | Before [installation](../installation.md#install-processos-harness) |
+| Node.js            | Used as scripting language by ProcessOS Harness skills.                                            | Before [installation](../installation.md#install-processos-harness) |
+| Git and GitHub CLI | `git`, and the `gh` CLI for the GitHub discovery specialist.                                       | Before [installation](../installation.md#install-processos-harness) |
+| Maven              | For Java workers only.                                                                             | Before [installation](../installation.md#install-processos-harness) |
+| Camunda 8 CLI      | Used to deploy and manage Camunda resources and clusters. Available as `c8ctl` and its alias `c8`. | During [installation](../installation.md#install-processos-harness) |
+| Camunda c8run      | A local cluster started with `c8run`, used to validate generated solutions.                        | During ProcessOS run                                                |
 
 ## Generated solutions
 

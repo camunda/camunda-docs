@@ -17,6 +17,7 @@ toc_max_heading_level: 2
 
 import OrchestrationClusterImg from '../../img/orchestration-cluster.png';
 import PageDescription from '@site/src/components/PageDescription';
+import EventBanner from '@site/src/components/EventBanner';
 import HelmCliSupport from '../../../self-managed/deployment/helm/\_partials/\_helm-cli-support.md';
 import OverviewImg from '../../../self-managed/concepts/multi-region/img/multi-region-overview.png';
 import AgentPanel from '../../img/whats-new-agent-monitoring.png';
@@ -52,6 +53,8 @@ Upgrading to Camunda 8.10 delivers significant benefits and keeps your installat
 For a full summary of what's included in Camunda 8.10, including all breaking changes, deprecations, and supported environment changes, see [release announcements](/reference/announcements-release-notes/8100/8100-announcements.md) and [release notes](/reference/announcements-release-notes/8100/8100-release-notes.md).
 
 :::
+
+<EventBanner title="Release Highlight: Camunda 8.10" description="Join a live session with CamundaSuccess Collective to see what's new in 8.10 and what to plan for before you upgrade." buttonLabel="Register now" buttonHref="https://success.camunda.com/customersuccesscenter/s/my-success-collective?category=camunda-release" />
 
 ## Upgrade guides {#upgrade-guides}
 

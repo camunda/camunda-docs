@@ -1232,7 +1232,12 @@ module.exports = {
                 "components/connectors/out-of-the-box-connectors/email-outbound",
               ],
             },
-            "components/connectors/out-of-the-box-connectors/github",
+            {
+              GitHub: [
+                "components/connectors/out-of-the-box-connectors/github-inbound",
+                "components/connectors/out-of-the-box-connectors/github-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/gitlab",
             {
               Google: [
@@ -1259,6 +1264,8 @@ module.exports = {
                 "components/connectors/out-of-the-box-connectors/microsoft-o365-mail-inbound",
               ],
             },
+            "components/connectors/out-of-the-box-connectors/mixpanel",
+            "components/connectors/out-of-the-box-connectors/notion",
             "components/connectors/out-of-the-box-connectors/openai",
             "components/connectors/out-of-the-box-connectors/orchestration-cluster-api",
             "components/connectors/out-of-the-box-connectors/rabbitmq",
@@ -1266,6 +1273,7 @@ module.exports = {
             "components/connectors/out-of-the-box-connectors/salesforce",
             "components/connectors/out-of-the-box-connectors/sendgrid",
             "components/connectors/out-of-the-box-connectors/slack",
+            "components/connectors/out-of-the-box-connectors/snowflake",
             "components/connectors/protocol/soap",
             "components/connectors/out-of-the-box-connectors/sql",
             "components/connectors/out-of-the-box-connectors/twilio",
@@ -1628,6 +1636,7 @@ module.exports = {
             },
           ],
         },
+        "apis-tools/choose-between-rest-and-grpc",
       ],
     },
     {

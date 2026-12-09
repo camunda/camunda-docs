@@ -2,8 +2,8 @@
 id: installation
 title: Install ProcessOS Harness and configure a project
 sidebar_label: Installation
-description: "Install ProcessOS Harness into your AI coding agent with c8ctl, and configure your first project with process-scope.md and run.config.yaml."
-keywords: ["ProcessOS Harness", "install", "c8ctl"]
+description: "Install ProcessOS Harness into your AI coding agent with the Camunda 8 CLI (c8ctl), and configure your first project with process-scope.md and run.config.yaml."
+keywords: ["ProcessOS Harness", "install", "Camunda 8 CLI", "c8ctl"]
 ---
 
 This page takes you from nothing to a configured ProcessOS project with the journey running. Camunda recommends completing the [organizational setup](setup/project-setup.md) first and checking the [system requirements](setup/system-requirements.md).
@@ -18,10 +18,11 @@ ProcessOS Harness is available to Camunda Enterprise customers and Camunda partn
 
 ProcessOS Harness ships one bundle per AI coding agent. Every bundle carries the same skills, rules, and hooks, generated into the layout that agent expects. A `target` is the label of the bundle that matches your AI coding agent. Use it in the c8 os install command and as the name of the archive you download, because an agent only discovers skills in its own directory.
 
-| AI coding agent    | Target       | Skills directory  |
-| ------------------ | ------------ | ----------------- |
-| Claude Code CLI    | `claudecode` | `.claude/skills/` |
-| GitHub Copilot CLI | `copilotcli` | `.github/skills/` |
+| AI coding agent    | Target       | Skills directory    |
+| ------------------ | ------------ | ------------------- |
+| Claude Code CLI    | `claudecode` | `.claude/skills/`   |
+| GitHub Copilot CLI | `copilotcli` | `.github/skills/`   |
+| OpenCode           | `opencode`   | `.opencode/skills/` |
 
 Only one bundle can be installed at a time.
 
@@ -29,7 +30,7 @@ Only one bundle can be installed at a time.
 
 1. Ensure all [builder client](setup/system-requirements.md#builder-client) requirements are covered.
 
-1. Install or update c8ctl, the Camunda 8 CLI:
+1. Install or update the Camunda 8 CLI (`c8ctl`):
 
    ```bash
    npm install -g @camunda8/cli@latest

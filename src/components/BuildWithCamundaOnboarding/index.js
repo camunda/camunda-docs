@@ -6,6 +6,7 @@ import CodeBlock from "@theme/CodeBlock";
 import IconExternalLink from "@theme/Icon/ExternalLink";
 import { HeroCardRow } from "../LandingHero";
 import TerminalWindow from "./TerminalWindow";
+import CopyPromptButton from "./CopyPromptButton";
 import pageStyles from "../../pages/build-with-camunda.module.css";
 import desktopModeler from "./assets/desktop-modeler.png";
 import operateInstance from "./assets/operate-instance.png";
@@ -14,7 +15,7 @@ import styles from "./styles.module.css";
 import { detectOS } from "../../utils/detectOS";
 
 export const INSTALL_COMMAND = "$ npm install -g @camunda8/cli";
-export const SETUP_COMMAND = "$ c8ctl setup";
+export const SETUP_COMMAND = "$ c8 setup";
 const CAMUNDA_MINOR = downloads.camundaRun.version
   .split(".")
   .slice(0, 2)
@@ -37,10 +38,10 @@ const SETUP_HERO_CARDS = [
   },
   {
     kind: "code",
-    title: "Camunda CLI",
+    title: "Camunda 8 CLI",
     meta: "c8ctl",
     float: true,
-    code: "# Inspect your process instance\n$ c8ctl get process-instance \\\n    2251800272160253 --profile local",
+    code: "# Inspect your process instance\n$ c8 get process-instance \\\n    2251800272160253 --profile local",
   },
 ];
 const OPERATE_URL = "http://localhost:8080/operate";
@@ -80,6 +81,22 @@ function openManualSetup() {
   if (manualSetup) manualSetup.open = true;
 }
 
+function LegalNotice({ className }) {
+  return (
+    <p className={clsx(styles.legalNote, className)}>
+      By downloading our self-managed packages, you agree to our{" "}
+      <ExternalLink to="https://legal.camunda.com/privacy-and-data-protection#product-privacy-policy">
+        Privacy Policy
+      </ExternalLink>{" "}
+      and{" "}
+      <ExternalLink to="https://legal.camunda.com/licensing-and-other-legal-terms#self-managed-non-production-terms">
+        Terms of Use
+      </ExternalLink>
+      .
+    </p>
+  );
+}
+
 function Requirements() {
   return (
     <div className={styles.requirements}>
@@ -104,7 +121,8 @@ function ExploreProcess() {
       Open Operate at{" "}
       <ExternalLink to={OPERATE_URL}>{OPERATE_URL}</ExternalLink> and sign in
       with <code>demo</code> / <code>demo</code> to inspect your process
-      instance.
+      instance. The instance completes within seconds, so select{" "}
+      <strong>Completed</strong> in the filters to see it.
     </p>
   );
 }
@@ -117,8 +135,10 @@ function Guided() {
           1
         </span>
         <section aria-labelledby="install-cli">
-          <h3 id="install-cli">Install the Camunda CLI</h3>
-          <TerminalWindow title="Terminal">{INSTALL_COMMAND}</TerminalWindow>
+          <h3 id="install-cli">Install the Camunda 8 CLI</h3>
+          <TerminalWindow title="Terminal" trackingTitle="install_cli">
+            {INSTALL_COMMAND}
+          </TerminalWindow>
           <Requirements />
         </section>
       </li>
@@ -128,7 +148,9 @@ function Guided() {
         </span>
         <section aria-labelledby="run-setup">
           <h3 id="run-setup">Run guided setup</h3>
-          <TerminalWindow title="Terminal">{SETUP_COMMAND}</TerminalWindow>
+          <TerminalWindow title="Terminal" trackingTitle="run_setup">
+            {SETUP_COMMAND}
+          </TerminalWindow>
           <p className={styles.stepNote}>
             <strong>Essentials:</strong> Keep the <strong>Local cluster</strong>
             , <strong>Desktop Modeler</strong>, and{" "}
@@ -140,10 +162,10 @@ function Guided() {
             your machine.
           </p>
           <p className={styles.stepResult}>
-            The first run downloads about 1 GB. Setup then starts your cluster,
-            creates the example in a <code>rocket-launch</code> folder in your
-            current directory, deploys it, and starts a process instance. If
-            install or setup fails, see the{" "}
+            The first run downloads about 1.2 GB. Setup then starts your
+            cluster, creates the example in a <code>rocket-launch</code> folder
+            in your current directory, deploys it, and starts a process
+            instance. If install or setup fails, see the{" "}
             <Link to="/docs/guides/getting-started-hello-world/">
               Hello World guide
             </Link>{" "}
@@ -183,7 +205,10 @@ function Guided() {
             <Link to="/docs/components/operate/operate-introduction/">
               Operate
             </Link>{" "}
-            and sign in with <code>demo</code> / <code>demo</code>.
+            and sign in with <code>demo</code> / <code>demo</code>. The instance
+            completes within seconds, and Operate lists only running instances
+            by default, so select <strong>Completed</strong> in the filters to
+            see it.
           </p>
           <p>
             <strong>Desktop Modeler:</strong> Open{" "}
@@ -194,7 +219,7 @@ function Guided() {
             <strong>Use the CLI:</strong> Start using CLI commands to explore
             your process, such as inspecting your process instance, rerunning
             the process, and more. See{" "}
-            <Link to="#cli-reference">Essential Camunda CLI commands</Link>.
+            <Link to="#cli-reference">Essential Camunda 8 CLI commands</Link>.
           </p>
         </section>
       </li>
@@ -253,6 +278,7 @@ export function ManualSetup() {
           Download Camunda 8 Run, Desktop Modeler, and the example separately.
           Choose the downloads for your operating system.
         </p>
+        <LegalNotice />
         <ol className={styles.manualSteps}>
           <li>
             <h3>
@@ -345,27 +371,19 @@ export default function LocalOnboarding() {
       )}
     >
       <div className={pageStyles.sectionHeader}>
-        <h2 className={pageStyles.sectionTitle}>
-          Run Camunda locally{" "}
-          <span className={pageStyles.versionBadge}>
-            Camunda {CAMUNDA_MINOR}+
-          </span>
-        </h2>
+        <h2 className={pageStyles.sectionTitle}>Run Camunda locally</h2>
         <p className={pageStyles.sectionSub}>
-          Install the Camunda CLI (c8ctl) via npm and set up your local Camunda
-          environment.
+          Install the Camunda 8 CLI (c8ctl) via npm and set up a local Camunda{" "}
+          {CAMUNDA_MINOR}+ environment.
         </p>
-        <p className={styles.legal}>
-          By downloading our self-managed packages, you agree to our{" "}
-          <ExternalLink to="https://legal.camunda.com/privacy-and-data-protection#product-privacy-policy">
-            Privacy Policy
-          </ExternalLink>{" "}
-          and{" "}
-          <ExternalLink to="https://legal.camunda.com/licensing-and-other-legal-terms#self-managed-non-production-terms">
-            Terms of Use
-          </ExternalLink>
-          .
-        </p>
+        <div className={pageStyles.promptRow}>
+          <p className={pageStyles.promptHint}>
+            Or copy and paste this prompt into your AI coding assistant to set
+            up Camunda for you.
+          </p>
+          <CopyPromptButton />
+          <LegalNotice className={styles.legalNoteCentered} />
+        </div>
       </div>
       <div className={styles.content}>
         <Guided />

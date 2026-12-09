@@ -28,7 +28,7 @@ Type‑safe, promise‑based client for the Camunda 8 Orchestration Cluster REST
 - Eventual consistency helper for polling endpoints
 - Immutable, deep‑frozen configuration accessible through a factory‑created client instance
 - Automatic body-level tenantId defaulting: if a request body supports an optional tenantId and you omit it, the SDK fills it from CAMUNDA_DEFAULT_TENANT_ID (path params are never auto-filled)
-- Automatic transient HTTP retry (429, 503, network) with exponential backoff + full jitter (configurable via CAMUNDA_SDK_HTTP_RETRY\*). Non-retryable 500s fail fast.
+- Automatic transient HTTP retry (429, 503, network) with exponential backoff + full jitter (configurable via CAMUNDA_SDK_HTTP_RETRY\*). Non-retryable 500s fail fast. Job commands are retried only when not applied (see [Job Command Retries](#job-command-retries-complete--fail--error)).
 - Per-method retry override: disable or customize retry policy on any individual API call without changing global settings
 
 ## Install
@@ -346,6 +346,66 @@ The `HttpRetryPolicy` fields available for override:
 | `baseDelayMs` | `number` | Base delay for exponential backoff (ms) |
 | `maxDelayMs`  | `number` | Maximum delay cap (ms)                  |
 
+## Job Command Retries (complete / fail / error)
+
+Job commands (`completeJob`, `failJob`, `throwJobError`, and the `job.complete()` / `job.fail()` / `job.error()` helpers) are not idempotent: if a command was applied but its response was lost, a retry gets `404 Job not found`. Whether a job command is retried depends on whether it carries a **job lease token** (`jobLeaseToken`). A job activated with a lease (`withLease: true` on the worker or on `activateJobs`, Camunda 8.10+) gets a token. Job workers and the activated job's helpers (`job.complete()`, `job.fail()`, `job.error()`, `job.modifyJobTimeout()`) send it automatically; direct client calls (`client.completeJob(...)`, `client.failJob(...)`, `client.throwJobError(...)`, `client.updateJob(...)`) send only the body you pass, so include the activated job's `jobLeaseToken` yourself. The engine rejects a command with a stale token with `409 INVALID_STATE`, so a fenced command cannot act on a newer activation of the same job.
+
+Outcomes:
+
+- **Not applied** — HTTP `429`, HTTP `503`, or a connection failure _before_ the request was sent (connection refused, DNS failure, TLS handshake failure).
+- **Unknown** — `504`, `502`, `500`, a read timeout, or a connection reset after the request was sent. The command may have been applied.
+
+| Command         | With a lease token                  | Without a lease token                                      |
+| --------------- | ----------------------------------- | ---------------------------------------------------------- |
+| `completeJob`   | Retry on not applied and on unknown | Retry on not applied and on unknown                        |
+| `failJob`       | Retry on not applied and on unknown | Retry on not applied; on unknown only if the switch allows |
+| `throwJobError` | Retry on not applied and on unknown | Same as `failJob`                                          |
+
+Retries use the HTTP retry policy (`CAMUNDA_SDK_HTTP_RETRY_*`, or the per-call `retry` option). After a retry:
+
+- `404` means the command already landed or the job is gone. It counts as done and is logged at debug level.
+- `409` on a leased command means the job was re-activated (superseded). It counts as done and is logged at info level.
+
+**Switch for unfenced `failJob` / `throwJobError`.** A repeated unfenced failure can decrement the job's retries twice or act on a newer activation, so an unknown outcome is not retried by default:
+
+- `off` (default) — never retry them on an unknown outcome.
+- `within-lease` — retry until the job deadline minus a margin (`leaseMarginMs`, default `2000`). If the job deadline is unknown, no retry. The cutoff is checked again right before each retry is sent. A negative or non-finite margin disables these retries. After `job.modifyJobTimeout()` the activation deadline is stale, so that job's commands are no longer retried within the lease.
+
+Precedence: per-worker option > client config > environment > default.
+
+| Setting                        | Worker / client option                      | Environment variable                        |
+| ------------------------------ | ------------------------------------------- | ------------------------------------------- |
+| Switch (`off`, `within-lease`) | `jobCommandRetry: { unfencedFailAndError }` | `CAMUNDA_JOB_COMMAND_RETRY_UNFENCED`        |
+| Margin before deadline (ms)    | `jobCommandRetry: { leaseMarginMs }`        | `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS` |
+
+<!-- snippet-source: examples/readme.ts | regions: ReadmeJobCommandRetry -->
+
+```ts
+const client = createCamundaClient({
+  jobCommandRetry: {
+    unfencedFailAndError: "within-lease",
+    leaseMarginMs: 5000,
+  },
+});
+client.createJobWorker({
+  jobType: "payment",
+  withLease: true,
+  jobCommandRetry: { unfencedFailAndError: "off" }, // overrides the client setting
+  jobHandler: async (job) => job.complete(),
+});
+// Direct calls: pass the job deadline so `within-lease` can apply.
+await client.failJob(
+  { jobKey, errorMessage: "x" },
+  { jobCommandRetry: { deadline } }
+);
+```
+
+When a job command's outcome stays unknown, or its retries are exhausted, the job worker **does not send a follow-up `failJob`**. It logs one warning (`job <key>: <command> outcome unknown after <n> attempts; the job will time out and be re-activated`) and frees the slot. A `404` on the first attempt is logged at warn level as `job not found (already completed, failed or timed out)`, and no `failJob` follows.
+
+Any other error from the job's own command (for example a `400`, or a `409` on the first attempt) is not turned into a `failJob` either: it is logged at warn level (`job.command.failed`) and the job times out and is re-activated. Handlers must therefore be idempotent. An error thrown by your handler itself, including a failed command for a _different_ job, still fails the job (`failJob` with `retries - 1`). All other operations keep the retry policy described above.
+
+**Behaviour change:** the worker never sends an automatic terminal command after your handler sent one itself. Each activation runs its terminal commands (`job.complete()`, `job.fail()`, `job.error()`, `job.cancelWorkflow()` and the automatic `failJob`) one at a time through a state machine: _idle_ (nothing sent) → _terminal-sent_ (a command reached the broker, or got an error response such as `400`) → _settled_ (a command may have been applied: it succeeded, its outcome is unknown, or the job is gone). Once settled, every later terminal command for that activation is skipped. A command rejected with an error response leaves your handler free to send another one, but no automatic `failJob` follows it. A command that provably never left the client (for example, its body could not be serialized or failed request validation) does not count, so a later valid command is still sent and, if the handler threw, the automatic `failJob` still follows. A handler error is logged as soon as the handler settles, without waiting for a command it left in flight; `job.autoFail.skipped` is logged at debug level when the automatic `failJob` is skipped. The threaded worker behaves the same: the main thread runs the handler's terminal commands in the order the handler issued them.
+
 ## Advanced HTTP Retry: Cockatiel Adapter (Optional)
 
 For advanced resilience patterns beyond per-method overrides — circuit breakers, timeouts, custom classification, combining policies — you can integrate [cockatiel](https://github.com/connor4312/cockatiel).
@@ -546,8 +606,10 @@ Certain operations that help drain work or complete execution are _exempt_ from 
 - `failJob`
 - `throwJobError`
 - `completeUserTask`
+- `activateProbes`
+- `answerProbe`
 
-These continue immediately even during severe backpressure to promote system recovery.
+These continue immediately even during severe backpressure to promote system recovery. The probe pair is exempt because `createProbe` holds its permit until a worker answers: if activating and answering queued behind it, a client at concurrency one could never complete its own probe.
 
 ### Interaction With HTTP Retry
 
@@ -948,6 +1010,45 @@ If `validateSchemas` is true:
 - Incoming `customHeaders` parsed with `customHeadersSchema` if provided.
 - Completion payload `variables` parsed with `outputSchema` (warns & proceeds on failure).
 
+### Job variables are untrusted input
+
+`job.variables` reach your handler from the Orchestration Cluster, but their **content is set by whoever started the process instance or wrote to it since** — a form submission, an API caller, an upstream service, a message payload. Treat every value as attacker-controlled: validate it before using it in a database query, a file path, a shell command, an outbound URL or a template.
+
+`job.customHeaders` have a different provenance: they are defined during modelling and reach you from the deployed process model, so they are controlled by whoever deploys processes rather than by whoever starts an instance. That is a narrower trust boundary, not an absent one — validate them too if your handler uses a header to pick a code path, a destination or a credential.
+
+What the SDK does:
+
+- **JSON only.** Variables are deserialized as plain JSON. No constructor is invoked and no user class is instantiated from the payload — there is no mechanism in the worker path that can turn a payload into an arbitrary object.
+- **No sharing between jobs.** Each activated job owns its own variables object. Nothing is shared or mutated across concurrently running jobs, including across threads in a threaded worker.
+
+What the SDK does **not** do:
+
+- **No size or depth limit.** The SDK enforces no limit of its own on the size or nesting depth of a variable payload, over and above whatever the cluster accepts. If you need a bound, impose it in your schema (`z.string().max(...)`, a closed object shape) or in your handler.
+- **No shape validation by default.** `validateSchemas` is `false` unless you set it.
+
+Constraining the shape of what reaches your handler is what `validateSchemas` with an `inputSchema` is for. With it enabled, variables that do not match the schema are rejected and the job is failed with a validation error **before** your handler runs:
+
+<!-- snippet-source: examples/readme.ts | regions: ReadmeJobVariablesUntrusted -->
+
+```ts
+client.createJobWorker({
+  jobType: "charge-card",
+  validateSchemas: true,
+  inputSchema: z
+    .object({
+      orderId: z.string().uuid(),
+      amountCents: z.number().int().positive(),
+    })
+    .strict(), // reject variables the process sent that this handler does not expect
+  jobHandler: async (job) => {
+    // job.variables is now known to match the schema
+    return job.complete();
+  },
+});
+```
+
+Without it, `job.variables` is handed to your handler exactly as deserialized, and the TypeScript type you get from `inputSchema` is a compile-time convenience only — it is not enforced at runtime.
+
 ### Graceful Shutdown
 
 Use `await worker.stopGracefully({ waitUpToMs?, checkIntervalMs? })` to drain without force‑cancelling the current activation request.
@@ -1287,13 +1388,23 @@ Disable disk persistence by simply omitting `CAMUNDA_OAUTH_CACHE_DIR` (memory ca
 
 Security considerations:
 
-- Ensure the directory has restrictive ownership/permissions; the SDK creates files with `0600` but will not alter parent directory permissions.
+- The SDK creates the cache directory with mode `0700`. Before using it (including an existing or symlinked directory, whose target is checked), it verifies the directory is owned by the current user and has no group/other permission bits, removing those bits where it can. If the check fails, the disk cache is disabled with a warning and only the in-memory cache is used.
+- Token files are written with mode `0600` to a randomly named temp file opened with `O_CREAT | O_EXCL | O_NOFOLLOW`, then renamed into place, so a symlink planted in the directory is never written through.
+- Token files are read with `O_NOFOLLOW` and ignored, with a warning, unless they are regular files owned by the current user. Warnings never include token content.
 - Tokens are bearer credentials; treat the directory like a secrets store and avoid including it in container image layers or backups.
-- If you rotate credentials (client secret) the filename hash changes; old cache files become unused and can be pruned safely.
+- The file name is a SHA-256 of the OAuth URL, client id, audience and scope. The client secret is not part of it, so rotating the secret reuses the same file (the token is refreshed on expiry); changing any of the other values uses a new file, and old files can be pruned safely.
+- Windows: POSIX mode bits and `O_NOFOLLOW` do not apply. Protect the directory with a per-user ACL.
+- Other processes running as the same user can read the cache; this is out of scope.
 
 Browser usage: There is no disk concept—if executed in a browser the SDK (when strategy OAUTH) attempts to store the token in `sessionStorage` (tab‑scoped). Closing the tab clears the cache; a new tab will fetch a fresh token.
 
 If you need a custom persistence strategy (e.g. Redis / encrypted keychain), wrap the client and periodically call `client.forceAuthRefresh()` while storing and re‑injecting the token via a headers hook; first measure whether the built‑in disk cache already meets your needs.
+
+### Credentials are held as `Secret` (breaking change)
+
+Credentials read back from the resolved configuration (`client.config.oauth.clientSecret`, `client.config.auth.basic.password`, `client.config.mtls.key`, `client.config.mtls.keyPassphrase`, and the secret keys of `__raw` / effective / provided views) are now `Secret` objects, not strings. They render as `[REDACTED]` in logs, `JSON.stringify`, `util.inspect` and string interpolation.
+
+Migration: passing credentials as strings (or any `SecretLike` with a `reveal(): string` method) still works. Code that reads them back as strings must change: call `.reveal()` only where the plain value is truly needed.
 
 ## Self-signed TLS / mTLS (Node only)
 

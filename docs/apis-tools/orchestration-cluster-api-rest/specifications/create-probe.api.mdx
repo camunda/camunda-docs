@@ -1,0 +1,768 @@
+---
+id: create-probe
+title: "Create probe (alpha)"
+sidebar_label: "Create probe (alpha)"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerStronglyConsistentExtension from "@site/src/mdx/MarkerStronglyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Create probe (alpha)"} <MarkerAddedInVersion version="8.11" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/probes"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerStronglyConsistentExtension />
+
+Asks a worker a short question and waits for its answer in the same request.
+
+The probe is routed on `probeId`: a worker that polls for this probe ID with
+`POST /v2/probes/activation` collects it and answers with
+`POST /v2/probes/{probeKey}/answer`. The engine evaluates `input` when the probe is
+created and injects the values of the secrets it references before a worker collects it.
+
+The probe ends at its deadline, `requestTimeout` after the gateway received the request.
+Wait at least `requestTimeout` plus one second for the HTTP response, so that you get the
+reason the probe ended instead of a client-side timeout. With `requestTimeout` absent or
+`0`, the deadline uses the cluster's request timeout, capped at 30 seconds.
+
+:::note
+This endpoint is an [alpha feature](/components/early-access/alpha/alpha-features.md) and may be subject to change
+in future releases.
+:::
+
+<MarkerRequiredPermissions
+  permissions={[
+    { resourceType: "PROBE", permissionType: "CREATE" },
+    {
+      dynamic: true,
+      note: "SECRET:READ on each secret that the input references.",
+    },
+  ]}
+/>
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails parameters={undefined}></ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{
+    required: true,
+    content: {
+      "application/json": {
+        schema: {
+          type: "object",
+          properties: {
+            probeId: {
+              allOf: [
+                {
+                  description:
+                    "The ID of a probe, as its worker registered it: 1 to 256 characters, without whitespace,\nand not `*`. The engine matches it to the probe IDs of polling workers by exact equality.\n",
+                  type: "string",
+                  format: "ProbeId",
+                  example: "validate-configuration/io.camunda:aws-credential:1",
+                  title: "ProbeId",
+                },
+              ],
+              description:
+                "The probe ID, as the worker registered it: 1 to 256 characters, without whitespace, and\nnot `*`. The engine matches it to the probe IDs of polling workers by exact equality.\n",
+            },
+            input: {
+              description:
+                "A FEEL expression that evaluates to a context: the question for the worker, whose shape\nthe worker of the probe ID defines. References to `camunda.vars` and\n`camunda.secrets` follow the rules of input mappings.\n",
+              type: "string",
+              minLength: 1,
+              example:
+                '={region: "eu-west-1", accessKey: camunda.secrets.awsKey}',
+            },
+            tenantId: {
+              allOf: [
+                {
+                  example: "customer-service",
+                  description: "The unique identifier of the tenant.",
+                  format: "TenantId",
+                  type: "string",
+                  title: "TenantId",
+                },
+              ],
+              description:
+                "The tenant of the probe. Required with multi-tenancy.",
+            },
+            requestTimeout: {
+              description:
+                "How long to wait for an answer, in milliseconds, from 0 to 30000. With `0` or absent,\nthe cluster's request timeout is used, capped at 30000.\n",
+              type: "integer",
+              format: "int64",
+              minimum: 0,
+              maximum: 30000,
+              example: 10000,
+            },
+          },
+          required: ["probeId", "input"],
+          title: "ProbeCreationRequest",
+        },
+      },
+    },
+  }}
+></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description:
+        "A worker answered. The body is one of three shapes, chosen by `outcome`: `OK` with the\nworker's `data`, `UNSUPPORTED`, or `ERROR` with a `message`.\n",
+      content: {
+        "application/json": {
+          schema: {
+            description:
+              "The answer of the worker, one of three shapes chosen by `outcome`.\n",
+            discriminator: {
+              propertyName: "outcome",
+              mapping: {
+                OK: {
+                  type: "object",
+                  title: "OK probe result",
+                  description: "The worker produced an answer.",
+                  required: ["outcome", "worker", "data"],
+                  properties: {
+                    outcome: {
+                      description: "The outcome of the probe, `OK`.",
+                      type: "string",
+                      example: "OK",
+                    },
+                    worker: {
+                      description: "The name of the worker that answered.",
+                      type: "string",
+                      example: "connectors-runtime",
+                    },
+                    data: {
+                      description:
+                        "The answer, whose shape the worker of the probe ID defines.",
+                      type: "object",
+                      additionalProperties: true,
+                    },
+                  },
+                },
+                UNSUPPORTED: {
+                  type: "object",
+                  title: "Unsupported probe result",
+                  description: "The worker does not support this probe.",
+                  required: ["outcome", "worker"],
+                  properties: {
+                    outcome: {
+                      description: "The outcome of the probe, `UNSUPPORTED`.",
+                      type: "string",
+                      example: "UNSUPPORTED",
+                    },
+                    worker: {
+                      description: "The name of the worker that answered.",
+                      type: "string",
+                      example: "connectors-runtime",
+                    },
+                  },
+                },
+                ERROR: {
+                  type: "object",
+                  title: "Error probe result",
+                  description: "The worker failed to produce an answer.",
+                  required: ["outcome", "worker", "message"],
+                  properties: {
+                    outcome: {
+                      description: "The outcome of the probe, `ERROR`.",
+                      type: "string",
+                      example: "ERROR",
+                    },
+                    worker: {
+                      description: "The name of the worker that answered.",
+                      type: "string",
+                      example: "connectors-runtime",
+                    },
+                    message: {
+                      description:
+                        "Why the worker failed, at most 500 characters.",
+                      type: "string",
+                      maxLength: 500,
+                    },
+                  },
+                },
+              },
+            },
+            oneOf: [
+              {
+                type: "object",
+                title: "OK probe result",
+                description: "The worker produced an answer.",
+                required: ["outcome", "worker", "data"],
+                properties: {
+                  outcome: {
+                    description: "The outcome of the probe, `OK`.",
+                    type: "string",
+                    example: "OK",
+                  },
+                  worker: {
+                    description: "The name of the worker that answered.",
+                    type: "string",
+                    example: "connectors-runtime",
+                  },
+                  data: {
+                    description:
+                      "The answer, whose shape the worker of the probe ID defines.",
+                    type: "object",
+                    additionalProperties: true,
+                  },
+                },
+              },
+              {
+                type: "object",
+                title: "Unsupported probe result",
+                description: "The worker does not support this probe.",
+                required: ["outcome", "worker"],
+                properties: {
+                  outcome: {
+                    description: "The outcome of the probe, `UNSUPPORTED`.",
+                    type: "string",
+                    example: "UNSUPPORTED",
+                  },
+                  worker: {
+                    description: "The name of the worker that answered.",
+                    type: "string",
+                    example: "connectors-runtime",
+                  },
+                },
+              },
+              {
+                type: "object",
+                title: "Error probe result",
+                description: "The worker failed to produce an answer.",
+                required: ["outcome", "worker", "message"],
+                properties: {
+                  outcome: {
+                    description: "The outcome of the probe, `ERROR`.",
+                    type: "string",
+                    example: "ERROR",
+                  },
+                  worker: {
+                    description: "The name of the worker that answered.",
+                    type: "string",
+                    example: "connectors-runtime",
+                  },
+                  message: {
+                    description:
+                      "Why the worker failed, at most 500 characters.",
+                    type: "string",
+                    maxLength: 500,
+                  },
+                },
+              },
+            ],
+            title: "ProbeResult",
+          },
+        },
+      },
+    },
+    "400": {
+      description:
+        "The request is invalid, or the probe ended because of its secrets.\n\nThe title of the problem tells the two apart:\n- `INVALID_ARGUMENT`: the body is invalid, for example a blank input, a probe ID that is\n  not valid, a `requestTimeout` out of range, or an input that is not a valid\n  expression or does not evaluate to a context.\n- `SECRET_RESOLUTION_ERROR`: a secret that the input references could not be resolved,\n  or its value could not be injected into the input.\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          examples: {
+            invalidArgument: {
+              value: {
+                type: "about:blank",
+                title: "INVALID_ARGUMENT",
+                status: 400,
+                detail:
+                  "Expected a request timeout between 0 and 30000 ms, but it was 60000.",
+                instance: "/v2/probes",
+              },
+            },
+            secretResolutionError: {
+              value: {
+                type: "about:blank",
+                title: "SECRET_RESOLUTION_ERROR",
+                status: 400,
+                detail:
+                  "Failed to resolve secret 'awsKey' from the configured secret store.",
+                instance: "/v2/probes",
+              },
+            },
+          },
+        },
+      },
+    },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "403": {
+      description: "Forbidden. The request is not allowed.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "404": {
+      description:
+        "No worker collected the probe before its deadline: no worker polls this probe ID, or\nthe workers that poll it lack the `ANSWER` permission on it. The title is `NO_WORKER`.\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          examples: {
+            noWorker: {
+              value: {
+                type: "about:blank",
+                title: "NO_WORKER",
+                status: 404,
+                detail:
+                  "No worker for 'validate-configuration/io.camunda:aws-credential:1' collected the probe within 10000 ms. Check that a worker polls this probe ID and holds PROBE:ANSWER on it, then retry.\n",
+                instance: "/v2/probes",
+              },
+            },
+          },
+        },
+      },
+    },
+    "413": {
+      description:
+        "The request is too large to be written to the log. The title is `PAYLOAD_TOO_LARGE`.\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "503": {
+      description:
+        "The service is currently unavailable. This may happen only on some requests where the system creates backpressure to prevent the server's compute resources from being exhausted, avoiding more severe failures. In this case, the title of the error object contains `RESOURCE_EXHAUSTED`. Clients are recommended to eventually retry those requests after a backoff period. You can learn more about the backpressure mechanism here: https://docs.camunda.io/docs/components/zeebe/technical-concepts/internal-processing/#handling-backpressure .\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "504": {
+      description:
+        "The probe got no answer in time.\n\nThe title of the problem tells why:\n- `WORKER_DID_NOT_ANSWER`: a worker collected the probe but did not answer before its\n  deadline.\n- `SECRET_RESOLUTION_TIMEOUT`: the probe still waited for the values of its secrets at\n  its deadline.\n- `DEADLINE_EXCEEDED`: the gateway timed out before the engine answered, for example\n  after a leader change.\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          examples: {
+            workerDidNotAnswer: {
+              value: {
+                type: "about:blank",
+                title: "WORKER_DID_NOT_ANSWER",
+                status: 504,
+                detail:
+                  "The worker 'connectors-runtime' collected the probe but did not answer within 10000 ms.\n",
+                instance: "/v2/probes",
+              },
+            },
+            secretResolutionTimeout: {
+              value: {
+                type: "about:blank",
+                title: "SECRET_RESOLUTION_TIMEOUT",
+                status: 504,
+                detail:
+                  "The secrets of the probe were not resolved within 10000 ms.",
+                instance: "/v2/probes",
+              },
+            },
+            deadlineExceeded: {
+              value: {
+                type: "about:blank",
+                title: "DEADLINE_EXCEEDED",
+                status: 504,
+                detail:
+                  "Expected to handle request, but request timed out between gateway and broker",
+                instance: "/v2/probes",
+              },
+            },
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

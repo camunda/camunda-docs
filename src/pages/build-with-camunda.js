@@ -661,7 +661,7 @@ function BuildWithCamunda() {
           <section className={styles.cliBasics} id="cli-reference">
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>
-                Essential Camunda CLI commands
+                Essential Camunda 8 CLI commands
               </h2>
             </div>
             <p className={styles.optionalNote}>
@@ -674,33 +674,45 @@ function BuildWithCamunda() {
             <div className={styles.commandGrid}>
               <div className={styles.commandCard}>
                 <h4>Manage your clusters</h4>
-                <TerminalWindow title="Terminal">
-                  {`$ c8ctl cluster start ${CAMUNDA_RUN_STABLE_MINOR}
-$ c8ctl cluster stop`}
+                <TerminalWindow
+                  title="Terminal"
+                  trackingTitle="manage_clusters"
+                >
+                  {`$ c8 cluster start ${CAMUNDA_RUN_STABLE_MINOR}
+$ c8 cluster stop`}
                 </TerminalWindow>
               </div>
               <div className={styles.commandCard}>
                 <h4>Deploy and start processes</h4>
-                <TerminalWindow title="Terminal">
-                  {`$ c8ctl deploy ./rocket-launch.bpmn plot-destination.dmn
+                <TerminalWindow
+                  title="Terminal"
+                  trackingTitle="deploy_and_start_processes"
+                >
+                  {`$ c8 deploy ./rocket-launch.bpmn plot-destination.dmn
 # Save {"missionName": "Odyssey", "fuelLevel": 95} as variables.json
-$ c8ctl create pi --id=rocket-launch --variables=@variables.json`}
+$ c8 create pi --id=rocket-launch --variables=@variables.json`}
                 </TerminalWindow>
               </div>
               <div className={styles.commandCard}>
                 <h4>Inspect process instances</h4>
-                <TerminalWindow title="Terminal">
-                  {`$ c8ctl search pi --id=rocket-launch
-$ c8ctl get pi <process-instance-key> --variables
-$ c8ctl search vars --name=missionResult`}
+                <TerminalWindow
+                  title="Terminal"
+                  trackingTitle="inspect_process_instances"
+                >
+                  {`$ c8 search pi --id=rocket-launch
+$ c8 get pi <process-instance-key> --variables
+$ c8 search vars --name=missionResult`}
                 </TerminalWindow>
               </div>
               <div className={styles.commandCard}>
                 <h4>Monitor and debug</h4>
-                <TerminalWindow title="Terminal">
-                  {`$ c8ctl list inc --state=ACTIVE
-$ c8ctl get inc <incident-key>
-$ c8ctl resolve inc <incident-key>`}
+                <TerminalWindow
+                  title="Terminal"
+                  trackingTitle="monitor_and_debug"
+                >
+                  {`$ c8 list inc --state=ACTIVE
+$ c8 get inc <incident-key>
+$ c8 resolve inc <incident-key>`}
                 </TerminalWindow>
               </div>
             </div>
@@ -709,8 +721,8 @@ $ c8ctl resolve inc <incident-key>`}
               className={styles.cliLearnMore}
               style={{ marginTop: "2.5rem", textAlign: "center" }}
             >
-              See the <Link to={cliGuideUrl}>Camunda CLI documentation</Link> to
-              learn more about managing Camunda directly from the terminal.
+              See the <Link to={cliGuideUrl}>Camunda 8 CLI documentation</Link>{" "}
+              to learn more about managing Camunda directly from the terminal.
             </p>
           </section>
 
@@ -754,7 +766,7 @@ $ c8ctl resolve inc <incident-key>`}
                 </svg>
                 <span>
                   This optional section builds on setup. You do not need to
-                  repeat steps that <code>c8ctl setup</code> completed, such as
+                  repeat steps that <code>c8 setup</code> completed, such as
                   starting a cluster for example.
                 </span>
               </p>
@@ -763,7 +775,7 @@ $ c8ctl resolve inc <incident-key>`}
                 <strong>Cluster MCP server</strong>, setup installed the skills
                 and connected the supported AI coding assistants on your
                 machine. You don't need to repeat that configuration. Otherwise,
-                use c8ctl to install the skills and connect your AI coding
+                use the CLI to install the skills and connect your AI coding
                 assistant.
               </p>
               <div className={styles.aiGrid}>
@@ -772,19 +784,25 @@ $ c8ctl resolve inc <incident-key>`}
                     Install Camunda Skills
                   </h4>
                   <p>
-                    c8ctl installs or updates the skills for the supported AI
+                    The CLI installs or updates the skills for the supported AI
                     coding assistants on your machine. It requires GitHub CLI
                     2.95 or later.
                   </p>
-                  <TerminalWindow title="Terminal">
-                    {`$ c8ctl skills install
-$ c8ctl skills list`}
+                  <TerminalWindow
+                    title="Terminal"
+                    trackingTitle="install_camunda_skills"
+                  >
+                    {`$ c8 skills install
+$ c8 skills list`}
                   </TerminalWindow>
                   <p className={styles.aiAlternative}>
-                    If c8ctl is not available, install the same skills as a
+                    If the CLI is not available, install the same skills as a
                     Claude Code plugin:
                   </p>
-                  <TerminalWindow title="Claude Code">
+                  <TerminalWindow
+                    title="Claude Code"
+                    trackingTitle="install_skills_with_claude_code"
+                  >
                     {`$ claude plugin marketplace add camunda/skills
 $ claude plugin install camunda-skills@camunda-skills`}
                   </TerminalWindow>
@@ -811,15 +829,21 @@ $ claude plugin install camunda-skills@camunda-skills`}
                     supported AI coding assistants. The Docs server asks you to
                     sign in on first use.
                   </p>
-                  <TerminalWindow title="Terminal">
-                    {`$ c8ctl mcp install --docs --orchestration
-$ c8ctl mcp list`}
+                  <TerminalWindow
+                    title="Terminal"
+                    trackingTitle="connect_ai_assistant_via_mcp"
+                  >
+                    {`$ c8 mcp install --docs --orchestration
+$ c8 mcp list`}
                   </TerminalWindow>
                   <p className={styles.aiAlternative}>
-                    If c8ctl is not available, add the servers manually in VS
+                    If the CLI is not available, add the servers manually in VS
                     Code:
                   </p>
-                  <TerminalWindow title="mcp.json">
+                  <TerminalWindow
+                    title="mcp.json"
+                    trackingTitle="configure_mcp_manually"
+                  >
                     {`{
   "servers": {
     // Locally running Camunda 8 Run instance
@@ -1008,9 +1032,9 @@ $ c8ctl mcp list`}
                 Production deployment options
               </h2>
               <p className={styles.sectionSub}>
-                Use these guides for production. <code>c8ctl setup</code>{" "}
-                creates a local development environment; it doesn't provision
-                production infrastructure.
+                Use these guides for production. <code>c8 setup</code> creates a
+                local development environment; it doesn't provision production
+                infrastructure.
               </p>
             </div>
             <div className={styles.deployGrid}>

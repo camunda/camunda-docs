@@ -247,7 +247,7 @@ It is recommended to monitor the disk space usage and adjust the disk size or de
 
 ### LSN replication monitoring
 
-The exporter monitors the replication lag to the secondary databases based on the Log Sequence Number (LSN) of the last
+The exporter monitors the replication lag to the secondary databases based on the log sequence number (LSN) of the last
 exported record. Only when an RDBMS redo log segment is replicated to a minimum quorum of secondary databases, the
 exporter will acknowledge the records in the logstream.
 

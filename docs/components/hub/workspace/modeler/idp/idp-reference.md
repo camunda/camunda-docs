@@ -132,9 +132,9 @@ Text extraction engines determine how text is extracted from your documents befo
 The available extraction engines depend on the configuration of your environment's cluster and the cloud provider selected for your document extraction template. For example, AWS Textract is only available when using the AWS provider, while ABBYY Vantage is available across all providers once its connector secrets are configured. See [configuring IDP](idp-configuration.md) for setup details.
 :::
 
-## Optical Character Recognition (OCR) {#ocr}
+## Optical character recognition (OCR) {#ocr}
 
-Optical Character Recognition (OCR) technology is used by several [text extraction engines](#extraction-engines) to detect and extract text and layout from scanned or digital documents.
+Optical character recognition (OCR) technology is used by several [text extraction engines](#extraction-engines) to detect and extract text and layout from scanned or digital documents.
 
 You can use the following OCR-based extraction engines:
 
