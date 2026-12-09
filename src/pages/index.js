@@ -4,88 +4,15 @@ import Layout from "@theme/Layout";
 import Link from "@docusaurus/Link";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import useBaseUrl from "@docusaurus/useBaseUrl";
-import styles from "./styles.module.css";
 import heroStyles from "./home-hero.module.css";
 import CopyPromptButton, {
   AGENT_PROMPT,
 } from "../components/BuildWithCamundaOnboarding/CopyPromptButton";
+import BrowseProducts from "../components/BrowseProducts";
+import WhatsNewVersion from "../components/WhatsNewVersion";
 import { HeroCards } from "../components/LandingHero";
 import { getStartedAgentOverlay } from "../../docs/guides/react-components/_hero-data";
 import heroBg from "../../static/img/home-hero-bg.webp";
-import iconBuildWithAi from "../../docs/components/assets/icon-agentic.png";
-
-const features = [
-  {
-    title: "Get started",
-    imageUrl: "img/home-get-started.png",
-    url: "/docs/guides",
-    description:
-      "New to Camunda 8? Create an account and start modeling your first process.",
-  },
-  {
-    title: "Agentic orchestration",
-    imageUrl: iconBuildWithAi,
-    url: "/docs/components/agentic-orchestration/overview/",
-    description: "Orchestrate agents, people, and systems in one process.",
-  },
-  {
-    title: "Using Camunda",
-    imageUrl: "img/home-components.png",
-    url: "/docs/components/",
-    description:
-      "Learn how to use Camunda 8 components, features, and integrations.",
-  },
-  {
-    title: "Self-Managed",
-    imageUrl: "img/home-self-managed.png",
-    url: "/docs/self-managed/about-self-managed/",
-    description:
-      "Set up and host Camunda 8 yourself instead of using Camunda 8 SaaS.",
-  },
-  {
-    title: "APIs & tools",
-    imageUrl: "img/home-apis.png",
-    url: "/docs/apis-tools/working-with-apis-tools/",
-    description:
-      "Explore Zeebe client libraries, Camunda component APIs, and SDKs.",
-  },
-  {
-    title: "Reference",
-    imageUrl: "img/home-reference.png",
-    url: "/docs/reference/",
-    description:
-      "Release notes, announcements, supported environments, licenses, and more.",
-  },
-];
-
-function Feature({ imageUrl, url, title, description }) {
-  const imgUrl = useBaseUrl(imageUrl);
-  return (
-    <div
-      className={clsx(
-        "col component-block",
-        styles.features,
-        styles.featuresSection
-      )}
-    >
-      <Link
-        to={useBaseUrl(url)}
-        title={title}
-        className={clsx(styles.featuresLink)}
-      >
-        {imgUrl && (
-          <div className="text--center">
-            <img className={styles.featuresImage} src={imgUrl} alt={title} />
-          </div>
-        )}
-        <h3 className={clsx("text--center", styles.featuresTitle)}>{title}</h3>
-        <p className={clsx("text--center", styles.featuresDescription)}>
-          {description}
-        </p>
-      </Link>
-    </div>
-  );
-}
 
 const search_agentic_url =
   "/docs/components/agentic-orchestration/agentic-orchestration-overview/";
@@ -423,7 +350,7 @@ function StartBuildingCard() {
         />
         <LegalNote />
         <div className={heroStyles.actions}>
-          <Link className={heroStyles.button} to={buildUrl}>
+          <Link className={heroStyles.button} to={`${buildUrl}#self-managed`}>
             Start building
           </Link>
           <Link className={heroStyles.textLink} to={c8ctlUrl}>
@@ -566,67 +493,8 @@ function Home() {
         </div>
       </header>
       <main>
-        {features && features.length > 0 && (
-          <section className={(styles.features, styles.featuresBlock)}>
-            <div className="container">
-              <div className={styles.featuresGrid}>
-                {features.map((props, idx) => (
-                  <Feature key={idx} {...props} />
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-        <div className={clsx("hero hero--secondary", styles.heroBanner)}>
-          <div className="container">
-            <h2 className="hero__title">What's new</h2>
-            <p className="hero__subtitle">
-              Check out some of our latest features
-            </p>
-            <div className={styles.buttons}>
-              <Link
-                className={clsx(
-                  "button button--outline button--secondary button--lg button--hero get-started-use-case",
-                  styles.getStarted
-                )}
-                to={useBaseUrl(search_agentic_url)}
-              >
-                Agentic Orchestration
-              </Link>
-              <Link
-                className={clsx(
-                  "button button--outline button--secondary button--lg button--hero get-started-use-case get-started-use-case-2",
-                  styles.getStarted
-                )}
-                to={useBaseUrl(
-                  "docs/reference/announcements-release-notes/8100/whats-new-in-810/"
-                )}
-              >
-                What's new in 8.10
-              </Link>
-              <Link
-                className={clsx(
-                  "button button--outline button--secondary button--lg button--hero get-started-use-case get-started-use-case-2",
-                  styles.getStarted
-                )}
-                to={useBaseUrl(
-                  "docs/reference/announcements-release-notes/8100/8100-release-notes/"
-                )}
-              >
-                8.10 release notes
-              </Link>
-              <Link
-                className={clsx(
-                  "button button--outline button--secondary button--lg button--hero get-started-use-case get-started-use-case-2",
-                  styles.getStarted
-                )}
-                to={useBaseUrl("docs/apis-tools/java-client/getting-started/")}
-              >
-                Java client
-              </Link>
-            </div>
-          </div>
-        </div>
+        <BrowseProducts />
+        <WhatsNewVersion />
       </main>
     </Layout>
   );

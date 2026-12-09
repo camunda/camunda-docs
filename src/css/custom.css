@@ -449,6 +449,64 @@ a {
 [data-theme="dark"] .hero__subtitle {
   color: #f4f4f4;
 }
+/* Light mode: footer uses the site background instead of black, with the
+   text colors from camunda.com (#1b1b1b titles, #5c5c5a links). The footer
+   logo and social icons are white SVGs, so they are inverted to dark. */
+:root:not([data-theme="dark"]) .footer--dark {
+  --ifm-footer-background-color: var(--ifm-background-color);
+  --ifm-footer-title-color: #1b1b1b;
+  --ifm-footer-link-color: #5c5c5a;
+  --ifm-footer-color: #5c5c5a;
+  background-color: var(--ifm-background-color);
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+  padding-top: 40px;
+}
+:root:not([data-theme="dark"]) .footer--dark .footer__link-item:hover {
+  color: #1b1b1b;
+}
+.footer {
+  font-size: 0.875rem;
+}
+.footer {
+  padding-bottom: 3rem;
+}
+.footer__brand-text,
+.footer__brand-copyright {
+  margin: 0.75rem 0 0;
+  color: var(--ifm-footer-link-color);
+}
+.footer__brand-text {
+  font-weight: 500;
+}
+.footer__brand-link {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+}
+.footer__brand-link a {
+  color: var(--ifm-footer-link-color);
+  text-decoration: underline;
+}
+.footer__brand-link a:hover {
+  color: var(--ifm-footer-title-color);
+}
+.footer__brand-copyright {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+}
+.footer__logo-link {
+  display: inline-block;
+}
+.footer__logo-link .footer__logo {
+  display: block;
+  height: 32px;
+  width: auto;
+  margin: 0;
+}
+:root:not([data-theme="dark"]) .footer--dark .footer__logo,
+:root:not([data-theme="dark"]) .footer--dark .footer-logos {
+  filter: invert(1);
+}
+
 [data-theme="dark"] .footer--dark {
   background-color: var(--ifm-background-color);
   border-top: 1px solid #323232;

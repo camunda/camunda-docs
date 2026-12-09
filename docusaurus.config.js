@@ -792,17 +792,21 @@ module.exports = {
     },
     footer: {
       style: "dark",
-      logo: {
-        alt: "Camunda.com",
-        src: "img/logo-light.svg",
-        href: "https://camunda.com",
-      },
       links: [
+        {
+          // Logo, product name and copyright as the first of five columns
+          // (instead of the default logo and copyright below the links).
+          items: [
+            {
+              html: `<a href="https://camunda.com" target="_blank" rel="noreferrer noopener" class="footer__logo-link"><img src="/img/logo-light.svg" alt="Camunda.com" class="footer__logo" /></a><p class="footer__brand-text">Camunda 8 docs</p><p class="footer__brand-link"><a href="https://docs.camunda.org/" target="_blank" rel="noreferrer noopener">Looking for Camunda 7 docs?</a></p><p class="footer__brand-copyright">Copyright © ${new Date().getFullYear()} Camunda</p>`,
+            },
+          ],
+        },
         {
           title: "About",
           items: [
             {
-              label: "Try free",
+              label: "Start building",
               to: "/build-with-camunda",
             },
             {
@@ -816,10 +820,14 @@ module.exports = {
           ],
         },
         {
-          title: "Community",
+          title: "Learn",
           items: [
             {
               html: `<a href="https://github.com/camunda" target="_blank" rel="noreferrer noopener"><img src= "/img/github-mark-white.svg" alt="Camunda on GitHub" class="footer-logos" /></a> <a href="https://www.youtube.com/@CamundaTeam" target="_blank" rel="noreferrer noopener"><img src= "/img/youtube.svg" alt="Camunda on YouTube" class="footer-logos" /></a>`,
+            },
+            {
+              label: "Academy",
+              href: "https://academy.camunda.com/",
             },
             {
               label: "Forum",
@@ -881,7 +889,6 @@ module.exports = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Camunda`,
     },
     algolia: {
       // These keys are for our new standalone algolia instance!
