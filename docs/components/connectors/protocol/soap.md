@@ -2,135 +2,126 @@
 id: soap
 title: SOAP connector
 sidebar_label: SOAP
-description: The SOAP connector allows you to connect your BPMN process with SOAP services.
+description: Send requests to SOAP web service endpoints from your BPMN process, with optional WS-Security authentication.
 ---
+
+import OutboundConnectorBasics from '../../../components/react-components/\_connector-outbound-basics.md'
+import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
+
+Use the SOAP connector to send requests to SOAP web service endpoints from your BPMN process.
 
 :::note
 The **SOAP connector** is only supported by Self-Managed and Hybrid Camunda 8 instances.
 :::
 
-**Simple Object Access Protocol (SOAP)** is a messaging protocol specification for exchanging structured
-information in the implementation of web services in computer networks.
+## About this connector
 
-The **SOAP connector** allows you to interact with [SOAP](https://www.w3.org/TR/soap/) service endpoints
-from your BPMN process.
+[Simple Object Access Protocol (SOAP)](https://www.w3.org/TR/soap/) is a messaging protocol specification for exchanging structured information in web services.
+
+The SOAP connector sends a request to a SOAP service endpoint and returns the response as JSON. It supports SOAP versions 1.1 and 1.2, WS-Security authentication, and request bodies defined as XML compatible JSON or as an XML template.
+
+For example, use this connector to call a legacy enterprise web service from a service task and map the result into process variables.
 
 ## Prerequisites
 
-To use the **SOAP connector**, ensure you have an active SOAP service.
+To use the **SOAP connector**, ensure you have an active SOAP service and its URL.
 
-## Create a SOAP connector task
+<OutboundConnectorBasics />
 
-import ConnectorTask from '../../../components/react-components/connector-task.md'
+## Configuration
 
-<ConnectorTask/>
+### Connection
 
-## Connection
+| Property    | Type   | Required | Description                     | Example                                       |
+| ----------- | ------ | -------- | ------------------------------- | --------------------------------------------- |
+| Service URL | String | Yes      | The URL where the service runs. | `https://myservice.com/service/MyService.wso` |
 
-Enter your SOAP service URL in the field **Service URL**, for example `https://myservice.com/service/MyService.wso`.
+### Authentication
 
-## Authentication
+Select how the connector authenticates with the SOAP service.
 
-Select the authentication type from the **Authentication** dropdown.
+| Property        | Type          | Required | Description                                                                                                                                                                                                                          | Example |
+| --------------- | ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| SOAP credential | Configuration | No       | A reusable SOAP credential. When you select one, the inline authentication properties are hidden and the credential is used. Learn more about [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |         |
+| Authentication  | Dropdown      | Yes      | The authentication type: **None**, **WSS username token**, or **WSS signature**. Use **None** if the SOAP service does not require authentication. Shown when no **SOAP credential** is selected.                                    |         |
 
-### None
+#### WSS username token
 
-Use **None** if the SOAP service does not require authentication.
+Select **WSS username token** when the SOAP endpoint requires the [username token extension](https://docs.oasis-open.org/wss/v1.1/wss-v1.1-spec-pr-UsernameTokenProfile-01.htm#_Toc104276211).
 
-### WSS username token
-
-Use **WSS username token** in the **Authentication** dropdown when the requested SOAP endpoint requires
-[username token extension](https://docs.oasis-open.org/wss/v1.1/wss-v1.1-spec-pr-UsernameTokenProfile-01.htm#_Toc104276211).
-
-Enter **Username**, **Password**, and indicate if the password is encoded.
+| Property | Type     | Required | Description                                         | Example |
+| -------- | -------- | -------- | --------------------------------------------------- | ------- |
+| Username | String   | Yes      | The username to authenticate with.                  |         |
+| Password | String   | Yes      | The password to authenticate with.                  |         |
+| Encoded  | Dropdown | Yes      | Whether the password is encoded: **Yes** or **No**. |         |
 
 :::note
 The **SOAP connector** currently supports only `SHA-1` password encoding.
 :::
 
-### WSS signature
+#### WSS signature
 
-Use the **WSS signature** in the **Authentication** dropdown when the requested SOAP endpoint requires a message to be
-cryptographically signed with a [signature](http://docs.oasis-open.org/wss-m/wss/v1.1.1/cs01/wss-SOAPMessageSecurity-v1.1.1-cs01.html#_Toc307407954).
+Select **WSS signature** when the SOAP endpoint requires the message to be cryptographically signed with a [signature](http://docs.oasis-open.org/wss-m/wss/v1.1.1/cs01/wss-SOAPMessageSecurity-v1.1.1-cs01.html#_Toc307407954). Enter all necessary properties according to your service specification.
 
-Enter all necessary fields according to your service specification:
+| Property                     | Type     | Required | Description                                                                                                                                                                                             | Example |
+| ---------------------------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Certificate type             | Dropdown | Yes      | Where the certificate is obtained from: **Single certificate** or **Keystore certificate**.                                                                                                             |         |
+| Certificate                  | String   | Yes      | For **Single certificate**: the X.509 certificate used to sign the request.                                                                                                                             |         |
+| Private key                  | String   | Yes      | For **Single certificate**: the private key for the certificate.                                                                                                                                        |         |
+| Keystore location            | String   | Yes      | For **Keystore certificate**: the path to the keystore file. The keystore file must be mounted to the connector container on this path.                                                                 |         |
+| Keystore password            | String   | Yes      | For **Keystore certificate**: the password of the keystore.                                                                                                                                             |         |
+| Certificate alias            | String   | Yes      | For **Keystore certificate**: the alias of the certificate in the keystore that is used to sign the SOAP message.                                                                                       |         |
+| Certificate password         | String   | Yes      | For **Keystore certificate**: the password of the certificate.                                                                                                                                          |         |
+| Signature algorithm          | String   | No       | Fully qualified name of an alternative signature algorithm. If empty, the default of the underlying WSS4J library applies.                                                                              |         |
+| Digest algorithm             | String   | No       | Fully qualified name of an alternative digest algorithm. If empty, the default of the underlying WSS4J library applies.                                                                                 |         |
+| Timestamp timeout in seconds | Number   | No       | If set, adds a timestamp to the SOAP header that is valid for the given number of seconds.                                                                                                              |         |
+| Signature parts              | String   | No       | Array of signature parts, each with a namespace and a local name, that defines which parts of the SOAP message are signed. If empty, the default signature parts of the underlying WSS4J library apply. |         |
 
-| Field                            | Description                                                                                                                                                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Certificate type**             | From where the certificate is obtained: **Single certificate** or **Keystore certificate**.                                                                                                                        |
-| **Certificate**                  | For **Single certificate**: the X.509 certificate to use to sign the request.                                                                                                                                      |
-| **Private key**                  | For **Single certificate**: the private key for the certificate.                                                                                                                                                   |
-| **Keystore location**            | For **Keystore certificate**: the path to the keystore file. The keystore file must be mounted to the connector container on this path.                                                                            |
-| **Keystore password**            | For **Keystore certificate**: the password of the keystore.                                                                                                                                                        |
-| **Certificate alias**            | For **Keystore certificate**: the alias of the certificate in the keystore that is used to sign the SOAP message.                                                                                                  |
-| **Certificate password**         | For **Keystore certificate**: the password of the certificate.                                                                                                                                                     |
-| **Signature algorithm**          | (Optional) Fully qualified name of an alternative signature algorithm. If empty, the default of the underlying WSS4J library applies.                                                                              |
-| **Digest algorithm**             | (Optional) Fully qualified name of an alternative digest algorithm. If empty, the default of the underlying WSS4J library applies.                                                                                 |
-| **Timestamp timeout in seconds** | (Optional) If set, adds a timestamp to the SOAP header that is valid for the given number of seconds.                                                                                                              |
-| **Signature parts**              | (Optional) Array of signature parts, each with a namespace and a local name, that defines which parts of the SOAP message are signed. If empty, the default signature parts of the underlying WSS4J library apply. |
+#### Use a reusable SOAP credential
 
-### Use a reusable SOAP credential
-
-Instead of configuring authentication on the task, you can select a reusable credential in the **SOAP credential** field. When you select a credential, the inline authentication fields are hidden and the credential is used. Learn more about [using credentials](/components/connectors/use-connectors/index.md#using-credentials).
-
-A SOAP credential can hold a **WSS username token** or a **WSS signature** with a single certificate. The following options are only available inline:
+Instead of configuring authentication on the task, select a reusable credential in the **SOAP credential** property. A SOAP credential can hold a **WSS username token** or a **WSS signature** with a single certificate. The following options are only available inline:
 
 - **Keystore certificate**: The keystore points at a file mounted into the connector runtime.
 - **Signature parts**: A credential can't hold the list of signature parts, so the default signature parts of the underlying WSS4J library apply.
 
-## SOAP message
+### Timeout
 
-### SOAP version
+| Property                      | Type   | Required | Description                                                                                                                                                                              | Example |
+| ----------------------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Connection timeout in seconds | Number | No       | How long the connector waits to establish a connection with the SOAP service and to read its response. The default is 20 seconds. To wait indefinitely, set this to 0 or leave it empty. | `20`    |
 
-Select the desired version of the SOAP service.
+## Operations
 
-### SOAPAction HTTP header
+### Send a SOAP request
 
-Enter the SOAPAction HTTP header that will be used in the request. Leave this value blank if the SOAPAction HTTP header
-won't be used in your request. This field is only required by SOAP version 1.1.
+Sends a SOAP request with the configured header and body to the service URL.
 
-### SOAP header
+#### Input parameters
 
-From the dropdown, select whether the **SOAP header** is required, and if so, in which format you wish to provide it.
+| Property               | Type     | Required | Description                                                                                                                                       | Example                                                   |
+| ---------------------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| SOAP version           | Dropdown | Yes      | The version of the SOAP service: **1.1** or **1.2**.                                                                                              |                                                           |
+| SOAPAction HTTP header | String   | No       | The SOAPAction HTTP header used in the request. Only shown for SOAP version 1.1. Leave it empty if your request doesn't use this header.          |                                                           |
+| SOAP header            | Dropdown | Yes      | Whether the request has a SOAP header, and in which format you provide it: **Template**, **XML compatible JSON**, or **No SOAP header required**. |                                                           |
+| SOAP body              | Dropdown | Yes      | The format of the SOAP request body: **Template** or **XML compatible JSON**.                                                                     |                                                           |
+| Namespaces             | String   | No       | The namespaces declared on the SOAP envelope, as a FEEL context.                                                                                  | `={"camunda":"http://my.service.com/webservicesserver/"}` |
 
-### SOAP body
+When you select **Template** for the **SOAP header** or the **SOAP body**, the following properties are shown for that part.
 
-From the **SOAP body** dropdown, select whether you will provide the SOAP request body in a form of **Template**, or
-**XML compatible JSON**.
+| Property             | Type   | Required | Description                                               | Example                                                                                |
+| -------------------- | ------ | -------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| XML template         | Text   | Yes      | The template for the header or body in XML format.        | `<camunda:Param><camunda:ParamType>{{paramValue}}</camunda:ParamType></camunda:Param>` |
+| XML template context | String | Yes      | The context used to fill the template, as a FEEL context. | `={paramValue: 1234567890}`                                                            |
 
-#### Template
+When you select **XML compatible JSON** for the **SOAP header** or the **SOAP body**, the following property is shown for that part.
 
-When **Template** is chosen, enter the **XML template** value, for example `<camunda:Param><camunda:ParamType>{{paramValue}}</camunda:ParamType></camunda:Param>`.
+| Property        | Type   | Required | Description                                                 | Example                                                      |
+| --------------- | ------ | -------- | ----------------------------------------------------------- | ------------------------------------------------------------ |
+| JSON definition | String | Yes      | The definition of the header or body as a FEEL JSON object. | `={"camunda:Object01": {"camunda:Object02": myObjectValue}}` |
 
-Enter the **XML template context** value, for example `={paramValue: 1234567890}`, and enter the **Namespaces** value, for example `={"camunda":"http://my.service.com/webservicesserver/"}`.
+#### Output
 
-#### XML compatible JSON
-
-When **XML compatible JSON** is chosen, enter the **JSON definition**, for example
-
-```json
-= {
-  "camunda:Object01": {
-    "camunda:Object02": myObjectValue
-  }
-}
-```
-
-Enter the **Namespaces** value, for example `={"camunda":"http://my.service.com/webservicesserver/"}`.
-
-## Set the connection timeout
-
-**Connection timeout in seconds** sets how long the connector waits to establish a connection with the SOAP service and to read its response. The default value is 20 seconds. To wait indefinitely, set this value to 0 or leave it empty.
-
-## Output mapping
-
-### Result variable
-
-You can export a complete response from a SOAP call into a dedicated variable accessible anywhere in a process.
-To do so, input a variable name in the **Result variable** field. Use a unique name to avoid
-overwriting variables.
-
-A typical response may look like as follows:
+The connector returns the SOAP response as JSON. A typical response looks as follows:
 
 ```json
 {
@@ -147,34 +138,15 @@ A typical response may look like as follows:
 }
 ```
 
-### Result expression
-
-Additionally, you can choose to unpack the content of your `response` into multiple process variables using the **Result expression**, which is a [FEEL Context Expression](/components/modeler/feel/language-guide/feel-context-expressions.md).
-
-Given SOAP service response that looks like as follows:
-
-```json
-{
-  "Envelope": {
-    "Header": {
-      "MyHeader": "Header value"
-    },
-    "Body": {
-      "MyResponseObject": {
-        "MyResponseObjectField": "My result value"
-      }
-    }
-  }
-}
-```
-
-To extract the `MyResponseObjectField` value into its own variable, you can do:
+Use the **Result variable** property to store the complete response in a process variable, or the **Result expression** property to unpack it into multiple variables with a [FEEL context expression](/components/modeler/feel/language-guide/feel-context-expressions.md). For example, to extract the `MyResponseObjectField` value into its own variable:
 
 ```
 = {
     MyResponseObjectResult: response.Envelope.Body.MyResponseObject.MyResponseObjectField
 }
 ```
+
+<ErrorHandling />
 
 ## Usage examples
 
