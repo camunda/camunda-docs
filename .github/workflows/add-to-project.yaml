@@ -1,12 +1,18 @@
 name: add-to-project
 
 on:
-  pull_request_target:
+  # GitHub blocks pull_request_target in public repositories since 2 December 2026.
+  pull_request:
     types: [review_requested]
 
 jobs:
   sync-board:
-    if: github.event.requested_reviewer.login == 'christinaausley' || github.event.requested_reviewer.login == 'mesellings' || github.event.requested_team.name == 'Tech Writers'
+    # Pull requests from forks get no secrets, so the Vault login would fail for them.
+    if: >-
+      github.event.pull_request.head.repo.fork != true &&
+      (github.event.requested_reviewer.login == 'christinaausley' ||
+       github.event.requested_reviewer.login == 'mesellings' ||
+       github.event.requested_team.name == 'Tech Writers')
     runs-on: ubuntu-latest
     permissions:
       contents: read
