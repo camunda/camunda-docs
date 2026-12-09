@@ -155,6 +155,8 @@ paths:
         applications, or IDP applications, and any soft-deleted items in its
         subtree are removed as part of the deletion. This works in one step
         and does not require the workspace to be soft-deleted first.
+      x-cli:
+        command: [workspace, delete-permanently]
       x-added-in-version: "8.10"
       tags:
         - Workspace
