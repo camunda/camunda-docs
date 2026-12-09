@@ -73,7 +73,7 @@ Historical data can be leveraged via three possible mechanisms:
 
 ## Connecting custom business intelligence systems (BI), data warehouses (DWH), or monitoring solutions
 
-You might move data from the Camunda History to a decoupled system like a business intelligence (BI) solution, a Data Warehouse (DWH), some Data Lake, or an own monitoring solution, for example based on Prometheus.
+You might move data from the Camunda History to a decoupled system like a business intelligence (BI) solution, a data warehouse (DWH), some data lake, or an own monitoring solution, for example based on Prometheus.
 
 Leveraging typical BI system's **ETL** (extract, transform, and load) features allows you to optimize data structure for your reporting purposes (to _speed up_ report generation) or to combine generic process engine data with business entities (to allow for _more in-depth analysis_).
 
