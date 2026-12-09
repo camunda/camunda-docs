@@ -31,7 +31,7 @@ To use the **REST connector**, you need:
 - The credentials the API requires, such as an API key, a username and password, a bearer token, or OAuth 2.0 client details.
 
 :::note
-Use secrets to avoid exposing your credentials as plain text in the BPMN XML. Name each secret (for example, `REST_API_KEY_SECRET`) and reference it as `{{secrets.REST_API_KEY_SECRET}}`. See [managing secrets](/components/saas/clusters/manage-secrets.md).
+Use secrets to avoid exposing your credentials as plain text in the BPMN XML. Name each secret (for example, `REST_API_KEY_SECRET`) and reference it as `{{secrets.REST_API_KEY_SECRET}}`. See [managing secrets](/components/console/manage-clusters/manage-secrets.md).
 :::
 
 <OutboundConnectorBasics />
