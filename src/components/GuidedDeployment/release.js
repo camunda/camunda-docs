@@ -30,6 +30,8 @@ const { compatibility, pinOf, RELEASE_PATH } = require("./download");
 const ROOT = path.join(__dirname, "../../..");
 const PIN_FILE = path.join(__dirname, "release.pin.json");
 const STATIC_DIR = path.join(ROOT, "static", RELEASE_PATH);
+// A stalled download fails the build instead of holding the CI runner.
+const DOWNLOAD_TIMEOUT_MS = 60_000;
 
 /**
  * @typedef {import("./download").Pin} Pin
@@ -113,8 +115,17 @@ async function download(pin) {
   if (!url || url !== expected) {
     throw new Error(`not the manifest asset of the pinned release: ${url}`);
   }
-  const response = await fetch(url, { redirect: "follow" });
+  const response = await fetch(url, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+  });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  const length = Number(response.headers.get("content-length"));
+  if (length && length !== pin.manifest.size) {
+    throw new Error(
+      `${url}: ${length} bytes announced, the pin says ${pin.manifest.size}`
+    );
+  }
   return new Uint8Array(await response.arrayBuffer());
 }
 

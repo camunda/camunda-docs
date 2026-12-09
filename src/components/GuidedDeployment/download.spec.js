@@ -811,6 +811,28 @@ describe("the manifest in the build", () => {
       /not the manifest asset/
     );
   });
+
+  test("refuses a download whose announced size differs from the pin, and gives it a timeout", async () => {
+    const { pin } = await fixture({ tag: TAG });
+    const original = global.fetch;
+    const calls = [];
+    global.fetch = async (url, init) => {
+      calls.push({ url, init });
+      return new Response("x", {
+        headers: { "content-length": String(pin.manifest.size + 1) },
+      });
+    };
+    try {
+      await expect(release.download(pin)).rejects.toThrow(
+        /bytes announced, the pin says/
+      );
+    } finally {
+      global.fetch = original;
+    }
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(pin.manifest.url);
+    expect(calls[0].init.signal).toBeInstanceOf(AbortSignal);
+  });
 });
 
 describe("locks", () => {
