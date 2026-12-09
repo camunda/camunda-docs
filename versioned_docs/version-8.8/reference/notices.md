@@ -41,7 +41,7 @@ Search or filter security notices to find those that affect your components and 
 
 </NoticesFilter>
 
-## Notice 107
+## Notice 107: SSRF via schema location hints {#notice-107}
 
 ### Publication date
 
@@ -113,7 +113,7 @@ On Camunda 8 SaaS, the fix is in generations 8.7+gen46, 8.8+gen49, 8.9+gen31, an
 - Use network policies or egress filtering to block the Orchestration Cluster, Zeebe, Operate, Optimize, and Connectors from reaching internal services they don't need.
 - Require authentication on internal services, such as Elasticsearch and OpenSearch.
 
-## Notice 106
+## Notice 106: SQL injection in PostgreSQL driver {#notice-106}
 
 ### Publication date
 
@@ -196,7 +196,7 @@ This is a breaking change: after the upgrade, a connection that sets `ssl` to a 
 
 **Recommendation**: Upgrade to a release that contains the fix. If you can't upgrade yet, set `sslmode` explicitly, for example `sslmode=verify-full`, or use `ssl=true`.
 
-## Notice 105
+## Notice 105: Open credential validation route {#notice-105}
 
 ### Publication date
 
@@ -261,7 +261,7 @@ The fix will also be part of the next 8.11 alpha release.
 - `camunda/connectors` image and custom runtimes: affected versions have no setting that turns off the route. Block `/configurations/` in the ingress or reverse proxy in front of the runtime, and don't expose the runtime to untrusted networks.
 - Review the secrets the connector runtime can resolve, and rotate those that may have been exposed.
 
-## Notice 104
+## Notice 104: Code execution via FEEL in Connectors {#notice-104}
 
 ### Publication date
 
@@ -317,7 +317,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a hot p
 - Review the result expressions, error expressions, activation conditions, and correlation expressions of your deployed processes, in particular on connectors that receive binary data.
 - Run the connector runtime with as few permissions as it needs: don't give it credentials, files, or a cloud identity that it doesn't use, and restrict its outbound network traffic.
 
-## Notice 103
+## Notice 103: File read in MSSQL connector {#notice-103}
 
 ### Publication date
 
@@ -387,7 +387,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a hot p
 - Restrict outbound network traffic from the connector runtime to the database servers it needs.
 - If the connector runtime runs with an Azure managed identity or workload identity, limit the permissions of that identity to what the runtime needs.
 
-## Notice 102
+## Notice 102: File read via GCP credentials in IDP {#notice-102}
 
 ### Publication date
 
@@ -442,7 +442,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
   - Camunda Connectors 8.7: set `CONNECTOR_IDP_EXTRACTION_OUTBOUND_CONNECTOR_TYPE` to an unused job type. Jobs of the IDP connector are then no longer processed.
 - Restrict outbound network traffic from the connector runtime to the hosts it needs, and block access to cloud metadata endpoints.
 
-## Notice 101
+## Notice 101: File read via Kafka properties {#notice-101}
 
 ### Publication date
 
@@ -511,7 +511,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
   - Camunda Connectors 8.6 and 8.7: set `CONNECTOR_KAFKA_PRODUCER_TYPE` and `CONNECTOR_KAFKA_CONSUMER_TYPE` to unused types.
 - Restrict outbound network traffic from the connector runtime to the Kafka brokers and schema registries it needs.
 
-## Notice 100
+## Notice 100: File read in MariaDB connector {#notice-100}
 
 ### Publication date
 
@@ -569,7 +569,7 @@ On Camunda 8 SaaS, Camunda deployed the fix to all running clusters with a force
 - On Camunda Connectors 8.10 and later, turning off the connector doesn't turn off credential validation. If you turned credential validation on, turn it off until you upgrade: leave `camunda.connector.configuration.validation.unsecured` unset or `false`, and remove `camunda.connector.auth.self-managed.issuer` and `camunda.connector.auth.self-managed.audience`. The endpoint then answers `404`. If you also use these two properties to secure the management API, restrict network access to the `/configurations` endpoint to Camunda Hub instead.
 - Restrict outbound network traffic from the connector runtime to the database servers it needs.
 
-## Notice 99
+## Notice 99: Unprotected Orchestration Cluster REST API {#notice-99}
 
 ### Publication date
 
@@ -619,7 +619,7 @@ Camunda has provided the following releases which contain the fix:
 
 After applying a mitigation, repeat the check above and confirm the response is `401 Unauthorized`.
 
-## Notice 98
+## Notice 98: Heap dump exposure in Actuator {#notice-98}
 
 ### Publication date
 
@@ -655,7 +655,7 @@ Camunda isn't publishing a dedicated patch release for this vulnerability, becau
 
 **Recommendation**: If you enabled the `heapdump` endpoint, disable it or restrict access to it. Make sure that untrusted local users can't read the temporary directory of the host or container. Upgrade to a Camunda release that includes the updated Spring Boot version when it is available.
 
-## Notice 97
+## Notice 97: SSRF via external documents {#notice-97}
 
 ### Publication date
 
@@ -708,7 +708,7 @@ After the upgrade, connectors fail with the error `The external document URL is 
 - Require authentication on inbound webhooks, for example HMAC or an authorization header.
 - Before untrusted data reaches a connector field, reject or remove values that contain the `camunda.document.type` key.
 
-## Notice 96
+## Notice 96: Revoked API credentials stay valid {#notice-96}
 
 ### Publication date
 
@@ -742,7 +742,7 @@ No action is required to apply the fix on Camunda 8 SaaS.
 
 **Recommendation**: Review API credentials that you deleted or rotated because of a suspected leak within the 24 hours before the fix deployment time (November 26, 2026, 14:29 UTC). Treat those credentials as possibly still active, and review activity on your Camunda clusters from that point on. For credentials deleted or rotated earlier, review activity for the 48 hours after that action. If you find activity you don't recognize, contact Camunda support.
 
-## Notice 95
+## Notice 95: Unauthenticated code execution in RPA worker {#notice-95}
 
 ### Publication date
 
@@ -784,7 +784,7 @@ Disabling evaluation does not protect the BPMN-error callback described in Notic
 
 Camunda thanks [Aspandiyar Kurman](https://aspandos.com) for responsibly disclosing this vulnerability.
 
-## Notice 94
+## Notice 94: DNS rebinding in RPA worker {#notice-94}
 
 ### Publication date
 
@@ -820,7 +820,7 @@ If you can't upgrade immediately, disable local evaluation when it is not needed
 
 Camunda thanks [Aspandiyar Kurman](https://aspandos.com) for responsibly disclosing this vulnerability.
 
-## Notice 93
+## Notice 93: Unauthenticated callback in RPA worker {#notice-93}
 
 ### Publication date
 
@@ -858,7 +858,7 @@ If you can't upgrade immediately, prevent untrusted access to the worker API thr
 
 Camunda thanks [Aspandiyar Kurman](https://aspandos.com) for responsibly disclosing this vulnerability.
 
-## Notice 92
+## Notice 92: Cross-cluster tokens accepted by gRPC {#notice-92}
 
 ### Publication date
 
@@ -915,7 +915,7 @@ No action is required to apply the fix on Camunda 8 SaaS.
 
 By default, the [audit log](/versioned_docs/version-8.10/components/audit-log/overview.md) doesn't record operations of clients. It records them only if you selected client operations on the [Audit Log tab of the cluster](/versioned_docs/version-8.10/components/saas/clusters/configure-audit-log.md). It never records job activations or the topology request. If the audit log shows no unexpected activity, this doesn't prove that no access occurred.
 
-## Notice 91
+## Notice 91: SSRF via Git sync {#notice-91}
 
 ### Publication date
 
@@ -959,7 +959,7 @@ The fix was deployed to Hub SaaS on November 19, 2026, 18:52 UTC. No action is r
 - Restrict who can change the Git sync settings of process applications.
 - Use network policies or egress filtering to block the Hub or Web Modeler server from reaching internal and cloud metadata addresses.
 
-## Notice 90
+## Notice 90: Function injection in Connectors input {#notice-90}
 
 ### Publication date
 
@@ -1004,7 +1004,7 @@ On Camunda 8 SaaS, this fix is included automatically unless you've opted out of
 - Before untrusted data reaches a connector field, reject or remove values that contain the `camunda.function.type` key.
 - If a process may be affected, review which documents its connectors could reach, and delete documents whose public links may have been shared.
 
-## Notice 89
+## Notice 89: Unauthorized user changes in SaaS {#notice-89}
 
 ### Publication date
 
@@ -1034,7 +1034,7 @@ Review your organization's users for accounts that were deleted or changed in a 
 The fix was deployed to Camunda 8 SaaS on July 20, 2026, 13:57 UTC.
 No upgrade is required. If you find unexpected changes to users in your organization, contact Camunda support.
 
-## Notice 88
+## Notice 88: Bitbucket token exposed in Web Modeler {#notice-88}
 
 ### Publication date
 
@@ -1071,7 +1071,7 @@ The fix was deployed to Web Modeler SaaS on September 18, 2026, 05:57 UTC. No ac
 
 Camunda recommends that you rotate the Bitbucket access tokens used for Git sync in all process applications, and update the Git sync settings with the new tokens.
 
-## Notice 87
+## Notice 87: Unsafe deserialization of web sessions {#notice-87}
 
 ### Publication date
 
@@ -1116,7 +1116,7 @@ These releases ship commons-collections 3.2.2 and only accept the expected class
 
 If you can't upgrade yet, make sure only the Orchestration Cluster can write to its secondary storage: turn on authentication in Elasticsearch, OpenSearch, or the database, and limit network access to it.
 
-## Notice 86
+## Notice 86: Cross-tenant job access {#notice-86}
 
 ### Publication date
 
@@ -1153,7 +1153,7 @@ No configuration workaround is available.
 
 On Camunda 8 SaaS, this fix is included automatically unless you've opted out of [auto-updates](/components/saas/auto-updates.md), in which case you'll need to update your cluster manually.
 
-## Notice 85
+## Notice 85: Cross-tenant data in search endpoints {#notice-85}
 
 ### Publication date
 
@@ -1203,7 +1203,7 @@ No configuration workaround is available.
 
 On Camunda 8 SaaS, only the job error statistics and the batch operation search are affected, because SaaS uses Elasticsearch as secondary storage, not an RDBMS. The fix is included automatically unless you've opted out of [auto-updates](/components/saas/auto-updates.md), in which case you'll need to update your cluster manually.
 
-## Notice 84
+## Notice 84: Unauthenticated admin creation {#notice-84}
 
 ### Publication date
 
@@ -1240,7 +1240,7 @@ Camunda has provided the following releases that contain the fix:
 
 Camunda 8 SaaS uses OIDC and is not affected.
 
-## Notice 83
+## Notice 83: Java4Shell JVM buffer overflow {#notice-83}
 
 ### Publication date
 
@@ -1339,7 +1339,7 @@ The releases listed in the [solution](#notice-83-solution) disable the vulnerabl
 If you run a distribution archive on a Java runtime that you supply, use OpenJDK 21.0.13.1, 25.0.5.1, or later. If you can't update the Java runtime yet, keep setting `JDK_JAVA_OPTIONS=-XX:-UseBASE64Intrinsics` as described in the [solution](#notice-83-solution). Later releases will no longer set `-XX:-UseBASE64Intrinsics`.
 :::
 
-## Notice 82
+## Notice 82: Tomcat HTTP/2 DoS in Web Modeler {#notice-82}
 
 ### Publication date
 
@@ -1373,7 +1373,7 @@ Camunda has provided the following releases which contain the fix:
 
 **Note**: Update to the latest available patch version 8.9.15.
 
-## Notice 81
+## Notice 81: HttpComponents DoS in Web Modeler {#notice-81}
 
 ### Publication date
 
@@ -1410,7 +1410,7 @@ Camunda has provided the following releases which contain the fix:
 
 The fix was deployed to Web Modeler SaaS on August 25, 2026, 13:31 CET.
 
-## Notice 80
+## Notice 80: eMudhra CA compromise in Java {#notice-80}
 
 ### Publication date
 
@@ -1506,7 +1506,7 @@ If you can't upgrade immediately, remove the four root certificates from the Jav
 
 On Camunda 8 SaaS, if you disabled the automatic upgrade of your clusters, we recommend that you update them to the latest available patch version.
 
-## Notice 79
+## Notice 79: HttpClient TLS hostname bypass {#notice-79}
 
 ### Publication date
 
@@ -1539,7 +1539,7 @@ Camunda has provided the following releases which contain the fix:
 - Zeebe, Operate, Tasklist: 8.6.40
 - Optimize: 8.6.28
 
-## Notice 78
+## Notice 78: Tomcat HTTP/2 DoS in Identity {#notice-78}
 
 ### Publication date
 
@@ -1567,7 +1567,7 @@ Camunda has provided the following releases which contain the fix:
 
 As a workaround, set `server.http2.enabled` to `false`.
 
-## Notice 77
+## Notice 77: LDAP login with empty password {#notice-77}
 
 ### Publication date
 
@@ -1593,7 +1593,7 @@ Camunda has provided the following releases which contain the fix:
 
 As a workaround, configure your LDAP server to reject unauthenticated (empty-password) binds.
 
-## Notice 76
+## Notice 76: Micrometer HTTP DoS {#notice-76}
 
 ### Publication date
 
@@ -1623,7 +1623,7 @@ Camunda has provided the following releases which contain the fix:
 - Identity: 8.6.31
 - Optimize: 8.6.27
 
-## Notice 75
+## Notice 75: Micrometer gRPC DoS in Zeebe {#notice-75}
 
 ### Publication date
 
@@ -1647,7 +1647,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Zeebe: 8.6.40
 
-## Notice 74
+## Notice 74: Netty decompression DoS {#notice-74}
 
 ### Publication date
 
@@ -1671,7 +1671,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Zeebe: 8.6.40
 
-## Notice 73
+## Notice 73: Netty request smuggling {#notice-73}
 
 ### Publication date
 
@@ -1701,7 +1701,7 @@ Camunda has provided the following releases which contain the fix:
 - Identity: 8.6.31
 - Optimize: 8.6.27
 
-## Notice 72
+## Notice 72: jackson-core number limit bypass {#notice-72}
 
 ### Publication date
 
@@ -1728,7 +1728,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Operate, Tasklist, and Zeebe Java Client (`io.camunda:zeebe-client-java`): 8.6.40
 
-## Notice 71
+## Notice 71: JDK TLS hang DoS {#notice-71}
 
 ### Publication date
 
@@ -1760,7 +1760,7 @@ Camunda has provided the following releases which contain the fix:
 - Identity: 8.6.31
 - Optimize: 8.6.27
 
-## Notice 70
+## Notice 70: Node.js Brotli RCE in Web Modeler {#notice-70}
 
 ### Publication date
 
@@ -1790,7 +1790,7 @@ Camunda has provided the following releases which contain the fix (Node.js 24.22
 
 No action is necessary for Camunda SaaS.
 
-## Notice 69
+## Notice 69: Critical PHP flaws, not exploitable {#notice-69}
 
 ### Publication date
 
@@ -1846,7 +1846,7 @@ Camunda has provided the following releases which contain the fix (update to PHP
 - Hub 8.10.4
 - Web Modeler 8.9.13, 8.8.24, 8.7.28
 
-## Notice 68
+## Notice 68: PostgreSQL driver requireAuth bypass {#notice-68}
 
 ### Publication date
 
@@ -1898,7 +1898,7 @@ If you can't upgrade immediately, use one of these workarounds:
 - Replace the `requireAuth` value with a positive list of allowed methods on your current version, as described above.
 - Connect to PostgreSQL with `sslmode=verify-full`.
 
-## Notice 67
+## Notice 67: Keycloak password reset takeover {#notice-67}
 
 ### Publication date
 
@@ -1952,7 +1952,7 @@ After you apply the fix, examine Keycloak events and user accounts for password 
 
 No action is necessary for Camunda SaaS.
 
-## Notice 66
+## Notice 66: Optimize access check bypass {#notice-66}
 
 ### Publication date
 
@@ -1998,7 +1998,7 @@ If you used the image `camunda/optimize:8.10.0` or `camunda/optimize:8.10.1`:
 
 No action is necessary for Camunda SaaS.
 
-## Notice 65
+## Notice 65: XSS in document endpoint {#notice-65}
 
 ### Publication date
 
@@ -2036,7 +2036,7 @@ in the browser.
 On Camunda 8 SaaS, this fix is included automatically unless you've opted out of
 [auto-updates](/components/saas/auto-updates.md), in which case you'll need to update your cluster manually.
 
-## Notice 64
+## Notice 64: RCE in FEEL engine {#notice-64}
 
 ### Publication date
 
@@ -2095,7 +2095,7 @@ These releases bundle a patched FEEL engine (1.22.1, 1.21.1, 1.20.3, 1.19.6, 1.1
 
 Camunda 8 SaaS was fully remediated on September 12 and 13, 2026, ahead of this notice. All clusters across all supported versions, and Web Modeler SaaS, were updated to patched builds; no action is required on your part. Clusters that were suspended at that time receive the patched version when they resume.
 
-## Notice 63
+## Notice 63: Jetty smuggling and DoS flaws {#notice-63}
 
 ### Publication date
 
@@ -2124,7 +2124,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Camunda Optimize 8.7.28
 
-## Notice 62
+## Notice 62: jsoup XML memory exhaustion {#notice-62}
 
 ### Publication date
 
@@ -2154,7 +2154,7 @@ Camunda has provided the following releases that contain the fix:
 
 The fix was deployed to Web Modeler SaaS on August 29, 2026, 10:35 CET.
 
-## Notice 61
+## Notice 61: Secret disclosure in Connectors {#notice-61}
 
 ### Publication date
 
@@ -2198,7 +2198,7 @@ On Camunda 8 SaaS, this fix is included automatically unless you've opted out of
   - Sanitize the respective process variable for example by replacing `secrets` keyword: `= replace(emailBody, "secrets?\.", "secretx_", "i")`
 - Rotate any secret that may have been exposed, following your organization's secret-management procedures.
 
-## Notice 60
+## Notice 60: HttpClient TLS hostname bypass {#notice-60}
 
 ### Publication date
 
@@ -2233,7 +2233,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Operate 8.7.38
 - Camunda Optimize 8.7.27
 
-## Notice 59
+## Notice 59: Undertow request smuggling {#notice-59}
 
 ### Publication date
 
@@ -2263,7 +2263,7 @@ Camunda has provided the following releases that contain the fix:
 
 - Web Modeler Self-Managed 8.8.15, 8.7.22
 
-## Notice 58
+## Notice 58: HttpComponents DoS in Web Modeler {#notice-58}
 
 :::info
 This notice contains incorrect information regarding the affected and patched versions, as the CVE was mistakenly attributed to a different library.
@@ -2305,7 +2305,7 @@ Camunda has provided the following releases which contain the fix:
 
 **Update (November 9, 2026)**: The versions and the SaaS deploy date are incorrect; see [notice 81](#notice-81) for the correct values.
 
-## Notice 57
+## Notice 57: PostgreSQL channel binding downgrade {#notice-57}
 
 ### Publication date
 
@@ -2334,7 +2334,7 @@ Camunda has provided the following releases which contain the fix:
 
 The fix was deployed to Web Modeler SaaS on July 8, 2026, 08:12 CET.
 
-## Notice 56
+## Notice 56: logback code execution in Optimize {#notice-56}
 
 ### Publication date
 
@@ -2360,7 +2360,7 @@ Camunda has provided the following release which contains the fix:
 
 - Camunda Optimize 8.7.25
 
-## Notice 55
+## Notice 55: Micrometer gRPC DoS {#notice-55}
 
 ### Publication date
 
@@ -2398,7 +2398,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Operate 8.9.10, 8.8.29, 8.7.34
 - Camunda Optimize 8.9.10, 8.8.29, 8.7.23
 
-## Notice 54
+## Notice 54: Micrometer HTTP DoS {#notice-54}
 
 ### Publication date
 
@@ -2439,7 +2439,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Optimize 8.9.10, 8.8.29, 8.7.23
 - Web Modeler Self-Managed 8.9.5, 8.8.16, 8.7.23
 
-## Notice 53
+## Notice 53: Aurora PostgreSQL privilege escalation {#notice-53}
 
 ### Publication date
 
@@ -2482,7 +2482,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Optimize 8.9.11
 - Web Modeler Self-Managed 8.9.5, 8.8.16, 8.7.23
 
-## Notice 52
+## Notice 52: DNS cache poisoning {#notice-52}
 
 ### Publication date
 
@@ -2517,7 +2517,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Operate 8.9.10, 8.8.29, 8.7.34
 - Web Modeler Self-Managed 8.9.5, 8.8.16, 8.7.23
 
-## Notice 51
+## Notice 51: Crafted DNS responses {#notice-51}
 
 ### Publication date
 
@@ -2552,7 +2552,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Operate 8.9.10, 8.8.29, 8.7.34
 - Web Modeler Self-Managed 8.9.5, 8.8.16, 8.7.23
 
-## Notice 50
+## Notice 50: Spring static resource DoS {#notice-50}
 
 ### Publication date
 
@@ -2592,7 +2592,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Operate 8.9.10, 8.8.29, 8.7.34
 - Camunda Optimize 8.9.10, 8.8.29, 8.7.23
 
-## Notice 49
+## Notice 49: Spring static resource disclosure {#notice-49}
 
 ### Publication date
 
@@ -2635,7 +2635,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Optimize 8.9.10, 8.8.29, 8.7.23
 - Camunda Web Modeler 8.9.5, 8.8.16, 8.7.23
 
-## Notice 48
+## Notice 48: PostgreSQL driver MITM {#notice-48}
 
 ### Publication date
 
@@ -2673,7 +2673,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Operate 8.9.3, 8.8.24, 8.7.29
 - Camunda Web Modeler 8.9.3, 8.8.14, 8.7.21
 
-## Notice 47
+## Notice 47: Spring Boot temp directory takeover {#notice-47}
 
 ### Publication date
 
@@ -2714,7 +2714,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Optimize 8.9.2, 8.8.24, 8.7.21
 - Camunda Web Modeler 8.9.2, 8.8.14, 8.7.21
 
-## Notice 46
+## Notice 46: axios prototype pollution {#notice-46}
 
 ### Publication date
 
@@ -2740,7 +2740,7 @@ Camunda has provided the following releases that contain the fix:
 
 - Web Modeler Self-Managed 8.8.14, 8.7.21
 
-## Notice 45
+## Notice 45: Bouncy Castle empty signature accepted {#notice-45}
 
 ### Publication date
 
@@ -2772,7 +2772,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Zeebe 8.9.1, 8.8.23, 8.7.28
 - Camunda Operate 8.9.1, 8.8.23, 8.7.28
 
-## Notice 44
+## Notice 44: Bouncy Castle GOSTCTR weak encryption {#notice-44}
 
 ### Publication date
 
@@ -2804,7 +2804,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Zeebe 8.9.1, 8.8.23, 8.7.28
 - Camunda Operate 8.9.1, 8.8.23, 8.7.28
 
-## Notice 43
+## Notice 43: Spring Security headers not written {#notice-43}
 
 ### Publication date
 
@@ -2847,7 +2847,7 @@ Camunda has provided the following releases which contain the fix:
 
 The fix was deployed to Web Modeler SaaS on March 23, 2026, 17:26 CET.
 
-## Notice 42
+## Notice 42: Tomcat client certificate revocation bypass {#notice-42}
 
 ### Publication date
 
@@ -2873,7 +2873,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Management Identity 8.8.8, 8.7.15, 8.6.28
 
-## Notice 41
+## Notice 41: fast-xml-parser DoS {#notice-41}
 
 ### Publication date
 
@@ -2901,7 +2901,7 @@ Camunda has provided the following releases that contain the fix:
 
 This issue does not affect Web Modeler SaaS.
 
-## Notice 40
+## Notice 40: Tomcat flaws in Diagram Converter {#notice-40}
 
 ### Publication date
 
@@ -2929,7 +2929,7 @@ You are using:
 
 Camunda has released the **C7 to C8 Migration Tooling 0.2.1**, which includes the fix.
 
-## Notice 39
+## Notice 39: fast-xml-parser crash {#notice-39}
 
 ### Publication date
 
@@ -2957,7 +2957,7 @@ Camunda has provided the following releases that contain the fix:
 
 The fix was deployed to Web Modeler SaaS on February 2, 2026, 15:15 CET.
 
-## Notice 38
+## Notice 38: qs HTTP DoS {#notice-38}
 
 ### Publication date
 
@@ -2985,7 +2985,7 @@ Camunda has provided the following releases that contain the fix:
 
 The fix was deployed to Web Modeler SaaS on January 7, 2026, 13:45 CET.
 
-## Notice 37
+## Notice 37: Compressed input DoS and memory read {#notice-37}
 
 ### Publication date
 
