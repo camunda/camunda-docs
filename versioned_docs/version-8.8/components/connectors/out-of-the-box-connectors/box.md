@@ -2,148 +2,231 @@
 id: box
 sidebar_label: Box
 title: Box connector
-description: Interact with the Box storage API.
+description: Create, move, upload, download, delete, and search folders and files in Box from your BPMN process.
 ---
-
-The **Box connector** is an outbound connector that allows you to interact with the [Box](https://box.com/) storage API from your BPMN process.
-
-## Prerequisites
-
-To use the **Box connector**, you must have a Box account. You can use an [enterprise account](https://www.box.com/) or create a [developer account](https://developer.box.com/).
-
-The **Box connector** supports different Box API authentication methods, all of which require a [Custom App](https://developer.box.com/guides/applications/app-types/custom-apps/) in your Box account.
-
-- Camunda recommends enabling the **Generate user access tokens** feature in **Advanced Features** in your app configuration. This allows the connector to login as an [app user](https://github.com/box/box-java-sdk/blob/v4.13.1/doc/authentication.md#obtaining-user-token). You can use the **User ID** shown on the overview page in your Box app console.
-- Ensure the app is **Authorized** in the **Platform Apps Manager** section of your Box account.
-
-:::note
-A [Custom App](https://developer.box.com/guides/applications/app-types/custom-apps/) is required to interact with the Box API without any manual user interaction during credentials creation when authenticating with the connector.
-:::
-
-## Create a Box connector task
 
 import ConnectorTask from '../../../components/react-components/connector-task.md'
 
+Create folders, upload, download, move, and delete files, and search the items in your Box account from your BPMN process.
+
+## About this connector
+
+The Box connector is an outbound connector that integrates your process with the [Box](https://box.com/) storage API. Use it to create and delete folders, upload files from the Camunda document store, inline content, or a URL, download files, move and delete files, and search for items.
+
+## Prerequisites
+
+To use the Box connector, you need:
+
+- A Box account. You can use an [enterprise account](https://www.box.com/) or create a [developer account](https://developer.box.com/).
+- A [custom app](https://developer.box.com/guides/applications/app-types/custom-apps/) in your Box account. All authentication types require one, so the connector can authenticate without manual user interaction.
+- The custom app authorized in the **Platform Apps Manager** section of your Box account.
+
+Camunda recommends enabling **Generate user access tokens** under **Advanced Features** in your app configuration. This allows the connector to log in as an [app user](https://github.com/box/box-java-sdk/blob/v4.13.1/doc/authentication.md#obtaining-user-token). You can use the **User ID** shown on the overview page of your Box app console.
+
+## Create a Box connector task
+
 <ConnectorTask/>
 
-## Authentication
+## Configuration
 
-To authenticate the connector with Box, select an authentication type from the **Authentication** dropdown:
+### Authentication
 
-- **Client Credentials Enterprise**: Authenticate using an **Enterprise ID**. You must have an enterprise account with Box.
-- **Client Credentials User**: Authenticate using a **User ID**. You must have a [Custom App](https://developer.box.com/guides/applications/app-types/custom-apps/) set up in Box.
-- **Devoloper Token** : Authenticate using a developer token. These tokens are usually only valid for 60 minutes, and should be used for testing purposes only.
-- **JWT JSON Config**: Authenticate using a JSON configuration file created and downloaded from your Box App Configuration page.
+Select an **Authentication** type and enter the authentication details in the task.
+
+| Property       | Type     | Required | Description                                                                                                                                                                                                                                                                                                          |
+| :------------- | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication | Dropdown | Yes      | The authentication type: **Client Credentials Enterprise**, **Client Credentials User**, **Developer token**, or **JWT JSON Config**. The default is **Developer token**. The other fields in this section depend on the type. See the [Box authentication guide](https://developer.box.com/guides/authentication/). |
+
+#### Client Credentials Enterprise
+
+Authenticate with the credentials of your custom app and an enterprise ID. You must have an enterprise account with Box.
+
+| Property      | Type   | Required | Description                                |
+| :------------ | :----- | :------- | :----------------------------------------- |
+| Client id     | String | Yes      | Client ID of your Box custom app.          |
+| Client secret | String | Yes      | Client secret of your Box custom app.      |
+| Enterprise ID | String | Yes      | The enterprise ID to authenticate against. |
+
+#### Client Credentials User
+
+Authenticate with the credentials of your custom app and a user ID.
+
+| Property      | Type   | Required | Description                                         |
+| :------------ | :----- | :------- | :-------------------------------------------------- |
+| Client id     | String | Yes      | Client ID of your Box custom app.                   |
+| Client secret | String | Yes      | Client secret of your Box custom app.               |
+| User ID       | String | Yes      | The user ID of the account to authenticate against. |
+
+#### Developer token
+
+Authenticate with a developer token. Box developer tokens are usually valid for only 60 minutes, so use them for testing only.
+
+| Property   | Type   | Required | Description                        |
+| :--------- | :----- | :------- | :--------------------------------- |
+| Access key | String | Yes      | The access key or developer token. |
+
+#### JWT JSON Config
+
+Authenticate with the JSON configuration file that you download from the configuration page of your Box app.
+
+| Property    | Type   | Required | Description                                       |
+| :---------- | :----- | :------- | :------------------------------------------------ |
+| JSON config | String | Yes      | The content of the JSON config file, as a string. |
+
+### Operation
+
+| Property  | Type     | Required | Description                                                                                                                                                                                                                                                                                                                |
+| :-------- | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operation | Dropdown | Yes      | The operation to run: [Create a folder](#create-a-folder), [Delete a folder](#delete-a-folder), [Upload a file](#upload-a-file), [Download a file](#download-a-file), [Move a file](#move-a-file), [Delete a file](#delete-a-file), or [Search](#search). The default is **Create Folder**. The other inputs depend on it. |
+
+### Locating items in Box
+
+Properties that take a file or folder path support two ways to locate an item:
+
+- The **item ID**, which you find in the Box URL when you browse your items.
+- The item names separated by slashes (`/`). A path that consists of only a single `/` denotes the root folder. For example, `/my-folder` points to the `my-folder` folder in the root folder, `/my/image.png` points to a file, and `/my/sub/folder` points to a folder.
 
 ## Operations
 
-The **Box connector** supports the following operations that allow you to interact with the items stored in your Box account.
+### Create a folder
+
+Creates a new folder in your Box account.
+
+#### Input parameters
+
+| Property    | Type   | Required | Description                                                                          | Example                          |
+| :---------- | :----- | :------- | :----------------------------------------------------------------------------------- | :------------------------------- |
+| Folder name | String | Yes      | Name of the new folder.                                                              | `my-folder`                      |
+| Parent path | String | Yes      | Path of the folder to create the new folder in. The default is `/`, the root folder. | `/`, `/my/parent/folders`, `123` |
 
 :::note
-
-The Box connector supports two methods for locating items stored in your Box account:
-
-- File or folder path properties allow you to either specify the **Item ID** (found in the Box URL when browsing your items) or using the item names separated by slashes (`/`) for items in folders.
-- A path consisting of only a single `/` denotes the root of your Box folder. For example, `/my-folder` would point to the `my-folder` folder located in the root directory. You can use the path notation for files (`/my/image.png`) and folders (`/my/sub/folder`).
-
+This operation fails if a folder with the same name already exists, because Box only supports unique names.
 :::
 
-:::note
-Starting from version 8.7.0, the Box connector supports uploading documents from (or downloading documents to) the Camunda document store. Review the **Document** field in the properties panel where the document reference can be provided. See additional details and limitations in [document handling](/components/document-handling/getting-started.md).
-:::
+#### Output
 
-### Create Folder
-
-Creates a new folder in your store.
-
-| Property    | Type        | Required | Example                          |
-| :---------- | :---------- | :------- | :------------------------------- |
-| Folder name | String      | Yes      | "my-folder"                      |
-| Parent path | Folder path | No       | `/`, `123`, `/my/parent/folders` |
-
-:::note
-This operation fails if a folder already exists with the same name, as Box only supports unique names.
-:::
-
-### Delete Folder
-
-Deletes an existing folder. Optionally include all items and subfolders.
-
-| Property    | Type    | Required | Example      |
-| :---------- | :------ | :------- | :----------- |
-| Folder path | String  | Yes      | "/my-folder" |
-| Recursive   | Boolean | No       | `true`       |
-
-### Delete File
-
-Deletes a single file item.
-
-| Property  | Type   | Required | Example        |
-| :-------- | :----- | :------- | :------------- |
-| File path | String | Yes      | "/my-file.png" |
-
-### Move File
-
-Moves a file item into a folder.
-
-| Property           | Type   | Required | Example           |
-| :----------------- | :----- | :------- | :---------------- |
-| File path          | String | Yes      | "/my-file.png"    |
-| Target folder path | String | Yes      | "/another/folder" |
-
-### Download File
-
-Downloads a file item by creating a document in the process engine, and returning a reference
-to the document in the response.
-
-| Property  | Type   | Required | Example        |
-| --------- | ------ | -------- | -------------- |
-| File path | String | Yes      | "/my-file.png" |
-
-For example, you can reference the document representing the downloaded file using the example response expression:
+The result contains the ID and type of the created folder:
 
 ```json
-{"download": document}
+{ "item": { "id": "1734104173434", "type": "folder" } }
 ```
 
-### Upload File
+To get the ID of the folder, use the following **Result expression**:
 
-Upload a file using an existing document reference.
+```feel
+={folderId: response.item.id}
+```
 
-The Box connector resolves the document reference and creates a new file item in your Box store.
+### Delete a folder
 
-| Property           | Type                      | Required | Example          |
-| ------------------ | ------------------------- | -------- | ---------------- |
-| File path          | String                    | Yes      | "/my-file.png"   |
-| Folder path        | String                    | Yes      | "/upload/folder" |
-| Document reference | Document reference object | Yes      | `{...}`          |
+Deletes an existing folder, optionally with all its items and subfolders.
 
-The result of the upload can be accessed via the `item` property of the result.
+#### Input parameters
 
-Example value of a successful file upload:
+| Property    | Type    | Required | Description                                                     | Example      |
+| :---------- | :------ | :------- | :-------------------------------------------------------------- | :----------- |
+| Folder path | String  | Yes      | Path of the folder to delete.                                   | `/my-folder` |
+| Recursive   | Boolean | No       | Deletes all items contained by the folder. Selected by default. |              |
+
+#### Output
+
+The result contains the ID and type of the deleted folder, in the same format as the [Create a folder](#create-a-folder) output.
+
+### Upload a file
+
+Uploads a file from an existing Camunda document reference to your Box account and creates a new file item.
+
+#### Input parameters
+
+| Property           | Type   | Required | Description                                                                     | Example          |
+| :----------------- | :----- | :------- | :------------------------------------------------------------------------------ | :--------------- |
+| File name          | String | Yes      | Name of the uploaded file in Box.                                               | `my-file.png`    |
+| Folder path        | String | Yes      | Path of the folder to upload the file to.                                       | `/upload/folder` |
+| Document reference | String | Yes      | The reference of the Camunda document to upload. Enter it as a FEEL expression. |                  |
+
+#### Output
+
+The result contains the ID and type of the uploaded file in `item`:
 
 ```json
-{ "item": { "id": "1734104173434", "name": "my_new_file.png", "type": "file" } }
+{ "item": { "id": "1734104173434", "type": "file" } }
 ```
+
+### Download a file
+
+Downloads a file, creates a document in the process engine, and returns a reference to the document in the response.
+
+#### Input parameters
+
+| Property  | Type   | Required | Description                   | Example        |
+| :-------- | :----- | :------- | :---------------------------- | :------------- |
+| File path | String | Yes      | Path of the file to download. | `/my-file.png` |
+
+#### Output
+
+The result contains the ID and type of the file in `item`, and a reference to the created document in `document`. You can reference the downloaded file using the following **Result expression**:
+
+```feel
+={download: response.document}
+```
+
+### Move a file
+
+Moves a file into another folder.
+
+#### Input parameters
+
+| Property           | Type   | Required | Description                       | Example           |
+| :----------------- | :----- | :------- | :-------------------------------- | :---------------- |
+| File path          | String | Yes      | Path of the file to move.         | `/my-file.png`    |
+| Target folder path | String | Yes      | Path of the folder to move it to. | `/another/folder` |
+
+#### Output
+
+The result contains the ID and type of the moved file, in the same format as the [Upload a file](#upload-a-file) output.
+
+### Delete a file
+
+Deletes a single file.
+
+#### Input parameters
+
+| Property  | Type   | Required | Description                 | Example        |
+| :-------- | :----- | :------- | :-------------------------- | :------------- |
+| File path | String | Yes      | Path of the file to delete. | `/my-file.png` |
+
+#### Output
+
+The result contains the ID and type of the deleted file, in the same format as the [Upload a file](#upload-a-file) output.
 
 ### Search
 
-Searches the items stored in the Box account.
+Searches the items in your Box account.
 
-| Property              | Type   | Required | Example       |
-| --------------------- | ------ | -------- | ------------- |
-| Search query          | String | Yes      | "inci"        |
-| Seach sort column     | String | No       | `modified_at` |
-| Search sort direction | String | No       | `DESC`        |
-| Search offset         | String | No       | `0`, `10`     |
-| Search limit          | String | No       | `50`          |
+#### Input parameters
 
-Example search result with a single item:
+| Property              | Type     | Required | Description                                                                            | Example       |
+| :-------------------- | :------- | :------- | :------------------------------------------------------------------------------------- | :------------ |
+| Search query          | String   | Yes      | The text to search for.                                                                | `inci`        |
+| Search sort column    | String   | Yes      | The column to sort the results by. The default is `modified_at`.                       | `modified_at` |
+| Search sort direction | Dropdown | No       | The sort order: **ASC** (ascending) or **DESC** (descending). The default is **DESC**. |               |
+| Search offset         | Number   | No       | The number of results to skip. The default is `0`.                                     | `10`          |
+| Search limit          | Number   | No       | The maximum number of results to return, from 1 to 200. The default is `30`.           | `50`          |
+
+#### Output
+
+The result contains the ID and type of each matching item in `items`:
 
 ```json
-{
-  "items": [
-    { "id": "1733978444906", "name": "incident-wrapped.png", "type": "file" }
-  ]
-}
+{ "items": [{ "id": "1733978444906", "type": "file" }] }
 ```
+
+To get the IDs of all matching items, use the following **Result expression**:
+
+```feel
+={itemIds: response.items.id}
+```
+
+## Troubleshooting
+
+To learn about general error handling in Camunda, see [BPMN errors and failing jobs](/components/connectors/use-connectors/index.md#bpmn-errors).
