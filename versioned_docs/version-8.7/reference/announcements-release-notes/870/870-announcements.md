@@ -50,20 +50,20 @@ Collectively, these changes consolidate overlapping functionality, align configu
 
 The following key changes were also released as part of an 8.7.x patch release.
 
-| Patch release                                                             | Artifact   | Type            | Key change                                                                                                       |
-| :------------------------------------------------------------------------ | :--------- | :-------------- | :--------------------------------------------------------------------------------------------------------------- |
-| [8.7.48](https://github.com/camunda/camunda/releases/tag/8.7.48)          | Core       | Known issue     | [Process definition draining deletion requires an 8.8.38+ upgrade target](#draining-deletion-upgrade-constraint) |
-| [8.7.47](https://github.com/camunda/camunda/releases/tag/8.7.47)          | Core       | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                       |
-| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)  |
-| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core       | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                   |
-| [8.7.33](https://github.com/camunda/camunda/releases/tag/8.7.33-optimize) | Optimize   | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                       |
-| 8.7.30                                                                    | Web Modeler | Breaking change | [Git sync rejects Git provider hosts on private networks by default](#git-sync-private-ip-addresses)             |
-| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)          | Core       | Regression      | [Multi-instance sub-process output mapping variable scope regression](#multi-instance-output-mapping-regression) |
-| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)          | Core       | Regression      | [Output mapping behavior change for object variables](#output-mapping-behavior-change)                           |
-| [8.7.28](https://github.com/camunda/connectors/releases/tag/8.7.28)       | Connectors | Breaking change | [Intrinsic function allow-list](#connector-intrinsic-function-allow-list)                                        |
-| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)          | Core       | Breaking change | [`getMessageKeys()` removed from the exporter record](#getmessagekeys-removed-from-the-exporter-record)          |
-| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)          | Core       | Change          | [Message TTL cleanup batch size pacing change](#message-ttl-cleanup-batch-size-pacing-change)                    |
-| [8.7.25](https://github.com/camunda/connectors/releases/tag/8.7.25)       | Connectors | Breaking change | [Connector secret filter](#connector-secret-filter)                                                              |
+| Patch release                                                             | Artifact    | Type            | Key change                                                                                                       |
+| :------------------------------------------------------------------------ | :---------- | :-------------- | :--------------------------------------------------------------------------------------------------------------- |
+| [8.7.48](https://github.com/camunda/camunda/releases/tag/8.7.48)          | Core        | Known issue     | [Process definition draining deletion requires an 8.8.38+ upgrade target](#draining-deletion-upgrade-constraint) |
+| [8.7.47](https://github.com/camunda/camunda/releases/tag/8.7.47)          | Core        | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                       |
+| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core        | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)  |
+| [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core        | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                   |
+| [8.7.33](https://github.com/camunda/camunda/releases/tag/8.7.33-optimize) | Optimize    | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                       |
+| [8.7.30](https://github.com/camunda/camunda/releases/tag/8.7.30)          | Web Modeler | Breaking change | [Git sync rejects Git provider hosts on private networks by default](#git-sync-private-ip-addresses)             |
+| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)          | Core        | Regression      | [Multi-instance sub-process output mapping variable scope regression](#multi-instance-output-mapping-regression) |
+| [8.7.28](https://github.com/camunda/camunda/releases/tag/8.7.28)          | Core        | Regression      | [Output mapping behavior change for object variables](#output-mapping-behavior-change)                           |
+| [8.7.28](https://github.com/camunda/connectors/releases/tag/8.7.28)       | Connectors  | Breaking change | [Intrinsic function allow-list](#connector-intrinsic-function-allow-list)                                        |
+| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)          | Core        | Breaking change | [`getMessageKeys()` removed from the exporter record](#getmessagekeys-removed-from-the-exporter-record)          |
+| [8.7.27](https://github.com/camunda/camunda/releases/tag/8.7.27)          | Core        | Change          | [Message TTL cleanup batch size pacing change](#message-ttl-cleanup-batch-size-pacing-change)                    |
+| [8.7.25](https://github.com/camunda/connectors/releases/tag/8.7.25)       | Connectors  | Breaking change | [Connector secret filter](#connector-secret-filter)                                                              |
 
 ### Process definition draining deletion requires an 8.8.38+ upgrade target {#draining-deletion-upgrade-constraint}
 
