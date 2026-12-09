@@ -847,6 +847,37 @@ connectors:
 With the check disabled, any process variable or message payload that sets an external document URL can make the connector runtime send requests to hosts in your internal network. Restrict the runtime's outbound traffic, for example with a network policy or an egress proxy that denies internal addresses.
 :::
 
+## AWS custom endpoint override {#aws-custom-endpoint-override}
+
+The AWS connectors can send requests to a custom endpoint instead of AWS, for example to a [LocalStack](https://www.localstack.cloud/) instance in a test environment. A process requests this with the hidden `configuration.endpoint` property, which the Modeler doesn't show. This applies to the AWS connectors, including Amazon S3, Lambda, SQS, SNS, EventBridge, DynamoDB, SageMaker, Textract, Comprehend, Bedrock, Bedrock AgentCore, Bedrock Knowledge Base, and Bedrock Code Interpreter.
+
+By default, the runtime doesn't allow a custom endpoint. If a process sets a non-blank `configuration.endpoint`, the job fails with an incident that names the `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED` environment variable. A blank endpoint is ignored.
+
+To allow processes to use a custom endpoint, set the following environment variable on the connector runtime:
+
+| Environment variable                              | Description                                                                            | Default |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- | ------- |
+| `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED` | Whether processes can send AWS connector requests to a custom endpoint they configure. | `false` |
+
+```bash
+CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED=true
+```
+
+In the Helm chart, set the environment variable through the generic `connectors.env` value:
+
+```yaml
+connectors:
+  env:
+    - name: CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED
+      value: "true"
+```
+
+:::warning
+With the override enabled, any process can route AWS connector requests, including the credentials the connector uses, to an endpoint of its choice. Enable it only in environments where you trust the authors of the process models.
+:::
+
+To use a custom endpoint for all processes without allowing processes to set one, configure the endpoint on the runtime instead, using the AWS SDK's `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_<SERVICE>` environment variables, or the `aws.endpointUrl` Java system property.
+
 ## HTTP proxy configuration
 
 You can configure connectors to route HTTP requests through a proxy server. See [HTTP proxy configuration](./http-proxy-configuration.md) for details.

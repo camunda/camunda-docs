@@ -773,6 +773,8 @@ components:
             - rpa
             - markdown
             - tests
+            - python-script
+            - javascript-script
         folderPath:
           description: >-
             The folder path from the project root to the file, as recorded for this project
