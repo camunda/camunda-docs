@@ -45,7 +45,7 @@ Failure to follow this procedure results in an unsupported upgrade path. The bro
 The compatibility check compares minor versions, but an individual feature may require a specific minimum **patch** of
 the target minor. For example, upgrading a cluster where any
 [process definition was deleted](/components/concepts/resource-deletion.md#draining) on 8.7.48 or later requires
-8.8.38 or later. Check the [prepare-for-upgrade guide](/self-managed/upgrade/prepare-for-upgrade.md) for
+8.8.39 or later. Check the [prepare-for-upgrade guide](/self-managed/upgrade/prepare-for-upgrade.md) for
 feature-specific minimum patches before upgrading.
 :::
 
