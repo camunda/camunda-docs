@@ -58,7 +58,7 @@ Camunda 8.8 introduces architectural and behavioral changes that may require con
 <tr>
     <td><span className="label-highlight red">Breaking changes</span></td>
     <td>Orchestration Cluster: process definition deletions on 8.7.48+</td>
-    <td><p>If you deleted any process definition on 8.7.48 or later, you must upgrade to **8.8.38 or later**. Earlier 8.8 patches (8.8.0–8.8.37) cannot replay the records that draining deletion writes, so they fail to recover state on startup. We recommend upgrading to the latest 8.8 patch, which includes later draining fixes.</p><p>For more information, see [resource deletion](/components/concepts/resource-deletion.md#draining).</p></td>
+    <td><p>If you deleted any process definition on 8.7.48 or later, you must upgrade to **8.8.39 or later**. Earlier 8.8 patches (8.8.0–8.8.37) cannot replay the records that draining deletion writes, so they fail to recover state on startup. We recommend upgrading to the latest 8.8 patch, which includes later draining fixes.</p><p>For more information, see [resource deletion](/components/concepts/resource-deletion.md#draining).</p></td>
 </tr>
 <tr>
     <td><span className="label-highlight yellow">Medium</span></td>
