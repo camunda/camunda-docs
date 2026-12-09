@@ -666,13 +666,14 @@ test("a manifest that isn't the pinned one offers no download", async ({
   await start(page, `your-architecture/?${EKS}`);
   const { bytes } = await manifestOf(page);
   // The served manifest with one asset sent to another host, as an attacker
-  // who controls the static files would.
-  const tampered = bytes
-    .toString()
-    .replace(
-      /"asset": null/,
-      '"asset": {"name": "x.zip", "url": "https://example.com/x.zip"}'
-    );
+  // who controls the static files would: with a release pinned the asset is
+  // an object, without one it's null.
+  const original = bytes.toString();
+  const tampered = original.replace(
+    /"asset": (null|\{[^{}]*\})/,
+    '"asset": {"name": "x.zip", "url": "https://example.com/x.zip"}'
+  );
+  expect(tampered).not.toBe(original);
   for (const body of [tampered, '{"schema":"camunda-reference-snapshot/v1"}']) {
     await page.route("**/guided-deployment/release/**/manifest.json", (route) =>
       route.fulfill({ status: 200, body })
