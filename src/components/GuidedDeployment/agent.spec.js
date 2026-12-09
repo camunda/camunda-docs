@@ -18,7 +18,7 @@ const engine = require("./engine");
 const graph = require("./graph");
 const agent = require("./agent");
 const download = require("./download");
-const pin = require("./snapshot.pin.json");
+const pin = require("./release.pin.json");
 const { GUIDED, exported, agentDownloads } = require("./markdownExport");
 
 const DOCS = path.join(__dirname, "../../../docs");
@@ -490,8 +490,8 @@ function derive(reader, values) {
 /**
  * The download that the pin gives the answers: the target of the selector of
  * their family, unless the selector or a refusal of the target refuses them,
- * with the reasons. snapshot-matrix.spec.js compares the contract with the
- * snapshot itself.
+ * with the reasons. release-matrix.spec.js compares the contract with the
+ * manifest itself.
  *
  * @param {Record<string, string>} values
  */
@@ -747,11 +747,19 @@ describe("the Markdown interview", () => {
     ).toEqual({ none: expect.stringContaining("management-plane-needs-oidc") });
   });
 
-  it("offers no download while no snapshot is published", () => {
+  it("offers no download while no release is pinned, and only that release's assets", () => {
     const unpublished =
-      "No reference snapshot is published yet, so docs.camunda.io serves none, and its section offers no download for any choice set: there, Downloads is **None**.";
-    if (pin.zip.url) expect(reader.result).not.toContain(unpublished);
-    else expect(reader.result).toContain(unpublished);
+      "No release of the reference is pinned in these docs yet, so the section offers no download for any choice set: there, Downloads is **None**.";
+    if (pin.release) {
+      expect(reader.result).not.toContain(unpublished);
+      expect(reader.result).toContain(
+        `The zips are assets of the release [\`${pin.release.tag}\`](${pin.release.url}).`
+      );
+    } else expect(reader.result).toContain(unpublished);
+    expect(reader.result).toContain(
+      "never link a branch, `/releases/latest`, or another release than the one that the section names"
+    );
+    expect(reader.result).not.toMatch(/assembles|blobs|reference snapshot/);
   });
 
   it("covers every option note of the model", () => {

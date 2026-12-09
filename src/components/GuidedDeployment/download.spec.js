@@ -1,43 +1,41 @@
 // @ts-check
 /**
- * The download path of Find your architecture over a small snapshot built in
- * the test: the zip writer against Python's zipfile, the lookup, the mapping
- * of graph answers to each family, the checks that fail closed (pin, graph
- * version, rules, a corrupted manifest, a missing or altered file), the pin,
- * and the lock comparison. `snapshot-matrix.spec.js` runs the same code over
- * the real snapshot.
+ * The download path of Find your architecture over a small docs manifest
+ * built in the test: the lookup, the mapping of graph answers to each family,
+ * the checks that fail closed (schema, repository, release, asset URLs,
+ * hashes, entries, pin, graph version, rules), the release links and their
+ * checks, the pin, and the locks. `release-matrix.spec.js` runs the same code
+ * over the real manifest.
  */
 
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const bundleLib = require("./bundle");
+const manifestLib = require("./manifest");
 const download = require("./download");
-const snapshot = require("./snapshot");
+const release = require("./release");
 const graph = require("./graph");
 const engine = require("./engine");
 const model = require("./model");
 
 const enc = new TextEncoder();
+const COMMIT = "c0ffee".padEnd(40, "0");
+const TAG = "8.11.0-test.1";
+const WORKFLOW =
+  "camunda/camunda-deployment-references/.github/workflows/reference-release.yml";
 
-// Written by Python 3.11 with the snapshot's zip_bytes() for these entries
-// (scripts/reference-snapshot/snapshot.py of camunda-deployment-references).
-const PYTHON_ZIP =
-  "UEsDBBQAAAAAAAAAIQAvOtrpEgAAABIAAAALAAAAZGVtby9hL3guc2gjIS9iaW4vc2gKZWNobyBoaQpQSwMEFAAAAAAAAAAhACAwOjYGAAAABgAAAAoAAABkZW1vL2IudHh0aGVsbG8KUEsDBBQAAAgAAAAAIQAxzuDlCAAAAAgAAAANAAAAZGVtby9jYWbDqS5tZCMgY2Fmw6kKUEsBAhQDFAAAAAAAAAAhAC862ukSAAAAEgAAAAsAAAAAAAAAAAAAAO2BAAAAAGRlbW8vYS94LnNoUEsBAhQDFAAAAAAAAAAhACAwOjYGAAAABgAAAAoAAAAAAAAAAAAAAKSBOwAAAGRlbW8vYi50eHRQSwECFAMUAAAIAAAAACEAMc7g5QgAAAAIAAAADQAAAAAAAAAAAAAApIFpAAAAZGVtby9jYWbDqS5tZFBLBQYAAAAAAwADAKwAAACcAAAAAAA=";
+/** A fake sha256 of some text, for a zip that the test never builds. @param {string} text */
+const digestOf = (text) =>
+  require("crypto").createHash("sha256").update(text).digest("hex");
 
 /**
- * A snapshot with an ECS family of two choices and a Kubernetes family with
- * one target, built with the code under test: its zip, manifest and blobs.
+ * A docs manifest with an ECS family of two choices and a Kubernetes family
+ * with one target, its bytes and its pin. With `tag`, it's the manifest of
+ * that release, whose bundles have assets; without, an unreleased one.
+ *
+ * @param {{ tag?: string }} [options]
  */
-async function fixture() {
-  /** @type {Map<string, Uint8Array>} */
-  const blobs = new Map();
-  const blob = async (/** @type {string | Uint8Array} */ content) => {
-    const data = typeof content === "string" ? enc.encode(content) : content;
-    const digest = await bundleLib.sha256Hex(data);
-    blobs.set(digest, data);
-    return digest;
-  };
+async function fixture({ tag } = {}) {
   const reasons = [
     "Two or more regions are a runbook, not a bundle.",
     "no reference architecture matches platform=aks, regions=2, storage=search",
@@ -45,59 +43,27 @@ async function fixture() {
   ];
   /** @type {Record<string, any>} */
   const bundles = {};
-  const sharedSet = [
-    ["reference/main.tf", "0644", await blob("terraform {}\n")],
-    ["reference/deploy.sh", "0755", await blob("#!/bin/sh\n")],
-  ];
-  const addBundle = async (
+  const addBundle = (
     /** @type {string} */ name,
     /** @type {string} */ family,
     /** @type {string} */ target,
     /** @type {Record<string, unknown>} */ choices,
-    /** @type {string} */ status,
-    /** @type {any} */ lock
+    /** @type {string} */ status
   ) => {
-    const files = [
-      ["README.md", "0644", await blob(`# ${name}\n`)],
-      [
-        "camunda-bundle.lock.json",
-        "0644",
-        await blob(`${JSON.stringify({ ...lock, name }, null, 2)}\n`),
-      ],
-    ];
-    const all = [...files, ...sharedSet].map(([p, m, d]) => ({
-      path: p,
-      mode: parseInt(m, 8),
-      data: /** @type {Uint8Array} */ (blobs.get(d)),
-    }));
-    const archive = bundleLib.zip(name, all);
     bundles[name] = {
       family,
       target,
       choices,
       status,
-      zip: { sha256: await bundleLib.sha256Hex(archive), size: archive.length },
-      files,
-      sets: ["s1"],
-      patches: [],
+      zip: { sha256: digestOf(name), size: 1000 + name.length },
+      asset: tag
+        ? {
+            name: `${name}.zip`,
+            url: `https://github.com/camunda/camunda-deployment-references/releases/download/${tag}/${name}.zip`,
+          }
+        : null,
     };
   };
-  const ecsLock = (/** @type {Record<string, unknown>} */ choices) => ({
-    schema: "camunda-terraform-bundle/v1",
-    choices,
-    support: {
-      status: "preview",
-      statement: "Reference, not production-ready.",
-    },
-    placeholders: [{ name: "allowed_cidr", description: "CIDR" }],
-    warnings: ["Read before deploying."],
-    reference: { ref: "c0ffee" },
-    contract: { schema: "camunda-ecs-guided-contract/v1", sha256: "ab" },
-    camunda: { images: { orchestration_cluster: "camunda/camunda:8.11.0" } },
-    providers: { "registry.terraform.io/hashicorp/aws": ["6.75.0"] },
-    third_party: [],
-    files: [{ path: "README.md", sha256: "1" }],
-  });
   const ecsChoices = {
     regions: 1,
     vpc: "create",
@@ -108,69 +74,34 @@ async function fixture() {
     identity: "basic",
     management_plane: "none",
   };
-  await addBundle(
+  addBundle(
     "camunda-8.11-aws-ecs-cluster-aaaa",
     download.ECS,
     "ecs-single-region",
     ecsChoices,
-    "preview",
-    ecsLock(ecsChoices)
+    "preview"
   );
-  const ecsServerless = { ...ecsChoices, database: "serverless" };
-  await addBundle(
+  addBundle(
     "camunda-8.11-aws-ecs-cluster-bbbb",
     download.ECS,
     "ecs-single-region",
-    ecsServerless,
-    "preview",
-    ecsLock(ecsServerless)
+    { ...ecsChoices, database: "serverless" },
+    "preview"
   );
-  const kubeChoices = {
-    platform: "eks",
-    regions: "1",
-    storage: "search",
-    signIn: "oidc",
-  };
-  const kubeLock = {
-    kind: "BundleLock",
-    choices: kubeChoices,
-    graph: { version: graph.version.graph },
-    generator: { catalogVersion: "0.2.0" },
-    support: { status: "product", notes: ["n"], securityNotes: ["s"] },
-    placeholders: [{ name: "CAMUNDA_DOMAIN", description: "domain" }],
-    secrets: [{ name: "db", keys: ["password"], createdBy: "create.sh" }],
-    reference: { commit: "c0ffee" },
-    chart: {
-      name: "camunda-platform",
-      version: "15.0.0",
-      source: { repository: "camunda/camunda-platform-helm", commit: "abc" },
-    },
-    images: [
-      {
-        valuesPath: "orchestration.image",
-        repository: "camunda/camunda",
-        digest: "sha256:1",
-      },
-    ],
-    thirdParty: [
-      { source: "terraform-aws-modules/eks/aws", version: "21.30.2" },
-    ],
-    files: { "README.md": "1", "helm/camunda.values.yml": "2" },
-  };
-  await addBundle(
+  addBundle(
     "camunda-8.11-eks-single-region-cccc",
     download.KUBERNETES,
     "eks-single-region",
-    kubeChoices,
-    "product",
-    kubeLock
+    { platform: "eks", regions: "1", storage: "search", signIn: "oidc" },
+    "product"
   );
+  /** @type {Record<string, any>} */
   const ecsEntries = {};
   for (const regions of [1, 2]) {
     for (const database of ["burstable", "serverless"]) {
       const c = { ...ecsChoices, regions, database };
-      const key = bundleLib.choiceKey(Object.keys(ecsChoices), c);
-      /** @type {Record<string, any>} */ (ecsEntries)[key] =
+      const key = manifestLib.choiceKey(Object.keys(ecsChoices), c);
+      ecsEntries[key] =
         regions === 2
           ? { refused: [0] }
           : {
@@ -181,19 +112,28 @@ async function fixture() {
             };
     }
   }
-  const ecsRules = await blob('{"schema":"camunda-ecs-guided-contract/v1"}\n');
-  const kubeRules = await blob("catalogVersion: 0.2.0\n");
   const manifest = {
-    schema: bundleLib.SCHEMA,
+    schema: manifestLib.SCHEMA,
     name: "camunda-reference-8.11-test",
     reference: {
       repository: "https://github.com/camunda/camunda-deployment-references",
-      commit: "c0ffee",
-      tag: null,
-      publishable: false,
+      commit: COMMIT,
+      tag: tag ?? null,
+      publishable: Boolean(tag),
       camundaMinor: "8.11",
       channel: "next",
     },
+    release: tag
+      ? {
+          tag,
+          attestation: {
+            repository: "camunda/camunda-deployment-references",
+            signerWorkflow: WORKFLOW,
+            sourceRef: `refs/tags/${tag}`,
+            predicateType: "https://slsa.dev/provenance/v1",
+          },
+        }
+      : null,
     reasons,
     families: {
       [download.ECS]: {
@@ -201,12 +141,15 @@ async function fixture() {
         title: "Amazon ECS on Fargate, guided stages (Terraform)",
         rules: {
           schema: "camunda-ecs-guided-contract/v1",
-          sha256: ecsRules,
+          sha256: digestOf("ecs rules"),
           format: "json",
         },
         support: {
           status: "preview",
           statement: "Reference, not production-ready.",
+        },
+        camunda: {
+          images: { orchestration_cluster: "camunda/camunda:8.11.0" },
         },
         choices: {
           regions: { values: [1, 2, 3], description: "Regions" },
@@ -250,7 +193,7 @@ async function fixture() {
           catalogVersion: "0.2.0",
           graphVersion: graph.version.graph,
           schema: "production-bundles.camunda.io/v1alpha1",
-          sha256: kubeRules,
+          sha256: digestOf("kubernetes rules"),
           format: "json",
         },
         choices: {
@@ -284,212 +227,296 @@ async function fixture() {
       },
     },
     bundles,
-    sets: { s1: sharedSet },
   };
-  const manifestBytes = enc.encode(`${JSON.stringify(manifest, null, 1)}\n`);
-  const manifestSha256 = await bundleLib.sha256Hex(manifestBytes);
-  const entries = [
-    { path: "manifest.json", mode: 0o644, data: manifestBytes },
-    { path: "snapshot.json", mode: 0o644, data: enc.encode("{}\n") },
-    ...[...blobs].map(([d, data]) => ({
-      path: `blobs/${d}`,
-      mode: 0o644,
-      data,
-    })),
-  ];
-  const archive = bundleLib.zip(manifest.name, entries);
-  const pin = download.pinOf(
-    /** @type {any} */ (manifest),
-    {
-      url: null,
-      sha256: await bundleLib.sha256Hex(archive),
-      size: archive.length,
-    },
-    manifestSha256
-  );
-  return {
-    manifest: /** @type {any} */ (manifest),
-    manifestBytes,
-    manifestSha256,
-    blobs,
-    archive,
-    pin,
-  };
+  const bytes = enc.encode(`${JSON.stringify(manifest, null, 1)}\n`);
+  const pin = download.pinOf(/** @type {any} */ (manifest), {
+    sha256: await manifestLib.sha256Hex(bytes),
+    size: bytes.length,
+  });
+  return { manifest: /** @type {any} */ (manifest), bytes, pin };
 }
-
-/** @param {Map<string, Uint8Array>} blobs */
-const fetcher = (blobs) => async (/** @type {string} */ d) => {
-  const data = blobs.get(d);
-  if (!data) throw new Error(`file ${d} is missing`);
-  return data;
-};
 
 /** A fresh copy of a manifest, through JSON. @param {any} m */
 const copy = (m) => JSON.parse(JSON.stringify(m));
 
-describe("the zip writer", () => {
-  test("writes the bytes that Python's zipfile writes", () => {
-    const archive = bundleLib.zip("demo", [
-      { path: "b.txt", mode: 0o644, data: enc.encode("hello\n") },
-      { path: "café.md", mode: 0o644, data: enc.encode("# café\n") },
-      { path: "a/x.sh", mode: 0o755, data: enc.encode("#!/bin/sh\necho hi\n") },
-    ]);
-    expect(Buffer.from(archive).toString("base64")).toBe(PYTHON_ZIP);
-  });
-
-  test("reads back what it writes, with the modes", () => {
-    const entries = bundleLib.unzip(
-      new Uint8Array(Buffer.from(PYTHON_ZIP, "base64"))
-    );
-    expect(entries.map((e) => [e.name, e.mode.toString(8)])).toEqual([
-      ["demo/a/x.sh", "755"],
-      ["demo/b.txt", "644"],
-      ["demo/café.md", "644"],
-    ]);
-    expect(new TextDecoder().decode(entries[1].data)).toBe("hello\n");
-  });
-
-  test("refuses a compressed entry", () => {
-    const archive = new Uint8Array(Buffer.from(PYTHON_ZIP, "base64"));
-    const view = new DataView(archive.buffer);
-    const central = view.getUint32(archive.length - 22 + 16, true);
-    view.setUint16(central + 10, 8, true);
-    expect(() => bundleLib.unzip(archive)).toThrow(/compressed or encrypted/);
-  });
-});
-
-describe("bundle()", () => {
-  test("builds the zip the manifest records, the same bytes every time", async () => {
-    const { manifest, blobs } = await fixture();
-    const choices = {
-      regions: 1,
-      vpc: "create",
-      database: "serverless",
-      backup: "create",
-      tls: "http",
-      internal_load_balancer: true,
-      identity: "basic",
-      management_plane: "none",
-      unrelated: "ignored",
-    };
-    const options = { family: download.ECS, fetchBlob: fetcher(blobs) };
-    const first = await bundleLib.bundle(choices, manifest, options);
-    const second = await bundleLib.bundle({ ...choices }, manifest, options);
-    if ("refused" in first || "refused" in second) throw new Error("refused");
-    expect(first.name).toBe("camunda-8.11-aws-ecs-cluster-bbbb");
-    expect(first.sha256).toBe(manifest.bundles[first.name].zip.sha256);
-    expect(Buffer.from(first.zip).equals(Buffer.from(second.zip))).toBe(true);
-    expect(first.status).toBe("preview");
-  });
-
-  test("refuses with the snapshot's reasons, and never builds a zip", async () => {
-    const { manifest, blobs } = await fixture();
-    const fetchBlob = jest.fn(fetcher(blobs));
-    const refused = await bundleLib.bundle(
-      { platform: "eks", regions: "1", storage: "search", signIn: "builtin" },
-      manifest,
-      { family: download.KUBERNETES, fetchBlob }
-    );
-    expect(refused).toEqual({
-      refused: [
-        "signIn=builtin on eks-single-region: not configured by the reference.",
-      ],
-    });
-    const platform = await bundleLib.bundle(
-      { platform: "aks", regions: "2", storage: "search" },
-      manifest,
-      { family: download.KUBERNETES, fetchBlob }
-    );
-    expect(platform).toEqual({
-      refused: [
-        "no reference architecture matches platform=aks, regions=2, storage=search",
-      ],
-    });
-    expect(fetchBlob).not.toHaveBeenCalled();
-  });
-
-  test("refuses a value of the wrong type or outside the family", async () => {
+describe("lookup()", () => {
+  test("gives the bundle of a choice set, or the manifest's reasons", async () => {
     const { manifest } = await fixture();
     expect(
-      bundleLib.lookup(manifest, download.KUBERNETES, {
+      manifestLib.lookup(manifest, download.KUBERNETES, {
         platform: "eks",
-        regions: 1,
+        regions: "1",
         storage: "search",
-      }).refused?.[0]
-    ).toMatch(/^regions = 1 is not one of/);
-    expect(bundleLib.lookup(manifest, "nope", {})).toEqual({
-      refused: ["unknown family nope"],
+        signIn: "oidc",
+      })
+    ).toEqual({ bundle: "camunda-8.11-eks-single-region-cccc" });
+    expect(
+      manifestLib.lookup(manifest, download.KUBERNETES, {
+        platform: "eks",
+        regions: "1",
+        storage: "search",
+        signIn: "builtin",
+      })
+    ).toEqual({ refused: [manifest.reasons[2]] });
+    expect(
+      manifestLib.lookup(manifest, download.KUBERNETES, {
+        platform: "aks",
+        regions: "2",
+        storage: "search",
+      })
+    ).toEqual({ refused: [manifest.reasons[1]] });
+  });
+
+  test("refuses a value of the wrong type or outside the family, or a missing choice", async () => {
+    const { manifest } = await fixture();
+    expect(
+      manifestLib.lookup(manifest, download.ECS, { regions: "1" })
+    ).toEqual({ refused: ['regions = "1" is not one of [1,2,3]'] });
+    expect(
+      manifestLib.lookup(manifest, download.KUBERNETES, { platform: "eks" })
+    ).toEqual({
+      refused: ["missing choice: one of platform, regions, storage"],
     });
     expect(
-      bundleLib.lookup(manifest, download.KUBERNETES, {
+      manifestLib.lookup(manifest, download.KUBERNETES, {
         platform: "eks",
         regions: "1",
         storage: "search",
       })
     ).toEqual({ refused: ["missing choices: signIn"] });
-  });
-
-  test("throws, and saves nothing, when a file is altered or missing", async () => {
-    const { manifest, blobs } = await fixture();
-    const choices = {
-      platform: "eks",
-      regions: "1",
-      storage: "search",
-      signIn: "oidc",
-    };
-    const altered = new Map(blobs);
-    const [digest] = manifest.sets.s1[0].slice(2);
-    altered.set(digest, enc.encode("terraform { }\n"));
-    await expect(
-      bundleLib.bundle(choices, manifest, {
-        family: download.KUBERNETES,
-        fetchBlob: fetcher(altered),
-      })
-    ).rejects.toThrow(/reference\/main.tf does not match its sha256/);
-    const missing = new Map(blobs);
-    missing.delete(digest);
-    await expect(
-      bundleLib.bundle(choices, manifest, {
-        family: download.KUBERNETES,
-        fetchBlob: fetcher(missing),
-      })
-    ).rejects.toThrow(/is missing/);
-  });
-
-  test("throws when the manifest records another zip", async () => {
-    const { manifest, blobs } = await fixture();
-    const changed = copy(manifest);
-    changed.bundles["camunda-8.11-eks-single-region-cccc"].zip.size += 1;
-    await expect(
-      bundleLib.bundle(
-        { platform: "eks", regions: "1", storage: "search", signIn: "oidc" },
-        changed,
-        { family: download.KUBERNETES, fetchBlob: fetcher(blobs) }
-      )
-    ).rejects.toThrow(/the zip is .*, the manifest says/);
+    expect(manifestLib.lookup(manifest, "nope", {})).toEqual({
+      refused: ["unknown family nope"],
+    });
   });
 });
 
 describe("loadManifest()", () => {
   test("refuses a manifest that doesn't match the pinned sha256", async () => {
-    const { manifestBytes, manifestSha256 } = await fixture();
-    const corrupted = new Uint8Array(manifestBytes);
-    corrupted[10] ^= 1;
+    const { bytes, pin } = await fixture();
+    const changed = new Uint8Array(bytes);
+    changed[10] ^= 1;
     await expect(
-      bundleLib.loadManifest(corrupted, manifestSha256)
-    ).rejects.toThrow(/manifest.json is [0-9a-f]{64}, expected/);
+      manifestLib.loadManifest(changed, pin.manifest.sha256)
+    ).rejects.toThrow(/the manifest is [0-9a-f]{64}, expected/);
     await expect(
-      bundleLib.loadManifest(manifestBytes, manifestSha256)
-    ).resolves.toMatchObject({
-      name: "camunda-reference-8.11-test",
-    });
+      manifestLib.loadManifest(bytes, pin.manifest.sha256)
+    ).resolves.toMatchObject({ name: pin.name });
   });
 
-  test("refuses another schema", async () => {
-    const bytes = enc.encode('{"schema":"camunda-reference-snapshot/v2"}');
+  test("refuses another schema, such as the old snapshot manifest", async () => {
+    const data = enc.encode('{"schema":"camunda-reference-snapshot/v1"}');
     await expect(
-      bundleLib.loadManifest(bytes, await bundleLib.sha256Hex(bytes))
-    ).rejects.toThrow(/this code reads camunda-reference-snapshot\/v1/);
+      manifestLib.loadManifest(data, await manifestLib.sha256Hex(data))
+    ).rejects.toThrow(
+      /manifest schema camunda-reference-snapshot\/v1, this code reads camunda-reference-docs-manifest\/v1/
+    );
+  });
+});
+
+describe("validate()", () => {
+  test("accepts an unreleased manifest and the manifest of a release", async () => {
+    expect(manifestLib.validate((await fixture()).manifest)).toEqual([]);
+    expect(
+      manifestLib.validate((await fixture({ tag: TAG })).manifest)
+    ).toEqual([]);
+  });
+
+  const AAAA = "camunda-8.11-aws-ecs-cluster-aaaa";
+  /** @type {[string, (m: any) => void, RegExp][]} */
+  const tampered = [
+    [
+      "an asset on another host",
+      (m) => {
+        m.bundles[AAAA].asset.url = m.bundles[AAAA].asset.url.replace(
+          "https://github.com/",
+          "https://example.com/"
+        );
+      },
+      /bundle camunda-8\.11-aws-ecs-cluster-aaaa: the asset https:\/\/example\.com\//,
+    ],
+    [
+      "an asset of another repository",
+      (m) => {
+        m.bundles[AAAA].asset.url = m.bundles[AAAA].asset.url.replace(
+          "camunda/camunda-deployment-references",
+          "someone/fork"
+        );
+      },
+      /the asset https:\/\/github\.com\/someone\/fork/,
+    ],
+    [
+      "an asset of the latest release",
+      (m) => {
+        m.bundles[AAAA].asset.url =
+          `https://github.com/camunda/camunda-deployment-references/releases/latest/download/${AAAA}.zip`;
+      },
+      /releases\/latest\/download/,
+    ],
+    [
+      "an asset of another tag",
+      (m) => {
+        m.bundles[AAAA].asset.url = m.bundles[AAAA].asset.url.replace(
+          TAG,
+          "8.11.0-test.0"
+        );
+      },
+      /8\.11\.0-test\.0/,
+    ],
+    [
+      "an asset of another bundle",
+      (m) => {
+        m.bundles[AAAA].asset = {
+          ...m.bundles["camunda-8.11-aws-ecs-cluster-bbbb"].asset,
+        };
+      },
+      /bundle camunda-8\.11-aws-ecs-cluster-aaaa: the asset/,
+    ],
+    [
+      "an accepted bundle with no asset in a release",
+      (m) => {
+        m.bundles[AAAA].asset = null;
+      },
+      /bundle camunda-8\.11-aws-ecs-cluster-aaaa: the asset undefined/,
+    ],
+    [
+      "the release tag latest",
+      (m) => {
+        m.release.tag = "latest";
+        m.reference.tag = "latest";
+      },
+      /the release tag latest/,
+    ],
+    [
+      "a release that isn't the reference's tag",
+      (m) => {
+        m.reference.tag = "main";
+      },
+      /the release is 8\.11\.0-test\.1, the reference main/,
+    ],
+    [
+      "an attestation of another repository",
+      (m) => {
+        m.release.attestation.repository = "someone/fork";
+      },
+      /the attestation repository someone\/fork/,
+    ],
+    [
+      "an attestation signed by another workflow",
+      (m) => {
+        m.release.attestation.signerWorkflow =
+          "someone/fork/.github/workflows/release.yml";
+      },
+      /the attestation signer workflow someone\/fork/,
+    ],
+    [
+      "an attestation of a branch",
+      (m) => {
+        m.release.attestation.sourceRef = "refs/heads/main";
+      },
+      /the attestation source ref refs\/heads\/main/,
+    ],
+    [
+      "a zip sha256 that isn't hex",
+      (m) => {
+        m.bundles[AAAA].zip.sha256 = "not-a-hash";
+      },
+      /bundle camunda-8\.11-aws-ecs-cluster-aaaa: the zip sha256 or size/,
+    ],
+    [
+      "a zip without a size",
+      (m) => {
+        delete m.bundles[AAAA].zip.size;
+      },
+      /the zip sha256 or size/,
+    ],
+    [
+      "another reference repository",
+      (m) => {
+        m.reference.repository = "https://github.com/someone/fork";
+      },
+      /the reference is https:\/\/github\.com\/someone\/fork/,
+    ],
+    [
+      "an entry naming a bundle that isn't there",
+      (m) => {
+        m.families[download.KUBERNETES].targets["eks-single-region"].entries[
+          '["eks","1","search","oidc"]'
+        ] = { bundle: "camunda-8.11-eks-missing" };
+      },
+      /no bundle camunda-8\.11-eks-missing/,
+    ],
+    [
+      "an entry refused with a reason that isn't there",
+      (m) => {
+        m.families[download.KUBERNETES].selector.entries[
+          '["aks","2","search"]'
+        ] = { refused: [99] };
+      },
+      /refused with no reason of the manifest/,
+    ],
+    [
+      "a bundle of a target that isn't there",
+      (m) => {
+        m.bundles[AAAA].target = "ecs-nowhere";
+      },
+      /no target aws-ecs-guided\/ecs-nowhere/,
+    ],
+  ];
+  test.each(tampered)("fails closed on %s", async (_, change, problem) => {
+    const { manifest } = await fixture({ tag: TAG });
+    const changed = copy(manifest);
+    change(changed);
+    expect(manifestLib.validate(changed).join("\n")).toMatch(problem);
+  });
+
+  test("fails closed on an asset in a manifest without a release", async () => {
+    const { manifest } = await fixture();
+    const changed = copy(manifest);
+    changed.bundles["camunda-8.11-aws-ecs-cluster-aaaa"].asset = {
+      name: "camunda-8.11-aws-ecs-cluster-aaaa.zip",
+      url: "https://github.com/camunda/camunda-deployment-references/releases/download/x/camunda-8.11-aws-ecs-cluster-aaaa.zip",
+    };
+    expect(manifestLib.validate(changed)).toEqual([
+      "bundle camunda-8.11-aws-ecs-cluster-aaaa: an asset without a release",
+    ]);
+  });
+});
+
+describe("offerOf()", () => {
+  test("links the release asset with its sha256, size, status, and checks", async () => {
+    const { manifest } = await fixture({ tag: TAG });
+    const name = "camunda-8.11-eks-single-region-cccc";
+    const offer = download.offerOf(manifest, name);
+    expect(offer).toMatchObject({
+      file: `${name}.zip`,
+      url: `https://github.com/camunda/camunda-deployment-references/releases/download/${TAG}/${name}.zip`,
+      sha256: manifest.bundles[name].zip.sha256,
+      size: manifest.bundles[name].zip.size,
+      status: "product",
+      release: {
+        tag: TAG,
+        url: `https://github.com/camunda/camunda-deployment-references/releases/tag/${TAG}`,
+      },
+    });
+    expect(offer.verify).toEqual([
+      `sha256sum ${name}.zip`,
+      [
+        `gh attestation verify ${name}.zip \\`,
+        "  --repo camunda/camunda-deployment-references \\",
+        `  --signer-workflow ${WORKFLOW} \\`,
+        `  --source-ref refs/tags/${TAG} \\`,
+        "  --predicate-type https://slsa.dev/provenance/v1",
+      ].join("\n"),
+    ]);
+  });
+
+  test("offers nothing to download without a release", async () => {
+    const { manifest } = await fixture();
+    const offer = download.offerOf(
+      manifest,
+      "camunda-8.11-eks-single-region-cccc"
+    );
+    expect(offer).toMatchObject({ url: null, release: null, verify: [] });
   });
 });
 
@@ -625,7 +652,7 @@ describe("the mapping of graph answers", () => {
 });
 
 describe("compatibility()", () => {
-  test("accepts the pinned snapshot", async () => {
+  test("accepts the pinned manifest", async () => {
     const { manifest, pin } = await fixture();
     expect(download.compatibility(manifest, pin)).toEqual([]);
   });
@@ -646,7 +673,7 @@ describe("compatibility()", () => {
     });
   });
 
-  test("fails on another graph version, catalog, snapshot, or graph reference", async () => {
+  test("fails on another graph version, catalog, manifest, release, or graph reference", async () => {
     const { manifest, pin } = await fixture();
     expect(
       download.compatibility(manifest, pin, graph.version.graph + 1)
@@ -656,15 +683,25 @@ describe("compatibility()", () => {
     const catalog = copy(manifest);
     catalog.families[download.KUBERNETES].rules.catalogVersion = "0.3.0";
     expect(download.compatibility(catalog, pin).join("\n")).toMatch(
-      /kubernetes-production-bundles: the snapshot has rules .*0\.3\.0.*, the pin .*0\.2\.0/
+      /kubernetes-production-bundles: the manifest has rules .*0\.3\.0.*, the pin .*0\.2\.0/
     );
     const other = copy(manifest);
     other.name = "camunda-reference-8.11-other";
-    other.reference.commit = "beef";
+    other.reference.commit = "beef".padEnd(40, "0");
     expect(download.compatibility(other, pin)).toEqual([
-      "the snapshot is camunda-reference-8.11-other, the pin camunda-reference-8.11-test",
-      "the snapshot is of beef, the pin of c0ffee",
+      "the manifest is camunda-reference-8.11-other, the pin camunda-reference-8.11-test",
+      `the manifest is of ${"beef".padEnd(40, "0")}, the pin of ${COMMIT}`,
     ]);
+    const released = await fixture({ tag: TAG });
+    expect(download.compatibility(released.manifest, pin)).toEqual([
+      `the manifest is of release ${TAG}, the pin of none`,
+    ]);
+    const invalid = copy(released.manifest);
+    invalid.bundles["camunda-8.11-aws-ecs-cluster-aaaa"].asset.url =
+      "https://example.com/x.zip";
+    expect(download.compatibility(invalid, released.pin).join("\n")).toMatch(
+      /the asset https:\/\/example\.com\/x\.zip is not/
+    );
     const ref = copy(manifest);
     ref.families[download.KUBERNETES].targets[
       "eks-single-region"
@@ -674,131 +711,125 @@ describe("compatibility()", () => {
     ]);
     const missing = copy(manifest);
     delete missing.families[download.ECS];
+    for (const [name, bundle] of Object.entries(missing.bundles)) {
+      if (/** @type {any} */ (bundle).family === download.ECS) {
+        delete missing.bundles[name];
+      }
+    }
     expect(download.compatibility(missing, pin)).toContain(
-      `the snapshot has no family ${download.ECS}`
+      `the manifest has no family ${download.ECS}`
     );
   });
 });
 
-describe("the snapshot in the build", () => {
+describe("the manifest in the build", () => {
   /** @type {string} */
   let dir;
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "guided-snapshot-"));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "guided-release-"));
   });
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-  test("pins, verifies, unpacks, and verifies again", async () => {
-    const { archive, pin } = await fixture();
-    const zipFile = path.join(dir, "snap.zip");
-    fs.writeFileSync(zipFile, archive);
-    const pinFile = path.join(dir, "pin.json");
-    const written = await snapshot.writePin(zipFile, null, pinFile);
-    expect(written).toEqual(pin);
-    const verified = await snapshot.verifyZip(archive, pin);
-    const out = path.join(dir, "static");
-    snapshot.unpack(verified, out);
-    await expect(snapshot.verifyUnpacked(pin, out)).resolves.toMatchObject({
-      name: pin.name,
-    });
+  test("pins, verifies, writes, and verifies again", async () => {
+    for (const tag of [undefined, TAG]) {
+      const { bytes, pin } = await fixture({ tag });
+      const file = path.join(dir, "docs-manifest.json");
+      fs.writeFileSync(file, bytes);
+      const written = await release.writePin(file, path.join(dir, "pin.json"));
+      expect(written).toEqual(pin);
+      expect(pin.release?.tag ?? null).toBe(tag ?? null);
+      expect(pin.manifest.url).toBe(
+        tag
+          ? `https://github.com/camunda/camunda-deployment-references/releases/download/${tag}/docs-manifest.json`
+          : null
+      );
+      await release.verifyBytes(bytes, pin);
+      const out = path.join(dir, "static");
+      release.write(pin, bytes, out);
+      await expect(release.verifyWritten(pin, out)).resolves.toMatchObject({
+        name: pin.name,
+      });
+    }
   });
 
-  test("fails closed on a zip that isn't the pinned one", async () => {
-    const { archive, pin } = await fixture();
-    const changed = new Uint8Array(archive);
-    changed[100] ^= 1;
-    await expect(snapshot.verifyZip(changed, pin)).rejects.toThrow(
-      /the snapshot zip is [0-9a-f]{64} \(\d+ bytes\), the pin says/
+  test("fails closed on a manifest that isn't the pinned one", async () => {
+    const { bytes, pin } = await fixture({ tag: TAG });
+    const changed = new Uint8Array(bytes);
+    changed[10] ^= 1;
+    await expect(release.verifyBytes(changed, pin)).rejects.toThrow(
+      /the manifest is [0-9a-f]{64}, expected/
+    );
+    await expect(release.verifyBytes(bytes.subarray(1), pin)).rejects.toThrow(
+      /the manifest has \d+ bytes, the pin says/
     );
   });
 
-  test("fails closed on a missing, altered, or extra file of the unpacked snapshot", async () => {
-    const { archive, pin, manifest } = await fixture();
-    const verified = await snapshot.verifyZip(archive, pin);
-    const out = path.join(dir, "static");
-    const target = snapshot.unpack(verified, out);
-    const [digest] = manifest.sets.s1[1].slice(2);
-    fs.writeFileSync(
-      path.join(target, download.blobPath(digest)),
-      "#!/bin/bash\n"
-    );
-    const extra = "0".repeat(64);
-    fs.writeFileSync(path.join(target, download.blobPath(extra)), "x");
-    const other =
-      manifest.bundles["camunda-8.11-aws-ecs-cluster-aaaa"].files[0][2];
-    fs.rmSync(path.join(target, download.blobPath(other)));
-    const error = await snapshot.verifyUnpacked(pin, out).catch((e) => e);
-    expect(error.message).toMatch(`blob ${digest} does not match its sha256`);
-    expect(error.message).toMatch(`blob ${other} is missing`);
-    expect(error.message).toMatch(`blob ${extra} is not named by the manifest`);
+  test("refuses to pin a tampered manifest", async () => {
+    const { manifest } = await fixture({ tag: TAG });
+    manifest.bundles["camunda-8.11-aws-ecs-cluster-aaaa"].asset.url =
+      "https://github.com/camunda/camunda-deployment-references/releases/latest/download/camunda-8.11-aws-ecs-cluster-aaaa.zip";
+    const file = path.join(dir, "docs-manifest.json");
+    fs.writeFileSync(file, JSON.stringify(manifest));
+    await expect(
+      release.writePin(file, path.join(dir, "pin.json"))
+    ).rejects.toThrow(/releases\/latest/);
+    expect(fs.existsSync(path.join(dir, "pin.json"))).toBe(false);
   });
 
-  test("fails closed on a pin that doesn't record what the snapshot holds", async () => {
-    const { archive, pin } = await fixture();
+  test("fails closed on a pin that doesn't record what the manifest holds", async () => {
+    const { bytes, pin } = await fixture();
     const changed = copy(pin);
     changed.families[download.ECS].targets["ecs-single-region"].bundles = 120;
-    await expect(snapshot.verifyZip(archive, changed)).rejects.toThrow(
-      /the pin doesn't record what the snapshot holds/
+    await expect(release.verifyBytes(bytes, changed)).rejects.toThrow(
+      /the pin doesn't record what the manifest holds/
     );
   });
 
-  test("refuses entries outside the snapshot layout", async () => {
-    const bad = bundleLib.zip("snap", [
-      { path: "manifest.json", mode: 0o644, data: enc.encode("{}") },
-      { path: "../evil", mode: 0o644, data: enc.encode("x") },
-    ]);
-    expect(() => snapshot.readSnapshotZip(bad)).toThrow(
-      /unexpected entry snap\/..\/evil/
+  test("fails closed on an extra file next to the written manifest", async () => {
+    const { bytes, pin } = await fixture();
+    const out = path.join(dir, "static");
+    const target = release.write(pin, bytes, out);
+    fs.writeFileSync(path.join(target, "blob.bin"), "x");
+    await expect(release.verifyWritten(pin, out)).rejects.toThrow(
+      /not only manifest\.json/
+    );
+  });
+
+  test("fetches only the manifest asset of the pinned release", async () => {
+    const { pin } = await fixture({ tag: TAG });
+    for (const url of [
+      "https://github.com/camunda/camunda-deployment-references/releases/latest/download/docs-manifest.json",
+      "https://example.com/docs-manifest.json",
+      "http://github.com/camunda/camunda-deployment-references/releases/download/8.11.0-test.1/docs-manifest.json",
+    ]) {
+      await expect(
+        release.download({ ...pin, manifest: { ...pin.manifest, url } })
+      ).rejects.toThrow(/not the manifest asset of the pinned release/);
+    }
+    const unreleased = (await fixture()).pin;
+    await expect(release.download(unreleased)).rejects.toThrow(
+      /not the manifest asset/
     );
   });
 });
 
 describe("locks", () => {
-  test("describes both families the same way", async () => {
-    const { manifest, blobs } = await fixture();
-    const lockOf = (/** @type {string} */ name) => {
-      const [, , d] = manifest.bundles[name].files.find(
-        (/** @type {string[]} */ f) => f[0] === "camunda-bundle.lock.json"
-      );
-      return JSON.parse(new TextDecoder().decode(blobs.get(d)));
-    };
-    const kube = download.describeLock(
-      lockOf("camunda-8.11-eks-single-region-cccc")
-    );
-    expect(kube).toMatchObject({
-      family: download.KUBERNETES,
-      status: "product",
-      placeholders: [{ name: "CAMUNDA_DOMAIN" }],
-      secrets: [{ name: "db", keys: ["password"] }],
-    });
-    expect(kube.versions).toContainEqual([
-      "Graph version",
-      `${graph.version.graph}`,
-    ]);
-    const ecs = download.describeLock(
-      lockOf("camunda-8.11-aws-ecs-cluster-aaaa")
-    );
-    expect(ecs).toMatchObject({
-      family: download.ECS,
-      status: "preview",
-      secrets: [],
-    });
-    expect(() => download.describeLock({})).toThrow(/not a bundle lock/);
-  });
-
   test("an earlier lock gives its choices again, unless its graph version differs", () => {
     const lock = {
       kind: "BundleLock",
       choices: { platform: "eks" },
       graph: { version: graph.version.graph },
-      support: { status: "product", notes: [], securityNotes: [] },
-      placeholders: [],
-      secrets: [],
     };
     expect(download.choicesOfLock(lock)).toEqual({
       family: download.KUBERNETES,
       choices: { platform: "eks" },
     });
+    expect(
+      download.choicesOfLock({
+        schema: "camunda-terraform-bundle/v1",
+        choices: { regions: 1 },
+      })
+    ).toEqual({ family: download.ECS, choices: { regions: 1 } });
     expect(
       download.choicesOfLock({
         ...lock,
@@ -809,45 +840,7 @@ describe("locks", () => {
         `The lock was generated for graph version ${graph.version.graph - 1}, Find your architecture is version ${graph.version.graph}: answer the questions again.`,
       ],
     });
-  });
-
-  test("compares two locks by file and by recorded value", () => {
-    const before = {
-      name: "a",
-      generator: { catalogVersion: "0.1.0" },
-      files: { "README.md": "1", "helm/x.yml": "2", "old.sh": "3" },
-    };
-    const after = {
-      name: "b",
-      generator: { catalogVersion: "0.2.0" },
-      files: { "README.md": "1", "helm/x.yml": "9", "new.sh": "4" },
-    };
-    expect(download.compareLocks(before, after)).toEqual({
-      name: { before: "a", after: "b" },
-      added: ["new.sh"],
-      removed: ["old.sh"],
-      changed: ["helm/x.yml"],
-      values: [
-        {
-          path: "generator.catalogVersion",
-          before: '"0.1.0"',
-          after: '"0.2.0"',
-        },
-      ],
-    });
-    // The ECS lock lists its files as path and sha256 pairs.
-    expect(
-      download.compareLocks(
-        { name: "a", files: [{ path: "x", sha256: "1" }] },
-        { name: "a", files: [{ path: "x", sha256: "1" }] }
-      )
-    ).toEqual({
-      name: { before: "a", after: "a" },
-      added: [],
-      removed: [],
-      changed: [],
-      values: [],
-    });
+    expect(() => download.familyOfLock({})).toThrow(/not a bundle lock/);
   });
 });
 

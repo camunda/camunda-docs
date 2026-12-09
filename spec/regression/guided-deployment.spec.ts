@@ -423,25 +423,32 @@ test("only the decisions are numbered", async ({ page }) => {
   );
 });
 
-// The downloads need a build with the pinned reference snapshot:
-// REFERENCE_SNAPSHOT_ZIP=<snapshot> npm run build. The tests compute the
-// sha256 of what the page saves and compare it with the manifest.
+// The downloads need a build that serves the docs manifest of the pin:
+// `release.js fetch` writes it when a release is pinned, or
+// REFERENCE_DOCS_MANIFEST=<docs-manifest.json> npm run build. The docs host
+// no bundle: with a release, the section links its asset (unit tests in
+// download.spec.js cover the link); without one, it names the bundle and
+// offers nothing to download.
 const ECS =
   "signIn=builtin&operations=containers&provider=aws&platform=ecs&regions=1&network=create&backup=create&tls=http&managementPlane=none";
 const EKS =
   "connect=yes&signIn=oidc&retention=weeks&operations=kubernetes&provider=aws&platform=eks&regions=1&storage=search&backup=none&tls=https&managementPlane=hub";
 const GKE =
   "connect=yes&signIn=oidc&operations=kubernetes&provider=gcp&platform=gke&regions=1&storage=search&backup=none&tls=https&managementPlane=hub";
+const RELEASE_ASSET =
+  /^https:\/\/github\.com\/camunda\/camunda-deployment-references\/releases\/download\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+\.zip$/;
 
-async function savedSha256(download: import("@playwright/test").Download) {
-  const fs = await import("fs");
-  const crypto = await import("crypto");
-  const file = await download.path();
-  return crypto
-    .createHash("sha256")
-    .update(fs.readFileSync(file!))
-    .digest("hex");
-}
+type Manifest = {
+  release: { tag: string } | null;
+  bundles: Record<
+    string,
+    {
+      choices: Record<string, unknown>;
+      zip: { sha256: string };
+      asset: { url: string } | null;
+    }
+  >;
+};
 
 async function manifestOf(page: Page) {
   const url = await page.evaluate(async () => {
@@ -451,19 +458,55 @@ async function manifestOf(page: Page) {
     return entry?.name;
   });
   expect(url).toBeTruthy();
-  return (await (await page.request.get(url!)).json()) as {
-    bundles: Record<string, { zip: { sha256: string } }>;
-  };
+  expect(url).toMatch(/\/guided-deployment\/release\/[^/]+\/manifest\.json$/);
+  return { url: url!, bytes: await (await page.request.get(url!)).body() };
 }
 
-test("downloads the ECS bundle that the snapshot records, with its options", async ({
+/**
+ * What the section offers for a bundle: with a release, a link to its asset
+ * with its sha256; without, the bundle's name and no download.
+ */
+async function expectOffer(
+  section: import("@playwright/test").Locator,
+  manifest: Manifest,
+  name: string
+) {
+  const link = section.locator('[data-guided-action="download"]');
+  if (manifest.release) {
+    await expect(link).toHaveAttribute(
+      "href",
+      manifest.bundles[name].asset!.url
+    );
+    await expect(link).toHaveAttribute("href", RELEASE_ASSET);
+    await expect(
+      section.locator("[data-guided-download-sha256]")
+    ).toHaveAttribute(
+      "data-guided-download-sha256",
+      manifest.bundles[name].zip.sha256
+    );
+    await expect(
+      section.locator("[data-guided-download-verify]")
+    ).toContainText("gh attestation verify");
+  } else {
+    await expect(link).toHaveCount(0);
+    await expect(
+      section.locator("[data-guided-download-unpublished]")
+    ).toContainText(`No release of the reference architectures is pinned`);
+    await expect(
+      section.locator("[data-guided-download-unpublished]")
+    ).toContainText(`${name}.zip`);
+  }
+}
+
+test("offers the ECS bundle that the manifest records, with its options", async ({
   page,
 }) => {
+  const requests: string[] = [];
+  page.on("request", (r) => requests.push(r.url()));
   await start(page, `your-architecture/?${ECS}`);
   const section = page.locator("[data-guided-download]");
-  await expect(
-    section.locator('[data-guided-download-state="bundle"]')
-  ).toHaveAttribute(
+  const offered = section.locator("[data-guided-download-bundle]");
+  await expect(offered).toHaveAttribute(
     "data-guided-download-bundle",
     "camunda-8.11-aws-ecs-cluster-28af5f5d"
   );
@@ -476,37 +519,37 @@ test("downloads the ECS bundle that the snapshot records, with its options", asy
   );
   await expect(unread).toContainText("connectors");
   await expect(section).toContainText("Terraform stages");
+  await expect(section).toContainText("The bundle holds no credentials");
+  const manifest = JSON.parse(
+    (await manifestOf(page)).bytes.toString()
+  ) as Manifest;
+  await expectOffer(section, manifest, "camunda-8.11-aws-ecs-cluster-28af5f5d");
   // The ECS choices that no step asks, labeled controls.
   const capacity = section.getByLabel(/Aurora PostgreSQL capacity/);
   await expect(capacity).toHaveValue("0");
   await capacity.selectOption({ label: "serverless" });
-  const button = section.getByRole("button", {
-    name: /^Download camunda-8\.11-aws-ecs-cluster-[0-9a-f]{8}\.zip$/,
+  await expect(offered).not.toHaveAttribute(
+    "data-guided-download-bundle",
+    "camunda-8.11-aws-ecs-cluster-28af5f5d"
+  );
+  const name = (await offered.getAttribute("data-guided-download-bundle"))!;
+  expect(manifest.bundles[name].choices).toMatchObject({
+    database: "serverless",
   });
-  const name = (await button.textContent())!.replace(/^Download |\.zip$/g, "");
-  expect(name).not.toBe("camunda-8.11-aws-ecs-cluster-28af5f5d");
-  // What the reader fills in, and that the bundle holds no credentials.
-  await expect(section).toContainText("The bundle holds no credentials");
-  await expect(
-    section.locator("[data-guided-download-versions]")
-  ).toContainText("Reference commit");
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    button.click(),
-  ]);
-  expect(download.suggestedFilename()).toBe(`${name}.zip`);
-  const manifest = await manifestOf(page);
-  expect(await savedSha256(download)).toBe(manifest.bundles[name].zip.sha256);
-  await expect(
-    section.locator('[data-guided-download-result="done"]')
-  ).toContainText("It matches the reference snapshot");
+  await expectOffer(section, manifest, name);
+  // The docs serve the manifest and nothing else of the release.
+  const served = requests.filter((u) => u.includes("/guided-deployment/"));
+  expect(served.every((u) => /\/release\/[^/]+\/manifest\.json$/.test(u))).toBe(
+    true
+  );
+  expect(requests.some((u) => /blobs|\/snapshot\//.test(u))).toBe(false);
 });
 
 for (const [platform, query, prefix] of [
   ["EKS", EKS, "camunda-8.11-eks-single-region-"],
   ["GKE", GKE, "camunda-8.11-gke-single-region-"],
 ]) {
-  test(`downloads the ${platform} bundle with its Helm values`, async ({
+  test(`offers the ${platform} bundle with its Helm values`, async ({
     page,
   }) => {
     await start(page, `your-architecture/?${query}`);
@@ -515,19 +558,19 @@ for (const [platform, query, prefix] of [
     await expect(
       section.locator("[data-guided-download-status]")
     ).toContainText("Support status:");
-    await expect(
-      section.locator("[data-guided-download-placeholders]")
-    ).toContainText("CAMUNDA_DOMAIN");
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      section.getByRole("button", { name: /^Download / }).click(),
-    ]);
-    expect(download.suggestedFilename()).toMatch(
-      new RegExp(`^${prefix}[0-9a-f]{8}\\.zip$`)
+    const offered = section.locator("[data-guided-download-bundle]");
+    await expect(offered).toHaveAttribute(
+      "data-guided-download-bundle",
+      new RegExp(`^${prefix}[0-9a-f]{8}$`)
     );
-    const manifest = await manifestOf(page);
-    const name = download.suggestedFilename().replace(/\.zip$/, "");
-    expect(await savedSha256(download)).toBe(manifest.bundles[name].zip.sha256);
+    const manifest = JSON.parse(
+      (await manifestOf(page)).bytes.toString()
+    ) as Manifest;
+    await expectOffer(
+      section,
+      manifest,
+      (await offered.getAttribute("data-guided-download-bundle"))!
+    );
   });
 }
 
@@ -570,6 +613,8 @@ test("the result contract for AI agents offers a download only where the page do
   expect(downloads).toContain(
     "self-managed/reference-architecture/guided/your-architecture.md#download-your-bundle)"
   );
+  expect(downloads).toContain("never link a branch, `/releases/latest`");
+  expect(downloads).not.toMatch(/assembles|blobs/);
   expect(downloads).toMatch(
     /^\| `eks` +\| `1` +\| `search` +\| `eks-single-region` /m
   );
@@ -585,13 +630,16 @@ test("the result contract for AI agents offers a download only where the page do
   expect(downloads).toMatch(
     /^- `eks-single-region` refuses `signIn` is `builtin`: management-plane-needs-oidc: /m
   );
-  // The page agrees: the contract's bundle gets a download, its refusals don't.
+  // The page agrees: the contract's bundle is offered, its refusals aren't.
   const section = page.locator("[data-guided-download]");
   await start(page, `your-architecture/?${EKS}`);
   await expect(page.locator("h2#download-your-bundle")).toBeVisible();
   await expect(
-    section.getByRole("button", { name: /^Download / })
-  ).toBeVisible();
+    section.locator("[data-guided-download-bundle]")
+  ).toHaveAttribute(
+    "data-guided-download-bundle",
+    /^camunda-8\.11-eks-single-region-/
+  );
   for (const [query, reason] of [
     [
       EKS.replace("signIn=oidc", "signIn=builtin"),
@@ -615,90 +663,86 @@ test("the result contract for AI agents offers a download only where the page do
 test("a manifest that isn't the pinned one offers no download", async ({
   page,
 }) => {
-  await page.route("**/guided-deployment/snapshot/**/manifest.json", (route) =>
-    route.fulfill({
-      status: 200,
-      body: '{"schema":"camunda-reference-snapshot/v1"}',
-    })
-  );
   await start(page, `your-architecture/?${EKS}`);
-  const section = page.locator("[data-guided-download]");
-  await expect(
-    section.locator('[data-guided-download-state="unavailable"]')
-  ).toContainText(
-    /This site offers no bundle download: manifest.json is [0-9a-f]{64}, expected/
-  );
-  await expect(section.locator('[data-guided-action="download"]')).toHaveCount(
-    0
-  );
+  const { bytes } = await manifestOf(page);
+  // The served manifest with one asset sent to another host, as an attacker
+  // who controls the static files would.
+  const tampered = bytes
+    .toString()
+    .replace(
+      /"asset": null/,
+      '"asset": {"name": "x.zip", "url": "https://example.com/x.zip"}'
+    );
+  for (const body of [tampered, '{"schema":"camunda-reference-snapshot/v1"}']) {
+    await page.route("**/guided-deployment/release/**/manifest.json", (route) =>
+      route.fulfill({ status: 200, body })
+    );
+    await start(page, `your-architecture/?${EKS}`);
+    const section = page.locator("[data-guided-download]");
+    await expect(
+      section.locator('[data-guided-download-state="unavailable"]')
+    ).toContainText(/This site offers no bundle download: the manifest/);
+    await expect(
+      section.locator('[data-guided-action="download"]')
+    ).toHaveCount(0);
+    await expect(section.locator("a[href*='example.com']")).toHaveCount(0);
+    await page.unrouteAll();
+  }
 });
 
-test("a build without the snapshot says that it offers no download", async ({
+test("a build without the manifest says that it offers no download", async ({
   page,
 }) => {
-  await page.route("**/guided-deployment/snapshot/**/manifest.json", (route) =>
+  await page.route("**/guided-deployment/release/**/manifest.json", (route) =>
     route.fulfill({ status: 404, body: "" })
   );
   await start(page, `your-architecture/?${ECS}`);
   const section = page.locator("[data-guided-download]");
   await expect(
     section.locator('[data-guided-download-state="unavailable"]')
-  ).toContainText("this site serves no reference snapshot (HTTP 404");
+  ).toContainText(
+    /no release of the reference architectures is pinned in these docs yet|this site serves no manifest of release .* \(HTTP 404/
+  );
   await expect(section.locator('[data-guided-action="download"]')).toHaveCount(
     0
   );
 });
 
-test("a file that doesn't match its sha256 stops the download", async ({
+test("an earlier bundle's lock finds the bundle of its choices again", async ({
   page,
 }) => {
-  await start(page, `your-architecture/?${EKS}`);
-  await page.route("**/guided-deployment/snapshot/**/blobs/*", (route) =>
-    route.fulfill({ status: 200, body: "tampered" })
-  );
-  let downloaded = false;
-  page.on("download", () => {
-    downloaded = true;
-  });
+  await start(page, `your-architecture/?${ECS}`);
   const section = page.locator("[data-guided-download]");
-  await section.getByRole("button", { name: /^Download / }).click();
-  await expect(
-    section.locator('[data-guided-download-result="failed"]')
-  ).toContainText("The bundle failed a check, so nothing was saved");
-  expect(downloaded).toBe(false);
-});
-
-test("an earlier bundle generates again with its choices and a comparison", async ({
-  page,
-}) => {
-  await start(page, `your-architecture/?${EKS}`);
-  const section = page.locator("[data-guided-download]");
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    section.getByRole("button", { name: /^Download / }).click(),
-  ]);
-  const file = await download.path();
+  const name = (await section
+    .locator("[data-guided-download-bundle]")
+    .getAttribute("data-guided-download-bundle"))!;
+  const manifest = JSON.parse(
+    (await manifestOf(page)).bytes.toString()
+  ) as Manifest;
   // Another architecture is on the page now; the lock brings its own choices.
   await start(page, `your-architecture/?${GKE}`);
   await section.locator("[data-guided-regenerate] summary").click();
-  await section.getByLabel("Lock or zip of the earlier bundle").setInputFiles({
-    name: "bundle.zip",
-    mimeType: "application/zip",
-    buffer: (await import("fs")).readFileSync(file!),
+  const input = section.getByLabel("Lock of the earlier bundle");
+  await input.setInputFiles({
+    name: "camunda-bundle.lock.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        schema: "camunda-terraform-bundle/v1",
+        name,
+        choices: manifest.bundles[name].choices,
+      })
+    ),
   });
   const result = section.locator('[data-guided-regenerate-result="bundle"]');
   await expect(result).toContainText(
-    `${download.suggestedFilename().replace(/\.zip$/, "")}: nothing changed.`
+    `${name} becomes ${name}: the same choices give a bundle of the same name.`
   );
   await expect(
-    result.getByRole("button", {
-      name: /^Download camunda-8\.11-eks-single-region-/,
-    })
-  ).toBeVisible();
-  await expect(
     result.getByRole("link", { name: "Open these choices" })
-  ).toHaveAttribute("href", /platform=eks/);
-  await section.getByLabel("Lock or zip of the earlier bundle").setInputFiles({
+  ).toHaveAttribute("href", /platform=ecs/);
+  await expectOffer(result, manifest, name);
+  await input.setInputFiles({
     name: "notes.json",
     mimeType: "application/json",
     buffer: Buffer.from('{"hello": "world"}'),
@@ -708,46 +752,16 @@ test("an earlier bundle generates again with its choices and a comparison", asyn
   );
 });
 
-test("the download section is reachable by keyboard and announces its result", async ({
-  page,
-}) => {
-  await start(page, `your-architecture/?${EKS}`);
+test("the download section is reachable by keyboard", async ({ page }) => {
+  await start(page, `your-architecture/?${ECS}`);
   const section = page.locator("[data-guided-download]");
-  const button = section.getByRole("button", { name: /^Download / });
-  await button.focus();
-  await expect(button).toBeFocused();
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.keyboard.press("Enter"),
-  ]);
-  expect(download.suggestedFilename()).toMatch(/\.zip$/);
-  await expect(
-    section.getByRole("status").filter({ hasText: "Saved" })
-  ).toBeVisible();
-  // Light and dark: the alerts and the button keep their Infima colors.
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate(
-      (t) => document.documentElement.setAttribute("data-theme", t),
-      theme
-    );
-    const contrast = await button.evaluate((el) => {
-      const parse = (c: string) =>
-        c
-          .match(/[\d.]+/g)!
-          .slice(0, 3)
-          .map(Number);
-      const lum = ([r, g, b]: number[]) => {
-        const f = (v: number) => {
-          const s = v / 255;
-          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-        };
-        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-      };
-      const style = getComputedStyle(el);
-      const a = lum(parse(style.color));
-      const b = lum(parse(style.backgroundColor));
-      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    });
-    expect(contrast).toBeGreaterThanOrEqual(4.5);
-  }
+  const capacity = section.getByLabel(/Aurora PostgreSQL capacity/);
+  await capacity.focus();
+  await expect(capacity).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(section.getByLabel(/internal load balancer/i)).toBeFocused();
+  const summary = section.locator("[data-guided-regenerate] summary");
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(section.getByLabel("Lock of the earlier bundle")).toBeVisible();
 });
