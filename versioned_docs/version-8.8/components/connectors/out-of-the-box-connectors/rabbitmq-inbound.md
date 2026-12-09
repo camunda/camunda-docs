@@ -47,7 +47,7 @@ import ConnectorTask from '../../../components/react-components/connector-task.m
 | Username        | String   | Yes, if **Connection type** is **Username/Password** | The username of the RabbitMQ user.                                                                                                                                                                                                                                    |                                                        |
 | Password        | String   | Yes, if **Connection type** is **Username/Password** | The password of the RabbitMQ user.                                                                                                                                                                                                                                    | `{{secrets.RABBITMQ_PASSWORD}}`                        |
 
-### Routing
+### Routing {#routing-data-1}
 
 With a **URI** connection, the URI already contains these values, so these fields are not shown.
 
