@@ -127,7 +127,7 @@ The API reports the following events:
 - **The count of stream inactivity recreations** is incremented when a streaming worker recreates its stream because the configured stream inactivity timeout elapsed without any activity. This is done by calling `JobWorkerMetrics#streamInactivityRecreated()`.
 - **The polls in flight** are the job activation polls that were sent and have no response yet. The worker calls `JobWorkerMetrics#pollStarted()` before each poll and runs the returned callback when the poll ends. Measuring how long the oldest poll is in flight shows a worker that silently stopped polling, which the job counters can't show. See [detect stuck job workers](#detect-stuck-job-workers).
 
-For both counters, the expectation is that implementations will simply increment an underlying counter, and track the rate or increase of this counter to derive the speed at which jobs are activated/handled by a given worker.
+For the activated and handled counts, the expectation is that implementations will simply increment an underlying counter, and track the rate or increase of this counter to derive the speed at which jobs are activated/handled by a given worker.
 
 Additionally, by subtracting both counters, you can derive the count of queued or buffered jobs - jobs which have yet to be handled by the worker. This can help you tune your workers, e.g. scaling in or out, tuning the amount of jobs activated, etc.
 
@@ -223,7 +223,7 @@ An empty result suggests every job type with traffic is being picked up. Adjust 
 
 #### Alert on a poll that never returns
 
-`camunda.client.worker.poll.in.flight` is a long task timer for job activation polls that were sent and have no response yet. Its maximum is the age of the oldest such poll, per job type. A healthy long poll waits up to the request timeout, so some age is normal.
+Use `camunda.client.worker.poll.in.flight` to alert on a worker that sent a job activation poll and never got a response. This long task timer tracks polls without a response, and its maximum is the age of the oldest such poll, per job type. A healthy long poll waits up to the request timeout, so some age is normal.
 
 1. Find the longest request timeout of the workers of the job type. With the Spring Boot starter, this is [`camunda.client.request-timeout`](/apis-tools/camunda-spring-boot-starter/properties-reference.md#camundaclientrequesttimeout) unless you override it per worker. With the Java client, it is the `requestTimeout` of the job worker builder.
 1. Fire the alert when the maximum age stays above the request timeout plus a margin, for example twice the timeout, for several minutes.
@@ -231,13 +231,13 @@ An empty result suggests every job type with traffic is being picked up. Adjust 
 
 The name of the series in your metrics backend depends on the registry and its version. For Prometheus, dots become underscores and a long task timer exports several series, so check the exact names on your own scrape before you write the rule.
 
-A value of 0 doesn't prove the worker is healthy, because a worker with no poll in flight also reads 0. A threshold at or below the request timeout fires on healthy workers. The age includes the time a poll waits for a pooled HTTP connection, so a busy connection pool can raise it.
+A value of 0 doesn't prove the worker is healthy, because a worker with no poll in flight also reads 0. A threshold at or below the request timeout fires on healthy workers. The age includes the time a poll waits for a pooled HTTP connection, so a busy connection pool can raise the age.
 
 #### Check the client thread pool
 
-With the Spring Boot starter, the client thread pool is instrumented with Micrometer executor metrics: `executor_active_threads`, `executor_queued_tasks`, and `executor_completed_tasks_total`, all with `name="zeebe_client_thread_pool"`. If the active threads stay at the pool size, the queue grows, and the completed tasks stop increasing, your job handlers are probably blocked or too slow. Blocked handlers are a different failure than a stuck poll. With the Java client alone, use the [executor metrics](#executor-metrics) workaround.
+Use the client thread pool metrics to find job handlers that are blocked or too slow. With the Spring Boot starter, the client thread pool is instrumented with Micrometer executor metrics: `executor_active_threads`, `executor_queued_tasks`, and `executor_completed_tasks_total`, all with `name="zeebe_client_thread_pool"`. If the active threads stay at the pool size, the queue grows, and the completed tasks stop increasing, your job handlers are probably blocked or too slow. Blocked handlers are a different failure than a stuck poll. With the Java client alone, use the [executor metrics](#executor-metrics) workaround.
 
-#### What each signal can't detect
+#### Match signals to failure scenarios
 
 | Situation                                             | Signal that covers it                                                                                  |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -250,7 +250,7 @@ With the Spring Boot starter, the client thread pool is instrumented with Microm
 
 #### Respond to an alert
 
-A poll that gets neither a response nor an error can leave the worker waiting, so it stops asking for jobs. Restarting the application usually clears the hang, and the logs, thread dumps, and network path show what caused the hang.
+Follow these steps to respond to a stuck job worker alert. A poll that gets neither a response nor an error can leave the worker waiting, so the worker stops asking for jobs. Restarting the application usually clears the hang, and the logs, thread dumps, and network path show what caused the hang.
 
 1. Identify the job type, and for the client alert the application instance, from the labels.
 1. Check the application logs around the time the metric started to rise. Warnings about failed polls often point to a network or gateway problem. No warnings at all often points to a silent hang.
