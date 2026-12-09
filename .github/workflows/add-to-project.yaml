@@ -8,10 +8,10 @@ on:
 jobs:
   sync-board:
     # Pull requests from forks get no secrets, so the Vault login would fail for them.
+    # Runs when the Tech Writers team or any individual writer is requested. Keep the list in sync with camunda/tech-writers.
     if: >-
       github.event.pull_request.head.repo.fork != true &&
-      (github.event.requested_reviewer.login == 'christinaausley' ||
-       github.event.requested_reviewer.login == 'mesellings' ||
+      (contains(fromJSON('["christinaausley", "mesellings", "afgambin", "alexronquillo", "ooretola"]'), github.event.requested_reviewer.login) ||
        github.event.requested_team.name == 'Tech Writers')
     runs-on: ubuntu-latest
     permissions:
