@@ -1,6 +1,8 @@
-<!-- Generated from src/components/GuidedDeployment/snapshot.pin.json by generate.js. Don't edit. -->
+<!-- Generated from src/components/GuidedDeployment/release.pin.json by generate.js. Don't edit. -->
 
-The bundles come from the reference snapshot `camunda-reference-8.11-482b63255b2e` of [camunda-deployment-references](https://github.com/camunda/camunda-deployment-references), commit `482b63255b2e5ff5e982848d717624b2d78d1b38`, which has no release tag yet. The docs build checks the snapshot against the sha256 that the docs pin, and your browser checks every file and the zip again before it saves the zip. A snapshot that doesn't match serves no download.
+The bundles come from the docs manifest `camunda-reference-8.11-482b63255b2e` of commit `482b63255b2e5ff5e982848d717624b2d78d1b38` of [camunda-deployment-references](https://github.com/camunda/camunda-deployment-references), which has no release yet. Every bundle is a zip that the reference release builds, attests with GitHub artifact attestations, and publishes as a release asset. The docs host no bundle: the docs build checks the manifest against the SHA-256 that the docs pin, and this section links the zip of your choices on the release, with its SHA-256 and the commands that check its provenance. A manifest that doesn't match offers no download.
+
+No release of the reference is pinned in these docs yet, so this section offers no download. The tables say which bundle each choice set gets once a release is pinned.
 
 - Amazon ECS on Fargate, guided stages (Terraform): contract `camunda-ecs-guided-contract/v1`.
 - Kubernetes production bundles (Helm values, reference Terraform and procedures): catalog 0.2.0, `production-bundles.camunda.io/v1alpha1`, graph version 2.
@@ -48,4 +50,4 @@ Kubernetes bundles hold the reference Terraform and procedure, the merged Helm v
 | Google Kubernetes Engine (GKE)          | Three regions                        | Elasticsearch or OpenSearch   | No bundle: gcp-gke: No Google Cloud reference spans several regions; the multi-region topologies are referenced on Amazon EKS and ROSA.                                                                                                                                                                        | -                                                                        | -                     |
 | Google Kubernetes Engine (GKE)          | Three regions                        | A relational database (RDBMS) | No bundle: gcp-gke: No Google Cloud reference spans several regions; the multi-region topologies are referenced on Amazon EKS and ROSA.                                                                                                                                                                        | -                                                                        | -                     |
 
-An AI agent can't download a bundle for the user: the browser assembles it on this page. Give the user the link to share their architecture, and tell them to use **Download** in this section. A choice set without a bundle has no download link.
+An AI agent gives the user the link to share their architecture, and tells them to use **Download** in this section, which names the exact release asset and its SHA-256. A choice set without a bundle has no download link.

@@ -31,11 +31,11 @@ Your architecture starts with the reference architectures that match it, and wha
 
 ## Download your bundle
 
-A bundle is the deployment of your architecture as files: the reference Terraform, its configuration for your choices, and the procedure to deploy, update, and destroy it. For Kubernetes platforms, it also holds the merged Helm values of each release with the component configuration. For Amazon ECS, it holds Terraform only. Your browser assembles the bundle from the reference snapshot that this site pins and checks every file against its sha256 before it saves the zip.
+A bundle is the deployment of your architecture as files: the reference Terraform, its configuration for your choices, and the procedure to deploy, update, and destroy it. For Kubernetes platforms, it also holds the merged Helm values of each release with the component configuration. For Amazon ECS, it holds Terraform only. Each bundle is a zip that the [camunda-deployment-references](https://github.com/camunda/camunda-deployment-references) release builds, attests, and publishes as a release asset. This site hosts no bundle: **Download** links the zip of your choices on the release that this site pins, and this section gives its SHA-256 and the commands to check the zip and its provenance before you use it.
 
 Only the choice sets that a reference architecture supports get a bundle. For any other choice set, this section lists the reasons and offers no download. The support status says how far the bundle is validated. No bundle has been deployed by Camunda's CI, so review it before you apply it.
 
-The bundle holds no credentials. You fill in its placeholders, such as domains and network ranges, and create the passwords and Kubernetes Secrets that its README names. Keep those values and your Terraform state: you need them to update or destroy the deployment. Each bundle records its choices and versions in `camunda-bundle.lock.json`. To update, open that file below to generate the same choices from the current snapshot and compare the two locks.
+The bundle holds no credentials. You fill in its placeholders, such as domains and network ranges, and create the passwords and Kubernetes Secrets that its README names. Keep those values and your Terraform state: you need them to update or destroy the deployment. Each bundle records its choices and versions in `camunda-bundle.lock.json`. To update, open that file below to find the bundle of the same choices in the pinned release, download it, and compare the two locks.
 
 <Downloads>
 
