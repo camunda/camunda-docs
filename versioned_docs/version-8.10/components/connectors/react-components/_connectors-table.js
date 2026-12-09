@@ -414,14 +414,14 @@ const SearchableTable = () => {
       name: "RabbitMQ Consumer",
       description: "Receive messages from RabbitMQ in your processes.",
       type: "Inbound",
-      link: "../rabbitmq/?rabbitmq=inbound",
+      link: "../rabbitmq-inbound/",
       image: RabbitmqImg,
     },
     {
       name: "RabbitMQ Producer",
       description: "Send messages to RabbitMQ from your processes.",
       type: "Outbound",
-      link: "../rabbitmq/?rabbitmq=outbound",
+      link: "../rabbitmq-outbound/",
       image: RabbitmqImg,
     },
     {
