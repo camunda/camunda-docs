@@ -2,249 +2,180 @@
 id: uipath
 title: UiPath connector
 sidebar_label: UiPath
-description: Orchestrate your UiPath Bots with Camunda to create new queue items and get the result from it.
+description: Orchestrate your UiPath bots with Camunda to create new queue items and get the result from them.
 ---
 
-The **UiPath connector** allows you to orchestrate a UiPath bot from your BPMN process with [UiPath](https://cloud.uipath.com).
+import OutboundConnectorBasics from '../../../components/react-components/\_connector-outbound-basics.md'
+import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
+
+Add items to a UiPath Orchestrator queue and read their results to orchestrate UiPath bots from your BPMN process.
+
+## About this connector
+
+The UiPath connector is an outbound connector that integrates your process with [UiPath](https://cloud.uipath.com) Orchestrator. Use it to add a queue item that a UiPath bot processes, and to get the status and result of a queue item by its ID.
+
+A queue item isn't necessarily processed right away. To check the result, model your process to poll periodically, for example with a timer and a loop. See the _Solution with Timer and Loop_ entry on the [Camunda BPMN examples](https://camunda.com/bpmn/examples/) page. To avoid performance issues, limit the number of loop retries.
 
 ## Prerequisites
 
-To use the **UiPath connector**, you need to have a [UiPath](https://cloud.uipath.com) account and configure your organization settings. See the [automation cloud guide](https://docs.uipath.com/automation-cloud/docs/introduction) to learn more.
+To use the UiPath connector, you need:
 
-## Create a UiPath connector task
+- A [UiPath Automation Cloud](https://docs.uipath.com/automation-cloud/docs/introduction) account, with your organization and tenant set up.
+- A UiPath bearer token, or OAuth 2.0 client credentials (client ID and client secret) that can access Orchestrator.
+- The ID of the Orchestrator folder (organization unit) that contains your queue.
 
-import ConnectorTask from '../../../components/react-components/connector-task.md'
+:::note
+Use secrets to avoid exposing your bearer token, client ID, and client secret as plain text. Refer to [manage secrets](/components/console/manage-clusters/manage-secrets.md) to learn more.
+:::
 
-<ConnectorTask/>
+<OutboundConnectorBasics />
 
-## Operation types
+## Configuration
 
-The UiPath connector currently supports two operation types in the **Operation type** dropdown list: _Add queue item_ and _Get queue item result by ID_.
+### Operation
+
+| Property       | Type     | Required | Description                                                                                                                                            |
+| :------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operation type | Dropdown | Yes      | The operation to run: [Add queue item](#add-queue-item) or [Get queue item result by ID](#get-queue-item-result-by-id). The other inputs depend on it. |
 
 ### Authentication
 
-You can choose among the available UiPath connector authentication types according to your authentication requirements.
+Select an authentication **Type** and enter the details in the task.
 
-### UiPath connector (bearer token)
+| Property      | Type     | Required | Description                                                                                                                                                                                                                              |
+| :------------ | :------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type          | Dropdown | Yes      | The authentication type: **Bearer token** or **OAuth 2.0 client credentials**.                                                                                                                                                           |
+| Bearer token  | String   | Yes      | Your UiPath bearer token. Use a secret, for example `{{secrets.UIPATH_BEARER_TOKEN}}`.                                                                                                                                                   |
+| Client ID     | String   | Yes      | The UiPath OAuth 2.0 client ID. Use a secret, for example `{{secrets.UIPATH_CLIENT_ID}}`.                                                                                                                                                |
+| Client secret | String   | Yes      | The UiPath OAuth 2.0 client secret. Use a secret, for example `{{secrets.UIPATH_CLIENT_SECRET}}`. For more information about the flow, see the [OAuth 2.0 client credentials grant](https://www.rfc-editor.org/rfc/rfc6749#section-4.4). |
 
-#### Create a new connector secret
+### UiPath instance
 
-We advise you to keep your **Bearer Token** safe and avoid exposing it in the BPMN `xml` file by creating a secret:
+| Property             | Type   | Required | Description                                                                                                                                                                                                               | Example            |
+| :------------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :----------------- |
+| UiPath instance URL  | String | Yes      | The URL of your UiPath instance. The default is `cloud.uipath.com`. Supports secrets.                                                                                                                                     | `cloud.uipath.com` |
+| UiPath organization  | String | Yes      | Your organization ID or name. See [about organizations](https://docs.uipath.com/automation-cloud/docs/about-organizations). Supports secrets.                                                                             | `MyOrg`            |
+| UiPath tenant        | String | Yes      | The name of your tenant. See [about tenants](https://docs.uipath.com/automation-cloud/docs/about-tenants). Supports secrets.                                                                                              | `MyTenant`         |
+| Organization unit ID | String | Yes      | The ID of the UiPath folder (organization unit). In Orchestrator, open the folder and copy the `fid` value from the URL. For example, in `.../orchestrator_/?tid=26929&fid=112233`, the ID is `112233`. Supports secrets. | `112233`           |
 
-1. Follow our [guide for creating secrets](/components/console/manage-clusters/manage-secrets.md).
-2. Name your secret (i.e `BEARER_TOKEN_UIPATH`) so you can reference it later in the connector.
+### Advanced
 
-#### Configure the bearer token
+| Property           | Type   | Required | Description                                                                                                                                               | Example |
+| :----------------- | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Connection timeout | String | No       | Timeout in seconds to establish a connection to UiPath, or `0` for an infinite timeout. Accepts a number or a FEEL expression. The default is 20 seconds. | `20`    |
 
-Select the **UiPath connector** and fill out the following properties under the **Authentication** section:
-
-1. Click **Bearer Token** in the **Authentication** section.
-2. Set **Bearer** to the secret you created (i.e. `{{secrets.UIPATH_BEARER_TOKEN}}`).
-
-### UiPath connector (OAuth token)
-
-#### Create a new connector secret
-
-We advise you to keep your **Client ID** safe and avoid exposing it in the BPMN `xml` file by creating a secret:
-
-1. Follow our [guide for creating secrets](/components/console/manage-clusters/manage-secrets.md).
-2. Name your secret (i.e `UIPATH_CLIENT_ID`) so you can reference it later in the connector.
-
-#### Configure the OAuth Token
-
-Select the **UiPath connector** and fill out the following properties under the **Authentication** section:
-
-1. Click **OAuth 2.0** in the **Authentication** section.
-2. Set **Client ID** to the secret you created (i.e. `{{secrets.UIPATH_CLIENT_ID}}`).
-3. Set **Client secret** to the secret you created (i.e. `{{secrets.UIPATH_CLIENT_SECRET}}`).
-4. Choose **Client Authentication** from the dropdown menu (i.e. `{{Send client credentials in body}}`).
-
-Find more information about the OAuth client credentials flow in the [RFC reference](https://www.rfc-editor.org/rfc/rfc6749#section-4.4).
+## Operations
 
 ### Add queue item
 
-This operation allows you to create a new item and add it to a queue from UiPath Orchestrator. To execute it, take the following steps:
+Creates a queue item and adds it to a queue in UiPath Orchestrator. For details about queues and queue items, see [queues and transactions](https://docs.uipath.com/orchestrator/docs/about-queues-and-transactions).
 
-1. Select the operation **Add queue item** from the **Operation type** dropdown list.
-2. Configure authentication as described in the [authentication](#authentication) section.
-3. Fill out the input fields as described in the [configuration](#configuration) section.
-4. Fill out the input fields as described in the [input](#input) section.
-5. Fill out the response mapping as described in the [add queue item response](#add-queue-item-response) section.
+#### Input parameters
 
-#### Configuration
+| Property                          | Type     | Required | Description                                                                                                                                                     | Example                     |
+| :-------------------------------- | :------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------- |
+| Queue name                        | String   | Yes      | The queue to add the queue item to.                                                                                                                             | `MyQueue`                   |
+| Defer date                        | String   | No       | The earliest date and time at which the item is available for processing. If empty, the item can be processed as soon as possible. Use the format `yyyy-MM-dd`. | `2026-01-15`                |
+| Due date                          | String   | No       | The latest date and time at which the item should be processed. If empty, the item can be processed at any time. Use the format `yyyy-MM-dd`.                   | `2026-01-31`                |
+| Priority                          | Dropdown | No       | The priority of the queue item: **Low**, **Normal**, or **High**. The default is **Low**.                                                                       | `High`                      |
+| Specific content for a UiPath job | String   | No       | Data to pass to the job, as a FEEL expression that evaluates to a JSON object.                                                                                  | `={"Name": "testItemName"}` |
+| Reference                         | String   | No       | A string reference for the queue item.                                                                                                                          | `order-4711`                |
 
-For this section, you must fill out the following fields:
+#### Output
 
-1. **UiPath instance URL**: Comes with a default value of `cloud.uipath.com`. You can always change it, if needed. To use a connector secret, use a double curly braces notation, for example, `{{secrets.MY_SECRET_VALUE}}`.
-2. **UiPath organization**: The name of your organization. See [about organizations](https://docs.uipath.com/automation-cloud/docs/about-organizations) to learn more. To use a connector secret, use a double curly braces notation, for example, `{{secrets.MY_SECRET_VALUE}}`.
-3. **UiPath tenant**: The name of the tenant. See [about tenants](https://docs.uipath.com/automation-cloud/docs/about-tenants) to learn more. To use a connector secret, use a double curly braces notation, for example, `{{secrets.MY_SECRET_VALUE}}`.
-4. **Organization unit ID**: Click **Orchestrator** and you will find the ID in the URL. For example, `https://cloud.uipath.com/MyOrg/MyTenant/orchestrator_/?tid=26929&fid=112233` where the **Organization unit ID** is `112233`. To use a connector secret, use a double curly braces notation, for example, `{{secrets.MY_SECRET_VALUE}}`.
+The response contains the HTTP `status`, the `headers`, and the `body` returned by UiPath Orchestrator. The `body` describes the new queue item:
 
-#### Input
-
-For this section, fill out the following fields:
-
-1. **Queue Name**: The queue where the QueueItem object is to be added. Check [queues and transactions](https://docs.uipath.com/orchestrator/docs/about-queues-and-transactions) to learn more.
-2. _(Optional)_ **Defer date**: The earliest date and time at which the item is available for processing. If empty, the item can be processed as soon as possible. Expected date format is `yyyy-MM-dd`.
-3. _(Optional)_ **Due date**: The latest date and time at which the item should be processed. If empty, the item can be processed at any given time. Expected date format is `yyyy-MM-dd`.
-4. _(Optional)_ **Priority**: Select a value from the dropdown list to represent the priority level of the queue item to be added. This property is a criterion for the prioritization of queue items, alongside **Deadline** and **Postpone**.
-5. _(Optional)_ **Specific content for a UiPath job**: Data that will be passed in to the job. This must be in JSON format.
-
-```
-= {
-   "Name":"testItemName",
-   "Value":"testItemValue"
- }
-```
-
-6. _(Optional)_ **Reference**: A string reference for the queue item.
-
-#### Add queue item response
-
-The operation **Add Queue Item** returns information about the newly created item in the queue.
-
-You can use an output mapping to map the response:
-
-1. Use **Result Variable** to store the response in a process variable. For example, `myResultVariable`.
-2. Use **Result Expression** to map fields from the response into process variables. It comes with a pre-filled value of `= {itemId: response.body.Id}`. To use operation _Get queue item result by ID_, you need an `itemId`. This expression will add it in the context for you. Learn more in [get queue item result by ID](#get-queue-item-result-by-id).
-
-Response example:
-
-```
-= {
-   "status":201,
-   "headers":{
-      "date":"Fri, 20 Jan 2023 10:13:20 GMT",
-      "content-length":878,
-      "server":"cloudflare",
-      "expires":"-1",
-      "cf-ray":"78c70973ce68153b-CDG",
-      "api-supported-versions":"15.0",
-      "x-frame-options":"Deny",
-      "x-download-options":"noopen",
-      "x-correlation-id":"7a211afe-53f1-4225-b77c-0fa477912685",
-      "cf-cache-status":"DYNAMIC",
-      "x-uipath-correlation-id":"undefined",
-      "pragma":"no-cache",
-      "strict-transport-security":"max-age=15724800; includeSubDomains",
-      "request-context":"appId=cid-v1:354c7cb9-ae5a-4d16-84a7-f13242bbac6d",
-      "content-security-policy":"default-src 'self';script-src 'self' https://orch-cdn.uipath.com https://use.typekit.net/ https://d2c7xlmseob604.cloudfront.net https://platform-cdn.uipath.com https://*.uipath.com https://*.pendo.io;style-src 'self' 'unsafe-inline' https://orch-cdn.uipath.com https://fonts.googleapis.com/css https://use.typekit.net https://p.typekit.net/ https://platform-cdn.uipath.com https://content.usage.uipath.com;img-src 'self' data: https://orch-cdn.uipath.com https://s.gravatar.com https://secure.gravatar.com https://*.wp.com https://*.googleusercontent.com https://i.ytimg.com https://platform-cdn.uipath.com https://*.pendo.io https://*.blob.core.windows.net https://*.amazonaws.com blob:;frame-src 'self' https://*.uipath.com https://*.pendo.io;font-src 'self' https://orch-cdn.uipath.com https://use.typekit.net/ https://fonts.gstatic.com https://platform-cdn.uipath.com data:;connect-src 'self' wss: https://orch-cdn.uipath.com https://primer.typekit.net https://use.typekit.net/ https://sentry.io https://studio-feedback.azure-api.net https://app.launchdarkly.com https://clientstream.launchdarkly.com https://events.launchdarkly.com https://api.smartling.com https://platform-cdn.uipath.com https://*.service.signalr.net https://*.uipath.com https://*.pendo.io https://cloud.uipath.com https://storage.googleapis.com https://*.blob.core.windows.net https://*.amazonaws.com dc.services.visualstudio.com;worker-src 'self' blob:",
-      "x-xss-protection":"1",
-      "x-content-type-options":"nosniff",
-      "x-robots-tag":"noindex,nofollow",
-      "content-type":"application/json; odata.metadata=minimal; odata.streaming=true",
-      "location":"https://cloud.uipath.com/MyOrg/MyTenant/orchestrator_/odata/QueueItems(436141352)",
-      "connection":"keep-alive",
-      "cache-control":"no-cache, no-store, must-revalidate",
-      "odata-version":"4.0"
-   },
-   "body":{
-      "@odata.context":"https://cloud.uipath.com/MyOrg/MyTenant/orchestrator_/odata/$metadata#QueueItems/$entity",
-      "QueueDefinitionId":165001,
-      "Encrypted":false,
-      "Status":"New",
-      "ReviewStatus":"None",
-      "Key":"2196eb07-c96a-4f47-a734-326dd5d58a9d",
-      "Reference":"test",
-      "Priority":"Low",
-      "DeferDate":"2023-01-12T00:00:00Z",
-      "SecondsInPreviousAttempts":0,
-      "RetryNumber":0,
-      "SpecificData":"{\"DynamicProperties\":{\"test\":\"test\"}}",
-      "CreationTime":"2023-01-20T10:13:20.6603953Z",
-      "RowVersion":"AAAAAE2f4GY=",
-      "OrganizationUnitId":112233,
-      "Id":436141352,
-      "SpecificContent":{
-         "test":"test"
-      }
-   }
+```json
+{
+  "status": 201,
+  "headers": {
+    "content-type": "application/json; odata.metadata=minimal; odata.streaming=true",
+    "location": "https://cloud.uipath.com/MyOrg/MyTenant/orchestrator_/odata/QueueItems(436141352)"
+  },
+  "body": {
+    "@odata.context": "https://cloud.uipath.com/MyOrg/MyTenant/orchestrator_/odata/$metadata#QueueItems/$entity",
+    "QueueDefinitionId": 165001,
+    "Encrypted": false,
+    "Status": "New",
+    "ReviewStatus": "None",
+    "Key": "2196eb07-c96a-4f47-a734-326dd5d58a9d",
+    "Reference": "test",
+    "Priority": "Low",
+    "DeferDate": "2023-01-12T00:00:00Z",
+    "SecondsInPreviousAttempts": 0,
+    "RetryNumber": 0,
+    "SpecificData": "{\"DynamicProperties\":{\"test\":\"test\"}}",
+    "CreationTime": "2023-01-20T10:13:20.6603953Z",
+    "RowVersion": "AAAAAE2f4GY=",
+    "OrganizationUnitId": 112233,
+    "Id": 436141352,
+    "SpecificContent": {
+      "test": "test"
+    }
+  }
 }
+```
+
+The headers are shortened in this example. The pre-filled **Result expression** returns the ID of the new queue item, which you need for the **Get queue item result by ID** operation:
+
+```feel
+={itemId: response.body.Id}
 ```
 
 ### Get queue item result by ID
 
-This operation allows you get an item from your UiPath Orchestrator. To execute it, take the following steps:
+Gets a queue item from UiPath Orchestrator by its ID, for example to check whether a bot processed it.
 
-1. Select the operation **Get Queue Item result by ID** from the dropdown list **Operation type**.
-2. Configure authentication as described in the [authentication](#authentication) section.
-3. Fill out the **Item ID** field. This field supports FEEL, so you're able to fetch an item ID from the process context; for example, if you exported it while [adding a new queue item](#add-queue-item).
+#### Input parameters
 
-#### Get queue item result by ID response
+| Property | Type   | Required | Description                                                                                                                                  | Example   |
+| :------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------- | :-------- |
+| Item ID  | String | Yes      | The ID of the queue item. Supports FEEL, so you can use the ID of a previously [added queue item](#add-queue-item) from the process context. | `=itemId` |
 
-Given you have a queue item ID previously added to a queue, the operation **Get queue item result by ID** returns information about a certain item.
+#### Output
 
-You can use an output mapping to map the response:
+The response contains the HTTP `status`, the `headers`, and the `body` returned by UiPath Orchestrator. The `value` array in the `body` holds the queue item:
 
-1. Use **Result Variable** to store the response in a process variable. For example, `myResultVariable`.
-2. Use **Result Expression** to map fields from the response into process variables. It comes with a pre-filled value of `= {itemStatus: response.body.value[1].Status}`. You will see the `itemStatus` in the process variables. Its value will let you know if the item was processed or not.
-
-Response example:
-
-```
+```json
 {
-   "status":200,
-   "headers":{
-      "date":"Fri, 20 Jan 2023 10:13:21 GMT",
-      "server":"cloudflare",
-      "expires":"-1",
-      "transfer-encoding":"chunked",
-      "cf-ray":"78c709774a112a34-CDG",
-      "api-supported-versions":"15.0",
-      "x-frame-options":"Deny",
-      "x-download-options":"noopen",
-      "x-correlation-id":"8db50244-5f55-4598-82d3-1d6a00f806b0",
-      "cf-cache-status":"DYNAMIC",
-      "x-uipath-correlation-id":"undefined",
-      "pragma":"no-cache",
-      "strict-transport-security":"max-age=15724800; includeSubDomains",
-      "request-context":"appId=cid-v1:354c7cb9-ae5a-4d16-84a7-f13242bbac6d",
-      "content-security-policy":"default-src 'self';script-src 'self' https://orch-cdn.uipath.com https://use.typekit.net/ https://d2c7xlmseob604.cloudfront.net https://platform-cdn.uipath.com https://*.uipath.com https://*.pendo.io;style-src 'self' 'unsafe-inline' https://orch-cdn.uipath.com https://fonts.googleapis.com/css https://use.typekit.net https://p.typekit.net/ https://platform-cdn.uipath.com https://content.usage.uipath.com;img-src 'self' data: https://orch-cdn.uipath.com https://s.gravatar.com https://secure.gravatar.com https://*.wp.com https://*.googleusercontent.com https://i.ytimg.com https://platform-cdn.uipath.com https://*.pendo.io https://*.blob.core.windows.net https://*.amazonaws.com blob:;frame-src 'self' https://*.uipath.com https://*.pendo.io;font-src 'self' https://orch-cdn.uipath.com https://use.typekit.net/ https://fonts.gstatic.com https://platform-cdn.uipath.com data:;connect-src 'self' wss: https://orch-cdn.uipath.com https://primer.typekit.net https://use.typekit.net/ https://sentry.io https://studio-feedback.azure-api.net https://app.launchdarkly.com https://clientstream.launchdarkly.com https://events.launchdarkly.com https://api.smartling.com https://platform-cdn.uipath.com https://*.service.signalr.net https://*.uipath.com https://*.pendo.io https://cloud.uipath.com https://storage.googleapis.com https://*.blob.core.windows.net https://*.amazonaws.com dc.services.visualstudio.com;worker-src 'self' blob:",
-      "x-xss-protection":"1",
-      "x-content-type-options":"nosniff",
-      "x-robots-tag":"noindex,nofollow",
-      "content-type":"application/json; odata.metadata=minimal; odata.streaming=true",
-      "connection":"keep-alive",
-      "cache-control":"no-cache, no-store, must-revalidate",
-      "odata-version":"4.0"
-   },
-   "body":{
-      "@odata.context":"https://cloud.uipath.com/MyOrg/MyTenant/orchestrator_/odata/$metadata#QueueItems",
-      "@odata.count":1,
-      "value":[
-         {
-            "QueueDefinitionId":165001,
-            "Encrypted":false,
-            "Status":"New",
-            "ReviewStatus":"None",
-            "Key":"2196eb07-c96a-4f47-a734-326dd5d58a9d",
-            "Reference":"test",
-            "Priority":"Low",
-            "DeferDate":"2023-01-12T00:00:00Z",
-            "SecondsInPreviousAttempts":0,
-            "RetryNumber":0,
-            "SpecificData":"{\"DynamicProperties\":{\"test\":\"test\"}}",
-            "CreationTime":"2023-01-20T10:13:20.66Z",
-            "RowVersion":"AAAAAE2f4GY=",
-            "OrganizationUnitId":1964413,
-            "OrganizationUnitFullyQualifiedName":"MyCorporateWorkspace",
-            "Id":436141352,
-            "SpecificContent":{
-               "test":"test"
-            }
-         }
-      ]
-   }
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; odata.metadata=minimal; odata.streaming=true"
+  },
+  "body": {
+    "@odata.context": "https://cloud.uipath.com/MyOrg/MyTenant/orchestrator_/odata/$metadata#QueueItems",
+    "@odata.count": 1,
+    "value": [
+      {
+        "QueueDefinitionId": 165001,
+        "Encrypted": false,
+        "Status": "New",
+        "ReviewStatus": "None",
+        "Key": "2196eb07-c96a-4f47-a734-326dd5d58a9d",
+        "Reference": "test",
+        "Priority": "Low",
+        "DeferDate": "2023-01-12T00:00:00Z",
+        "SecondsInPreviousAttempts": 0,
+        "RetryNumber": 0,
+        "SpecificData": "{\"DynamicProperties\":{\"test\":\"test\"}}",
+        "CreationTime": "2023-01-20T10:13:20.66Z",
+        "RowVersion": "AAAAAE2f4GY=",
+        "OrganizationUnitId": 1964413,
+        "OrganizationUnitFullyQualifiedName": "MyCorporateWorkspace",
+        "Id": 436141352,
+        "SpecificContent": {
+          "test": "test"
+        }
+      }
+    ]
+  }
 }
 ```
 
-## Appendix
+The headers are shortened in this example. The pre-filled **Result expression** returns the status of the queue item, which tells you whether the item was processed:
 
-### Using UiPath connector best practice
+```feel
+={itemStatus: response.body.value[1].Status}
+```
 
-There is no guarantee a queue item will be processed right away. In that case, we suggest building your BPMN diagram to periodically retry polling.
-To learn more, see an entry _Solution with Timer and Loop_ at [Camunda BPMN examples](https://camunda.com/bpmn/examples/) page.
-
-:::note
-To avoid performance issues, it is recommended to limit the number of loop retries.
-:::
+<ErrorHandling />
