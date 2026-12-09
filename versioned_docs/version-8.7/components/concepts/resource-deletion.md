@@ -79,6 +79,9 @@ removed automatically once its instances finish:
 Custom exporters receive a `DRAINING` process record when the definition starts draining, and a `FULLY_DELETED`
 record once every partition has removed it.
 
+The Operate API [process definition search](/apis-tools/operate-api/specifications/search-2.api.mdx) returns the
+`state` of each definition: `ACTIVE`, `DRAINING`, or `DELETED`.
+
 Draining writes new records that 8.8 patches before 8.8.38 cannot replay. If you use draining on 8.7, upgrade to
 8.8.38 or later. See the [8.7 release
 announcements](/reference/announcements-release-notes/870/870-announcements.md#draining-deletion-upgrade-constraint).

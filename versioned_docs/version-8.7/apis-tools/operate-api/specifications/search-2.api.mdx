@@ -61,6 +61,10 @@ Search process definitions
                 versionTag: { type: "string" },
                 bpmnProcessId: { type: "string" },
                 tenantId: { type: "string" },
+                state: {
+                  type: "string",
+                  enum: ["ACTIVE", "DRAINING", "DELETED"],
+                },
               },
               title: "ProcessDefinition",
             },
@@ -143,6 +147,10 @@ Search process definitions
                     versionTag: { type: "string" },
                     bpmnProcessId: { type: "string" },
                     tenantId: { type: "string" },
+                    state: {
+                      type: "string",
+                      enum: ["ACTIVE", "DRAINING", "DELETED"],
+                    },
                   },
                   title: "ProcessDefinition",
                 },

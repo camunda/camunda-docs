@@ -72,6 +72,10 @@ Get process definition by key
               versionTag: { type: "string" },
               bpmnProcessId: { type: "string" },
               tenantId: { type: "string" },
+              state: {
+                type: "string",
+                enum: ["ACTIVE", "DRAINING", "DELETED"],
+              },
             },
             title: "ProcessDefinition",
           },
