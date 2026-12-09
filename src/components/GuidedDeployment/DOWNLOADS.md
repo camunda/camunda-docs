@@ -27,14 +27,16 @@ choices, look the choice set up, and link the bundle's asset.
 - `name`, `reference` (`repository`, `commit`, `tag`, `camundaMinor`, `channel`), `reasons`, and
   `families`: their rules, support statement, choices, selector and targets with every entry.
 - `release`: `null` for a build of a commit without a release, else `tag` and `attestation`
-  (`repository`, `signerWorkflow`, `sourceRef` = `refs/tags/<tag>`, `predicateType`).
+  (`repository`, `signerWorkflow`, `sourceRef` = `refs/tags/<tag>`, `sourceDigest` = the
+  reference commit, `predicateType`, `certOidcIssuer` = `https://token.actions.githubusercontent.com`).
 - `bundles`: for each bundle, its family, target, choices, support status, `zip` (`sha256`,
   `size`), and `asset`: `null` without a release, else
   `https://github.com/camunda/camunda-deployment-references/releases/download/<tag>/<bundle>.zip`.
 
 `validate()` refuses a manifest with any other repository or host, `/releases/latest` or a branch,
 an asset of another tag or bundle, an accepted bundle without an asset in a release, an asset
-without a release, an attestation of another repository, workflow or ref, a sha256 that isn't
+without a release, an attestation of another repository, workflow, ref, commit or OIDC issuer, a
+sha256 that isn't
 hex, or an entry that names a bundle or reason that isn't there. The browser and the build run it.
 
 ## How a build gets the manifest
@@ -57,7 +59,10 @@ gh attestation verify <bundle>.zip \
   --repo camunda/camunda-deployment-references \
   --signer-workflow <signerWorkflow of the manifest> \
   --source-ref refs/tags/<tag> \
-  --predicate-type https://slsa.dev/provenance/v1
+  --source-digest <commit of the tag> \
+  --predicate-type https://slsa.dev/provenance/v1 \
+  --cert-oidc-issuer https://token.actions.githubusercontent.com \
+  --deny-self-hosted-runners
 ```
 
 ## Move to a newer release
@@ -65,10 +70,26 @@ gh attestation verify <bundle>.zip \
 `next` pins a weekly tag that a maintainer approved; the docs of a released minor pin the fixed
 tag of that version. Never `latest` or a branch.
 
-1. Download the manifest of the tag and verify its attestation:
-   `gh release download <tag> -R camunda/camunda-deployment-references -p docs-manifest.json`,
-   then `gh attestation verify docs-manifest.json --repo camunda/camunda-deployment-references
---source-ref refs/tags/<tag>`.
+1. Download the manifest of the tag and verify its attestation. This is the docs' trust anchor:
+   after it, the build trusts the pinned sha256 only. Take the commit from the tag, not from the
+   manifest, and verify with every constraint the reference release attests:
+
+   ```shell
+   gh release download <tag> -R camunda/camunda-deployment-references -p docs-manifest.json
+   commit=$(gh api repos/camunda/camunda-deployment-references/commits/<tag> --jq .sha)
+   gh attestation verify docs-manifest.json \
+     --repo camunda/camunda-deployment-references \
+     --signer-workflow camunda/camunda-deployment-references/.github/workflows/internal_global_reference_snapshot_release.yml \
+     --source-ref refs/tags/<tag> \
+     --source-digest "$commit" \
+     --predicate-type https://slsa.dev/provenance/v1 \
+     --cert-oidc-issuer https://token.actions.githubusercontent.com \
+     --deny-self-hosted-runners
+   ```
+
+   `release.js pin` then refuses a manifest whose `reference.commit` and attestation
+   `sourceDigest` differ, or whose signer workflow isn't the reference repository's.
+
 2. `node src/components/GuidedDeployment/release.js pin --from docs-manifest.json`. It verifies
    the manifest and rewrites the pin. Review its diff: the tag, the catalog and contract versions,
    the graph version, the coverage of every target, and its refusals.

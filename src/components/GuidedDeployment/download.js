@@ -444,7 +444,9 @@ function releaseOf(manifest) {
       repository: attestation.repository,
       signerWorkflow: attestation.signerWorkflow,
       sourceRef: attestation.sourceRef,
+      sourceDigest: attestation.sourceDigest,
       predicateType: attestation.predicateType,
+      certOidcIssuer: attestation.certOidcIssuer,
     },
   };
 }
@@ -563,7 +565,10 @@ function offerOf(manifest, name) {
               `--repo ${release.attestation.repository}`,
               `--signer-workflow ${release.attestation.signerWorkflow}`,
               `--source-ref ${release.attestation.sourceRef}`,
+              `--source-digest ${release.attestation.sourceDigest}`,
               `--predicate-type ${release.attestation.predicateType}`,
+              `--cert-oidc-issuer ${release.attestation.certOidcIssuer}`,
+              "--deny-self-hosted-runners",
             ].join(" \\\n  "),
           ]
         : [],

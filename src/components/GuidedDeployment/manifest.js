@@ -20,6 +20,8 @@ const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
 const MANIFEST_ASSET = "docs-manifest.json";
 /** The provenance predicate of GitHub's build attestations. */
 const PREDICATE_TYPE = "https://slsa.dev/provenance/v1";
+/** The OIDC issuer of the certificates of GitHub Actions' attestations. */
+const OIDC_ISSUER = "https://token.actions.githubusercontent.com";
 
 const TAG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
@@ -33,7 +35,7 @@ const WORKFLOW =
  * @typedef {{ name: string, url: string }} Asset
  * @typedef {object} Release
  * @property {string} tag
- * @property {{ repository: string, signerWorkflow: string, sourceRef: string, predicateType: string }} attestation
+ * @property {{ repository: string, signerWorkflow: string, sourceRef: string, sourceDigest: string, predicateType: string, certOidcIssuer: string }} attestation
  * @typedef {object} ManifestBundle
  * @property {string} family
  * @property {string} target
@@ -147,8 +149,16 @@ function validate(manifest) {
     if (a?.sourceRef !== `refs/tags/${tag}`) {
       problems.push(`the attestation source ref ${a?.sourceRef}`);
     }
+    if (a?.sourceDigest !== reference?.commit) {
+      problems.push(
+        `the attestation source digest ${a?.sourceDigest}, the reference commit ${reference?.commit}`
+      );
+    }
     if (a?.predicateType !== PREDICATE_TYPE) {
       problems.push(`the attestation predicate ${a?.predicateType}`);
+    }
+    if (a?.certOidcIssuer !== OIDC_ISSUER) {
+      problems.push(`the attestation OIDC issuer ${a?.certOidcIssuer}`);
     }
   }
   if (!Array.isArray(reasons) || !reasons.every((r) => typeof r === "string")) {
@@ -308,6 +318,7 @@ module.exports = {
   REPOSITORY_URL,
   MANIFEST_ASSET,
   PREDICATE_TYPE,
+  OIDC_ISSUER,
   sha256Hex,
   loadManifest,
   assetUrl,

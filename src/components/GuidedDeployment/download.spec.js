@@ -130,7 +130,9 @@ async function fixture({ tag } = {}) {
             repository: "camunda/camunda-deployment-references",
             signerWorkflow: WORKFLOW,
             sourceRef: `refs/tags/${tag}`,
+            sourceDigest: COMMIT,
             predicateType: "https://slsa.dev/provenance/v1",
+            certOidcIssuer: "https://token.actions.githubusercontent.com",
           },
         }
       : null,
@@ -416,6 +418,27 @@ describe("validate()", () => {
       /the attestation source ref refs\/heads\/main/,
     ],
     [
+      "an attestation of another commit",
+      (m) => {
+        m.release.attestation.sourceDigest = "f".repeat(40);
+      },
+      /the attestation source digest f{40}, the reference commit/,
+    ],
+    [
+      "an attestation without its source digest",
+      (m) => {
+        delete m.release.attestation.sourceDigest;
+      },
+      /the attestation source digest undefined/,
+    ],
+    [
+      "an attestation of another OIDC issuer",
+      (m) => {
+        m.release.attestation.certOidcIssuer = "https://issuer.example.com";
+      },
+      /the attestation OIDC issuer https:\/\/issuer\.example\.com/,
+    ],
+    [
       "a zip sha256 that isn't hex",
       (m) => {
         m.bundles[AAAA].zip.sha256 = "not-a-hash";
@@ -505,7 +528,10 @@ describe("offerOf()", () => {
         "  --repo camunda/camunda-deployment-references \\",
         `  --signer-workflow ${WORKFLOW} \\`,
         `  --source-ref refs/tags/${TAG} \\`,
-        "  --predicate-type https://slsa.dev/provenance/v1",
+        `  --source-digest ${COMMIT} \\`,
+        "  --predicate-type https://slsa.dev/provenance/v1 \\",
+        "  --cert-oidc-issuer https://token.actions.githubusercontent.com \\",
+        "  --deny-self-hosted-runners",
       ].join("\n"),
     ]);
   });
