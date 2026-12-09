@@ -4,6 +4,7 @@ import Link from "@docusaurus/Link";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import styles from "./styles.module.css";
 import { CATEGORIES, PRODUCTS } from "./products";
+import { ICONS } from "./icons";
 
 // Cards are always shown A to Z, whatever order products.js lists them in.
 const SORTED_PRODUCTS = [...PRODUCTS].sort((a, b) =>
@@ -14,6 +15,21 @@ function ProductCard({ product }) {
   const href = useBaseUrl(product.to);
   return (
     <Link to={href} className={styles.card}>
+      {ICONS[product.title] && (
+        <svg
+          className={styles.icon}
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          dangerouslySetInnerHTML={{ __html: ICONS[product.title] }}
+        />
+      )}
       <h3 className={styles.cardTitle}>{product.title}</h3>
       <p className={styles.cardText}>{product.description}</p>
       <span className={styles.tag}>{product.category}</span>
@@ -40,8 +56,12 @@ export default function BrowseProducts() {
     >
       <div className="container">
         <h2 id="browse-heading" className={styles.title}>
-          Browse documentation
+          Browse Camunda 8 docs
         </h2>
+        <p className={styles.intro}>
+          Find the product, API, or deployment guide you need, or filter by
+          category.
+        </p>
         <div className={styles.pills} role="group" aria-label="Category">
           {["All", ...CATEGORIES].map((c) => (
             <button

@@ -1,11 +1,9 @@
 // Why is this swizzled?
 //   To fire Mixpanel events for logged-in users when the component renders.
-// It also renders the promotion banner above the footer (src/data/promos.js).
 // Swizzled from version 2.0.0-rc.1.
 
 import React from "react";
 import Footer from "@theme-original/Footer";
-import PromoBanner from "@site/src/components/PromoBanner";
 
 import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
 import BrowserOnly from "@docusaurus/BrowserOnly";
@@ -14,7 +12,6 @@ import mixpanel from "mixpanel-browser";
 export default function FooterWrapper(props) {
   return (
     <>
-      <PromoBanner />
       <Footer {...props} />
       <AnalyticsEvents></AnalyticsEvents>
     </>

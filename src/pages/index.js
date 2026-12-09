@@ -10,6 +10,7 @@ import CopyPromptButton, {
 } from "../components/BuildWithCamundaOnboarding/CopyPromptButton";
 import BrowseProducts from "../components/BrowseProducts";
 import WhatsNewVersion from "../components/WhatsNewVersion";
+import PromoBanner from "../components/PromoBanner";
 import { HeroCards } from "../components/LandingHero";
 import { getStartedAgentOverlay } from "../../docs/guides/react-components/_hero-data";
 import heroBg from "../../static/img/home-hero-bg.webp";
@@ -495,6 +496,7 @@ function Home() {
       <main>
         <BrowseProducts />
         <WhatsNewVersion />
+        <PromoBanner />
       </main>
     </Layout>
   );

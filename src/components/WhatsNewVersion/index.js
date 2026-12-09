@@ -81,6 +81,10 @@ export default function WhatsNewVersion() {
         <h2 id="whats-new-version" className={styles.title}>
           What's new in Camunda {VERSION}
         </h2>
+        <p className={styles.intro}>
+          Upgrading to Camunda {VERSION} delivers significant benefits and keeps
+          your installation aligned and ready for future releases.
+        </p>
         <div className={styles.links}>
           <Link
             className={styles.button}

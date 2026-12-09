@@ -5,8 +5,14 @@
 }
 
 /* The doubled selector beats the global h2 border (also in dark mode). */
-.title.title {
+.intro {
   margin: 0 0 1.25rem;
+  color: var(--ifm-color-emphasis-700);
+  text-align: center;
+}
+
+.title.title {
+  margin: 0 0 0.75rem;
   padding: 0;
   border-bottom: 0;
   font-size: 1.75rem;
@@ -84,6 +90,13 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   color: var(--ifm-font-color-base);
   text-decoration: none;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 0.35rem;
+  color: var(--ifm-color-emphasis-800);
 }
 
 .cardTitle {
