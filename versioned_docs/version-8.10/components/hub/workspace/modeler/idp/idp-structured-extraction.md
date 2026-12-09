@@ -25,7 +25,7 @@ Structured extraction allows you to:
 - Integrate extracted data into BPMN processes via variables.
 
 :::info
-Structured extraction uses [Optical Character Recognition (OCR)](idp-reference.md#ocr) technology.
+Structured extraction uses [optical character recognition (OCR)](idp-reference.md#ocr) technology.
 :::
 
 ## Data extraction steps
