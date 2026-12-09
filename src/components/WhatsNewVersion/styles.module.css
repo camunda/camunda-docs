@@ -120,7 +120,7 @@
   min-height: 40px;
   padding: 0 1.25rem;
   border: 1px solid var(--ifm-color-emphasis-900);
-  border-radius: 999px;
+  border-radius: 6px;
   background: transparent;
   color: var(--ifm-font-color-base);
   font-size: 0.95rem;

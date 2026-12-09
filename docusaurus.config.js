@@ -757,6 +757,10 @@ module.exports = {
               href: "https://academy.camunda.com/",
             },
             {
+              label: "Success",
+              href: "https://success.camunda.com/customersuccesscenter/s/",
+            },
+            {
               label: "Community",
               href: "https://community.camunda.com/",
             },
@@ -810,6 +814,10 @@ module.exports = {
               to: "/build-with-camunda",
             },
             {
+              label: "Downloads",
+              to: "/downloads",
+            },
+            {
               label: "Support and feedback",
               to: "docs/reference/contact",
             },
@@ -847,10 +855,6 @@ module.exports = {
           title: "Camunda",
           items: [
             {
-              label: "Downloads",
-              to: "/downloads",
-            },
-            {
               label: "Camunda Hub",
               href: "https://hub.camunda.io",
             },
@@ -861,6 +865,10 @@ module.exports = {
             {
               label: "Blog",
               href: "https://camunda.com/blog/",
+            },
+            {
+              label: "Roadmap",
+              href: "https://roadmap.camunda.com/",
             },
             {
               label: "Release policy",

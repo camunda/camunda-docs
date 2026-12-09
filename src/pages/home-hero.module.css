@@ -62,8 +62,8 @@
 
 :global([data-theme="dark"]) .grid {
   background-image:
-    linear-gradient(var(--hh-page) 2px, transparent 2px),
-    linear-gradient(90deg, var(--hh-page) 2px, transparent 2px),
+    linear-gradient(var(--hh-page) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hh-page) 1px, transparent 1px),
     radial-gradient(
       ellipse 45% 65% at 88% 105%,
       var(--hh-glow-warm) 0%,
