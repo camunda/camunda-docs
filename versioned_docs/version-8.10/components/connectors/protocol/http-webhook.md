@@ -434,19 +434,18 @@ The verification expression, configured in the **One time verification response 
 
 #### How it works
 
-Before the verification expression is evaluated, the webhook validates the HTTP method, the HMAC signature (if configured), and the authorization (if configured). A request that fails any of these checks is rejected and the verification expression is not evaluated. Verification requests from a webhook provider must therefore pass the same HMAC and authorization checks as regular requests.
-
 When the verification expression evaluates to a **non-null** value:
 
 1. The webhook returns the specified response immediately.
 2. Process correlation does not occur.
-3. Activation conditions and the rest of the webhook pipeline are skipped.
+3. Activation conditions, HMAC validation, and the rest of the webhook pipeline are skipped.
 
 When the verification expression evaluates to **null**:
 
 1. The webhook continues with normal processing.
 2. Activation conditions are evaluated.
-3. Process correlation proceeds as usual.
+3. HMAC validation (if configured) is performed.
+4. Process correlation proceeds as usual.
 
 #### Response format
 

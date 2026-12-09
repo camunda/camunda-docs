@@ -153,12 +153,6 @@ Use the **Authorization type** property to require callers to authorize their re
 | Activation condition     | String  | No       | FEEL expression that decides whether the webhook triggers. For example, if the caller sends the body `{"id": 1, "status": "OK"}`, the example value triggers on status `OK`. Leave empty to trigger on every request. You can't use process variables in this field. | `=(request.body.status = "OK")` |
 | Consume unmatched events | Boolean | Yes      | Select to return a success response for events that don't match the activation condition. Clear to reject them. The default is selected.                                                                                                                             |                                 |
 
-### Response mode
-
-| Property      | Type     | Required | Description                                                                                                                   | Example |
-| ------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Response mode | Dropdown | Yes      | **Asynchronous** (default) returns immediately. **Synchronous** waits for the correlation to complete and returns its result. |         |
-
 ### Correlation
 
 The **Correlation** section configures the message correlation parameters.
@@ -174,7 +168,6 @@ The **Correlation** section is not applicable for the plain **start event** elem
 | Correlation key (payload)       | String   | Yes      | FEEL expression that extracts the correlation key from the incoming request. For the message start event, shown when **Subprocess correlation required** is **Correlation required**. See [correlation key](#correlation-key). | `=request.body.orderId`       |
 | Message ID expression           | String   | No       | FEEL expression that extracts a unique message ID from the request. See [message ID expression](#message-id-expression).                                                                                                       | `=request.body.transactionId` |
 | Message TTL                     | String   | No       | Time-to-live of the correlated message as an ISO 8601 duration. See [message TTL](#message-ttl).                                                                                                                               | `PT1H`                        |
-| Message name                    | String   | No       | Name of the message. Pre-filled with a random UUID. Use a unique name for each connector element in the diagram, or override it to set a custom name.                                                                          |                               |
 
 #### Correlation key
 
