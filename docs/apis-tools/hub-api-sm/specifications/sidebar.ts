@@ -80,6 +80,66 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Credential",
+      items: [
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-sm/specifications/create-credential",
+          label: "Create a credential",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-sm/specifications/get-credential",
+          label: "Get a credential",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-sm/specifications/update-credential",
+          label: "Update a credential",
+          className: "api-method patch",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-sm/specifications/delete-credential",
+          label: "Delete a credential",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-sm/specifications/search-credentials",
+          label: "Search credentials",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-sm/specifications/get-credential-deployments",
+          label: "Get a credential's deployment on each environment",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-sm/specifications/get-credential-deployment",
+          label: "Get a credential's deployment on an environment",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-sm/specifications/deploy-credential-to-environment",
+          label: "Deploy a credential to an environment",
+          className: "api-method put",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-sm/specifications/undeploy-credential-from-environment",
+          label: "Undeploy a credential from an environment",
+          className: "api-method delete",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Environment",
       items: [
         {

@@ -94,6 +94,7 @@ RewriteRule ^p/administration-api-authentication/?$ /docs/apis-tools/administrat
 RewriteRule ^p/available-connectors/?$ /docs/components/connectors/out-of-the-box-connectors/available-connectors-overview/ [R=301,NE,L]
 RewriteRule ^p/cluster-auto-pause/?$ /docs/components/saas/clusters/#auto-pause [R=301,NE,L]
 RewriteRule ^p/defining-templates/?$ /docs/components/modeler/element-templates/defining-templates/ [R=301,NE,L]
+RewriteRule ^p/desktop-modeler-configuring-templates/?$ /docs/components/modeler/desktop-modeler/element-templates/configuring-templates/ [R=301,NE,L]
 RewriteRule ^p/dmn/?$ /docs/components/modeler/dmn/ [R=301,NE,L]
 RewriteRule ^p/feel-data-types/?$ /docs/components/modeler/feel/language-guide/feel-data-types/ [R=301,NE,L]
 RewriteRule ^p/feel-introduction/?$ /docs/components/modeler/feel/language-guide/feel-expressions-introduction/ [R=301,NE,L]
@@ -184,7 +185,7 @@ RewriteRule ^docs/components/connectors/out-of-the-box-connectors/aws-sqs-inboun
 RewriteCond %{QUERY_STRING} amazonsqs=inbound
 RewriteRule ^docs/((?:next|8\.(?:8|9|10))/)?components/connectors/out-of-the-box-connectors/amazon-sqs/?$ /docs/$1components/connectors/out-of-the-box-connectors/amazon-sqs-inbound/? [R=301,L]
 RewriteRule ^docs/((?:next|8\.(?:8|9|10))/)?components/connectors/out-of-the-box-connectors/amazon-sqs/?$ /docs/$1components/connectors/out-of-the-box-connectors/amazon-sqs-outbound/? [R=301,L]
-RewriteRule ^docs/components/connectors/out-of-the-box-connectors/github-webhook/?$ /docs/components/connectors/out-of-the-box-connectors/github/?github=inbound [R=301,L]
+RewriteRule ^docs/components/connectors/out-of-the-box-connectors/github-webhook/?$ /docs/components/connectors/out-of-the-box-connectors/github-inbound/ [R=301,L]
 RewriteCond %{QUERY_STRING} kafka=inbound
 RewriteRule ^docs/((?:next|8\.(?:8|9|10))/)?components/connectors/out-of-the-box-connectors/kafka/?$ /docs/$1components/connectors/out-of-the-box-connectors/kafka-inbound/? [R=301,L]
 RewriteRule ^docs/((?:next|8\.(?:8|9|10))/)?components/connectors/out-of-the-box-connectors/kafka/?$ /docs/$1components/connectors/out-of-the-box-connectors/kafka-outbound/? [R=301,L]
@@ -808,6 +809,9 @@ RewriteRule ^docs/components/connectors/out-of-the-box-connectors/email/?$ /docs
 RewriteCond %{QUERY_STRING} amazonsns=inbound
 RewriteRule ^docs/(next/|8\.9/|8\.8/)?components/connectors/out-of-the-box-connectors/amazon-sns/?$ /docs/$1components/connectors/out-of-the-box-connectors/amazon-sns-inbound/? [R=301,L]
 RewriteRule ^docs/(next/|8\.9/|8\.8/)?components/connectors/out-of-the-box-connectors/amazon-sns/?$ /docs/$1components/connectors/out-of-the-box-connectors/amazon-sns-outbound/? [R=301,L]
+RewriteCond %{QUERY_STRING} github=inbound
+RewriteRule ^docs/(next/|8\.9/|8\.8/)?components/connectors/out-of-the-box-connectors/github/?$ /docs/$1components/connectors/out-of-the-box-connectors/github-inbound/? [R=301,L]
+RewriteRule ^docs/(next/|8\.9/|8\.8/)?components/connectors/out-of-the-box-connectors/github/?$ /docs/$1components/connectors/out-of-the-box-connectors/github-outbound/? [R=301,L]
 RewriteRule ^docs/components/connectors/out-of-the-box-connectors/operate/?$ /docs/reference/announcements-release-notes/890/890-announcements/ [R=301,L]
 RewriteRule ^docs/components/early-access/alpha/ms-teams/?$ /docs/components/camunda-integrations/ms-teams/ms-teams/ [R=301,L]
 RewriteRule ^docs/components/identity/access-control/?$ /docs/components/admin/access-control/ [R=301,L]
