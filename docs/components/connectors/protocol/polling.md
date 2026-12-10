@@ -44,64 +44,64 @@ Fill out the mandatory fields in the properties panel. Some fields appear only f
 
 Use the **Authentication** section to authenticate against the endpoint. For a step-by-step guide per authentication type, see [REST connector authentication](rest.md#authentication).
 
-Instead of configuring authentication on the event, you can select a reusable authentication credential in the **Authentication credential** field. When you select a credential, the other authentication fields are hidden. Learn more about [using credentials](/components/connectors/use-connectors/index.md#using-credentials).
+Instead of configuring authentication on the event, you can select a reusable authentication credential in the **Authentication credential** field. When you select a credential, the other authentication fields are hidden. For details, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials).
 
-| Property                  | Type          | Required | Description                                                                                                                                          | Example |
-| ------------------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Authentication credential | Configuration | No       | A reusable authentication credential. When you select one, the **Type** field and the fields for each authentication type are hidden.                |         |
-| Type                      | Dropdown      | Yes      | The authentication type: **API key**, **Basic**, **Bearer token**, **None**, **OAuth 2.0**, or **OAuth 2.0 Refresh Token**. The default is **None**. |         |
+| Property                  | Type          | Required                                             | Description                                                                                                                                          | Example |
+| ------------------------- | ------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Authentication credential | Configuration | No                                                   | A reusable authentication credential. When you select one, the **Type** field and the fields for each authentication type are hidden.                |         |
+| Type                      | Dropdown      | Yes, if no **Authentication credential** is selected | The authentication type: **API key**, **Basic**, **Bearer token**, **None**, **OAuth 2.0**, or **OAuth 2.0 Refresh Token**. The default is **None**. |         |
 
 #### API key
 
 Available when **Type** is **API key**.
 
-| Property         | Type     | Required | Description                                                     | Example               |
-| ---------------- | -------- | -------- | --------------------------------------------------------------- | --------------------- |
-| Api key location | Dropdown | Yes      | Where to send the API key: **Headers** or **Query parameters**. |                       |
-| API key name     | String   | Yes      | The name of the header or query parameter the API expects.      |                       |
-| API key value    | String   | Yes      | The API key.                                                    | `{{secrets.API_KEY}}` |
+| Property         | Type     | Required                                             | Description                                                     | Example               |
+| ---------------- | -------- | ---------------------------------------------------- | --------------------------------------------------------------- | --------------------- |
+| Api key location | Dropdown | Yes, if no **Authentication credential** is selected | Where to send the API key: **Headers** or **Query parameters**. |                       |
+| API key name     | String   | Yes, if no **Authentication credential** is selected | The name of the header or query parameter the API expects.      |                       |
+| API key value    | String   | Yes, if no **Authentication credential** is selected | The API key.                                                    | `{{secrets.API_KEY}}` |
 
 #### Basic
 
 Available when **Type** is **Basic**.
 
-| Property | Type   | Required | Description                    | Example                |
-| -------- | ------ | -------- | ------------------------------ | ---------------------- |
-| Username | String | Yes      | The username for the endpoint. |                        |
-| Password | String | Yes      | The password for the endpoint. | `{{secrets.PASSWORD}}` |
+| Property | Type   | Required                                             | Description                    | Example                |
+| -------- | ------ | ---------------------------------------------------- | ------------------------------ | ---------------------- |
+| Username | String | Yes, if no **Authentication credential** is selected | The username for the endpoint. |                        |
+| Password | String | Yes, if no **Authentication credential** is selected | The password for the endpoint. | `{{secrets.PASSWORD}}` |
 
 #### Bearer token
 
 Available when **Type** is **Bearer token**.
 
-| Property     | Type   | Required | Description                        | Example                    |
-| ------------ | ------ | -------- | ---------------------------------- | -------------------------- |
-| Bearer token | String | Yes      | The bearer token for the endpoint. | `{{secrets.BEARER_TOKEN}}` |
+| Property     | Type   | Required                                             | Description                        | Example                    |
+| ------------ | ------ | ---------------------------------------------------- | ---------------------------------- | -------------------------- |
+| Bearer token | String | Yes, if no **Authentication credential** is selected | The bearer token for the endpoint. | `{{secrets.BEARER_TOKEN}}` |
 
 #### OAuth 2.0
 
 Available when **Type** is **OAuth 2.0**.
 
-| Property                 | Type     | Required | Description                                                                                               | Example                     |
-| ------------------------ | -------- | -------- | --------------------------------------------------------------------------------------------------------- | --------------------------- |
-| OAuth 2.0 token endpoint | String   | Yes      | The URL of the token endpoint that issues the access token.                                               |                             |
-| Client ID                | String   | Yes      | The client ID.                                                                                            |                             |
-| Client secret            | String   | Yes      | The client secret.                                                                                        | `{{secrets.CLIENT_SECRET}}` |
-| Audience                 | String   | No       | The audience of the access token.                                                                         |                             |
-| Client authentication    | Dropdown | Yes      | How to send the client credentials: **Send client credentials in body** or **Send as Basic Auth header**. |                             |
-| Scopes                   | String   | No       | The scopes to request.                                                                                    |                             |
+| Property                 | Type     | Required                                             | Description                                                                                               | Example                     |
+| ------------------------ | -------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------- |
+| OAuth 2.0 token endpoint | String   | Yes, if no **Authentication credential** is selected | The URL of the token endpoint that issues the access token.                                               |                             |
+| Client ID                | String   | Yes, if no **Authentication credential** is selected | The client ID.                                                                                            |                             |
+| Client secret            | String   | Yes, if no **Authentication credential** is selected | The client secret.                                                                                        | `{{secrets.CLIENT_SECRET}}` |
+| Audience                 | String   | No                                                   | The audience of the access token.                                                                         |                             |
+| Client authentication    | Dropdown | Yes, if no **Authentication credential** is selected | How to send the client credentials: **Send client credentials in body** or **Send as Basic Auth header**. |                             |
+| Scopes                   | String   | No                                                   | The scopes to request.                                                                                    |                             |
 
 #### OAuth 2.0 Refresh Token
 
 Available when **Type** is **OAuth 2.0 Refresh Token**.
 
-| Property                 | Type   | Required | Description                                                 | Example                     |
-| ------------------------ | ------ | -------- | ----------------------------------------------------------- | --------------------------- |
-| OAuth 2.0 token endpoint | String | Yes      | The URL of the token endpoint that issues the access token. |                             |
-| Client ID                | String | Yes      | The client ID.                                              |                             |
-| Client secret            | String | No       | The client secret.                                          | `{{secrets.CLIENT_SECRET}}` |
-| Refresh token            | String | Yes      | The refresh token used to request a new access token.       | `{{secrets.REFRESH_TOKEN}}` |
-| Scopes                   | String | No       | The scopes to request.                                      |                             |
+| Property                 | Type   | Required                                             | Description                                                 | Example                     |
+| ------------------------ | ------ | ---------------------------------------------------- | ----------------------------------------------------------- | --------------------------- |
+| OAuth 2.0 token endpoint | String | Yes, if no **Authentication credential** is selected | The URL of the token endpoint that issues the access token. |                             |
+| Client ID                | String | Yes, if no **Authentication credential** is selected | The client ID.                                              |                             |
+| Client secret            | String | No                                                   | The client secret.                                          | `{{secrets.CLIENT_SECRET}}` |
+| Refresh token            | String | Yes, if no **Authentication credential** is selected | The refresh token used to request a new access token.       | `{{secrets.REFRESH_TOKEN}}` |
+| Scopes                   | String | No                                                   | The scopes to request.                                      |                             |
 
 ### HTTP polling configuration
 
@@ -129,7 +129,7 @@ Available when **Type** is **OAuth 2.0 Refresh Token**.
 
 ### Activation and correlation
 
-Each poll result is checked against the activation condition. If it matches, the connector correlates the result to the waiting process instance by comparing the two correlation keys. Learn more about [message correlation](/components/concepts/messages.md) and [using inbound connectors](../use-connectors/inbound.md).
+Each poll result is checked against the activation condition. If it matches, the connector correlates the result to the waiting process instance by comparing the two correlation keys. For more information, see [message correlation](/components/concepts/messages.md) and [using inbound connectors](../use-connectors/inbound.md).
 
 The expressions run against the response of the poll, so you can reference `status`, `headers`, and `body` directly.
 
