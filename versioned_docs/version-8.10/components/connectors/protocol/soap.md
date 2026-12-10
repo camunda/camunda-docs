@@ -67,7 +67,7 @@ Select **WSS signature** when the SOAP endpoint requires the message to be crypt
 | Certificate type             | Dropdown | Yes      | Where the certificate is obtained from: **Single certificate** or **Keystore certificate**.                                                                                                             |         |
 | Certificate                  | String   | Yes      | For **Single certificate**: the X.509 certificate used to sign the request.                                                                                                                             |         |
 | Private key                  | String   | Yes      | For **Single certificate**: the private key for the certificate.                                                                                                                                        |         |
-| Keystore location            | String   | Yes      | For **Keystore certificate**: the path to the keystore file. The keystore file must be mounted to the connector container on this path.                                                                 |         |
+| Keystore location            | String   | Yes      | For **Keystore certificate**: the path to the keystore file. Mount the keystore file to the connector container at this path.                                                                           |         |
 | Keystore password            | String   | Yes      | For **Keystore certificate**: the password of the keystore.                                                                                                                                             |         |
 | Certificate alias            | String   | Yes      | For **Keystore certificate**: the alias of the certificate in the keystore that is used to sign the SOAP message.                                                                                       |         |
 | Certificate password         | String   | Yes      | For **Keystore certificate**: the password of the certificate.                                                                                                                                          |         |
@@ -78,15 +78,15 @@ Select **WSS signature** when the SOAP endpoint requires the message to be crypt
 
 ### Timeout
 
-| Property                      | Type   | Required | Description                                                                                                                                                                              | Example |
-| ----------------------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Connection timeout in seconds | Number | No       | How long the connector waits to establish a connection with the SOAP service and to read its response. The default is 20 seconds. To wait indefinitely, set this to 0 or leave it empty. | `20`    |
+| Property                      | Type   | Required | Description                                                                                                                                                                                                    | Example |
+| ----------------------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Connection timeout in seconds | Number | No       | How long the connector waits to establish a connection with the SOAP service and to read its response. The default is 20 seconds. If you set this to 0 or leave it empty, the connector doesn't set a timeout. | `20`    |
 
 ## Operations
 
 ### Send a SOAP request
 
-Sends a SOAP request with the configured header and body to the service URL.
+Use this operation to send a SOAP request with the configured header and body to the service URL.
 
 #### Input parameters
 
@@ -132,7 +132,7 @@ The connector returns the SOAP response as JSON. A typical response looks as fol
 
 Use the **Result variable** property to store the complete response in a process variable, or the **Result expression** property to unpack it into multiple variables with a [FEEL context expression](/components/modeler/feel/language-guide/feel-context-expressions.md). For example, to extract the `MyResponseObjectField` value into its own variable:
 
-```
+```feel
 = {
     MyResponseObjectResult: response.Envelope.Body.MyResponseObject.MyResponseObjectField
 }
@@ -173,7 +173,7 @@ In your BPMN diagram, set the field **Service URL** as `https://myservice:8888/w
 
 ### Example 2: Pre-defined namespaces
 
-Consider a namespace is defined within your objects, and you want to send the following request:
+Suppose your objects define a namespace, and you want to send the following request:
 
 URL: `https://myservice:8888/webservice.wso`
 

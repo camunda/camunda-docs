@@ -40,20 +40,20 @@ To use the **SOAP connector**, ensure you have an active SOAP service and its UR
 
 Select how the connector authenticates with the SOAP service.
 
-| Property        | Type          | Required | Description                                                                                                                                                                                                                          | Example |
-| --------------- | ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| SOAP credential | Configuration | No       | A reusable SOAP credential. When you select one, the inline authentication properties are hidden and the credential is used. Learn more about [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |         |
-| Authentication  | Dropdown      | Yes      | The authentication type: **None**, **WSS username token**, or **WSS signature**. Use **None** if the SOAP service does not require authentication. Shown when no **SOAP credential** is selected.                                    |         |
+| Property        | Type          | Required                                   | Description                                                                                                                                                                                                                          | Example |
+| --------------- | ------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| SOAP credential | Configuration | No                                         | A reusable SOAP credential. When you select one, the inline authentication properties are hidden and the credential is used. For details, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |         |
+| Authentication  | Dropdown      | Yes, if no **SOAP credential** is selected | The authentication type: **None**, **WSS username token**, or **WSS signature**. Use **None** if the SOAP service does not require authentication. Shown when no **SOAP credential** is selected.                                    |         |
 
 #### WSS username token
 
 Select **WSS username token** when the SOAP endpoint requires the [username token extension](https://docs.oasis-open.org/wss/v1.1/wss-v1.1-spec-pr-UsernameTokenProfile-01.htm#_Toc104276211).
 
-| Property | Type     | Required | Description                                         | Example |
-| -------- | -------- | -------- | --------------------------------------------------- | ------- |
-| Username | String   | Yes      | The username to authenticate with.                  |         |
-| Password | String   | Yes      | The password to authenticate with.                  |         |
-| Encoded  | Dropdown | Yes      | Whether the password is encoded: **Yes** or **No**. |         |
+| Property | Type     | Required                                   | Description                                         | Example |
+| -------- | -------- | ------------------------------------------ | --------------------------------------------------- | ------- |
+| Username | String   | Yes, if no **SOAP credential** is selected | The username to authenticate with.                  |         |
+| Password | String   | Yes, if no **SOAP credential** is selected | The password to authenticate with.                  |         |
+| Encoded  | Dropdown | Yes, if no **SOAP credential** is selected | Whether the password is encoded: **Yes** or **No**. |         |
 
 :::note
 The **SOAP connector** currently supports only `SHA-1` password encoding.
@@ -63,19 +63,19 @@ The **SOAP connector** currently supports only `SHA-1` password encoding.
 
 Select **WSS signature** when the SOAP endpoint requires the message to be cryptographically signed with a [signature](http://docs.oasis-open.org/wss-m/wss/v1.1.1/cs01/wss-SOAPMessageSecurity-v1.1.1-cs01.html#_Toc307407954). Enter all necessary properties according to your service specification.
 
-| Property                     | Type     | Required | Description                                                                                                                                                                                             | Example |
-| ---------------------------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Certificate type             | Dropdown | Yes      | Where the certificate is obtained from: **Single certificate** or **Keystore certificate**.                                                                                                             |         |
-| Certificate                  | String   | Yes      | For **Single certificate**: the X.509 certificate used to sign the request.                                                                                                                             |         |
-| Private key                  | String   | Yes      | For **Single certificate**: the private key for the certificate.                                                                                                                                        |         |
-| Keystore location            | String   | Yes      | For **Keystore certificate**: the path to the keystore file. The keystore file must be mounted to the connector container on this path.                                                                 |         |
-| Keystore password            | String   | Yes      | For **Keystore certificate**: the password of the keystore.                                                                                                                                             |         |
-| Certificate alias            | String   | Yes      | For **Keystore certificate**: the alias of the certificate in the keystore that is used to sign the SOAP message.                                                                                       |         |
-| Certificate password         | String   | Yes      | For **Keystore certificate**: the password of the certificate.                                                                                                                                          |         |
-| Signature algorithm          | String   | No       | Fully qualified name of an alternative signature algorithm. If empty, the default of the underlying WSS4J library applies.                                                                              |         |
-| Digest algorithm             | String   | No       | Fully qualified name of an alternative digest algorithm. If empty, the default of the underlying WSS4J library applies.                                                                                 |         |
-| Timestamp timeout in seconds | Number   | No       | If set, adds a timestamp to the SOAP header that is valid for the given number of seconds.                                                                                                              |         |
-| Signature parts              | String   | No       | Array of signature parts, each with a namespace and a local name, that defines which parts of the SOAP message are signed. If empty, the default signature parts of the underlying WSS4J library apply. |         |
+| Property                     | Type     | Required                                   | Description                                                                                                                                                                                             | Example |
+| ---------------------------- | -------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Certificate type             | Dropdown | Yes, if no **SOAP credential** is selected | Where the certificate is obtained from: **Single certificate** or **Keystore certificate**.                                                                                                             |         |
+| Certificate                  | String   | Yes, if no **SOAP credential** is selected | For **Single certificate**: the X.509 certificate used to sign the request.                                                                                                                             |         |
+| Private key                  | String   | Yes, if no **SOAP credential** is selected | For **Single certificate**: the private key for the certificate.                                                                                                                                        |         |
+| Keystore location            | String   | Yes, if no **SOAP credential** is selected | For **Keystore certificate**: the path to the keystore file. Mount the keystore file to the connector container at this path.                                                                           |         |
+| Keystore password            | String   | Yes, if no **SOAP credential** is selected | For **Keystore certificate**: the password of the keystore.                                                                                                                                             |         |
+| Certificate alias            | String   | Yes, if no **SOAP credential** is selected | For **Keystore certificate**: the alias of the certificate in the keystore that is used to sign the SOAP message.                                                                                       |         |
+| Certificate password         | String   | Yes, if no **SOAP credential** is selected | For **Keystore certificate**: the password of the certificate.                                                                                                                                          |         |
+| Signature algorithm          | String   | No                                         | Fully qualified name of an alternative signature algorithm. If empty, the default of the underlying WSS4J library applies.                                                                              |         |
+| Digest algorithm             | String   | No                                         | Fully qualified name of an alternative digest algorithm. If empty, the default of the underlying WSS4J library applies.                                                                                 |         |
+| Timestamp timeout in seconds | Number   | No                                         | If set, adds a timestamp to the SOAP header that is valid for the given number of seconds.                                                                                                              |         |
+| Signature parts              | String   | No                                         | Array of signature parts, each with a namespace and a local name, that defines which parts of the SOAP message are signed. If empty, the default signature parts of the underlying WSS4J library apply. |         |
 
 #### Use a reusable SOAP credential
 
@@ -86,15 +86,15 @@ Instead of configuring authentication on the task, select a reusable credential 
 
 ### Timeout
 
-| Property                      | Type   | Required | Description                                                                                                                                                                              | Example |
-| ----------------------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Connection timeout in seconds | Number | No       | How long the connector waits to establish a connection with the SOAP service and to read its response. The default is 20 seconds. To wait indefinitely, set this to 0 or leave it empty. | `20`    |
+| Property                      | Type   | Required | Description                                                                                                                                                                                                    | Example |
+| ----------------------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Connection timeout in seconds | Number | No       | How long the connector waits to establish a connection with the SOAP service and to read its response. The default is 20 seconds. If you set this to 0 or leave it empty, the connector doesn't set a timeout. | `20`    |
 
 ## Operations
 
 ### Send a SOAP request
 
-Sends a SOAP request with the configured header and body to the service URL.
+Use this operation to send a SOAP request with the configured header and body to the service URL.
 
 #### Input parameters
 
@@ -140,7 +140,7 @@ The connector returns the SOAP response as JSON. A typical response looks as fol
 
 Use the **Result variable** property to store the complete response in a process variable, or the **Result expression** property to unpack it into multiple variables with a [FEEL context expression](/components/modeler/feel/language-guide/feel-context-expressions.md). For example, to extract the `MyResponseObjectField` value into its own variable:
 
-```
+```feel
 = {
     MyResponseObjectResult: response.Envelope.Body.MyResponseObject.MyResponseObjectField
 }
@@ -181,7 +181,7 @@ In your BPMN diagram, set the field **Service URL** as `https://myservice:8888/w
 
 ### Example 2: Pre-defined namespaces
 
-Consider a namespace is defined within your objects, and you want to send the following request:
+Suppose your objects define a namespace, and you want to send the following request:
 
 URL: `https://myservice:8888/webservice.wso`
 
