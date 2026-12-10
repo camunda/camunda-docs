@@ -171,7 +171,10 @@ c8 modify pi 2251799813685249 --instructions @instructions.json
 {
   "moveInstructions": [
     {
-      "sourceElementInstruction": { "sourceType": "byId", "sourceElementId": "Task_Charge" },
+      "sourceElementInstruction": {
+        "sourceType": "byId",
+        "sourceElementId": "Task_Charge"
+      },
       "targetElementId": "Task_Review",
       "ancestorScopeInstruction": { "ancestorScopeType": "sourceParent" },
       "variableInstructions": [{ "variables": { "approved": false } }]
@@ -466,6 +469,9 @@ c8 search inc --state=ACTIVE --errorType=JOB_NO_RETRIES
 
 # Filter by creation time
 c8 search inc --between=2025-03-01..2025-03-05
+
+# Include the incidents of the instances it called (requires --processInstanceKey)
+c8 search inc --processInstanceKey=2251799813685249 --includeCalled
 ```
 
 ### Search jobs
@@ -509,6 +515,36 @@ c8 search ws --waitStateType=JOB
 # Filter by BPMN element type, or by element ID (supports wildcards)
 c8 search ws --elementType=SERVICE_TASK
 c8 search ws --elementId='*Approve*'
+```
+
+### Search element instances
+
+Element instances are the elements a process instance has entered — active, completed, or terminated. Use `search element-instance` (alias `ei`):
+
+```bash
+# All element instances of a process instance
+c8 search ei --processInstanceKey=2251799813685249
+
+# Filter by state (ACTIVE, COMPLETED, TERMINATED)
+c8 search ei --processInstanceKey=2251799813685249 --state=ACTIVE
+
+# Filter by BPMN element type, or by element ID (wildcards need Camunda 8.10+)
+c8 search ei --elementType=USER_TASK
+c8 search ei --elementId='*Approve*'
+```
+
+### Search message subscriptions
+
+```bash
+# All message subscriptions of a process instance
+c8 search message-subscriptions --processInstanceKey=2251799813685249
+
+# Filter by message name or correlation key (supports wildcards)
+c8 search message-subscriptions --messageName='order-*'
+c8 search message-subscriptions --correlationKey=order-123
+
+# Filter by state (CREATED, CORRELATED, DELETED, MIGRATED)
+c8 search message-subscriptions --state=CREATED
 ```
 
 ## Variables
@@ -642,7 +678,11 @@ c8 publish msg order-placed --correlationKey=order-12345 --timeToLive=3600000
 
 ### Correlate a message
 
-Use `correlate` to correlate a message to waiting process instances. It is a separate command from `publish` and, like `publish`, accepts a `--correlationKey` and optional `--variables`:
+Use `correlate` to correlate a message synchronously. It is a separate command from `publish` (`POST /messages/correlation` instead of `POST /messages/publication`) and accepts a `--correlationKey` and optional `--variables`:
+
+- The message is correlated immediately and the command prints the `messageKey` and the `processInstanceKey` of one affected instance (a started instance if a message start event matched, which takes priority over existing subscriptions); the message may have correlated to further instances whose keys are not returned.
+- If no subscription matches the message, the command fails instead of buffering it.
+- `--timeToLive` is not supported. To buffer a message until a subscription opens, use `c8 publish msg` with a positive `--timeToLive` in milliseconds instead (the default TTL is 0, so without it the message is not buffered).
 
 ```bash
 c8 correlate msg payment-received --correlationKey=order-12345 --variables='{"amount":250.00}'

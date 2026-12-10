@@ -302,7 +302,7 @@ The shape of a [credential](#credential), such as AWS Credential, REST Authentic
 
 ### CSAP CLI
 
-CSAP CLI stands for Camunda SAP Integration Command-Line Interface. It's a [c8ctl](/apis-tools/c8ctl/getting-started.md) plugin (`c8ctl csap-setup`) that simplifies configuring and building Camunda’s SAP integration modules (like the RFC connector and OData connector) for deployment.
+CSAP CLI stands for Camunda SAP Integration Command-Line Interface. It's a plugin for the [Camunda 8 CLI (`c8ctl`)](/apis-tools/c8ctl/getting-started.md) (`c8 csap-setup`) that simplifies configuring and building Camunda’s SAP integration modules (like the RFC connector and OData connector) for deployment.
 
 Camunda uses the plugin to automate setup steps: it interactively or via scripted flags configures connectors and plugins, resolves dependencies, and produces deployment-ready artifacts. This makes deploying SAP integrations straightforward and repeatable in environments like Camunda SaaS.
 
@@ -542,6 +542,12 @@ A [Zeebe Client](#zeebe-client) that polls for and executes available [jobs](#jo
 
 ## K
 
+### Key
+
+A key is a 64-bit integer that identifies an entity created by the engine, such as a [process instance](#process-instance), a job, or a user task. The upper bits of a key hold the ID of the [partition](#partition) that generated it, and the lower bits hold a counter that is local to that partition. Treat keys as opaque identifiers, and don't rely on their decimal length.
+
+- [Record keys](/components/zeebe/technical-concepts/partitions.md#record-keys)
+
 ### Kill switch
 
 A technically and organizationally secured mechanism that can be triggered at any time by authorized personnel to immediately place an AI use case, together with its connected tools and interfaces, into a safe state. This includes stopping ongoing and planned actions, preventing new executions, revoking or blocking access rights, and logging all measures in an auditable manner.
@@ -689,7 +695,7 @@ In runtime discussions, [_executing a process_](/components/concepts/processes.m
 
 ### Process application
 
-The former name of the [project](#project): a Web Modeler entity before Camunda 8.10, and a Desktop Modeler concept recognized by a `.process-application` marker file. During the transition, Desktop Modeler and `c8ctl` recognize both `.process-application` and `camunda.json`, so existing process applications keep working.
+The former name of the [project](#project): a Web Modeler entity before Camunda 8.10, and a Desktop Modeler concept recognized by a `.process-application` marker file. During the transition, Desktop Modeler and the Camunda 8 CLI recognize both `.process-application` and `camunda.json`, so existing process applications keep working.
 
 - [Project](#project)
 
@@ -762,7 +768,7 @@ The governance process of [ProcessOS](#processos). ProcessOS Harness is delivere
 
 The unit you build, test, and deploy together to form a Camunda solution. Also called a Camunda project where it needs to be distinguished from other project concepts, such as a software project in your IDE. It supersedes the [process application](#process-application).
 
-In [Camunda Hub](#camunda-hub), a project is an entity within a workspace; locally (Desktop Modeler, `c8ctl`), it is a folder with a `camunda.json` file.
+In [Camunda Hub](#camunda-hub), a project is an entity within a workspace; locally (Desktop Modeler, the Camunda 8 CLI), it is a folder with a `camunda.json` file.
 
 - [Projects](/components/concepts/projects.md)
 - [Project](/components/hub/workspace/manage-projects/manage-projects.md)
@@ -805,11 +811,11 @@ A record represents a command or an event. For example, a command to create a ne
 
 - [Internal processing](/components/zeebe/technical-concepts/internal-processing.md#events-and-commands)
 
-### Recovery Point Objective (RPO)
+### Recovery point objective (RPO)
 
 Multi-region resilience: Maximum tolerable amount of data loss, measured as the time between the last persisted consistent backup and the moment of failure.
 
-### Recovery Time Objective (RTO)
+### Recovery time objective (RTO)
 
 Multi-region resilience: Maximum tolerable time from failure detection to service restoration in a functional state.
 

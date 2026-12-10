@@ -13,10 +13,10 @@ type SearchElementInstanceIncidentsData = object;
 
 ## Properties
 
-### body
+### body?
 
 ```ts
-body: IncidentSearchQuery;
+body?: IncidentSearchQuery;
 ```
 
 ---
@@ -40,7 +40,7 @@ The unique key of the element instance to search incidents for.
 ### query?
 
 ```ts
-optional query?: never;
+query?: never;
 ```
 
 ---

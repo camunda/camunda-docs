@@ -160,6 +160,8 @@ Furthermore, there is a third form option for job worker-based user tasks: embed
 A user task can define an arbitrary number of `taskHeaders`; they are static
 metadata stored with the user task in Zeebe. The headers can be used as configuration parameters for Tasklist applications.
 
+User task headers use the same [reserved header names](/components/modeler/bpmn/service-tasks/service-tasks.md#reserved-header-names) as service task headers. The engine rejects the deployment if a task header name starts with `io.camunda.zeebe:`. A task header named `linkedResources` is stored with the user task, but the engine doesn't pass it to jobs, including [user task listener](/components/concepts/user-task-listeners.md) jobs.
+
 ### User task listeners
 
 User tasks support **user task listeners**, which allow you to react to user task lifecycle events.

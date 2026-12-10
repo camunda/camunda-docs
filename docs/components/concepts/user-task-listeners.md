@@ -165,7 +165,7 @@ The third listener sees only the `assignee` attribute as changed attribute, beca
 
 #### Task headers
 
-Configured [task headers](/components/modeler/bpmn/user-tasks/user-tasks.md#task-headers) on the user task are available in the job's custom headers.
+Configured [task headers](/components/modeler/bpmn/user-tasks/user-tasks.md#task-headers) on the user task are available in the job's custom headers, except a task header named `linkedResources`. The engine reserves that name and doesn't pass it to the job. See [reserved header names](/components/modeler/bpmn/service-tasks/service-tasks.md#reserved-header-names).
 
 ### Correcting user task data
 

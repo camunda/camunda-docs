@@ -34,7 +34,7 @@ See the terms of your agreement with Camunda for the definitions of Availability
 
 ## Recovery objectives by outage type
 
-Camunda 8 SaaS sets Recovery Time Objective (RTO) and Recovery Point Objective (RPO) targets for each type of outage, based on how much infrastructure the outage affects. They don't vary by cluster type. These objectives, including those in the **Recovery objectives summary** table and the RTO/RPO assessments for each type of outage below, describe expected behavior on a best-effort basis. They aren't contractual commitments and are separate from the Availability Target.
+Camunda 8 SaaS sets recovery time objective (RTO) and recovery point objective (RPO) targets for each type of outage, based on how much infrastructure the outage affects. They don't vary by cluster type. These objectives, including those in the **Recovery objectives summary** table and the RTO/RPO assessments for each type of outage below, describe expected behavior on a best-effort basis. They aren't contractual commitments and are separate from the Availability Target.
 
 ### Availability Target versus recovery objectives
 

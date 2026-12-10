@@ -101,6 +101,10 @@
         {
           "type": "category",
           "label": "Build",
+          "link": {
+            "type": "doc",
+            "id": "components/agentic-orchestration/build-agents"
+          },
           "items": [
             "components/agentic-orchestration/camunda-provided-llm",
             "components/agentic-orchestration/add-tool-to-ai-agent",
@@ -1114,7 +1118,12 @@
                 "components/connectors/out-of-the-box-connectors/email-outbound"
               ]
             },
-            "components/connectors/out-of-the-box-connectors/github",
+            {
+              "GitHub": [
+                "components/connectors/out-of-the-box-connectors/github-inbound",
+                "components/connectors/out-of-the-box-connectors/github-outbound"
+              ]
+            },
             "components/connectors/out-of-the-box-connectors/gitlab",
             {
               "Google": [
@@ -3202,7 +3211,8 @@
               ]
             }
           ]
-        }
+        },
+        "apis-tools/choose-between-rest-and-grpc"
       ]
     },
     {
@@ -3389,6 +3399,7 @@
     },
     "reference/announcements-release-notes/release-policy",
     "reference/notices",
+    "reference/release-versions",
     "reference/licenses",
     "reference/public-api",
     "reference/supported-environments",

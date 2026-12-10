@@ -62,6 +62,12 @@ RewriteRule ^(docs/.+?)/?$ /$1.md [L]
 SetEnvIf Request_URI "^/docs/" DOCS_PATH
 Header append Vary Accept env=DOCS_PATH
 
+# Keep the generated Markdown copies out of search indexes so they do not
+# compete with the HTML pages. noindex does not block fetching by agents.
+<FilesMatch "\.md$">
+  Header set X-Robots-Tag "noindex"
+</FilesMatch>
+
 # workaround for 404 with trailing slashes https://github.com/camunda-cloud/camunda-cloud-documentation/issues/403
 RewriteRule ^(.*\.(yaml|bpmn|xml|png|jpeg|jpg|yml|pdf|svg|graphqls|diff))/$ /$1 [R=301,L]
 
@@ -83,9 +89,12 @@ RewriteRule ^contact/?$ /docs/reference/contact/ [R=301,L]
 # and print. Don't remove them or point them at unrelated content.
 #---------------------------------------------------------------------------------
 
+RewriteRule ^p/about-templates/?$ /docs/components/modeler/element-templates/about-templates/ [R=301,NE,L]
 RewriteRule ^p/administration-api-authentication/?$ /docs/apis-tools/administration-api/authentication/ [R=301,NE,L]
 RewriteRule ^p/available-connectors/?$ /docs/components/connectors/out-of-the-box-connectors/available-connectors-overview/ [R=301,NE,L]
 RewriteRule ^p/cluster-auto-pause/?$ /docs/components/saas/clusters/#auto-pause [R=301,NE,L]
+RewriteRule ^p/defining-templates/?$ /docs/components/modeler/element-templates/defining-templates/ [R=301,NE,L]
+RewriteRule ^p/desktop-modeler-configuring-templates/?$ /docs/components/modeler/desktop-modeler/element-templates/configuring-templates/ [R=301,NE,L]
 RewriteRule ^p/dmn/?$ /docs/components/modeler/dmn/ [R=301,NE,L]
 RewriteRule ^p/feel-data-types/?$ /docs/components/modeler/feel/language-guide/feel-data-types/ [R=301,NE,L]
 RewriteRule ^p/feel-introduction/?$ /docs/components/modeler/feel/language-guide/feel-expressions-introduction/ [R=301,NE,L]
@@ -93,6 +102,7 @@ RewriteRule ^p/get-started-with-test-mode/?$ /docs/components/hub/workspace/mode
 RewriteRule ^p/hub-api-saas/?$ /docs/apis-tools/hub-api-saas/overview/ [R=301,NE,L]
 RewriteRule ^p/hub-api-sm/?$ /docs/apis-tools/hub-api-sm/overview/ [R=301,NE,L]
 RewriteRule ^p/introduction-to-connectors/?$ /docs/components/connectors/introduction-to-connectors/ [R=301,NE,L]
+RewriteRule ^p/manage-element-templates/?$ /docs/components/hub/workspace/modeler/element-templates/manage-element-templates/ [R=301,NE,L]
 RewriteRule ^p/manage-secrets-saas/?$ /docs/components/saas/clusters/manage-secrets/ [R=301,NE,L]
 RewriteRule ^p/modeling-guidance-feel/?$ /docs/components/modeler/reference/modeling-guidance/rules/feel/ [R=301,NE,L]
 RewriteRule ^p/optimize-api-authentication/?$ /docs/apis-tools/optimize-api/optimize-api-authentication/ [R=301,NE,L]
@@ -100,6 +110,7 @@ RewriteRule ^p/orchestration-cluster-api-rest-authentication/?$ /docs/next/apis-
 RewriteRule ^p/organization-credentials/?$ /docs/components/hub/organization/credentials/ [R=301,NE,L]
 RewriteRule ^p/rest-connector/?$ /docs/components/connectors/protocol/rest/ [R=301,NE,L]
 RewriteRule ^p/sendgrid-connector/?$ /docs/components/connectors/out-of-the-box-connectors/sendgrid/ [R=301,NE,L]
+RewriteRule ^p/template-properties/?$ /docs/components/modeler/element-templates/template-properties/ [R=301,NE,L]
 RewriteRule ^p/test-cases/?$ /docs/components/hub/workspace/modeler/validation/test-your-process/#test-cases [R=301,NE,L]
 RewriteRule ^p/test-files/?$ /docs/components/hub/workspace/modeler/validation/test-files/ [R=301,NE,L]
 RewriteRule ^p/test-your-process/?$ /docs/components/hub/workspace/modeler/validation/test-your-process/ [R=301,NE,L]
@@ -174,7 +185,7 @@ RewriteRule ^docs/components/connectors/out-of-the-box-connectors/aws-sqs-inboun
 RewriteCond %{QUERY_STRING} amazonsqs=inbound
 RewriteRule ^docs/((?:next|8\.(?:8|9|10))/)?components/connectors/out-of-the-box-connectors/amazon-sqs/?$ /docs/$1components/connectors/out-of-the-box-connectors/amazon-sqs-inbound/? [R=301,L]
 RewriteRule ^docs/((?:next|8\.(?:8|9|10))/)?components/connectors/out-of-the-box-connectors/amazon-sqs/?$ /docs/$1components/connectors/out-of-the-box-connectors/amazon-sqs-outbound/? [R=301,L]
-RewriteRule ^docs/components/connectors/out-of-the-box-connectors/github-webhook/?$ /docs/components/connectors/out-of-the-box-connectors/github/?github=inbound [R=301,L]
+RewriteRule ^docs/components/connectors/out-of-the-box-connectors/github-webhook/?$ /docs/components/connectors/out-of-the-box-connectors/github-inbound/ [R=301,L]
 RewriteRule ^docs/components/connectors/out-of-the-box-connectors/kafka-inbound/?$ /docs/components/connectors/out-of-the-box-connectors/kafka/?kafka=inbound [R=301,L]
 RewriteRule ^docs/components/connectors/out-of-the-box-connectors/rabbitmq-inbound/?$ /docs/components/connectors/out-of-the-box-connectors/rabbitmq/?rabbitmq=inbound [R=301,L]
 RewriteRule ^docs/components/connectors/out-of-the-box-connectors/rest/?$ /docs/components/connectors/protocol/rest/ [R=301,L]
@@ -274,6 +285,7 @@ RewriteRule ^docs/next/components/modeler/web-modeler/git-sync/?$ /docs/next/com
 RewriteRule ^docs/next/components/modeler/web-modeler/play-your-process/?$ /docs/next/components/hub/workspace/modeler/validation/test-your-process/ [R=301,L]
 RewriteRule ^docs/next/components/modeler/web-modeler/process-applications/git-sync/?$ /docs/next/components/hub/workspace/manage-projects/git-sync/ [R=301,L]
 RewriteRule ^docs/next/components/modeler/web-modeler/save-and-deploy/?$ /docs/next/components/hub/workspace/manage-projects/deploy-project/ [R=301,L]
+RewriteRule ^docs/next/components/admin/mcp-processes/?$ /docs/self-managed/components/orchestration-cluster/admin/mcp-processes/ [R=301,L]
 
 # Element template links still pointing at /next
 
@@ -800,6 +812,9 @@ RewriteRule ^docs/components/connectors/out-of-the-box-connectors/email/?$ /docs
 RewriteCond %{QUERY_STRING} amazonsns=inbound
 RewriteRule ^docs/(next/|8\.9/|8\.8/)?components/connectors/out-of-the-box-connectors/amazon-sns/?$ /docs/$1components/connectors/out-of-the-box-connectors/amazon-sns-inbound/? [R=301,L]
 RewriteRule ^docs/(next/|8\.9/|8\.8/)?components/connectors/out-of-the-box-connectors/amazon-sns/?$ /docs/$1components/connectors/out-of-the-box-connectors/amazon-sns-outbound/? [R=301,L]
+RewriteCond %{QUERY_STRING} github=inbound
+RewriteRule ^docs/(next/|8\.9/|8\.8/)?components/connectors/out-of-the-box-connectors/github/?$ /docs/$1components/connectors/out-of-the-box-connectors/github-inbound/? [R=301,L]
+RewriteRule ^docs/(next/|8\.9/|8\.8/)?components/connectors/out-of-the-box-connectors/github/?$ /docs/$1components/connectors/out-of-the-box-connectors/github-outbound/? [R=301,L]
 RewriteRule ^docs/components/connectors/out-of-the-box-connectors/operate/?$ /docs/reference/announcements-release-notes/890/890-announcements/ [R=301,L]
 RewriteRule ^docs/components/early-access/alpha/ms-teams/?$ /docs/components/camunda-integrations/ms-teams/ms-teams/ [R=301,L]
 RewriteRule ^docs/components/identity/access-control/?$ /docs/components/admin/access-control/ [R=301,L]
