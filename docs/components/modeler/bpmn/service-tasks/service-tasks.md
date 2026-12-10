@@ -32,10 +32,10 @@ A service task can define an arbitrary number of `taskHeaders`; they are static 
 
 ### Reserved header names
 
-Some task header names are reserved for headers that the engine sets itself:
+The engine reserves some task header names for headers that it sets itself:
 
-- Names that start with `io.camunda.zeebe:`. The engine rejects the deployment if a task header uses this prefix.
-- `linkedResources`. The engine sets this header on the job from the task's `zeebe:linkedResources` extension element. If you define a task header with this name, the engine doesn't pass it to the job.
+- `io.camunda.zeebe:` prefix: the engine rejects the deployment if a task header name starts with this prefix.
+- `linkedResources`: the engine sets this header on the job from the task's `zeebe:linkedResources` extension element. If you define a task header with this name, the engine doesn't pass it to the job.
 
 ## Variable mappings
 
