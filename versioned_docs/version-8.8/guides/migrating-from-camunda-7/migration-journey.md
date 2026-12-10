@@ -367,7 +367,7 @@ Migrating audit data is optional. If you need to do it, consider that audit data
 
 The process intelligence tool Optimize keeps a lot of audit data to allow various analysis. This data might also want to be migrated when switching to Camunda 8.
 
-Optimize data migration **is currently not yet possible**, but this is planned on the roadmap.
+Optimize data migration **is not possible**.
 
 <!-- TODO link to the roadmap item -->
 
