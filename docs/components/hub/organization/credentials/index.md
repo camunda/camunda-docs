@@ -267,7 +267,7 @@ Hub reads from and writes to a cluster with your own identity. It does so when i
 
 - You can't find or open a credential on a cluster whose authorizations don't let you read its variables.
 - If a cluster refuses a deployment, Hub reports that environment as failed with the message `Not authorized to perform this operation on this cluster.`
-- To [validate a credential](#validate-a-credential) on a cluster on 8.11.0-alpha3 or later, you need `PROBE:CREATE` on the credential type's probe ID, such as `validate-configuration/io.camunda:aws-credential:1`, or on `*`, and `SECRET:READ` on every secret the credential references.
+- To [validate a credential](#validate-a-credential) on a cluster on 8.11.0-alpha3 or later, you need `PROBE:CREATE` on the credential type's probe ID, such as `validate-configuration/io.camunda:aws-credential:1`, or on `*`, and `SECRET:READ` on every secret the credential references, such as `camunda.secrets.AWS_SECRET_KEY`, or on `*`.
 - If a cluster refuses to remove a credential because you lack permission or its credentials are wrong, Hub keeps the credential, so you can resolve the problem and delete it again.
 - On a Self-Managed cluster that uses Basic authentication, Hub asks you for the cluster's username and password.
 

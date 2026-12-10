@@ -112,7 +112,7 @@ Probes use the `PROBE` resource type. Its resource ID is the probe ID, or `*` fo
 | `CREATE`   | The client that sends the probe | Send `POST /v2/probes` for this probe ID.                                          |
 | `ANSWER`   | The worker                      | Collect probes of this probe ID with `POST /v2/probes/activation` and answer them. |
 
-The client also needs `SECRET:READ` on each secret its input references, directly or through a cluster variable. The cluster checks `PROBE:CREATE` before it evaluates the input, and `SECRET:READ` on every secret it finds, so a client without these permissions gets `403` and the probe isn't created.
+The client also needs `SECRET:READ` on each secret its input references, directly or through a cluster variable. The resource ID is the full reference or `*`: for `camunda.secrets.awsKey` in the input, grant `SECRET:READ` on `camunda.secrets.awsKey`. The cluster checks `PROBE:CREATE` before it evaluates the input, and `SECRET:READ` on every secret it finds, so a client without these permissions gets `403` and the probe isn't created.
 
 A worker needs no secret permission: the cluster injects the secret values for it, as it does for jobs. So `ANSWER` means receiving the secret values of every probe sent to that probe ID.
 

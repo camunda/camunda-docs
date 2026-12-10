@@ -229,7 +229,7 @@ When authorization is disabled (see [Behavior when authorization is disabled](#b
 
 ### `ANSWER` permission for the Probe
 
-`PROBE:ANSWER` on a probe ID lets a worker collect the [probes](../probes.md) sent to that probe ID, with the secret values their input references already injected. The worker needs no `SECRET` permission for this: the cluster checks `SECRET:READ` on the client that creates the probe instead.
+`PROBE:ANSWER` on a probe ID lets a worker collect the [probes](../probes.md) sent to that probe ID, with the secret values their input references already injected. The worker needs no `SECRET` permission for this: the cluster checks `SECRET:READ` on the client that creates the probe instead, on the full reference of each secret the input references, such as `camunda.secrets.awsKey`, or on `*`.
 
 So `ANSWER` on a probe ID means receiving the secrets of every probe with that probe ID, and `ANSWER` on `*` means receiving the secrets of every probe. Grant `ANSWER` only to the workers that serve a probe ID. The built-in `connectors` role has `ANSWER` on `*`, so assign it only to connector runtimes.
 
