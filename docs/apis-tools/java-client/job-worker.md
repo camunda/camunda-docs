@@ -129,7 +129,7 @@ The API reports the following events:
 
 For the activated and handled counts, the expectation is that implementations will simply increment an underlying counter, and track the rate or increase of this counter to derive the speed at which jobs are activated/handled by a given worker.
 
-Additionally, by subtracting both counters, you can derive the count of queued or buffered jobs - jobs which have yet to be handled by the worker. This can help you tune your workers, e.g. scaling in or out, tuning the amount of jobs activated, etc.
+Additionally, by subtracting the handled, refused, and expired counts from the activated count, you can estimate the number of jobs that are queued or still running. A running handler hasn't returned yet, so its job counts as well. This can help you tune your workers, for example by scaling in or out, or by tuning the amount of jobs activated.
 
 ### Usage
 
@@ -181,24 +181,17 @@ There are currently no built-in tags, primarily because these are likely to be h
 
 This implementation creates the following metrics:
 
-| Metric name                                       | Description                                                                   | Notes                                                                     |
-| ------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| camunda.client.worker.job.activated               | Counts the number of jobs activated                                           | New                                                                       |
-| camunda.client.worker.job.handled                 | Counts the number of jobs handled                                             | New                                                                       |
-| camunda.client.worker.job.refused                 | Counts the number of jobs refused before the handler ran                      |                                                                           |
-| camunda.client.worker.job.expired                 | Counts the number of jobs dropped after waiting too long for a handler thread |                                                                           |
-| camunda.client.worker.stream.inactivity.recreated | Counts how often a streaming worker recreated its stream after inactivity     |                                                                           |
-| camunda.client.worker.poll.in.flight              | Long task timer for job activation polls that have no response yet            | Its maximum is the age of the oldest such poll                            |
-| zeebe.client.worker.job.activated                 | Deprecated counter for jobs activated                                         | Will be removed at 8.10. Use camunda.client.worker.job.activated instead. |
-| zeebe.client.worker.job.handled                   | Deprecated counter for jobs handled                                           | Will be removed at 8.10. Use camunda.client.worker.job.handled instead.   |
+| Metric name                                       | Description                                                                   | Notes                                          |
+| ------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------- |
+| camunda.client.worker.job.activated               | Counts the number of jobs activated                                           | New                                            |
+| camunda.client.worker.job.handled                 | Counts the number of jobs handled                                             | New                                            |
+| camunda.client.worker.job.refused                 | Counts the number of jobs refused before the handler ran                      |                                                |
+| camunda.client.worker.job.expired                 | Counts the number of jobs dropped after waiting too long for a handler thread |                                                |
+| camunda.client.worker.stream.inactivity.recreated | Counts how often a streaming worker recreated its stream after inactivity     |                                                |
+| camunda.client.worker.poll.in.flight              | Long task timer for job activation polls that have no response yet            | Its maximum is the age of the oldest such poll |
 
-:::warning Deprecated metrics
-The following metrics are deprecated and will be removed in version 8.10:
-
-- `zeebe.client.worker.job.activated`, replace with `camunda.client.worker.job.activated`
-- `zeebe.client.worker.job.handled`, replace with `camunda.client.worker.job.handled`
-
-Please update your monitoring integrations to use the new metrics before upgrading to version 8.10.
+:::note Removed metrics
+The deprecated `zeebe.client.worker.job.activated` and `zeebe.client.worker.job.handled` metrics were removed in version 8.10. Use `camunda.client.worker.job.activated` and `camunda.client.worker.job.handled` instead.
 :::
 
 ### Detect stuck job workers
@@ -219,7 +212,7 @@ unless
 sum by (type) (increase(zeebe_job_events_total{action=~"activated|pushed"}[15m])) > 0
 ```
 
-An empty result suggests every job type with traffic is being picked up. Adjust the threshold to your traffic, and add a `for` duration to your alert rule so short pauses don't fire it. The query sums over all workers of a job type, so it can't show one stuck worker among healthy ones. A worker you scaled to zero or redeployed looks the same as a stuck one.
+An empty result means no job type met the alert condition. A job type below the threshold, such as five new jobs with no activations, doesn't appear. If one Prometheus scrapes several clusters, select one cluster before you run the query, or add your cluster label to both `by` clauses. Otherwise an activation in one cluster hides a stall in another. Adjust the threshold to your traffic, and add a `for` duration to your alert rule so short pauses don't fire it. The query sums over all workers of a job type, so it can't show one stuck worker among healthy ones. A worker you scaled to zero or redeployed looks the same as a stuck one.
 
 #### Alert on a poll that never returns
 
