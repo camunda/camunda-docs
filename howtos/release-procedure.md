@@ -13,7 +13,7 @@ To perform a patch release, confirm what is on `main` via staging at [stage.docs
 Then use the GitHub UI and follow the instructions below:
 
 1. Navigate to https://github.com/camunda/camunda-docs/releases and click **Draft a new release**
-2. Click **Choose a tag** and create a new tag representing the next patch release. The title with autopopulate.
+2. Click **Choose a tag** and create a new tag representing the next patch release. The title autopopulates.
 3. Click **Autogenerate release notes**. The **Describe this release** field will fill with PRs included in this release.
 4. Click **Publish release**.
 
@@ -121,7 +121,7 @@ To create the new versions:
 Use the GitHub UI and follow the instructions below:
 
 1. Navigate to https://github.com/camunda/camunda-docs/releases and click **Draft a new release**
-2. Click **Choose a tag** and create a new tag representing the minor release. The title with autopopulate.
+2. Click **Choose a tag** and create a new tag representing the minor release. The title autopopulates.
 3. Click **Autogenerate release notes**. The **Describe this release** field will fill with PRs included in this release.
 4. Click **Publish release**.
 
@@ -132,7 +132,7 @@ The build process for [publish-prod](https://github.com/camunda/camunda-docs/act
 ### Recrawl the docs site
 
 1. Manually start Kapa recrawl.
-2. Send Google new sitemap
+2. Send the new sitemap to Google.
 
 Algolia recrawls automatically.
 
