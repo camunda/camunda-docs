@@ -335,7 +335,7 @@ While Camunda sees a lot of value in doing both tasks at the same time - as you 
 
 With your solution code migrated, you also need to look at your production data. Camunda provides the **[Data Migrator](./migration-tooling/data-migrator/index.md)** to be used for this. You might need to customize the data migrator, especially if you used complex data formats in Camunda 7 (for example, Java objects) that need to be converted to something Camunda 8 can handle (for example, JSON). As part of this step you might also need to extract big payloads and binaries (such as documents) into an external data store and reference it from the process (using for example upcoming document handling possibilities).
 
-Data to be migrated includes **runtime instances, audit data, and optimize data**. Let's look at it one by one.
+You can migrate **runtime instances and audit data**. Optimize data cannot be migrated. Let's look at each type of data.
 
 ![A diagram showing data migration](../img/data-migration.png)
 
@@ -365,11 +365,9 @@ Migrating audit data is optional. If you need to do it, consider that audit data
 
 **Optimize data**
 
-The process intelligence tool Optimize keeps a lot of audit data to allow various analysis. This data might also want to be migrated when switching to Camunda 8.
+The process intelligence tool Optimize keeps a lot of audit data to allow various analysis.
 
-Optimize data migration **is not possible**.
-
-<!-- TODO link to the roadmap item -->
+Optimize data **cannot be migrated** to Camunda 8.
 
 ## <span className="callout">6</span>Roll out
 
