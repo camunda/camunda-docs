@@ -27,13 +27,13 @@ To use the **Orchestration Cluster API connector**, you need:
 - An active Camunda 8.9 or later cluster, either Camunda 8 SaaS or Camunda 8 Self-Managed.
 - OAuth 2.0 client credentials with permission to call the Orchestration Cluster API. Basic authentication (username and password) is not supported.
 
-Learn more about API client configuration:
+For more information about API client configuration, see:
 
 - [API client configuration in Camunda 8 SaaS](/components/saas/clusters/manage-api-clients.md)
 - [Token-based authentication in Camunda 8 Self-Managed](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-authentication.md#using-a-token-oidcjwt)
 
 :::note
-Use secrets to store credentials so you don't expose sensitive information directly from the process. See [managing secrets](/components/saas/clusters/manage-secrets.md) to learn more.
+Use secrets to store credentials so you don't expose sensitive information directly from the process. For more information, see [managing secrets](/components/saas/clusters/manage-secrets.md).
 :::
 
 <OutboundConnectorBasics />
@@ -76,7 +76,7 @@ For both SaaS and Self-Managed clusters, provide the **Client ID** and **Client 
 | Result variable   | String | No       | The name of a process variable to store the full response in.                                                                               | `orchestrationResult`                                                 |
 | Result expression | Text   | No       | A FEEL expression that returns a context whose keys become process variables. Defaults to `={orchestrationClusterResponse: response.body}`. | `={items: response.body.items, total: response.body.page.totalItems}` |
 
-To learn more, see [result variable](/components/connectors/use-connectors/index.md#result-variable) and [result expression](/components/connectors/use-connectors/index.md#result-expression).
+For details, see [result variable](/components/connectors/use-connectors/index.md#result-variable) and [result expression](/components/connectors/use-connectors/index.md#result-expression).
 
 ### Error handling
 
@@ -85,7 +85,7 @@ To learn more, see [result variable](/components/connectors/use-connectors/index
 | Connection timeout | String | No       | The number of seconds the connector waits to connect to the Orchestration Cluster and to receive the response. Defaults to `20`. Setting it to `0` disables the timeout, which isn't recommended in production. | `30`                                                                          |
 | Error expression   | Text   | No       | A FEEL expression that maps connector errors to a BPMN error.                                                                                                                                                   | `=if error.code = "404" then bpmnError("NOT_FOUND", error.message) else null` |
 
-To learn more, see [BPMN errors](/components/connectors/use-connectors/index.md#bpmn-errors).
+For details, see [BPMN errors](/components/connectors/use-connectors/index.md#bpmn-errors).
 
 ### Retries
 

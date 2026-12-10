@@ -27,13 +27,13 @@ To use the **Orchestration Cluster API connector**, you need:
 - An active Camunda 8.9 or later cluster, either Camunda 8 SaaS or Camunda 8 Self-Managed.
 - OAuth 2.0 client credentials with permission to call the Orchestration Cluster API. Basic authentication (username and password) is not supported.
 
-Learn more about API client configuration:
+For more information about API client configuration, see:
 
 - [API client configuration in Camunda 8 SaaS](/components/saas/clusters/manage-api-clients.md)
 - [Token-based authentication in Camunda 8 Self-Managed](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-authentication.md#using-a-token-oidcjwt)
 
 :::note
-Use secrets to store credentials so you don't expose sensitive information directly from the process. See [managing secrets](/components/saas/clusters/manage-secrets.md) to learn more.
+Use secrets to store credentials so you don't expose sensitive information directly from the process. For more information, see [managing secrets](/components/saas/clusters/manage-secrets.md).
 :::
 
 <OutboundConnectorBasics />
@@ -46,13 +46,13 @@ The following sections describe the properties that apply to all operations.
 
 In the **Type** field, choose **Camunda SaaS** or **Camunda Self-managed**, depending on your Camunda 8 installation type. The other cluster fields update accordingly.
 
-| Property             | Type     | Required              | Description                                                                                       | Example                                                                             |
-| :------------------- | :------- | :-------------------- | :------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------- |
-| Type                 | Dropdown | Yes                   | **Camunda SaaS** for SaaS clusters, or **Camunda Self-managed** for clusters you host yourself.   | `Camunda SaaS`                                                                      |
-| Region               | String   | Yes, for SaaS         | The region of your SaaS cluster. Accepts a secret reference or a FEEL expression.                 | `bru-2`                                                                             |
-| Cluster ID           | String   | Yes, for SaaS         | The UUID of your SaaS cluster. Accepts a secret reference or a FEEL expression.                   | `2f1d5c1e-4b7a-4c1e-9a54-0c8e2d6b7f31`                                              |
-| OAuth token endpoint | String   | Yes, for Self-Managed | The token endpoint of your identity provider, for example Keycloak, Microsoft Entra ID, or Auth0. | `http://localhost:18080/auth/realms/camunda-platform/protocol/openid-connect/token` |
-| Base URL             | String   | Yes, for Self-Managed | The base URL of the Orchestration Cluster REST API. Must end with `/v2`.                          | `http://localhost:8080/v2`                                                          |
+| Property             | Type     | Required                                                               | Description                                                                                       | Example                                                                             |
+| :------------------- | :------- | :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------- |
+| Type                 | Dropdown | Yes, if no **Authentication credential** is selected                   | **Camunda SaaS** for SaaS clusters, or **Camunda Self-managed** for clusters you host yourself.   | `Camunda SaaS`                                                                      |
+| Region               | String   | Yes, for SaaS, if no **Authentication credential** is selected         | The region of your SaaS cluster. Accepts a secret reference or a FEEL expression.                 | `bru-2`                                                                             |
+| Cluster ID           | String   | Yes, for SaaS, if no **Authentication credential** is selected         | The UUID of your SaaS cluster. Accepts a secret reference or a FEEL expression.                   | `2f1d5c1e-4b7a-4c1e-9a54-0c8e2d6b7f31`                                              |
+| OAuth token endpoint | String   | Yes, for Self-Managed, if no **Authentication credential** is selected | The token endpoint of your identity provider, for example Keycloak, Microsoft Entra ID, or Auth0. | `http://localhost:18080/auth/realms/camunda-platform/protocol/openid-connect/token` |
+| Base URL             | String   | Yes, for Self-Managed, if no **Authentication credential** is selected | The base URL of the Orchestration Cluster REST API. Must end with `/v2`.                          | `http://localhost:8080/v2`                                                          |
 
 For SaaS clusters, you see the **Region** and **Cluster ID** values when you [create an API client](/components/saas/clusters/manage-api-clients.md#create-a-client) for your cluster.
 
@@ -62,12 +62,12 @@ To test this connector on your local machine with the [full Camunda 8 Docker Com
 
 For both SaaS and Self-Managed clusters, provide the **Client ID** and **Client secret** of your API client. You see these values when you [create an API client](/components/saas/clusters/manage-api-clients.md#create-a-client) for your cluster.
 
-| Property      | Type   | Required | Description                                                                                                                                                            | Example                            |
-| :------------ | :----- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------- |
-| Client ID     | String | Yes      | The OAuth 2.0 client ID with permission to call the Orchestration Cluster API.                                                                                         | `my-client-id`                     |
-| Client secret | String | Yes      | The OAuth 2.0 client secret. Use a secret reference in production.                                                                                                     | `{{secrets.ORCHESTRATION_SECRET}}` |
-| Audience      | String | No       | Self-Managed only. The OAuth audience expected by your identity provider. Leave empty unless your identity provider requires a specific value.                         | `orchestration-api`                |
-| Scopes        | String | No       | Self-Managed only. Space-separated OAuth 2.0 scopes. Required by some identity providers, for example Microsoft Entra ID, which requires `api://<client-id>/.default`. | `api://<client-id>/.default`       |
+| Property      | Type   | Required                                             | Description                                                                                                                                                            | Example                            |
+| :------------ | :----- | :--------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------- |
+| Client ID     | String | Yes, if no **Authentication credential** is selected | The OAuth 2.0 client ID with permission to call the Orchestration Cluster API.                                                                                         | `my-client-id`                     |
+| Client secret | String | Yes, if no **Authentication credential** is selected | The OAuth 2.0 client secret. Use a secret reference in production.                                                                                                     | `{{secrets.ORCHESTRATION_SECRET}}` |
+| Audience      | String | No                                                   | Self-Managed only. The OAuth audience expected by your identity provider. Leave empty unless your identity provider requires a specific value.                         | `orchestration-api`                |
+| Scopes        | String | No                                                   | Self-Managed only. Space-separated OAuth 2.0 scopes. Required by some identity providers, for example Microsoft Entra ID, which requires `api://<client-id>/.default`. | `api://<client-id>/.default`       |
 
 #### Use a reusable credential
 
@@ -84,7 +84,7 @@ For more information, see [using credentials](/components/connectors/use-connect
 | Result variable   | String | No       | The name of a process variable to store the full response in.                                                                               | `orchestrationResult`                                                 |
 | Result expression | Text   | No       | A FEEL expression that returns a context whose keys become process variables. Defaults to `={orchestrationClusterResponse: response.body}`. | `={items: response.body.items, total: response.body.page.totalItems}` |
 
-To learn more, see [result variable](/components/connectors/use-connectors/index.md#result-variable) and [result expression](/components/connectors/use-connectors/index.md#result-expression).
+For details, see [result variable](/components/connectors/use-connectors/index.md#result-variable) and [result expression](/components/connectors/use-connectors/index.md#result-expression).
 
 ### Error handling
 
@@ -93,7 +93,7 @@ To learn more, see [result variable](/components/connectors/use-connectors/index
 | Connection timeout | String | No       | The number of seconds the connector waits to connect to the Orchestration Cluster and to receive the response. Defaults to `20`. Setting it to `0` disables the timeout, which isn't recommended in production. | `30`                                                                          |
 | Error expression   | Text   | No       | A FEEL expression that maps connector errors to a BPMN error.                                                                                                                                                   | `=if error.code = "404" then bpmnError("NOT_FOUND", error.message) else null` |
 
-To learn more, see [BPMN errors](/components/connectors/use-connectors/index.md#bpmn-errors).
+For details, see [BPMN errors](/components/connectors/use-connectors/index.md#bpmn-errors).
 
 ### Retries
 
