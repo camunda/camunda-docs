@@ -12,11 +12,11 @@ The probe endpoints are an [alpha feature](/components/early-access/alpha/alpha-
 
 For what a probe is, how probe IDs, permissions, and secrets work, see [Probes](/components/concepts/probes.md). For the complete schema of each endpoint, see [Create probe](./specifications/create-probe.api.mdx), [Activate probes](./specifications/activate-probes.api.mdx), and [Answer probe](./specifications/answer-probe.api.mdx). For Java client usage, see [Probes in the Java client](../java-client/probes.md).
 
-| Endpoint                            | Caller | Permission                                                   |
-| :---------------------------------- | :----- | :----------------------------------------------------------- |
-| `POST /v2/probes`                   | Client | `PROBE:CREATE` on the probe ID, `SECRET:READ` on each secret |
-| `POST /v2/probes/activation`        | Worker | `PROBE:ANSWER` on each probe ID it collects                  |
-| `POST /v2/probes/{probeKey}/answer` | Worker | `PROBE:ANSWER` on the probe ID                               |
+| Endpoint                            | Caller | Permission                                                                                                  |
+| :---------------------------------- | :----- | :---------------------------------------------------------------------------------------------------------- |
+| `POST /v2/probes`                   | Client | `PROBE:CREATE` on the probe ID, `SECRET:READ` on each referenced secret, as `camunda.secrets.<name>` or `*` |
+| `POST /v2/probes/activation`        | Worker | `PROBE:ANSWER` on each probe ID it collects                                                                 |
+| `POST /v2/probes/{probeKey}/answer` | Worker | `PROBE:ANSWER` on the probe ID                                                                              |
 
 Each endpoint is also served under `/physical-tenants/{physicalTenantId}/v2/...`. A path without this prefix goes to the default physical tenant. A probe stays in its physical tenant: only polls to that physical tenant collect it.
 
