@@ -38,9 +38,9 @@ Use secrets to avoid exposing your database credentials as plain text. Refer to 
 
 Select the database type in **Select a database**.
 
-| Property          | Type     | Required | Description                                                                                                  | Example      |
-| :---------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------- | :----------- |
-| Select a database | Dropdown | Yes      | The database to connect to: **MariaDB**, **Microsoft SQL Server**, **MySQL**, **PostgreSQL**, or **Oracle**. | `PostgreSQL` |
+| Property          | Type     | Required                                         | Description                                                                                                  | Example      |
+| :---------------- | :------- | :----------------------------------------------- | :----------------------------------------------------------------------------------------------------------- | :----------- |
+| Select a database | Dropdown | Yes, if no **Connection credential** is selected | The database to connect to: **MariaDB**, **Microsoft SQL Server**, **MySQL**, **PostgreSQL**, or **Oracle**. | `PostgreSQL` |
 
 :::note
 Camunda cannot distribute the Oracle JDBC driver because of licensing restrictions. To connect to an Oracle database, download the JDBC driver from [Oracle](https://www.oracle.com/database/technologies/appdev/jdbc-downloads.html) and run the connector in [hybrid mode](/components/connectors/use-connectors-in-hybrid-mode.md). When you build a custom Docker image, copy the driver into the image, for example by adding `COPY ojdbc17.jar /opt/custom/` to your Dockerfile. This puts the driver on the classpath when the connector runtime starts.
@@ -146,6 +146,8 @@ To map the name of the first row to a process variable, set the **Result express
 ```
 
 <ErrorHandling />
+
+## Troubleshooting
 
 ### Cannot create the database connection
 

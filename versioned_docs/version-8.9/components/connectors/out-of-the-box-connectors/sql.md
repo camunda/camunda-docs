@@ -144,6 +144,8 @@ To map the name of the first row to a process variable, set the **Result express
 
 <ErrorHandling />
 
+## Troubleshooting
+
 ### Cannot create the database connection
 
 The task fails with `Cannot create the Database connection: <driver message>`. The JDBC driver couldn't open the connection, for example because of a wrong host, port, or credentials, or because the database is unreachable from the connector runtime. Check the connection properties and the network access, then fix the cause described in the driver message.
