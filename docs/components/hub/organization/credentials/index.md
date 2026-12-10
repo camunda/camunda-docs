@@ -172,6 +172,43 @@ You can also save the credential as a draft at any step. A draft is saved in Hub
 You cannot create a secret while creating a credential. Add the secret to the cluster first in [Connector secrets](/components/saas/clusters/manage-secrets.md), then reference it here. A credential's ID also cannot be changed after you create it, so to rename a credential, delete it and create a new one.
 :::
 
+### Validate a credential
+
+On the **Review** step, Camunda Hub checks the credential's configuration on each cluster you selected, for example whether AWS accepts the access key. A connector runtime of the cluster runs the check, with the secret values the cluster resolves.
+
+While the check runs, the **Credential configuration** panel shows **Validating credential configuration…**. Then it shows one of these results, with a line for each cluster:
+
+| Result                                                    | Meaning                                                    |
+| :-------------------------------------------------------- | :--------------------------------------------------------- |
+| **Credential configuration validated**                    | The configuration works on every cluster that checked it.  |
+| **Credential configuration validation failed**            | The configuration failed on every cluster that checked it. |
+| **Some credential configurations could not be validated** | The configuration works on some clusters but not others.   |
+
+Validation doesn't block you: **Create** and **Save** stay enabled whatever the result.
+
+How Hub validates depends on the cluster's version:
+
+- On a cluster on 8.11.0-alpha3 or later, Hub sends the check through the cluster as a [probe](/components/concepts/probes.md). This also reaches connector runtimes that Hub can't connect to, such as hybrid connector runtimes. The check runs with your own identity, so the cluster's [audit log](/components/audit-log/overview.md) shows you as the actor.
+- On an older cluster, Hub sends the check to the cluster's connector runtime directly.
+
+On a credential's edit page, Hub checks an unchanged, deployed credential as it is deployed on the cluster, and a credential you changed as the values you entered.
+
+A successful result is reused for 60 seconds, so going back and forth between the wizard's steps doesn't check again. A failed result is checked again every time you open the **Review** step.
+
+Most credential types have no validator in the connector runtime. For these, Hub shows **Validating credential configuration…** for about 10 seconds, then no result. A connector runtime that is down or doesn't poll the cluster looks the same.
+
+When a check fails on a cluster through a probe, the line for that cluster shows why:
+
+| Message                                                                                                                                                                                             | Cause and fix                                                                                                                                      |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `You are not authorized to validate this configuration on this cluster. Validation needs the PROBE:CREATE permission on '<probe ID>' and SECRET:READ on every secret the configuration references.` | You lack a permission on the cluster. Ask an administrator to grant it. See [authorize probes](/components/concepts/probes.md#authorize-probes).   |
+| `A secret the configuration references could not be resolved on this cluster. Check that the secret exists and that its name is spelled correctly.`                                                 | A referenced secret doesn't exist on the cluster. Add it in [Connector secrets](/components/saas/clusters/manage-secrets.md) or fix the reference. |
+| `The connection is not deployed to this cluster, or its variable is missing.`                                                                                                                       | The deployed credential you are editing is missing from the cluster. Save the credential to redeploy it.                                           |
+| `A connector runtime received the validation but did not answer within 10 seconds.`                                                                                                                 | The connector runtime collected the check but didn't answer in time. Try again, and check the connector runtime's logs if it keeps happening.      |
+| `The cluster could not resolve the configuration's secrets within 10 seconds. Try again.`                                                                                                           | The cluster's secret store didn't answer in time. Try again.                                                                                       |
+
+A failure that a secret can cause ends with `If you changed a secret recently, the cluster can still use its previous value for up to 20 minutes.` The cluster caches resolved secret values, so a secret you just fixed can keep failing until its cache entry expires.
+
 ### Credential states
 
 The **Managed in Hub** tab shows a state for each credential. Hub checks the state in the background after the list loads, so a state can take a moment to appear. Refresh the list to check again.
@@ -230,6 +267,7 @@ Hub reads from and writes to a cluster with your own identity. It does so when i
 
 - You can't find or open a credential on a cluster whose authorizations don't let you read its variables.
 - If a cluster refuses a deployment, Hub reports that environment as failed with the message `Not authorized to perform this operation on this cluster.`
+- To [validate a credential](#validate-a-credential) on a cluster on 8.11.0-alpha3 or later, you need `PROBE:CREATE` on the credential type's probe ID, such as `validate-configuration/io.camunda:aws-credential:1`, or on `*`, and `SECRET:READ` on every secret the credential references.
 - If a cluster refuses to remove a credential because you lack permission or its credentials are wrong, Hub keeps the credential, so you can resolve the problem and delete it again.
 - On a Self-Managed cluster that uses Basic authentication, Hub asks you for the cluster's username and password.
 
