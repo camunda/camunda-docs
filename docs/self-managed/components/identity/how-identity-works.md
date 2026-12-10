@@ -13,21 +13,9 @@ Understanding which subsystem controls what helps you avoid a common misconfigur
 
 ## The two identity subsystems
 
-```mermaid
-graph LR
-    IdP["Your identity provider"]
-    MI["Management Identity"]
-    Admin["Admin"]
-    Hub["Camunda Hub"]
-    Opt["Optimize"]
-    OC["Operate, Tasklist, Zeebe,<br/>Orchestration Cluster API"]
+<!-- Editable source: ./img/identity-subsystems.excalidraw -->
 
-    IdP -->|"OIDC app registration 1"| MI
-    IdP -->|"OIDC app registration 2"| Admin
-    MI --> Hub
-    MI --> Opt
-    Admin --> OC
-```
+![Your identity provider receives OIDC requests from two separate app registrations: Management Identity, which governs login for Camunda Hub and Optimize, and Admin, which governs login for Operate, Tasklist, Zeebe, and the Orchestration Cluster API.](./img/identity-subsystems.svg)
 
 | Subsystem                                                                           | Governs                                                                                                         | Controls                                                                                                                                                                                      |
 | :---------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,20 +41,9 @@ If you are deploying the full Camunda Self-Managed stack, you configure both sub
 
 If you are deploying only the Orchestration Cluster (Operate, Tasklist, Zeebe) without the management plane, you only need to configure Admin.
 
-```mermaid
-flowchart TD
-    Q1{"Deploying Camunda Hub<br/>or Optimize?"}
-    Q2{"Deploying Operate, Tasklist,<br/>or using the Zeebe API?"}
-    A["Configure Management Identity"]
-    B["Skip Management Identity"]
-    C["Configure Admin"]
-    D["Skip Admin"]
+<!-- Editable source: ./img/identity-configuration-decisions.excalidraw -->
 
-    Q1 -->|Yes| A
-    Q1 -->|No| B
-    Q2 -->|Yes| C
-    Q2 -->|No| D
-```
+![Decision flow. If you deploy Camunda Hub or Optimize, configure Management Identity; otherwise skip it. If you deploy Operate, Tasklist, or use the Zeebe API, configure Admin; otherwise skip it.](./img/identity-configuration-decisions.svg)
 
 For most full deployments, configure both Management Identity and Admin.
 

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 600" width="820" height="600">
+<rect x="0" y="0" width="820" height="600" fill="#FFFFFF" />
+<rect x="40" y="40" width="460" height="80" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="270.0" y="75.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Deploying Camunda Hub</text>
+<text x="270.0" y="100.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">or Optimize?</text>
+<rect x="40" y="200" width="220" height="80" fill="#FFFFFF" stroke="#0072CE" stroke-width="2" />
+<text x="150.0" y="235.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Configure</text>
+<text x="150.0" y="260.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Management Identity</text>
+<polyline points="270.0,120.0 270.0,160.0 150.0,160.0 150.0,188.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="150,200 142.0,186.0 158.0,186.0" fill="#434343" />
+<text x="162" y="150.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Yes</text>
+<rect x="280" y="200" width="220" height="80" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="390.0" y="235.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Skip</text>
+<text x="390.0" y="260.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Management Identity</text>
+<polyline points="270.0,120.0 270.0,160.0 390.0,160.0 390.0,188.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="390,200 382.0,186.0 398.0,186.0" fill="#434343" />
+<text x="338" y="150.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">No</text>
+<rect x="40" y="320" width="460" height="80" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="270.0" y="355.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Deploying Operate, Tasklist,</text>
+<text x="270.0" y="380.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">or using the Zeebe API?</text>
+<rect x="40" y="480" width="220" height="80" fill="#FFFFFF" stroke="#FC5D0D" stroke-width="2" />
+<text x="150.0" y="515.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Configure</text>
+<text x="150.0" y="540.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Admin</text>
+<polyline points="270.0,400.0 270.0,440.0 150.0,440.0 150.0,468.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="150,480 142.0,466.0 158.0,466.0" fill="#434343" />
+<text x="162" y="430.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Yes</text>
+<rect x="280" y="480" width="220" height="80" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="390.0" y="515.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Skip</text>
+<text x="390.0" y="540.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Admin</text>
+<polyline points="270.0,400.0 270.0,440.0 390.0,440.0 390.0,468.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="390,480 382.0,466.0 398.0,466.0" fill="#434343" />
+<text x="338" y="430.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">No</text>
+<rect x="560" y="40" width="240" height="110" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="584" y="84.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#000000" font-weight="700">Connections</text>
+<polyline points="584.0,112.0 632.0,112.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="644,112 630.0,120.0 630.0,104.0" fill="#434343" />
+<text x="660" y="120.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Decision path</text>
+</svg>
