@@ -126,7 +126,7 @@ To turn off document references, clear **Use document references**. The agent th
 
 - The model gets the full content of every supported document, in the user prompt and after each tool result that contains documents.
 - The agent doesn't offer the built-in tools `c8__load_document` and `c8__return_document`, and its response contains no `responseDocuments`.
-- Tools can't take documents as parameters. A tool that uses the `fromAi` type `document` fails with [`DOCUMENT_PARAMETER_NOT_SUPPORTED`](#document_parameter_not_supported).
+- Tools can't take documents as parameters. A tool that uses the `fromAi` type `document` fails with `DOCUMENT_PARAMETER_NOT_SUPPORTED`.
 - The agent accepts all kinds of document references, including external and inline documents.
 - **User prompt delivery** is hidden.
 
@@ -152,7 +152,7 @@ When the model receives content, LLM APIs accept the user prompt as a list of co
 
 For example, a tool can return a document for the agent to work with:
 
-- A [REST connector](/components/connectors/protocol/rest.md) tool with the **Store response** option enabled downloads a PDF document.
+- A [REST connector](/components/connectors/protocol/rest.md) tool with the **Response format** set to **Document reference** downloads a PDF document.
 - A user task tool with a [Filepicker](/components/modeler/forms/form-element-library/forms-element-library-filepicker.md) form lets a person upload a document as part of a human-in-the-loop workflow.
 
 The tool call result shows each document as a reference, and the model can load its content or pass it to another tool.
@@ -161,7 +161,7 @@ When document references are turned off, the tool call result keeps a lightweigh
 
 ### Supported document references
 
-The agent accepts only Camunda documents. External documents (a URL) and inline documents (content embedded in the reference) aren't supported yet. A tool call result, a user prompt, or an event that contains such a document fails with the error code [`UNSUPPORTED_DOCUMENT_REFERENCE`](#unsupported_document_reference). When document references are turned off, the agent accepts all kinds of document references.
+The agent accepts only Camunda documents. External documents (a URL) and inline documents (content embedded in the reference) aren't supported yet. A tool call result, a user prompt, or an event that contains such a document fails with the error code `UNSUPPORTED_DOCUMENT_REFERENCE`. When document references are turned off, the agent accepts all kinds of document references.
 
 ## Pass documents to tools
 
@@ -171,7 +171,7 @@ A tool can receive a document the agent knows. To declare a document parameter, 
 fromAi(toolCall.report, "The report to upload.", "document")
 ```
 
-For example, the following input mapping of a REST connector tool uploads the document the agent selects as multipart form data:
+For example, a [REST connector](/components/connectors/protocol/rest.md#file-upload) tool can upload the document the agent selects. Set the `Content-Type` header to `multipart/form-data` and use the following request body:
 
 ```feel
 ={
@@ -216,25 +216,40 @@ To make a document parameter optional, use the `options` parameter of `fromAi` a
 ### Limitations of document parameters
 
 - The type `document` works only in a parameter, in the `items` of an array, or in a property of an object. It is not supported in a union such as `anyOf`, `oneOf`, or a type array like `["string", "document"]`. To accept text or a document, declare two optional parameters. To accept several documents, declare an array.
-- Tools defined by gateway tool definitions, such as MCP Client and A2A Client elements, don't support document parameters, because the remote side defines their input schema.
 - A running agent instance cannot start using document parameters. Start a new process instance after you change the configuration.
 
 ### What happens when the model passes an invalid value
 
-When the model passes anything other than the reference of a known document, the agent doesn't run the tool. It answers the tool call with an error message that tells the model what to correct, so the model can try again. The error text never reaches your process as an incident.
+When the model passes anything other than the reference of a known document, the agent doesn't run the tool. Instead, the agent sends an error message back to the model as the result of the tool call. The message tells the model what to correct, so the model can fix the call and try again. No incident is raised.
 
 | What the model passed                                     | Message the model receives                                                                                                                                                                                                                   |
 | :-------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A document when the agent knows no documents yet          | `Parameter 'docs[1]' takes a document, but the conversation has no documents. Do not pass a document.`                                                                                                                                       |
+| A made-up reference before any document is known          | `Parameter 'docs[1]' takes a document, but no document is known yet. Pass a handle after a tool result or the user message gave you one.`                                                                                                    |
 | A reference with an id the agent doesn't know             | `Parameter 'docs[1]' has the id 'doc_000000000000', but the conversation has no document with this id. Pass the handle of a document from the conversation: a JSON object such as {"type":"camunda.agenticai.documentHandle","id":"doc_…"}.` |
 | A bare id, other text, or a number instead of a reference | `Parameter 'docs[1]' must be the handle of a document from the conversation: a JSON object such as {"type":"camunda.agenticai.documentHandle","id":"doc_…"}.`                                                                                |
 | A value of the wrong structure around the document        | `Parameter 'message' must be an object.` or `Parameter 'message.attachments' must be an array.`                                                                                                                                              |
 
-The agent also accepts the reference as a JSON string, because some models send nested objects as strings.
+## Load documents on demand
+
+The model decides on its own when it needs the content of a document. It then calls the built-in tool `c8__load_document`, which the agent adds to its tools automatically. You don't configure or call this tool.
+
+| Parameter  | Required | Description                            |
+| :--------- | :------- | :------------------------------------- |
+| `document` | Yes      | The reference of the document to load. |
+
+The tool returns the text `The content of the document follows.` After the tool results, the agent adds a message that starts with `Content of the documents from the tool results above (added by the system):` and holds the reference and the content of each loaded document. Supported file types arrive as content blocks (see [supported document types](#supported-document-types)).
+
+The agent adds this content to every later request for as long as the result of the `c8__load_document` call stays in the memory window.
+
+:::note
+The tool names `c8__load_document` and `c8__return_document` are reserved. A tool of your process with the same name fails the job with the error code `RUNTIME_TOOL_NAME_CONFLICT`.
+:::
+
+The agent offers both built-in tools to the model, and their definitions count as input tokens in every model call. If the agent doesn't need to load, pass, or return documents, [turn off document references](#turn-off-document-references).
 
 ## Return documents from the agent
 
-An agent can return documents with its final response. This lets an agent create or process a document during its run, such as a chart generated from a large CSV file, and hand the result back to your process.
+An agent can return documents with the final response. This lets an agent create or process a document during its run, such as a chart generated from a large CSV file, and hand the result back to your process.
 
 The agent returns a document with the built-in tool `c8__return_document`.
 
@@ -260,11 +275,12 @@ The final response of the agent contains the field `responseDocuments`: a map fr
   "responseDocuments": {
     "sales_chart": {
       "document": {
-        "storeId": "in-memory",
-        "documentId": "350b2577-93ac-4517-b326-83d9a8d20111",
-        "contentHash": "f626b523cd55f0513fa94e060584efd6ec5eb0718b15afc2040d419b7884b42a",
+        "storeId": "gcp",
+        "documentId": "example-document-id",
+        "contentHash": "fwkhkj34843rfhfwho3297ufdsj0df09",
         "metadata": {
           "contentType": "image/png",
+          "size": 48213,
           "fileName": "sales_chart.png"
         },
         "camunda.document.type": "camunda"
@@ -279,64 +295,12 @@ Access a document with a FEEL expression, for example `agent.responseDocuments.s
 
 The AI Agent Task returns `responseDocuments` in the same way as part of its result variable.
 
-## Load documents on demand
-
-The model reads the content of a document it knows with the built-in tool `c8__load_document`.
-
-| Parameter | Required | Description                            |
-| :-------- | :------- | :------------------------------------- |
-| `id`      | Yes      | The reference of the document to load. |
-
-The tool returns the text `The content of the document follows.` together with the reference of the document. After the tool results, the agent adds a message that starts with `Content of the documents from the tool results above (added by the system):` and holds the reference and the content of each loaded document. Supported file types arrive as content blocks (see [supported document types](#supported-document-types)).
-
-The agent adds this content to every later request for as long as the result of the `c8__load_document` call stays in the memory window.
-
-The agent doesn't check the file type or the size of a loaded document. If the model provider can't read the document, or the document exceeds the limits of the provider, the model call fails.
-
-:::note
-The tool names `c8__load_document` and `c8__return_document` are reserved. A tool of your process with the same name fails the job with the error code `RUNTIME_TOOL_NAME_CONFLICT`.
-:::
-
-The agent offers both built-in tools to the model, and their definitions count as input tokens in every model call. If the agent doesn't need to load, pass, or return documents, [turn off document references](#turn-off-document-references).
-
 ## Review documents in the conversation history
 
 The [conversation history](/components/agentic-orchestration/evaluate-agents/monitor-ai-agents.md#step-4-review-the-conversation-history) of an agent shows what the model read. Each document appears as its reference, followed by the document itself. Content that the model loaded with `c8__load_document` appears as a separate entry after the tool results.
 
-## Troubleshoot document errors
+## Errors
 
 When the model passes an invalid value to a document parameter, the agent doesn't raise an incident. The model receives a message and can try again. See [what happens when the model passes an invalid value](#what-happens-when-the-model-passes-an-invalid-value).
 
-The following errors fail the job with an incident. To handle them in your process, see [error handling](./agentic-ai-aiagent-subprocess.md#error-handling). Match these errors by their error code. For `UNSUPPORTED_DOCUMENT_REFERENCE` and `DOCUMENT_ID_COLLISION`, the `error.type` of the incident names an internal exception class, which can change between versions.
-
-### DOCUMENT_PARAMETER_NOT_SUPPORTED
-
-**What you see:** the job fails with `DOCUMENT_PARAMETER_NOT_SUPPORTED` and a message like `Invalid tool 'Upload_A_File'. Parameter 'document' takes a document, which requires an agent instance with document reference support.`
-
-**Why it happens:** a tool of the process uses the type `document` in `fromAi`, but the agent instance doesn't track documents. This is the case when document references are turned off, when the element uses a legacy template, or when the agent instance started before document references existed.
-
-**How to fix it:** select **Use document references** and start a new process instance. A running agent instance keeps its document handling, so it can't use document parameters. Alternatively, remove the type `document` from the tool.
-
-### DOCUMENT_PARAMETER_SCHEMA_INVALID
-
-**What you see:** the job fails with `DOCUMENT_PARAMETER_SCHEMA_INVALID`. The message names the tool.
-
-**Why it happens:** the schema of a tool uses the type `document` where no document parameter can sit, such as in an `anyOf` alternative or in a type array.
-
-**How to fix it:** declare the document as its own parameter, the `items` of an array, or a property of an object. To accept text or a document, declare two optional parameters.
-
-### UNSUPPORTED_DOCUMENT_REFERENCE
-
-**What you see:** the job fails with `UNSUPPORTED_DOCUMENT_REFERENCE` and a message like `Only Camunda documents can be passed to the AI Agent, but the result of the tool 'Fetch_Report' contains an external document.` The message names the kind of document and where it entered the conversation, but never a file name or URL.
-
-**Why it happens:** the agent accepts only Camunda documents. The user prompt, a tool call result, or an event contained an external or inline document.
-
-**How to fix it:** pass a Camunda document instead. For a tool that returns a file, store the file as a Camunda document, for example with the **Store response** option of the REST connector. The incident repeats on every retry until the process passes a Camunda document.
-
-### DOCUMENT_ID_COLLISION
-
-**What you see:** the job fails with `DOCUMENT_ID_COLLISION` and a message like `The document id 'doc_0123456789ab' is shared by two different documents, so the document cannot be told apart from the one the agent already knows.`
-
-**Why it happens:** two different documents received the same reference id in one agent instance. This is not expected to happen in practice.
-
-**How to fix it:** contact Camunda support if you see this error.
+Other document errors fail the job with an incident. For the error codes `DOCUMENT_PARAMETER_NOT_SUPPORTED`, `DOCUMENT_PARAMETER_SCHEMA_INVALID`, `UNSUPPORTED_DOCUMENT_REFERENCE`, `DOCUMENT_ID_COLLISION`, and `RUNTIME_TOOL_NAME_CONFLICT`, see [error handling](./agentic-ai-aiagent-subprocess.md#error-handling).
