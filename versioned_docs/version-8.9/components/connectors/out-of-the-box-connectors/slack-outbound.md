@@ -20,19 +20,19 @@ To use the **Slack outbound connector**, you need a Slack app that is installed 
 
 ### Configure a Slack app
 
-You can only install a Slack app to a workspace in which you are a member or that you own. This isn't possible with guest-only permissions. Learn more in the [guide to apps in Slack](https://slack.com/help/articles/360001537467-Guide-to-apps-in-Slack).
+You can only install a Slack app to a workspace in which you are a member or that you own. This isn't possible with guest-only permissions. For more information, see the [guide to apps in Slack](https://slack.com/help/articles/360001537467-Guide-to-apps-in-Slack).
 
 1. [Create a Slack app](https://api.slack.com/apps).
 2. Request the [scopes](https://api.slack.com/scopes) that the operations you use need. The scopes define what your app can do.
 
-   | Operation         | Slack method                                                                 | Required scope                                                             |
-   | :---------------- | :--------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
-   | Post message      | [`chat.postMessage`](https://api.slack.com/methods/chat.postMessage)         | At least [`chat:write`](https://api.slack.com/scopes/chat:write)           |
-   | Create channel    | [`conversations.create`](https://api.slack.com/methods/conversations.create) | At least [`channels:manage`](https://api.slack.com/scopes/channels:manage) |
-   | Invite to channel | [`conversations.invite`](https://api.slack.com/methods/conversations.invite) | See the Slack documentation of the method                                  |
-   | Add reaction      | [`reactions.add`](https://api.slack.com/methods/reactions.add)               | See the Slack documentation of the method                                  |
-   | Pin message       | [`pins.add`](https://api.slack.com/methods/pins.add)                         | See the Slack documentation of the method                                  |
-   | Unpin message     | [`pins.remove`](https://api.slack.com/methods/pins.remove)                   | See the Slack documentation of the method                                  |
+   | Operation         | Slack method                                                                 | Required scope                                                                                                    |
+   | :---------------- | :--------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+   | Post message      | [`chat.postMessage`](https://api.slack.com/methods/chat.postMessage)         | At least [`chat:write`](https://api.slack.com/scopes/chat:write)                                                  |
+   | Create channel    | [`conversations.create`](https://api.slack.com/methods/conversations.create) | At least [`channels:manage`](https://api.slack.com/scopes/channels:manage)                                        |
+   | Invite to channel | [`conversations.invite`](https://api.slack.com/methods/conversations.invite) | One of the channel or group scopes, for example [`channels:manage`](https://api.slack.com/scopes/channels:manage) |
+   | Add reaction      | [`reactions.add`](https://api.slack.com/methods/reactions.add)               | [`reactions:write`](https://api.slack.com/scopes/reactions:write)                                                 |
+   | Pin message       | [`pins.add`](https://api.slack.com/methods/pins.add)                         | [`pins:write`](https://api.slack.com/scopes/pins:write)                                                           |
+   | Unpin message     | [`pins.remove`](https://api.slack.com/methods/pins.remove)                   | [`pins:write`](https://api.slack.com/scopes/pins:write)                                                           |
 
    To send attachments, also add the `files:read` and `files:write` scopes.
 
@@ -70,14 +70,14 @@ Post a message to a channel or to a user. Select **Post message** as the **Metho
 
 #### Input parameters
 
-| Property                | Type     | Required                                      | Description                                                                                                                                                                                                                                                                                                                                                    | Example             |
-| :---------------------- | :------- | :-------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ |
-| Message type            | Dropdown | Yes                                           | The format of the message: **Plain text** or **Message block**. The default is **Plain text**.                                                                                                                                                                                                                                                                 |                     |
-| Message                 | Text     | Yes, if **Message type** is **Plain text**    | The message to send.                                                                                                                                                                                                                                                                                                                                           | `Hello World!`      |
-| Message block           | String   | Yes, if **Message type** is **Message block** | A FEEL array of rich text blocks. Learn more about the [Slack block format](https://api.slack.com/reference/surfaces/formatting#stack_of_blocks).                                                                                                                                                                                                              |                     |
-| Channel/user name/email | String   | Yes                                           | The recipient of the message. A channel starts with `#` or is a channel ID. A user starts with `@`, or is an email address.                                                                                                                                                                                                                                    | `#slack-connectors` |
-| Thread                  | String   | No                                            | The timestamp (`ts`) of the message to reply to. The message is posted as a reply in the thread of that message. The `ts` of a message that the connector posted is available in the response. The connector can't retrieve the `ts` of a message that a user posted. Learn more in the [Slack documentation](https://api.slack.com/methods/chat.postMessage). | `1687864866.335329` |
-| attachments             | String   | No                                            | A FEEL expression that returns an array of Camunda documents to attach to the message. Attachments need the `files:read` and `files:write` scopes.                                                                                                                                                                                                             | `=[myDocument]`     |
+| Property                | Type     | Required                                      | Description                                                                                                                                                                                                                                                                                                                                                                | Example             |
+| :---------------------- | :------- | :-------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ |
+| Message type            | Dropdown | Yes                                           | The format of the message: **Plain text** or **Message block**. The default is **Plain text**.                                                                                                                                                                                                                                                                             |                     |
+| Message                 | Text     | Yes, if **Message type** is **Plain text**    | The message to send.                                                                                                                                                                                                                                                                                                                                                       | `Hello World!`      |
+| Message block           | String   | Yes, if **Message type** is **Message block** | A FEEL array of rich text blocks. For details, see the [Slack block format](https://api.slack.com/reference/surfaces/formatting#stack_of_blocks).                                                                                                                                                                                                                          |                     |
+| Channel/user name/email | String   | Yes                                           | The recipient of the message. A channel starts with `#` or is a channel ID. A user starts with `@`, or is an email address.                                                                                                                                                                                                                                                | `#slack-connectors` |
+| Thread                  | String   | No                                            | The timestamp (`ts`) of the message to reply to. The message is posted as a reply in the thread of that message. The `ts` of a message that the connector posted is available in the response. The connector can't retrieve the `ts` of a message that a user posted. For more information, see the [Slack documentation](https://api.slack.com/methods/chat.postMessage). | `1687864866.335329` |
+| attachments             | String   | No                                            | A FEEL expression that returns an array of Camunda documents to attach to the message. Attachments need the `files:read` and `files:write` scopes.                                                                                                                                                                                                                         | `=[myDocument]`     |
 
 The **Channel/user name/email**, **Message**, and **Thread** properties accept [static values](/components/concepts/expressions.md#expressions-vs-static-values) or FEEL expressions. For example, set **Message** to the following FEEL expression to compose a message from a process variable:
 
@@ -85,7 +85,7 @@ The **Channel/user name/email**, **Message**, and **Thread** properties accept [
 = "Order-" + orderId + " was dispatched"
 ```
 
-Slack's [guidance on formatting](https://api.slack.com/reference/surfaces/formatting#basics) helps you format messages. To attach a Camunda document, upload the document first and assign the result to a process variable. Learn more in [document handling](/components/document-handling/getting-started.md).
+Slack's [guidance on formatting](https://api.slack.com/reference/surfaces/formatting#basics) helps you format messages. To attach a Camunda document, upload the document first and assign the result to a process variable. For more information, see [document handling](/components/document-handling/getting-started.md).
 
 #### Output
 
@@ -213,7 +213,7 @@ The operation returns an empty `response`.
 
 ### Slack API errors
 
-When Slack rejects a request, the connector fails the job with the error code that Slack returns, for example `missing_scope` or `not_in_channel`. Check that your Slack app has the [scopes](#configure-a-slack-app) that the operation needs, and that it's a member of the channel. Learn more about the error codes in the [Slack documentation](https://api.slack.com/methods/chat.postMessage#errors).
+When Slack rejects a request, the connector fails the job with the error code that Slack returns, for example `missing_scope` or `not_in_channel`. Check that your Slack app has the [scopes](#configure-a-slack-app) that the operation needs, and that it's a member of the channel. For more information about error codes, see the [Slack documentation](https://api.slack.com/methods/chat.postMessage#errors).
 
 ### Text or block content required
 

@@ -30,14 +30,14 @@ To use the **Slack Webhook connector**, you need a Slack app in your workspace a
 | Property             | Type   | Required | Description                                                                                                                                                                                                                         | Example |
 | :------------------- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
 | Webhook ID           | String | Yes      | The ID of the webhook. It becomes part of the webhook URL that you register in Slack. By default, the field is prefilled with a random value. See [activate the connector](#activate-the-connector).                                |         |
-| Slack signing secret | String | Yes      | The signing secret of your Slack app. The connector uses it to verify that incoming requests come from Slack. Learn more about [verifying requests from Slack](https://api.slack.com/authentication/verifying-requests-from-slack). |         |
+| Slack signing secret | String | Yes      | The signing secret of your Slack app. The connector uses it to verify that incoming requests come from Slack. For details, see [verifying requests from Slack](https://api.slack.com/authentication/verifying-requests-from-slack). |         |
 
 ### Activation
 
-| Property                 | Type    | Required | Description                                                                                                                                                                                                                      | Example                                      |
-| :----------------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------- |
-| Activation condition     | String  | No       | A FEEL condition that defines when a request triggers the connector. Leave it empty to catch all events. Learn more about [activation conditions](/components/connectors/use-connectors/index.md#activation).                    | `=(request.body.event.type = "app_mention")` |
-| Consume unmatched events | Boolean | Yes      | Whether the connector consumes requests that don't match the activation condition and returns a success response. It is selected by default. Clear it to reject unmatched requests. Not available for the plain **Start Event**. |                                              |
+| Property                 | Type    | Required | Description                                                                                                                                                                                                   | Example                                      |
+| :----------------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------- |
+| Activation condition     | String  | No       | A FEEL condition that defines when a request triggers the connector. Leave it empty to catch all events. For details, see [activation conditions](/components/connectors/use-connectors/index.md#activation). | `=(request.body.event.type = "app_mention")` |
+| Consume unmatched events | Boolean | Yes      | Whether the connector consumes requests that don't match the activation condition and returns a success response. It is selected by default. Clear it to reject unmatched requests.                           |                                              |
 
 Use the following activation conditions as examples:
 
@@ -53,8 +53,8 @@ The **Correlation** section configures message correlation. It isn't available f
 | Subprocess correlation required | Dropdown | Yes      | Whether correlation is required: **Correlation not required** or **Correlation required**. Only shown for the **Message Start Event**, where it is needed for event-based sub-processes. The default is **Correlation not required**.                                                                                      |                            |
 | Correlation key (process)       | String   | Yes      | A FEEL expression that defines the correlation key of the subscription. It corresponds to the **Correlation key** of a regular message catch event. For the **Message Start Event**, it is required only if **Subprocess correlation required** is **Correlation required**.                                               | `=myCorrelationKey`        |
 | Correlation key (payload)       | String   | Yes      | A FEEL expression that extracts the correlation key from the incoming message. For the **Message Start Event**, it is required only if **Subprocess correlation required** is **Correlation required**.                                                                                                                    | `=request.body.event.text` |
-| Message ID expression           | String   | No       | A FEEL expression that extracts the message ID from the incoming message. The message ID is a unique identifier that Zeebe uses for message correlation and deduplication. In most cases, you don't need to set it. Learn more about [message correlation](/components/concepts/messages.md#message-correlation-overview). | `=request.body.event.text` |
-| Message TTL                     | String   | No       | The time-to-live of the correlated message as an ISO 8601 duration. It defines how long Zeebe buffers the message if it can't correlate it immediately. Learn more about [message buffering](/components/concepts/messages.md#message-buffering).                                                                          | `PT1H`                     |
+| Message ID expression           | String   | No       | A FEEL expression that extracts the message ID from the incoming message. The message ID is a unique identifier that Zeebe uses for message correlation and deduplication. In most cases, you don't need to set it. For details, see [message correlation](/components/concepts/messages.md#message-correlation-overview). | `=request.body.event.text` |
+| Message TTL                     | String   | No       | The time-to-live of the correlated message as an ISO 8601 duration. It defines how long Zeebe buffers the message if it can't correlate it immediately. For details, see [message buffering](/components/concepts/messages.md#message-buffering).                                                                          | `PT1H`                     |
 
 For example, if your process defines the correlation key in the `myCorrelationKey` process variable, and the request body contains `{"event": {"text": "12345"}}`, set the following values:
 
@@ -63,7 +63,7 @@ For example, if your process defines the correlation key in the `myCorrelationKe
 
 For a slash command, the form fields are available in `connectorData`. For example, when the request body contains `text=hello`, set **Correlation key (payload)** to `=connectorData.text`.
 
-Learn more about correlation keys in the [messages guide](/components/concepts/messages.md) and in [correlation](/components/connectors/use-connectors/index.md#correlation).
+For more information about correlation keys, see the [messages guide](/components/concepts/messages.md) and in [correlation](/components/connectors/use-connectors/index.md#correlation).
 
 ## Activate the connector
 
@@ -250,7 +250,7 @@ token=qQqQqQqQqQqQqQqQqQ
 
 ## Security considerations
 
-Slack signs each request with an HMAC and your Slack signing secret. The **Slack Webhook connector** verifies the HMAC integrity of every incoming request. Learn more about signing secrets in the [Slack documentation](https://api.slack.com/authentication/verifying-requests-from-slack).
+Slack signs each request with an HMAC and your Slack signing secret. The **Slack Webhook connector** verifies the HMAC integrity of every incoming request. For more information about signing secrets, see the [Slack documentation](https://api.slack.com/authentication/verifying-requests-from-slack).
 
 ## Troubleshooting
 
