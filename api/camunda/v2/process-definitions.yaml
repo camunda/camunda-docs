@@ -463,7 +463,7 @@ paths:
       description: |-
 
 
-        [[REQUIRED_PERMISSIONS:eyJwZXJtaXNzaW9ucyI6W3sicmVzb3VyY2VUeXBlIjoiUFJPQ0VTU19ERUZJTklUSU9OIiwicGVybWlzc2lvblR5cGUiOiJTVVNQRU5EX1BST0NFU1NfREVGSU5JVElPTiJ9XX0]]
+        [[REQUIRED_PERMISSIONS:eyJwZXJtaXNzaW9ucyI6W3sicmVzb3VyY2VUeXBlIjoiUFJPQ0VTU19ERUZJTklUSU9OIiwicGVybWlzc2lvblR5cGUiOiJTVVNQRU5EX1BST0NFU1NfREVGSU5JVElPTiJ9LHsiZHluYW1pYyI6dHJ1ZSwibm90ZSI6IldpdGggaW5jbHVkZVByb2Nlc3NJbnN0YW5jZXMsIGFkZGl0aW9uYWxseSByZXF1aXJlcyBTVVNQRU5EX1BST0NFU1NfSU5TVEFOQ0Ugb24gUFJPQ0VTU19ERUZJTklUSU9OLCBhbmQgQ1JFQVRFIG9yIENSRUFURV9CQVRDSF9PUEVSQVRJT05fU1VTUEVORF9QUk9DRVNTX0lOU1RBTkNFIG9uIEJBVENILiJ9XX0]]
 
         [[SCOPE:physical-tenant]]
 
@@ -528,7 +528,7 @@ paths:
       description: |-
 
 
-        [[REQUIRED_PERMISSIONS:eyJwZXJtaXNzaW9ucyI6W3sicmVzb3VyY2VUeXBlIjoiUFJPQ0VTU19ERUZJTklUSU9OIiwicGVybWlzc2lvblR5cGUiOiJTVVNQRU5EX1BST0NFU1NfREVGSU5JVElPTiJ9XX0]]
+        [[REQUIRED_PERMISSIONS:eyJwZXJtaXNzaW9ucyI6W3sicmVzb3VyY2VUeXBlIjoiUFJPQ0VTU19ERUZJTklUSU9OIiwicGVybWlzc2lvblR5cGUiOiJTVVNQRU5EX1BST0NFU1NfREVGSU5JVElPTiJ9LHsiZHluYW1pYyI6dHJ1ZSwibm90ZSI6IldpdGggaW5jbHVkZVByb2Nlc3NJbnN0YW5jZXMsIGFkZGl0aW9uYWxseSByZXF1aXJlcyBTVVNQRU5EX1BST0NFU1NfSU5TVEFOQ0Ugb24gUFJPQ0VTU19ERUZJTklUSU9OLCBhbmQgQ1JFQVRFIG9yIENSRUFURV9CQVRDSF9PUEVSQVRJT05fU1VTUEVORF9QUk9DRVNTX0lOU1RBTkNFIG9uIEJBVENILiJ9XX0]]
 
         [[SCOPE:physical-tenant]]
 
@@ -674,9 +674,10 @@ components:
             `ALREADY_SUSPENDED` if the version was already suspended, so its state is unchanged.
             With `includeProcessInstances`, its process instances are still suspended by the
             batch operation.
-            `DRAINING` if it is being deleted and is left unchanged. This only occurs when the
-            request selects by ID without a version; selecting a single draining version is rejected
-            with 409.
+            `DRAINING` if it is being deleted and is left unchanged. With `includeProcessInstances`,
+            its process instances are still suspended by the batch operation. This only occurs when
+            the request selects by ID without a version; selecting a single draining version is
+            rejected with 409.
           type: string
           enum:
             - SUSPENDED
@@ -773,9 +774,10 @@ components:
             `ALREADY_RESUMED` if the version was already active, so its state is unchanged.
             With `includeProcessInstances`, its suspended process instances are still resumed by
             the batch operation.
-            `DRAINING` if it is being deleted and is left unchanged. This only occurs when the
-            request selects by ID without a version; selecting a single draining version is rejected
-            with 409.
+            `DRAINING` if it is being deleted and is left unchanged. With `includeProcessInstances`,
+            its suspended process instances are still resumed by the batch operation. This only
+            occurs when the request selects by ID without a version; selecting a single draining
+            version is rejected with 409.
           type: string
           enum:
             - RESUMED
@@ -813,21 +815,15 @@ components:
           allOf:
             - $ref: "#/components/schemas/ProcessDefinitionFilter"
           description: The process definition search filters.
-    ProcessDefinitionFilter:
-      description: Process definition search filter.
+    ProcessDefinitionFilterFields:
+      description: |
+        Fields that can be used as top-level filters and inside a `$or` group of the process definition search filter.
       type: object
       properties:
         name:
           allOf:
             - $ref: "filters.yaml#/components/schemas/StringFilterProperty"
           description: Name of this process definition.
-        isLatestVersion:
-          description: |
-            Whether to only return the latest version of each process definition.
-            When using this filter, pagination functionality is limited, you can only paginate forward using `after` and `limit`.
-            The response contains no `startCursor` in the `page`, and requests ignore the `from` and `before` in the `page`.
-            When using this filter, sorting is limited to `processDefinitionId` and `tenantId` fields only.
-          type: boolean
         resourceName:
           description: Resource name of this process definition.
           type: string
@@ -872,6 +868,46 @@ components:
       x-properties-added-in-version:
         - propertyName: state
           addedInVersion: "8.10"
+    ProcessDefinitionFilter:
+      description: Process definition search filter.
+      allOf:
+        - $ref: "#/components/schemas/ProcessDefinitionFilterFields"
+        - type: object
+          properties:
+            isLatestVersion:
+              description: |
+                Whether to only return the latest version of each process definition.
+                When using this filter, pagination functionality is limited, you can only paginate forward using `after` and `limit`.
+                The response contains no `startCursor` in the `page`, and requests ignore the `from` and `before` in the `page`.
+                When using this filter, sorting is limited to `processDefinitionId` and `tenantId` fields only.
+              type: boolean
+            $or:
+              description: |
+                Defines a list of alternative filter groups combined using OR logic. Each object in the array is evaluated independently, and the filter matches if any one of them is satisfied.
+                Each group must contain at least one field.
+
+                Top-level fields and the `$or` clause are combined using AND logic, meaning (top-level filters) AND (any of the `$or` filters) must match.
+
+                When used together with `isLatestVersion`, the filters are applied first and the latest version is then picked among the matching process definitions.
+                <br>
+                <em>Example:</em>
+
+                ```json
+                {
+                  "isLatestVersion": true,
+                  "$or": [
+                    { "processDefinitionId": { "$like": "*invoice*" } },
+                    { "name": { "$like": "*invoice*" } }
+                  ]
+                }
+                ```
+                This matches process definitions whose <code>processDefinitionId</code> or <code>name</code> contains <em>invoice</em>.
+              type: array
+              items:
+                $ref: "#/components/schemas/ProcessDefinitionFilterFields"
+          x-properties-added-in-version:
+            - propertyName: $or
+              addedInVersion: "8.11"
     ProcessDefinitionSearchQueryResult:
       type: object
       required:
