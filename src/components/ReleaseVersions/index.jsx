@@ -7,8 +7,8 @@ import styles from "./styles.module.css";
 
 // Each entry in the data file is one release train:
 // { trainName, releaseDate, trainStartDate?, note?, version }.
-// Group the entries by releaseDate, newest date first. Array#sort is stable, so
-// entries that share a date keep their order from the data file.
+// Group the entries by releaseDate, newest date first. Entries that share a date
+// are ordered by minor version, newest first, so 8.10 shows before 8.9 and 8.8.
 const releases = (() => {
   const sorted = [...entries].sort((a, b) =>
     b.releaseDate.localeCompare(a.releaseDate)
@@ -19,6 +19,13 @@ const releases = (() => {
       byDate.set(releaseDate, { date: releaseDate, versions: [] });
     }
     byDate.get(releaseDate).versions.push({ ...version, trainName, note });
+  }
+  for (const release of byDate.values()) {
+    release.versions.sort((a, b) =>
+      minorVersion(b).localeCompare(minorVersion(a), undefined, {
+        numeric: true,
+      })
+    );
   }
   return [...byDate.values()];
 })();
