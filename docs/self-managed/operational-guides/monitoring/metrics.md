@@ -378,6 +378,16 @@ The `result` label uses different values depending on the meter:
 | `IDLE_BACKOFF`   | Neither of the above, and no store is in retry cooldown.                                                  |
 | `RETRY_COOLDOWN` | Neither of the above, and a store's retry cooldown deadline set the delay instead.                        |
 
+### Secret store sign-in metrics
+
+A secret store that signs in to its backend, such as the [Azure Key Vault store](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#azure-key-vault-store), counts its failed sign-in attempts. Stores that don't sign in, such as the file and environment variable stores, emit no sign-in meter.
+
+| Metric name                            | Type    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Labels                                 |
+| -------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `camunda.secret.store.signin.failures` | Counter | Number of failed attempts of a secret store to obtain a sign-in token from its backend's identity provider. Every failed token request is counted, including a background refresh that fails while the previous token is still valid. That is the warning before resolutions start failing, so alert on any sustained increase rather than waiting for `camunda.secret.resolution.outcome` to report the store unavailable. The log names the sign-in method and the reason, once when sign-in starts failing and once when it recovers. | `store`, `storeType`, `physicalTenant` |
+
+The `store` label is the store ID, the same as on the cache and resolution meters, so a dashboard can join them. The `storeType` label is the store type, for example `azure`. The `physicalTenant` label is applied because each store publishes to a registry scoped to its physical tenant.
+
 ### Interpret secret cache metrics
 
 Each configured secret store uses an in-memory cache during resolution. Use these metrics to evaluate cache behavior and distinguish cache misses from store-level resolution failures.
@@ -437,6 +447,7 @@ a timer (plus `_count` and `_sum`; both timers here also declare fixed histogram
 | `camunda.secret.cache.result`           | `camunda_secret_cache_result_total`             |
 | `camunda.secret.cache.evictions`        | `camunda_secret_cache_evictions_total`          |
 | `camunda.secret.cache.size`             | `camunda_secret_cache_size`                     |
+| `camunda.secret.store.signin.failures`  | `camunda_secret_store_signin_failures_total`    |
 
 `camunda.secret.cache.size` is the one exception with no unit suffix at all, so it stays exactly
 `camunda_secret_cache_size`. For example, the cache hit rate described above becomes:

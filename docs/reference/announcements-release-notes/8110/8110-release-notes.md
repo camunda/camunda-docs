@@ -43,6 +43,26 @@ The new Notion connector creates, updates, finds, and reads Notion pages and dat
 Authenticate with a reusable Notion credential or with an access token on the task. The connector accepts a Notion personal access token or an internal connection token.
 
 <p class="link-arrow">[Notion connector](/components/connectors/out-of-the-box-connectors/notion.md)</p>
+
+### Orchestration Cluster
+
+#### Resolve secrets from Azure Key Vault
+
+<!-- https://github.com/camunda/camunda/issues/67748, https://github.com/camunda/camunda/issues/67204 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
+
+Centralized secret resolution adds an Azure Key Vault store that resolves `camunda.secrets.<name>` references from secrets in an Azure Key Vault. The store signs in with workload identity on AKS, a managed identity, or a service principal, and never stores a credential in its configuration. Each Physical Tenant can use its own vault and identity.
+
+Read each reference from its own Key Vault secret, or switch to container mode to read every reference from the fields of one JSON secret, which reduces Key Vault calls and allows names Key Vault doesn't accept, such as `API_KEY`. Disabled, expired, and not-yet-active secrets are refused.
+
+`POST /v2/secrets/list` and the Java client's list secrets command now accept a status filter, so you can find disabled, expired, or not-yet-active secrets.
+
+<ul>
+  <li><span class="link-arrow">[Azure Key Vault store configuration](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#azure-key-vault-store)</span></li>
+  <li><span class="link-arrow">[Set up Azure workload identity on AKS](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#set-up-azure-workload-identity-on-aks)</span></li>
+  <li><span class="link-arrow">[Filter secrets by status](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-secrets.md#filter-by-status)</span></li>
+</ul>
 -->
 
 ## 8.11.0-alpha2
