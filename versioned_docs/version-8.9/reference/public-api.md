@@ -74,37 +74,35 @@ This balance allows continuous improvement to tools like Web Modeler and Console
 
 Public API components follow strict compatibility guarantees so you can upgrade clients and clusters independently.
 
-| Component                                                                                                               | Forward-compatible | Backward-compatible |
-| ----------------------------------------------------------------------------------------------------------------------- | :----------------: | :-----------------: |
-| [Camunda Java client](/apis-tools/java-client/getting-started.md)                                                       |       ✅ Yes       |       ✅ Yes        |
-| [Spring SDK](/apis-tools/camunda-spring-boot-starter/getting-started.md)                                                |       ✅ Yes       |       ✅ Yes        |
-| [Node.js SDK](https://github.com/camunda/camunda-nodejs-sdk)                                                            |       ✅ Yes       |       ✅ Yes        |
-| [Camunda Process Test](/apis-tools/testing/getting-started.md)                                                          |       ✅ Yes       |       ✅ Yes        |
-| [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md) |         —          |       ✅ Yes        |
+| Component                                                                | Forward-compatible |
+| ------------------------------------------------------------------------ | :----------------: |
+| [Camunda Java client](/apis-tools/java-client/getting-started.md)        |       ✅ Yes       |
+| [Spring SDK](/apis-tools/camunda-spring-boot-starter/getting-started.md) |       ✅ Yes       |
+| [Node.js SDK](https://github.com/camunda/camunda-nodejs-sdk)             |       ✅ Yes       |
+| [Camunda Process Test](/apis-tools/testing/getting-started.md)           |       ✅ Yes       |
 
 - **Forward-compatible**: A client can work with a _newer_ version of the Orchestration Cluster than the client version.
-- **Backward-compatible**: A client can be upgraded to a _newer_ version without requiring changes to your application code.
 
 :::note
-These guarantees apply to clients that are the same version as, or older than, the Orchestration Cluster. A client, SDK, Spring SDK, or Connectors runtime that is _newer_ than the cluster, including a newer patch version, might call endpoints, properties, or filters that the cluster doesn't support yet. The cluster rejects such requests, for example with an HTTP 400 error such as `Request property [filter.state] cannot be parsed`.
+Camunda guarantees forward compatibility only. Clients that are the same version as, or older than, the Orchestration Cluster are covered. A client, SDK, Spring SDK, or Connectors runtime that is _newer_ than the cluster, including a newer patch version, might call endpoints, properties, or filters that the cluster doesn't support yet. The cluster rejects such requests, for example with an HTTP 400 error such as `Request property [filter.state] cannot be parsed`.
 
 The Connectors runtime is a client of the Orchestration Cluster API, so the same applies to it.
 :::
 
 ### Clients and SDKs
 
-The Camunda Java client, Spring SDK, Node.js SDK, and Camunda Process Test (CPT) are both **forward-compatible** with new releases of the Orchestration Cluster while being **backward-compatible** regarding application integration.
+The Camunda Java client, Spring SDK, Node.js SDK, and Camunda Process Test (CPT) are **forward-compatible** with new releases of the Orchestration Cluster.
 
 - **Forward compatibility**: Your application can use an older client version and still work correctly against a newer cluster. For example, an application using Camunda Java client **8.8.3** works against an Orchestration Cluster running **8.9.1**. This allows you to upgrade the Orchestration Cluster first without immediately updating your client libraries.
 
-- **Backward compatibility**: When you upgrade the client or SDK version in your application, no code changes are required. New minor and patch versions of the clients do not introduce breaking changes. For example, upgrading the Spring SDK dependency from **8.8.x** to **8.9.x** does not require changes to your application code.
+- **Client upgrades**: When you upgrade the client or SDK version in your application, no code changes are required. New minor and patch versions of the clients do not introduce breaking changes. For example, upgrading the Spring SDK dependency from **8.8.x** to **8.9.x** does not require changes to your application code.
 
 ### Camunda Process Test (CPT)
 
-CPT is both forward-compatible with the Orchestration Cluster and Connectors runtime and backward-compatible regarding application integration:
+CPT is forward-compatible with the Orchestration Cluster and Connectors runtime:
 
 - **Forward-compatible**: You can change the version of the Orchestration Cluster/Connectors bundle in your tests to a newer version without any changes.
-- **Backward-compatible**: Upgrading the CPT dependency version does not require changes to your existing tests.
+- **CPT upgrades**: Upgrading the CPT dependency version does not require changes to your existing tests.
 
 ### REST APIs
 
@@ -119,6 +117,6 @@ As REST API endpoints are part of the Orchestration Cluster itself, forward comp
 When upgrading to a new minor or patch version, the recommended approach is:
 
 1. **Upgrade the Orchestration Cluster first.** Forward compatibility of clients ensures your existing applications continue to work.
-2. **Upgrade your client libraries, SDKs, and the Connectors runtime.** Backward compatibility of clients ensures no code changes are needed.
+2. **Upgrade your client libraries, SDKs, and the Connectors runtime.** New minor and patch versions of the clients don't introduce breaking changes, so no code changes are needed.
 
 Don't run clients, SDKs, or the Connectors runtime at a higher minor or patch version than the Orchestration Cluster. For example, a client built on a later patch release might send a request property that was added in that patch, which a cluster on an earlier patch doesn't recognize.
