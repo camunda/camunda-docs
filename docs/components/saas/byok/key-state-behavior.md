@@ -33,7 +33,7 @@ When a cluster loses access to its KMS key:
 - All encryption/decryption requests fail immediately.
 - Zeebe, Elasticsearch, and backup operations **freeze**.
 - Camunda Hub may still show the cluster as **Healthy**, even though no work can proceed.
-- Within ~15 minutes, the **Encryption at rest** tab shows the status of each key, and what to do. See [key statuses](#key-statuses).
+- Within ~15 minutes, the **Encryption at rest** tab shows the status of each key and what to do. See [key statuses](#key-statuses).
 
 ### Timeline of effects
 
@@ -41,7 +41,7 @@ When a cluster loses access to its KMS key:
 2. **Seconds:** Storage reads/writes hang.
 3. **Backup jobs:** Become stuck “In progress” indefinitely.
 4. **Suspend/Resume:** Requests appear accepted but never execute.
-5. **Console status:** May incorrectly continue to show “Healthy.”
+5. **Camunda Hub status:** May incorrectly continue to show “Healthy.”
 6. **After re-enabling:** Automatic recovery occurs, but timing depends on reconciliation and exponential backoff.
 
 ## Component-level impact
@@ -97,23 +97,23 @@ If the KMS policy does not grant Camunda's AWS Role the required permissions:
 - Behavior mirrors a disabled key.
 
 **Recovery:**  
-Update the KMS key policy using the Tenant Role ARN displayed in Hub.
+Update the KMS key policy using the tenant role ARN shown in Camunda Hub. See [Camunda is not allowed to use your key](#key-access-denied).
 
 ## Key statuses {#key-statuses}
 
 The **Encryption at rest** tab of the cluster in Camunda Hub shows one card for each external key. A single-region cluster has one key, the primary key. A dual-region cluster also has a secondary key.
 
-Each card shows the status of the key. If Camunda cannot use the key, the card also shows what to do, and a **Details** line. The **Details** line gives the exact request that failed, for example `Grant for StorageReplicationSource: KMS denied kms:CreateGrant on the key`. When you contact Camunda support, give them the cluster ID and this line.
+Each card shows the status of the key. If Camunda cannot use the key, the card also shows what to do and a **Details** line. The **Details** line gives the exact request that failed, for example `Grant for StorageReplicationSource: KMS denied kms:CreateGrant on the key`. When you contact Camunda support, give them the cluster ID and this line.
 
 | Status                                     | Meaning                                                                   | Action                                    |
 | ------------------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------- |
 | **Ready**                                  | Camunda can use the key and all its grants.                               | None.                                     |
 | **Camunda is checking your key**           | Camunda checks that it can use the key. This usually takes a few minutes. | None.                                     |
 | **Camunda is not allowed to use your key** | AWS KMS denied a request from Camunda to the key.                         | [Fix the key policy](#key-access-denied). |
-| **Your key cannot be used**                | The key exists, but AWS KMS cannot use it for the request of Camunda.     | [Fix the key](#key-not-usable).           |
+| **Your key cannot be used**                | The key exists, but AWS KMS cannot use it for Camunda's request.          | [Fix the key](#key-not-usable).           |
 | **Your key is disabled**                   | The key is disabled or scheduled for deletion.                            | [Enable the key](#key-not-enabled).       |
-| **AWS KMS is temporarily unavailable**     | AWS KMS did not answer in time, or limited the rate of requests.          | None. Camunda retries automatically.      |
-| **Camunda cannot check your key**          | A problem on the side of Camunda stops the check.                         | None.                                     |
+| **AWS KMS is temporarily unavailable**     | AWS KMS did not respond in time, or throttled Camunda's requests.         | None. Camunda retries automatically.      |
+| **Camunda cannot check your key**          | A problem on Camunda's side stops the check.                              | None.                                     |
 
 If the status **AWS KMS is temporarily unavailable** or **Camunda cannot check your key** stays for more than one hour, contact Camunda support.
 
@@ -123,25 +123,25 @@ If you changed the key or its policy, wait a few minutes. AWS KMS can take sever
 
 The key policy must allow the tenant role of the cluster to use the key and to create grants on it. The cluster has one tenant role for all its keys. The **Encryption at rest** tab shows the ARN of the tenant role.
 
-1. Make sure that the key policy contains both Camunda statements from the [key policy template](/components/saas/byok/aws-kms-setup.md), with the tenant role ARN:
-   - "Allow Camunda tenant IAM Role basic key access"
-   - "Allow Camunda tenant IAM Role to create grants for provisioning encrypted EBS volumes"
-2. Make sure that no resource control policy in your AWS organization denies the tenant role access to the key.
-3. Make sure that the key ARN points to an existing key. AWS KMS gives the same denial for a key that does not exist.
+1. Make sure the key policy contains both Camunda statements from the [sample key policy](/components/saas/byok/aws-kms-setup.md#sample-key-policy), with the tenant role ARN:
+   - `Allow Camunda tenant IAM role basic key access`
+   - `Allow Camunda tenant IAM role to create grants for provisioning encrypted EBS volumes`
+2. Make sure no resource control policy in your AWS organization denies the tenant role access to the key.
+3. Make sure the key ARN points to an existing key. AWS KMS gives the same denial for a key that does not exist.
 
-A deleted key also shows this status. If the key was deleted, AWS cannot restore it, and Camunda cannot recover the data that it encrypts. See [permanently deleted key](#permanently-deleted-key).
+A deleted key also shows this status. If the key was deleted, AWS cannot restore it, and Camunda cannot recover the data it encrypts. See [permanently deleted key](#permanently-deleted-key).
 
-If the key policy is correct and nothing in your organization denies the request, contact Camunda support with the cluster ID and the **Details** line. AWS KMS logs a denied request only in the account of the caller, which is the account of Camunda, so the request does not show in your AWS CloudTrail.
+If the key policy is correct and nothing in your organization denies the request, contact Camunda support with the cluster ID and the **Details** line. AWS KMS logs a denied request only in the caller's account. The caller is Camunda, so the request does not appear in your AWS CloudTrail.
 
 ### Your key cannot be used {#key-not-usable}
 
 The key must be enabled, symmetric, and below its quota for grants. The **Details** line tells you which condition failed.
 
-1. Make sure that the key is enabled. If the key is scheduled for deletion, cancel the deletion, then enable the key.
-2. Make sure that the key is a symmetric key for encryption and decryption. In the AWS KMS console, the key type is **Symmetric** and the key usage is **Encrypt and decrypt**.
-3. Make sure that the key has not reached its AWS KMS quota for grants. To see who holds the grants, run `aws kms list-grants --key-id <key ARN>`. If most of them belong to your own principals, retire the grants that you do not need, or use a separate key for Camunda. If most of them belong to the tenant role or other Camunda principals, contact Camunda support.
+1. Make sure the key is enabled. If the key is scheduled for deletion, cancel the deletion, then enable the key.
+2. Make sure the key is a symmetric key for encryption and decryption. In the AWS KMS console, the key type is **Symmetric** and the key usage is **Encrypt and decrypt**.
+3. Make sure the key has not reached its AWS KMS quota for grants. To see who holds the grants, run `aws kms list-grants --key-id <key ARN>`. If most of them belong to your own principals, retire the grants that you do not need, or use a separate key for Camunda. If most of them belong to the tenant role or other Camunda principals, contact Camunda support.
 
-A disabled key can show this status or **Your key is disabled**. For both, enable the key.
+A disabled key can show this status or **Your key is disabled**. In both cases, enable the key.
 
 ### Your key is disabled {#key-not-enabled}
 
