@@ -87,6 +87,8 @@ older 8.8 patches cannot replay.
 - Don't delete process definitions during a [rolling
   update](/self-managed/zeebe-deployment/operations/update-zeebe.md#rolling-update) to 8.7.48. Brokers on an older
   patch cannot process the draining records.
+- If Operate runs with `createSchema=false`, add the `state` field mapping before you upgrade Operate to 8.7.48. See the
+  [mapping steps](/self-managed/operate-deployment/schema-and-migration.md#process-definition-state-field).
 
 ### Schema location hints in BPMN and DMN models are ignored {#schema-location-hints-ignored}
 
