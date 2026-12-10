@@ -7206,10 +7206,10 @@
     }
   },
   {
-    "trainName": "8.7+gen25",
+    "trainName": "8.7+gen25.1",
     "releaseDate": "2026-04-14",
     "version": {
-      "saas": "8.7+gen25",
+      "saas": null,
       "helm": "8.7-12.8.4",
       "label": null,
       "components": [
@@ -7289,10 +7289,10 @@
     }
   },
   {
-    "trainName": "8.8+gen17",
+    "trainName": "8.8+gen17.1",
     "releaseDate": "2026-03-25",
     "version": {
-      "saas": "8.8+gen17",
+      "saas": null,
       "helm": "8.8-13.5.5",
       "label": null,
       "components": [
@@ -8319,10 +8319,10 @@
     }
   },
   {
-    "trainName": "8.8+gen12",
+    "trainName": "8.8+gen12.1",
     "releaseDate": "2026-02-10",
     "version": {
-      "saas": "8.8+gen12",
+      "saas": null,
       "helm": "8.8-13.4.2",
       "label": null,
       "components": [
