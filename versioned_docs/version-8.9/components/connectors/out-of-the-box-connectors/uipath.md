@@ -42,12 +42,12 @@ Use secrets to avoid exposing your bearer token, client ID, and client secret as
 
 Select an authentication **Type** and enter the details in the task.
 
-| Property      | Type     | Required | Description                                                                                                                                                                                                                              |
-| :------------ | :------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Type          | Dropdown | Yes      | The authentication type: **Bearer token** or **OAuth 2.0 client credentials**.                                                                                                                                                           |
-| Bearer token  | String   | Yes      | Your UiPath bearer token. Use a secret, for example `{{secrets.UIPATH_BEARER_TOKEN}}`.                                                                                                                                                   |
-| Client ID     | String   | Yes      | The UiPath OAuth 2.0 client ID. Use a secret, for example `{{secrets.UIPATH_CLIENT_ID}}`.                                                                                                                                                |
-| Client secret | String   | Yes      | The UiPath OAuth 2.0 client secret. Use a secret, for example `{{secrets.UIPATH_CLIENT_SECRET}}`. For more information about the flow, see the [OAuth 2.0 client credentials grant](https://www.rfc-editor.org/rfc/rfc6749#section-4.4). |
+| Property      | Type     | Required                                             | Description                                                                                                                                                                                                                              |
+| :------------ | :------- | :--------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type          | Dropdown | Yes                                                  | The authentication type: **Bearer token** or **OAuth 2.0 client credentials**.                                                                                                                                                           |
+| Bearer token  | String   | Yes, if **Type** is **Bearer token**                 | Your UiPath bearer token. Use a secret, for example `{{secrets.UIPATH_BEARER_TOKEN}}`.                                                                                                                                                   |
+| Client ID     | String   | Yes, if **Type** is **OAuth 2.0 client credentials** | The UiPath OAuth 2.0 client ID. Use a secret, for example `{{secrets.UIPATH_CLIENT_ID}}`.                                                                                                                                                |
+| Client secret | String   | Yes, if **Type** is **OAuth 2.0 client credentials** | The UiPath OAuth 2.0 client secret. Use a secret, for example `{{secrets.UIPATH_CLIENT_SECRET}}`. For more information about the flow, see the [OAuth 2.0 client credentials grant](https://www.rfc-editor.org/rfc/rfc6749#section-4.4). |
 
 ### UiPath instance
 
