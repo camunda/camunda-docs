@@ -41,6 +41,18 @@ password?: Secret;
 username?: string;
 ```
 
+#### bearer?
+
+```ts
+bearer?: object;
+```
+
+##### bearer.token?
+
+```ts
+token?: Secret;
+```
+
 #### strategy
 
 ```ts
@@ -159,6 +171,28 @@ eventual?: object;
 
 ```ts
 pollDefaultMs: number;
+```
+
+---
+
+### falcon?
+
+```ts
+falcon?: object;
+```
+
+Job-worker transport selection (Falcon, issue #843).
+
+#### connectTimeoutMs?
+
+```ts
+connectTimeoutMs?: number;
+```
+
+#### transport
+
+```ts
+transport: "auto" | "falcon" | "rest";
 ```
 
 ---

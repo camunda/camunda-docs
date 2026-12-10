@@ -8,5 +8,5 @@ mdx:
 # Type Alias: AuthStrategy
 
 ```ts
-type AuthStrategy = "NONE" | "OAUTH" | "BASIC";
+type AuthStrategy = "NONE" | "OAUTH" | "BASIC" | "BEARER";
 ```

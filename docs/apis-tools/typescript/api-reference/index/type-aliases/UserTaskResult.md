@@ -91,6 +91,19 @@ Custom headers for the user task.
 
 ---
 
+### displayName
+
+```ts
+displayName: string | null;
+```
+
+The display name of the user task, evaluated from the model when the user task was
+created. This is `null` when the model defines no display name, when its evaluation
+fails, and for user tasks created before version 8.11. An empty or failed evaluation
+leaves the field empty.
+
+---
+
 ### dueDate
 
 ```ts

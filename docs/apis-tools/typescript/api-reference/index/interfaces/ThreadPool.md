@@ -133,7 +133,7 @@ Retry context for the job's own commands awaited through the client proxy.
 
 ###### onComplete
 
-(`completionAction?`, `handlerError?`, `terminalActions?`) => `void`
+(`completionAction?`, `handlerError?`, `terminalActions?`, `failOptions?`) => `void`
 
 `handlerError` is set when the handler threw after issuing a terminal command.
 `terminalActions` lists every sendable terminal command the handler issued, in order.

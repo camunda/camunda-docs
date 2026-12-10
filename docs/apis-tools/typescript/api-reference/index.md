@@ -39,7 +39,7 @@ npm install @camunda8/orchestration-cluster-api
 
 Runtime support:
 
-- Node 20+ (native fetch & File; Node 18 needs global File polyfill)
+- Node 22+ (`engines.node` is `>=22`). Post-quantum TLS needs a Node build with OpenSSL 3.5+ (official Node 22.20.0+ or 24.5.0+) — see [Post-quantum TLS](#post-quantum-tls).
 - Modern browsers (Chromium, Firefox, Safari) – global `fetch` & `File` available
 
 For older Node versions supply a fetch ponyfill AND a `File` shim (or upgrade). For legacy browsers, add a fetch polyfill (e.g. `whatwg-fetch`).
@@ -800,11 +800,37 @@ client.createJobWorker({
 
 Your `jobHandler` must ultimately invoke exactly one of:
 
-- `job.complete(variables?, result?)` OR `job.complete()`
-- `job.fail({ errorMessage, retries?, retryBackoff? })`
+- `job.complete(variables?, result?, options?)` OR `job.complete()` (`options` takes the other `JobCompletionRequest` fields, such as `businessId`)
+- `job.fail({ errorMessage, retries?, retryBackOff?, variables? })`
 - `job.cancelWorkflow({})` (cancels the process instance)
-- `job.error({ errorCode, errorMessage? })` (throws a business error)
+- `job.error({ errorCode, errorMessage?, variables? })` (throws a business error)
 - `job.ignore()` (marks as done locally without reporting to broker – can be used for decoupled flows)
+
+If the handler throws, the worker fails the job with the error message and `retries - 1`. To choose the failure options, throw a `JobFailureError`; its options (`retries`, `retryBackOff`, `variables`) are sent with the automatic `failJob`. This works in `JobWorker` and `ThreadedJobWorker` handlers.
+
+<!-- snippet-source: examples/readme.ts | regions: ReadmeJobFailureOptions -->
+
+```ts
+const worker = client.createJobWorker({
+  jobType: "charge-card",
+  jobTimeoutMs: 30_000,
+  maxParallelJobs: 5,
+  jobHandler: async (job) => {
+    const paid = await chargeCard();
+    if (!paid) {
+      // Thrown: the worker fails the job with these options (retries default to retries - 1).
+      throw new JobFailureError("Payment provider unavailable", {
+        retryBackOff: 10_000,
+        variables: { paymentStatus: "unavailable" },
+      });
+    }
+    // Remaining JobCompletionRequest fields, such as businessId, go in the third argument.
+    return job.complete({ paid }, undefined, {
+      businessId: BusinessId.assumeExists("order-42"),
+    });
+  },
+});
+```
 
 Each action returns an opaque unique symbol receipt (`JobActionReceipt`). The handler's declared return type (`Promise<JobActionReceipt>`) is intentional:
 
@@ -1155,6 +1181,52 @@ const client = createCamundaClient({
 });
 ```
 
+### Worker Transport: REST or Falcon (Nano)
+
+Job workers created with `createJobWorker` receive jobs over one of two transports:
+
+- **REST** (default): long-polling `activateJobs`, available on every Camunda 8 server.
+- **Falcon**: jobs pushed over a single WebSocket per client, offered by [Nano](https://github.com/jwulf/nano-sdk-js) servers. Completions, failures and errors travel over the same socket (requests the Falcon frame cannot carry, such as a completion with a `result`, still go over REST). A job command settles when Nano's correlated `commandResult` arrives, not when it is sent, so the worker's slot is held until the engine has acknowledged it, as on REST. A 429/503 reply re-sends the command over REST (with the REST retry policy); any other non-2xx rejects with that `status`; a dropped link or no reply within 30 seconds rejects with `outcomeUnknown: true`, and no automatic `failJob` follows. The handler API, `maxParallelJobs` capacity, `stop()` / `stopGracefully()` behaviour are the same on both transports. On Falcon, a client streams one subscription per job type, so create one worker per job type per client.
+
+Select the transport with `CAMUNDA_WORKER_TRANSPORT`:
+
+| Value    | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rest`   | Default. Always long-poll over REST. No probe request.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `auto`   | Probe the server once per client (`GET /v2/topology`). If it advertises a Falcon endpoint, all job workers of the client stream over Falcon; otherwise (Camunda 8) they use REST. Workers created while the probe is in flight wait for its result. If the WebSocket cannot be opened, or the handshake does not finish within `CAMUNDA_FALCON_CONNECT_TIMEOUT_MS` (default 30 seconds; for example a proxy that blocks WebSocket upgrades, or a busy gateway), workers fall back to REST. The fallback is not permanent: the client keeps re-probing Falcon in the background with jittered, capped exponential backoff (up to 30 seconds between attempts) and moves its REST workers to Falcon once it connects. |
+| `falcon` | Always use Falcon at `/falcon`; never falls back to REST. A failed connect or a handshake that misses `CAMUNDA_FALCON_CONNECT_TIMEOUT_MS` is logged and retried with jittered, capped exponential backoff until it connects or `stopAllWorkers()` is called; the worker reports `'pending'` meanwhile. Failures that a retry cannot fix (obtaining credentials fails, the gateway rejects the upgrade with 401/403, no WebSocket implementation) stop the worker from starting. The 401/403 is only visible with the `ws` package; browsers and Node.js's built-in WebSocket hide the upgrade status, so there an authentication rejection is retried like any other connect failure.                               |
+
+Some workers cannot use Falcon and always use REST in `auto`, even when the probe succeeds. With `falcon` they fail to start instead of silently losing these settings:
+
+- workers created with `withLease: true` (Falcon has no leased activation);
+- clients whose `CAMUNDA_DEFAULT_TENANT_ID` is not `<default>` (Falcon serves the default tenant only);
+- clients with custom TLS settings (mTLS certificates or a custom CA) when the optional `ws` package is not installed, or in a browser (the client logs why once);
+- clients with response validation enabled (`CAMUNDA_SDK_VALIDATION` with `res:` other than `none`), because pushed jobs do not pass through the REST response validation.
+
+With custom TLS settings on Node.js, install `ws` (`npm install ws`): the Falcon socket then uses it with the same CA, client certificate, key and passphrase as the REST requests, instead of the built-in WebSocket, which cannot carry them.
+
+<!-- snippet-source: examples/readme.ts | regions: ReadmeWorkerTransport -->
+
+```ts
+const client = createCamundaClient({
+  config: { CAMUNDA_WORKER_TRANSPORT: "auto" },
+});
+const worker = client.createJobWorker({
+  jobType: "payment",
+  jobHandler: async (job) => job.complete(),
+});
+// 'pending' until the server has been probed, then 'rest' or 'falcon'
+console.log(worker.transport);
+```
+
+`worker.transport` reports the transport a worker actually uses (`'pending'`, `'rest'` or `'falcon'`), so a test harness can detect a run that silently fell back to REST. `stopAllWorkers()` closes the client's Falcon connection. Stopping a single worker removes its subscription on the client but leaves the shared socket open: the server can still push up to the worker's outstanding job credits (no new credits are granted after `stop()`), and those jobs are not handled and become available again after their job timeout. Threaded job workers always use REST.
+
+The Falcon connection reuses the client's authentication: the upgrade request carries the same headers as REST calls (in Node.js; browsers cannot set headers on a WebSocket).
+
+**WebSocket runtime.** Falcon uses the global `WebSocket` of browsers, Deno, Bun and Node.js 22+. On runtimes without one, install the optional peer dependency [`ws`](https://www.npmjs.com/package/ws) (`npm install ws`); without it, selecting Falcon fails with a `FalconUnavailableError` (`auto` falls back to REST). The SDK has no hard dependency on `ws`, and the Falcon code is loaded with a lazy `import()` only when a worker selects it, so REST-only applications do not ship or load it.
+
+Falcon errors are exported for `instanceof` checks: `ConnectTimeoutError` (handshake did not finish in time), `MalformedFrameError` (the server sent a frame missing a required field), `SubmissionTimeoutError` (no submission credit granted in time) and `FalconUnavailableError`.
+
 ### Receipt Type (Unique Symbol)
 
 Action methods return a unique symbol (not a string) to avoid accidental misuse and allow internal metrics. If you store the receipt, annotate its type as `JobActionReceipt` to preserve uniqueness:
@@ -1331,7 +1403,7 @@ worker.activeJobs; // total jobs dispatched but not yet completed
 
 ## Authentication
 
-Set `CAMUNDA_AUTH_STRATEGY` to `NONE` (default), `BASIC`, or `OAUTH`.
+Set `CAMUNDA_AUTH_STRATEGY` to `NONE` (default), `BASIC`, `OAUTH`, or `BEARER`.
 
 Basic:
 
@@ -1339,6 +1411,26 @@ Basic:
 CAMUNDA_AUTH_STRATEGY=BASIC
 CAMUNDA_BASIC_AUTH_USERNAME=alice
 CAMUNDA_BASIC_AUTH_PASSWORD=supersecret
+```
+
+Static bearer token:
+
+```
+CAMUNDA_AUTH_STRATEGY=BEARER        # optional: inferred when only CAMUNDA_BEARER_TOKEN is set
+CAMUNDA_BEARER_TOKEN=yourToken
+```
+
+Every request (all REST operations, including the `/v2/topology` probe) carries `Authorization: Bearer <token>`. The token is static (never refreshed) and is treated as a secret (redacted in config dumps and error messages). `BEARER` without a token is a configuration error at client construction. Wrapping transports can obtain the header via `await client.getAuthHeaders()`.
+
+Connecting to a remote Nano (>= 0.16.0): Nano binds to loopback only unless the server is started with `NANOBPM_API_TOKEN`, and then requires that token from every non-loopback client:
+
+```
+# server (Nano rejects short tokens at startup; generate a long random one)
+export NANOBPM_API_TOKEN="$(openssl rand -hex 32)"
+nano-server ...
+# client (the same token value)
+CAMUNDA_REST_ADDRESS=http://nano.example:8080
+CAMUNDA_BEARER_TOKEN=<the NANOBPM_API_TOKEN value>
 ```
 
 OAuth (client credentials):
@@ -1449,6 +1541,36 @@ CAMUNDA_MTLS_KEY_PATH=/path/to/client.key
 ```
 
 Inline PEM values (`CAMUNDA_MTLS_CERT`, `CAMUNDA_MTLS_KEY`, `CAMUNDA_MTLS_CA`) take precedence over their `_PATH` counterparts. An `https.Agent` is attached to all outbound calls (including token fetches).
+
+### Key strength (CNSA 1.0)
+
+For client keys and private CAs, use **ECDSA P-384** or **RSA-3072 or larger** (the CNSA 1.0 recommendations). Google Chrome stops trusting TLS chains with an ECDSA **P-256** CA key from **2027-03-15**, and P-256 should be treated as nearing the end of its safe life.
+
+The SDK does not enforce this. When the configured mTLS material (client key, client certificate or CA certificates) contains an EC P-256 key or an RSA key under 3072 bits, the SDK logs one warning naming the key type and then uses the material unchanged. Connections to servers whose chain uses P-256 keep working.
+
+The SDK also deliberately does not pin TLS versions, groups, curves, ciphers or signature algorithms, so hybrid post-quantum key exchange (X25519MLKEM768) is negotiated whenever the runtime and server support it — see [Post-quantum TLS](#post-quantum-tls).
+
+## Post-quantum TLS
+
+The SDK does not pin TLS versions, key-exchange groups, curves or cipher suites. The TLS handshake uses the defaults of the JavaScript runtime, so post-quantum protection depends on the runtime:
+
+- **Node.js 22.20.0+ or 24.5.0+** (official builds bundle OpenSSL 3.5) offer the hybrid key exchange **X25519MLKEM768** by default. When the server supports it (for example a Camunda or Nano server configured for hybrid ML-KEM), the connection negotiates it automatically.
+- **Earlier Node.js releases** (Node 22 before 22.20.0, Node 24 before 24.5.0; OpenSSL 3.0–3.4) cannot negotiate X25519MLKEM768. The SDK still works, but connections use classical key exchange only. Custom or distro Node builds may link a different OpenSSL — check `process.versions.openssl` at runtime.
+- **Browsers** negotiate X25519MLKEM768 in current Chromium, Firefox and Safari releases; the SDK has no influence there.
+
+Check your runtime:
+
+```bash
+node -p "process.versions.openssl"   # needs 3.5.0 or later
+node -e "require('https').get('https://pq.cloudflareresearch.com/cdn-cgi/trace', r => { let d=''; r.on('data', c => d+=c); r.on('end', () => console.log(d.match(/kex=.*/)[0])); })"
+# kex=X25519MLKEM768 means the hybrid was negotiated
+```
+
+Against your own server, `openssl s_client -connect host:443 -groups X25519MLKEM768` (OpenSSL 3.5+) shows whether the server accepts the hybrid group.
+
+**Custom TLS configuration can disable it.** You can still supply your own `fetch`, `https.Agent`, undici dispatcher or `NODE_OPTIONS` TLS flags. If that configuration sets `ecdhCurve`, `groups`, `ciphers`, `minVersion`/`maxVersion` or similar (or `--tls-cipher-list`, `tls.DEFAULT_ECDH_CURVE`), it can remove X25519MLKEM768 from the handshake and silently fall back to classical key exchange. Leave those options unset unless you need them. The mTLS environment variables above only add certificates and keys; they do not change the key exchange.
+
+A unit test (`tests/tls-pq-readiness.guard.test.ts`) fails if SDK code ever pins these TLS parameters.
 
 ## Branded Keys
 
