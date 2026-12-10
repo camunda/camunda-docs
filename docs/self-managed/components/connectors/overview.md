@@ -28,7 +28,7 @@ Currently, we support an installation of connectors with [Docker](/self-managed/
 
 ## Connector templates
 
-For using connectors in the Web or Desktop Modeler, you need to [provide connector templates](/components/connectors/custom-built-connectors/connector-templates.md#providing-and-using-connector-templates).
+For using connectors in the Camunda Hub or Desktop Modeler, you need to [provide connector templates](/components/connectors/custom-built-connectors/connector-templates.md#providing-and-using-connector-templates).
 
 For the [out-of-the-box connectors](/components/connectors/out-of-the-box-connectors/available-connectors-overview.md) provided by Camunda,
 the Connectors release provides a set of all connector templates related to one [release version](https://github.com/camunda/connectors/releases).
