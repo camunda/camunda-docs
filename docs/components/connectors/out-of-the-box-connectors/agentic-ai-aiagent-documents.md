@@ -53,6 +53,25 @@ Consider an agent that handles a monthly sales export. A user starts the process
 5. **The model returns the chart.** It calls `c8__return_document` to add the chart to its final response, together with a short description.
 6. **Your process receives the result.** The chart is available in the `responseDocuments` of the agent response. The model never read a single row of the CSV file.
 
+The following diagram shows the example. Only references reach the model. The documents themselves pass between your process, the agent, and the tool.
+
+```mermaid
+sequenceDiagram
+    participant Process
+    participant Agent as AI Agent
+    participant Model
+    participant Tool as Aggregate tool
+
+    Process->>Agent: User prompt with the 5 MB CSV file
+    Agent->>Model: Reference to the CSV file<br/>(file name, type, size)
+    Model->>Agent: Call the aggregate tool<br/>with the reference
+    Agent->>Tool: The CSV file
+    Tool-->>Agent: Chart document
+    Agent->>Model: Reference to the chart
+    Model->>Agent: Call c8__return_document<br/>with the reference to the chart
+    Agent-->>Process: Chart in responseDocuments
+```
+
 If the model needs to read some of a document, for example to check the first rows of the CSV, it calls `c8__load_document`. The content then arrives right after the tool results, and the model can continue.
 
 ## Supported document types
