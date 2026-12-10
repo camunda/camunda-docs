@@ -2,7 +2,7 @@
 id: agentic-ai-aiagent-documents
 sidebar_label: Document support
 title: AI Agent document support
-description: How the AI Agent connector passes documents to the LLM, hands documents to tools, and returns documents from the agent.
+description: How documents flow through an AI agent, and how the AI Agent connector passes documents to the LLM, hands documents to tools, and returns documents from the agent.
 ---
 
 The AI Agent connector works with [Camunda documents](/self-managed/concepts/document-handling/overview.md) in three directions:
@@ -11,9 +11,49 @@ The AI Agent connector works with [Camunda documents](/self-managed/concepts/doc
 - **To tools:** the agent passes a document it knows to a tool that declares a [document parameter](#pass-documents-to-tools).
 - **Out of the agent:** the agent returns documents with its final response as [response documents](#return-documents-from-the-agent).
 
-By default, the model sees a short _reference_ to each document instead of its content, and loads the content only when it needs it. To learn how this works from the model's point of view, see [how documents flow through an AI agent](./agentic-ai-aiagent-document-flow.md).
-
 Agents that use the [legacy element templates](./agentic-ai-aiagent-upgrade.md) always pass the content of every document to the model and don't support document parameters or response documents.
+
+## How documents flow
+
+When document references are used, an AI agent works with documents the way a person works with a folder of files: it knows each file by its name and type, opens a file only when it needs to read it, hands files to colleagues who can process them, and returns the files that belong in the final result.
+
+### The model sees a reference, not the file
+
+A language model has a limited context window, and every token in it costs time and money. A large PDF or CSV export can fill the window on its own.
+
+With document references, the model doesn't receive the bytes of a document. Instead, it receives a reference: a handle that holds the file name, the file type, and the size of the document. A reference is short, so an agent can keep track of many documents at once.
+
+The model can do four things with a reference:
+
+1. **Read the document.** The agent automatically adds the built-in tool `c8__load_document` to its tools. The model calls this tool when it decides it needs the content of a document.
+2. **Pass the document to a tool.** The model hands the reference to a tool that declares a document parameter, and the tool receives the actual document.
+3. **Return the document.** The model calls the built-in tool `c8__return_document` to add the document to the final response of the agent.
+4. **Refer to the document later.** The agent remembers every document it has seen for as long as the agent runs, even after the conversation memory drops the message where the document first appeared.
+
+### Where documents come from
+
+A document becomes known to the agent when it enters the conversation in one of these places:
+
+- **The user prompt.** Documents you add to the **Documents** field of the prompt.
+- **A tool result.** A tool, such as a connector that downloads a file or a user task with a file picker, returns a document.
+- **An event.** An event sub-process delivers a document in its payload.
+
+In every case, the agent registers the document and the model sees its reference. For the user prompt, you can choose to send the content right away instead. See [documents in the user prompt](#documents-in-the-user-prompt).
+
+Document references support only documents stored in Camunda. Links to external locations and documents embedded in a value aren't supported yet and cause an incident.
+
+### Example: analyze a large export
+
+Consider an agent that handles a monthly sales export. A user starts the process and attaches a 5 MB CSV file.
+
+1. **The agent receives a reference.** The model sees the file name, the type `text/csv`, and the size. It doesn't see the 5 MB of data.
+2. **The model decides what to do.** It doesn't need to read the file to know that a dedicated tool can process it.
+3. **The model passes the document to a tool.** A tool of the agent aggregates sales by region. The tool declares its file parameter with `fromAi(toolCall.export, "The sales export to aggregate.", "document")`. The model calls the tool with the reference, and the tool receives the actual file and does the heavy lifting in your process.
+4. **The tool returns a new document.** The tool generates a chart and returns it. The agent registers the chart, and the model sees its reference.
+5. **The model returns the chart.** It calls `c8__return_document` to add the chart to its final response, together with a short description.
+6. **Your process receives the result.** The chart is available in the `responseDocuments` of the agent response. The model never read a single row of the CSV file.
+
+If the model needs to read some of a document, for example to check the first rows of the CSV, it calls `c8__load_document`. The content then arrives right after the tool results, and the model can continue.
 
 ## Supported document types
 
@@ -43,17 +83,30 @@ The **Documents** group of the AI Agent Sub-process and AI Agent Task element te
 | **Use document references** | Selected  | The model gets a short reference for each document instead of its content. It loads a document with the `c8__load_document` tool, passes it to tools, and returns it with the `c8__return_document` tool. When cleared, the model gets the full content of every document, and tools cannot take documents as parameters. |
 | **User prompt delivery**    | Reference | Visible only when **Use document references** is selected. **Reference**: the model loads the content of a document of the user prompt only when it needs it. **Content**: the model gets the full content of every document with the prompt, which uses more tokens.                                                     |
 
-Consider the following when you choose a setting:
-
-- **Keep document references selected** when the model reads only some of the documents, when documents are large or numerous, or when the agent passes documents to tools without reading them. For example, an agent can accept a large CSV export and hand it to a processing tool without loading the CSV into the model's context window.
-- **Clear document references** when you know the model must read the content of every document. This saves the extra model call that each load needs.
-- **Set the user prompt delivery to Content** when the user prompt always contains documents the model must read, but you still want tools and response documents. The documents of tool call results and events are always delivered as references.
-
 An agent reads these fields when it creates a new agent instance. Changing a field affects only agent instances that start afterward. A running agent instance keeps the document handling it started with.
 
 :::note
 When you update an element from a template version that predates document references, the update clears **Use document references** so the agent behaves as before. Select the checkbox to use the features on this page.
 :::
+
+### Choose between references and content
+
+| Use document references when...                          | Turn off document references when...                                           |
+| :------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| Documents are large or numerous.                         | The model must read every document, including the documents from tool results. |
+| The model reads only some of the documents.              | The agent has no tools that take documents and returns no documents.           |
+| Tools process documents and the model only orchestrates. | You want the fewest model calls.                                               |
+| The agent returns documents with its final response.     |                                                                                |
+
+### Choose the user prompt delivery
+
+**User prompt delivery** applies only to the documents of the user prompt. The documents of tool call results and events always arrive as references.
+
+| Use **Reference** when...                                             | Use **Content** when...                                |
+| :-------------------------------------------------------------------- | :----------------------------------------------------- |
+| Documents are large or numerous.                                      | The model must read every document of the user prompt. |
+| The model only passes the documents to tools or returns them.         | The documents are small.                               |
+| The model provider can't read the file type of some of the documents. | You want to save the model call that each load needs.  |
 
 ## Documents in the user prompt
 
@@ -85,7 +138,7 @@ How the model sees the documents depends on the **Use document references** sett
 
 ### Supported document references
 
-An agent with document references accepts only Camunda documents. A tool call result, a user prompt, or an event that contains an external document (a URL) or an inline document (content embedded in the reference) fails with the error code [`UNSUPPORTED_DOCUMENT_REFERENCE`](#unsupported_document_reference). An agent without document references accepts all kinds of document references.
+An agent with document references accepts only Camunda documents. External documents (a URL) and inline documents (content embedded in the reference) aren't supported yet. A tool call result, a user prompt, or an event that contains such a document fails with the error code [`UNSUPPORTED_DOCUMENT_REFERENCE`](#unsupported_document_reference). An agent without document references accepts all kinds of document references.
 
 ## Pass documents to tools
 
@@ -228,6 +281,8 @@ Each agent instance with document references offers both built-in tools to the m
 The [conversation history](/components/agentic-orchestration/evaluate-agents/monitor-ai-agents.md#step-4-review-the-conversation-history) of an agent with document references shows what the model read. Each document appears as its reference, followed by the document itself. Content that the model loaded with `c8__load_document` appears as a separate entry after the tool results.
 
 ## Troubleshoot document errors
+
+When the model passes an invalid value to a document parameter, the agent doesn't raise an incident. The model receives a message and can try again. See [what happens when the model passes an invalid value](#what-happens-when-the-model-passes-an-invalid-value).
 
 The following errors fail the job with an incident. To handle them in your process, see [error handling](./agentic-ai-aiagent-subprocess.md#error-handling). Match these errors by their error code. For `UNSUPPORTED_DOCUMENT_REFERENCE` and `DOCUMENT_ID_COLLISION`, the `error.type` of the incident names an internal exception class, which can change between versions.
 

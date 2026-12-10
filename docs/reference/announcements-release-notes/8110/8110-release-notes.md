@@ -31,10 +31,7 @@ AI agents now work with documents by reference. Instead of reading every documen
 - Agents can return documents with their final response. The process reads them from `responseDocuments`.
 - The new **Documents** group of the AI Agent Sub-process and AI Agent Task element templates controls document references and how documents of the user prompt are delivered to the model.
 
-<ul>
-  <li><span class="link-arrow">[AI Agent document support](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents.md)</span></li>
-  <li><span class="link-arrow">[How documents flow through an AI agent](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-document-flow.md)</span></li>
-</ul>
+<p class="link-arrow">[AI Agent document support](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents.md)</p>
 
 ### Connectors
 
