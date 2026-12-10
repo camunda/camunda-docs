@@ -2,7 +2,7 @@
 id: eventual-consistency
 title: "Eventual consistency"
 sidebar_label: "Eventual consistency"
-sidebar_position: 11
+sidebar_position: 12
 mdx:
   format: md
 ---
