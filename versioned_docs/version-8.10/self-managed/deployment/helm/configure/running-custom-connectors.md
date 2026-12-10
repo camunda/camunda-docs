@@ -7,7 +7,7 @@ description: "Deploy and run custom connectors in a Camunda Helm Kubernetes clus
 
 You can deploy a custom connector in your Helm Kubernetes cluster along with the connectors bundle.
 
-The default runtime loads connectors from the classpath using the Java Service Provider Interface (SPI). For the custom connectors, there is a dedicated folder
+The default runtime loads connectors from the classpath using the Java service provider interface (SPI). For the custom connectors, there is a dedicated folder
 in the Connectors Docker image `/opt/custom`. Any JAR placed in this folder is included in the runtime classpath.
 
 This page explains how to place your custom connector JAR in `/opt/custom`.

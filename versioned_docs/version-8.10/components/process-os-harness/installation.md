@@ -2,8 +2,8 @@
 id: installation
 title: Install ProcessOS Harness and configure a project
 sidebar_label: Installation
-description: "Install ProcessOS Harness into your AI coding agent with c8ctl, and configure your first project with process-scope.md and run.config.yaml."
-keywords: ["ProcessOS Harness", "install", "c8ctl"]
+description: "Install ProcessOS Harness into your AI coding agent with the Camunda 8 CLI (c8ctl), and configure your first project with process-scope.md and run.config.yaml."
+keywords: ["ProcessOS Harness", "install", "Camunda 8 CLI", "c8ctl"]
 ---
 
 Install ProcessOS Harness for your AI coding agent with the Camunda 8 CLI, configure a version-controlled project, and start the governed development journey.
@@ -31,7 +31,7 @@ Only one bundle can be installed at a time. To move to a different agent, run `c
 
 ### Install
 
-1. Install or update c8ctl, the Camunda 8 CLI:
+1. Install or update the Camunda 8 CLI (`c8ctl`):
 
    ```bash
    npm install -g @camunda8/cli@latest

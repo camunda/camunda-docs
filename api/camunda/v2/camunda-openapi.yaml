@@ -49,6 +49,7 @@ tags:
   - name: Authorization
   - name: Backup
   - name: Batch operation
+  - name: Case
   - name: Clock
   - name: Cluster
   - name: Cluster Variable
@@ -70,6 +71,7 @@ tags:
   - name: Mapping rule
   - name: Message
   - name: Message subscription
+  - name: Probe
   - name: Process definition
   - name: Process instance
   - name: Recovery
@@ -134,6 +136,8 @@ paths:
     $ref: "batch-operations.yaml#/paths/~1batch-operations~1{batchOperationKey}~1resumption"
   /batch-operations/{batchOperationKey}/suspension:
     $ref: "batch-operations.yaml#/paths/~1batch-operations~1{batchOperationKey}~1suspension"
+  /cases/search:
+    $ref: "cases.yaml#/paths/~1cases~1search"
   /clock:
     $ref: "clock.yaml#/paths/~1clock"
   /clock/add:
@@ -282,12 +286,22 @@ paths:
     $ref: "messages.yaml#/paths/~1messages~1correlation"
   /messages/publication:
     $ref: "messages.yaml#/paths/~1messages~1publication"
+  /probes:
+    $ref: "probes.yaml#/paths/~1probes"
+  /probes/activation:
+    $ref: "probes.yaml#/paths/~1probes~1activation"
+  /probes/{probeKey}/answer:
+    $ref: "probes.yaml#/paths/~1probes~1{probeKey}~1answer"
+  /process-definitions/resumption:
+    $ref: "process-definitions.yaml#/paths/~1process-definitions~1resumption"
   /process-definitions/search:
     $ref: "process-definitions.yaml#/paths/~1process-definitions~1search"
   /process-definitions/statistics/message-subscriptions:
     $ref: "process-definitions.yaml#/paths/~1process-definitions~1statistics~1message-subscriptions"
   /process-definitions/statistics/process-instances:
     $ref: "process-definitions.yaml#/paths/~1process-definitions~1statistics~1process-instances"
+  /process-definitions/suspension:
+    $ref: "process-definitions.yaml#/paths/~1process-definitions~1suspension"
   /process-definitions/{processDefinitionKey}:
     $ref: "process-definitions.yaml#/paths/~1process-definitions~1{processDefinitionKey}"
   /process-definitions/{processDefinitionKey}/form:
@@ -476,13 +490,22 @@ paths:
     $ref: "user-tasks.yaml#/paths/~1user-tasks~1{userTaskKey}~1effective-variables~1search"
   /user-tasks/{userTaskKey}/form:
     $ref: "user-tasks.yaml#/paths/~1user-tasks~1{userTaskKey}~1form"
+  /user-tasks/{userTaskKey}/lookup:
+    $ref: "user-tasks.yaml#/paths/~1user-tasks~1{userTaskKey}~1lookup"
   /user-tasks/{userTaskKey}/variables/search:
     $ref: "user-tasks.yaml#/paths/~1user-tasks~1{userTaskKey}~1variables~1search"
+  /variables/history/search:
+    $ref: "variables.yaml#/paths/~1variables~1history~1search"
+  /variables/history/{variableHistoryItemKey}:
+    $ref: "variables.yaml#/paths/~1variables~1history~1{variableHistoryItemKey}"
   /variables/search:
     $ref: "variables.yaml#/paths/~1variables~1search"
   /variables/{variableKey}:
     $ref: "variables.yaml#/paths/~1variables~1{variableKey}"
 components:
+  schemas:
+    AuthenticatedCamundaUserResult:
+      $ref: "authentication.yaml#/components/schemas/AuthenticatedCamundaUserResult"
   securitySchemes:
     bearerAuth:
       type: http

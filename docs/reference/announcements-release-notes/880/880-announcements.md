@@ -77,7 +77,8 @@ The following key changes were also released as part of an 8.8.x patch release.
 
 | Patch release                                                       | Artifact   | Type            | Key change                                                                                                                                            |
 | :------------------------------------------------------------------ | :--------- | :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [8.8.38](https://github.com/camunda/camunda/releases/tag/8.8.38)    | Core       | Known issue     | [Process definition draining deletion requires an 8.9.19+ upgrade target](#draining-deletion-upgrade-constraint)                                      |
+| [8.8.49](https://github.com/camunda/camunda/releases/tag/8.8.49)    | Core       | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                                                            |
+| [8.8.39](https://github.com/camunda/camunda/releases/tag/8.8.39)    | Core       | Known issue     | [Process definition draining deletion requires an 8.9.19+ upgrade target](#draining-deletion-upgrade-constraint)                                      |
 | [8.8.34](https://github.com/camunda/camunda/releases/tag/8.8.34)    | Core       | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                                                        |
 | [8.8.34](https://github.com/camunda/camunda/releases/tag/8.8.34)    | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)                                       |
 | [8.8.29](https://github.com/camunda/camunda/releases/tag/8.8.29)    | Core       | Regression      | [Tasklist V1: candidate group task visibility](#tasklist-v1-candidate-group-task-visibility)                                                          |
@@ -89,6 +90,7 @@ The following key changes were also released as part of an 8.8.x patch release.
 | [8.8.19](https://github.com/camunda/connectors/releases/tag/8.8.19) | Connectors | Breaking change | [Connector secret filter](#connector-secret-filter)                                                                                                   |
 | [8.8.9](https://github.com/camunda/camunda/releases/tag/8.8.9)      | Core       | Regression      | [Webhook alerts JSON format](#webhook-alerts-json-format)                                                                                             |
 | [8.8.9](https://github.com/camunda/camunda/releases/tag/8.8.9)      | Core       | Change          | [Spring Boot 4.0 support for Camunda Spring Boot Starter and Process Test ](#spring-boot-40-support-for-camunda-spring-boot-starter-and-process-test) |
+| [8.8.0](https://github.com/camunda/camunda/releases/tag/8.8.0)      | Core       | Regression      | [Spring SDK: workers with legacy `ActivatedJob` don't fetch all variables](#spring-legacy-activatedjob-fetch-variables)                               |
 
 ### APIs & tools
 
@@ -157,6 +159,32 @@ io.camunda.zeebe.client.api.command.MalformedResponseException:
 **Required action**
 
 You must update your clients to at least 8.7.16, as this contains the fix for this issue. Alternatively, you can opt out of using `preferRestOverGrpc=true` before upgrading your cluster.
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Regression</span>
+</div>
+<div className="release-announcement-content">
+
+#### Spring SDK: workers with legacy `ActivatedJob` don't fetch all variables {#spring-legacy-activatedjob-fetch-variables}
+
+**Affected versions:** All 8.8.x releases from 8.8.0 through 8.8.44.
+
+In Camunda 8.8, a job worker in the Camunda Spring Boot Starter fetches all variables only if it injects an `ActivatedJob` parameter of the new type `io.camunda.client.api.response.ActivatedJob`. Workers that still inject the legacy `io.camunda.zeebe.client.api.response.ActivatedJob` don't get this behavior. Instead, the fetched variables are inferred only from `@Variable` (or `@VariablesAsType`) parameters.
+
+As a result, variables that your handler reads only through the job (for example, via `job.getVariablesAsMap()`) are silently missing, without any warning or incident. In 8.7, these workers received all variables. This regression affects both Camunda 8 SaaS and Self-Managed.
+
+**Example:** A worker injects the legacy `ActivatedJob` and one `@Variable("orderId")` parameter, and reads `amount` through `job.getVariablesAsMap()`. Only `orderId` is fetched, so `amount` is `null`.
+
+A fix is tracked in [camunda/camunda#67704](https://github.com/camunda/camunda/issues/67704).
+
+**Action:** If your 8.8 Spring workers use the legacy `io.camunda.zeebe.client.api.response.ActivatedJob` type, do one of the following:
+
+- Set `@JobWorker(fetchAllVariables = true)`, or list the required variable names in `@JobWorker(fetchVariables = {...})`.
+- Migrate the worker to the `io.camunda.client` types, as described in the [Camunda Spring Boot Starter migration guide](/apis-tools/migration-manuals/migrate-to-camunda-spring-boot-starter.md).
 
 </div>
 </div>
@@ -1053,11 +1081,44 @@ See [Microsoft AKS](/self-managed/deployment/helm/cloud-providers/azure/microsof
 </div>
 <div className="release-announcement-content">
 
+#### Schema location hints in BPMN and DMN models are ignored {#schema-location-hints-ignored}
+
+Starting with 8.8.49, Camunda validates BPMN and DMN models only against the schemas it ships with, and ignores the `xsi:schemaLocation` and `xsi:noNamespaceSchemaLocation` attributes in models.
+
+You're affected if:
+
+- Your BPMN models carry `xsi:schemaLocation` hints for a schema they rely on, for example for default values of attributes the model leaves out. Camunda then rejects or reads such a model differently. If Camunda can't read a deployed model after the update, its partition fails, and Optimize stops importing process definitions.
+
+  Check and fix these models before you update. For each affected model, change it so it no longer relies on the hinted schema, and deploy it as a new version. [Migrate](/components/concepts/process-instance-migration.md) the running instances of the old version, or let them complete. Then [delete the old version](/components/concepts/resource-deletion.md).
+
+  If you can't fix the models before you update, enable the setting that follows schema location hints, for both the Orchestration Cluster (`camunda.security.bpmn.follow-schema-location-hints`) and Optimize (`zeebe.followSchemaLocationHints`), before you update. Disable it once you've deleted the old versions.
+
+  If a partition fails or Optimize stops importing process definitions after the update, enable the setting for that component and restart it. Then fix the models as described above.
+
+  On Camunda 8 SaaS, [contact Camunda support](/reference/contact.md) to enable the setting.
+
+  DMN models have no such setting. Camunda rejects a DMN model that relies on such hints, or raises an incident when it evaluates one, so fix those before you update.
+
+- Your models carry `xsi:schemaLocation` hints for your own extension namespaces, and you rely on Camunda to reject models whose extensions don't match those schemas. Camunda now deploys these models. Validate those extensions in your own tooling instead, for example in your CI pipeline.
+- Your application embeds zeebe-bpmn-model (for example through the Camunda Java client) or dmn-scala, and takes the XML parser (`javax.xml.parsers.DocumentBuilderFactory`) and the schema factory (`javax.xml.validation.SchemaFactory`) from different libraries, for example by adding Apache Xerces and overriding only one of them. Reading models then fails. Take both from the same library.
+
+<p className="link-arrow">[Orchestration Cluster setting to follow schema location hints](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#camundasecuritybpmn)</p>
+<p className="link-arrow">[Optimize setting to follow schema location hints](/self-managed/components/optimize/configuration/system-configuration-platform-8.md#general-settings)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
 #### Process definition draining deletion requires an 8.9.19+ upgrade target {#draining-deletion-upgrade-constraint}
 
-Before 8.8.38, deleting a process definition that still had running instances stalled the cluster-wide deployment distribution queue. No further process deployments or deletions were distributed until those instances finished running.
+Before 8.8.39, deleting a process definition that still had running instances stalled the cluster-wide deployment distribution queue. No further process deployments or deletions were distributed until those instances finished running.
 
-From 8.8.38, the definition drains asynchronously so deployments are no longer held up, as it is marked for deletion immediately and removed once its
+From 8.8.39, the definition drains asynchronously so deployments are no longer held up, as it is marked for deletion immediately and removed once its
 instances finish. As a result, this draining introduces new records that older 8.9 patches cannot replay.
 
 **Safe upgrade targets:** 8.9.19 or later.
@@ -1364,6 +1425,27 @@ You're affected if you use the Tasklist V1 API with user task access restriction
 :::note
 The Tasklist V1 API is deprecated and will be removed in Camunda 8.10. Consider [migrating to the Tasklist V2 API](/apis-tools/tasklist-api-rest/tasklist-api-rest-overview.md) to avoid disruption when upgrading to 8.10 or later.
 :::
+
+</div>
+</div>
+
+## Web Modeler
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Git sync rejects Git provider hosts on private networks by default {#git-sync-private-ip-addresses}
+
+Starting with Camunda 8.8.28, Git sync in Web Modeler rejects Git provider URLs that resolve to private, loopback, or link-local IP addresses. Git sync requests to these hosts fail with a `400 Bad Request` error. Git sync with Azure DevOps keeps its existing checks.
+
+This affects Self-Managed installations that sync with a self-hosted GitLab, GitHub Enterprise, or Bitbucket Data Center instance on a private network. If you set the Java proxy properties `http.proxyHost`, `https.proxyHost`, or `socksProxyHost`, the proxy resolves hostnames and the connect-time check is disabled. Hostname protection then depends on the egress rules of your proxy.
+
+**Action:** If your Git provider runs on a private network, set `CAMUNDA_MODELER_GITSYNC_ALLOWPRIVATEIPADDRESS` to `true` before you upgrade.
+
+<p className="link-arrow">[Git sync configuration](/self-managed/components/hub/configuration/properties.md#git-sync)</p>
 
 </div>
 </div>

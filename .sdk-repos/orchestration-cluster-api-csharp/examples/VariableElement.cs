@@ -16,6 +16,47 @@ public static class VariableElementExamples
     // </GetVariable>
     #endregion GetVariable
 
+    #region GetVariableHistoryItem
+    // <GetVariableHistoryItem>
+    public static async Task GetVariableHistoryItemExample(
+        VariableHistoryItemKey variableHistoryItemKey)
+    {
+        using var client = CamundaClient.Create();
+
+        var result = await client.GetVariableHistoryItemAsync(variableHistoryItemKey);
+        Console.WriteLine($"{result.Timestamp}: {result.Name} = {result.Value}");
+    }
+    // </GetVariableHistoryItem>
+    #endregion GetVariableHistoryItem
+
+    #region SearchVariableHistory
+
+    // <SearchVariableHistory>
+    public static async Task SearchVariableHistoryExample()
+    {
+        using var client = CamundaClient.Create();
+
+        var result = await client.SearchVariableHistoryAsync(
+            new VariableHistoryItemSearchQuery
+            {
+                Filter = new VariableHistoryItemFilter
+                {
+                    Name = "orderStatus",
+                },
+                Page = new LimitPagination
+                {
+                    Limit = 20,
+                },
+            });
+
+        foreach (var change in result.Items)
+        {
+            Console.WriteLine($"{change.Timestamp}: {change.Name} = {change.Value}");
+        }
+    }
+    // </SearchVariableHistory>
+    #endregion SearchVariableHistory
+
     #region SearchVariables
 
     // <SearchVariables>

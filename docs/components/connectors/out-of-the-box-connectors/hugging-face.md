@@ -5,81 +5,94 @@ sidebar_label: Hugging Face
 description: Interact with Hugging Face models from your BPMN process.
 ---
 
-The **Hugging Face connector** is an outbound connector that allows you to interact with
-[Hugging Face](https://huggingface.co/) models from your BPMN processes.
+import OutboundConnectorBasics from '../../../components/react-components/\_connector-outbound-basics.md'
+import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
+
+Use the Hugging Face connector to send chat messages to Hugging Face models from your BPMN process and use the generated response in your process.
+
+## About this connector
+
+The **Hugging Face connector** is an outbound connector that sends a chat completion request to a model available through [Hugging Face Inference Providers](https://huggingface.co/docs/inference-providers/index). For example, use this connector to summarize a text, classify a customer message, or draft a reply.
+
+The connector is a protocol connector built on top of the **HTTP REST connector**. It sends the request to the Hugging Face router endpoint `https://router.huggingface.co/v1/chat/completions`.
 
 ## Prerequisites
 
-To begin using the **Hugging Face connector**, you need to have a valid
-[API key](https://huggingface.co/docs/api-inference/quicktour#get-your-api-token),
-and a model deployed with [Inference API](https://huggingface.co/docs/api-inference/index).
+To use the **Hugging Face connector**, you need:
 
-## Create a Hugging Face connector task
+- A Hugging Face [API key](https://huggingface.co/settings/tokens).
+- A model available through [Hugging Face Inference Providers](https://huggingface.co/docs/inference-providers/index).
 
-import ConnectorTask from '../../../components/react-components/connector-task.md'
+:::note
+Use secrets to store your API key and avoid exposing it in the BPMN XML file.
+See [managing secrets](/components/saas/clusters/manage-secrets.md).
+:::
 
-<ConnectorTask/>
+<OutboundConnectorBasics />
 
-## Make your Hugging Face connector executable
+## Configuration
 
-To work with the **Hugging Face connector**, fill all mandatory fields.
+### Authentication
 
-## Authentication
+Select a reusable Hugging Face credential, or enter an API key on the element.
 
-Fill the **Hugging Face API key** field with a valid Hugging Face API key.
+| Property                  | Type          | Required    | Description                                                                                                                                                                                                                                                          | Example                           |
+| :------------------------ | :------------ | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------- |
+| Authentication credential | Configuration | No          | A reusable Hugging Face credential. Available from Camunda 8.11. If you select a credential, it supplies the API key and the **Hugging Face API key** property is hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                                   |
+| Hugging Face API key      | String        | Conditional | The Hugging Face API key. Create one on the [Hugging Face API tokens](https://huggingface.co/settings/tokens) page. Required if you don't select an **Authentication credential**.                                                                                   | `{{secrets.HUGGING_FACE_SECRET}}` |
 
-### Create a new connector secret
+### Payload
 
-Keep your **API key** safe and avoid exposing it in the BPMN `xml` file by creating a secret:
+| Property | Type   | Required | Description                                                                                                                                                                                                                                | Example                            |
+| :------- | :----- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------- |
+| Model ID | String | Yes      | The full model repository ID. Browse models on [Hugging Face](https://huggingface.co/models).                                                                                                                                              | `meta-llama/Llama-3.2-3B-Instruct` |
+| Messages | Text   | Yes      | A [FEEL](/components/modeler/feel/what-is-feel.md) expression that returns the chat messages array, in the format `[{"role": "user", "content": "Your message"}]`. Use the `system` role for instructions and the `user` role for queries. |                                    |
 
-1. Follow our [guide for creating secrets](/components/saas/clusters/manage-secrets.md).
-2. Name your secret (for example, `HUGGING_FACE_SECRET`) so you can reference it later in the connector.
+### Advanced
 
-## Payload
+| Property           | Type   | Required | Description                                                                                              | Example |
+| :----------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------- | :------ |
+| Connection timeout | String | No       | Timeout in seconds to establish a connection, or `0` for an infinite timeout. The default is 30 seconds. | `30`    |
 
-In the **Model** field, enter a model name you wish to use in your BPMN process, for example, `gpt2` if you wish to use
-the [GPT2 model](https://huggingface.co/openai-community/gpt2).
+## Operations
 
-In the **Input** field, enter input parameters for your model, for example, `{"inputs":"What is the Capital of Germany?"}`.
+### Run inference
 
-## Handle connector response
+Send the chat messages to the model and return the generated response.
 
-The **Hugging Face connector** is a protocol connector, meaning it is built on top of the **HTTP REST connector**. Therefore,
-handling response is still applicable [as described](/components/connectors/protocol/rest.md#response).
+#### Input parameters
+
+Enter the **Model ID** and **Messages** as described in [payload](#payload).
+
+#### Output
+
+The connector is built on top of the **HTTP REST connector**, so the response has the same structure as described in the [REST connector response](/components/connectors/protocol/rest.md#response). The generated text is in `response.body.choices[1].message.content`.
+
+To store only the generated text, use the following **Result expression**:
+
+```feel
+={summary: response.body.choices[1].message.content}
+```
 
 ## Usage example
 
-Let's assume you want to use the [BART (large-sized model), fine-tuned on CNN Daily Mail](https://huggingface.co/facebook/bart-large-cnn) model,
-and created the `HUGGING_FACE_SECRET` secret containing your Hugging Face API key.
+Assume you want to summarize a text with the `meta-llama/Llama-3.2-3B-Instruct` model, and you created the `HUGGING_FACE_SECRET` secret containing your Hugging Face API key.
 
 Consider the following input:
 
 - **Hugging Face API key**: `{{secrets.HUGGING_FACE_SECRET}}`
-- **Model**: `facebook/bart-large-cnn`
-- **Input**:
+- **Model ID**: `meta-llama/Llama-3.2-3B-Instruct`
+- **Messages**, where `inputText` is a process variable that holds the text to summarize:
 
-```json
-{
-  "inputs": "Java is a high-level, class-based, object-oriented programming language that is designed to have as few implementation dependencies as possible. It is a general-purpose programming language intended to let programmers write once, run anywhere (WORA), meaning that compiled Java code can run on all platforms that support Java without the need to recompile. Java applications are typically compiled to bytecode that can run on any Java virtual machine (JVM) regardless of the underlying computer architecture. The syntax of Java is similar to C and C++, but has fewer low-level facilities than either of them. The Java runtime provides dynamic capabilities (such as reflection and runtime code modification) that are typically not available in traditional compiled languages. As of March 2024, Java 22 is the latest version. Java 8, 11, 17, and 21 are previous LTS versions still officially supported.",
-  "parameters": { "max_length": 75, "temperature": 10 },
-  "options": { "use_cache": "false" }
-}
+```feel
+=[
+  {"role": "system", "content": "Summarize the text in one sentence."},
+  {"role": "user", "content": inputText}
+]
 ```
 
-- **Result variable**: `myHuggingFaceResponse`.
+- **Result variable**: `myHuggingFaceResponse`
 
-In the `myHuggingFaceResponse` you will find the following result:
+The connector stores the whole HTTP response in `myHuggingFaceResponse`. To store only the generated text, use the **Result expression** shown in [output](#output).
 
-```json
-{
-   "status":200,
-   "headers":{
-...
-   },
-   "body":[
-      {
-         "summary_text":" Java is a high-level, class-based, object-oriented programming language. It is intended to let programmers write once, run anywhere. Java applications are typically compiled to bytecode that can run on any Java virtual machine (JVM) regardless of the underlying computer architecture. As of March 2024, Java 22 is the latest version."
-      }
-   ]
-}
-```
+<ErrorHandling />

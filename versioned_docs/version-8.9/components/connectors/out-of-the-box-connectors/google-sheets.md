@@ -5,19 +5,16 @@ sidebar_label: Google Sheets
 description: Use the Google Sheets connector to connect your BPMN service with Google Sheets.
 ---
 
-The **Google Sheets connector** is an outbound connector that allows you to work with an existing or new spreadsheet
-on [Google Drive](https://drive.google.com/) from your BPMN process.
+import OutboundConnectorBasics from '../../../components/react-components/\_connector-outbound-basics.md'
+import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
 
-## Prerequisites
+Use the Google Sheets connector to create and read spreadsheets, worksheets, rows, and columns on Google Drive from your BPMN process.
 
-To start working with the **Google Sheets connector**, a relevant OAuth token must be configured and stored as a secret
-in your cluster. The token must have permission to read/write and create a file from a desired Google Drive instance.
-Follow the steps from the [appendix](#appendix--faq) to find out more about creating an OAuth token and assigning relevant
-permissions.
+## About this connector
 
-## Create a Google Sheets connector task
+The **Google Sheets connector** is an outbound connector that allows you to work with an existing or new spreadsheet on [Google Drive](https://drive.google.com/) from your BPMN process. For example, use this connector to append a row with order data to a spreadsheet, or to read the data of a worksheet into a process variable.
 
-Currently, the Google Sheets connector supports next operations:
+The connector supports the following operations:
 
 - [Add values to spreadsheet](#add-values-to-spreadsheet)
 - [Create empty column or row](#create-empty-column-or-row)
@@ -30,233 +27,44 @@ Currently, the Google Sheets connector supports next operations:
 - [Get spreadsheet details](#get-spreadsheet-details)
 - [Get worksheet data](#get-worksheet-data)
 
-import ConnectorTask from '../../../components/react-components/connector-task.md'
+## Prerequisites
 
-<ConnectorTask/>
+To use the **Google Sheets connector**, you need:
 
-## Make your Google Sheets connector executable
+- Credentials that have permission to read, write, and create files on the Google Drive you want to use. See [Google authentication types](#google-authentication-types).
+- The _Google Sheets API_ and _Google Drive API_ enabled for every client that uses the connector. You can do this in the [Google Cloud API Library](https://console.cloud.google.com/apis/library).
 
-To make the **Google Sheets connector** executable, fill out the mandatory fields highlighted in red in the properties
-panel.
+:::note
+Use secrets to store credentials and avoid exposing sensitive information from the process.
+See [managing secrets](/components/console/manage-clusters/manage-secrets.md).
+:::
 
-### Add values to spreadsheet
+<OutboundConnectorBasics />
 
-To add values to a spreadsheet, take the following steps:
+## Configuration
 
-1. Set the required credentials in the **Authentication** section. Refer to the [relevant appendix entry](#how-can-i-authenticate-my-connector) to find out more.
-2. In the **Select operation** section, select **Add values to spreadsheet**.
-3. In the **Operation details** section, set the field **Spreadsheet ID** to the desired spreadsheet, in which a new
-   value will be added.
-4. _(optional)_ In the **Operation details** section, set the field **Worksheet name** to the desired worksheet, in
-   which a new value will be added. Keep in mind that if not specified, a new value will be added to the first available
-   worksheet in the desired spreadsheet.
-5. In the **Operation details** section, set the field **Cell ID** to the desired cell, in which a new value a new value
-   will be added. Use format ColumnRow (for example A1).
-6. In the **Operation details** section, set the field **Value** to the desired value, which will be added in the
-   desired cell.
+### Authentication
 
-#### Operation response
+Choose an authentication type and enter the authentication details on the element.
 
-The following fields are available in the response variable:
+| Property      | Type     | Required                              | Description                                                                                                                                                        |
+| :------------ | :------- | :------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type          | Dropdown | Yes                                   | The authentication type: **Bearer token** or **Refresh token**. The default is **Refresh token**. See [Google authentication types](#google-authentication-types). |
+| Bearer token  | String   | Yes, if **Type** is **Bearer token**  | A short-lived JWT bearer token with access to Google Drive and Google Sheets.                                                                                      |
+| Client ID     | String   | Yes, if **Type** is **Refresh token** | The client ID of your OAuth client.                                                                                                                                |
+| Client secret | String   | Yes, if **Type** is **Refresh token** | The client secret of your OAuth client.                                                                                                                            |
+| Refresh token | String   | Yes, if **Type** is **Refresh token** | The refresh token of your OAuth client.                                                                                                                            |
 
-- `action` - The action performed. In this case, it will always be **Add values to Spreadsheet**.
-- `status` - The status of the operation. If successful, it will always be "OK". Otherwise, there will be an error message.
-- `response` - The response of the operation. In this case, it will always be **null**.
+#### Google authentication types
 
-### Create empty column or row
+The **Google Sheets connector** supports two methods for authentication and authorization:
 
-To create empty column or row, take the following steps:
+- A short-lived JWT bearer token.
+- A refresh token.
 
-1. Set the required credentials in the **Authentication** section. Refer to
-   the [relevant appendix entry](#how-can-i-authenticate-my-connector) to find out more.
-2. In the **Select operation** section, select **Create empty column or row**.
-3. In the **Operation details** section, set the field **Spreadsheet ID** to the desired spreadsheet, in which new
-   columns/rows will be added.
-4. In the **Operation details** section, set the field **Worksheet ID** to the desired worksheet, in which new
-   columns/rows will be added.
-5. In the **Operation details** section, select the **Dimension**, which will be added.
-6. _(optional)_ In the **Operation details** section, set the both of the **Start index** and **End index** fields, in
-   which new columns/rows will be added. Keep in mind that **count starts from 0**. It's possible to leave these fields
-   empty. In this case, a new column/row will be added in the end of the desired worksheet.
+Google supports multiple ways to obtain both types of token. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) for current instructions, or see the following examples.
 
-#### Operation response
-
-The following fields are available in the response variable:
-
-- `action` - The action performed. In this case, it will always be **Create empty column or row**.
-- `status` - The status of the operation. If successful, it will always be "OK". Otherwise, it will be an error message.
-- `response` - The response of the operation. In this case, it will always be **null**.
-
-### Create row
-
-To create a row, take the following steps:
-
-1. Set the required credentials in the **Authentication** section. Refer to
-   the [relevant appendix entry](#how-can-i-authenticate-my-connector) to find out more.
-2. In the **Select operation** section, select **Create row**.
-3. In the **Operation details** section, set the field **Spreadsheet ID** to the desired spreadsheet, in which a new row
-   will be added.
-4. _(optional)_ In the **Operation details** section, set the field **Worksheet name** to the desired worksheet, in
-   which a new row will be added. Keep in mind that if not specified, a new row will be added to the first available
-   worksheet in the desired spreadsheet.
-5. _(optional)_ In the **Operation details** section, set the field **Row index** to the desired row index, where a new row will be
-   added. Refer to the [relevant appendix entry](#what-is-a-row-index) to find out more. If not set, a new row will be appended to the last row.
-6. In the **Operation details** section, set the field **Enter values** to the desired values, which will be added. This
-   property requires [FEEL input](../../../components/modeler/feel/language-guide/feel-expressions-introduction.md).
-
-#### Operation response
-
-The following fields are available in the response variable:
-
-- `action` - The action performed. In this case, it will always be **Create row**.
-- `status` - The status of the operation. If successful, it will always be "OK". Otherwise, it will be an error message.
-- `response` - The response of the operation. In this case, it will always be **null**.
-
-### Create spreadsheet
-
-To create a spreadsheet, take the following steps:
-
-1. Set the required credentials in the **Authentication** section. Refer to
-   the [relevant appendix entry](#how-can-i-authenticate-my-connector) to find out more.
-2. In the **Select operation** section, select **Create spreadsheet**.
-3. _(optional)_ In the **Operation details** section, set the field **Parent folder ID** to the desired parent, inside
-   which a new spreadsheet will be created. Keep in mind that if not specified, a new spreadsheet will be created in the
-   Google Drive root folder of a user who owns the OAuth token.
-4. In the **Operation details** section, set the field **Spreadsheet name** to the desired spreadsheet name.
-
-#### Operation response
-
-The following fields are available in the response variable:
-
-- `spreadsheetId` - ID of the newly created spreadsheet.
-- `spreadsheetUrl` - Human-readable URL of the newly created spreadsheet.
-
-### Create worksheet
-
-To create a worksheet, take the following steps:
-
-1. Set the required credentials in the **Authentication** section. Refer to
-   the [relevant appendix entry](#how-can-i-authenticate-my-connector) to find out more.
-2. In the **Select operation** section, select **Create worksheet**.
-3. In the **Operation details** section, set the field **Spreadsheet ID** to the desired spreadsheet, in which a new
-   worksheet will be created.
-4. In the **Operation details** section, set the field **Worksheet name** to the desired worksheet name.
-5. _(optional)_ In the **Operation details** section, set the field **Worksheet index** to the desired index, in which a
-   new worksheet will be created. Refer to the [relevant appendix entry](#what-is-a-worksheet-index) to find out more.
-
-#### Operation response
-
-The following fields are available in the response variable:
-
-- `action` - The action performed. In this case, it will always be **Create worksheet**.
-- `status` - The status of the operation. If successful, it will always be "OK". Otherwise, it will be an error message.
-- `response` - The response of the operation. In this case, it will always be **null**.
-
-### Delete column
-
-To delete a column, take the following steps:
-
-1. Set the required credentials in the **Authentication** section. Refer to the [relevant appendix entry](#how-can-i-authenticate-my-connector) to find out more.
-2. In the **Select operation** section, select **Delete column**.
-3. In the **Operation details** section, set the field **Spreadsheet ID** to the desired spreadsheet, in which a column
-   will be deleted.
-4. In the **Operation details** section, set the field **Worksheet ID** to the desired worksheet ID, in which a column
-   will be deleted.
-5. In the **Operation details** section, select **Index format** of desired index of column to be deleted. Refer to
-   the [relevant appendix entry](#how-can-i-define-which-column-will-be-deleted) to find out more.
-6. In the **Operation details** section, set the **Column letter index** to the desired column index.
-
-#### Operation response
-
-The following fields are available in the response variable:
-
-- `action` - The action performed. In this case, it will always be **Delete column**.
-- `status` - The status of the operation. If successful, it will always be "OK". Otherwise, it will be an error message.
-- `response` - The response of the operation. In this case, it will always be **null**.
-
-### Delete worksheet
-
-To delete a worksheet, take the following steps:
-
-1. Set the required credentials in the **Authentication** section. Refer to the [relevant appendix entry](#how-can-i-authenticate-my-connector) to find out more.
-2. In the **Select operation** section, select **Delete worksheet**.
-3. In the **Operation details** section, set the field **Spreadsheet ID** to the desired spreadsheet, in which a worksheet will be deleted.
-4. In the **Operation details** section, set the field **Worksheet ID** to the desired worksheet ID, which will be deleted.
-
-#### Operation response
-
-The following fields are available in the response variable:
-
-- `action` - The action performed. In this case, it will always be **Delete worksheet**.
-- `status` - The status of the operation. If successful, it will always be "OK". Otherwise, it will be an error message.
-- `response` - The response of the operation. In this case, it will always be **null**.
-
-### Get row by index
-
-To get row by index, take the following steps:
-
-1. Set the required credentials in the **Authentication** section. Refer to the [relevant appendix entry](#how-can-i-authenticate-my-connector) to find out more.
-2. In the **Select operation** section, select **Get row by index**.
-3. In the **Operation details** section, set the field **Spreadsheet ID** to the desired spreadsheet, from which a row
-   will be retrieved.
-4. _(optional)_ In the **Operation details** section, set the field **Worksheet name** to the desired worksheet, from
-   which a row will be retrieved. Keep in mind that if not specified, a row will be retrieved from the first available
-   worksheet in the desired spreadsheet.
-5. In the **Operation details** section, set the field **Row index** to the desired row index. Refer to
-   the [relevant appendix entry](#what-is-a-row-index) to find out more.
-
-#### Operation response
-
-The following fields are available in the response variable:
-
-- `action` - The action performed. In this case, it will always be **Get row by index**.
-- `status` - The status of the operation. If successful, it will always be "OK". Otherwise, it will be an error message.
-- `response` - The response of the operation. If row is empty, the response is **null**, else **array**.
-
-### Get spreadsheet details
-
-To get spreadsheet details, take the following steps:
-
-1. Set the required credentials in the **Authentication** section. Refer to the [relevant appendix entry](#how-can-i-authenticate-my-connector) to find out more.
-2. In the **Select operation** section, select **Get spreadsheet details**.
-3. In the **Operation details** section, set the field **Spreadsheet ID** to the desired spreadsheet, which details will be returned.
-
-#### Operation response
-
-The response contains spreadsheet properties. For details, read the [official Google documentation](https://developers.google.com/sheets/api/reference/rest/v4/spreadsheets#spreadsheetproperties).
-
-### Get worksheet data
-
-To get worksheet data, take the following steps:
-
-1. Set the required credentials in the **Authentication** section. Refer to the [relevant appendix entry](#how-can-i-authenticate-my-connector) to find out more.
-2. In the **Select operation** section, select **Get worksheet data**.
-3. In the **Operation details** section, set the field **Spreadsheet ID** to the desired spreadsheet, from which data will be retrieved.
-4. In the **Operation details** section, set the field **Worksheet name** to the desired worksheet, from which data will be retrieved.
-
-#### Operation response
-
-The following fields are available in the response variable:
-
-- `action` - The action performed. In this case, it will always be **Get worksheet data**
-- `status` - The status of the operation. If successful, it will always be "OK". Otherwise, it will be an error message.
-- `response` - The response of the operation. If the worksheet is empty, the response is **null**, else **array of rows (also array)**.
-
-## Appendix & FAQ
-
-### How can I authenticate my connector?
-
-The **Google Sheets connector** currently supports two methods for authentication and authorization: based on
-short-lived JWT bearer token, and based on refresh token.
-
-Google supports multiple ways to obtain both. Refer to
-the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) to get up-to-date
-instructions or refer to the examples below.
-
-You also enable _Google Sheets API_ and _Google Drive API_ for every client intended to use. You can do this from
-the [Google Cloud API Library](https://console.cloud.google.com/apis/library).
-
-#### Example 1: Obtaining JWT bearer token with a service account
+##### Example 1: Obtain a JWT bearer token with a service account
 
 :::danger
 The following code snippet is for demonstration purposes only and must not be used for real production systems due to
@@ -272,8 +80,8 @@ that prints the JWT token in the terminal:
 import google.auth
 import google.auth.transport.requests
 from google.oauth2 import service_account
-# Scopes required to execute 'create' endpoind with Google Sheets API
-SCOPES = ['https://www.googleapis.com/auth/drive', 'https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/drive.appdata']
+# Scope required by the connector
+SCOPES = ['https://www.googleapis.com/auth/drive']
 # File with keys
 SERVICE_ACCOUNT_FILE = 'google-service-account-creds.json'
 credentials = service_account.Credentials.from_service_account_file(SERVICE_ACCOUNT_FILE, scopes=SCOPES)
@@ -283,7 +91,7 @@ credentials.refresh(auth_req)
 print(credentials.token)
 ```
 
-#### Example 2: Obtaining bearer and refresh tokens with OAuth client
+##### Example 2: Obtain bearer and refresh tokens with an OAuth client
 
 :::danger
 The following code snippet is for demonstration purposes only and must not be used for real production systems due to
@@ -311,6 +119,202 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+
+### Operation
+
+| Property | Type     | Required | Description                                                                                                                   |
+| :------- | :------- | :------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| Input    | Dropdown | Yes      | The operation to run. The default is **Create spreadsheet**. The properties in **Operation details** depend on the operation. |
+
+## Operations
+
+All operations return a result that you can store with the **Result variable** or **Result expression**, except [Create spreadsheet](#create-spreadsheet), [Create worksheet](#create-worksheet), and [Get spreadsheet details](#get-spreadsheet-details), which return a different shape as described in each section. Unless noted, the result contains these fields:
+
+| Field      | Description                                                          |
+| :--------- | :------------------------------------------------------------------- |
+| `action`   | The action performed, for example **Delete column**.                 |
+| `status`   | The status of the operation. It is `OK` when the operation succeeds. |
+| `response` | The response of the operation. It is `null` unless noted otherwise.  |
+
+### Add values to spreadsheet
+
+Sets the value of a single cell in a worksheet.
+
+#### Input parameters
+
+| Property       | Type   | Required | Description                                                                                                    | Example |
+| :------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------- | :------ |
+| Spreadsheet ID | String | Yes      | The spreadsheet to add the value to. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id). |         |
+| Worksheet name | String | Yes      | The worksheet to add the value to.                                                                             |         |
+| Cell ID        | String | Yes      | The target cell in ColumnRow format.                                                                           | `A1`    |
+| Value          | String | Yes      | The value to add to the cell.                                                                                  |         |
+
+#### Output
+
+The `action` is **Add values to spreadsheet**, and the `response` is `null`.
+
+### Create empty column or row
+
+Adds an empty column or row to a worksheet.
+
+#### Input parameters
+
+| Property       | Type     | Required | Description                                                                                                                                                         |
+| :------------- | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Spreadsheet ID | String   | Yes      | The spreadsheet to add the column or row to. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id).                                              |
+| Worksheet ID   | Number   | Yes      | The worksheet to add the column or row to. See [Where do I get a worksheet ID?](#where-do-i-get-a-worksheet-id).                                                    |
+| Dimension      | Dropdown | Yes      | What to add: **ROWS** or **COLUMNS**.                                                                                                                               |
+| Start index    | Number   | No       | Where to start adding. Count starts from 0. Set both **Start index** and **End index**, or leave both empty to add a new column or row at the end of the worksheet. |
+| End index      | Number   | No       | Where to stop adding. Count starts from 0. Set both **Start index** and **End index**, or leave both empty to add a new column or row at the end of the worksheet.  |
+
+#### Output
+
+The `action` is **Create empty column or row**, and the `response` is `null`.
+
+### Create row
+
+Adds a row of values to a worksheet.
+
+#### Input parameters
+
+| Property       | Type   | Required | Description                                                                                                                                                                                                                                   |
+| :------------- | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spreadsheet ID | String | Yes      | The spreadsheet to add the row to. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id).                                                                                                                                  |
+| Worksheet name | String | Yes      | The worksheet to add the row to.                                                                                                                                                                                                              |
+| Row index      | Number | No       | The row to write the values to. If you set it, the values overwrite the existing values in that row, starting from the first column. If you leave it empty, the row is appended to the end. See [What is a row index?](#what-is-a-row-index). |
+| Enter values   | String | Yes      | The list of cell values to add as a new row. This property requires a [FEEL expression](../../../components/modeler/feel/language-guide/feel-expressions-introduction.md).                                                                    |
+
+#### Output
+
+The `action` is **Create row**, and the `response` is `null`.
+
+### Create spreadsheet
+
+Creates a new spreadsheet on Google Drive.
+
+#### Input parameters
+
+| Property         | Type   | Required | Description                                                                                                                                          |
+| :--------------- | :----- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spreadsheet name | String | Yes      | The name of the new spreadsheet.                                                                                                                     |
+| Parent folder ID | String | No       | The folder to create the spreadsheet in. If you leave it empty, the spreadsheet is created in the Google Drive root folder of the OAuth token owner. |
+
+#### Output
+
+The result contains the following fields:
+
+| Field            | Description                                    |
+| :--------------- | :--------------------------------------------- |
+| `spreadsheetId`  | The ID of the new spreadsheet.                 |
+| `spreadsheetUrl` | The human-readable URL of the new spreadsheet. |
+
+### Create worksheet
+
+Creates a new worksheet in a spreadsheet.
+
+#### Input parameters
+
+| Property        | Type   | Required | Description                                                                                                                                                                     |
+| :-------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Spreadsheet ID  | String | Yes      | The spreadsheet to create the worksheet in. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id).                                                           |
+| Worksheet name  | String | Yes      | The name of the new worksheet.                                                                                                                                                  |
+| Worksheet index | Number | No       | The position of the new worksheet. Count starts from 0. If you leave it empty, the worksheet is added to the end. See [What is a worksheet index?](#what-is-a-worksheet-index). |
+
+#### Output
+
+The result contains the properties of the new worksheet, as defined by the Google [SheetProperties](https://developers.google.com/sheets/api/reference/rest/v4/spreadsheets/sheets#sheetproperties) resource, for example `sheetId`, `title`, and `index`.
+
+### Delete column
+
+Deletes a column from a worksheet.
+
+#### Input parameters
+
+| Property             | Type     | Required                                | Description                                                                                                                                                                                 |
+| :------------------- | :------- | :-------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Spreadsheet ID       | String   | Yes                                     | The spreadsheet to delete the column from. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id).                                                                        |
+| Worksheet ID         | Number   | Yes                                     | The worksheet to delete the column from. See [Where do I get a worksheet ID?](#where-do-i-get-a-worksheet-id).                                                                              |
+| Index format         | Dropdown | Yes                                     | How the column is identified: **Numbers** or **Letters**. The default is **Numbers**. See [How can I define which column will be deleted?](#how-can-i-define-which-column-will-be-deleted). |
+| Column numeric index | Number   | Yes, if **Index format** is **Numbers** | The numeric position of the column. Count starts from 0, so column A is 0 and column B is 1.                                                                                                |
+| Column letter index  | String   | Yes, if **Index format** is **Letters** | The letter of the column, as shown at the top of the column.                                                                                                                                |
+
+#### Output
+
+The `action` is **Delete column**, and the `response` is `null`.
+
+### Delete worksheet
+
+Deletes a worksheet from a spreadsheet.
+
+#### Input parameters
+
+| Property       | Type   | Required | Description                                                                                                             |
+| :------------- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------- |
+| Spreadsheet ID | String | Yes      | The spreadsheet to delete the worksheet from. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id). |
+| Worksheet ID   | Number | Yes      | The worksheet to delete. See [Where do I get a worksheet ID?](#where-do-i-get-a-worksheet-id).                          |
+
+#### Output
+
+The `action` is **Delete worksheet**, and the `response` is `null`.
+
+### Get row by index
+
+Retrieves a row from a worksheet.
+
+#### Input parameters
+
+| Property       | Type   | Required | Description                                                                                                                           |
+| :------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| Spreadsheet ID | String | Yes      | The spreadsheet to get the row from. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id).                        |
+| Worksheet name | String | No       | The worksheet to get the row from. If you leave it empty, the row is retrieved from the first available worksheet in the spreadsheet. |
+| Row index      | Number | Yes      | The position of the row to retrieve. See [What is a row index?](#what-is-a-row-index).                                                |
+
+#### Output
+
+The `action` is **Get row by index**. The `response` is an array of the cell values of the row, or `null` if the row is empty.
+
+For example, if you set the **Result variable** to `row`, the following FEEL expression returns the first cell of the row:
+
+```feel
+= row.response[1]
+```
+
+### Get spreadsheet details
+
+Retrieves the properties of a spreadsheet.
+
+#### Input parameters
+
+| Property       | Type   | Required | Description                                                                                                      |
+| :------------- | :----- | :------- | :--------------------------------------------------------------------------------------------------------------- |
+| Spreadsheet ID | String | Yes      | The spreadsheet to get the details of. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id). |
+
+#### Output
+
+The result contains the spreadsheet properties. For details, refer to the [official Google documentation](https://developers.google.com/sheets/api/reference/rest/v4/spreadsheets#spreadsheetproperties).
+
+### Get worksheet data
+
+Retrieves all rows of a worksheet.
+
+#### Input parameters
+
+| Property       | Type   | Required | Description                                                                                                     |
+| :------------- | :----- | :------- | :-------------------------------------------------------------------------------------------------------------- |
+| Spreadsheet ID | String | Yes      | The spreadsheet to get the data from. See [Where do I get a spreadsheet ID?](#where-do-i-get-a-spreadsheet-id). |
+| Worksheet name | String | Yes      | The worksheet to get the data from.                                                                             |
+
+#### Output
+
+The `action` is **Get worksheet data**. The `response` is an array of rows, where each row is an array of cell values, or `null` if the worksheet is empty.
+
+For example, if you set the **Result variable** to `sheet`, the following FEEL expression returns the first row of the worksheet:
+
+```feel
+= sheet.response[1]
+```
+
+## Find IDs and indexes
 
 ### Where do I get a spreadsheet ID?
 
@@ -344,13 +348,21 @@ place, worksheet index should be set as **1**.
 
 ### What is a row index?
 
-Row index is the unique identifier for each row in some worksheet, which is used both for reading and writing operations
-with row. This index is defined to the left of the row.
+The row index is the row number shown to the left of each row in Google Sheets. Unlike the worksheet index, the start and end indexes, and the column numeric index, the row index starts from **1**, so the first row of the worksheet is row 1. Use it to read a row with **Get row by index** or to write to a row with **Create row**.
 
 ### How can I define which column will be deleted?
 
-There are two ways to define which column will be deleted: by letter index and numeric one. Numeric index can be found
-at the top of the column.
+There are two ways to define which column to delete: by letter or by number. Set **Index format** to **Letters** and enter the letter shown at the top of the column, for example `A`. Or set **Index format** to **Numbers** and enter the numeric position of the column. Keep in mind that **count starts from 0**, so column A is 0 and column B is 1.
 
-The other option is to use numeric index. Keep in mind **count starts from 0**. To delete column A,
-numeric index should be 0, B -> 1...
+<ErrorHandling />
+
+### Start and end indexes
+
+**Error:** `Only both of the start and end indexes can be empty`
+
+You set only one of **Start index** and **End index** for the **Create empty column or row** operation. Set both properties, or leave both empty to add a new column or row at the end of the worksheet. See [Create empty column or row](#create-empty-column-or-row).
+
+## Further resources
+
+- [Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2)
+- [Google Sheets API reference](https://developers.google.com/sheets/api/reference/rest)

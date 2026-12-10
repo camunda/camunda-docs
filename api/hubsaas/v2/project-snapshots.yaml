@@ -39,8 +39,6 @@ paths:
           $ref: "common-responses.yaml#/components/responses/Unauthorized"
         "403":
           $ref: "common-responses.yaml#/components/responses/Forbidden"
-        "404":
-          $ref: "common-responses.yaml#/components/responses/NotFound"
         "500":
           $ref: "common-responses.yaml#/components/responses/InternalServerError"
 
@@ -376,7 +374,8 @@ paths:
       summary: Check whether a project snapshot references external resources
       description: >
         Reports whether this project snapshot references resources that live outside the
-        snapshot itself: forms, call activities, business rule tasks, and RPA resources.
+        snapshot itself: forms, call activities, business rule tasks, RPA resources, and managed
+        scripts.
         `false` for each flag means the snapshot does not reference anything of that kind
         outside itself.
       x-added-in-version: "8.10"
@@ -775,6 +774,8 @@ components:
             - rpa
             - markdown
             - tests
+            - python-script
+            - javascript-script
         folderPath:
           description: >-
             The folder path from the project root to the file, as recorded for this project
@@ -927,17 +928,19 @@ components:
       type: object
       description: >
         Whether a project snapshot references resources outside the snapshot itself. Each flag
-        is independent. All four `false` means no external reference was detected.
+        is independent. All five `false` means no external reference was detected.
       example:
         hasRefToExternalForms: false
         hasRefToExternalCallActivities: true
         hasRefToExternalBusinessRuleTasks: false
         hasRefToExternalRpaResources: false
+        hasRefToExternalManagedScripts: false
       required:
         - hasRefToExternalForms
         - hasRefToExternalCallActivities
         - hasRefToExternalBusinessRuleTasks
         - hasRefToExternalRpaResources
+        - hasRefToExternalManagedScripts
       properties:
         hasRefToExternalForms:
           description: >
@@ -959,4 +962,9 @@ components:
           description: >
             Whether a BPMN process in the snapshot references an RPA resource that is not defined
             within the snapshot itself, whether or not that resource exists anywhere else.
+          type: boolean
+        hasRefToExternalManagedScripts:
+          description: >
+            Whether a BPMN process in the snapshot links a managed script (a `.py` or `.js` file)
+            that is not part of the snapshot itself, whether or not that script exists anywhere else.
           type: boolean

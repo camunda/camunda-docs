@@ -17,19 +17,19 @@ For a standard overview of the steps involved in the SAP RFC connector, see the 
 
 ## Prerequisites
 
-- **Camunda API Client**
-  - [Create an API client](/components/saas/clusters/manage-api-clients.md) for your Camunda SaaS cluster with the full scope: `Zeebe,Tasklist,Operate,Optimize,Secrets`
-- **To run the SAP RFC connector**, the following SAP infrastructure setup is required:
+- Camunda API client:
+  - [Create an API client](/components/saas/clusters/manage-api-clients.md#create-a-client) for your Camunda 8 SaaS cluster with access to the [Orchestration Cluster API](/components/saas/clusters/manage-api-clients.md#scopes). If you use SaaS-managed secrets, grant access to the Secrets resource in the Administration API as well.
+- SAP infrastructure:
   - [Cloud Foundry CLI](https://github.com/cloudfoundry/cli) with the [multiapps plugin](https://github.com/cloudfoundry/multiapps-cli-plugin) installed on the machine executing the deployment.
   - SAP BTP subaccount with a [Cloud Foundry environment](https://discovery-center.cloud.sap/serviceCatalog/cloud-foundry-runtime?region=all) enabled and a [created space](https://help.sap.com/docs/btp/sap-business-technology-platform/create-spaces).
-  - A minimum of [1 GB storage quota and 2 GB runtime memory](https://help.sap.com/docs/btp/sap-business-technology-platform/managing-space-quota-plans).
-- **[Entitlements](https://help.sap.com/docs/btp/sap-business-technology-platform/managing-entitlements-and-quotas-using-cockpit) for**:
-  - [Connectivity Service](https://discovery-center.cloud.sap/serviceCatalog/connectivity-service?region=all), `lite` plan (to connect to the SAP is on-premises).
+  - Sufficient [space quotas](https://help.sap.com/docs/btp/sap-business-technology-platform/managing-space-quota-plans) for the app's `disk-quota` and `memory` settings in the `mtad.yaml.example` file for your release.
+- [Entitlements](https://help.sap.com/docs/btp/sap-business-technology-platform/managing-entitlements-and-quotas-using-cockpit) for:
+  - [Connectivity Service](https://discovery-center.cloud.sap/serviceCatalog/connectivity-service?region=all), `lite` plan.
   - [Destination Service](https://discovery-center.cloud.sap/serviceCatalog/destination?service_plan=lite&region=all&commercialModel=btpea), `lite` plan.
   - [Authorization and Trust Management Service](https://discovery-center.cloud.sap/serviceCatalog/authorization-and-trust-management-service?region=all), `application` plan.
-- **One or more instance- or subaccount-level Destinations**, pointing to the SAP systems to communicate with.
-  ![btp-destination-rfc](./img/btp-destination-rfc.png)
-- **Ensure `Additional Properties` is set** on the Destination are aligned with those of your connector or remote SAP system.
+- One or more [RFC destinations](https://help.sap.com/docs/connectivity/sap-btp-connectivity-cf/on-premise-configure-rfc-destination) at the service instance or subaccount level. Set the destination properties for your target SAP system and use the same destination name in your connector task.
+  ![Example RFC destination in the SAP BTP cockpit](./img/btp-destination-rfc.png)
+- For an on-premises SAP system, a SAP Cloud Connector connected to your BTP subaccount. [Configure the RFC system mapping and allow the required function modules](https://help.sap.com/docs/connectivity/sap-btp-connectivity-cf/configure-access-control-rfc). The virtual system in your destination must match the mapping. If the destination specifies a Cloud Connector location ID, it must match the Cloud Connector's location ID.
 
 ## Configuration and deployment
 
@@ -39,7 +39,7 @@ A descriptor file is required to deploy the SAP RFC connector to a space in a SA
 
 ### Configuring the RFC connector
 
-Configure the SAP RFC connector via the [CSAP c8ctl plugin](./csap-cli.md) (recommended) or manually. Using `c8ctl csap-setup` simplifies the process by automatically gathering all required files and customizing them for your BTP environment based on the details you provide through prompts or command-line options.
+Configure the SAP RFC connector via the [CSAP c8ctl plugin](./csap-cli.md) (recommended) or manually. Using `c8 csap-setup` simplifies the process by automatically gathering all required files and customizing them for your BTP environment based on the details you provide through prompts or command-line options.
 
 #### Using the CSAP c8ctl plugin
 
@@ -48,28 +48,21 @@ Use the CSAP c8ctl plugin in either:
 - **Interactive mode:** By following the on-screen prompts.
 - **Non-interactive mode:** By providing all required parameters directly to the plugin.
 
-Use the command `c8ctl csap-setup` to guide you interactively.
+Use the command `c8 csap-setup` to guide you interactively.
 
 - Assuming your [Camunda cluster's API credentials](/components/saas/clusters/manage-api-clients.md#create-a-client) are sourced in your shell environment, this will do the configuration for you:
 
 ```shell
-c8ctl csap-setup --for rfc \
-	--camunda 8.7 \
+c8 csap-setup --for rfc \
+	--camunda 8.10 \
 	--deployment SaaS
 ```
 
 #### Manual configuration
 
-1. Find the matching `.war` archive for the targeted Camunda 8 SaaS version on the [respective GitHub release page](https://github.com/camunda/sap-rfc-connector/releases).
-   The version follows the format `<C8 version major>.<C8 version minor>.<RFC connector version>`.
-   Examples:
-   - `rfc-8.6.0.war` is the RFC connector in version `0` for Camunda 8 SaaS version `8.6`
-   - `rfc-8.5.1.war` is the RFC connector in version `1` for Camunda 8 SaaS version `8.5`
-
-2. Download the matching `mtad.yaml.example` file also from [the GitHub release page](https://github.com/camunda/sap-rfc-connector/releases).
-   Adjust the values for the credentials (such as client ID and client secret) to match those of the API client of the targeted Camunda 8 SaaS environment and rename it to `mtad.yaml`.
-
-3. Donwload the connector template from [the GitHub release page](https://github.com/camunda/sap-rfc-connector/releases).
+1. Select an RFC release matching your Camunda 8 SaaS major and minor version from the [SAP Connectors releases](https://github.com/camunda/sap-connectors/releases). For example, [RFC 8.10.5](https://github.com/camunda/sap-connectors/releases/tag/rfc-8.10.5) provides `rfc-8.10.5.war` for Camunda 8.10.
+2. Download the WAR, `mtad.yaml.example`, and `sap-rfc-connector.json` from the same release. Keep the JSON file for importing the element template into Desktop Modeler or Camunda Hub.
+3. In your deployment directory, save `mtad.yaml.example` as `mtad.yaml`. Replace the placeholders for your deployment and Camunda 8 SaaS cluster, including the API client credentials. Replace `<app-version>` in the module's `path` with your RFC release version and place the WAR at that path relative to `mtad.yaml`. For example, use `target/rfc-8.10.5.war` for RFC 8.10.5.
 
 ### Deploying to BTP
 
@@ -89,6 +82,8 @@ Deploying multi-target app archive /some/path/sap-rfc-connector in org <your-org
 ...
 Application "sap-rfc-connector" started and available at "some.url.hana.ondemand.com"
 ```
+
+After deployment, verify SAP connectivity by running a process that performs a read-only RFC call through the configured destination. Check that the task completes and returns the expected result. A successful `cf deploy` confirms the app starts, not that it can reach the SAP backend.
 
 ### Deployment in Camunda 8 SaaS
 

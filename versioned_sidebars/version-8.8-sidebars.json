@@ -75,7 +75,7 @@
       "label": "Agentic orchestration",
       "link": {
         "type": "doc",
-        "id": "guides/build-with-ai/overview"
+        "id": "components/agentic-orchestration/overview"
       },
       "items": [
         {
@@ -90,6 +90,10 @@
         {
           "type": "category",
           "label": "Build",
+          "link": {
+            "type": "doc",
+            "id": "components/agentic-orchestration/build-agents"
+          },
           "items": [
             "components/agentic-orchestration/camunda-provided-llm",
             "components/agentic-orchestration/add-tool-to-ai-agent",
@@ -951,11 +955,26 @@
                 "components/connectors/out-of-the-box-connectors/amazon-bedrock",
                 "components/connectors/out-of-the-box-connectors/amazon-comprehend",
                 "components/connectors/out-of-the-box-connectors/amazon-dynamodb",
-                "components/connectors/out-of-the-box-connectors/amazon-eventbridge",
+                {
+                  "AWS EventBridge": [
+                    "components/connectors/out-of-the-box-connectors/amazon-eventbridge-inbound",
+                    "components/connectors/out-of-the-box-connectors/amazon-eventbridge-outbound"
+                  ]
+                },
                 "components/connectors/out-of-the-box-connectors/aws-lambda",
                 "components/connectors/out-of-the-box-connectors/amazon-sagemaker",
-                "components/connectors/out-of-the-box-connectors/amazon-sns",
-                "components/connectors/out-of-the-box-connectors/amazon-sqs",
+                {
+                  "AWS SNS": [
+                    "components/connectors/out-of-the-box-connectors/amazon-sns-inbound",
+                    "components/connectors/out-of-the-box-connectors/amazon-sns-outbound"
+                  ]
+                },
+                {
+                  "AWS SQS": [
+                    "components/connectors/out-of-the-box-connectors/amazon-sqs-inbound",
+                    "components/connectors/out-of-the-box-connectors/amazon-sqs-outbound"
+                  ]
+                },
                 "components/connectors/out-of-the-box-connectors/amazon-s3",
                 "components/connectors/out-of-the-box-connectors/amazon-textract"
               ]
@@ -967,7 +986,12 @@
             "components/connectors/out-of-the-box-connectors/csv",
             "components/connectors/out-of-the-box-connectors/easy-post",
             "components/connectors/out-of-the-box-connectors/email",
-            "components/connectors/out-of-the-box-connectors/github",
+            {
+              "GitHub": [
+                "components/connectors/out-of-the-box-connectors/github-inbound",
+                "components/connectors/out-of-the-box-connectors/github-outbound"
+              ]
+            },
             "components/connectors/out-of-the-box-connectors/gitlab",
             {
               "Google": [
@@ -2737,7 +2761,8 @@
               ]
             }
           ]
-        }
+        },
+        "apis-tools/choose-between-rest-and-grpc"
       ]
     },
     {
@@ -2839,6 +2864,7 @@
     },
     "reference/announcements-release-notes/release-policy",
     "reference/notices",
+    "reference/release-versions",
     "reference/licenses",
     "reference/public-api",
     "reference/supported-environments",
@@ -3277,6 +3303,7 @@
                     "self-managed/components/orchestration-cluster/core-settings/configuration/licensing",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/webserver",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/logging",
+                    "self-managed/components/orchestration-cluster/orchestration-cluster-api-rest-deployment-configuration",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/identity-as-code"
                   ]
                 },
