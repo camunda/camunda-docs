@@ -57,7 +57,8 @@ Failures fall into two classes:
   sent (connect refused, DNS, TLS handshake). Always retried.
 - **unknown**: `502`, `504`, a read timeout, or a connection reset after the
   request was sent. The command may have been applied. Any other `5xx`
-  except `503` (e.g. `500`) also counts as unknown, but is not retried.
+  except `503` (e.g. `500`) also counts as unknown and is retried the same way,
+  over REST, the gRPC stream and FALCON alike.
   A response whose body cannot be read (truncated or reset), whatever its
   status, is unknown too: the error is returned as a `*camunda.ResponseBodyError`
   (which also matches `*camunda.APIError` for its status) and is attributed to the
