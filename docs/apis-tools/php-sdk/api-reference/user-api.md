@@ -2,7 +2,7 @@
 id: user-api
 title: "User Api"
 sidebar_label: "User Api"
-sidebar_position: 39
+sidebar_position: 41
 mdx:
   format: md
 ---

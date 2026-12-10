@@ -2,7 +2,7 @@
 id: cluster-api
 title: "Cluster Api"
 sidebar_label: "Cluster Api"
-sidebar_position: 10
+sidebar_position: 11
 mdx:
   format: md
 ---
