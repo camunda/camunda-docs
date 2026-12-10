@@ -22,7 +22,7 @@ To use the **Twilio connector**, create a Twilio account and get either an accou
 
 :::note
 Use secrets to avoid exposing your Twilio credentials as plain text.
-Refer to our documentation on [managing secrets](/components/saas/clusters/manage-secrets.md) to learn more.
+For more information, see [managing secrets](/components/saas/clusters/manage-secrets.md).
 :::
 
 <OutboundConnectorBasics />

@@ -22,7 +22,7 @@ To use the **Twilio connector**, create a Twilio account and get either an accou
 
 :::note
 Use secrets to avoid exposing your Twilio credentials as plain text.
-Refer to our documentation on [managing secrets](/components/saas/clusters/manage-secrets.md) to learn more.
+For more information, see [managing secrets](/components/saas/clusters/manage-secrets.md).
 :::
 
 <OutboundConnectorBasics />
@@ -35,14 +35,14 @@ Twilio supports two authentication methods: an account SID with an auth token, o
 
 In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the authentication details on each element. When you select a credential, the other authentication properties are hidden and not required. A Twilio credential can hold an account SID and auth token, or an API key and secret. For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
 
-| Property                  | Type          | Required                                                          | Description                                                                                  | Example |
-| :------------------------ | :------------ | :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------- | :------ |
-| Authentication credential | Configuration | No                                                                | A reusable Twilio credential. Leave it empty to configure the authentication on the element. |         |
-| Authentication type       | Dropdown      | Yes                                                               | The authentication method: **Account SID and Auth token** or **API key and secret**.         |         |
-| Account SID               | String        | Yes                                                               | Your Twilio account SID. It's required for both authentication types.                        |         |
-| Authentication token      | String        | Yes, if **Authentication type** is **Account SID and Auth token** | Your Twilio auth token. Use a secret to store this value securely.                           |         |
-| API key                   | String        | Yes, if **Authentication type** is **API key and secret**         | Your Twilio API key.                                                                         |         |
-| API secret                | String        | Yes, if **Authentication type** is **API key and secret**         | Your Twilio API secret. Use a secret to store this value securely.                           |         |
+| Property                  | Type          | Required                                                                                                           | Description                                                                                  | Example |
+| :------------------------ | :------------ | :----------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------- | :------ |
+| Authentication credential | Configuration | No                                                                                                                 | A reusable Twilio credential. Leave it empty to configure the authentication on the element. |         |
+| Authentication type       | Dropdown      | Yes, if no **Authentication credential** is selected                                                               | The authentication method: **Account SID and Auth token** or **API key and secret**.         |         |
+| Account SID               | String        | Yes, if no **Authentication credential** is selected                                                               | Your Twilio account SID. It's required for both authentication types.                        |         |
+| Authentication token      | String        | Yes, if no **Authentication credential** is selected and **Authentication type** is **Account SID and Auth token** | Your Twilio auth token. Use a secret to store this value securely.                           |         |
+| API key                   | String        | Yes, if no **Authentication credential** is selected and **Authentication type** is **API key and secret**         | Your Twilio API key.                                                                         |         |
+| API secret                | String        | Yes, if no **Authentication credential** is selected and **Authentication type** is **API key and secret**         | Your Twilio API secret. Use a secret to store this value securely.                           |         |
 
 ### Connection
 

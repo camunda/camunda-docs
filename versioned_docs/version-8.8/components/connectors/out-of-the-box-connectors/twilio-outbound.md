@@ -21,7 +21,7 @@ To use the **Twilio connector**, create a Twilio account and get either an accou
 
 :::note
 Use Camunda secrets to avoid exposing your Twilio credentials as plain text.
-Refer to our documentation on [managing secrets](/components/console/manage-clusters/manage-secrets.md) to learn more.
+For more information, see [managing secrets](/components/console/manage-clusters/manage-secrets.md).
 :::
 
 ## Create a Twilio connector task

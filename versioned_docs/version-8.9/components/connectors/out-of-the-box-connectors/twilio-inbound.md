@@ -41,7 +41,7 @@ Use Camunda secrets to store your credentials securely. Refer to the [Camunda se
 
 | Property  | Type   | Required | Description                                                                                                                                                                                                                       | Example                                |
 | :-------- | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------- |
-| Condition | String | No       | A FEEL condition that defines when an event triggers the connector. Leave it empty to trigger the connector for every event. Learn more about [activation conditions](/components/connectors/use-connectors/index.md#activation). | `=(request.body.SmsStatus="received")` |
+| Condition | String | No       | A FEEL condition that defines when an event triggers the connector. Leave it empty to trigger the connector for every event. For details, see [activation conditions](/components/connectors/use-connectors/index.md#activation). | `=(request.body.SmsStatus="received")` |
 
 For example, when Twilio triggers the webhook with the body `{"SmsStatus": "received", "Body": "Hello world"}`, the condition `=(request.body.SmsStatus="received")` triggers the connector only for received messages.
 
@@ -54,14 +54,14 @@ The **Correlation** section configures message correlation. It isn't available f
 | Correlation required      | Dropdown | Yes      | Whether correlation is required: **Correlation not required** or **Correlation required**. Only shown for the **Message Start Event**, where it is needed for event-based sub-processes. The default is **Correlation not required**.                                                                                      |                      |
 | Correlation key (process) | String   | Yes      | A FEEL expression that defines the correlation key of the subscription. It corresponds to the **Correlation key** of a regular message catch event. For the **Message Start Event**, it is required only if **Correlation required** is **Correlation required**.                                                          | `=myCorrelationKey`  |
 | Correlation key (payload) | String   | Yes      | A FEEL expression that extracts the correlation key from the incoming message. For the **Message Start Event**, it is required only if **Correlation required** is **Correlation required**.                                                                                                                               | `=request.body.Body` |
-| Message ID expression     | String   | No       | A FEEL expression that extracts the message ID from the incoming message. The message ID is a unique identifier that Zeebe uses for message correlation and deduplication. In most cases, you don't need to set it. Learn more about [message correlation](/components/concepts/messages.md#message-correlation-overview). |                      |
+| Message ID expression     | String   | No       | A FEEL expression that extracts the message ID from the incoming message. The message ID is a unique identifier that Zeebe uses for message correlation and deduplication. In most cases, you don't need to set it. For details, see [message correlation](/components/concepts/messages.md#message-correlation-overview). |                      |
 
 For example, if your process defines the correlation key in the `myCorrelationKey` process variable, and you want to correlate by the `Body` property of a request body such as `{"Body": "Continue process", "SmsStatus": "received"}`, set the following values:
 
 - **Correlation key (process)**: `=myCorrelationKey`
 - **Correlation key (payload)**: `=request.body.Body`
 
-Learn more about correlation keys in the [messages guide](/components/concepts/messages.md) and in [correlation](/components/connectors/use-connectors/index.md#correlation).
+For more information about correlation keys, see the [messages guide](/components/concepts/messages.md) and [correlation](/components/connectors/use-connectors/index.md#correlation).
 
 ## Activate the connector
 
