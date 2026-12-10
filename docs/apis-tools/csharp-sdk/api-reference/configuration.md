@@ -76,10 +76,11 @@ public sealed class AuthConfig
 
 ### Properties
 
-| Property   | Type              | Description |
-| ---------- | ----------------- | ----------- |
-| `Strategy` | `AuthStrategy`    |             |
-| `Basic`    | `BasicAuthConfig` |             |
+| Property   | Type               | Description |
+| ---------- | ------------------ | ----------- |
+| `Strategy` | `AuthStrategy`     |             |
+| `Basic`    | `BasicAuthConfig`  |             |
+| `Bearer`   | `BearerAuthConfig` |             |
 
 ## AuthStrategy
 
@@ -89,11 +90,12 @@ Supported authentication strategies.
 public enum AuthStrategy
 ```
 
-| Value   | Description |
-| ------- | ----------- |
-| `None`  |             |
-| `OAuth` |             |
-| `Basic` |             |
+| Value    | Description                                                        |
+| -------- | ------------------------------------------------------------------ |
+| `None`   |                                                                    |
+| `OAuth`  |                                                                    |
+| `Basic`  |                                                                    |
+| `Bearer` | Static bearer token sent as `Authorization: Bearer ` (no refresh). |
 
 ## BasicAuthConfig
 
