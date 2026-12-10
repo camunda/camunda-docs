@@ -87,6 +87,8 @@ When the model receives the content of a document, the connector converts it as 
 | Image             | Yes       | Image files (MIME types matching `image/jpeg`, `image/png`, `image/gif`, or `image/webp`) are passed as base64 encoded content blocks.                                             |
 | Audio/video/other | No        | Audio and video files are not currently supported, and will result in an error if passed. All other unsupported file types not listed here will also result in an error if passed. |
 
+Amazon Bedrock also supports CSV, Word, Excel, HTML, and Markdown documents.
+
 The agent checks the file type only when the content reaches the model. A document of an unsupported type can still be passed to a tool by reference, because the tool receives the document itself and not its content.
 
 :::info
