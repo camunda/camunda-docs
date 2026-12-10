@@ -147,7 +147,7 @@ For a complete list of supported RDBMS versions, JDBC driver information (bundle
 
 Camunda applies the following rules to the Elasticsearch and OpenSearch versions it supports:
 
-- **Minimum version:** For each major version, the minimum supported minor version is the oldest minor version that the vendor still supports when the Camunda minor release is published. Elastic supports the two most recent minor versions of its latest major version. Camunda doesn't support a major version whose vendor support ends shortly after the Camunda minor release is published, as with Elasticsearch 8 in 8.11.
+- **Minimum version:** For each major version, the minimum supported minor version is the oldest minor version that the vendor still supports when the Camunda minor release is published. Elastic supports the two most recent minor versions of its latest major version. Camunda doesn't support a major version whose vendor support ends shortly after the Camunda minor release is published. For example, Camunda 8.11 drops Elasticsearch 8.
 - **Long-term support versions:** Camunda can support an OpenSearch long-term support (LTS) release that is older than the minimum version of its major version. The [OpenSearch project designates](https://opensearch.org/blog/bridging-the-gap-recapping-the-launch-of-opensearch-long-term-support-lts/) 2.19 and 3.6 as LTS releases. The supported versions of each Camunda release are listed in [component requirements](#component-requirements).
 - **Managed services:** If a managed service, such as Amazon OpenSearch Service, doesn't offer a version, Camunda sets a separate minimum version for that service.
 
