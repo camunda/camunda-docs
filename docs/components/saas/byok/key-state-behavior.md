@@ -141,7 +141,7 @@ The key must be enabled, symmetric, and below its quota for grants. The **Detail
 2. Make sure the key is a symmetric key for encryption and decryption. In the AWS KMS console, the key type is **Symmetric** and the key usage is **Encrypt and decrypt**.
 3. Make sure the key has not reached its AWS KMS quota for grants. To see who holds the grants, run `aws kms list-grants --key-id <key ARN>`. If most of them belong to your own principals, retire the grants that you do not need, or use a separate key for Camunda. If most of them belong to the tenant role or other Camunda principals, contact Camunda support.
 
-A disabled key can show this status or **Your key is disabled**. In both cases, enable the key.
+If the **Details** line says that the key is disabled or not in a usable state, follow [Your key is disabled](#key-not-enabled). After Camunda checks the key again, the status changes to **Your key is disabled**.
 
 ### Your key is disabled {#key-not-enabled}
 
