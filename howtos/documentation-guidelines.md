@@ -139,7 +139,7 @@ Keep the following guidelines in mind when creating Zeebe diagrams:
 
 **Operate**
 
-Operate screenshots are generated from the orchestration cluster webapp. Find the [automation code here](https://github.com/camunda/camunda/tree/main/webapp/client/apps/orchestration-cluster-webapp/test/docs-screenshots/operate). Each test file is named after a docs page and generates that page's images with the same file names as in the docs. The generated images are committed in a folder next to the test file. These test files must be adjusted to change screenshots.
+Operate screenshots are generated from the orchestration cluster webapp. Find the [automation code](https://github.com/camunda/camunda/tree/main/webapp/client/apps/orchestration-cluster-webapp/test/docs-screenshots/operate). Each test file is named after a docs page and generates that page's images with the same file names as in the docs. The generated images are committed in a folder next to the test file. To change a screenshot, adjust its test file.
 
 There is no GitHub Actions workflow. To regenerate the screenshots, make sure Docker is running, then:
 
