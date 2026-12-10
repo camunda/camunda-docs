@@ -31,7 +31,11 @@ The core configuration variables are as follows:
 
 ## Camunda Identity SDK configuration
 
-Use the following names and values for the Identity SDK to ensure proper authentication and authorization with Identity and the IdP for all components.
+Use the following names and values for the Identity SDK to configure how Management Identity authenticates with the identity provider.
+
+:::note
+These variables apply to Management Identity only. Other components, such as Web Modeler's REST API, don't read them. In Helm deployments, set the issuer values under `global.identity.auth` instead, because the chart passes them to each component.
+:::
 
 | Environment variable                 | Property                                | Description                                                                                                                                                                                                                                                                                                                                                         | Default value                                        |
 | :----------------------------------- | :-------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
