@@ -236,6 +236,8 @@ Every record for an array-based `Data` input contains all values in a single arr
 }
 ```
 
+## Troubleshooting
+
 <ErrorHandling />
 
 ### Headers must be defined when reading object rows
