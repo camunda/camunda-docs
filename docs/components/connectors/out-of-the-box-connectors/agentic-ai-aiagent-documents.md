@@ -171,13 +171,10 @@ A tool can receive a document the agent knows. To declare a document parameter, 
 fromAi(toolCall.report, "The report to upload.", "document")
 ```
 
-For example, a [REST connector](/components/connectors/protocol/rest.md#file-upload) tool can upload the document the agent selects. Set the `Content-Type` header to `multipart/form-data` and use the following request body:
+For example, an [Email connector](./email-outbound.md#send-email) tool can attach the document the agent selects to an email. Select a Camunda document as the source of the **Attachment** field and use the following expression:
 
 ```feel
-={
-  file: fromAi(toolCall.document, "The document to upload.", "document"),
-  label: "from-agent"
-}
+=fromAi(toolCall.attachment, "The document to attach to the email.", "document")
 ```
 
 ### What the model passes and what the tool receives
@@ -224,7 +221,6 @@ When the model passes anything other than the reference of a known document, the
 
 | What the model passed                                     | Message the model receives                                                                                                                                                                                                                   |
 | :-------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A made-up reference before any document is known          | `Parameter 'docs[1]' takes a document, but no document is known yet. Pass a handle after a tool result or the user message gave you one.`                                                                                                    |
 | A reference with an id the agent doesn't know             | `Parameter 'docs[1]' has the id 'doc_000000000000', but the conversation has no document with this id. Pass the handle of a document from the conversation: a JSON object such as {"type":"camunda.agenticai.documentHandle","id":"doc_…"}.` |
 | A bare id, other text, or a number instead of a reference | `Parameter 'docs[1]' must be the handle of a document from the conversation: a JSON object such as {"type":"camunda.agenticai.documentHandle","id":"doc_…"}.`                                                                                |
 | A value of the wrong structure around the document        | `Parameter 'message' must be an object.` or `Parameter 'message.attachments' must be an array.`                                                                                                                                              |
