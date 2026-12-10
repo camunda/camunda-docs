@@ -120,6 +120,22 @@ def readme_basic_auth() -> None:
     # endregion ReadmeBasicAuth
 
 
+def readme_bearer_auth() -> None:
+    # region ReadmeBearerAuth
+    import os
+
+    from camunda_orchestration_sdk import CamundaClient
+
+    client = CamundaClient(
+        configuration={
+            "CAMUNDA_REST_ADDRESS": "http://nano.example:8080/v2",
+            "CAMUNDA_AUTH_STRATEGY": "BEARER",
+            "CAMUNDA_BEARER_TOKEN": os.environ["NANOBPM_API_TOKEN"],
+        }
+    )
+    # endregion ReadmeBearerAuth
+
+
 # ---------- Deploying Resources ----------
 
 
@@ -439,6 +455,23 @@ async def readme_job_corrections_denied() -> None:
             ),
         )
     # endregion ReadmeJobCorrectionsDenied
+
+
+async def readme_job_completion_business_id() -> None:
+    # region ReadmeJobCompletionRequest
+    from camunda_orchestration_sdk import BusinessId, ConnectedJobContext
+    from camunda_orchestration_sdk.models import (
+        JobCompletionRequest,
+        JobCompletionRequestVariables,
+    )
+
+    async def create_order(job: ConnectedJobContext) -> JobCompletionRequest:
+        order_id = "order-42"
+        return JobCompletionRequest(
+            variables=JobCompletionRequestVariables.from_dict({"orderId": order_id}),
+            business_id=BusinessId(order_id),
+        )
+    # endregion ReadmeJobCompletionRequest
 
 
 # ---------- Job Logger ----------

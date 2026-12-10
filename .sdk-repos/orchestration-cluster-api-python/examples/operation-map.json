@@ -1217,6 +1217,13 @@
       "label": "Search batch operations"
     }
   ],
+  "search_cases": [
+    {
+      "file": "case.py",
+      "region": "SearchCases",
+      "label": "Search cases"
+    }
+  ],
   "search_clients_for_group": [
     {
       "file": "group.py",

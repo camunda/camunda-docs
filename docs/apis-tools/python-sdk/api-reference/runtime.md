@@ -142,6 +142,30 @@ def get_headers()
 - **Return type:**
   _Mapping_[str, str]
 
+## BearerTokenAuthProvider
+
+```python
+class BearerTokenAuthProvider(, token)
+```
+
+Bases: `object`
+
+Static bearer token auth provider (`Authorization: Bearer <token>`).
+
+The token is sent unchanged on every request; there is no refresh.
+
+- **Parameters:**
+  **token** (_str_)
+
+### get_headers()
+
+```python
+def get_headers()
+```
+
+- **Return type:**
+  _Mapping_[str, str]
+
 ## NullAuthProvider
 
 ```python
@@ -926,6 +950,13 @@ exceptions.
 - **Return type:**
   None
 
+### _property_ active_jobs _: int_
+
+activated jobs not yet settled.
+
+- **Type:**
+  Activation slots held
+
 ### close()
 
 ```python
@@ -1235,7 +1266,7 @@ Bases: `TypedDict`
 ### CAMUNDA_AUTH_STRATEGY
 
 ```python
-CAMUNDA_AUTH_STRATEGY: Literal['NONE', 'OAUTH', 'BASIC']
+CAMUNDA_AUTH_STRATEGY: Literal['NONE', 'OAUTH', 'BASIC', 'BEARER']
 ```
 
 ### CAMUNDA_BASIC_AUTH_PASSWORD
@@ -1248,6 +1279,12 @@ CAMUNDA_BASIC_AUTH_PASSWORD: str
 
 ```python
 CAMUNDA_BASIC_AUTH_USERNAME: str
+```
+
+### CAMUNDA_BEARER_TOKEN
+
+```python
+CAMUNDA_BEARER_TOKEN: str
 ```
 
 ### CAMUNDA_CLIENT_AUTH_CLIENTID
@@ -1445,7 +1482,7 @@ ZEEBE_REST_ADDRESS: str
 ## CamundaSdkConfiguration
 
 ```python
-class CamundaSdkConfiguration(, ZEEBE_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS_EXACT=False, CAMUNDA_TOKEN_AUDIENCE='zeebe.camunda.io', CAMUNDA_OAUTH_URL='https://login.cloud.camunda.io/oauth/token', CAMUNDA_CLIENT_ID=None, CAMUNDA_CLIENT_SECRET=None, CAMUNDA_CLIENT_AUTH_CLIENTID=None, CAMUNDA_CLIENT_AUTH_CLIENTSECRET=None, CAMUNDA_AUTH_STRATEGY='NONE', CAMUNDA_BASIC_AUTH_USERNAME=None, CAMUNDA_BASIC_AUTH_PASSWORD=None, CAMUNDA_SDK_LOG_LEVEL='error', CAMUNDA_TOKEN_CACHE_DIR=None, CAMUNDA_TOKEN_DISK_CACHE_DISABLE=False, CAMUNDA_SDK_BACKPRESSURE_PROFILE='BALANCED', CAMUNDA_TENANT_ID=None, CAMUNDA_TENANT_IDS=None, CAMUNDA_WORKER_TIMEOUT=None, CAMUNDA_WORKER_MAX_CONCURRENT_JOBS=None, CAMUNDA_WORKER_REQUEST_TIMEOUT=None, CAMUNDA_WORKER_NAME=None, CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS=None, CAMUNDA_JOB_COMMAND_RETRY_UNFENCED=None, CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS=None, CAMUNDA_HTTP_MAX_CONNECTIONS=None, CAMUNDA_USER_AGENT=None, CAMUNDA_MTLS_CERT_PATH=None, CAMUNDA_MTLS_KEY_PATH=None, CAMUNDA_MTLS_CA_PATH=None, CAMUNDA_MTLS_CERT=None, CAMUNDA_MTLS_KEY=None, CAMUNDA_MTLS_CA=None, CAMUNDA_MTLS_KEY_PASSPHRASE=None)
+class CamundaSdkConfiguration(, ZEEBE_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS_EXACT=False, CAMUNDA_TOKEN_AUDIENCE='zeebe.camunda.io', CAMUNDA_OAUTH_URL='https://login.cloud.camunda.io/oauth/token', CAMUNDA_CLIENT_ID=None, CAMUNDA_CLIENT_SECRET=None, CAMUNDA_CLIENT_AUTH_CLIENTID=None, CAMUNDA_CLIENT_AUTH_CLIENTSECRET=None, CAMUNDA_AUTH_STRATEGY='NONE', CAMUNDA_BASIC_AUTH_USERNAME=None, CAMUNDA_BASIC_AUTH_PASSWORD=None, CAMUNDA_BEARER_TOKEN=None, CAMUNDA_SDK_LOG_LEVEL='error', CAMUNDA_TOKEN_CACHE_DIR=None, CAMUNDA_TOKEN_DISK_CACHE_DISABLE=False, CAMUNDA_SDK_BACKPRESSURE_PROFILE='BALANCED', CAMUNDA_TENANT_ID=None, CAMUNDA_TENANT_IDS=None, CAMUNDA_WORKER_TIMEOUT=None, CAMUNDA_WORKER_MAX_CONCURRENT_JOBS=None, CAMUNDA_WORKER_REQUEST_TIMEOUT=None, CAMUNDA_WORKER_NAME=None, CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS=None, CAMUNDA_JOB_COMMAND_RETRY_UNFENCED=None, CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS=None, CAMUNDA_HTTP_MAX_CONNECTIONS=None, CAMUNDA_USER_AGENT=None, CAMUNDA_MTLS_CERT_PATH=None, CAMUNDA_MTLS_KEY_PATH=None, CAMUNDA_MTLS_CA_PATH=None, CAMUNDA_MTLS_CERT=None, CAMUNDA_MTLS_KEY=None, CAMUNDA_MTLS_CA=None, CAMUNDA_MTLS_KEY_PASSPHRASE=None)
 ```
 
 Bases: `BaseModel`
@@ -1463,9 +1500,10 @@ Bases: `BaseModel`
 | `CAMUNDA_CLIENT_SECRET`                     | `str` \| `None`                                                                |             |
 | `CAMUNDA_CLIENT_AUTH_CLIENTID`              | `str` \| `None`                                                                |             |
 | `CAMUNDA_CLIENT_AUTH_CLIENTSECRET`          | `str` \| `None`                                                                |             |
-| `CAMUNDA_AUTH_STRATEGY`                     | Literal [ 'NONE' , 'OAUTH' , 'BASIC' ]                                         |             |
+| `CAMUNDA_AUTH_STRATEGY`                     | Literal [ 'NONE' , 'OAUTH' , 'BASIC' , 'BEARER' ]                              |             |
 | `CAMUNDA_BASIC_AUTH_USERNAME`               | `str` \| `None`                                                                |             |
 | `CAMUNDA_BASIC_AUTH_PASSWORD`               | `str` \| `None`                                                                |             |
+| `CAMUNDA_BEARER_TOKEN`                      | `str` \| `None`                                                                |             |
 | `CAMUNDA_SDK_LOG_LEVEL`                     | Literal [ 'silent' , 'error' , 'warn' , 'info' , 'debug' , 'trace' , 'silly' ] |             |
 | `CAMUNDA_TOKEN_CACHE_DIR`                   | `str` \| `None`                                                                |             |
 | `CAMUNDA_TOKEN_DISK_CACHE_DISABLE`          | `bool`                                                                         |             |
@@ -1505,6 +1543,12 @@ CAMUNDA_BASIC_AUTH_PASSWORD: str | None
 
 ```python
 CAMUNDA_BASIC_AUTH_USERNAME: str | None
+```
+
+### CAMUNDA_BEARER_TOKEN
+
+```python
+CAMUNDA_BEARER_TOKEN: str | None
 ```
 
 ### CAMUNDA_CLIENT_AUTH_CLIENTID
@@ -1769,7 +1813,7 @@ explicit: [CamundaSdkConfigPartial](#camundasdkconfigpartial) | None
 ### SECRET_CONFIG_KEYS
 
 ```python
-SECRET_CONFIG_KEYS: frozenset[str]* *= frozenset({'CAMUNDA_BASIC_AUTH_PASSWORD', 'CAMUNDA_CLIENT_AUTH_CLIENTSECRET', 'CAMUNDA_CLIENT_SECRET', 'CAMUNDA_MTLS_KEY', 'CAMUNDA_MTLS_KEY_PASSPHRASE'})
+SECRET_CONFIG_KEYS: frozenset[str]* *= frozenset({'CAMUNDA_BASIC_AUTH_PASSWORD', 'CAMUNDA_BEARER_TOKEN', 'CAMUNDA_CLIENT_AUTH_CLIENTSECRET', 'CAMUNDA_CLIENT_SECRET', 'CAMUNDA_MTLS_KEY', 'CAMUNDA_MTLS_KEY_PASSPHRASE'})
 ```
 
 Configuration keys whose value is a credential. Configuration errors fire at client

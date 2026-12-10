@@ -7405,7 +7405,7 @@ def list_secrets_example() -> None:
 async def lookup_user_task(user_task_key, *, data=<camunda_orchestration_sdk.types.Unset object>, **kwargs)
 ```
 
-Look up an active user task (alpha)
+Look up an active user task
 
 > Returns an active user task together with the variables visible to it, read from the
 > engine’s state instead of secondary storage. The task and its variables are read at the
@@ -7425,9 +7425,6 @@ Look up an active user task (alpha)
 > instance is banned: an instance that hit an unrecoverable error and can only be canceled.
 >
 > Each lookup is processed by the engine. Use it when a task is opened, not for polling.
->
-> This endpoint is an alpha feature and may be subject to change
-> in future releases.
 
 **Parameters:**
 
@@ -8907,6 +8904,60 @@ def search_batch_operations_example() -> None:
     if not isinstance(result.items, Unset):
         for op in result.items:
             print(f"Batch operation: {op.batch_operation_key}")
+```
+
+### search_cases()
+
+```python
+async def search_cases(*, data=<camunda_orchestration_sdk.types.Unset object>, consistency=None, **kwargs)
+```
+
+Search cases
+
+> Search for cases based on given criteria. Each case is returned with its stages.
+
+**Parameters:**
+
+| Parameter     | Type                           | Description          |
+| ------------- | ------------------------------ | -------------------- |
+| `data`        | `CaseSearchQuery` \| `Unset`   | Case search request. |
+| `consistency` | `ConsistencyOptions` \| `None` |                      |
+| `kwargs`      | `Any`                          |                      |
+
+- **Raises:**
+  - **errors.BadRequestError** – If the response status code is 400. The provided data is not valid.
+  - **errors.UnauthorizedError** – If the response status code is 401. The request lacks valid authentication credentials.
+  - **errors.ForbiddenError** – If the response status code is 403. Forbidden. The request is not allowed.
+  - **errors.InternalServerErrorError** – If the response status code is 500. An internal error occurred while processing the request.
+  - **errors.UnexpectedStatus** – If the response status code is not documented.
+  - **httpx.TimeoutException** – If the request takes longer than Client.timeout.
+- **Returns:**
+  CaseSearchQueryResult
+- **Return type:**
+  CaseSearchQueryResult
+
+#### Examples
+
+**Search cases:**
+
+```python
+def search_cases_example() -> None:
+    client = CamundaClient()
+
+    result = client.search_cases(
+        data=CaseSearchQuery(
+            filter_=CaseSearchQueryFilter(
+                process_definition_id="customer-onboarding",
+            ),
+            page=LimitBasedPagination(limit=10),
+        )
+    )
+
+    for case in result.items:
+        print(f"{case.case_key}: {case.title} ({case.state})")
+        for stage in case.stages:
+            print(f"  Stage {stage.element_id}: {stage.state}")
+    print(f"Total: {result.page.total_items}")
 ```
 
 ### search_clients_for_group()
@@ -11488,7 +11539,8 @@ Take a runtime backup
 >
 > The backupId must be omitted if continuous backups and/or a backup or checkpoint
 > schedule is enabled for the physical tenant, as the id is generated automatically.
-> Otherwise, backupId is required.
+> Otherwise, backupId is required. Physical tenants with an Elasticsearch or OpenSearch
+> secondary storage always require a backupId, even with continuous backups enabled.
 
 **Parameters:**
 
@@ -11547,10 +11599,12 @@ Take a runtime backup on one or every physical tenant
 >
 > Every targeted physical tenant must be in the same backup-id mode. backupId must be omitted when
 > every targeted tenant generates its own ids (because continuous backups and/or a backup or
-> checkpoint schedule is enabled for it), and is required when none of them does. A cluster whose
-> targeted tenants mix the two modes is rejected with 400 and has to be driven one tenant at a time
-> through POST /v2/backups/runtime. In generated-id mode each tenant generates its own id, so the
-> response reports an id per physical tenant rather than one for the cluster.
+> checkpoint schedule is enabled for it), and is required when none of them does. Tenants with an
+> Elasticsearch or OpenSearch secondary storage never generate their own ids, even with continuous
+> backups enabled. A cluster whose targeted tenants mix the two modes is rejected with 400 and has to
+> be driven one tenant at a time through POST /v2/backups/runtime. In generated-id mode each tenant
+> generates its own id, so the response reports an id per physical tenant rather than one for the
+> cluster.
 >
 > The trigger is all-or-error, and never silent about a partial trigger: if any targeted tenant cannot
 > be triggered the response carries an error status, but its body still lists every targeted tenant —
