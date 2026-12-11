@@ -29,7 +29,8 @@ AI agents now work with documents by reference. Instead of reading every documen
 
 - Tools can take documents as parameters with the new `fromAi` type `document`. The model selects a document it knows, and the tool receives the Camunda document.
 - Agents can return documents with their final response. The process reads them from `responseDocuments`.
-- The new **Documents** group of the AI Agent Sub-process and AI Agent Task element templates controls document references and how documents of the user prompt are delivered to the model.
+- The new **Document delivery** field in the **User prompt** group of the AI Agent Sub-process and AI Agent Task element templates controls how documents of the user prompt are delivered to the model.
+- Updating an element to the new element template version turns document references on for new agent instances. Running agent instances keep their behavior.
 
 <p class="link-arrow">[AI Agent document support](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents.md)</p>
 

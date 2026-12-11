@@ -67,6 +67,6 @@ AI agents can now orchestrate documents without reading them. The model sees a s
 
 - Pass documents to tools with the new `fromAi` type `document`. For example, an agent can hand a large CSV export to a processing tool without loading it into its context window.
 - Return documents with the final response of the agent, such as a chart the agent created, and read them in your process from `responseDocuments`.
-- Choose per agent if the model gets document references or the full content, and how documents of the user prompt are delivered.
+- Choose per agent if the documents of the user prompt reach the model as references or with their full content.
 
 <p class="link-arrow">[How documents flow through an AI agent](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents.md#how-documents-flow)</p>

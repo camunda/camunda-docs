@@ -8,7 +8,6 @@ description: AI agent connector implementation based on service tasks.
 import ConfigurationSystemPrompt from './agentic-ai/aiagent/configuration/\_system-prompt.md';
 import ConfigurationUserPrompt from './agentic-ai/aiagent/configuration/\_user-prompt.md';
 import ConfigurationToolsTask from './agentic-ai/aiagent/configuration/\_tools-task.md';
-import ConfigurationDocuments from './agentic-ai/aiagent/configuration/\_documents.md';
 import ConfigurationMemoryTask from './agentic-ai/aiagent/configuration/\_memory-task.md';
 import ConfigurationLimits from './agentic-ai/aiagent/configuration/\_limits.md';
 import ConfigurationResponse from './agentic-ai/aiagent/configuration/\_response.md';
@@ -65,7 +64,6 @@ Select the LLM model **Provider** and **Model**. See [model providers](./agentic
 <ConfigurationSystemPrompt />
 <ConfigurationUserPrompt />
 <ConfigurationToolsTask />
-<ConfigurationDocuments />
 <ConfigurationMemoryTask />
 <ConfigurationLimits />
 <ConfigurationResponse />
