@@ -112,6 +112,19 @@ Bases: `str`
 - **Return type:**
   [BusinessId](#businessid)
 
+## CaseKey
+
+```python
+class CaseKey(value)
+```
+
+Bases: `str`
+
+- **Parameters:**
+  **value** (_str_)
+- **Return type:**
+  [CaseKey](#casekey)
+
 ## ClientId
 
 ```python
