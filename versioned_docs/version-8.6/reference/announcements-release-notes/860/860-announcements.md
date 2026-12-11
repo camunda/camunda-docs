@@ -78,8 +78,30 @@ The following key changes were also released as part of an 8.6.x patch release.
 
 | Patch release                                                             | Artifact | Type            | Key change                                                                                 |
 | :------------------------------------------------------------------------ | :------- | :-------------- | :----------------------------------------------------------------------------------------- |
+| [8.6.45](https://github.com/camunda/camunda/releases/tag/8.6.45)          | Core     | Breaking change | [Operate and Tasklist V1 OpenAPI documents corrected](#v1-openapi-documents-corrected)     |
 | [8.6.44](https://github.com/camunda/camunda/releases/tag/8.6.44)          | Core     | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored) |
 | [8.6.31](https://github.com/camunda/camunda/releases/tag/8.6.31-optimize) | Optimize | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored) |
+
+### Operate and Tasklist V1 OpenAPI documents corrected {#v1-openapi-documents-corrected}
+
+Starting with 8.6.45, the Operate V1 and Tasklist V1 OpenAPI documents describe these APIs correctly again.
+
+Because of a dependency version mismatch, Camunda 8.6.37 to 8.6.44 published incorrect documents at `/v3/api-docs/Operate-v1` and `/v3/api-docs/Tasklist-v1`. The corrected documents match the ones published up to 8.6.36. The APIs themselves don't change: they accept the same requests and return the same responses as before.
+
+| Document element                                                                     | Incorrect documents (8.6.37 to 8.6.44)          | Corrected documents                           |
+| :----------------------------------------------------------------------------------- | :---------------------------------------------- | :-------------------------------------------- |
+| Operate V1 `key` path parameters, for example in `GET /v1/process-instances/{key}`   | `string`                                        | `integer` (`int64`)                           |
+| Operate V1 search request bodies, for example in `POST /v1/process-instances/search` | `string`                                        | Typed schemas, such as `QueryProcessInstance` |
+| `version` parameter of the Tasklist V1 `GET /v1/forms/{formId}` endpoint             | `string`                                        | `integer` (`int64`)                           |
+| `204 No Content` response of `POST /v1/tasks/{taskId}/variables`                     | `string` schema                                 | No schema                                     |
+| Default values                                                                       | Placeholders, such as `"##default"` and `false` | No placeholders                               |
+
+You're affected if you use these documents to:
+
+- Generate API clients. Regenerate your clients after you update, and adjust your code: pass keys as numbers (for example `Long`), and build search requests with the generated query classes.
+- Validate requests or responses, run contract tests, or import the APIs into an API gateway. Use the documents of the updated version.
+
+If you only call the APIs, no action is required.
 
 ### Schema location hints in BPMN and DMN models are ignored {#schema-location-hints-ignored}
 
