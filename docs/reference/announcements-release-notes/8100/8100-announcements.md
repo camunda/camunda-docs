@@ -623,6 +623,48 @@ Suspend and resume now apply the `parentProcessInstanceKey` filter as given. Can
 
 <div className="release-announcement-row">
 <div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Known issue</span>
+</div>
+<div className="release-announcement-content">
+
+#### Some outbound connector templates drop the configured document {#connector-templates-drop-document}
+
+Some outbound connector element templates drop the document assigned to a document field when that field is nested under another field. This happens when you use the engine's default input mapping configuration.
+
+The connector runs without the document:
+
+- Slack, Microsoft Teams, and Email send the message without the attachment, and no incident is raised.
+- Amazon S3 raises an incident with the error `action.document: must not be null`.
+
+You're affected if you run Camunda 8.10 or an 8.11 alpha with the default engine configuration, and a process uses one of the affected template versions below. All document sources are affected, both a single document (Camunda document, inline content, or URL) and the **Multiple documents** expression. Camunda 8.9 and earlier aren't affected, since these template versions require Camunda 8.10 or later.
+
+| Connector            | Affected template versions | Fixed template version |
+| :------------------- | :------------------------- | :--------------------- |
+| Amazon Bedrock       | 7, 8                       | 9                      |
+| Amazon S3            | 7, 8                       | 9                      |
+| Amazon Textract      | 7, 8                       | 9                      |
+| Azure Blob Storage   | 6, 7                       | 8                      |
+| Box                  | 6, 7                       | 8                      |
+| Email                | 7, 8                       | 9                      |
+| Google Cloud Storage | 5, 6                       | 7                      |
+| Google Drive         | 9, 10                      | 11                     |
+| Microsoft Teams      | 9, 10                      | 11                     |
+| Slack                | 12, 13                     | 14                     |
+
+**Action:** There's no reliable workaround in the affected template versions. When the fixed template version is available in Modeler:
+
+1. [Update](/components/hub/workspace/modeler/element-templates/using-templates.md#updating-templates) each affected task to the fixed template version.
+2. Redeploy the process.
+
+Process instances that are already running keep the previous behavior. Only instances of the redeployed process receive the document.
+
+<p className="link-arrow">[GitHub issue #10618](https://github.com/camunda/connectors/issues/10618)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
 <span className="badge badge--breaking-change">Breaking change</span>
 </div>
 <div className="release-announcement-content">
