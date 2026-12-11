@@ -47,7 +47,37 @@ A well-formed request that fails to resolve every reference still returns HTTP 2
 
 Unauthorized references are omitted from the response rather than causing the request to fail.
 
-The request body is optional and can be empty. The endpoint does not currently support filtering or pagination. Pagination is marked in the OpenAPI specification as a pre-GA follow-up.
+The request body is optional and can be empty. The endpoint does not currently support pagination. Pagination is marked in the OpenAPI specification as a pre-GA follow-up.
+
+### Filter by status
+
+Use `filter.status` to list only references in a given state, for example to find secrets that have expired or are about to stop resolving. Pass a single status, or an operator such as `$in`, `$neq`, or `$notIn`:
+
+```json
+{ "filter": { "status": "EXPIRED" } }
+```
+
+```json
+{ "filter": { "status": { "$in": ["DISABLED", "EXPIRED"] } } }
+```
+
+| Status           | Meaning                                                                      |
+| :--------------- | :--------------------------------------------------------------------------- |
+| `ACTIVE`         | The store doesn't report the secret as disabled, expired, or not yet active. |
+| `DISABLED`       | The secret is disabled in the store.                                         |
+| `EXPIRED`        | The secret's expiry date has passed.                                         |
+| `NOT_YET_ACTIVE` | The secret's activation date is in the future.                               |
+
+A secret that matches more than one state is reported once, in this order of precedence: `DISABLED`, `EXPIRED`, `NOT_YET_ACTIVE`. Secrets in any state other than `ACTIVE` are refused at resolution.
+
+Keep the following in mind when filtering:
+
+- Only the [Azure Key Vault store](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#azure-key-vault-store) reports secret states. Every other store reports all its secrets as `ACTIVE`, so a filter that excludes `ACTIVE` returns an empty list for them.
+- `ACTIVE` doesn't guarantee that a reference resolves. For example, a secret with an empty value is listed as `ACTIVE` but fails to resolve.
+- In the Azure Key Vault store's container mode, a disabled container secret lists no references at all, so a `DISABLED` filter returns an empty list. An empty result there doesn't mean that nothing is disabled. See [Azure secret state](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#azure-secret-state).
+- The filter only narrows the result. It never widens access, so the response still contains only references the caller holds `SECRET:READ` on.
+
+The status filter is available from Camunda 8.11. An older cluster rejects a request with a filter with `400 Bad Request`.
 
 ## Grant required permissions
 

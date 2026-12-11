@@ -296,6 +296,263 @@ Camunda performs the combined-length check only when `container-secret-id` is se
 
 In container-secret mode, the named secret's value must be a flat JSON object mapping each reference name to a JSON string value, for example `{"db-password": "s3cr3t"}`. Nested objects and arrays are not supported: if the value is not valid JSON, or is JSON but not an object, every reference fails to resolve and listing fails outright rather than returning an empty list. If a key is absent, or present with a JSON `null` value, only that one reference fails, as not found; if a key's value is present but not a string, only that one reference fails, as invalid.
 
+### Azure Key Vault store
+
+The Azure Key Vault store resolves `camunda.secrets.<name>` references from secrets in one Azure Key Vault. It's available only in Self-Managed.
+
+The store has no setting for a credential. It signs in with an Azure identity instead: a managed identity, AKS workload identity, or a service principal supplied through the standard `AZURE_*` environment variables. See [sign in to Azure Key Vault](#sign-in-to-azure-key-vault). Secrets are always read at their latest version, and pinning to a specific version isn't supported.
+
+<Tabs>
+  <TabItem value="secrets-azure-yaml" label="Application properties">
+
+| Property                                                       | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Default value | Overridable per Physical Tenant |
+| :------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------ | :------------------------------ |
+| `camunda.secrets.stores.azure.<id>.vault-url`                  | URL of the vault that holds the secrets, for example `https://my-vault.vault.azure.net`. Required. Must be an absolute `https://` URL with only a host and an optional port. Any host name is accepted, so private endpoints and sovereign clouds work.                                                                                                                                                                                                                                                                         | `-`           | Yes                             |
+| `camunda.secrets.stores.azure.<id>.path-prefix`                | Prefix prepended, with no separator inserted, to every reference name to form the Key Vault secret name. For example, the prefix `camunda-` and the reference `db-password` read the secret `camunda-db-password`. Also applies to `container-secret-id`. Key Vault secret names allow only `[0-9A-Za-z-]`, so use a prefix such as `camunda-` rather than `camunda/`. At most 126 characters. When omitted, references map to bare secret names. In one-by-one mode, this prefix also filters what `/v2/secrets/list` returns. | `-`           | Yes                             |
+| `camunda.secrets.stores.azure.<id>.container-secret-id`        | Switches the store to [container mode](#azure-container-mode): instead of one Key Vault secret per reference, every reference is a field of this one JSON secret, for example `app-config`. Must contain only `[0-9A-Za-z-]`, and `path-prefix` plus `container-secret-id` must not exceed 127 characters.                                                                                                                                                                                                                      | `-`           | Yes                             |
+| `camunda.secrets.stores.azure.<id>.managed-identity-client-id` | Client ID of the user-assigned managed identity to sign in with, for managed identity and workload identity. Set it per physical tenant to give each tenant its own identity. When omitted, the store uses the system-assigned identity or the identity the environment provides.                                                                                                                                                                                                                                               | `-`           | Yes                             |
+| `camunda.secrets.stores.azure.<id>.authority-host`             | Microsoft Entra authority host to sign in against, for sovereign clouds, for example `https://login.microsoftonline.us`. Must be an absolute `https://` URL with only a host and an optional port. Applies to service principal and workload identity sign-in. When omitted, the public cloud is used.                                                                                                                                                                                                                          | `-`           | Yes                             |
+| `camunda.secrets.stores.azure.<id>.max-retries`                | How many times a throttled or transient request to the vault is retried. Must not be negative.                                                                                                                                                                                                                                                                                                                                                                                                                                  | `3`           | Yes                             |
+| `camunda.secrets.stores.azure.<id>.call-timeout`               | Upper bound on one read of the vault, retries and sign-in included. Must be positive.                                                                                                                                                                                                                                                                                                                                                                                                                                           | `5s`          | Yes                             |
+| `camunda.secrets.stores.azure.<id>.attempt-timeout`            | Upper bound on a single HTTP attempt within a read, and on connecting to Microsoft Entra ID or the managed identity endpoint. Must be positive and not longer than `call-timeout`. When omitted, `2s`, or `call-timeout` if that is shorter.                                                                                                                                                                                                                                                                                    | `2s`          | Yes                             |
+
+  </TabItem>
+  <TabItem value="secrets-azure-env" label="Environment variables">
+
+| Property                                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Default value | Overridable per Physical Tenant |
+| :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------ | :------------------------------ |
+| `CAMUNDA_SECRETS_STORES_AZURE_<id>_VAULTURL`                | URL of the vault that holds the secrets, for example `https://my-vault.vault.azure.net`. Required. Must be an absolute `https://` URL with only a host and an optional port. Any host name is accepted, so private endpoints and sovereign clouds work.                                                                                                                                                                                                                                                                         | `-`           | Yes                             |
+| `CAMUNDA_SECRETS_STORES_AZURE_<id>_PATHPREFIX`              | Prefix prepended, with no separator inserted, to every reference name to form the Key Vault secret name. For example, the prefix `camunda-` and the reference `db-password` read the secret `camunda-db-password`. Also applies to `container-secret-id`. Key Vault secret names allow only `[0-9A-Za-z-]`, so use a prefix such as `camunda-` rather than `camunda/`. At most 126 characters. When omitted, references map to bare secret names. In one-by-one mode, this prefix also filters what `/v2/secrets/list` returns. | `-`           | Yes                             |
+| `CAMUNDA_SECRETS_STORES_AZURE_<id>_CONTAINERSECRETID`       | Switches the store to [container mode](#azure-container-mode): instead of one Key Vault secret per reference, every reference is a field of this one JSON secret, for example `app-config`. Must contain only `[0-9A-Za-z-]`, and `path-prefix` plus `container-secret-id` must not exceed 127 characters.                                                                                                                                                                                                                      | `-`           | Yes                             |
+| `CAMUNDA_SECRETS_STORES_AZURE_<id>_MANAGEDIDENTITYCLIENTID` | Client ID of the user-assigned managed identity to sign in with, for managed identity and workload identity. Set it per physical tenant to give each tenant its own identity. When omitted, the store uses the system-assigned identity or the identity the environment provides.                                                                                                                                                                                                                                               | `-`           | Yes                             |
+| `CAMUNDA_SECRETS_STORES_AZURE_<id>_AUTHORITYHOST`           | Microsoft Entra authority host to sign in against, for sovereign clouds, for example `https://login.microsoftonline.us`. Must be an absolute `https://` URL with only a host and an optional port. Applies to service principal and workload identity sign-in. When omitted, the public cloud is used.                                                                                                                                                                                                                          | `-`           | Yes                             |
+| `CAMUNDA_SECRETS_STORES_AZURE_<id>_MAXRETRIES`              | How many times a throttled or transient request to the vault is retried. Must not be negative.                                                                                                                                                                                                                                                                                                                                                                                                                                  | `3`           | Yes                             |
+| `CAMUNDA_SECRETS_STORES_AZURE_<id>_CALLTIMEOUT`             | Upper bound on one read of the vault, retries and sign-in included. Must be positive.                                                                                                                                                                                                                                                                                                                                                                                                                                           | `5s`          | Yes                             |
+| `CAMUNDA_SECRETS_STORES_AZURE_<id>_ATTEMPTTIMEOUT`          | Upper bound on a single HTTP attempt within a read, and on connecting to Microsoft Entra ID or the managed identity endpoint. Must be positive and not longer than `call-timeout`. When omitted, `2s`, or `call-timeout` if that is shorter.                                                                                                                                                                                                                                                                                    | `2s`          | Yes                             |
+
+  </TabItem>
+</Tabs>
+
+A missing `vault-url` or any setting that can never work refuses startup with a message naming the property, for example a URL that isn't `https://`, a `path-prefix` or `container-secret-id` with a character outside `[0-9A-Za-z-]`, a name longer than Key Vault allows, a negative `max-retries`, or an `attempt-timeout` longer than `call-timeout`. Camunda makes no call to Azure to validate these settings.
+
+For example, the following configuration reads the secret `camunda-db-password` for the reference `camunda.secrets.db-password`, and lets a second physical tenant sign in as its own user-assigned identity against its own vault:
+
+```yaml
+camunda:
+  secrets:
+    stores:
+      azure:
+        default:
+          vault-url: https://camunda-secrets.vault.azure.net
+          path-prefix: camunda-
+  physical-tenants:
+    riskprod:
+      secrets:
+        stores:
+          azure:
+            default:
+              vault-url: https://riskprod-secrets.vault.azure.net
+              managed-identity-client-id: 00000000-0000-0000-0000-000000000000
+```
+
+#### Sign in to Azure Key Vault
+
+The store signs in through Microsoft Entra ID with the first of these methods that's available in the environment, in this order:
+
+| Order | Method            | Used when                                                                                                                                                                                                                                                                          |
+| :---- | :---------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Service principal | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, and either `AZURE_CLIENT_SECRET` or `AZURE_CLIENT_CERTIFICATE_PATH` are set. `AZURE_USERNAME` and `AZURE_PASSWORD` are ignored, as they sign in as a person.                                                                                 |
+| 2     | Workload identity | `AZURE_TENANT_ID`, `AZURE_FEDERATED_TOKEN_FILE`, and a client ID (`managed-identity-client-id` or `AZURE_CLIENT_ID`) are set. AKS sets these in pods labeled `azure.workload.identity/use: "true"`. See [set up workload identity on AKS](#set-up-azure-workload-identity-on-aks). |
+| 3     | Managed identity  | Otherwise. Uses the VM's or pod's system-assigned identity, or the user-assigned identity named by `managed-identity-client-id`.                                                                                                                                                   |
+
+The store falls through to the next method only when a method isn't configured in the environment. A method that is configured but fails, such as a service principal with a wrong secret, fails sign-in instead of signing in as another identity. If a client secret or certificate path is set but `AZURE_TENANT_ID` or `AZURE_CLIENT_ID` is missing, the store logs a warning and ignores the service principal.
+
+The store doesn't use the `DefaultAzureCredential` developer logins: Azure CLI, Azure Developer CLI, Azure PowerShell, and IDE sign-ins are never tried. This prevents a cluster from silently signing in as the person logged in on its host. If none of the three methods is available, sign-in fails.
+
+A service principal is read from the process environment, so every physical tenant in the process shares it. To give each tenant its own identity, use workload identity or managed identity and set `managed-identity-client-id` per tenant.
+
+The identity needs to read the vault's secrets:
+
+| Mode                              | Azure RBAC role                                                  | Access policy secret permissions |
+| :-------------------------------- | :--------------------------------------------------------------- | :------------------------------- |
+| One-by-one (default)              | `Key Vault Secrets User` on the vault                            | `get` and `list`                 |
+| Container (`container-secret-id`) | `Key Vault Secrets User` on the vault or on the container secret | `get`                            |
+
+The store logs one INFO line naming the method when it first signs in, one WARN line naming the method and the reason when sign-in starts failing, and one INFO line when sign-in recovers. Every failed token request, including a background token refresh, increments the [`camunda.secret.store.signin.failures`](/self-managed/operational-guides/monitoring/metrics.md#secret-store-sign-in-metrics) counter. Alert on a sustained increase, as a failing refresh warns you before resolutions start failing. Logs and the metric never contain a token, client secret, or certificate.
+
+When the store is built, it checks once that it can reach the vault, sign in, and read what its mode needs: list the secrets in one-by-one mode, or read the container secret in container mode. The check waits at most `call-timeout`. It logs one INFO line on success or one WARN line naming the cause, such as a wrong vault URL, a firewall rule, or a missing role. The cluster starts either way, and the failure surfaces again on the first resolve or list request.
+
+#### Azure one-by-one mode
+
+By default, each reference is its own Key Vault secret, named `path-prefix` plus the reference name. Each resolved reference reads the latest version of its secret.
+
+| Behavior                   | Description                                                                                                                                                                                                                                                                                                          |
+| :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name mapping               | The name is passed as written, with no case change and no mapping of `_` to `-`. Key Vault names ignore case, so `camunda.secrets.DB-PASSWORD` and `` camunda.secrets.`db-password` `` read the same secret.                                                                                                         |
+| Key Vault naming limits    | Key Vault secret names allow only letters, digits, and hyphens, up to 127 characters including `path-prefix`. A reference such as `camunda.secrets.API_KEY` can't map to a Key Vault secret and fails as an invalid reference without calling the vault, with a hint to use [container mode](#azure-container-mode). |
+| Dashed names               | Key Vault names commonly contain hyphens. Backtick-escape such a name in a FEEL reference, for example `` camunda.secrets.`db-password` ``.                                                                                                                                                                          |
+| Empty values aren't found  | A secret with an empty value is reported as not found.                                                                                                                                                                                                                                                               |
+| Values pass through as set | A value is returned unchanged.                                                                                                                                                                                                                                                                                       |
+| Listing                    | `/v2/secrets/list` returns every secret whose name starts with `path-prefix`, matched case-insensitively, with the prefix stripped. Listing reads no secret values. Disabled, expired, and not-yet-active secrets are listed with their [status](#azure-secret-state).                                               |
+
+#### Azure container mode
+
+When you set `container-secret-id`, every reference is a top-level field of one Key Vault secret, named `path-prefix` plus `container-secret-id`. The secret's value must be a flat JSON object of string values, for example:
+
+```json
+{ "API_KEY": "<api-key>", "db-password": "<password>" }
+```
+
+```yaml
+camunda:
+  secrets:
+    stores:
+      azure:
+        default:
+          vault-url: https://camunda-secrets.vault.azure.net
+          container-secret-id: camunda-app-config
+```
+
+With this configuration, `camunda.secrets.API_KEY` resolves the `API_KEY` field of the `camunda-app-config` secret.
+
+Use container mode to:
+
+- **Reduce Key Vault calls and cost**: a single read of the container secret serves every reference in a resolution call, instead of one read per reference. Key Vault bills and throttles per operation.
+- **Work around Key Vault naming limits**: field names aren't limited by Key Vault's naming rules, so names with underscores, such as `API_KEY`, resolve.
+
+| Situation                                                           | Result                                                                                 |
+| :------------------------------------------------------------------ | :------------------------------------------------------------------------------------- |
+| The value is not valid JSON or not a JSON object                    | Every reference fails as an invalid reference, and listing fails as store unavailable. |
+| A field is missing or `null`                                        | Only that reference fails as not found.                                                |
+| A field's value is not a string                                     | Only that reference fails as an invalid reference.                                     |
+| The container secret is disabled, expired, not yet active, or empty | Every reference is refused as not found, as in one-by-one mode.                        |
+| The container secret is missing                                     | Every reference fails as not found, and listing fails as store unavailable.            |
+
+Listing reads the container secret once and returns its top-level field names. A disabled or empty container secret lists no fields. Error messages name the container secret, never its content.
+
+#### Azure secret state
+
+Key Vault treats a secret's enabled flag, expiry date, and activation date as informational. The store enforces them and refuses to resolve a secret that is:
+
+- **Disabled** in Key Vault.
+- **Expired**: its expiry date is at or before the current time.
+- **Not yet active**: its activation date is in the future.
+
+A refused secret fails as not found, and the store's log message names the reason. Dates are compared with the clock of the node reading the vault. A value that was cached before its secret expired or was disabled can still be served until the cache entry expires, at the latest after [`camunda.secrets.cache.ttl`](#secret-cache).
+
+`/v2/secrets/list` reports each secret's state, which you can filter with the [status filter](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-secrets.md#filter-by-status). The Azure Key Vault store is the only store that reports states. Listing and resolution apply the same rules, with these caveats:
+
+- `ACTIVE` means the store doesn't report the secret as disabled, expired, or not yet active. It doesn't guarantee that the value resolves: an empty value, or a container field that isn't a string, is listed as `ACTIVE` and still fails to resolve.
+- In container mode, Key Vault doesn't return a disabled secret's value, so a disabled container secret lists no fields at all, and a `DISABLED` filter returns an empty list. An empty result there doesn't mean that nothing is disabled.
+
+#### Azure errors and retries
+
+The store maps Key Vault's answers to the same error codes as every other store:
+
+| Key Vault answer                                                                                                                  | Result                                                                                                                                                                                                                    |
+| :-------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Secret not found, empty, disabled, expired, or not yet active                                                                     | Not found.                                                                                                                                                                                                                |
+| `403 Forbidden`                                                                                                                   | Access denied. The store logs one WARN line naming the role the identity may lack. In `/v2/secrets/resolve`, this is reported as `UNREADABLE`, since `ACCESS_DENIED` there always means the caller lacks `SECRET:REVEAL`. |
+| `400 Bad Request`, or a name Key Vault can't hold                                                                                 | Invalid reference.                                                                                                                                                                                                        |
+| A 403 from the vault's firewall or private endpoint rules, a failed sign-in, any other answer, or no answer within `call-timeout` | Store unavailable. The broker [retries the store with backoff](/components/concepts/secret-resolution-and-job-activation.md), and `/v2/secrets/resolve` and `/v2/secrets/list` fail the whole request.                    |
+
+Only transient failures are retried: throttling (`408`, `429`), server errors (`500`, `502`, `503`, `504`), network errors, and timeouts. They're retried at most `max-retries` times with a jittered backoff that honors `Retry-After`. The waits between retries must fit in half of `call-timeout`; otherwise, the vault's answer is reported instead of waited out. A rejected sign-in, and answers such as `403` or `404`, are never retried.
+
+Like every store, the Azure Key Vault store keeps resolved values out of Camunda's stored data: records, runtime state, exported records, and broker logs contain only the `camunda.secrets.<name>` placeholder, which is also what Operate shows. Error messages and logs never contain a secret value. A job worker receives resolved values in plaintext. Learn more about [what a job worker receives](/components/concepts/secret-resolution-and-job-activation.md#understand-what-a-job-worker-receives).
+
+#### Set up Azure workload identity on AKS
+
+This guide configures the Azure Key Vault store on Azure Kubernetes Service (AKS) with [Microsoft Entra Workload ID](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview), so no credential is stored in the cluster. The Orchestration Cluster's Kubernetes service account is federated with a user-assigned managed identity that can read the vault.
+
+Prerequisites:
+
+- An AKS cluster and the Azure CLI, signed in with permissions to update the cluster, create identities, and assign roles on the vault.
+- A Key Vault that uses Azure RBAC for its permission model.
+- The Camunda Helm chart, with `orchestration.secretStore` left unset.
+
+1. Set the variables used in the following steps:
+
+   ```bash
+   export RESOURCE_GROUP="<resource-group>"
+   export AKS_CLUSTER="<aks-cluster>"
+   export KEY_VAULT="<key-vault-name>"
+   export IDENTITY_NAME="camunda-secrets"
+   export NAMESPACE="camunda"
+   export SERVICE_ACCOUNT="camunda-orchestration"
+   ```
+
+1. Enable the OIDC issuer and workload identity on the cluster, and read the issuer URL:
+
+   ```bash
+   az aks update --resource-group "$RESOURCE_GROUP" --name "$AKS_CLUSTER" \
+     --enable-oidc-issuer --enable-workload-identity
+
+   export OIDC_ISSUER="$(az aks show --resource-group "$RESOURCE_GROUP" --name "$AKS_CLUSTER" \
+     --query oidcIssuerProfile.issuerUrl --output tsv)"
+   ```
+
+1. Create a user-assigned managed identity:
+
+   ```bash
+   az identity create --resource-group "$RESOURCE_GROUP" --name "$IDENTITY_NAME"
+
+   export IDENTITY_CLIENT_ID="$(az identity show --resource-group "$RESOURCE_GROUP" \
+     --name "$IDENTITY_NAME" --query clientId --output tsv)"
+   export IDENTITY_PRINCIPAL_ID="$(az identity show --resource-group "$RESOURCE_GROUP" \
+     --name "$IDENTITY_NAME" --query principalId --output tsv)"
+   ```
+
+1. Grant the identity the `Key Vault Secrets User` role on the vault:
+
+   ```bash
+   az role assignment create --role "Key Vault Secrets User" \
+     --assignee-object-id "$IDENTITY_PRINCIPAL_ID" --assignee-principal-type ServicePrincipal \
+     --scope "$(az keyvault show --name "$KEY_VAULT" --query id --output tsv)"
+   ```
+
+1. Federate the identity with the Orchestration Cluster's service account:
+
+   ```bash
+   az identity federated-credential create --name camunda-orchestration \
+     --identity-name "$IDENTITY_NAME" --resource-group "$RESOURCE_GROUP" \
+     --issuer "$OIDC_ISSUER" \
+     --subject "system:serviceaccount:${NAMESPACE}:${SERVICE_ACCOUNT}" \
+     --audience api://AzureADTokenExchange
+   ```
+
+1. Configure the Helm chart to use the service account, label the pods for workload identity, and declare the store:
+
+   ```yaml
+   orchestration:
+     serviceAccount:
+       enabled: true
+       name: camunda-orchestration
+       annotations:
+         azure.workload.identity/client-id: "<identity-client-id>"
+     podLabels:
+       azure.workload.identity/use: "true"
+     extraConfiguration:
+       - file: secret-store.yaml
+         content: |
+           camunda:
+             secrets:
+               stores:
+                 azure:
+                   default:
+                     vault-url: https://<key-vault-name>.vault.azure.net
+   ```
+
+   Replace `<identity-client-id>` with the value of `$IDENTITY_CLIENT_ID`, and `<key-vault-name>` with the value of `$KEY_VAULT`. The service account name must match the `--subject` of the federated credential.
+
+1. Install or upgrade the release, then check the Orchestration Cluster logs for the sign-in and startup check lines:
+
+   ```text
+   Azure Key Vault store 'default' of physical tenant 'default' for 'https://<key-vault-name>.vault.azure.net' signed in with WorkloadIdentityCredential (workload identity, client ID <identity-client-id>)
+   Azure Key Vault store 'default' of physical tenant 'default' can list its secrets at 'https://<key-vault-name>.vault.azure.net'
+   ```
+
+To give another physical tenant its own identity, repeat steps 3 to 5 for a new identity and vault, using the same service account as the subject, and set `managed-identity-client-id` for that tenant as shown in the [example above](#azure-key-vault-store).
+
 ### Secret cache
 
 One cache is created per configured store. The [environment variable store](#environment-variable-store) is the exception: it holds its values in memory, so these settings don't apply to it.
