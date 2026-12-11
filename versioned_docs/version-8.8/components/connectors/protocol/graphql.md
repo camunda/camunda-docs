@@ -87,7 +87,7 @@ Use the OAuth 2.0 client credentials flow. Find more information in the [OAuth 2
 | Property       | Type   | Required | Description                                                                                                                                                                                           | Example                                  |
 | :------------- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------- |
 | Query/Mutation | Text   | Yes      | The GraphQL query or mutation to execute. See [Query/Mutation](#querymutation).                                                                                                                       | `query { allFilms { films { title } } }` |
-| Variables      | String | No       | A [FEEL map](/components/modeler/feel/language-guide/feel-data-types.md#context) of [variables](https://graphql.org/learn/queries/#variables) for the query or mutation. See [Variables](#variables). | `={"id": "cGVvcGxlOjI="}`                |
+| Variables      | String | No       | A [FEEL map](/components/modeler/feel/language-guide/feel-data-types.md#context) of [variables](https://graphql.org/learn/queries/#variables) for the query or mutation. See [Variables](#variables). | `={"id": "cGVvcGxlOjE="}`                |
 
 #### Query/Mutation
 
@@ -105,7 +105,7 @@ query Root($id: ID) {
 ```
 
 :::note
-Secrets are currently not supported in the **Query/Mutation** field.
+You can reference connector secrets in both **Query/Mutation** and **Variables**. Use **POST** if the request contains sensitive values so they aren't included in the URL.
 :::
 
 To test queries, you can use the publicly available [Star Wars GraphQL API](https://studio.apollographql.com/public/star-wars-swapi/home?variant=current). For example:
@@ -135,7 +135,7 @@ Configure **Variables** with a [FEEL map](/components/modeler/feel/language-guid
 ```text
 = {
     "id": "{{secrets.GRAPHQL_ENTITY_ID}}",
-    "includeDroids": false,
+    "includeGender": false
 }
 ```
 
@@ -159,7 +159,7 @@ Use these variables:
 
 ```text
 {
-  "id": "cGVvcGxlOjI=",
+  "id": "cGVvcGxlOjE=",
   "includeGender": false
 }
 ```

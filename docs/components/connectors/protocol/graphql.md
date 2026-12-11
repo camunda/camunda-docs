@@ -35,7 +35,7 @@ Choose how the connector authenticates against the GraphQL endpoint.
 | Property                  | Type          | Required | Description                                                                                                                                                                                                                            | Example |
 | :------------------------ | :------------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
 | Authentication credential | Configuration | No       | A reusable authentication credential. When you select one, the other authentication fields are hidden. Learn more about [using credentials](/components/connectors/use-connectors/index.md#using-credentials).                         |         |
-| Type                      | Dropdown      | Yes      | The authentication type, shown when no authentication credential is selected. Options: **API key**, **Basic**, **Bearer token**, **None**, **OAuth 2.0**, **OAuth 2.0 Refresh Token**. The fields below depend on the type you choose. |         |
+| Type                      | Dropdown      | Depends  | The authentication type, shown when no authentication credential is selected. Options: **API key**, **Basic**, **Bearer token**, **None**, **OAuth 2.0**, **OAuth 2.0 Refresh Token**. The fields below depend on the type you choose. |         |
 
 #### API key
 
@@ -91,7 +91,7 @@ Use a refresh token to obtain a new access token. Find more information in the [
 | :-------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------- |
 | Method          | Dropdown | Yes      | The HTTP method. Options: **GET**, **POST**. With **GET**, the query and variables are sent as query parameters. With **POST**, they are sent in the request body. Default: **GET**. |                                   |
 | Headers         | String   | No       | A [FEEL map](/components/modeler/feel/language-guide/feel-data-types.md#context) of HTTP headers to add to the request.                                                              | `={"Accept": "application/json"}` |
-| URL             | String   | Yes      | The GraphQL endpoint URL. If you select an authentication credential, the URL is optional and overrides the URL of the credential. It is required if the credential has no URL.      | `https://example.com/graphql`     |
+| URL             | String   | Depends  | The GraphQL endpoint URL. If you select an authentication credential, the URL is optional and overrides the URL of the credential. It is required if the credential has no URL.      | `https://example.com/graphql`     |
 | Response format | Dropdown | Yes      | How the connector returns the response body. Options: **as JSON** (default), **as text**, **Document reference**. See [response format](#response-format).                           |                                   |
 | Encoding        | String   | Yes      | The character set used to decode the response. Shown when **Response format** is **as text**. Default: `UTF-8`.                                                                      | `UTF-8`                           |
 
@@ -100,7 +100,7 @@ Use a refresh token to obtain a new access token. Find more information in the [
 | Property       | Type   | Required | Description                                                                                                                                                                                           | Example                                  |
 | :------------- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------- |
 | Query/Mutation | Text   | Yes      | The GraphQL query or mutation to execute. See [Query/Mutation](#querymutation).                                                                                                                       | `query { allFilms { films { title } } }` |
-| Variables      | String | No       | A [FEEL map](/components/modeler/feel/language-guide/feel-data-types.md#context) of [variables](https://graphql.org/learn/queries/#variables) for the query or mutation. See [Variables](#variables). | `={"id": "cGVvcGxlOjI="}`                |
+| Variables      | String | No       | A [FEEL map](/components/modeler/feel/language-guide/feel-data-types.md#context) of [variables](https://graphql.org/learn/queries/#variables) for the query or mutation. See [Variables](#variables). | `={"id": "cGVvcGxlOjE="}`                |
 
 #### Query/Mutation
 
@@ -118,7 +118,7 @@ query Root($id: ID) {
 ```
 
 :::note
-Secrets are currently not supported in the **Query/Mutation** field.
+You can reference connector secrets in both **Query/Mutation** and **Variables**. Use **POST** if the request contains sensitive values so they aren't included in the URL.
 :::
 
 To test queries, you can use the publicly available [Star Wars GraphQL API](https://studio.apollographql.com/public/star-wars-swapi/home?variant=current). For example:
@@ -148,7 +148,7 @@ Configure **Variables** with a [FEEL map](/components/modeler/feel/language-guid
 ```text
 = {
     "id": "{{secrets.GRAPHQL_ENTITY_ID}}",
-    "includeDroids": false,
+    "includeGender": false
 }
 ```
 
@@ -172,7 +172,7 @@ Use these variables:
 
 ```text
 {
-  "id": "cGVvcGxlOjI=",
+  "id": "cGVvcGxlOjE=",
   "includeGender": false
 }
 ```
