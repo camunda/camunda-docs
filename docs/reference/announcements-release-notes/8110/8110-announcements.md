@@ -324,6 +324,39 @@ On Amazon OpenSearch Service, Camunda 8.11 supports OpenSearch 2.19 and 3.9 or l
 </div>
 </div>
 
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### PostgreSQL 19 added {#postgresql-19-added}
+
+Camunda 8.11 adds support for PostgreSQL 19. Supported PostgreSQL versions are now 15, 16, 17, 18, and 19. Support for Amazon Aurora PostgreSQL is unchanged at versions 15, 16, 17, and 18, because Aurora doesn't offer PostgreSQL 19 yet.
+
+<p className="link-arrow">[RDBMS version support policy](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### H2 2.4 no longer supported {#h2-24-no-longer-supported}
+
+Camunda 8.11 drops support for H2 2.4. Only H2 2.5 is now supported.
+
+- The bundled H2 driver in Camunda images is on the 2.5 line.
+- H2 remains supported for development, testing, and evaluation only. Production use is not recommended.
+
+<p className="link-arrow">[RDBMS version support policy](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md)</p>
+
+</div>
+</div>
+
 ## Engine
 
 <div className="release-announcement-row">
