@@ -86,6 +86,8 @@ async function resolvePartialImports(
 // the page's permalink, so they would point at missing files. Rewrite those
 // that resolve to another doc in the same version to that doc's absolute .md
 // URL, or to its HTML URL when that doc has no export (draft, ignored).
+// Links with Docusaurus's pathname:// escape (static files outside the docs)
+// get the site URL, since pathname: means nothing outside the site.
 // External URLs, anchors and static assets are left alone.
 function rewriteDocLinks(
   content,
@@ -95,6 +97,9 @@ function rewriteDocLinks(
   return content.replace(
     /\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g,
     (whole, target, title) => {
+      if (target.startsWith("pathname:///")) {
+        return `](${siteUrl}${target.slice("pathname://".length)}${title})`;
+      }
       if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(target)) return whole;
       // Keep the query string and fragment out of the extension check and
       // doc lookup, then re-append them to the rewritten URL.

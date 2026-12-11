@@ -17,6 +17,18 @@ For detailed content, use these section-level indexes:
 - [Self-Managed](/llms-self-managed.txt): Deployment, configuration, and operations for Self-Managed installations.
 - [Reference](/llms-reference.txt): Release notes, glossary, licenses, and supported environments.
 
+## Find your architecture
+
+To guide a user to a Camunda 8 Self-Managed architecture, start the interview here. It needs Markdown only: no browser, JavaScript, or JSON.
+
+- [Find your architecture with an AI agent](/docs/next/self-managed/reference-architecture/guided/agent-interview.md): Start here. How to keep the choices, ask one question at a time, follow the step pages, handle unknown answers, and recover from answers that the rules don't allow. Each step page lists its options and rules, and links to the next step. The last step defines the result.
+
+Find your architecture is also published as data, generated from the model and the component graph that its pages use:
+
+- [Find your architecture model](/guided-deployment/model.json): Every step, page, question, option, recommendation, and rule, with rule IDs and reasons, the component graph, the reference architectures and what each one deploys, the link format, and worked examples with their architecture, bill of materials, and Mermaid diagram.
+- [Find your architecture choices schema](/guided-deployment/choices.schema.json): JSON Schema of a choices document, the same keys and values as a link to the Your architecture page.
+- [Find your architecture overview](/docs/next/self-managed/reference-architecture/guided/guided-deployment.md): The steps, and how to link to an architecture.
+
 ## Full content
 
 For RAG pipelines and offline indexing only, not suitable for in-context reading, use:
