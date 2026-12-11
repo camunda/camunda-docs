@@ -12,13 +12,13 @@ import PageDescription from '@site/src/components/PageDescription';
 
 ## Parts of the builder workspace
 
-| Part               | What you use it for                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Terminal           | Runs the AI coding agent and the c8ctl commands. An IDE, such as Visual Studio Code, is optional and can display the project folder. |
-| AI coding agent    | Does the work in each job, and helps you fix problems at any point.                                                                  |
-| Git                | Stores every project artifact, so changes are reviewable and reversible.                                                             |
-| Governance process | Runs on Camunda alongside your terminal, and tells you what to do next.                                                              |
-| File viewer        | Opens generated BPMN, DMN, and form files for review. Use [Desktop Modeler](../../modeler/desktop-modeler/index.md).                 |
+| Part               | What you use it for                                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Terminal           | Runs the AI coding agent and the Camunda 8 CLI commands. An IDE, such as Visual Studio Code, is optional and can display the project folder. |
+| AI coding agent    | Does the work in each job, and helps you fix problems at any point.                                                                          |
+| Git                | Stores every project artifact, so changes are reviewable and reversible.                                                                     |
+| Governance process | Runs on Camunda alongside your terminal, and tells you what to do next.                                                                      |
+| File viewer        | Opens generated BPMN, DMN, and form files for review. Use [Desktop Modeler](../../modeler/desktop-modeler/index.md).                         |
 
 ## Next steps
 

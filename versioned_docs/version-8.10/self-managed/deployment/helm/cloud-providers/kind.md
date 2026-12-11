@@ -38,7 +38,7 @@ In domain mode, you'll simulate a production-like environment locally with:
   - You'll configure your machine's `/etc/hosts` file to resolve `camunda.example.com` to `127.0.0.1`.
   - Inside the cluster, you'll configure CoreDNS to rewrite DNS queries for this domain to the Ingress controller, allowing pods to communicate with each other using the same domain name.
 - **TLS certificates with mkcert**
-  - You'll use [mkcert](https://github.com/FiloSottile/mkcert) to generate locally-trusted certificates by installing a local Certificate Authority (CA) in your system's trust store. This allows your browser to trust the self-signed certificates without security warnings.
+  - You'll use [mkcert](https://github.com/FiloSottile/mkcert) to generate locally-trusted certificates by installing a local certificate authority (CA) in your system's trust store. This allows your browser to trust the self-signed certificates without security warnings.
   - You'll also mount the CA certificate in the pods that need to make HTTPS calls to other Camunda components.
 
 :::note Firefox compatibility

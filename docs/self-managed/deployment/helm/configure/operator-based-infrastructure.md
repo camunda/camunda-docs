@@ -52,7 +52,7 @@ Using official Kubernetes operators provides several advantages over traditional
 Before proceeding with this guide, ensure you have:
 
 - **Kubernetes cluster**: A functioning cluster with `kubectl` access and block-storage persistent volumes
-- **Cluster admin privileges**: Required to install Custom Resource Definitions (CRDs) and operators
+- **Cluster admin privileges**: Required to install custom resource definitions (CRDs) and operators
 - **Command-line tools**:
   - `kubectl` configured to access your cluster
   - `helm` CLI for deploying Camunda using the Helm chart

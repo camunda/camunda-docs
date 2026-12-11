@@ -11,6 +11,7 @@ import {
   pageLinkOptions,
   mcpOptions,
 } from "./urls";
+import { docVersionId, trackPageOption } from "./tracking";
 import { claudeIcon, mcpIcon, openaiIcon, vscodeIcon } from "./brandIcons";
 import styles from "./styles.module.css";
 
@@ -190,13 +191,23 @@ export default function CopyPageMenu() {
   const getAiPageUrl = () =>
     markdownAvailable ? getMdUrl() : `${window.location.origin}${pathname}`;
 
+  const track = (action, extra) =>
+    trackPageOption(action, docVersionId(version?.version), extra);
+
   const handleCopy = async () => {
     setOpen(false);
     try {
-      flash((await copyPage(getMdUrl())) ? "copiedText" : "copied");
+      const usedFallback = await copyPage(getMdUrl());
+      flash(usedFallback ? "copiedText" : "copied");
+      // rendered_text on a page that should have a .md file means the
+      // Markdown export is missing, so this also works as a health signal.
+      track("copy_page", {
+        outcome: usedFallback ? "rendered_text" : "markdown",
+      });
     } catch (err) {
       console.error("Failed to copy page:", err);
       flash("error");
+      track("copy_page", { outcome: "error" });
     }
   };
 
@@ -233,7 +244,10 @@ export default function CopyPageMenu() {
     }
   };
 
-  const toggle = () => setOpen((v) => !v);
+  const toggle = () => {
+    if (!open) track("menu_open");
+    setOpen((v) => !v);
+  };
 
   const label =
     status === "copied"
@@ -256,6 +270,7 @@ export default function CopyPageMenu() {
         customFields,
       }).map((o) => ({
         key: o.key,
+        action: `copy_link_${o.key}`,
         icon: linkIcon,
         label: o.label,
         badge: o.badge,
@@ -267,6 +282,7 @@ export default function CopyPageMenu() {
 
   const mcpItems = mcpOptions().map((o) => ({
     key: o.key,
+    action: o.key.replace(/-/g, "_"),
     icon: mcpIcons[o.key] || mcpIcon,
     label: o.label,
     description: o.description,
@@ -282,6 +298,7 @@ export default function CopyPageMenu() {
       ? [
           {
             key: "markdown",
+            action: "view_markdown",
             icon: markdownIcon,
             label: "View as Markdown",
             onClick: () => openExternal(getMdUrl()),
@@ -290,6 +307,7 @@ export default function CopyPageMenu() {
       : []),
     {
       key: "ask-ai",
+      action: "ask_ai",
       separator: true,
       icon: sparkleIcon,
       label: "Ask AI about this page",
@@ -303,6 +321,7 @@ export default function CopyPageMenu() {
     },
     {
       key: "claude",
+      action: "open_claude",
       icon: claudeIcon,
       label: "Open in Claude",
       onClick: () =>
@@ -310,6 +329,7 @@ export default function CopyPageMenu() {
     },
     {
       key: "chatgpt",
+      action: "open_chatgpt",
       icon: openaiIcon,
       label: "Open in ChatGPT",
       onClick: () =>
@@ -366,6 +386,9 @@ export default function CopyPageMenu() {
                   // The menu unmounts on activation; keep the keyboard
                   // position by returning focus to the toggle first.
                   buttonRef.current?.focus();
+                  // Counts the selection, not the result: "Open in…" items
+                  // leave the site, so their outcome can't be measured here.
+                  track(item.action);
                   item.onClick();
                 }}
                 // autoFocus only runs on mount, so re-renders (for example when the

@@ -302,7 +302,7 @@ The shape of a [credential](#credential), such as AWS Credential, REST Authentic
 
 ### CSAP CLI
 
-CSAP CLI stands for Camunda SAP Integration Command-Line Interface. It's a [c8ctl](/apis-tools/c8ctl/getting-started.md) plugin (`c8ctl csap-setup`) that simplifies configuring and building Camunda’s SAP integration modules (like the RFC connector and OData connector) for deployment.
+CSAP CLI stands for Camunda SAP Integration Command-Line Interface. It's a plugin for the [Camunda 8 CLI (`c8ctl`)](/apis-tools/c8ctl/getting-started.md) (`c8 csap-setup`) that simplifies configuring and building Camunda’s SAP integration modules (like the RFC connector and OData connector) for deployment.
 
 Camunda uses the plugin to automate setup steps: it interactively or via scripted flags configures connectors and plugins, resolves dependencies, and produces deployment-ready artifacts. This makes deploying SAP integrations straightforward and repeatable in environments like Camunda SaaS.
 
@@ -341,6 +341,12 @@ A BPMN element is part of a [process](#process), defining one part of its BPMN m
 Use an element template to extend [Modeler](/components/modeler/about-modeler.md) with domain-specific diagram [elements](#element). The user edits such elements through a UI defined by the element template, and in the process configures BPMN element properties in simple and predictable ways. Element templates are used by [connectors](#connector) to create the connector-specific [element](#element) configuration.
 
 - [Element templates](/components/modeler/element-templates/about-templates.md)
+
+### Element validation
+
+Executes a single BPMN [element](#element) on a connected cluster directly from the modeler, so you can verify its implementation without running the entire process. In Camunda Hub and Desktop Modeler, you use it on the **Validate** tab. It supersedes [task testing](#task-testing).
+
+- [Element validation](/components/modeler/element-validation.md)
 
 ### Embedding (vector embedding)
 
@@ -689,7 +695,7 @@ In runtime discussions, [_executing a process_](/components/concepts/processes.m
 
 ### Process application
 
-The former name of the [project](#project): a Web Modeler entity before Camunda 8.10, and a Desktop Modeler concept recognized by a `.process-application` marker file. During the transition, Desktop Modeler and `c8ctl` recognize both `.process-application` and `camunda.json`, so existing process applications keep working.
+The former name of the [project](#project): a Web Modeler entity before Camunda 8.10, and a Desktop Modeler concept recognized by a `.process-application` marker file. During the transition, Desktop Modeler and the Camunda 8 CLI recognize both `.process-application` and `camunda.json`, so existing process applications keep working.
 
 - [Project](#project)
 
@@ -762,7 +768,7 @@ The governance process of [ProcessOS](#processos). ProcessOS Harness is delivere
 
 The unit you build, test, and deploy together to form a Camunda solution. Also called a Camunda project where it needs to be distinguished from other project concepts, such as a software project in your IDE. It supersedes the [process application](#process-application).
 
-In [Camunda Hub](#camunda-hub), a project is an entity within a workspace; locally (Desktop Modeler, `c8ctl`), it is a folder with a `camunda.json` file.
+In [Camunda Hub](#camunda-hub), a project is an entity within a workspace; locally (Desktop Modeler, the Camunda 8 CLI), it is a folder with a `camunda.json` file.
 
 - [Projects](/components/concepts/projects.md)
 - [Project](/components/hub/workspace/manage-projects/manage-projects.md)
@@ -805,11 +811,11 @@ A record represents a command or an event. For example, a command to create a ne
 
 - [Internal processing](/components/zeebe/technical-concepts/internal-processing.md#events-and-commands)
 
-### Recovery Point Objective (RPO)
+### Recovery point objective (RPO)
 
 Multi-region resilience: Maximum tolerable amount of data loss, measured as the time between the last persisted consistent backup and the moment of failure.
 
-### Recovery Time Objective (RTO)
+### Recovery time objective (RTO)
 
 Multi-region resilience: Maximum tolerable time from failure detection to service restoration in a functional state.
 
@@ -950,6 +956,12 @@ An [inbound connector](#inbound-connector) that subscribes to a message queue.
 This way, a [Camunda workflow](#workflow) can receive messages from an external system or service (like Kafka or RabbitMQ) using message queuing technology. This type of inbound connector is commonly used in distributed systems where different components of the system need to communicate with each other asynchronously.
 
 ## T
+
+### Task testing
+
+The former name of [element validation](#element-validation), used before Camunda 8.11.
+
+- [Element validation](#element-validation)
 
 ### Tenant
 

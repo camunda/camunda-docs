@@ -107,13 +107,15 @@ Each asset has a status: **Up to date**, **Update available**, **Deprecated**, *
 
 <p class="link-arrow">[Track catalog asset usage](/components/hub/organization/manage-catalog/track-asset-usage.md)</p>
 
-#### Public Marketplace moves to a self-governed platform
+#### Self-service publishing in the Camunda Marketplace
 
 <!-- https://github.com/camunda/experience-pdp/issues/95 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span></div>
 
-The public Camunda Marketplace now runs on a self-governed platform instead of AppDirect.
+You can now add and maintain your connectors and blueprints in the Camunda Marketplace yourself. The new self-service process uses GitHub. To publish an asset, open a pull request with your listing. To update an existing listing, do the same. You no longer need to contact a Partner Manager or post in the forum.
+
+The process is open and traceable. You can see the status of each submission and review, and you decide when to submit your changes. This helps community members and Camunda partners keep their listings up to date.
 
 <p class="link-arrow">[Camunda Marketplace](/components/hub/workspace/modeler/modeling/camunda-marketplace.md)</p>
 
@@ -130,8 +132,6 @@ Each submission to the Catalog carries a source. The example catalog repository 
 To move an asset from a mono-repository to a new repository, sync the asset from the new repository first. The Catalog adopts the asset and keeps its version history and usage data. Then remove the asset from the old repository.
 
 <p class="link-arrow">[Sync assets from multiple repositories](/components/hub/organization/manage-catalog/sync-multiple-repositories.md)</p>
-
-### Intelligent document processing (IDP)
 
 #### IDP templates in projects
 
@@ -171,7 +171,7 @@ The Desktop Modeler welcome page has a new design and puts Camunda 8 first, whil
 
 The single-element testing panel is now renamed to **Validate**. Panel buttons now read **Execute** (previously **Run test**) and **Cancel** (previously **Stop test**), to make it clear that the action runs for real against your connected cluster. This applies to a task, a sub-process, or a call activity.
 
-<p class="link-arrow">[Task testing](/components/modeler/task-testing.md)</p>
+<p class="link-arrow">[Element validation](/components/modeler/element-validation.md)</p>
 
 ### Orchestration Cluster
 

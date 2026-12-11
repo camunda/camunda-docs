@@ -248,7 +248,7 @@ module.exports = {
             require("./docs/components/modeler/forms/sidebar-schema"),
             require("./docs/components/modeler/element-templates/sidebar-schema"),
             "components/modeler/data-handling",
-            "components/modeler/task-testing",
+            "components/modeler/element-validation",
             require("./docs/components/modeler/reference/sidebar-schema"),
           ],
         },
@@ -1009,7 +1009,7 @@ module.exports = {
                     "components/hub/workspace/modeler/validation/test-your-process",
                     "components/hub/workspace/modeler/validation/test-files",
                     "components/hub/workspace/modeler/validation/token-simulation",
-                    "components/hub/workspace/modeler/validation/task-testing",
+                    "components/hub/workspace/modeler/validation/element-validation",
                   ],
                 },
                 "components/hub/workspace/modeler/modeler-settings",
@@ -1057,7 +1057,7 @@ module.exports = {
           ],
         },
         "components/modeler/desktop-modeler/settings/settings",
-        "components/modeler/desktop-modeler/task-testing",
+        "components/modeler/desktop-modeler/element-validation",
         "components/modeler/desktop-modeler/troubleshooting",
       ],
     },
@@ -1232,7 +1232,12 @@ module.exports = {
                 "components/connectors/out-of-the-box-connectors/email-outbound",
               ],
             },
-            "components/connectors/out-of-the-box-connectors/github",
+            {
+              GitHub: [
+                "components/connectors/out-of-the-box-connectors/github-inbound",
+                "components/connectors/out-of-the-box-connectors/github-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/gitlab",
             {
               Google: [
@@ -1866,6 +1871,7 @@ module.exports = {
       ],
     },
     "reference/announcements-release-notes/release-policy",
+    "reference/release-versions",
     "reference/notices",
     "reference/licenses",
     "reference/public-api",

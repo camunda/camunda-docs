@@ -39,7 +39,7 @@ Properties for the Camunda client.
 
 <td>
 
-The path to a root Certificate Authority (CA) certificate to use instead of the certificate in the default store.
+The path to a root certificate authority (CA) certificate to use instead of the certificate in the default store.
 
 Type: <code>string</code>
 

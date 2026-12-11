@@ -428,7 +428,7 @@ const ADDITIONAL_RELEASES = [
   },
 ];
 
-/* ─── Camunda CLI card: guided local setup ─── */
+/* ─── Camunda 8 CLI card: guided local setup ─── */
 
 const SETUP_COMMANDS = `${INSTALL_COMMAND}\n${SETUP_COMMAND}`;
 
@@ -447,7 +447,7 @@ function CamundaCliCard() {
       <div className={styles.downloadCardIcon}>
         <TerminalIconLg />
       </div>
-      <h3 className={bwcStyles.downloadBlockTitle}>Camunda CLI</h3>
+      <h3 className={bwcStyles.downloadBlockTitle}>Camunda 8 CLI</h3>
       <p className={styles.downloadCardDesc}>
         Set up local development with just two commands. Setup starts a local
         cluster, installs Desktop Modeler, runs an example process, and can
@@ -644,7 +644,7 @@ function Downloads() {
   return (
     <Layout
       title="Downloads"
-      description="Download Camunda 8 components for local development. Set up everything with the Camunda CLI, or get Desktop Modeler, Camunda 8 Run, and RPA Worker."
+      description="Download Camunda 8 components for local development. Set up everything with the Camunda 8 CLI, or get Desktop Modeler, Camunda 8 Run, and RPA Worker."
     >
       <div className={bwcStyles.page}>
         {/* ─── Hero ─── */}

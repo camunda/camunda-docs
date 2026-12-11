@@ -1,0 +1,55 @@
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem 0;
+  flex-wrap: wrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--ifm-color-emphasis-400);
+  border-radius: 999px;
+}
+
+.chip:hover {
+  border-color: var(--ifm-color-primary);
+}
+
+.chipActive {
+  color: var(--ifm-color-white, #fff);
+  background: var(--ifm-color-primary);
+  border-color: var(--ifm-color-primary);
+}
+
+/* --ifm-color-primary is near-white in dark mode, so white text on it can't be
+   read. Use dark text, as custom.css does for .button--primary. */
+:global([data-theme="dark"]) .chipActive {
+  color: #171717;
+}
+
+.clear {
+  padding: 0;
+  color: var(--ifm-link-color);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+
+/* In dark mode --ifm-link-color is blue, but body text links are off-white with
+   a grey underline (see "Dark Mode > Link underlines" in custom.css). Match them. */
+:global([data-theme="dark"]) .clear {
+  color: #f3f3f3;
+  text-decoration-color: #c9c9c9;
+}

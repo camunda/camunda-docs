@@ -105,7 +105,7 @@ Each component of the AI Agent connector is registered as a default Spring bean.
 The following sections show how to add a custom chat model provider and a custom conversation store.
 
 :::tip
-You can also use other Spring mechanisms to customize the AI Agent connector, such as using Aspect Oriented Programming (AOP) to intercept and modify method calls.
+You can also use other Spring mechanisms to customize the AI Agent connector, such as using aspect-oriented programming (AOP) to intercept and modify method calls.
 :::
 
 ### Custom chat model provider

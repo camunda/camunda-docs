@@ -69,7 +69,7 @@ export const latestConnectorCards = [
     link: "../out-of-the-box-connectors/agentic-ai-aiagent",
     title: "AI Agent",
     image: AiagentImg,
-    description: "Integrate Large Language Models (LLMs) with AI agents.",
+    description: "Integrate large language models (LLMs) with AI agents.",
   },
   {
     link: "../out-of-the-box-connectors/agentic-ai-ad-hoc-tools-schema-resolver",
@@ -82,7 +82,7 @@ export const latestConnectorCards = [
     title: "Vector database",
     image: VectorImg,
     description:
-      "Embed, store, and retrieve Large Language Model (LLM) embeddings.",
+      "Embed, store, and retrieve large language model (LLM) embeddings.",
   },
 ];
 

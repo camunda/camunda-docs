@@ -553,7 +553,7 @@ components:
             The project's usage status for the asset:
 
             * `UP_TO_DATE`: The asset is active (= neither unpublished nor deprecated), and only its current latest version is used in the project.
-            * `UPDATE_AVAILABLE`: The asset is active, but at least one usage in the project is on an older version.
+            * `UPDATE_AVAILABLE`: The asset is active, but at least one usage in the project is on an older version or does not reference a version.
             * `DEPRECATED`: The asset is unpublished, or its latest version is deprecated, but it is still used in the project. Takes priority over `UPDATE_AVAILABLE` (if an older, non-deprecated version is used).
           type: string
           enum:
@@ -561,7 +561,7 @@ components:
             - UPDATE_AVAILABLE
             - DEPRECATED
         usedVersions:
-          description: The distinct version numbers of the asset that are in use within the project, in ascending order.
+          description: The distinct version numbers of the asset that are in use within the project, in ascending order. Usages that do not reference a version are not listed, so the list can be empty.
           type: array
           items:
             type: integer
@@ -663,7 +663,7 @@ components:
             The file's usage status for the asset:
 
             * `UP_TO_DATE`: The asset is active (= neither unpublished nor deprecated), and only its current latest version is used in the file.
-            * `UPDATE_AVAILABLE`: The asset is active, but at least one usage in the file is on an older version.
+            * `UPDATE_AVAILABLE`: The asset is active, but at least one usage in the file is on an older version or does not reference a version.
             * `DEPRECATED`: The asset is unpublished, or its latest version is deprecated, but it is still used in the file. Takes priority over `UPDATE_AVAILABLE` (if an older, non-deprecated version is used).
           type: string
           enum:
@@ -671,7 +671,7 @@ components:
             - UPDATE_AVAILABLE
             - DEPRECATED
         usedVersions:
-          description: The distinct version numbers of the asset that are in use within the file, in ascending order.
+          description: The distinct version numbers of the asset that are in use within the file, in ascending order. Usages that do not reference a version are not listed, so the list can be empty.
           type: array
           items:
             type: integer
@@ -771,7 +771,7 @@ components:
             The asset's usage status within the project:
 
             * `UP_TO_DATE`: The asset is active (= neither unpublished nor deprecated), and only its current latest version is used in the project.
-            * `UPDATE_AVAILABLE`: The asset is active, but at least one usage in the project is on an older version.
+            * `UPDATE_AVAILABLE`: The asset is active, but at least one usage in the project is on an older version or does not reference a version.
             * `DEPRECATED`: The asset is unpublished, or its latest version is deprecated, but it is still used in the project. Takes priority over `UPDATE_AVAILABLE` (if an older, non-deprecated version is used).
           type: string
           enum:
@@ -779,7 +779,7 @@ components:
             - UPDATE_AVAILABLE
             - DEPRECATED
         usedVersions:
-          description: The distinct version numbers of the asset that are in use within the project, in ascending order.
+          description: The distinct version numbers of the asset that are in use within the project, in ascending order. Usages that do not reference a version are not listed, so the list can be empty.
           type: array
           items:
             type: integer

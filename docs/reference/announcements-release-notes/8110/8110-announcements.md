@@ -143,6 +143,28 @@ Starting with 8.11, when you suspend a process instance, Camunda marks its user 
 </div>
 <div className="release-announcement-content">
 
+#### AWS connectors reject a custom endpoint unless the runtime opts in {#aws-custom-endpoint-opt-in}
+
+Starting with 8.11, the AWS connectors send requests to a custom endpoint only if the connector runtime allows it. Previously, any process could set the hidden `configuration.endpoint` property, which isn't shown in the Modeler, to redirect requests away from AWS. This applies to the AWS connectors, including Amazon S3, Lambda, SQS, SNS, EventBridge, DynamoDB, SageMaker, Textract, Comprehend, Bedrock, Bedrock AgentCore, Bedrock Knowledge Base, and Bedrock Code Interpreter.
+
+The runtime now rejects a non-blank `configuration.endpoint` by default. The job fails with an incident that names the `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED` environment variable. A blank endpoint is still ignored.
+
+**Action:** If any process sets `configuration.endpoint`, for example to reach a LocalStack instance, do one of the following before you upgrade to 8.11:
+
+- Set `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED=true` on the connector runtime to keep the current behavior. Enable it only if you trust the authors of your process models.
+- Remove the property from the process, and configure the endpoint on the runtime with the AWS SDK's `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_<SERVICE>` environment variables.
+
+<p className="link-arrow">[AWS custom endpoint override](/self-managed/components/connectors/connectors-configuration.md#aws-custom-endpoint-override)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
 #### Kafka producer connector no longer converts Avro union values to the first record {#kafka-producer-avro-union-record-selection}
 
 Starting with 8.11, the [Kafka producer connector](/components/connectors/out-of-the-box-connectors/kafka.md) selects the record type of an Avro union value from the value itself, instead of always using the first record of the union.
@@ -192,6 +214,21 @@ Operators that contain a space, such as `NOT LIKE` and `NOT IN`, are now sent wi
 Processes you deployed earlier keep their current behavior until you update the element template and redeploy the process.
 
 **Action:** When you update a ServiceNow element to template version 4, check its query and remove any space directly after an operator, for example `short_description=Test`. To update, open the process in Modeler, select the ServiceNow element, click **Update element template** in the properties panel, and redeploy the process.
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Some outbound connector templates drop the configured document {#connector-templates-drop-document}
+
+The 8.11 alpha releases share a known issue with Camunda 8.10: some outbound connector element templates, including Slack, Amazon S3, Email, and Microsoft Teams, drop the document set in a nested document field. The connector runs without the document, or Amazon S3 raises an incident with the error `action.document: must not be null`.
+
+**Action:** Update each affected task to the fixed template version in Modeler, and redeploy the process. See the [8.10 announcement](/reference/announcements-release-notes/8100/8100-announcements.md#connector-templates-drop-document) for the affected and fixed template versions.
 
 </div>
 </div>
@@ -296,6 +333,27 @@ Multi-instance activities, elements without output mappings, and job-based ad-ho
 Whether a process is affected depends on the variable values at runtime, so you can't reliably spot it in the BPMN diagram alone.
 
 <p className="link-arrow">[Variable propagation by BPMN element](/components/concepts/variables.md#variable-propagation-by-bpmn-element)</p>
+
+</div>
+</div>
+
+## Hub
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Git sync rejects Git provider hosts on private networks by default {#git-sync-private-ip-addresses}
+
+Git sync in Camunda Hub rejects Git provider URLs that resolve to private, loopback, or link-local IP addresses. Git sync requests to these hosts fail with a `400 Bad Request` error. Git sync with Azure DevOps keeps its existing checks.
+
+This affects Self-Managed installations that sync with a self-hosted GitLab, GitHub Enterprise, or Bitbucket Data Center instance on a private network. If you set the Java proxy properties `http.proxyHost`, `https.proxyHost`, or `socksProxyHost`, the proxy resolves hostnames and the connect-time check is disabled. Hostname protection then depends on the egress rules of your proxy.
+
+**Action:** If your Git provider runs on a private network, set `camunda.hub.git-sync.allow-private-ip-address` (environment variable `CAMUNDA_HUB_GITSYNC_ALLOWPRIVATEIPADDRESS`) to `true` before you upgrade.
+
+<p className="link-arrow">[Git sync configuration](/self-managed/components/hub/configuration/properties.md#git-sync)</p>
 
 </div>
 </div>
