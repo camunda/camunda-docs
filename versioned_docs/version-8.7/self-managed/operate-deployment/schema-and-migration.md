@@ -20,6 +20,32 @@ Index names follow the defined pattern below:
 
 Here, `operate-index-prefix` defines the prefix for index name (default `operate`), `datatype` defines which data is stored in the index (e.g. `user`, `variable` etc.,) `schemaversion` represents the index schema version, and `date` represents the finished date of the archived data. See [data retention](data-retention.md).
 
+### Process definition `state` field {#process-definition-state-field}
+
+From 8.7.48, Operate stores the state of each process definition (`ACTIVE`, `DRAINING`, or `DELETED`) in a new
+`state` field of the `operate-process-8.3.0_` index. The index schema version doesn't change, so no data migration
+runs.
+
+If Operate creates the schema (`camunda.operate.elasticsearch.createSchema` or
+`camunda.operate.opensearch.createSchema` is `true`, the default), Operate adds the field on startup.
+
+If you set `createSchema` to `false`, add the field to the index yourself before you upgrade Operate to 8.7.48 or
+later. Otherwise, the process import stalls with a `strict_dynamic_mapping_exception`. For example, with the default
+index prefix:
+
+```http
+PUT operate-process-8.3.0_/_mapping
+{
+  "properties": {
+    "state": {
+      "type": "keyword"
+    }
+  }
+}
+```
+
+The field type must be exactly `keyword`. With a different type, Operate fails to start on 8.7.48 or later.
+
 ## Data migration
 
 The version of Operate is reflected in Elasticsearch object names (e.g. `operate-user-1.0.0_` index contains the user data for Operate 1.0.0). When updating from one version of Operate to another, migration of data must be performed. Operate distribution provides an application to perform data migration from older versions.
