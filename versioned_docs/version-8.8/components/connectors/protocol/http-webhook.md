@@ -58,13 +58,13 @@ Configure the properties in the following sections. The properties that appear d
 
 Use [HMAC authentication](https://en.wikipedia.org/wiki/HMAC) to verify that a request comes from the expected sender and wasn't modified.
 
-| Property            | Type     | Required | Description                                                                                                                                     | Example                    |
-| ------------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| HMAC authentication | Dropdown | Yes      | Select **Enabled** or **Disabled** (default). The following HMAC properties appear when you select **Enabled**.                                 |                            |
-| HMAC secret key     | String   | No       | Shared secret key used to calculate the message hash. The webhook provider gives you this value. Set it when HMAC authentication is enabled.    | `{{secrets.MY_GH_SECRET}}` |
-| HMAC header         | String   | No       | Name of the header that contains the hash. The external caller sets the exact value of this header. Set it when HMAC authentication is enabled. | `X-Hub-Signature-256`      |
-| HMAC algorithm      | Dropdown | Yes      | HMAC algorithm used for the signature calculation: **SHA-1**, **SHA-256**, or **SHA-512**. The external caller must use the same algorithm.     | `SHA-256`                  |
-| HMAC scopes         | String   | No       | FEEL array of scopes that select which parts of the request the signature covers. Defaults to `BODY`. See [HMAC scopes](#hmac-scopes).          | `=["URL","PARAMETERS"]`    |
+| Property            | Type     | Required           | Description                                                                                                                                     | Example                    |
+| ------------------- | -------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| HMAC authentication | Dropdown | Yes                | Select **Enabled** or **Disabled** (default). The following HMAC properties appear when you select **Enabled**.                                 |                            |
+| HMAC secret key     | String   | If HMAC is enabled | Shared secret key used to calculate the message hash. The webhook provider gives you this value. Set it when HMAC authentication is enabled.    | `{{secrets.MY_GH_SECRET}}` |
+| HMAC header         | String   | If HMAC is enabled | Name of the header that contains the hash. The external caller sets the exact value of this header. Set it when HMAC authentication is enabled. | `X-Hub-Signature-256`      |
+| HMAC algorithm      | Dropdown | Yes                | HMAC algorithm used for the signature calculation: **SHA-1**, **SHA-256**, or **SHA-512**. The external caller must use the same algorithm.     | `SHA-256`                  |
+| HMAC scopes         | String   | No                 | FEEL array of scopes that select which parts of the request the signature covers. Defaults to `BODY`. See [HMAC scopes](#hmac-scopes).          | `=["URL","PARAMETERS"]`    |
 
 #### HMAC scopes
 
@@ -183,11 +183,9 @@ Learn more about correlation keys in the [messages guide](/components/concepts/m
 
 #### Message ID expression
 
-The **Message ID expression** is an optional field that allows you to extract the message ID from the incoming request. The message ID serves as a unique identifier for the message and is used for message correlation.
-This expression is evaluated in the connector Runtime and the result is used to correlate the message.
+Use the optional **Message ID expression** to identify duplicate deliveries. The engine rejects a published message if one with the same name, correlation key, and message ID is still buffered. The message ID doesn't select the subscription.
 
-In most cases, it is not necessary to configure the **Message ID expression**. However, it is useful if you want to ensure message deduplication or achieve a certain message correlation behavior.
-Learn more about how message IDs influence message correlation in the [messages guide](/components/concepts/messages.md#message-correlation-overview).
+For details on matching messages to subscriptions, see the [messages guide](/components/concepts/messages.md#message-correlation-overview).
 
 For example, if you want to set the message ID to the value of the `transactionId` field in the incoming message, you can configure the **Message ID expression** as follows:
 
@@ -223,7 +221,7 @@ You can send XML to the webhook or return XML using the response expression, but
 If you need to use correlation keys with XML payloads, send the correlation key in a request header and retrieve it using the **Correlation key (payload)** property. For example:
 
 ```feel
-=request.headers["x-correlation-id"]
+=get value(request.headers, "x-correlation-id")
 ```
 
 ## Activate the HTTP Webhook connector by deploying your diagram
@@ -281,8 +279,8 @@ Therefore, you would need to set the following:
 4. **HMAC header**: `X-Hub-Signature-256`.
 5. **HMAC algorithm**: `SHA-256`.
 6. **HMAC scopes**: `=["BODY"]` or leave empty.
-7. **Activation Condition**: `=(request.body.action = "opened")`.
-8. **Variable Mapping**: `={prUrl: request.body.pull_request.url}`.
+7. **Activation condition**: `=(request.body.action = "opened")`.
+8. **Result expression**: `={prUrl: request.body.pull_request.url}`.
 9. Click **Deploy**.
 
 ## How to configure API key authorization
@@ -568,7 +566,7 @@ A start event with a message definition uses message publishing internally to co
 }
 ```
 
-If a Webhook request is processed more than once using the same _Message ID_ (because of a retry for example) the `correlation` object will be empty.
+If the engine rejects the published message as a duplicate, the response expression has no new message key to return.
 
 A start event without a message will create a new process instance. You therefore have access to the
 newly create process instance key when accessing the `correlation` object:
