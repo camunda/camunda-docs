@@ -6,49 +6,50 @@
   flex-wrap: wrap;
 }
 
-.label {
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.label::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  display: inline-block;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 14px 14px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 3H2l8 9v7l4 2v-9l8-9z'/%3E%3C/svg%3E");
-}
-
-.filterSelect {
-  border: 1px solid var(--ifm-color-emphasis-200);
-  background-color: var(--ifm-color-emphasis-0);
-  color: var(--ifm-font-color-base);
-  font: inherit;
-  line-height: 1.2;
-  padding: 6px 12px;
-  border-radius: 4px;
-  font-weight: 600;
+.chip {
+  padding: 0.25rem 0.75rem;
   font-size: 0.875rem;
-  appearance: none;
-  padding-right: 2.25rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 12px 12px;
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--ifm-color-emphasis-400);
+  border-radius: 999px;
 }
 
-.filterSelect:hover {
-  background-color: var(--ifm-color-emphasis-100);
-  border-color: var(--ifm-color-emphasis-300);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23444' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+.chip:hover {
+  border-color: var(--ifm-color-primary);
 }
 
-.filterSelect:focus-visible {
-  outline: 2px solid var(--ifm-color-primary);
-  outline-offset: 2px;
+.chipActive {
+  color: var(--ifm-color-white, #fff);
+  background: var(--ifm-color-primary);
+  border-color: var(--ifm-color-primary);
+}
+
+/* --ifm-color-primary is near-white in dark mode, so white text on it can't be
+   read. Use dark text, as custom.css does for .button--primary. */
+:global([data-theme="dark"]) .chipActive {
+  color: #171717;
+}
+
+.clear {
+  padding: 0;
+  color: var(--ifm-link-color);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+
+/* In dark mode --ifm-link-color is blue, but body text links are off-white with
+   a grey underline (see "Dark Mode > Link underlines" in custom.css). Match them. */
+:global([data-theme="dark"]) .clear {
+  color: #f3f3f3;
+  text-decoration-color: #c9c9c9;
 }
