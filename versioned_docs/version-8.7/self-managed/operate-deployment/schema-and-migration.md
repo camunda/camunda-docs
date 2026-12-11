@@ -44,7 +44,7 @@ PUT operate-process-8.3.0_/_mapping
 }
 ```
 
-The field type must be exactly `keyword`. A field with a different type blocks later upgrades.
+The field type must be exactly `keyword`. With a different type, Operate fails to start on 8.7.48 or later.
 
 ## Data migration
 
