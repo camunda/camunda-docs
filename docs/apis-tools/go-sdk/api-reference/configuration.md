@@ -28,6 +28,9 @@ const (
 	AuthNone AuthStrategy = iota
 	AuthBasic
 	AuthOAuth
+	// AuthBearer sends a static, pre-issued bearer token (CAMUNDA_BEARER_TOKEN)
+	// as "Authorization: Bearer <token>" on every request. It is never refreshed.
+	AuthBearer
 )
 ```
 
@@ -108,6 +111,7 @@ Config is the resolved SDK configuration.
 | `OAuthCacheDir`             | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
 | `BasicAuthUsername`         | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
 | `BasicAuthPassword`         | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
+| `BearerToken`               | `string`                | BearerToken is the static token sent when AuthStrategy == AuthBearer.                                                                                                                                                                                                                                                                                                       |
 | `DefaultTenantID`           | `string`                | DefaultTenantID is the tenant id tenant-scoped commands (deploy, create process instance, publish/correlate message, broadcast signal, evaluate decision/expression/conditionals, activate jobs) address when the caller does not pass one explicitly. When empty, the effective default tenant is DefaultTenantIdentifier ("<default>"), matching the Camunda Java client. |
 | `UserAgent`                 | `string`                | UserAgent is an application identifier (e.g. "my-app/1.2", CAMUNDA_USER_AGENT) appended after the SDK's own camunda-orchestration-sdk-go/<version> token on every REST, OAuth and gRPC request. It never replaces the SDK token.                                                                                                                                            |
 | `Falcon`                    | `bool`                  | Falcon enables the FALCON (nanobpmn command-stream) transport upgrade when the gateway advertises it (CAMUNDA_FALCON, default true). ForceREST forces the pure-REST path even when FALCON is advertised (CAMUNDA_FORCE_REST), e.g. where WebSockets are blocked. Use FalconEnabled for the resolved state.                                                                  |
@@ -279,6 +283,17 @@ func WithBasicAuth(username, password string) Option
 
 WithBasicAuth selects HTTP Basic authentication with the given credentials.
 
+#### WithBearerToken
+
+```go
+func WithBearerToken(token string) Option
+```
+
+WithBearerToken selects the static bearer-token strategy: every request (REST,
+the Falcon topology probe and WebSocket upgrade, and gRPC streaming) carries
+"Authorization: Bearer <token>". The token is never refreshed. Unlike the other
+strategies it is also applied on top of a `WithHTTPClient` client.
+
 #### WithClock
 
 ```go
@@ -359,7 +374,7 @@ func WithHTTPClient(client *http.Client) Option
 
 WithHTTPClient supplies the *http.Client used for all REST calls. The client
 is used as-is: the SDK's retry, backpressure, auth, and TLS layers are
-bypassed, so the supplied client must carry everything the deployment needs.
+bypassed (except a static `WithBearerToken` token, which is still added), so the supplied client must carry everything the deployment needs.
 The SDK only wraps a copy of it in a passive job-command trace (no retries,
 no headers), so workers can attribute job-command errors and truncated
 responses to the command rather than to the handler, and enforce at most one terminal job command per

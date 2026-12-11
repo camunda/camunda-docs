@@ -176,6 +176,41 @@ func (c *EngineClock) Sleep(ctx context.Context, d time.Duration) error
 
 Sleep advances the engine clock by d rather than waiting for it to pass.
 
+## JobFailure
+
+JobFailure is an error that, when returned by a JobHandler, fails the job with
+the given retries, retry back-off and variables, mirroring JobFailRequest. Any
+other non-BPMN error fails the job with its message and the job's retries
+decremented by one.
+
+The SDK injects only what it owns (the job's lease token).
+
+### Fields
+
+| Field          | Type             | Description                                                                                                                                                                       |
+| -------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Message`      | `string`         | Message is the failure message. Empty uses Cause's message, if any.                                                                                                               |
+| `Retries`      | `*int32`         | Retries is the number of retries the job has left. Nil decrements the job's current retries by one (never below 0), as for any other error. A negative value is sent as 0.        |
+| `RetryBackOff` | `time.Duration`  | RetryBackOff delays the next retry; zero retries immediately. It is sent in whole milliseconds.                                                                                   |
+| `Variables`    | `map[string]any` | Variables are set in the local scope of the job's task. The FALCON command stream cannot carry them, so a JobWorker on a FALCON gateway sends a failure with Variables over REST. |
+| `Cause`        | `error`          | Cause is the underlying error, returned by Unwrap.                                                                                                                                |
+
+### Methods
+
+#### Error
+
+```go
+func (e *JobFailure) Error() string
+```
+
+#### Unwrap
+
+```go
+func (e *JobFailure) Unwrap() error
+```
+
+Unwrap returns the underlying cause.
+
 ## LiveClock
 
 LiveClock is real time, backed by the time package. It is the clock used when none
