@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 660" width="1060" height="660">
+<rect x="0" y="0" width="1060" height="660" fill="#FFFFFF" />
+<rect x="40" y="40" width="400" height="70" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="240.0" y="82.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Symptom reported</text>
+<rect x="40" y="190" width="400" height="90" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="240.0" y="230.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Is /cluster/v2/status</text>
+<text x="240.0" y="255.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">healthy?</text>
+<rect x="40" y="350" width="400" height="90" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="240.0" y="390.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Do all tenants fail</text>
+<text x="240.0" y="415.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">the same way?</text>
+<rect x="560" y="180" width="460" height="110" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="790.0" y="216.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Cluster-wide fault</text>
+<text x="790.0" y="248.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Troubleshoot as a normal</text>
+<text x="790.0" y="270.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">single-tenant cluster</text>
+<rect x="560" y="340" width="460" height="110" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="790.0" y="376.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Shared infrastructure</text>
+<text x="790.0" y="408.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Check gateways, brokers,</text>
+<text x="790.0" y="430.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">and network</text>
+<rect x="40" y="510" width="460" height="110" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="270.0" y="546.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Single degraded tenant</text>
+<text x="270.0" y="578.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Check that tenant's storage,</text>
+<text x="270.0" y="600.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">configuration, and authorization</text>
+<polyline points="240.0,110.0 240.0,178.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="240,190 232.0,176.0 248.0,176.0" fill="#434343" />
+<polyline points="440.0,235.0 548.0,235.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="560,235 546.0,243.0 546.0,227.0" fill="#434343" />
+<text x="498.0" y="222.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">No</text>
+<polyline points="240.0,280.0 240.0,338.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="240,350 232.0,336.0 248.0,336.0" fill="#434343" />
+<text x="252" y="325.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Yes</text>
+<polyline points="440.0,395.0 548.0,395.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="560,395 546.0,403.0 546.0,387.0" fill="#434343" />
+<text x="498.0" y="382.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Yes</text>
+<polyline points="240.0,440.0 240.0,498.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="240,510 232.0,496.0 248.0,496.0" fill="#434343" />
+<text x="252" y="485.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">No</text>
+<rect x="740" y="40" width="280" height="110" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="764" y="84.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#000000" font-weight="700">Connections</text>
+<polyline points="764.0,112.0 812.0,112.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="824,112 810.0,120.0 810.0,104.0" fill="#434343" />
+<text x="840" y="120.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Decision path</text>
+</svg>
