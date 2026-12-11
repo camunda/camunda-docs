@@ -1,5 +1,85 @@
 [
   {
+    "trainName": "8.10+gen91",
+    "releaseDate": "2026-10-13",
+    "trainStartDate": "2026-10-06",
+    "version": {
+      "saas": "8.10+gen91",
+      "helm": "8.10-15.0.0",
+      "label": null,
+      "components": [
+        {
+          "name": "Camunda Platform (Helm)",
+          "version": "15.0.0",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda-platform-helm/releases/tag/camunda-platform-8.10-15.0.0"
+            }
+          ]
+        },
+        {
+          "name": "Orchestration Cluster",
+          "version": "8.10.2",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.10.2"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.10.2"
+            }
+          ]
+        },
+        {
+          "name": "Identity Management",
+          "version": "8.10.0",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.10.0"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.10.2",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.10.2"
+            }
+          ]
+        },
+        {
+          "name": "Connectors",
+          "version": "8.10.0",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/connectors/releases/tag/8.10.0"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.10.0"
+            }
+          ]
+        },
+        {
+          "name": "Web Modeler",
+          "version": "8.10.2",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/hub/tags?name=8.10.2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     "trainName": "8.10+gen12",
     "releaseDate": "2026-12-01",
     "trainStartDate": "2026-11-30",
