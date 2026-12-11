@@ -47,10 +47,10 @@ Depending on how you want the proxy to be used, configure it using either JVM pr
 
 The difference between these two configuration types is the scope of the configuration:
 
-| Configuration type                                                                        | Scope                                                                                                                                                  | Example                                                                                                                                                                                  |
-| :---------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [JVM properties](https://docs.oracle.com/javase/8/docs/technotes/guides/net/proxies.html) | JVM, **the whole runtime** will be affected. **Any HTTP client** used internally (for example, in a connector, or the Zeebe client) might be affected. | `-Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.nonProxyHosts=OTHER_DOMAIN`                                                          |
-| Environment variables                                                                     | connector, **only the connector (and REST-based connectors)** will be affected                                                                         | `CONNECTOR_HTTP_PROXY_HOST=proxy; CONNECTOR_HTTP_PROXY_PORT=3128; CONNECTOR_HTTPS_PROXY_HOST=proxy; CONNECTOR_HTTPS_PROXY_PORT=3128; CONNECTOR_HTTP_PROXY_NON_PROXY_HOSTS=OTHER_DOMAIN;` |
+| Configuration type                                                                        | Scope                                                                                                                                                  | Example                                                                                                                                                                            |
+| :---------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [JVM properties](https://docs.oracle.com/javase/8/docs/technotes/guides/net/proxies.html) | JVM, **the whole runtime** will be affected. **Any HTTP client** used internally (for example, in a connector, or the Zeebe client) might be affected. | `-Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.nonProxyHosts=OTHER_DOMAIN`                                                    |
+| Environment variables                                                                     | connector, **only the connector (and REST-based connectors)** will be affected                                                                         | `CONNECTOR_HTTP_PROXY_HOST=proxy; CONNECTOR_HTTP_PROXY_PORT=3128; CONNECTOR_HTTPS_PROXY_HOST=proxy; CONNECTOR_HTTPS_PROXY_PORT=3128; CONNECTOR_HTTP_NON_PROXY_HOSTS=OTHER_DOMAIN;` |
 
 :::note
 To ensure Camunda can properly access Camunda components when using JVM properties, non-proxy hosts must contain `camunda-platform-zeebe|camunda-platform-keycloak`.
@@ -300,10 +300,11 @@ To unpack the content of the `response` into multiple process variables, use the
 = {
     actual_temp: response.body.main.temp,
     feel_temp: response.body.main.feels_like,
-    weather: response.body.weather[1].main,
-    weather_report_id: response.document.documentId
+    weather: response.body.weather[1].main
 }
 ```
+
+If you select **Store response** instead, map the document ID with `= { weather_report_id: response.document.documentId }`. The response body isn't available in this mode.
 
 ## Troubleshooting
 
@@ -339,8 +340,8 @@ The following example shows the `error` variable in an error response:
 
 You can handle this error using an Error Boundary Event and the following error expression:
 
-```json
-if matches(error.code, "400") and error.variables.response.body.temp = 36
+```text
+if error.code = "400" and error.variables.response.body.temperature = 36
 then bpmnError("Too hot", error.variables.response.body.message, error.variables.response.body)
 else null
 ```

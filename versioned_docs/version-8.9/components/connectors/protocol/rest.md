@@ -222,10 +222,11 @@ To unpack the content of the `response` into multiple process variables, use the
 = {
     actual_temp: response.body.main.temp,
     feel_temp: response.body.main.feels_like,
-    weather: response.body.weather[1].main,
-    weather_report_id: response.document.documentId
+    weather: response.body.weather[1].main
 }
 ```
+
+If you select **Store response** instead, map the document ID with `= { weather_report_id: response.document.documentId }`. The response body isn't available in this mode.
 
 <ErrorHandling />
 
@@ -259,8 +260,8 @@ The following example shows the `error` variable in an error response:
 
 You can handle this error using an Error Boundary Event and the following error expression:
 
-```json
-if matches(error.code, "400") and error.variables.response.body.temp = 36
+```text
+if error.code = "400" and error.variables.response.body.temperature = 36
 then bpmnError("Too hot", error.variables.response.body.message, error.variables.response.body)
 else null
 ```

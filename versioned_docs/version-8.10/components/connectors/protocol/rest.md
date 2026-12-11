@@ -51,7 +51,7 @@ Select the authentication type in the **Type** field. The fields shown depend on
 | Property                  | Type          | Required | Description                                                                                                                                                                                          | Example |
 | ------------------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | Authentication credential | Configuration | No       | A reusable REST authentication credential. If you select one, the other authentication fields are hidden. See [Use a reusable authentication credential](#use-a-reusable-authentication-credential). |         |
-| Type                      | Dropdown      | Yes      | The authentication type: **None**, **API key**, **Basic**, **Bearer token**, **OAuth 2.0**, or **OAuth 2.0 Refresh Token**. Shown only when you don't select an **Authentication credential**.       | `None`  |
+| Type                      | Dropdown      | Depends  | The authentication type: **None**, **API key**, **Basic**, **Bearer token**, **OAuth 2.0**, or **OAuth 2.0 Refresh Token**. Shown only when you don't select an **Authentication credential**.       | `None`  |
 
 #### Use a reusable authentication credential
 
@@ -127,12 +127,12 @@ Under the **HTTP endpoint** section, select the **Method** and fill the **URL** 
 | Property         | Type     | Required | Description                                                                                                                      | Example                                           |
 | ---------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | Method           | Dropdown | Yes      | The HTTP method: **POST**, **GET**, **DELETE**, **PATCH**, or **PUT**.                                                           | `GET`                                             |
-| URL              | String   | Yes      | The URL of the REST API. Optional if you select an **Authentication credential** that carries a URL.                             | `https://api.openweathermap.org/data/2.5/weather` |
+| URL              | String   | Depends  | The URL of the REST API. Optional if you select an **Authentication credential** that carries a URL.                             | `https://api.openweathermap.org/data/2.5/weather` |
 | Headers          | String   | No       | The HTTP headers, as a FEEL map. See [HTTP headers](#http-headers).                                                              | `={Origin: "https://modeler.camunda.io/"}`        |
 | Query parameters | String   | No       | The query parameters, as a FEEL map. See [Query parameters](#query-parameters).                                                  | `={q: "Berlin"}`                                  |
 | Follow redirects | Boolean  | Yes      | If enabled, the connector follows HTTP 3xx redirects automatically. Disabled by default.                                         | `false`                                           |
 | Response format  | Dropdown | Yes      | How the response body is returned: **as JSON**, **as text**, or **Document reference**. See [Response format](#response-format). | `as JSON`                                         |
-| Encoding         | String   | Yes      | The encoding used to decode the response body. Shown only when **Response format** is **as text**.                               | `UTF-8`                                           |
+| Encoding         | String   | No       | The encoding used to decode the response body. Shown only when **Response format** is **as text**.                               | `UTF-8`                                           |
 
 #### Query parameters
 
@@ -263,10 +263,11 @@ To unpack the content of the `response` into multiple process variables, use the
 = {
     actual_temp: response.body.main.temp,
     feel_temp: response.body.main.feels_like,
-    weather: response.body.weather[1].main,
-    weather_report_id: response.document.documentId
+    weather: response.body.weather[1].main
 }
 ```
+
+If you select **Document reference** instead, map the document ID with `= { weather_report_id: response.document.documentId }`. The response body isn't available in this mode.
 
 <ErrorHandling />
 
@@ -300,8 +301,8 @@ The following example shows the `error` variable in an error response:
 
 You can handle this error using an Error Boundary Event and the following error expression:
 
-```json
-if matches(error.code, "400") and error.variables.response.body.temp = 36
+```text
+if error.code = "400" and error.variables.response.body.temperature = 36
 then bpmnError("Too hot", error.variables.response.body.message, error.variables.response.body)
 else null
 ```
