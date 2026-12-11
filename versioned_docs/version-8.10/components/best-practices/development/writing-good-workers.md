@@ -133,7 +133,11 @@ balance polling aggressively with minimizing their impact on the cluster, which 
 You can read more about the difference between long polling and job streaming [in this blog post](https://camunda.com/blog/2024/03/reducing-job-activation-delay-zeebe/).
 :::
 
+Job streaming is also the cheapest option for workers that have no work most of the time. Idle polling workers each send a request per long poll timeout, and every new request reaches every partition while no job is available. Streaming workers avoid most of this load, because they poll only to backfill, with a backoff. See [idle workers and cost](../../concepts/job-workers.md#idle-workers-and-cost).
+
 As such, we recommend using job streaming for latency-sensitive workers and for large worker fleets. Job streaming requires the gRPC API. To decide between streaming and polling, and between REST and gRPC, see [choose between REST and gRPC](/apis-tools/choose-between-rest-and-grpc.md).
+
+If you can't use job streaming, don't run more idle worker instances than you need, for example many replicas of a worker for a rarely used job type. Also avoid a short long poll timeout (the worker's request timeout), especially over REST, because the request rate grows with the number of workers divided by the timeout.
 
 ## Client library examples
 

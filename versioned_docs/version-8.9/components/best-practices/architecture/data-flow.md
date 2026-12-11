@@ -46,6 +46,44 @@ If the engine cannot process commands fast enough, for example, because disk I/O
 
 See [internal processing](../../zeebe/technical-concepts/internal-processing.md) for more details.
 
+## Job activation path
+
+A job is a unit of work, such as a service task, that a [job worker](/components/concepts/job-workers.md) activates, runs, and completes. Job workers get jobs either by polling the gateway or through a stream the gateway keeps open. Polling costs broker work for every request, even when no job is available. Streaming pushes jobs to workers as they become available.
+
+### Polling path
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 160}}}%%
+flowchart LR
+    W["Polling workers<br/>(including idle ones)"] -- "ActivateJobs,<br/>about one per worker<br/>per long poll timeout" --> G["Gateway"]
+    G -- "JOB_BATCH ACTIVATE" --> P1["Partition 1"]
+    G -- "JOB_BATCH ACTIVATE" --> P2["Partition 2"]
+    G -- "JOB_BATCH ACTIVATE" --> P3["Partition 3"]
+```
+
+While no job is available, each `ActivateJobs` request becomes one `JOB_BATCH ACTIVATE` command per partition, and each command writes a command record and an event record. The cost grows with the number of polling workers and partitions, and shrinks with a longer long poll timeout, though the gateway also re-probes the partitions for each waiting job type at most every probe interval, 10 seconds by default.
+
+### Streaming path
+
+To avoid the overhead of polling, job streaming lets workers open a stream and have the gateway push jobs to them as they become available.
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 160}}}%%
+flowchart LR
+    S["Streaming workers"] -- "open stream" --> G["Gateway"]
+    S -- "backfill poll,<br/>Java client backs off up to about 1 minute<br/>while no jobs return" --> G
+    G -. "register stream" .-> P["Partitions"]
+    P -. "job pushed" .-> G
+    G -. "job pushed" .-> S
+    G -- "JOB_BATCH ACTIVATE<br/>per partition,<br/>backfill only" --> P
+```
+
+The gateway registers each stream on every broker once. A partition then pushes a job through the gateway to a worker as soon as the job becomes available.
+
+Streaming workers still poll to backfill the jobs a stream can't push, with a backoff in the Java client while the polls return no jobs, so they send few activation requests.
+
+See [idle workers and cost](/components/concepts/job-workers.md#idle-workers-and-cost) and [job streaming](/components/concepts/job-workers.md#job-streaming). For measurements, read the chaos day post [Idle job workers and job polling load](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load).
+
 ## Export pipeline
 
 After the engine processes a command, it confirms its state change with an event on the log. Exporters asynchronously read such events from the log (only committed events) and write them to secondary storage in _batches_. See it in blue in the diagram below:

@@ -231,6 +231,8 @@ There is currently no built-in metric that directly reports the size of this bac
 
 Size the worker’s capacity according to its concurrency model and the job timeout. For the Java client’s fixed-thread-pool model, see [sizing `maxJobsActive` against execution threads](/components/best-practices/development/writing-good-workers.md#size-maxjobsactive-against-execution-threads). Other client SDKs implement worker capacity differently and are not covered by this formula.
 
+Size the gateway for the number of polling workers as well. Many idle polling workers, especially with short long poll timeouts or over REST, can overwhelm a gateway. In [a Camunda 8.7 load test](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load), idle REST workers exhausted the memory of a small gateway, while a larger gateway held up. Other versions weren't measured. See [idle workers and cost](/components/concepts/job-workers.md#idle-workers-and-cost).
+
 ### Protocol: REST or gRPC
 
 Since Camunda 8.8, the Camunda Java Client uses the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md) by default. gRPC remains available. Both protocols reach the same engine, but they differ in cost on the brokers.
