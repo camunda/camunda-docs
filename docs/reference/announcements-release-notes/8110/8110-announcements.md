@@ -139,21 +139,6 @@ Starting with 8.11, when you suspend a process instance, Camunda marks its user 
 
 <div className="release-announcement-row">
 <div className="release-announcement-badge">
-<span className="badge badge--breaking-change">Known issue</span>
-</div>
-<div className="release-announcement-content">
-
-#### Some outbound connector templates drop the configured document {#connector-templates-drop-document}
-
-The 8.11 alpha releases share a known issue with Camunda 8.10: some outbound connector element templates, including Slack, Amazon S3, Email, and Microsoft Teams, drop the document set in a nested document field. The connector runs without the document, or Amazon S3 raises an incident with the error `action.document: must not be null`.
-
-**Action:** Update each affected task to the fixed template version in Modeler, and redeploy the process. See the [8.10 announcement](/reference/announcements-release-notes/8100/8100-announcements.md#connector-templates-drop-document) for the affected and fixed template versions.
-
-</div>
-</div>
-
-<div className="release-announcement-row">
-<div className="release-announcement-badge">
 <span className="badge badge--breaking-change">Breaking change</span>
 </div>
 <div className="release-announcement-content">
@@ -229,6 +214,21 @@ Operators that contain a space, such as `NOT LIKE` and `NOT IN`, are now sent wi
 Processes you deployed earlier keep their current behavior until you update the element template and redeploy the process.
 
 **Action:** When you update a ServiceNow element to template version 4, check its query and remove any space directly after an operator, for example `short_description=Test`. To update, open the process in Modeler, select the ServiceNow element, click **Update element template** in the properties panel, and redeploy the process.
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Some outbound connector templates drop the configured document {#connector-templates-drop-document}
+
+The 8.11 alpha releases share a known issue with Camunda 8.10: some outbound connector element templates, including Slack, Amazon S3, Email, and Microsoft Teams, drop the document set in a nested document field. The connector runs without the document, or Amazon S3 raises an incident with the error `action.document: must not be null`.
+
+**Action:** Update each affected task to the fixed template version in Modeler, and redeploy the process. See the [8.10 announcement](/reference/announcements-release-notes/8100/8100-announcements.md#connector-templates-drop-document) for the affected and fixed template versions.
 
 </div>
 </div>
