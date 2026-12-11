@@ -18,4 +18,4 @@ Find the documentation you're looking for:
 - [Install](./app-integrations/installation.md).
 - [Troubleshoot](./app-integrations/troubleshoot.md).
 
-This page is not the [Slack connector](/components/connectors/out-of-the-box-connectors/slack.md), which is a separate product that uses your own app registration and credentials in the process model. If your organization uses app integrations, the [App Integrations connector](/components/connectors/out-of-the-box-connectors/app-integrations.md) sends through the app your users already have connected.
+This page is not the [Slack connector](/components/connectors/out-of-the-box-connectors/slack-outbound.md), which is a separate product that uses your own app registration and credentials in the process model. If your organization uses app integrations, the [App Integrations connector](/components/connectors/out-of-the-box-connectors/app-integrations.md) sends through the app your users already have connected.

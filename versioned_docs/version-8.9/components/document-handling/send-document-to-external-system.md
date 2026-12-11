@@ -27,7 +27,7 @@ In most cases for the following outbound connectors, you can include a **Request
 | [Microsoft Teams](/components/connectors/out-of-the-box-connectors/microsoft-teams.md)           | Supports sending documents to channels.                                                                                                                                                                                        |
 | [REST](/components/connectors/protocol/rest.md)                                                  | Supports storing the response as a document.                                                                                                                                                                                   |
 | [SendGrid](/components/connectors/out-of-the-box-connectors/sendgrid.md)                         | Provides attachment support.                                                                                                                                                                                                   |
-| [Slack](/components/connectors/out-of-the-box-connectors/slack.md)                               | Supports adding attachments and increasing template versions.                                                                                                                                                                  |
+| [Slack](/components/connectors/out-of-the-box-connectors/slack-outbound.md)                      | Supports adding attachments and increasing template versions.                                                                                                                                                                  |
 
 ## Additional resources
 

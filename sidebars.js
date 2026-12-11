@@ -1272,7 +1272,12 @@ module.exports = {
             "components/connectors/protocol/rest",
             "components/connectors/out-of-the-box-connectors/salesforce",
             "components/connectors/out-of-the-box-connectors/sendgrid",
-            "components/connectors/out-of-the-box-connectors/slack",
+            {
+              Slack: [
+                "components/connectors/out-of-the-box-connectors/slack-inbound",
+                "components/connectors/out-of-the-box-connectors/slack-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/snowflake",
             "components/connectors/protocol/soap",
             "components/connectors/out-of-the-box-connectors/sql",
