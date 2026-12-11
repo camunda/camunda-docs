@@ -629,14 +629,14 @@ Suspend and resume now apply the `parentProcessInstanceKey` filter as given. Can
 
 #### Some outbound connector templates drop the configured document {#connector-templates-drop-document}
 
-Some outbound connector element templates drop the document set in a document field when that field is nested under another field. This happens with the engine's default input mapping configuration.
+Some outbound connector element templates drop the document assigned to a document field when that field is nested under another field. This happens when you use the engine's default input mapping configuration.
 
 The connector runs without the document:
 
 - Slack, Microsoft Teams, and Email send the message without the attachment, and no incident is raised.
 - Amazon S3 raises an incident with the error `action.document: must not be null`.
 
-You're affected if you run Camunda 8.10 or an 8.11 alpha with the default engine configuration, and a process uses one of the affected template versions below. Every document source is affected: a single Camunda document, inline content, or URL, and the **Multiple documents** expression. Camunda 8.9 and earlier don't use these template versions, as they require Camunda 8.10 or later.
+You're affected if you run Camunda 8.10 or an 8.11 alpha with the default engine configuration, and a process uses one of the affected template versions below. All document sources are affected, both a single document (Camunda document, inline content, or URL) and the **Multiple documents** expression. Camunda 8.9 and earlier aren't affected, since these template versions require Camunda 8.10 or later.
 
 | Connector            | Affected template versions | Fixed template version |
 | :------------------- | :------------------------- | :--------------------- |
