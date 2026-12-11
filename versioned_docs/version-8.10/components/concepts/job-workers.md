@@ -75,6 +75,22 @@ Leave a few seconds of room. The gateway starts the long poll only after it chec
 
 If polls still never return with a correct timeout, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
 
+#### Idle workers and cost
+
+Workers that poll for a job type without work still send requests. Each idle worker sends about one request per long poll timeout, and the gateway tries every partition for each new request. One request therefore becomes one activation command per partition on the brokers, and each command writes two records to the log.
+
+On a cluster with spare capacity, idle workers don't reduce throughput, but they cost CPU and log records. The cost grows with the number of idle workers, the number of partitions, and shorter long poll timeouts. Workers that share a job type still each send their own requests, so sharing a type doesn't reduce the request cost. gRPC long polling is cheaper than REST, and [job streaming](#job-streaming) removes most of the overhead.
+
+The gateway also re-probes the partitions for each waiting job type at most every probe interval (`camunda.api.long-polling.probe-timeout`, default 10 seconds). Raising the long poll timeout above the probe interval therefore saves little when few workers poll a job type.
+
+In [a Camunda 8.7 load test](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load), REST long polling also added latency and dropped requests, and a small gateway ran out of memory with many idle REST long pollers. Other versions weren't measured.
+
+Workers that receive an occasional job may cost more than fully idle ones, which we haven't measured. When a partition creates a job, the gateway wakes the next waiting request and tries the partitions again, and the worker then opens a new long poll.
+
+Streaming workers still poll to backfill. Polling is the only path that serves jobs created before the stream existed and jobs returned to the broker. The Java client backs off these polls, up to about one minute by default, while they return no jobs, so idle streaming workers send few requests.
+
+See [how job streaming and polling deliver jobs](#how-job-streaming-and-polling-deliver-jobs) for the delivery paths, the [job activation path](/components/best-practices/architecture/data-flow.md#job-activation-path) for diagrams, and the chaos day post [Idle job workers and job polling load](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load) for measurements.
+
 ### Job queuing
 
 Zeebe decouples creation of jobs from performing the work on them. It is always possible to create jobs at the highest possible rate, regardless if there is a job worker available to work on them. This is possible because Zeebe queues jobs until workers request them.
