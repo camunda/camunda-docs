@@ -242,7 +242,7 @@ function InstructionsDialog() {
         type="button"
         onClick={open}
       >
-        View instructions
+        View prompt.md instructions
       </button>
       <dialog
         ref={dialog}
@@ -362,7 +362,7 @@ function StartBuildingCard() {
     ),
     ai: (
       <>
-        <h2>Set up with your AI assistant</h2>
+        <h2>Set up Camunda with your AI assistant</h2>
         <p className={heroStyles.panelText}>
           Copy a prompt so your AI coding assistant can install and run Camunda
           for you. It explains each step and asks before installing anything.

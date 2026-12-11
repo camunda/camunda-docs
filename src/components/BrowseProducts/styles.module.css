@@ -93,9 +93,9 @@
 }
 
 .icon {
-  width: 24px;
-  height: 24px;
-  margin-bottom: 0.35rem;
+  width: 20px;
+  height: 20px;
+  margin-bottom: 0.3rem;
   color: var(--ifm-color-emphasis-800);
 }
 
