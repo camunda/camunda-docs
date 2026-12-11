@@ -1,5 +1,85 @@
 [
   {
+    "trainName": "8.11.0-alpha90",
+    "releaseDate": "2027-01-12",
+    "trainStartDate": "2027-01-04",
+    "version": {
+      "saas": "8.11.0-alpha90",
+      "helm": "8.11-16.0.0-alpha2",
+      "label": "(alpha)",
+      "components": [
+        {
+          "name": "Camunda Platform (Helm)",
+          "version": "16.0.0-alpha2",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda-platform-helm/releases/tag/camunda-platform-8.11-16.0.0-alpha2"
+            }
+          ]
+        },
+        {
+          "name": "Orchestration Cluster",
+          "version": "8.11.0-alpha2",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.11.0-alpha2"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.11.0-alpha2"
+            }
+          ]
+        },
+        {
+          "name": "Identity Management",
+          "version": "8.10.7",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.10.7"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.11.0-alpha2",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.11.0-alpha2"
+            }
+          ]
+        },
+        {
+          "name": "Connectors",
+          "version": "8.11.0-alpha2",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/connectors/releases/tag/8.11.0-alpha2"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.11.0-alpha2"
+            }
+          ]
+        },
+        {
+          "name": "Web Modeler",
+          "version": "8.11.0-alpha2",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/hub/tags?name=8.11.0-alpha2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     "trainName": "8.10+gen12",
     "releaseDate": "2026-12-01",
     "trainStartDate": "2026-11-30",
