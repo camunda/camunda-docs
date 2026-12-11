@@ -90,6 +90,10 @@ To install ProcessOS Harness 2.0.0-alpha.2 or later, you need version 0.6.0 or l
 <details>
 <summary>2.0.0-alpha.1 (2026-11-19)</summary>
 
+#### Breaking changes
+
+- Remove the discovery plugin system. The `process-os-discovery-plugin` skill, discovery plugin specialists, and `plugin-model-<tier>` run configuration keys have been removed. Discovery now runs only its built-in specialists, and `run.config.yaml` removes the old keys the next time it is written. A new, more powerful plugin system will replace the previous one in the stable 2.x.x release.
+
 #### Features
 
 - Enforce model-review findings as lint errors on generated bpmn
