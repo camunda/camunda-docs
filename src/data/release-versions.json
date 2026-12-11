@@ -1,5 +1,157 @@
 [
   {
+    "trainName": "8.9+gen90",
+    "releaseDate": "2026-12-10",
+    "trainStartDate": "2026-12-10",
+    "version": {
+      "saas": null,
+      "helm": null,
+      "label": null,
+      "components": [
+        {
+          "name": "Orchestration Cluster",
+          "version": "8.9.29",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.9.29"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.9.29"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.9.29",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.9.29"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "trainName": "8.9+gen01",
+    "releaseDate": "2026-11-25",
+    "trainStartDate": "2026-11-25",
+    "version": {
+      "saas": null,
+      "helm": null,
+      "label": null,
+      "components": [
+        {
+          "name": "Orchestration Cluster",
+          "version": "8.9.29",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.9.29"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.9.29"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.9.29",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.9.29"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "trainName": "8.9+gen00",
+    "releaseDate": "2026-11-24",
+    "trainStartDate": "2026-11-24",
+    "version": {
+      "saas": "8.9+gen00",
+      "helm": "8.9-14.12.4",
+      "label": null,
+      "components": [
+        {
+          "name": "Camunda Platform (Helm)",
+          "version": "14.12.4",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda-platform-helm/releases/tag/camunda-platform-8.9-14.12.4"
+            }
+          ]
+        },
+        {
+          "name": "Orchestration Cluster",
+          "version": "8.9.29",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.9.29"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.9.29"
+            }
+          ]
+        },
+        {
+          "name": "Identity Management",
+          "version": "8.9.15",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.9.15"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.9.29",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.9.29"
+            }
+          ]
+        },
+        {
+          "name": "Connectors",
+          "version": "8.9.20",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/connectors/releases/tag/8.9.20"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.9.20"
+            }
+          ]
+        },
+        {
+          "name": "Web Modeler",
+          "version": "8.9.16",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/web-modeler-restapi/tags?name=8.9.16"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     "trainName": "8.10+gen12",
     "releaseDate": "2026-12-01",
     "trainStartDate": "2026-11-30",
