@@ -108,6 +108,10 @@ Depending on your specific use case, you may need to scale **horizontally** (mor
 
 By default, node affinity rules prevent all Orchestration Cluster pods from being scheduled on the same node. This requires at least three nodes for proper operation. For details, see the [Kubernetes node affinity documentation](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/).
 
+:::warning Avoid spot or preemptible nodes for Orchestration Cluster brokers
+Cloud providers can reclaim spot capacity at short notice, often several nodes at the same time. If two of three brokers go down, partitions lose quorum and processing stops until enough brokers rejoin to restore quorum. See [avoid spot or preemptible nodes](/self-managed/deployment/helm/install/production/index.md#avoid-spot-or-preemptible-nodes).
+:::
+
 To further improve fault tolerance, distribute the Orchestration Cluster and other components across **multiple availability zones**. The default anti-affinity rules ensure Orchestration Cluster pods run on distinct nodes, but do not ensure those nodes are in different zones — use the `orchestration.topologySpreadConstraints` Helm value to spread them across zones. For configuration details and caveats, see [topology spread constraints](/self-managed/deployment/helm/install/production/index.md#topology-spread-constraints).
 
 ### Components
@@ -319,6 +323,10 @@ Camunda 8 supports both [Amazon OpenSearch](https://aws.amazon.com/opensearch-se
 :::
 
 For backend trade-offs and production guidance, see [secondary storage architecture](/self-managed/reference-architecture/reference-architecture.md#secondary-storage-architecture). For more general context, see the [reference architecture overview](/self-managed/reference-architecture/reference-architecture.md#architecture).
+
+:::warning Avoid spot or preemptible nodes for secondary storage
+Providers can reclaim them at short notice, which can stop exporting and pause processing. See [node type](/components/best-practices/architecture/sizing-self-managed.md#elasticsearch-scaling).
+:::
 
 Sizing is use case dependent. It is crucial to conduct thorough load testing and benchmarking to determine the appropriate sizing for your specific environment and workload.
 
