@@ -139,10 +139,14 @@ Keep the following guidelines in mind when creating Zeebe diagrams:
 
 **Operate**
 
-Find [automation code here](https://github.com/camunda/camunda/tree/main/operate/client/e2e-playwright/docs-screenshots). These test files must be adjusted to change screenshots.
+Operate screenshots are generated from the orchestration cluster webapp. Find the [automation code](https://github.com/camunda/camunda/tree/main/webapp/client/apps/orchestration-cluster-webapp/test/docs-screenshots/operate). Each test file is named after a docs page and generates that page's images with the same file names as in the docs. The generated images are committed in a folder next to the test file. To change a screenshot, adjust its test file.
 
-A new screenshot run can be triggered manually using [GitHub actions](https://github.com/camunda/camunda/tree/main/operate/client/e2e-playwright/docs-screenshots).
-The screenshots can then be downloaded from the workflow.
+There is no GitHub Actions workflow. To regenerate the screenshots, make sure Docker is running, then:
+
+1. In `webapp/client`, run `npm ci`.
+2. In `webapp/client/apps/orchestration-cluster-webapp`, run `npm run build`.
+3. Run `npm run test:docs-screenshots -- operate/` (or pass a single file, for example `operate/process-instance-modification.test.ts`).
+4. Review the changed images with `git status` and copy them into the docs.
 
 **Tasklist**
 Tasklist screenshot automation is currently in the backlog.

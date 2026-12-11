@@ -73,6 +73,8 @@ The job worker's own timeout for the request must be longer than the long poll. 
 
 Leave a few seconds of room. The gateway starts the long poll only after it checks all partitions once. When the long poll ends, the response still needs a few milliseconds plus the network round trip.
 
+If polls still never return with a correct timeout, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
+
 ### Job queuing
 
 Zeebe decouples creation of jobs from performing the work on them. It is always possible to create jobs at the highest possible rate, regardless if there is a job worker available to work on them. This is possible because Zeebe queues jobs until workers request them.
@@ -282,6 +284,8 @@ On the server side (e.g. if you're running a self-managed cluster), you can meas
 If you're using a reverse proxy or a load balancer between your worker and your gateway, you may need to configure additional parameters to ensure the job stream is not closed unexpectedly with an error. If you observe regular 504 timeouts, read our guide on [job streaming](../../../self-managed/components/orchestration-cluster/zeebe/zeebe-gateway/job-streaming).
 
 ### Troubleshooting
+
+If workers stop activating jobs without errors and you don't use job streaming, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
 
 Since this feature requires a good amount of coordination between various components over the network, we've built in some tools to help monitor the health of the job streams.
 

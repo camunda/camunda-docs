@@ -171,7 +171,7 @@ The Desktop Modeler welcome page has a new design and puts Camunda 8 first, whil
 
 The single-element testing panel is now renamed to **Validate**. Panel buttons now read **Execute** (previously **Run test**) and **Cancel** (previously **Stop test**), to make it clear that the action runs for real against your connected cluster. This applies to a task, a sub-process, or a call activity.
 
-<p class="link-arrow">[Task testing](/components/modeler/task-testing.md)</p>
+<p class="link-arrow">[Element validation](/components/modeler/element-validation.md)</p>
 
 ### Orchestration Cluster
 

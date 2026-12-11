@@ -78,7 +78,7 @@ The following key changes were also released as part of an 8.8.x patch release.
 | Patch release                                                       | Artifact   | Type            | Key change                                                                                                                                            |
 | :------------------------------------------------------------------ | :--------- | :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [8.8.49](https://github.com/camunda/camunda/releases/tag/8.8.49)    | Core       | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                                                            |
-| [8.8.38](https://github.com/camunda/camunda/releases/tag/8.8.38)    | Core       | Known issue     | [Process definition draining deletion requires an 8.9.19+ upgrade target](#draining-deletion-upgrade-constraint)                                      |
+| [8.8.39](https://github.com/camunda/camunda/releases/tag/8.8.39)    | Core       | Known issue     | [Process definition draining deletion requires an 8.9.19+ upgrade target](#draining-deletion-upgrade-constraint)                                      |
 | [8.8.34](https://github.com/camunda/camunda/releases/tag/8.8.34)    | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)                                       |
 | [8.8.34](https://github.com/camunda/camunda/releases/tag/8.8.34)    | Core       | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                                                        |
 | [8.8.29](https://github.com/camunda/camunda/releases/tag/8.8.29)    | Core       | Regression      | [Tasklist V1: candidate group task visibility](#tasklist-v1-candidate-group-task-visibility)                                                          |
@@ -1115,9 +1115,9 @@ You're affected if:
 
 #### Process definition draining deletion requires an 8.9.19+ upgrade target {#draining-deletion-upgrade-constraint}
 
-Before 8.8.38, deleting a process definition that still had running instances stalled the cluster-wide deployment distribution queue. No further process deployments or deletions were distributed until those instances finished running.
+Before 8.8.39, deleting a process definition that still had running instances stalled the cluster-wide deployment distribution queue. No further process deployments or deletions were distributed until those instances finished running.
 
-From 8.8.38, the definition drains asynchronously so deployments are no longer held up, as it is marked for deletion immediately and removed once its
+From 8.8.39, the definition drains asynchronously so deployments are no longer held up, as it is marked for deletion immediately and removed once its
 instances finish. As a result, this draining introduces new records that older 8.9 patches cannot replay.
 
 **Safe upgrade targets:** 8.9.19 or later.
