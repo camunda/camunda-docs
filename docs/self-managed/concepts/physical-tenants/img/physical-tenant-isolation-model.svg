@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 910" width="960" height="910">
+<rect x="0" y="0" width="960" height="910" fill="#FFFFFF" />
+<rect x="40" y="40" width="880" height="586" fill="#FFFFFF" stroke="#FC5D0D" stroke-width="2" />
+<text x="480.0" y="82.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Single Orchestration Cluster</text>
+<rect x="250" y="110" width="460" height="70" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="480.0" y="142.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Cluster control plane</text>
+<text x="480.0" y="170.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Shared</text>
+<rect x="250" y="210" width="460" height="70" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="480.0" y="242.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Gateways</text>
+<text x="480.0" y="270.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Shared</text>
+<rect x="64" y="340" width="400" height="262" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="264.0" y="382.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Physical Tenant A</text>
+<rect x="88" y="400" width="352" height="50" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="264.0" y="433.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Primary storage (Raft group A)</text>
+<rect x="88" y="462" width="352" height="50" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="264.0" y="495.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Secondary storage A</text>
+<rect x="88" y="524" width="352" height="50" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="264.0" y="557.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Document store A</text>
+<polyline points="420.0,280.0 420.0,388.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="420,400 412.0,386.0 428.0,386.0" fill="#434343" />
+<polyline points="250.0,145.0 130.0,145.0 130.0,328.0" fill="none" stroke="#434343" stroke-width="2" stroke-dasharray="10 6" />
+<polygon points="130,340 122.0,326.0 138.0,326.0" fill="#434343" />
+<rect x="496" y="340" width="400" height="262" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="696.0" y="382.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Physical Tenant B</text>
+<rect x="520" y="400" width="352" height="50" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="696.0" y="433.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Primary storage (Raft group B)</text>
+<rect x="520" y="462" width="352" height="50" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="696.0" y="495.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Secondary storage B</text>
+<rect x="520" y="524" width="352" height="50" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="696.0" y="557.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Document store B</text>
+<polyline points="540.0,280.0 540.0,388.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="540,400 532.0,386.0 548.0,386.0" fill="#434343" />
+<polyline points="710.0,145.0 830.0,145.0 830.0,328.0" fill="none" stroke="#434343" stroke-width="2" stroke-dasharray="10 6" />
+<polygon points="830,340 822.0,326.0 838.0,326.0" fill="#434343" />
+<polyline points="480.0,180.0 480.0,198.0" fill="none" stroke="#434343" stroke-width="2" stroke-dasharray="10 6" />
+<polygon points="480,210 472.0,196.0 488.0,196.0" fill="#434343" />
+<rect x="40" y="660" width="440" height="225" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="64" y="704.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#000000" font-weight="700">Connections</text>
+<polyline points="64.0,732.0 112.0,732.0" fill="none" stroke="#434343" stroke-width="2" />
+<polygon points="124,732 110.0,740.0 110.0,724.0" fill="#434343" />
+<text x="140" y="740.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Request routing</text>
+<polyline points="64.0,776.0 112.0,776.0" fill="none" stroke="#434343" stroke-width="2" stroke-dasharray="10 6" />
+<polygon points="124,776 110.0,784.0 110.0,768.0" fill="#434343" />
+<text x="140" y="784.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Cluster management</text>
+<text x="64" y="826.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Arrows point from the initiating component</text>
+<text x="64" y="848.5" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">to its target. Responses return on the same</text>
+<text x="64" y="871.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">connection.</text>
+</svg>
