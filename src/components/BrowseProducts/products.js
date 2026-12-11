@@ -168,7 +168,7 @@ export const PRODUCTS = [
     description: "Recommended production setups for Self-Managed.",
     category: "Deploy and operate",
     deploy: "sm",
-    to: "/docs/self-managed/reference-architecture/reference-architecture/",
+    to: "/docs/self-managed/reference-architecture/",
   },
   {
     title: "Audit log",
