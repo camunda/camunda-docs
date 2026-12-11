@@ -464,11 +464,16 @@ function StartBuildingCard() {
 // Text links shown under the hero cards. Edit this list to change them.
 const POPULAR_LINKS = [
   { label: "Downloads", to: "/downloads" },
+  { label: "Desktop Modeler", to: "/docs/components/modeler/desktop-modeler/" },
+  { label: "What is FEEL?", to: "/docs/components/modeler/feel/what-is-feel/" },
+  {
+    label: "Timer events",
+    to: "/docs/components/modeler/bpmn/timer-events/",
+  },
   {
     label: "Agentic orchestration",
     to: "/docs/components/agentic-orchestration/overview/",
   },
-  { label: "ProcessOS", to: "/docs/components/process-os/overview/" },
   {
     label: "Release information",
     to: "/docs/reference/announcements-release-notes/overview/",
