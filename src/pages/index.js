@@ -461,6 +461,20 @@ function StartBuildingCard() {
   );
 }
 
+// Text links shown under the hero cards. Edit this list to change them.
+const POPULAR_LINKS = [
+  { label: "Downloads", to: "/downloads" },
+  {
+    label: "Agentic orchestration",
+    to: "/docs/components/agentic-orchestration/overview/",
+  },
+  { label: "ProcessOS", to: "/docs/components/process-os/overview/" },
+  {
+    label: "Release information",
+    to: "/docs/reference/announcements-release-notes/overview/",
+  },
+];
+
 function Home() {
   const context = useDocusaurusContext();
   const { siteConfig = {} } = context;
@@ -492,6 +506,14 @@ function Home() {
             <AskAiCard />
             <StartBuildingCard />
           </div>
+          <nav className={heroStyles.popular} aria-label="Popular pages">
+            <span className={heroStyles.popularLabel}>Popular</span>
+            {POPULAR_LINKS.map((l) => (
+              <Link key={l.to} to={l.to} className={heroStyles.popularLink}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </header>
       <main>
