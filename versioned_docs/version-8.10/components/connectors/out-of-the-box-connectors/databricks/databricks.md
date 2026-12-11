@@ -138,7 +138,7 @@ The response body contains `status.state` and, when the statement has finished, 
 
 `PENDING` and `RUNNING` are not terminal. They mean the statement is still executing, and you must poll the result with **Get statement status and result**.
 
-To run a statement that takes longer than 50 seconds, set **Wait timeout** to `0s` (or **On wait timeout** to **CONTINUE**). The operation then returns a `statement_id` while the statement is still running. Poll **Get statement status and result** with a BPMN timer until `status.state` reaches a terminal state. If the response contains `result.next_chunk_index`, retrieve the remaining results with **Get result chunk**.
+To run a statement that takes longer than 50 seconds, set **Wait timeout** to `0s`. The operation then returns a `statement_id` while the statement is still running. **On wait timeout** defaults to **CONTINUE**, so a statement that outlasts a non-zero wait timeout also keeps running. Poll **Get statement status and result** with a BPMN timer until `status.state` reaches a terminal state. If the response contains `result.next_chunk_index`, retrieve the remaining results with **Get result chunk**.
 
 When you use **Execute statement** with a stopped warehouse, Databricks waits for the warehouse to start. To control this explicitly, call **Start warehouse** and poll **Get warehouse** until `state` is `RUNNING`.
 
