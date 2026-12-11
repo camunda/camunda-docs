@@ -759,3 +759,39 @@ a.cardLink:focus-visible {
     max-width: 420px;
   }
 }
+
+/* Cards stacked with the later ones floated over the first (see HeroCards).
+   The bottom padding leaves room for the overhang. */
+.cardsWrap {
+  --hero-overlay-width: 54%;
+  display: block;
+  margin-bottom: 0;
+  padding-bottom: 30px;
+}
+.cardsWrap .cardsRow {
+  position: relative;
+  display: block;
+}
+.cardsWrap .cardsRow > .card:first-child {
+  width: 72%;
+  max-width: none;
+}
+.cardsWrap .cardsRow > .overlay {
+  right: 0;
+}
+@media (max-width: 600px) {
+  .cardsWrap {
+    --hero-overlay-width: 72%;
+  }
+  .cardsWrap .cardsRow > .card:first-child {
+    width: 100%;
+  }
+}
+
+/* One card on its own: full width, nothing overlapping, no overhang. */
+.cardsWrap.cardsSingle {
+  padding-bottom: 0;
+}
+.cardsWrap.cardsSingle .cardsRow > .card:first-child {
+  width: 100%;
+}

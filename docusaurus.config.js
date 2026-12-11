@@ -544,6 +544,8 @@ module.exports = {
         maxItems: 50,
       },
     ],
+    // Newest security notices for the home page
+    ["./static/plugins/security-notices-data", { maxItems: 3 }],
     [
       // RSS feed for release versions
       "./static/plugins/release-versions-feed",
@@ -766,6 +768,10 @@ module.exports = {
               href: "https://academy.camunda.com/",
             },
             {
+              label: "Success",
+              href: "https://success.camunda.com/customersuccesscenter/s/",
+            },
+            {
               label: "Community",
               href: "https://community.camunda.com/",
             },
@@ -801,18 +807,26 @@ module.exports = {
     },
     footer: {
       style: "dark",
-      logo: {
-        alt: "Camunda.com",
-        src: "img/logo-light.svg",
-        href: "https://camunda.com",
-      },
       links: [
+        {
+          // Logo, product name and copyright as the first of five columns
+          // (instead of the default logo and copyright below the links).
+          items: [
+            {
+              html: `<a href="https://camunda.com" target="_blank" rel="noreferrer noopener" class="footer__logo-link"><img src="/img/logo-light.svg" alt="Camunda.com" class="footer__logo" /></a><p class="footer__brand-text">Camunda 8 docs</p><p class="footer__brand-link"><a href="https://docs.camunda.org/" target="_blank" rel="noreferrer noopener">Looking for Camunda 7 docs?</a></p><p class="footer__brand-copyright">Copyright © ${new Date().getFullYear()} Camunda</p>`,
+            },
+          ],
+        },
         {
           title: "About",
           items: [
             {
-              label: "Try free",
+              label: "Start building",
               to: "/build-with-camunda",
+            },
+            {
+              label: "Downloads",
+              to: "/downloads",
             },
             {
               label: "Support and feedback",
@@ -825,10 +839,14 @@ module.exports = {
           ],
         },
         {
-          title: "Community",
+          title: "Learn",
           items: [
             {
               html: `<a href="https://github.com/camunda" target="_blank" rel="noreferrer noopener"><img src= "/img/github-mark-white.svg" alt="Camunda on GitHub" class="footer-logos" /></a> <a href="https://www.youtube.com/@CamundaTeam" target="_blank" rel="noreferrer noopener"><img src= "/img/youtube.svg" alt="Camunda on YouTube" class="footer-logos" /></a>`,
+            },
+            {
+              label: "Academy",
+              href: "https://academy.camunda.com/",
             },
             {
               label: "Forum",
@@ -848,10 +866,6 @@ module.exports = {
           title: "Camunda",
           items: [
             {
-              label: "Downloads",
-              to: "/downloads",
-            },
-            {
               label: "Camunda Hub",
               href: "https://hub.camunda.io",
             },
@@ -862,6 +876,10 @@ module.exports = {
             {
               label: "Blog",
               href: "https://camunda.com/blog/",
+            },
+            {
+              label: "Roadmap",
+              href: "https://roadmap.camunda.com/",
             },
             {
               label: "Release policy",
@@ -890,7 +908,6 @@ module.exports = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Camunda`,
     },
     algolia: {
       // These keys are for our new standalone algolia instance!

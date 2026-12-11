@@ -1,0 +1,255 @@
+.banner {
+  --pb-purple: #6b69f0;
+  --pb-orange: #f58a4b;
+  --pb-green: #3fae6a;
+  --pb-grid: rgba(23, 23, 23, 0.07);
+  --pb-fade: #ffffff;
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--pb-fade);
+}
+
+:global([data-theme="dark"]) .banner {
+  --pb-purple: #8785ff;
+  --pb-orange: #ff905c;
+  --pb-green: #5fd08a;
+  --pb-grid: rgba(255, 255, 255, 0.06);
+  --pb-fade: #0a0a0a;
+}
+
+/* One glow per promo, cross-faded, with a pixel grid cut over the top like
+   the homepage hero. */
+.glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.glowOn {
+  opacity: 1;
+}
+
+.glow_purple {
+  --pb-accent: var(--pb-purple);
+}
+.glow_orange {
+  --pb-accent: var(--pb-orange);
+}
+.glow_green {
+  --pb-accent: var(--pb-green);
+}
+
+/* The grid sits on its own layer so a mask can fade it out toward the right. */
+.glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--pb-grid) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, var(--pb-grid) 1px, transparent 1px) 0 0 / 14px 14px;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 30%,
+    transparent 85%
+  );
+  mask-image: linear-gradient(90deg, #000 0%, #000 30%, transparent 85%);
+}
+
+.glow {
+  background:
+    radial-gradient(
+      ellipse 55% 140% at 0% 50%,
+      color-mix(in srgb, var(--pb-accent) 38%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 40% 120% at 100% 100%,
+      color-mix(in srgb, var(--pb-accent) 22%, transparent) 0%,
+      transparent 70%
+    );
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-top: 2.25rem;
+  padding-bottom: 2.25rem;
+}
+
+/* All slides share one grid cell, so the banner keeps a steady height. */
+.slides {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease,
+    visibility 0.45s;
+}
+
+.slideOn {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.tag {
+  flex: none;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--ifm-heading-color);
+  color: var(--ifm-background-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.title {
+  color: var(--ifm-heading-color);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.text {
+  color: var(--ifm-color-emphasis-800);
+  font-size: 1rem;
+}
+
+.ctaWrap {
+  flex: none;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.4rem;
+  border-radius: 6px;
+  background: var(--ifm-heading-color);
+  color: var(--ifm-background-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cta svg {
+  transition: transform 0.2s ease;
+}
+
+.cta:hover {
+  color: var(--ifm-background-color);
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.cta:hover svg {
+  transform: translateX(3px);
+}
+
+.cta:focus-visible,
+.dot:focus-visible {
+  outline: 2px solid var(--ifm-heading-color);
+  outline-offset: 3px;
+}
+
+.dots {
+  display: flex;
+  flex: none;
+  gap: 0.65rem;
+}
+
+.dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ifm-color-emphasis-400);
+  cursor: pointer;
+  transition:
+    width 0.25s ease,
+    background-color 0.25s ease;
+}
+
+/* Extra tap area around each dot. */
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.dotOn {
+  width: 36px;
+  border-radius: 7px;
+  background: var(--ifm-heading-color);
+}
+
+@media (max-width: 800px) {
+  .inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .slide {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .copy {
+    flex-basis: 100%;
+    order: 2;
+  }
+  .tag {
+    order: 1;
+  }
+  .ctaWrap {
+    order: 3;
+  }
+  .dots {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .glow,
+  .cta,
+  .cta svg,
+  .dot {
+    transition: none;
+  }
+  .slide {
+    transform: none;
+  }
+}

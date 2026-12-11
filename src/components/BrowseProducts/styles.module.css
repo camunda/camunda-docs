@@ -1,0 +1,154 @@
+.section {
+  scroll-margin-top: var(--ifm-navbar-height);
+  padding: 3.5rem 0 4.5rem;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+}
+
+/* The doubled selector beats the global h2 border (also in dark mode). */
+.intro {
+  margin: 0 0 1.25rem;
+  color: var(--ifm-color-emphasis-700);
+  text-align: center;
+}
+
+.title.title {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border-bottom: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pill:focus-visible,
+.card:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 2px;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.pill {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 999px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.pill:hover {
+  border-color: var(--ifm-color-emphasis-600);
+}
+
+.pillActive,
+.pillActive:hover {
+  background: var(--ifm-color-emphasis-900);
+  border-color: var(--ifm-color-emphasis-900);
+  color: var(--ifm-background-color);
+}
+
+.pillCount {
+  margin-left: 0.2rem;
+  opacity: 0.6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-emphasis-600);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.cardText {
+  flex: 1;
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.tag {
+  margin-left: auto;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.75rem;
+}
+
+.empty {
+  padding: 2rem 0;
+  text-align: center;
+  color: var(--ifm-color-emphasis-700);
+}
+
+@media (max-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 966px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,53 @@
+import React from "react";
+import Link from "@docusaurus/Link";
+import useBaseUrl from "@docusaurus/useBaseUrl";
+import { usePluginData } from "@docusaurus/useGlobalData";
+import RssLink from "../ReleasesAndNotices/RssLink";
+import styles from "./styles.module.css";
+
+const NOTICES_PATH = "/docs/reference/notices/";
+
+function NoticeCard({ notice }) {
+  const to = useBaseUrl(`${NOTICES_PATH}#notice-${notice.number}`);
+  return (
+    <Link to={to} className={styles.card}>
+      <div className={styles.cardHeader}>
+        <h4 className={styles.cardTitle}>Notice {notice.number}</h4>
+        <span className={styles.date}>{notice.date}</span>
+      </div>
+      {notice.impact && <p className={styles.impact}>{notice.impact}</p>}
+      {notice.cves.length > 0 && (
+        <p className={styles.cves}>{notice.cves.join(", ")}</p>
+      )}
+    </Link>
+  );
+}
+
+export default function LatestNotices() {
+  const { notices } = usePluginData("security-notices-data") || {};
+  const allUrl = useBaseUrl(NOTICES_PATH);
+  if (!notices || notices.length === 0) return null;
+  return (
+    <div className={styles.panel}>
+      <div className={styles.panelHeader}>
+        <h3 id="latest-notices" className={styles.panelTitle}>
+          Security notices
+        </h3>
+        <div className={styles.actions}>
+          <RssLink
+            feedUrl="pathname:///rss/security/notices.xml"
+            label="Subscribe to the security notices RSS feed"
+          />
+          <Link className={styles.viewAll} to={allUrl}>
+            View all
+          </Link>
+        </div>
+      </div>
+      <div className={styles.stack}>
+        {notices.map((n) => (
+          <NoticeCard key={n.number} notice={n} />
+        ))}
+      </div>
+    </div>
+  );
+}

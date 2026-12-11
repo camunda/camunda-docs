@@ -1,0 +1,164 @@
+.section {
+  --wn-surface: #ffffff;
+  --wn-panel: #f4f4f7;
+  --wn-line: #d4d4d8;
+  --wn-soft: #ececf0;
+  --wn-ink: #171717;
+  --wn-task: #d6e6fb;
+  --wn-accent: #6b69f0;
+  --wn-warm: #f58a4b;
+  --wn-green: #3fae6a;
+  --wn-grid: rgba(23, 23, 23, 0.06);
+  padding: 3.5rem 0 6rem;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+}
+
+/* The doubled selector beats the global h2 border (also in dark mode). */
+.intro {
+  margin: 0 0 1.25rem;
+  color: var(--ifm-color-emphasis-700);
+  text-align: center;
+}
+
+.title.title {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border-bottom: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-emphasis-600);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.card:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 2px;
+}
+
+/* Hero panel: a tinted glow cut into pixels by a grid, like the homepage
+   hero, with a small UI sketch on top. */
+.art {
+  position: relative;
+  height: 180px;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+  background:
+    radial-gradient(
+      ellipse 90% 80% at 50% 115%,
+      var(--wn-tint) 0%,
+      transparent 70%
+    ),
+    var(--wn-panel);
+}
+
+.art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--wn-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--wn-grid) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.art svg {
+  position: relative;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.cardText {
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-900);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ifm-font-color-base);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+@media (max-width: 966px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+:global([data-theme="dark"]) .section {
+  --wn-surface: #151517;
+  --wn-panel: #0f0f11;
+  --wn-line: #3a3a40;
+  --wn-soft: #26262b;
+  --wn-ink: #fafafa;
+  --wn-task: #23344f;
+  --wn-accent: #8785ff;
+  --wn-grid: rgba(255, 255, 255, 0.05);
+}
