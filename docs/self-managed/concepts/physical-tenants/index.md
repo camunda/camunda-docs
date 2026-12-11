@@ -34,37 +34,17 @@ Isolation applies differently at each layer of the stack:
 
 ## Architecture
 
-```mermaid
-graph TD
-    subgraph cluster["Single Orchestration Cluster"]
-        cp["Cluster control plane\nshared"]
-        gw["Gateways\nshared"]
+<!-- Editable source: ./img/physical-tenant-isolation-model.excalidraw -->
 
-        subgraph tenantA["Physical Tenant A"]
-            raftA["Primary storage\nRaft group A"]
-            secA["Secondary storage A"]
-            docA["Document store A"]
-        end
-
-        subgraph tenantB["Physical Tenant B"]
-            raftB["Primary storage\nRaft group B"]
-            secB["Secondary storage B"]
-            docB["Document store B"]
-        end
-
-        cp --> gw
-        gw --> raftA
-        gw --> raftB
-        cp --> tenantA
-        cp --> tenantB
-    end
-```
+![One Orchestration Cluster contains a shared cluster control plane and shared gateways. The control plane manages the gateways and both tenants. The gateways route requests to the primary storage of Physical Tenant A and Physical Tenant B, and each tenant has its own primary storage Raft group, secondary storage, and document store.](./img/physical-tenant-isolation-model.svg)
 
 The diagram shows one Orchestration Cluster boundary with shared control-plane components and tenant-specific execution and storage boundaries.
 
 The same isolation extends to authentication and authorization, and web apps. Each Physical Tenant authenticates through its own identity provider, gets its own Operate, Tasklist, and Admin, and its own backup and restore, while Logical Tenants remain available for lightweight subdivision inside each one:
 
-![Two Physical Tenants inside one Orchestration Cluster, each with its own identity provider, web apps, and secondary storage.](./img/physical-tenant-architecture.png)
+<!-- Editable source: ./img/physical-tenant-architecture.excalidraw -->
+
+![Two Physical Tenants, payments and lending, inside one Orchestration Cluster. Each has its own Operate, Tasklist, and Admin, authenticates against its own identity provider, and uses its own secondary storage. The Connector Runtime connects to the cluster over gRPC and HTTP(S). Each tenant has a separately deployed Optimize that imports from the tenant's Optimize store and authenticates through one shared Management Identity.](./img/physical-tenant-architecture.svg)
 
 ## API routing
 

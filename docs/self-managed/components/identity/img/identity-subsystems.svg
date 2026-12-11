@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 520" width="1160" height="520">
+<rect x="0" y="0" width="1160" height="520" fill="#FFFFFF" />
+<rect x="170" y="40" width="480" height="70" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="410.0" y="86.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Your identity provider</text>
+<rect x="40" y="290" width="500" height="190" fill="#FFFFFF" stroke="#0072CE" stroke-width="2" />
+<text x="290.0" y="336.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Management Identity</text>
+<text x="290.0" y="374.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Governs login for</text>
+<rect x="64" y="390" width="210" height="70" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="169.0" y="432.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Camunda Hub</text>
+<rect x="306" y="390" width="210" height="70" fill="#FFFFFF" stroke="#26D07C" stroke-width="2" />
+<text x="411.0" y="432.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Optimize</text>
+<rect x="580" y="290" width="500" height="190" fill="#FFFFFF" stroke="#FC5D0D" stroke-width="2" />
+<text x="830.0" y="336.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Admin</text>
+<text x="830.0" y="374.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Governs login for</text>
+<rect x="604" y="390" width="452" height="70" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="830.0" y="422.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Operate, Tasklist, Zeebe,</text>
+<text x="830.0" y="447.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Orchestration Cluster API</text>
+<polyline points="290.0,290.0 290.0,122.0" fill="none" stroke="#C629CD" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" />
+<polygon points="290,110 298.0,124.0 282.0,124.0" fill="#C629CD" />
+<text x="302" y="200.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">OIDC app registration 1</text>
+<polyline points="830.0,290.0 830.0,200.0 550.0,200.0 550.0,122.0" fill="none" stroke="#C629CD" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" />
+<polygon points="550,110 558.0,124.0 542.0,124.0" fill="#C629CD" />
+<text x="576" y="188.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">OIDC app registration 2</text>
+<rect x="880" y="40" width="260" height="200" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="904" y="84.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#000000" font-weight="700">Connections</text>
+<polyline points="904.0,112.0 952.0,112.0" fill="none" stroke="#C629CD" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" />
+<polygon points="964,112 950.0,120.0 950.0,104.0" fill="#C629CD" />
+<text x="980" y="120.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">OIDC requests</text>
+<text x="904" y="158.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Arrows show request</text>
+<text x="904" y="180.5" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">direction. Responses</text>
+<text x="904" y="203.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">return on the same</text>
+<text x="904" y="225.5" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">connection.</text>
+</svg>
