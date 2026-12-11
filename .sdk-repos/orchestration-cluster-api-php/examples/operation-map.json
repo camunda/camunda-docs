@@ -1791,5 +1791,12 @@
       "region": "GetVariableHistoryItem",
       "label": "Get variable history item"
     }
+  ],
+  "searchCases": [
+    {
+      "file": "case.php",
+      "region": "SearchCases",
+      "label": "Search cases"
+    }
   ]
 }

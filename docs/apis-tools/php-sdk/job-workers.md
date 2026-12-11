@@ -50,7 +50,47 @@ What you can rely on:
 
 **Behaviour change:** the worker never sends an automatic terminal command for a job your handler already completed, failed, or raised a BPMN error for — whether through `$action` or a direct client call such as `client()->completeJob(...)`, and even when that command's outcome is unknown. A handler that calls `fail()` or `error()` and then returns normally is no longer auto-completed, and one that calls `fail()` and then throws gets no second `failJob`. The skip is logged at debug level on the worker's logger.
 
-To choose the retry count, the back-off, or the message yourself, catch the error inside your handler and call `$action->fail(...)` explicitly.
+To choose the retry count, the back-off, the variables, or the message yourself, throw a `JobFailureException` (or call `$action->fail(...)`). To raise a BPMN error from a throw, use `JobBpmnErrorException`.
+
+## Job outcome options
+
+Every field of the `failJob`, `throwJobError` and `completeJob` requests can be set from a handler. The worker adds only the `jobLeaseToken`.
+
+- `throw new JobFailureException($message, retries:, retryBackOffMs:, variables:)` fails the job. With `retries` omitted, one retry is consumed.
+- `throw new JobBpmnErrorException($errorCode, $message, $variables)` raises a BPMN error.
+- `$action->complete($variables, result:, businessId:)` completes with a job result (user task or ad-hoc sub-process) and a business id. A callable handler may also return a `JobCompletionRequest`.
+- `$action->completeWith()`, `failWith()` and `errorWith()` take the generated request models directly.
+
+```php
+function readme_job_outcome_options(CamundaClient $client): void
+{
+    $worker = $client->createJobWorker(new JobWorkerOptions(type: 'payment-processing'));
+
+    $worker->run(function (ActivatedJobResult $job, JobActionClient $action): ?array {
+        $variables = $job->getVariables();
+        if (!isset($variables['paymentId'])) {
+            // Raise a BPMN error, with variables for the catching event's scope.
+            throw new JobBpmnErrorException('MISSING_PAYMENT_ID', 'No payment id.', ['reason' => 'missing']);
+        }
+        if (($variables['gatewayDown'] ?? false) === true) {
+            // Fail with explicit retries, back-off and variables.
+            throw new JobFailureException('Payment gateway down.', retries: 3, retryBackOffMs: 10_000, variables: ['attempted' => true]);
+        }
+        if ($job->getKind() === JobKindEnum::TASK_LISTENER) {
+            // Complete with a job result and a business id.
+            $action->complete(
+                variables: ['reviewed' => true],
+                result: (new JobResultUserTask())->setType('userTask')->setDenied(true)->setDeniedReason('Missing data'),
+                businessId: 'order-42',
+            );
+
+            return null;
+        }
+
+        return ['paymentStatus' => 'approved'];
+    });
+}
+```
 
 Note that a job command whose outcome is unknown (500, 502, 504, or no response after the request was sent) is the exception: it is logged and the worker carries on, without a follow-up `failJob` (see [Retry and backoff](https://github.com/camunda/orchestration-cluster-api-php/blob/main/configuration.md#retry-and-backoff)). Any other transport error raised while reporting the failure — for example broker backpressure on the fail call itself that outlasts the retries — still surfaces to the caller of `run()` or `pollOnce()`, exactly as a failing auto-completion does. The same holds when your handler calls `$action->complete()`, `fail()` or `error()` itself and that request fails: the worker surfaces the error rather than replacing the terminal action you asked for with one of its own.
 

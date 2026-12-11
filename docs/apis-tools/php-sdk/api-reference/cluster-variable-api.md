@@ -2,7 +2,7 @@
 id: cluster-variable-api
 title: "Cluster Variable Api"
 sidebar_label: "Cluster Variable Api"
-sidebar_position: 11
+sidebar_position: 12
 mdx:
   format: md
 ---

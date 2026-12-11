@@ -15,13 +15,13 @@ The PHP SDK is a **technical preview**. Its API surface may still evolve and cha
 
 ## Zero-config from the environment
 
-The client reads the standard `CAMUNDA_*` environment variables and auto-detects the authentication strategy (`NONE`, `BASIC`, or `OAUTH`).
+The client reads the standard `CAMUNDA_*` environment variables and auto-detects the authentication strategy (`NONE`, `BASIC`, `OAUTH`, or `BEARER`).
 
 ```php
 function readme_zero_config(): void
 {
     // Reads CAMUNDA_REST_ADDRESS and auto-detects the auth strategy from the
-    // ambient environment (NONE / BASIC / OAUTH).
+    // ambient environment (NONE / BASIC / OAUTH / BEARER).
     $client = CamundaClient::fromEnvironment();
 }
 ```
@@ -51,6 +51,30 @@ function readme_basic_auth(): void
         'CAMUNDA_AUTH_STRATEGY' => 'BASIC',
         'CAMUNDA_BASIC_AUTH_USERNAME' => 'demo',
         'CAMUNDA_BASIC_AUTH_PASSWORD' => 'demo',
+    ]);
+}
+```
+
+## Static bearer token: connecting to a remote Nano (>= 0.16.0)
+
+Nano 0.16.0 and later listen on loopback only by default. To expose the server on another address, start it with `NANOBPM_API_TOKEN=<token>`; every request from a non-loopback client must then carry `Authorization: Bearer <token>`. Set `CAMUNDA_AUTH_STRATEGY=BEARER` and `CAMUNDA_BEARER_TOKEN` to the same token, and the SDK sends it on every request, including the topology probe. The token is static and never refreshed. If `CAMUNDA_AUTH_STRATEGY` is unset and `CAMUNDA_BEARER_TOKEN` is the only credential set, `BEARER` is selected automatically. `BEARER` without a token is a configuration error when the client is built.
+
+```sh
+# Server side: start Nano bound to a non-loopback address with NANOBPM_API_TOKEN=my-nano-api-token
+# Client side:
+export CAMUNDA_REST_ADDRESS=https://nano.example.com:8080
+export CAMUNDA_BEARER_TOKEN=my-nano-api-token
+```
+
+```php
+function readme_bearer_auth(): void
+{
+    // Remote Nano (>= 0.16.0) started with NANOBPM_API_TOKEN=<token>: send the same
+    // token as a static bearer token. Setting only CAMUNDA_BEARER_TOKEN also selects BEARER.
+    $client = CamundaClient::fromEnvironment([
+        'CAMUNDA_REST_ADDRESS' => 'https://nano.example.com:8080',
+        'CAMUNDA_AUTH_STRATEGY' => 'BEARER',
+        'CAMUNDA_BEARER_TOKEN' => 'my-nano-api-token',
     ]);
 }
 ```
@@ -86,6 +110,41 @@ function mtls_client(): CamundaClient
     ));
 }
 ```
+
+### Key strength (CNSA 1.0)
+
+For mTLS client keys and private CAs, use **ECDSA P-384 or RSA-3072 and up** (CNSA 1.0).
+Chrome stops trusting TLS chains with an ECDSA P-256 CA key from 2027-03-15, so treat
+P-256 as deprecated. When the configured client certificate, client key or CA bundle
+holds an EC P-256 key or an RSA key under 3072 bits, the SDK raises one `E_USER_WARNING`
+naming the key type (silenced by `CAMUNDA_SDK_LOG_LEVEL=error`). It never rejects the
+material: the SDK keeps connecting to every Camunda 8 cluster, whatever chain the server
+presents, P-256 included. It also deliberately does not pin TLS groups, so the hybrid
+post-quantum key exchange `X25519MLKEM768` is negotiated when available (see below).
+
+## Post-quantum TLS
+
+The SDK does not configure TLS groups, curves, cipher suites or protocol versions. Guzzle
+uses libcurl, so the TLS library your PHP curl extension is linked against decides what is
+negotiated. To negotiate the hybrid post-quantum key exchange `X25519MLKEM768` with a
+server that offers it, libcurl must be built against **OpenSSL 3.5 or later** or
+**GnuTLS 3.8.9 or later** (GnuTLS 3.8.8 had experimental support). GnuTLS also needs a
+build with post-quantum support enabled (through liboqs or leancrypto), so its version
+alone does not confirm it. Without a PQ-capable library, libcurl falls back to classical
+key exchange.
+
+Check which TLS library your runtime uses:
+
+```sh
+php -r 'echo curl_version()["ssl_version"], PHP_EOL;'
+```
+
+For example, `OpenSSL/3.5.0` can negotiate the hybrid; `OpenSSL/3.0.13` cannot.
+
+If you supply your own Guzzle client (see below) or pass curl options such as
+`CURLOPT_SSL_EC_CURVES`, `CURLOPT_SSL_CIPHER_LIST`, `CURLOPT_SSLVERSION` or Guzzle's
+`crypto_method`, you can restrict the key-exchange groups and silently disable
+post-quantum TLS. The SDK's own code is checked in CI so that it never pins these.
 
 ## Custom Guzzle middleware
 
@@ -186,7 +245,7 @@ function custom_http_client_with_retry(CamundaConfiguration $configuration): Cam
 
 ## Credentials in debug output
 
-`CamundaConfiguration` redacts `clientSecret`, `basicAuthPassword` and `mtlsKeyPassphrase` on the debug surfaces PHP lets an object intercept: `var_dump()` and `print_r()`, which both honour `__debugInfo()`, and `json_encode()`, which uses the configuration's `JsonSerializable` implementation. A credential that is set shows as `***`; one that is not set stays `null`. `CamundaClient` and `CamundaAsyncClient` do the same on `var_dump()` and `print_r()` and additionally summarise their Guzzle client by class name, because its options carry the mTLS key passphrase. The clients have no public properties, so `json_encode()` of a client contains no credentials either. Reading `$config->clientSecret` in your own code still returns the real value.
+`CamundaConfiguration` redacts `clientSecret`, `basicAuthPassword`, `bearerToken` and `mtlsKeyPassphrase` on the debug surfaces PHP lets an object intercept: `var_dump()` and `print_r()`, which both honour `__debugInfo()`, and `json_encode()`, which uses the configuration's `JsonSerializable` implementation. A credential that is set shows as `***`; one that is not set stays `null`. `CamundaClient` and `CamundaAsyncClient` do the same on `var_dump()` and `print_r()` and additionally summarise their Guzzle client by class name, because its options carry the mTLS key passphrase. The clients have no public properties, so `json_encode()` of a client contains no credentials either. Reading `$config->clientSecret` in your own code still returns the real value.
 
 Two surfaces are exceptions, and **both still print credentials**:
 
@@ -201,7 +260,7 @@ Do not pass a configuration or client object to either, and keep their output ou
 | ------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `CAMUNDA_REST_ADDRESS`                      | `http://localhost:8080/v2`                   | Cluster REST endpoint. `/v2` is appended automatically when absent.                                                                                                                                                                                                                                                                  |
 | `ZEEBE_REST_ADDRESS`                        | —                                            | Legacy alias for `CAMUNDA_REST_ADDRESS` (used only when the latter is unset).                                                                                                                                                                                                                                                        |
-| `CAMUNDA_AUTH_STRATEGY`                     | —                                            | `NONE`, `BASIC`, or `OAUTH`. Auto-detected from the supplied credentials when unset.                                                                                                                                                                                                                                                 |
+| `CAMUNDA_AUTH_STRATEGY`                     | —                                            | `NONE`, `BASIC`, `OAUTH`, or `BEARER`. Auto-detected from the supplied credentials when unset (`BEARER` only when `CAMUNDA_BEARER_TOKEN` is the sole credential set).                                                                                                                                                                |
 | `CAMUNDA_CLIENT_ID`                         | —                                            | OAuth client id.                                                                                                                                                                                                                                                                                                                     |
 | `CAMUNDA_CLIENT_SECRET`                     | —                                            | OAuth client secret.                                                                                                                                                                                                                                                                                                                 |
 | `CAMUNDA_CLIENT_AUTH_CLIENTID`              | —                                            | Legacy alias for `CAMUNDA_CLIENT_ID`.                                                                                                                                                                                                                                                                                                |
@@ -210,6 +269,7 @@ Do not pass a configuration or client object to either, and keep their output ou
 | `CAMUNDA_TOKEN_AUDIENCE`                    | `zeebe.camunda.io`                           | OAuth token audience.                                                                                                                                                                                                                                                                                                                |
 | `CAMUNDA_BASIC_AUTH_USERNAME`               | —                                            | Basic-auth username.                                                                                                                                                                                                                                                                                                                 |
 | `CAMUNDA_BASIC_AUTH_PASSWORD`               | —                                            | Basic-auth password.                                                                                                                                                                                                                                                                                                                 |
+| `CAMUNDA_BEARER_TOKEN`                      | —                                            | Static bearer token sent as `Authorization: Bearer <token>` on every request when `CAMUNDA_AUTH_STRATEGY=BEARER` (e.g. a remote Nano server's `NANOBPM_API_TOKEN`). Never refreshed. Redacted in configuration dumps.                                                                                                                |
 | `CAMUNDA_TENANT_ID`                         | —                                            | Default tenant id applied to tenant-scoped commands when the caller passes none (`<default>` when unset).                                                                                                                                                                                                                            |
 | `CAMUNDA_TENANT_IDS`                        | —                                            | Comma-separated default tenant ids (e.g. for job activation).                                                                                                                                                                                                                                                                        |
 | `CAMUNDA_SDK_LOG_LEVEL`                     | `warn`                                       | SDK log level (`error`, `warn`, `info`, `debug`).                                                                                                                                                                                                                                                                                    |
@@ -222,8 +282,8 @@ Do not pass a configuration or client object to either, and keep their output ou
 | `CAMUNDA_SDK_HTTP_RETRY_MAX_DELAY_MS`       | `2000`                                       | Maximum delay cap in milliseconds for HTTP retry backoff.                                                                                                                                                                                                                                                                            |
 | `CAMUNDA_JOB_COMMAND_RETRY_UNFENCED`        | `off`                                        | Whether `failJob`/`throwError` without a job lease token are retried after an unknown outcome (504, timeout, reset after send). `off`: never. `within-lease`: only until the job deadline minus `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS`. Leased commands and `completeJob` are always retried. A job worker option overrides it. |
 | `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS` | `2000`                                       | Safety margin in milliseconds before the job deadline at which `within-lease` retries stop.                                                                                                                                                                                                                                          |
-| `CAMUNDA_MTLS_CERT_PATH`                    | —                                            | Path to the client certificate for mutual TLS.                                                                                                                                                                                                                                                                                       |
-| `CAMUNDA_MTLS_KEY_PATH`                     | —                                            | Path to the client private key for mutual TLS.                                                                                                                                                                                                                                                                                       |
-| `CAMUNDA_MTLS_CA_PATH`                      | —                                            | Path to the CA bundle used to verify the server certificate.                                                                                                                                                                                                                                                                         |
+| `CAMUNDA_MTLS_CERT_PATH`                    | —                                            | Path to the client certificate for mutual TLS. Use ECDSA P-384 or RSA-3072+ keys (CNSA 1.0); P-256 or RSA under 3072 bits logs a warning but still connects.                                                                                                                                                                         |
+| `CAMUNDA_MTLS_KEY_PATH`                     | —                                            | Path to the client private key for mutual TLS. Use ECDSA P-384 or RSA-3072+ (CNSA 1.0).                                                                                                                                                                                                                                              |
+| `CAMUNDA_MTLS_CA_PATH`                      | —                                            | Path to the CA bundle used to verify the server certificate. For a private CA use ECDSA P-384 or RSA-3072+ (Chrome distrusts P-256 CA keys from 2027-03-15); the SDK still accepts any chain.                                                                                                                                        |
 | `CAMUNDA_MTLS_KEY_PASSPHRASE`               | —                                            | Passphrase protecting the mTLS client key, if any.                                                                                                                                                                                                                                                                                   |
 | `CAMUNDA_LOAD_ENVFILE`                      | —                                            | Load configuration from a `.env` file. Set to `true` or a file path.                                                                                                                                                                                                                                                                 |
