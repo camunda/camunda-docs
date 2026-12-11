@@ -5,108 +5,180 @@ sidebar_label: HTTP Polling
 description: The HTTP Polling connector polls an endpoint at regular intervals, enabling periodic data fetching as an intermediate step in your BPMN processes.
 ---
 
-The **HTTP Polling connector** polls an endpoint at regular intervals, enabling periodic data fetching as an intermediate step in your BPMN processes. This connector is built on top of the [REST connector](../protocol/rest.md), ensuring consistent functionality and reliability.
+Poll an HTTP endpoint at regular intervals and continue a process when the response meets your condition.
+
+## About this connector
+
+The **HTTP Polling connector** polls an endpoint at regular intervals, enabling periodic data fetching as an intermediate step in your BPMN processes. It is built on top of the [REST connector](rest.md), so requests, authentication, and responses work the same way.
+
+Use this connector when a service offers no webhook or callback, and your process must wait until a resource reaches a certain state, for example until a GitHub issue is closed or a stock level drops below a threshold.
+
+The connector is available as two element templates:
+
+| Element                                                | Template                                            |
+| ------------------------------------------------------ | --------------------------------------------------- |
+| Intermediate catch event (or intermediate throw event) | **HTTP Polling Intermediate Catch Event Connector** |
+| Boundary event                                         | **HTTP Polling Boundary Catch Event Connector**     |
+
+Both templates have the same properties.
 
 :::caution
-If you use the HTTP Polling connector, ensure you do not have any process variable named in the list below, as these are reserved words for this connector:
-
-- body, url, method, headers, authentication, queryParameters, connectionTimeoutInSeconds, httpRequestInterval
-
+Do not name a process variable after one of the following words, because they are reserved for this connector: `body`, `url`, `method`, `headers`, `authentication`, `queryParameters`, `connectionTimeoutInSeconds`, and `httpRequestInterval`.
 :::
 
 ## Prerequisites
 
-Ensure that you have:
-
 - An HTTP endpoint that supports polling.
-- Necessary credentials if the endpoint demands authentication.
+- Credentials for the endpoint, if it requires authentication. Store them as [secrets](/components/connectors/use-connectors/index.md#using-secrets).
 
-:::note Execution Exception Handling
-If the HTTP Polling connector encounters an execution exception while polling, it will ignore the exception and attempt to execute the request again after the next interval delay. Ensure to monitor your logs for any recurring issues.
+## Use this connector
 
-:::
+New to using an inbound connector? Learn how to add and use this type of connector, apply element templates, use connector secrets, handle results and errors, and more. See [use an inbound connector](../use-connectors/inbound.md).
 
-## Setting up the HTTP Polling connector
+## Configuration
 
-1. Add an **Intermediate Event** or a **Boundary Event** to your BPMN diagram.
-2. Change its template to the **HTTP Polling connector**. For a boundary event, use the **HTTP Polling Boundary Catch Event Connector** template.
-3. Populate all mandatory fields, like the endpoint URL, polling interval, and required headers.
-4. Complete your BPMN diagram.
-5. Deploy the diagram to activate the **HTTP Polling connector**.
-
-## Configuring the HTTP Polling connector
+Fill out the mandatory fields in the properties panel. Some fields appear only for specific selections, as noted in the **Description** column.
 
 ### Authentication
 
-Navigate to the **Authentication** section and select your desired **Authentication type** (e.g., Basic, OAuth). Refer to the [Authentication section of the REST connector documentation](/components/connectors/protocol/rest.md#authentication) for a comprehensive guide.
+Use the **Authentication** section to authenticate against the endpoint. For a step-by-step guide per authentication type, see [REST connector authentication](rest.md#authentication).
+
+| Property | Type     | Required | Description                                                                                                             | Example |
+| -------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------- | ------- |
+| Type     | Dropdown | Yes      | The authentication type: **API key**, **Basic**, **Bearer token**, **None**, or **OAuth 2.0**. The default is **None**. |         |
+
+#### API key
+
+Available when **Type** is **API key**.
+
+| Property         | Type     | Required | Description                                                     | Example               |
+| ---------------- | -------- | -------- | --------------------------------------------------------------- | --------------------- |
+| Api key location | Dropdown | Yes      | Where to send the API key: **Headers** or **Query parameters**. |                       |
+| API key name     | String   | Yes      | The name of the header or query parameter the API expects.      |                       |
+| API key value    | String   | Yes      | The API key.                                                    | `{{secrets.API_KEY}}` |
+
+#### Basic
+
+Available when **Type** is **Basic**.
+
+| Property | Type   | Required | Description                    | Example                |
+| -------- | ------ | -------- | ------------------------------ | ---------------------- |
+| Username | String | Yes      | The username for the endpoint. |                        |
+| Password | String | Yes      | The password for the endpoint. | `{{secrets.PASSWORD}}` |
+
+#### Bearer token
+
+Available when **Type** is **Bearer token**.
+
+| Property     | Type   | Required | Description                        | Example                    |
+| ------------ | ------ | -------- | ---------------------------------- | -------------------------- |
+| Bearer token | String | Yes      | The bearer token for the endpoint. | `{{secrets.BEARER_TOKEN}}` |
+
+#### OAuth 2.0
+
+Available when **Type** is **OAuth 2.0**.
+
+| Property                 | Type     | Required | Description                                                                                               | Example                     |
+| ------------------------ | -------- | -------- | --------------------------------------------------------------------------------------------------------- | --------------------------- |
+| OAuth 2.0 token endpoint | String   | Yes      | The URL of the token endpoint that issues the access token.                                               |                             |
+| Client ID                | String   | Yes      | The client ID.                                                                                            |                             |
+| Client secret            | String   | Yes      | The client secret.                                                                                        | `{{secrets.CLIENT_SECRET}}` |
+| Audience                 | String   | No       | The audience of the access token.                                                                         |                             |
+| Client authentication    | Dropdown | Yes      | How to send the client credentials: **Send client credentials in body** or **Send as Basic Auth header**. |                             |
+| Scopes                   | String   | No       | The scopes to request.                                                                                    |                             |
 
 ### HTTP polling configuration
 
-- **Method**: Choose the HTTP method for your request, e.g., GET, POST, PUT.
-- **URL**: Enter the URL of the targeted HTTP endpoint.
-- **Headers** (Optional): Input required headers as per the external service. Learn more about headers in the [REST connector headers](/components/connectors/protocol/rest.md#http-headers) section.
-- **Query Parameters** (Optional): Add necessary query parameters for the endpoint. More details can be found in the [REST connector query parameters](/components/connectors/protocol/rest.md#query-parameters) section.
-- **Http request interval**: Set the delay between HTTP requests in ISO 8601 duration format. The default interval is 50 seconds. Review [how to configure a time duration](../../modeler/bpmn/timer-events/timer-events.md#time-duration) for details.
-- **Connection timeout in seconds** and **Read timeout in seconds**: Define how long (in seconds) the connector waits to establish a connection and to read data from the server. The default for both is 20 seconds. Use 0 for an infinite timeout. Learn more about [network communication timeouts](/components/connectors/protocol/rest.md#network-communication-timeouts).
+| Property         | Type     | Required | Description                                                                                    | Example                                                   |
+| ---------------- | -------- | -------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Method           | Dropdown | Yes      | The HTTP method: **POST**, **GET**, **DELETE**, **PATCH**, or **PUT**. The default is **GET**. | `GET`                                                     |
+| URL              | String   | Yes      | The URL of the endpoint to poll.                                                               | `https://api.github.com/repos/camunda/camunda/issues/212` |
+| Query parameters | String   | No       | The query parameters to send. See [REST connector query parameters](rest.md#query-parameters). | `={"state": "open"}`                                      |
+| Headers          | String   | No       | The headers the external service requires. See [REST connector headers](rest.md#http-headers). | `={"Accept": "application/json"}`                         |
 
-### Payload configuration (optional)
+### Payload
 
-In the **Payload** section, you can include a **request body**. Learn more about this [here](/components/connectors/protocol/rest.md#request-body).
+| Property     | Type | Required | Description                                                                                                                              | Example |
+| ------------ | ---- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Request body | Text | No       | The request body. Available when **Method** is **POST**, **PUT**, or **PATCH**. See [REST connector request body](rest.md#request-body). |         |
 
-### Condition to proceed
+### Polling interval and timeouts
 
-1. **Correlation key (process)**: Defines the correlation key based on the process instance.
-   - **Example**: Using a process variable named `orderId`:
-     ```
-     Correlation key (process): =orderId
-     ```
+| Property                      | Type   | Required | Description                                                                                                                                                                                               | Example |
+| ----------------------------- | ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Http request interval         | String | Yes      | The delay between HTTP requests, in ISO 8601 duration format. The default is `PT50S` (50 seconds). See [how to configure a time duration](../../modeler/bpmn/timer-events/timer-events.md#time-duration). | `PT10M` |
+| Connection timeout in seconds | String | Yes      | How long the connector waits to establish a connection. The default is `20`. Use `0` for an infinite timeout. See [network communication timeouts](rest.md#network-communication-timeouts).               | `20`    |
+| Read timeout in seconds       | String | Yes      | How long the connector waits to read data from the server. The default is `20`. Use `0` for an infinite timeout.                                                                                          | `20`    |
 
-2. **Correlation key (payload)**: Extracts the correlation key from the polled data.
-   - **Example**: With data like `{"orderId": "123"}`:
-     ```
-     Correlation key (payload): =body.orderId
-     ```
+### Activation and correlation
 
-3. **Activation Condition**: Checks if the polled data meets criteria to activate the intermediate catch event.
-   - **Example**: If the data should have a `status` of "OK":
-     ```
-     Activation Condition: =(body.status = "OK")
-     ```
+Each poll result is checked against the activation condition. If it matches, the connector correlates the result to the waiting process instance by comparing the two correlation keys. Learn more about [message correlation](/components/concepts/messages.md) and [using inbound connectors](../use-connectors/inbound.md).
 
-For more information about correlation keys, review the [messages guide](../../../concepts/messages).
+The expressions run against the response of the poll, so you can reference `status`, `headers`, and `body` directly.
 
-## Handling HTTP connector responses
+| Property                  | Type   | Required | Description                                                                                                    | Example                 |
+| ------------------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Activation condition      | String | No       | A FEEL expression that decides whether a poll result triggers the connector. Leave empty to catch all results. | `=(body.status = "OK")` |
+| Correlation key (process) | String | Yes      | A FEEL expression that sets the correlation key from process variables.                                        | `=orderId`              |
+| Correlation key (payload) | String | Yes      | A FEEL expression that extracts the correlation key from the poll result.                                      | `=body.orderId`         |
+| Message ID expression     | String | No       | A FEEL expression that extracts a unique identifier of the message from the poll result.                       |                         |
+| Message TTL               | String | No       | The time-to-live of the message in the broker, in ISO 8601 duration format.                                    | `PT1H`                  |
 
-The response from any HTTP connector contains the status, headers, and body. Learn more about the response structure [here](/components/connectors/protocol/rest.md#response).
+### Output mapping
 
-To structure and utilize the response:
+| Property          | Type   | Required | Description                                                                                                                           | Example                       |
+| ----------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Result variable   | String | No       | The name of the variable that stores the complete response. See [result variable](../use-connectors/index.md#result-variable).        | `pollingData`                 |
+| Result expression | Text   | Yes      | A FEEL expression that maps the response to process variables. See [result expression](../use-connectors/index.md#result-expression). | `={orderStatus: body.status}` |
 
-1. Set a **Result Variable** to store the HTTP response, e.g., `pollingData`.
-2. Use a **Result Expression** to extract specific fields from the `={fieldProperty:body.fieldProperty}`.
+## Operations
+
+### Poll an HTTP endpoint
+
+The connector sends the configured request every time the interval elapses, and correlates a result only if it matches the activation condition and correlation keys. The configuration properties above are the input of this operation.
+
+#### Output
+
+Each poll result contains the following fields:
+
+| Field     | Description                           |
+| --------- | ------------------------------------- |
+| `status`  | The HTTP status code of the response. |
+| `headers` | The response headers.                 |
+| `body`    | The response body.                    |
+
+For the full response structure, see the [REST connector response](rest.md#response).
+
+For example, to store only the status of an order, set the **Result expression** to:
+
+```
+={orderStatus: body.status}
+```
 
 ## Examples
 
-### Scenario 1: Monitoring GitHub issues
+### Monitor GitHub issues
 
-Monitor a GitHub issue to see when it's closed and if it has a specific label ('needs review').
+Monitor a GitHub issue to see when it's closed and if it has the label `needs review`.
 
-#### Steps
+1. Add an intermediate catch event to your BPMN diagram.
+2. Select the **HTTP Polling Intermediate Catch Event Connector** template.
+3. Configure the connector:
 
-1. Drag an intermediate event onto your BPMN diagram.
-2. Choose the HTTP Polling connector template.
-3. Configure the connector with the relevant details:
-   - **URL**: `https://api.github.com/repos/[YourRepoOwner]/[YourRepoName]/issues/[IssueNumber]`
-   - **Authorization Type**: Bearer token
-   - **Bearer token**: `{{secrets.BEARER_TOKEN}}`
-   - **Method**: `GET`
-   - **Headers**: `={"Content-Type": "application/vnd.github+json","X-GitHub-Api-Version": "2022-11-28"}`
-   - **Http request interval**: `PT10M` (every 10 minutes). This checks the GitHub issue every 10 minutes.
-   - **Correlation Key (process)**: `=issueNumber`
-   - **Correlation Key (payload)**: `=body.number`
-   - **Activation Condition**: `=(body.state = "closed")`
-   - **Result Expression**: `={issueUrl:body.html_url, needsReview: list contains((body.labels).name, "needs review")}` - Extract the issue URL and check if the label 'needs review' is present.
+   | Property                  | Value                                                                                       |
+   | ------------------------- | ------------------------------------------------------------------------------------------- |
+   | Type (Authentication)     | **Bearer token**                                                                            |
+   | Bearer token              | `{{secrets.BEARER_TOKEN}}`                                                                  |
+   | Method                    | **GET**                                                                                     |
+   | URL                       | `https://api.github.com/repos/[YourRepoOwner]/[YourRepoName]/issues/[IssueNumber]`          |
+   | Headers                   | `={"Content-Type": "application/vnd.github+json","X-GitHub-Api-Version": "2022-11-28"}`     |
+   | Http request interval     | `PT10M` (every 10 minutes)                                                                  |
+   | Correlation key (process) | `=issueNumber`                                                                              |
+   | Correlation key (payload) | `=body.number`                                                                              |
+   | Activation condition      | `=(body.state = "closed")`                                                                  |
+   | Result expression         | `={issueUrl:body.html_url, needsReview: list contains((body.labels).name, "needs review")}` |
 
-#### Example response
+A poll result like the following matches the activation condition:
 
 ```json
 {
@@ -121,28 +193,29 @@ Monitor a GitHub issue to see when it's closed and if it has a specific label ('
 }
 ```
 
-In this scenario, once the issue #212 titled **Important Issue** is closed, the process will proceed. If the issue is also labeled **needs review**, this label can be leveraged in the next steps of the process. For instance, it can trigger the creation of a new issue for review or initiate other related actions.
+Once issue 212 is closed, the process continues. The result expression extracts the issue URL and whether the issue has the `needs review` label, which later steps can use, for example to create a review task.
 
-### Scenario 2: Monitoring product stock levels
+### Monitor product stock levels
 
-Suppose you're overseeing an e-commerce platform. It's vital to ensure certain popular products remain stocked to guarantee user satisfaction. Avoiding stock-outs is essential to prevent lost sales and keep customers happy. With Camunda's HTTP Polling connector, you can maintain a real-time stock level check.
+Check the stock level of a popular product every hour, and continue the process when it falls below 10 units.
 
-#### Steps
+1. Add an intermediate catch event to your BPMN diagram.
+2. Select the **HTTP Polling Intermediate Catch Event Connector** template.
+3. Configure the connector:
 
-1. Drag an intermediate event onto your BPMN diagram.
-2. Choose the HTTP Polling connector template.
-3. Configure the connector as follows:
-   - **URL**: `https://inventory.yourstore.com/api/v2/products/12345/stock`
-   - **Authorization Type**: Basic authentication
-   - **Username**: `[YourInventoryAPIUsername]`
-   - **Password**: `{{secrets.PASSWORD}}`
-   - **Http request interval**: `PT1H` (Every hour)
-   - **Correlation Key (process)**: `=productID`
-   - **Correlation Key (payload)**: `=body.productID`
-   - **Activation Condition**: `=(body.stockLevel < 10)`
-   - **Result Expression**: `={stockLevelResponse:body.stockLevel}`
+   | Property                  | Value                                                         |
+   | ------------------------- | ------------------------------------------------------------- |
+   | Type (Authentication)     | **Basic**                                                     |
+   | Username                  | `[YourInventoryAPIUsername]`                                  |
+   | Password                  | `{{secrets.PASSWORD}}`                                        |
+   | URL                       | `https://inventory.yourstore.com/api/v2/products/12345/stock` |
+   | Http request interval     | `PT1H` (every hour)                                           |
+   | Correlation key (process) | `=productID`                                                  |
+   | Correlation key (payload) | `=body.productID`                                             |
+   | Activation condition      | `=(body.stockLevel < 10)`                                     |
+   | Result expression         | `={stockLevelResponse:body.stockLevel}`                       |
 
-#### Example response
+A poll result like the following matches the activation condition:
 
 ```json
 {
@@ -156,11 +229,23 @@ Suppose you're overseeing an e-commerce platform. It's vital to ensure certain p
 }
 ```
 
-Whenever the stock level of this particular product goes below 10 units, the BPMN process can be set up to perform tasks such as notifying the supply chain, alerting marketing teams, or showcasing a "Low in Stock" badge on the product's webpage.
+When the stock level drops below 10 units, the process can notify the supply chain team, alert marketing, or show a "Low in stock" badge on the product page.
 
-## Next steps
+## Troubleshooting
 
-- Dive deeper into the [REST connector](/components/connectors/protocol/rest.md) to understand its capabilities and configurations.
-- Explore [other connectors available](../out-of-the-box-connectors/available-connectors-overview.md) in Camunda to integrate with various systems and services.
-- Get a comprehensive understanding of how to use connectors in your BPMN processes [here](../use-connectors/index.md).
-- Learn about the specifics of inbound connectors and how they can be used [here](../use-connectors/inbound.md).
+To learn about general error handling in Camunda, see [BPMN errors and failing jobs](/components/connectors/use-connectors/index.md#bpmn-errors).
+
+### Polling errors are ignored
+
+**Symptom:** The process instance keeps waiting at the HTTP Polling event, and the connector logs contain `Error executing http request: <URL>` or `Error binding properties for HTTP request`.
+
+**Cause:** If a poll fails, for example because of a network error, a timeout, or invalid properties, the connector logs the error and ignores it. It sends the request again after the next interval. The process instance does not fail.
+
+**Fix:** Monitor the connector logs for recurring errors. Check the URL, the authentication settings, the timeouts, and that the endpoint is reachable from the connector runtime.
+
+## Further resources
+
+- [REST connector](rest.md) for details about requests, authentication, and responses.
+- [Available connectors](../out-of-the-box-connectors/available-connectors-overview.md) to integrate with other systems and services.
+- [Use connectors](../use-connectors/index.md) to learn how to use connectors in your BPMN processes.
+- [Use an inbound connector](../use-connectors/inbound.md) to learn about inbound connectors.
