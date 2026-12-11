@@ -97,22 +97,24 @@ To learn more about storing, tracking, and managing documents in Camunda 8, see 
 
 ## Configure document handling
 
-The **Documents** group of the AI Agent Sub-process and AI Agent Task element templates controls how the agent gives documents to the model.
+The AI Agent Sub-process and AI Agent Task element templates always use document references. The model gets a short reference for each document instead of its content. It loads a document with the `c8__load_document` tool, passes it to tools, and returns it with the `c8__return_document` tool. Only Camunda documents are supported, see [supported document references](#supported-document-references).
 
-| Field                       | Default   | Description                                                                                                                                                                                                                                                                                           |
-| :-------------------------- | :-------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Use document references** | Selected  | The model gets a short reference for each document instead of its content. It loads a document with the `c8__load_document` tool, passes it to tools, and returns it with the `c8__return_document` tool. To change this behavior, see [turn off document references](#turn-off-document-references). |
-| **User prompt delivery**    | Reference | Visible only when **Use document references** is selected. **Reference**: the model loads the content of a document of the user prompt only when it needs it. **Content**: the model gets the full content of every document with the prompt, which uses more tokens.                                 |
+The **Document delivery** field in the **User prompt** group controls how the documents of the user prompt reach the model:
 
-An agent reads these fields when it creates a new agent instance. Changing a field affects only agent instances that start afterward. A running agent instance keeps the document handling it started with.
+| Value                   | Description                                                                                                   |
+| :---------------------- | :------------------------------------------------------------------------------------------------------------ |
+| **Reference** (default) | The model loads the content of a document of the user prompt only when it needs it.                           |
+| **Content**             | The model gets the full content of every document of the user prompt with the prompt, which uses more tokens. |
+
+An agent reads its document handling when it creates a new agent instance. Changing the document delivery affects only agent instances that start afterward. A running agent instance keeps the document handling it started with.
 
 :::note
-When you update an element from a template version that predates document references, the update clears **Use document references** so the agent behaves as before. Select the checkbox to use the features on this page.
+An element that uses an earlier version of the element template works without document references. Updating the element template turns document references on for new agent instances. Running agent instances keep their behavior.
 :::
 
-### Choose the user prompt delivery
+### Choose the document delivery
 
-**User prompt delivery** applies only to the documents of the user prompt. The documents of tool call results and events always arrive as references.
+**Document delivery** applies only to the documents of the user prompt. The documents of tool call results and events always arrive as references.
 
 | Use **Reference** when...                                             | Use **Content** when...                                |
 | :-------------------------------------------------------------------- | :----------------------------------------------------- |
@@ -124,19 +126,24 @@ For example, use **Content** for an agent that analyzes every document a user at
 
 ### Turn off document references
 
-To turn off document references, clear **Use document references**. The agent then works with documents as in earlier versions:
+The provided element templates have no option to turn off document references. If an agent needs the earlier document handling, do one of the following:
+
+- Keep the element on its earlier element template version.
+- Use a [custom element template](/components/connectors/custom-built-connectors/connector-templates.md) that sets the input `data.documents.references` to `false` and `data.documents.userPromptDelivery` to `content`.
+
+A value that you add by hand to an element of a provided element template is removed by the next template update.
+
+Without document references, the agent works with documents as in earlier versions:
 
 - The model gets the full content of every supported document, in the user prompt and after each tool result that contains documents.
 - The agent doesn't offer the built-in tools `c8__load_document` and `c8__return_document`, and its response contains no `responseDocuments`.
 - Tools can't take documents as parameters. A tool that uses the `fromAi` type `document` fails with `DOCUMENT_PARAMETER_NOT_SUPPORTED`.
 - The agent accepts all kinds of document references, including external and inline documents.
-- **User prompt delivery** is hidden.
-
-Turn off document references only when the model must read every document, including the documents from tool results, and the agent neither passes documents to tools nor returns them. This saves the model call that each load needs and the input tokens of the built-in tool definitions.
+- The document delivery must be **Content**. With **Reference**, the agent fails with the message `The document delivery "Reference" requires document references.`
 
 ## Documents in the user prompt
 
-Use the [user prompt](./agentic-ai-aiagent-subprocess.md#user-prompt) **Documents** field to add a list of document references the agent can interact with. What the model receives depends on the **User prompt delivery** setting:
+Use the [user prompt](./agentic-ai-aiagent-subprocess.md#user-prompt) **Documents** field to add a list of document references the agent can interact with. What the model receives depends on the **Document delivery** setting:
 
 | Setting                        | What the model receives                                                                                                       |
 | :----------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
@@ -243,7 +250,7 @@ The agent adds this content to every later request for as long as the result of 
 The tool names `c8__load_document` and `c8__return_document` are reserved. A tool of your process with the same name fails the job with the error code `RUNTIME_TOOL_NAME_CONFLICT`.
 :::
 
-The agent offers both built-in tools to the model, and their definitions count as input tokens in every model call. If the agent doesn't need to load, pass, or return documents, [turn off document references](#turn-off-document-references).
+The agent offers both built-in tools to the model, and their definitions count as input tokens in every model call.
 
 ## Return documents from the agent
 
