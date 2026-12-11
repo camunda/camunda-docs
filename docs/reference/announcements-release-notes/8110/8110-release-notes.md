@@ -18,6 +18,23 @@ import PageDescription from '@site/src/components/PageDescription';
 | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | To be announced | <ul><li>[ Camunda 8 core ](https://github.com/camunda/camunda/releases/tag/8.11.0-alpha3)</li><li>[ Connectors ](https://github.com/camunda/connectors/releases/tag/8.11.0-alpha3)</li></ul> |
 
+### Agentic orchestration
+
+#### AI Agent connector: document references and document tools
+
+<!-- https://github.com/camunda/experience-pdp/issues/81, https://github.com/camunda/connectors/issues/7781 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Agentic orchestration">Agentic orchestration</span><span class="badge badge--medium" title="This feature affects AI agents">AI agents</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+AI agents now work with documents by reference. Instead of reading every document from the user prompt, tool results, and events, the model sees a short reference with the file name and type, and loads the content only when it needs it. This lets an agent handle large or many documents without filling its context window.
+
+- Tools can take documents as parameters with the new `fromAi` type `document`. The model selects a document it knows, and the tool receives the Camunda document.
+- Agents can return documents with their final response. The process reads them from `responseDocuments`.
+- The new **Document delivery** field in the **User prompt** group of the AI Agent Sub-process and AI Agent Task element templates controls how documents of the user prompt are delivered to the model.
+- Updating an element to the new element template version turns document references on for new agent instances. Running agent instances keep their behavior.
+
+<p class="link-arrow">[AI Agent document support](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents.md)</p>
+
 ### Connectors
 
 #### Snowflake connector

@@ -87,7 +87,12 @@ fromAi(toolCall.userId, null, "number")
 
 fromAi(value: toolCall.userId, type: "number")
 // toolCall.userId contents
+
+fromAi(toolCall.report, "The report to upload.", "document")
+// toolCall.report contents (a Camunda document)
 ```
+
+The type `document` lets the AI agent pass a Camunda document to the tool. See [pass documents to tools](../../../connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents.md#pass-documents-to-tools) for details.
 
 ## fromAi(value, description, type, schema)
 
