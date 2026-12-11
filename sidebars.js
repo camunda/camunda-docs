@@ -287,6 +287,7 @@ module.exports = {
             "components/concepts/secret-resolution-incidents",
           ],
         },
+        "components/concepts/probes",
         "components/concepts/element-templates",
         {
           Listeners: [
@@ -1652,6 +1653,7 @@ module.exports = {
             "apis-tools/java-client/job-worker",
             "apis-tools/java-client/physical-tenants",
             "apis-tools/java-client/secrets",
+            "apis-tools/java-client/probes",
             "apis-tools/java-client/logging",
           ],
         },

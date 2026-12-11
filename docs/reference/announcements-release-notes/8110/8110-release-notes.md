@@ -43,6 +43,36 @@ The new Notion connector creates, updates, finds, and reads Notion pages and dat
 Authenticate with a reusable Notion credential or with an access token on the task. The connector accepts a Notion personal access token or an internal connection token.
 
 <p class="link-arrow">[Notion connector](/components/connectors/out-of-the-box-connectors/notion.md)</p>
+
+### Hub
+
+#### Validate credentials through the cluster
+
+Issue: https://github.com/camunda/camunda-hub/issues/31253
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span></div>
+
+On a cluster on 8.11.0-alpha3 or later, Camunda Hub validates a credential on the **Review** step through the cluster, so validation also reaches hybrid connector runtimes that Hub can't connect to. The check runs with your own identity and needs `PROBE:CREATE` and `SECRET:READ` on the cluster.
+
+<p class="link-arrow">[Validate a credential](/components/hub/organization/credentials/index.md#validate-a-credential)</p>
+
+### Orchestration Cluster
+
+#### Probes (alpha)
+
+Issue: https://github.com/camunda/product-hub/issues/3433
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster API">Orchestration Cluster API</span></div>
+
+A probe sends a short request to a worker through the cluster and returns the worker's answer in the same HTTP request. Clients create probes with `POST /v2/probes`, and workers collect them by long polling with `POST /v2/probes/activation` and answer with `POST /v2/probes/{probeKey}/answer`. The cluster injects the secret values a probe's input references, as for jobs. The new `PROBE` resource type has the `CREATE` and `ANSWER` permissions, and the Java client adds `newCreateProbeCommand()` and `newProbeWorker()`.
+
+Connector runtimes use probes to answer credential validation from Camunda Hub.
+
+<ul>
+  <li><span class="link-arrow">[Probes](/components/concepts/probes.md)</span></li>
+  <li><span class="link-arrow">[Probes in the Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-probes.md)</span></li>
+  <li><span class="link-arrow">[Probes in the Java client](/apis-tools/java-client/probes.md)</span></li>
+</ul>
 -->
 
 ## 8.11.0-alpha2
