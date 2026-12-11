@@ -1,0 +1,38 @@
+.section {
+  padding: 3.5rem 0 4.5rem;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+}
+
+/* The doubled selector beats the global h2 border (also in dark mode). */
+.title.title {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border-bottom: 0;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.intro {
+  margin: 0 0 2.5rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+/* One header row plus three card rows. Each panel is a subgrid across those
+   rows, so cards on the same row match in height across both columns. */
+@media (min-width: 997px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto repeat(3, 1fr);
+    column-gap: 4rem;
+    row-gap: 0.75rem;
+  }
+}
