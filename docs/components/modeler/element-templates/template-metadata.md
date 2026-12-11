@@ -405,3 +405,71 @@ When `deprecated` is a boolean (`true`), a deprecation hint appears in the prope
 :::tip
 Review the [upstream documentation](https://github.com/bpmn-io/element-templates/blob/main/docs/LIFE_CYCLE.md#overview) to learn more about template evolution and the template lifecycle.
 :::
+
+## Guiding updates and migrations: `updatePaths`
+
+- `updatePaths` is an optional key.
+
+Use `updatePaths` to guide elements to the latest version of your template, when you [evolve it](./evolving-templates.md). A path describes what changed and, with hints, moves user input to new bindings.
+
+`updatePaths` is a list of paths, oldest first. Each path is either:
+
+- An _update_, within this template. It applies to elements on a version below its `beforeVersion`. Use it to keep an update compatible, for example when you rename a binding.
+- A _migration_, from a different template. It applies to elements that use the template identified by its `templateId`, and the modeler offers it to their users.
+
+Each path requires `beforeVersion` or `templateId`; all other attributes are optional:
+
+- `beforeVersion : Number`: Updates only. The path applies to elements on a version of this template below it.
+- `templateId : String`: Migrations only. The `id` of the template to migrate from.
+- `message : String`: Migrations only. Text shown where the migration is offered.
+- `changes : String`: What changed, and what users need to check or do, as Markdown. Applications may show it before users update or migrate.
+- `hints : Array<Object>`: Values to move. Each hint moves the value of the `from` binding to the `to` binding:
+  - `from : Object`: The binding to read the value from.
+  - `to : Object`: The binding to move the value to. It must be a non-`Hidden` property of this template; otherwise, the value is not moved.
+  - `values : Object`: Maps values, for example `{ "GET": "get" }`. Values that are not listed move unchanged, unless `*` maps them. Empty values are not moved. To set a value that depends on a choice, map the binding that holds the choice: for example, map `provider.type` to the new binding with `{ "openai": "completions", "*": "messages" }`.
+
+```json
+{
+  ...,
+  "id": "my.other.custom.task",
+  "version": 2,
+  "updatePaths": [
+    {
+      "templateId": "my.custom.task",
+      "message": "Migrate to My Other Custom Task to use the new API.",
+      "changes": "- URL is now called endpoint.\n- HTTP methods are lower case.",
+      "hints": [
+        {
+          "from": { "type": "zeebe:input", "name": "url" },
+          "to": { "type": "zeebe:input", "name": "endpoint" }
+        },
+        {
+          "from": { "type": "zeebe:taskHeader", "key": "method" },
+          "to": { "type": "zeebe:taskHeader", "key": "method" },
+          "values": { "GET": "get", "POST": "post", "*": "post" }
+        }
+      ]
+    },
+    {
+      "beforeVersion": 2,
+      "changes": "- Timeout is now called request timeout.",
+      "hints": [
+        {
+          "from": { "type": "zeebe:input", "name": "timeout" },
+          "to": { "type": "zeebe:input", "name": "requestTimeout" }
+        }
+      ]
+    }
+  ]
+}
+```
+
+In this example, a migrating element with method `GET` gets `get`, and any other method, such as `PUT`, gets `post`.
+
+Follow these rules when you author update paths:
+
+- When you publish a new version, append its paths, and keep the previous ones. The latest version carries all paths that older elements need.
+- Write a migration against the latest version of the template users migrate from, and against the version of your template you add it in. Elements on older versions of the other template are updated along its own paths first.
+- Migrations do not chain: if your template migrates from `B`, and `B` migrates from `A`, declare a migration from `A`, too, to migrate elements on `A` directly.
+- Once other templates migrate from your template, keep the bindings they read.
+- Values move as stored, for example as [FEEL](./template-properties.md#adding-feel-editor-support-feel). To move a value to a binding that stores it differently, map it, for example `{ "=true": true, "=false": false }`.
