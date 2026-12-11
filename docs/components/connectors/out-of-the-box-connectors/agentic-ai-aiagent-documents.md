@@ -131,8 +131,6 @@ The provided element templates have no option to turn off document references. I
 - Keep the element on its earlier element template version.
 - Use a [custom element template](/components/connectors/custom-built-connectors/connector-templates.md) that sets the input `data.documents.references` to `false` and `data.documents.userPromptDelivery` to `content`.
 
-A value that you add by hand to an element of a provided element template is removed by the next template update.
-
 Without document references, the agent works with documents as in earlier versions:
 
 - The model gets the full content of every supported document, in the user prompt and after each tool result that contains documents.
