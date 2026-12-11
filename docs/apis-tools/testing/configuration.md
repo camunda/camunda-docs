@@ -691,14 +691,17 @@ When to use it:
 
 :::info
 You are responsible for configuring and managing the remote runtime. Ensure the runtime is running before executing
-tests. Keep in mind that CPT automatically deletes all data between test runs to maintain a clean state.
+tests. Keep in mind that CPT automatically cleans up data between test runs to maintain a clean state. By default,
+CPT purges the cluster, which requires the management API. If the management API isn't available, for example, in
+SaaS, use the [`CANCEL_PROCESS_INSTANCES` data deletion mode](#data-deletion-modes) instead.
 :::
 
 ### Prerequisites
 
 - Install a Camunda 8 runtime of the same version as CPT or later, for example, [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md).
   CPT doesn't support older Camunda runtimes.
-- Expose the management API port (`9600`) to delete the data between test runs (by default for a local Camunda 8 Run)
+- Expose the management API port (`9600`) to purge the cluster between test runs (by default for a local Camunda 8 Run).
+  If you can't expose the management API, switch to the [`CANCEL_PROCESS_INSTANCES` data deletion mode](#data-deletion-modes).
 - If [authorizations](/components/concepts/access-control/authorizations.md) are enabled, grant the `READ` and `UPDATE`
   permissions on the `SYSTEM` resource to the user or client that CPT uses to connect to the runtime. CPT needs these
   permissions to change the clock. You set up this user or client in the [client configuration](#client-configuration).
@@ -989,7 +992,7 @@ queryPageLimit=1000
 
 ## Test cleanup settings {#test-cleanup-settings}
 
-After each test, CPT resets the Camunda runtime clock and deletes all runtime data by default. You can disable either behavior to inspect the process state after a test run.
+After each test, CPT resets the Camunda runtime clock and deletes all runtime data by default. You can disable either behavior to inspect the process state after a test run. You can also change how CPT deletes the runtime data.
 
 :::info
 Disabling clock reset or data deletion means state from one test can affect subsequent tests.
@@ -1030,12 +1033,22 @@ dataDeletionMode=NONE
 
 </Tabs>
 
+### Data deletion modes {#data-deletion-modes}
+
+The data deletion mode controls how CPT cleans up the runtime after each test case.
+
+| Mode                       | Description                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CLUSTER_PURGE` (default)  | Purges the full cluster state. It requires the management API of the runtime, so it works with the managed runtime and a remote runtime that exposes the management API, such as Camunda 8 Run.                                                                                                                                                        |
+| `CANCEL_PROCESS_INSTANCES` | Cancels the active process instances that started since the test case started. It only uses the public API, so it also works with a remote runtime that has no management API, such as SaaS. The cleanup is best-effort, so CPT doesn't guarantee that it cancels all instances. To increase the chance, assert the process instance in the test case. |
+| `NONE`                     | Skips data deletion. Use it to inspect the process state after a test run.                                                                                                                                                                                                                                                                             |
+
 ### Property reference
 
-| Property              | Type              | Default         | Description                                                                                                                                          |
-| --------------------- | ----------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `clock-reset-enabled` | `boolean`         | `true`          | When `true`, resets the Camunda runtime clock after each test. Set to `false` to keep the clock at its current value for post-run inspection.        |
-| `data-deletion-mode`  | `string` (`enum`) | `CLUSTER_PURGE` | Controls how CPT deletes runtime data after each test. `CLUSTER_PURGE` (default) purges the full cluster state. `NONE` skips data deletion entirely. |
+| Property              | Type              | Default         | Description                                                                                                                                                                                                                                                                                              |
+| --------------------- | ----------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clock-reset-enabled` | `boolean`         | `true`          | When `true`, resets the Camunda runtime clock after each test. Set to `false` to keep the clock at its current value for post-run inspection.                                                                                                                                                            |
+| `data-deletion-mode`  | `string` (`enum`) | `CLUSTER_PURGE` | Controls how CPT deletes runtime data after each test. `CLUSTER_PURGE` (default) purges the full cluster state. `CANCEL_PROCESS_INSTANCES` cancels the active process instances that started during the test case. `NONE` skips data deletion entirely. See [data deletion modes](#data-deletion-modes). |
 
 ## Process Test Coverage
 
