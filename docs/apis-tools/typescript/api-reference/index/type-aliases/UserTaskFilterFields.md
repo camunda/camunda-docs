@@ -75,6 +75,16 @@ The user task creation date.
 
 ---
 
+### displayName?
+
+```ts
+displayName?: StringFilterProperty;
+```
+
+The display name of the user task. User tasks without a display name, because the model defines none or its evaluation failed, and user tasks created before version 8.11 have no value to match and cannot be found.
+
+---
+
 ### dueDate?
 
 ```ts
@@ -192,6 +202,16 @@ processInstanceVariables?: VariableValueFilterProperty[];
 ```
 
 The variables of the process instance.
+
+---
+
+### rootProcessInstanceKey?
+
+```ts
+rootProcessInstanceKey?: ProcessInstanceKeyFilterProperty;
+```
+
+The key of the root process instance. The root process instance is the top-level ancestor in the process instance hierarchy. Filters user tasks belonging to a specific call hierarchy, including user tasks of called process instances. User tasks created before version 8.9 do not have a root process instance key and are not matched by this filter.
 
 ---
 

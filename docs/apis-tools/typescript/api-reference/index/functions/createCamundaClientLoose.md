@@ -40,6 +40,14 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
            };
            username?: string;
         };
+        bearer?: {
+           token?: {
+              [toPrimitive](...a): string;
+              reveal(...a): string;
+              toJSON(...a): string;
+              toString(...a): string;
+           };
+        };
         strategy: AuthStrategy;
      };
      backpressure: {
@@ -61,6 +69,10 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      defaultTenantId: string;
      eventual?: {
         pollDefaultMs: number;
+     };
+     falcon?: {
+        connectTimeoutMs?: number;
+        transport: "auto" | "falcon" | "rest";
      };
      httpRetry: {
         baseDelayMs: number;
@@ -278,8 +290,11 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
   }>;
   createJobWorker(...a): {
      activeJobs: number;
+     completedJobs: number;
      name: string;
      stopped: boolean;
+     transport: WorkerTransportKind;
+     _onClientReconfigured(...a): void;
      start(...a): void;
      stop(...a): void;
      stopGracefully(...a): Promise<{
@@ -759,6 +774,14 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
            };
            username?: string;
         };
+        bearer?: {
+           token?: {
+              [toPrimitive](...a): string;
+              reveal(...a): string;
+              toJSON(...a): string;
+              toString(...a): string;
+           };
+        };
         strategy: AuthStrategy;
      };
      backpressure: {
@@ -780,6 +803,10 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      defaultTenantId: string;
      eventual?: {
         pollDefaultMs: number;
+     };
+     falcon?: {
+        connectTimeoutMs?: number;
+        transport: "auto" | "falcon" | "rest";
      };
      httpRetry: {
         baseDelayMs: number;
@@ -1420,6 +1447,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      customHeaders: {
       [key: string]: string;
      };
+     displayName: string | null;
      dueDate: string | null;
      elementId: string;
      elementInstanceKey: string;
@@ -1540,6 +1568,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      customHeaders: {
       [key: string]: string;
      };
+     displayName: string | null;
      dueDate: string | null;
      elementId: string;
      elementInstanceKey: string;
@@ -1727,6 +1756,23 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      };
   }>;
   searchBatchOperations(...a): CancelablePromise<{
+     items: object[];
+     page: {
+        endCursor:   | {
+         [key: number]: string;
+           __brand: "EndCursor";
+         }
+           | null;
+        hasMoreTotalItems: boolean;
+        startCursor:   | {
+         [key: number]: string;
+           __brand: "StartCursor";
+         }
+           | null;
+        totalItems: number;
+     };
+  }>;
+  searchCases(...a): CancelablePromise<{
      items: object[];
      page: {
         endCursor:   | {
@@ -2658,6 +2704,14 @@ signatures), matching the runtime wrappers the constructor installs.
 \};
 `username?`: `string`;
 \};
+`bearer?`: \{
+`token?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
+\};
 `strategy`: [`AuthStrategy`](../type-aliases/AuthStrategy.md);
 \};
 `backpressure`: \{
@@ -2679,6 +2733,10 @@ signatures), matching the runtime wrappers the constructor installs.
 `defaultTenantId`: `string`;
 `eventual?`: \{
 `pollDefaultMs`: `number`;
+\};
+`falcon?`: \{
+`connectTimeoutMs?`: `number`;
+`transport`: `"auto"` \| `"falcon"` \| `"rest"`;
 \};
 `httpRetry`: \{
 `baseDelayMs`: `number`;
@@ -2896,8 +2954,11 @@ signatures), matching the runtime wrappers the constructor installs.
 \}\>;
 `createJobWorker`(...`a`): \{
 `activeJobs`: `number`;
+`completedJobs`: `number`;
 `name`: `string`;
 `stopped`: `boolean`;
+`transport`: [`WorkerTransportKind`](../type-aliases/WorkerTransportKind.md);
+`_onClientReconfigured`(...`a`): `void`;
 `start`(...`a`): `void`;
 `stop`(...`a`): `void`;
 `stopGracefully`(...`a`): `Promise`\<\{
@@ -3377,6 +3438,14 @@ signatures), matching the runtime wrappers the constructor installs.
 \};
 `username?`: `string`;
 \};
+`bearer?`: \{
+`token?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
+\};
 `strategy`: [`AuthStrategy`](../type-aliases/AuthStrategy.md);
 \};
 `backpressure`: \{
@@ -3398,6 +3467,10 @@ signatures), matching the runtime wrappers the constructor installs.
 `defaultTenantId`: `string`;
 `eventual?`: \{
 `pollDefaultMs`: `number`;
+\};
+`falcon?`: \{
+`connectTimeoutMs?`: `number`;
+`transport`: `"auto"` \| `"falcon"` \| `"rest"`;
 \};
 `httpRetry`: \{
 `baseDelayMs`: `number`;
@@ -4038,6 +4111,7 @@ signatures), matching the runtime wrappers the constructor installs.
 `customHeaders`: \{
 \[`key`: `string`\]: `string`;
 \};
+`displayName`: `string` \| `null`;
 `dueDate`: `string` \| `null`;
 `elementId`: `string`;
 `elementInstanceKey`: `string`;
@@ -4158,6 +4232,7 @@ signatures), matching the runtime wrappers the constructor installs.
 `customHeaders`: \{
 \[`key`: `string`\]: `string`;
 \};
+`displayName`: `string` \| `null`;
 `dueDate`: `string` \| `null`;
 `elementId`: `string`;
 `elementInstanceKey`: `string`;
@@ -4345,6 +4420,23 @@ signatures), matching the runtime wrappers the constructor installs.
 \};
 \}\>;
 `searchBatchOperations`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<\{
+`items`: `object`[];
+`page`: \{
+`endCursor`: \| \{
+\[`key`: `number`\]: `string`;
+`__brand`: `"EndCursor"`;
+\}
+\| `null`;
+`hasMoreTotalItems`: `boolean`;
+`startCursor`: \| \{
+\[`key`: `number`\]: `string`;
+`__brand`: `"StartCursor"`;
+\}
+\| `null`;
+`totalItems`: `number`;
+\};
+\}\>;
+`searchCases`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<\{
 `items`: `object`[];
 `page`: \{
 `endCursor`: \| \{

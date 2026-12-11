@@ -5,6 +5,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import createCamundaClient, {
+  BusinessId,
   createCamundaResultClient,
   createEngineClock,
   createTestClock,
@@ -12,6 +13,7 @@ import createCamundaClient, {
   isOk,
   isSdkError,
   type JobActionReceipt,
+  JobFailureError,
   type JobKey,
   type JobResult,
   type ProcessDefinitionId,
@@ -324,6 +326,35 @@ async function _readmeJobCorrectionsDenial() {
     },
   });
   void worker;
+}
+
+async function _readmeJobFailureOptions() {
+  const client = createCamundaClient();
+  //#region ReadmeJobFailureOptions
+  const worker = client.createJobWorker({
+    jobType: "charge-card",
+    jobTimeoutMs: 30_000,
+    maxParallelJobs: 5,
+    jobHandler: async (job) => {
+      const paid = await chargeCard();
+      if (!paid) {
+        // Thrown: the worker fails the job with these options (retries default to retries - 1).
+        throw new JobFailureError("Payment provider unavailable", {
+          retryBackOff: 10_000,
+          variables: { paymentStatus: "unavailable" },
+        });
+      }
+      // Remaining JobCompletionRequest fields, such as businessId, go in the third argument.
+      return job.complete({ paid }, undefined, {
+        businessId: BusinessId.assumeExists("order-42"),
+      });
+    },
+  });
+  //#endregion ReadmeJobFailureOptions
+  void worker;
+}
+async function chargeCard(): Promise<boolean> {
+  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -647,6 +678,20 @@ async function _readmeWorkerDefaultsClient() {
   });
   //#endregion ReadmeWorkerDefaultsClient
   void client;
+}
+
+async function _readmeWorkerTransport() {
+  //#region ReadmeWorkerTransport
+  const client = createCamundaClient({
+    config: { CAMUNDA_WORKER_TRANSPORT: "auto" },
+  });
+  const worker = client.createJobWorker({
+    jobType: "payment",
+    jobHandler: async (job) => job.complete(),
+  });
+  // 'pending' until the server has been probed, then 'rest' or 'falcon'
+  console.log(worker.transport);
+  //#endregion ReadmeWorkerTransport
 }
 
 // ---------------------------------------------------------------------------

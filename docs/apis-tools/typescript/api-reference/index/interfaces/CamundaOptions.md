@@ -36,12 +36,14 @@ clock?: Clock;
 
 ```ts
 config?: Partial<{
-  CAMUNDA_AUTH_STRATEGY: "OAUTH" | "NONE" | "BASIC";
+  CAMUNDA_AUTH_STRATEGY: "OAUTH" | "NONE" | "BASIC" | "BEARER";
   CAMUNDA_BASIC_AUTH_PASSWORD: string | SecretLike;
   CAMUNDA_BASIC_AUTH_USERNAME: string;
+  CAMUNDA_BEARER_TOKEN: string | SecretLike;
   CAMUNDA_CLIENT_ID: string;
   CAMUNDA_CLIENT_SECRET: string | SecretLike;
   CAMUNDA_DEFAULT_TENANT_ID: string;
+  CAMUNDA_FALCON_CONNECT_TIMEOUT_MS: number;
   CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS: number;
   CAMUNDA_JOB_COMMAND_RETRY_UNFENCED: "off" | "within-lease";
   CAMUNDA_MTLS_CA: string;
@@ -90,6 +92,7 @@ config?: Partial<{
   CAMUNDA_WORKER_REQUEST_TIMEOUT: number;
   CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS: number;
   CAMUNDA_WORKER_TIMEOUT: number;
+  CAMUNDA_WORKER_TRANSPORT: "auto" | "falcon" | "rest";
 }>;
 ```
 

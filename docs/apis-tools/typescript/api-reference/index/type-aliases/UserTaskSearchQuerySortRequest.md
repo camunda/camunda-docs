@@ -23,7 +23,8 @@ field:
   | "dueDate"
   | "priority"
   | "name"
-  | "businessId";
+  | "businessId"
+  | "displayName";
 ```
 
 The field to sort by.
