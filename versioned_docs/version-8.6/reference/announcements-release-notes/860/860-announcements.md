@@ -96,12 +96,12 @@ Because of a dependency version mismatch, Camunda 8.6.37 to 8.6.44 published inc
 | `204 No Content` response of `POST /v1/tasks/{taskId}/variables`                     | `string` schema                                 | No schema                                     |
 | Default values                                                                       | Placeholders, such as `"##default"` and `false` | No placeholders                               |
 
-You're affected if you use these documents to:
+You're affected if you use these documents to generate API clients, validate requests or responses, run contract tests, or import the APIs into an API gateway. If you only call the APIs, no action is required.
 
-- Generate API clients. Regenerate your clients after you update, and adjust your code: pass keys as numbers (for example `Long`), and build search requests with the generated query classes.
-- Validate requests or responses, run contract tests, or import the APIs into an API gateway. Use the documents of the updated version.
+**Action:** After you update to 8.6.45 or later, take the following steps that apply to you:
 
-If you only call the APIs, no action is required.
+- If you generated clients from the documents published by 8.6.37 to 8.6.44, regenerate them from the corrected documents. Then adjust your code: pass keys as numbers (for example `Long`), and build search requests with the generated query classes.
+- If you validate requests or responses, run contract tests, or import the APIs into an API gateway, replace the documents you saved from 8.6.37 to 8.6.44 with the corrected ones.
 
 ### Schema location hints in BPMN and DMN models are ignored {#schema-location-hints-ignored}
 
