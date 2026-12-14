@@ -110,10 +110,6 @@
           "type": "arrow"
         },
         {
-          "id": "el16",
-          "type": "arrow"
-        },
-        {
           "id": "el23",
           "type": "arrow"
         },
@@ -397,12 +393,7 @@
       "version": 1,
       "versionNonce": 2010,
       "isDeleted": false,
-      "boundElements": [
-        {
-          "id": "el16",
-          "type": "arrow"
-        }
-      ],
+      "boundElements": [],
       "updated": 1,
       "link": null,
       "locked": false
@@ -571,65 +562,6 @@
       "containerId": null,
       "autoResize": false,
       "lineHeight": 1.25
-    },
-    {
-      "id": "el16",
-      "type": "arrow",
-      "x": 640,
-      "y": 340,
-      "width": 180,
-      "height": 215,
-      "angle": 0,
-      "strokeColor": "#434343",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": null,
-      "roundness": null,
-      "seed": 1016,
-      "version": 1,
-      "versionNonce": 2016,
-      "isDeleted": false,
-      "boundElements": [],
-      "updated": 1,
-      "link": null,
-      "locked": false,
-      "points": [
-        [
-          0,
-          0
-        ],
-        [
-          90,
-          0
-        ],
-        [
-          90,
-          -215
-        ],
-        [
-          180,
-          -215
-        ]
-      ],
-      "startBinding": {
-        "elementId": "gateway",
-        "focus": 0,
-        "gap": 1
-      },
-      "endBinding": {
-        "elementId": "broker0",
-        "focus": 0,
-        "gap": 1
-      },
-      "startArrowhead": null,
-      "endArrowhead": "triangle",
-      "lastCommittedPoint": null,
-      "elbowed": false
     },
     {
       "id": "broker1",

@@ -44,7 +44,7 @@ The same isolation extends to authentication and authorization, and web apps. Ea
 
 <!-- Editable source: ./img/physical-tenant-architecture.excalidraw -->
 
-![Two Physical Tenants, payments and lending, inside one Orchestration Cluster. Each has its own Operate, Tasklist, and Admin, authenticates against its own identity provider, and uses its own secondary storage. The Connector Runtime connects to the cluster over gRPC and HTTP(S). Each tenant has a separately deployed Optimize that imports from the tenant's Optimize store and authenticates through one shared Management Identity.](./img/physical-tenant-architecture.svg)
+![Two Physical Tenants, payments and lending, inside one Orchestration Cluster. Each has its own Operate, Tasklist, and Admin, authenticates against its own identity provider, and uses its own secondary storage. The Connector Runtime connects to the cluster over gRPC and HTTP(S). Each tenant has a separately deployed Optimize that imports from the tenant's Optimize store and queries one shared Management Identity over HTTP(S) for user permissions.](./img/physical-tenant-architecture.svg)
 
 ## API routing
 

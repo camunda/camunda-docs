@@ -14,7 +14,7 @@ To summarize, the Zeebe Broker is the main part of the Zeebe cluster, which does
 
 <!-- Editable source: ./assets/zeebe-gateway-overview.excalidraw -->
 
-![A client sends gRPC or HTTP(S) requests to the Zeebe Gateway, which forwards commands to the partition leaders on Broker 0, Broker 1, and Broker 2. Each broker hosts partitions N and N + 1, as leader or follower.](./assets/zeebe-gateway-overview.svg)
+![A client sends gRPC or HTTP(S) requests to the Zeebe Gateway, which forwards commands to the partition leaders on Broker 1 (leader of partition N) and Broker 2 (leader of partition N + 1). Broker 0 hosts only followers of partitions N and N + 1, so the gateway sends it no commands.](./assets/zeebe-gateway-overview.svg)
 
 To interact with the Zeebe cluster, the Zeebe client sends a command to the gateway either as a gRPC message (to port `26500` by default), or a plain HTTP request to its REST API (to port `8080` by default). Given the gateway supports gRPC as well as an OpenAPI spec, the user can use several clients in different languages to interact with the Zeebe cluster. For more information, read our [overview](../../../../../apis-tools/working-with-apis-tools.md).
 

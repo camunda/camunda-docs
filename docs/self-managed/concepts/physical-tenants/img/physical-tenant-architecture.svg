@@ -78,10 +78,10 @@
 <rect x="284" y="1140" width="680" height="96" fill="#FFFFFF" stroke="#0072CE" stroke-width="2" />
 <text x="624.0" y="1180.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Management Identity</text>
 <text x="624.0" y="1214.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Shared by both Optimize instances</text>
-<polyline points="384.0,1010.0 384.0,1128.0" fill="none" stroke="#C629CD" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" />
-<polygon points="384,1140 376.0,1126.0 392.0,1126.0" fill="#C629CD" />
-<polyline points="864.0,1010.0 864.0,1128.0" fill="none" stroke="#C629CD" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" />
-<polygon points="864,1140 856.0,1126.0 872.0,1126.0" fill="#C629CD" />
+<polyline points="384.0,1010.0 384.0,1128.0" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" />
+<polygon points="384,1140 376.0,1126.0 392.0,1126.0" fill="#000000" />
+<polyline points="864.0,1010.0 864.0,1128.0" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" />
+<polygon points="864,1140 856.0,1126.0 872.0,1126.0" fill="#000000" />
 <rect x="40" y="1280" width="948" height="175" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
 <text x="64" y="1324.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#000000" font-weight="700">Connections</text>
 <polyline points="64.0,1352.0 112.0,1352.0" fill="none" stroke="#1F2A44" stroke-width="2" stroke-dasharray="10 6" />
