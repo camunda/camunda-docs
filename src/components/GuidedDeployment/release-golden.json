@@ -17,7 +17,7 @@
       "internal_load_balancer": true
     },
     "bundle": "camunda-8.11-aws-ecs-cluster-28af5f5d",
-    "sha256": "29ed521e4b6a9a7d69d0fe1ccaab155b65a739ac37b585e546d6bbcaad2d46b2"
+    "sha256": "564ea252bd78fe12a20f2a7c3c0f64acf007cb8a4f1cdc2feb7b4590f7a0754a"
   },
   {
     "id": "ecs-byo-https-oidc",
@@ -37,7 +37,7 @@
       "internal_load_balancer": true
     },
     "bundle": "camunda-8.11-aws-ecs-cluster-126991b0",
-    "sha256": "918641d3d36178353fe77e3e015abb58fe4671a5057f26e838d59f0e4cd6dbac"
+    "sha256": "e6ba6d0b895a2e6ba1d6d074b12fc2321e05aa6a70568173e13737b2334f85d4"
   },
   {
     "id": "ecs-management-plane",
@@ -58,7 +58,7 @@
       "internal_load_balancer": false
     },
     "bundle": "camunda-8.11-aws-ecs-management-26b90082",
-    "sha256": "7c3e6cce7677c2121c3b7e71a6e07c65a501f5b85105dd7b8e908b1d4f72f86a"
+    "sha256": "6a135691262b778f5edcc93cc69d449ad7a8694ba377930d40b25cc409ee12c6"
   },
   {
     "id": "eks-single-region",
@@ -76,7 +76,7 @@
       "managementPlane": "hub"
     },
     "bundle": "camunda-8.11-eks-single-region-62926d6a",
-    "sha256": "0df313493e9e1795b26004b558becc689493a5caf7a528186adb1dff66f28e81"
+    "sha256": "95eb51f1da94b4e2695acb1c89c146e563bf4ae0a4c223147a786b5697127e88"
   },
   {
     "id": "eks-dual-region",
@@ -90,7 +90,7 @@
       "connect": "yes"
     },
     "bundle": "camunda-8.11-eks-dual-region-14fbc1a6",
-    "sha256": "97b574a0dc6a0b0b42a31c8c6eaeb41d0b4c9674d917bdcc850fde24bf63fa81"
+    "sha256": "0b074cdf9fbd717f5d813420e30780d90a0422b16bfb2127dfeb425a594a7952"
   },
   {
     "id": "rosa-single-region",
@@ -107,7 +107,7 @@
       "managementPlane": "hub"
     },
     "bundle": "camunda-8.11-rosa-single-region-a1669e33",
-    "sha256": "a499c26c68a87ead80d51b45da94143a7fc61681a0010b7eeaad85126780e6f9"
+    "sha256": "7179ef979304c198998acc3d10f95abc31f1acc1d091665d2901778e53e1bc22"
   },
   {
     "id": "rosa-single-region-rdbms",
@@ -123,7 +123,7 @@
       "managementPlane": "hub"
     },
     "bundle": "camunda-8.11-rosa-single-region-rdbms-88f7cc92",
-    "sha256": "168f83ba3a911a1f57e76d8be6b5556bcfc3e69a79d2620046e44aae31468e5b"
+    "sha256": "4b553dd6bc847134c4f3e87e448dd56be8547d7adfe8ffce5c10d161da0789bf"
   },
   {
     "id": "aks-single-region",
@@ -140,7 +140,7 @@
       "managementPlane": "identity"
     },
     "bundle": "camunda-8.11-aks-single-region-58a6178a",
-    "sha256": "2ca711e8ff57e3f37868de6c2831da2c326b95992d4d3cafca2634a9efc2a0a9"
+    "sha256": "3eb18d197988c88b25f4a55b689dbe0c5181f6991f91b27951ae1650e400aacd"
   },
   {
     "id": "aks-single-region-rdbms",
@@ -156,7 +156,7 @@
       "managementPlane": "hub"
     },
     "bundle": "camunda-8.11-aks-single-region-rdbms-b1fd569f",
-    "sha256": "3562be7508632a79cc4ba9f42a78a8dc131530725d4655b901129bc793695eea"
+    "sha256": "07e287c8c56ea03312c324f11befc47de18fcc35faaf3139f4ad61626cf61d38"
   },
   {
     "id": "gke-single-region",
@@ -173,7 +173,7 @@
       "managementPlane": "hub"
     },
     "bundle": "camunda-8.11-gke-single-region-ff95ee0a",
-    "sha256": "138fefc84728772bdc49716c4700dbd96d44df9ee9b5f2e30667c75ffa35e757"
+    "sha256": "93a5594401f5ca3a9e9605cb4047a3163301b01d16255c29e0d903ad1a6034f0"
   },
   {
     "id": "gke-single-region-rdbms",
@@ -189,7 +189,7 @@
       "managementPlane": "hub"
     },
     "bundle": "camunda-8.11-gke-single-region-rdbms-ff264a88",
-    "sha256": "1534d473b8581f753afae230214c8398d5995d515d27e54c5d24599497f4c5f6"
+    "sha256": "82b4a9adf413ad7141743f03f1298a6388e39ecd3d3cf80fbbb3c7a78c2a41fd"
   },
   {
     "id": "rosa-dual-region",
@@ -203,7 +203,7 @@
       "storage": "search"
     },
     "bundle": "camunda-8.11-rosa-dual-region-06f66473",
-    "sha256": "ec3f1f126d3f5516e17b6eabe9473302d01511adc3e19e1da7ab3ba5b332fb2b"
+    "sha256": "bb77ca7acffbfd41a943b61eb1507889fdea33bebb41127da4d11c7f12fc87c2"
   },
   {
     "id": "eks-multi-region-rdbms",
@@ -218,6 +218,6 @@
       "backup": "none"
     },
     "bundle": "camunda-8.11-eks-multi-region-rdbms-54dbac99",
-    "sha256": "6880492bbd690a797b79257062d6650d69303a24d93792a4bd8365680b443ced"
+    "sha256": "50a55743dd9174d622c1c1fcd024d8a49af6fd1a38f1144833a37d6328fc962c"
   }
 ]

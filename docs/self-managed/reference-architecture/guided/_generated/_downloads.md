@@ -1,8 +1,8 @@
 <!-- Generated from src/components/GuidedDeployment/release.pin.json by generate.js. Don't edit. -->
 
-The bundles come from the docs manifest `camunda-reference-8.11-482b63255b2e` of commit `482b63255b2e5ff5e982848d717624b2d78d1b38` of [camunda-deployment-references](https://github.com/camunda/camunda-deployment-references), which has no release yet. Every bundle is a zip that the reference release builds, attests with GitHub artifact attestations, and publishes as a release asset. The docs host no bundle: the docs build checks the manifest against the SHA-256 that the docs pin, and this section links the zip of your choices on the release, with its SHA-256 and the commands that check its provenance. A manifest that doesn't match offers no download.
+The bundles come from the docs manifest `camunda-reference-8.11-8.11-alpha-04bfdef4` of the release [`8.11-alpha-04bfdef4`](https://github.com/camunda/camunda-deployment-references/releases/tag/8.11-alpha-04bfdef4) of [camunda-deployment-references](https://github.com/camunda/camunda-deployment-references), commit `04bfdef4741ae664352e268a03f1f55ce36da450`. Every bundle is a zip that the reference release builds, attests with GitHub artifact attestations, and publishes as a release asset. The docs host no bundle: the docs build checks the manifest against the SHA-256 that the docs pin, and this section links the zip of your choices on the release, with its SHA-256 and the commands that check its provenance. A manifest that doesn't match offers no download.
 
-No release of the reference is pinned in these docs yet, so this section offers no download. The tables say which bundle each choice set gets once a release is pinned.
+Download links name the release by its tag, never `latest` or a branch, so a link always gets the same zip.
 
 - Amazon ECS on Fargate, guided stages (Terraform): contract `camunda-ecs-guided-contract/v1`.
 - Kubernetes production bundles (Helm values, reference Terraform and procedures): catalog 0.2.0, `production-bundles.camunda.io/v1alpha1`, graph version 2.

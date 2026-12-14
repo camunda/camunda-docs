@@ -1,19 +1,30 @@
 {
   "schema": "camunda-docs-reference-release-pin/v1",
-  "name": "camunda-reference-8.11-482b63255b2e",
+  "name": "camunda-reference-8.11-8.11-alpha-04bfdef4",
   "reference": {
     "repository": "https://github.com/camunda/camunda-deployment-references",
-    "commit": "482b63255b2e5ff5e982848d717624b2d78d1b38",
-    "tag": null,
-    "publishable": false,
+    "commit": "04bfdef4741ae664352e268a03f1f55ce36da450",
+    "tag": "8.11-alpha-04bfdef4",
+    "publishable": true,
     "camundaMinor": "8.11",
     "channel": "next"
   },
-  "release": null,
+  "release": {
+    "tag": "8.11-alpha-04bfdef4",
+    "url": "https://github.com/camunda/camunda-deployment-references/releases/tag/8.11-alpha-04bfdef4",
+    "attestation": {
+      "repository": "camunda/camunda-deployment-references",
+      "signerWorkflow": "camunda/camunda-deployment-references/.github/workflows/internal_global_reference_snapshot_release.yml",
+      "sourceRef": "refs/tags/8.11-alpha-04bfdef4",
+      "sourceDigest": "04bfdef4741ae664352e268a03f1f55ce36da450",
+      "predicateType": "https://slsa.dev/provenance/v1",
+      "certOidcIssuer": "https://token.actions.githubusercontent.com"
+    }
+  },
   "manifest": {
-    "url": null,
-    "sha256": "2353950a027870786261318ef0c9a8ac70adc74ceae94cbd8a71e6649ed0da1e",
-    "size": 1503497
+    "url": "https://github.com/camunda/camunda-deployment-references/releases/download/8.11-alpha-04bfdef4/docs-manifest.json",
+    "sha256": "4e79cb66ccc85c507f07fb096037f3935c71faf1995da506024b19e4b5cfc0e4",
+    "size": 1618861
   },
   "families": {
     "aws-ecs-guided": {
@@ -27,7 +38,9 @@
       "targets": {
         "ecs-single-region": {
           "title": "Amazon ECS on Fargate, one region",
-          "graphReferences": ["aws-ecs-single-region"],
+          "graphReferences": [
+            "aws-ecs-single-region"
+          ],
           "status": "preview",
           "bundleStatuses": {
             "preview": 120
@@ -101,17 +114,19 @@
       "kind": "helm",
       "title": "Kubernetes production bundles (Helm values, reference Terraform and procedures)",
       "rules": {
-        "catalogSha256": "88f9e6149de6ca3d8de95c6566c070fe48e78fab0cc5bef1d53f53a5f0492a25",
+        "catalogSha256": "88b9a6e18bb18fb10aa40db37a5b34054994bea0da2ef07e5cf044436c0a7052",
         "catalogVersion": "0.2.0",
         "format": "json",
         "graphVersion": 2,
         "schema": "production-bundles.camunda.io/v1alpha1",
-        "sha256": "9037821f50e2f8e0744ab78628b63e67629f224aa6cce88ed6d89245c11b1212"
+        "sha256": "b745803989d20b746469d9c59da2f7a0c04034c652a2391a4fdff8d57c38aab6"
       },
       "targets": {
         "aks-single-region": {
           "title": "AKS, single region, with Elasticsearch",
-          "graphReferences": ["azure-aks-single-region"],
+          "graphReferences": [
+            "azure-aks-single-region"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 72
@@ -167,7 +182,9 @@
         },
         "aks-single-region-rdbms": {
           "title": "AKS, single region, with Azure Database for PostgreSQL",
-          "graphReferences": ["azure-aks-single-region-rdbms"],
+          "graphReferences": [
+            "azure-aks-single-region-rdbms"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 36
@@ -230,7 +247,9 @@
         },
         "eks-dual-region": {
           "title": "Amazon EKS, dual-region, with Elasticsearch",
-          "graphReferences": ["aws-eks-dual-region"],
+          "graphReferences": [
+            "aws-eks-dual-region"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 2
@@ -314,7 +333,9 @@
         },
         "eks-multi-region-rdbms": {
           "title": "Amazon EKS, three regions, with Aurora Global Database",
-          "graphReferences": ["aws-eks-multi-region-rdbms"],
+          "graphReferences": [
+            "aws-eks-multi-region-rdbms"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 2
@@ -398,7 +419,9 @@
         },
         "eks-single-region": {
           "title": "Amazon EKS, single region, with Amazon OpenSearch Service",
-          "graphReferences": ["aws-eks-single-region"],
+          "graphReferences": [
+            "aws-eks-single-region"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 72
@@ -454,7 +477,9 @@
         },
         "eks-single-region-rdbms": {
           "title": "Amazon EKS, single region, with Aurora PostgreSQL",
-          "graphReferences": ["aws-eks-single-region-rdbms"],
+          "graphReferences": [
+            "aws-eks-single-region-rdbms"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 36
@@ -517,7 +542,9 @@
         },
         "gke-single-region": {
           "title": "Google GKE, single region, with Elasticsearch",
-          "graphReferences": ["gcp-gke"],
+          "graphReferences": [
+            "gcp-gke"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 72
@@ -573,7 +600,9 @@
         },
         "gke-single-region-rdbms": {
           "title": "Google GKE, single region, with Cloud SQL for PostgreSQL",
-          "graphReferences": ["gcp-gke"],
+          "graphReferences": [
+            "gcp-gke"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 36
@@ -636,7 +665,9 @@
         },
         "rosa-dual-region": {
           "title": "ROSA, dual-region, with Elasticsearch",
-          "graphReferences": ["aws-rosa-dual-region"],
+          "graphReferences": [
+            "aws-rosa-dual-region"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 2
@@ -720,7 +751,9 @@
         },
         "rosa-single-region": {
           "title": "ROSA, single region, with Elasticsearch",
-          "graphReferences": ["aws-rosa-single-region"],
+          "graphReferences": [
+            "aws-rosa-single-region"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 72
@@ -776,7 +809,9 @@
         },
         "rosa-single-region-rdbms": {
           "title": "ROSA, single region, with PostgreSQL (CloudNativePG)",
-          "graphReferences": ["aws-rosa-single-region"],
+          "graphReferences": [
+            "aws-rosa-single-region"
+          ],
           "status": "reference",
           "bundleStatuses": {
             "product": 36
@@ -873,27 +908,39 @@
         },
         {
           "key": "[\"ec2\",\"1\",\"rdbms\"]",
-          "refused": ["aws-ec2-single-region: Amazon EC2 is not Kubernetes."]
+          "refused": [
+            "aws-ec2-single-region: Amazon EC2 is not Kubernetes."
+          ]
         },
         {
           "key": "[\"ec2\",\"1\",\"search\"]",
-          "refused": ["aws-ec2-single-region: Amazon EC2 is not Kubernetes."]
+          "refused": [
+            "aws-ec2-single-region: Amazon EC2 is not Kubernetes."
+          ]
         },
         {
           "key": "[\"ec2\",\"2\",\"rdbms\"]",
-          "refused": ["aws-ec2-single-region: Amazon EC2 is not Kubernetes."]
+          "refused": [
+            "aws-ec2-single-region: Amazon EC2 is not Kubernetes."
+          ]
         },
         {
           "key": "[\"ec2\",\"2\",\"search\"]",
-          "refused": ["aws-ec2-single-region: Amazon EC2 is not Kubernetes."]
+          "refused": [
+            "aws-ec2-single-region: Amazon EC2 is not Kubernetes."
+          ]
         },
         {
           "key": "[\"ec2\",\"3\",\"rdbms\"]",
-          "refused": ["aws-ec2-single-region: Amazon EC2 is not Kubernetes."]
+          "refused": [
+            "aws-ec2-single-region: Amazon EC2 is not Kubernetes."
+          ]
         },
         {
           "key": "[\"ec2\",\"3\",\"search\"]",
-          "refused": ["aws-ec2-single-region: Amazon EC2 is not Kubernetes."]
+          "refused": [
+            "aws-ec2-single-region: Amazon EC2 is not Kubernetes."
+          ]
         },
         {
           "key": "[\"ecs\",\"1\",\"rdbms\"]",
