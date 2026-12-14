@@ -82,6 +82,7 @@ The following key changes were also released as part of an 8.8.x patch release.
 | [8.8.39](https://github.com/camunda/camunda/releases/tag/8.8.39)    | Core       | Known issue     | [Process definition draining deletion requires an 8.9.19+ upgrade target](#draining-deletion-upgrade-constraint)                                      |
 | [8.8.34](https://github.com/camunda/camunda/releases/tag/8.8.34)    | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)                                       |
 | [8.8.34](https://github.com/camunda/camunda/releases/tag/8.8.34)    | Core       | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                                                        |
+| [8.8.33](https://github.com/camunda/connectors/releases/tag/8.8.33) | Connectors | Change          | [Spring Boot 4 support for the Connectors Spring Boot Starter](#connectors-spring-boot-4-support)                                                     |
 | [8.8.29](https://github.com/camunda/camunda/releases/tag/8.8.29)    | Core       | Regression      | [Tasklist V1: candidate group task visibility](#tasklist-v1-candidate-group-task-visibility)                                                          |
 | [8.8.23](https://github.com/camunda/camunda/releases/tag/8.8.23)    | Core       | Regression      | [Multi-instance sub-process output mapping variable scope regression](#multi-instance-output-mapping-regression)                                      |
 | [8.8.23](https://github.com/camunda/camunda/releases/tag/8.8.23)    | Core       | Regression      | [Output mapping behavior change for object variables](#output-mapping-behavior-change)                                                                |
@@ -744,6 +745,25 @@ Developers and integrators should review any custom connector logic to take full
 
 :::note
 These changes do not introduce new fields or richer context, but instead ensure that error data is structured and surfaced consistently between connectors and Camunda core. This makes error handling more predictable, especially for teams working across both domains.
+:::
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Spring Boot 4 support for the Connectors Spring Boot Starter {#connectors-spring-boot-4-support}
+
+With the Connectors 8.8.33 patch release, the dedicated `spring-boot-4-starter-camunda-connectors` module is released for the [Connectors Spring Boot Starter runtime](/components/connectors/custom-built-connectors/connector-sdk.md#spring-boot-4-support). It is a drop-in replacement for the default Spring Boot 3.5.x-based `spring-boot-starter-camunda-connectors`.
+
+You must use it if you want to migrate your connector runtime application to Spring Boot 4.
+
+:::note
+The `camunda/connectors` and `camunda/connectors-bundle` Docker images stay on Spring Boot 3.5 for all Camunda 8.8 patch releases. With Camunda 8.9, the default Connectors Spring Boot Starter uses Spring Boot 4.
 :::
 
 </div>
