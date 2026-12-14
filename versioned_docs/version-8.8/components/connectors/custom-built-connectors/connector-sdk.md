@@ -1058,7 +1058,7 @@ Use it as a drop-in replacement for `spring-boot-starter-camunda-connectors`. Th
 
 - The Spring Boot 4 starter includes the [`camunda-spring-boot-4-starter`](/apis-tools/camunda-spring-boot-starter/getting-started.md#spring-boot-40-support). Do not add `camunda-spring-boot-starter` to your project.
 - Inbound connectors, outbound connectors, and the health indicators work with the default settings.
-- The starter builds on Spring Boot 4.0. It is also tested with Spring Boot 4.1. Open-source support for Spring Boot 4.0 ends in December 2026, so we recommend Spring Boot 4.1.
+- The starter builds on Spring Boot 4.0. It is also tested with Spring Boot 4.1. We recommend Spring Boot 4.1, because its open-source support covers the full Camunda 8.8 support window.
 
 :::note
 The `camunda/connectors` and `camunda/connectors-bundle` Docker images stay on Spring Boot 3.5 for all Camunda 8.8 patch releases.
