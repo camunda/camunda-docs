@@ -39,12 +39,12 @@ Use secrets to avoid exposing your RabbitMQ credentials as plain text. See [mana
 
 ### Authentication
 
-| Property        | Type     | Required                                             | Description                                                                                                                                                                                                                                                           | Example                                                |
-| :-------------- | :------- | :--------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------- |
-| Connection type | Dropdown | Yes                                                  | How to connect to RabbitMQ: **URI** or **Username/Password**. The default is **URI**.                                                                                                                                                                                 |                                                        |
-| URI             | String   | Yes, if **Connection type** is **URI**               | The RabbitMQ URI. It must start with `amqp://` or `amqps://`, or contain a secret reference, and include the username, password, host name, port number, and virtual host. Learn more about the [RabbitMQ URI specification](https://www.rabbitmq.com/uri-spec.html). | `amqp://userName:password@serverHost:port/virtualHost` |
-| Username        | String   | Yes, if **Connection type** is **Username/Password** | The username of the RabbitMQ user.                                                                                                                                                                                                                                    |                                                        |
-| Password        | String   | Yes, if **Connection type** is **Username/Password** | The password of the RabbitMQ user.                                                                                                                                                                                                                                    | `{{secrets.RABBITMQ_PASSWORD}}`                        |
+| Property        | Type     | Required                                             | Description                                                                                                                                                                                                                       | Example                                                  |
+| :-------------- | :------- | :--------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------- |
+| Connection type | Dropdown | Yes                                                  | How to connect to RabbitMQ: **URI** or **Username/Password**. The default is **URI**.                                                                                                                                             |                                                          |
+| URI             | String   | Yes, if **Connection type** is **URI**               | The RabbitMQ URI. Enter an `amqp://` or `amqps://` URI, or reference a secret containing the URI. If you specify a port, use a number. Learn more about the [RabbitMQ URI specification](https://www.rabbitmq.com/uri-spec.html). | `amqps://user:password@rabbitmq.example.com:5671/orders` |
+| Username        | String   | Yes, if **Connection type** is **Username/Password** | The username of the RabbitMQ user.                                                                                                                                                                                                |                                                          |
+| Password        | String   | Yes, if **Connection type** is **Username/Password** | The password of the RabbitMQ user.                                                                                                                                                                                                | `{{secrets.RABBITMQ_PASSWORD}}`                          |
 
 ### Routing {#routing-data-1}
 
@@ -58,16 +58,16 @@ With a **URI** connection, the URI already contains these values, so these field
 
 ### Subscription
 
-| Property           | Type     | Required | Description                                                                                                                                                                                                                                                              | Example                    |
-| :----------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------- |
-| Queue name         | String   | Yes      | The name of the queue to subscribe to.                                                                                                                                                                                                                                   |                            |
-| Consumer tag       | String   | No       | The consumer tag to use for the consumer. If you leave it empty, the server generates one.                                                                                                                                                                               |                            |
-| Arguments          | String   | No       | The arguments for the queue, as a [FEEL context expression](/components/modeler/feel/language-guide/feel-context-expressions.md). Learn more about the [RabbitMQ queue arguments](https://www.rabbitmq.com/queues.html#optional-arguments). See [arguments](#arguments). | `= {x-message-ttl: 60000}` |
-| Exclusive consumer | Dropdown | No       | Whether the consumer is exclusive: **Yes** or **No**. An exclusive consumer ensures that only one consumer at a time consumes from the queue. The default is **No**.                                                                                                     |                            |
+| Property           | Type     | Required | Description                                                                                                                                                                                                                                                                                          | Example                |
+| :----------------- | :------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------- |
+| Queue name         | String   | Yes      | The name of the queue to subscribe to.                                                                                                                                                                                                                                                               |                        |
+| Consumer tag       | String   | No       | If you leave this field empty, the connector generates a UUID for the consumer tag.                                                                                                                                                                                                                  |                        |
+| Arguments          | String   | No       | The arguments passed to RabbitMQ when registering the consumer, as a [FEEL context expression](/components/modeler/feel/language-guide/feel-context-expressions.md). This field doesn't set [queue arguments](https://www.rabbitmq.com/queues.html#optional-arguments). See [arguments](#arguments). | `= {"x-priority": 10}` |
+| Exclusive consumer | Dropdown | No       | Whether the consumer is exclusive: **Yes** or **No**. An exclusive consumer ensures that only one consumer at a time consumes from the queue. The default is **No**.                                                                                                                                 |                        |
 
 #### Arguments
 
-Inbound connectors run outside the BPMN process context and are not tied to a specific process instance. You cannot use process variables in the **Arguments** expression. You can refer to connector secrets with the placeholder syntax, for example `= {x-consumer-timeout: "{{secrets.CONSUMER_TIMEOUT}}"}`.
+Inbound connectors run outside the BPMN process context and are not tied to a specific process instance. You cannot use process variables in the **Arguments** expression.
 
 ### Activation
 
@@ -100,7 +100,8 @@ The **Correlation** section does not apply to the plain start event variant. A n
 | Correlation key (payload)       | String   | Yes. For message start events, only if **Subprocess correlation required** is **Correlation required**. | A FEEL expression that extracts the correlation key from the incoming message. Learn more about the [correlation key (payload)](/components/connectors/use-connectors/index.md#correlation-key-payload).                                             | `=message.body.correlationKey` |
 | Message ID expression           | String   | No                                                                                                      | A FEEL expression that extracts a unique identifier from the incoming message. Learn more about the [message ID expression](/components/connectors/use-connectors/index.md#message-id-expression).                                                   | `=message.body.transactionId`  |
 | Message TTL                     | String   | No                                                                                                      | The time-to-live of the correlated message, as an ISO 8601 duration. It defines how long Zeebe buffers the message if it cannot be correlated immediately. Learn more about [message buffering](/components/concepts/messages.md#message-buffering). | `PT1H`                         |
-| Message name                    | String   | No                                                                                                      | The name of the message. By default, a random UUID is generated. Use a unique message name for each connector element in the diagram. Learn more about [message subscriptions](/components/concepts/messages.md#message-subscriptions).              |                                |
+
+The element template generates a UUID for the [message subscription](/components/concepts/messages.md#message-subscriptions) name. You can't edit it in the properties panel.
 
 ### Deduplication
 
@@ -132,7 +133,7 @@ The connector provides the RabbitMQ message in a top-level `message` object with
       "priority": 0,
       "correlationId": "myCorrelationId",
       "replyTo": "myReplyTo",
-      "expiration": "myExpiration",
+      "expiration": "60000",
       "messageId": "myMessageId",
       "timestamp": "2025-01-15T10:30:00.000+00:00",
       "type": "myType",
