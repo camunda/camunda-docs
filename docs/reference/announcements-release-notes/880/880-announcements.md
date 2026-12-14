@@ -105,7 +105,7 @@ The following key changes were also released as part of an 8.8.x patch release.
 
 Starting with 8.8.50, the Operate V1 and Tasklist V1 OpenAPI documents describe these APIs correctly again.
 
-Because of a dependency version mismatch, Camunda 8.8.15 to 8.8.49 published incorrect documents at `/v3/api-docs/Operate-v1` and `/v3/api-docs/Tasklist-v1`. The corrected documents match the ones published up to 8.8.14. The APIs themselves don't change: they accept the same requests and return the same responses as before. The Orchestration Cluster REST API isn't affected.
+Because of a dependency version mismatch, Camunda 8.8.15 to 8.8.49 published incorrect documents at `/v3/api-docs/Operate-v1` and `/v3/api-docs/Tasklist-v1`. For the elements in the following table, the corrected documents match the ones published up to 8.8.14. The APIs themselves don't change: they accept the same requests and return the same responses as before. The Orchestration Cluster REST API isn't affected.
 
 | Document element                                                                     | Incorrect documents (8.8.15 to 8.8.49) | Corrected documents                           |
 | :----------------------------------------------------------------------------------- | :------------------------------------- | :-------------------------------------------- |
@@ -115,6 +115,8 @@ Because of a dependency version mismatch, Camunda 8.8.15 to 8.8.49 published inc
 | `204 No Content` response of `POST /v1/tasks/{taskId}/variables`                     | `string` schema                        | No schema                                     |
 | Default values                                                                       | Placeholders, such as `""` and `false` | No placeholders                               |
 | Schemas such as `UserTaskFilter` and `SearchQueryPageRequest`                        | Marked `nullable`                      | Not marked `nullable`                         |
+
+The documents also differ from 8.8.14 in ways that don't come from this mismatch: they use OpenAPI 3.0.1 instead of 3.1.0, include the `POST /v1/user-tasks/{userTaskKey}/effective-variables/search` endpoint, and type `FormResult.schema` as `string`. These changes already shipped in 8.8.49 or earlier, so updating to 8.8.50 doesn't change them.
 
 You're affected if you use these documents to generate API clients, validate requests or responses, run contract tests, or import the APIs into an API gateway. If you only call the APIs, no action is required.
 
