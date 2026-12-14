@@ -273,6 +273,16 @@
           ]
         },
         {
+          "name": "Identity Management",
+          "version": "8.10.6",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.10.6"
+            }
+          ]
+        },
+        {
           "name": "Optimize",
           "version": "8.10.12",
           "links": [
@@ -329,6 +339,40 @@
           ]
         },
         {
+          "name": "Orchestration Cluster",
+          "version": "8.9.30",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.9.30"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.9.30"
+            }
+          ]
+        },
+        {
+          "name": "Identity Management",
+          "version": "8.9.16",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.9.16"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.9.30",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.9.30"
+            }
+          ]
+        },
+        {
           "name": "Connectors",
           "version": "8.9.23",
           "links": [
@@ -339,6 +383,16 @@
             {
               "label": "Docker Hub",
               "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.9.23"
+            }
+          ]
+        },
+        {
+          "name": "Web Modeler",
+          "version": "8.9.17",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/web-modeler-restapi/tags?name=8.9.17"
             }
           ]
         }
@@ -355,6 +409,40 @@
       "label": null,
       "components": [
         {
+          "name": "Orchestration Cluster",
+          "version": "8.8.48",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.8.48"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.8.48"
+            }
+          ]
+        },
+        {
+          "name": "Identity Management",
+          "version": "8.8.24",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.8.24"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.8.48",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.8.48"
+            }
+          ]
+        },
+        {
           "name": "Connectors",
           "version": "8.8.30",
           "links": [
@@ -365,6 +453,16 @@
             {
               "label": "Docker Hub",
               "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.8.30"
+            }
+          ]
+        },
+        {
+          "name": "Web Modeler",
+          "version": "8.8.28",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/web-modeler-webapp/tags?name=8.8.28"
             }
           ]
         }
@@ -387,6 +485,64 @@
             {
               "label": "GitHub changelog",
               "url": "https://github.com/camunda/camunda-platform-helm/releases/tag/camunda-platform-8.8-13.14.9"
+            }
+          ]
+        },
+        {
+          "name": "Orchestration Cluster",
+          "version": "8.8.48",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.8.48"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.8.48"
+            }
+          ]
+        },
+        {
+          "name": "Identity Management",
+          "version": "8.8.24",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.8.24"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.8.48",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.8.48"
+            }
+          ]
+        },
+        {
+          "name": "Connectors",
+          "version": "8.8.30",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/connectors/releases/tag/8.8.30"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.8.30"
+            }
+          ]
+        },
+        {
+          "name": "Web Modeler",
+          "version": "8.8.28",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/web-modeler-webapp/tags?name=8.8.28"
             }
           ]
         }
@@ -413,12 +569,140 @@
           ]
         },
         {
+          "name": "Orchestration Cluster",
+          "version": "8.10.11",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.10.11"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.10.11"
+            }
+          ]
+        },
+        {
           "name": "Identity Management",
           "version": "8.10.6",
           "links": [
             {
               "label": "Docker Hub",
               "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.10.6"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.10.11",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.10.11"
+            }
+          ]
+        },
+        {
+          "name": "Connectors",
+          "version": "8.10.8",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/connectors/releases/tag/8.10.8"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.10.8"
+            }
+          ]
+        },
+        {
+          "name": "Camunda Hub",
+          "version": "8.10.7",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/hub/tags?name=8.10.7"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "trainName": "8.10+gen10",
+    "releaseDate": "2026-11-25",
+    "trainStartDate": "2026-11-23",
+    "version": {
+      "saas": "8.10+gen10",
+      "helm": "8.10-15.4.4",
+      "label": null,
+      "components": [
+        {
+          "name": "Camunda Platform (Helm)",
+          "version": "15.4.4",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda-platform-helm/releases/tag/camunda-platform-8.10-15.4.4"
+            }
+          ]
+        },
+        {
+          "name": "Orchestration Cluster",
+          "version": "8.10.11",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.10.11"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.10.11"
+            }
+          ]
+        },
+        {
+          "name": "Identity Management",
+          "version": "8.10.5",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.10.5"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.10.11",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.10.11"
+            }
+          ]
+        },
+        {
+          "name": "Connectors",
+          "version": "8.10.7",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/connectors/releases/tag/8.10.7"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.10.7"
+            }
+          ]
+        },
+        {
+          "name": "Camunda Hub",
+          "version": "8.10.7",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/hub/tags?name=8.10.7"
             }
           ]
         }
@@ -445,12 +729,140 @@
           ]
         },
         {
+          "name": "Orchestration Cluster",
+          "version": "8.9.30",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.9.30"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.9.30"
+            }
+          ]
+        },
+        {
           "name": "Identity Management",
           "version": "8.9.16",
           "links": [
             {
               "label": "Docker Hub",
               "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.9.16"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.9.30",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.9.30"
+            }
+          ]
+        },
+        {
+          "name": "Connectors",
+          "version": "8.9.22",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/connectors/releases/tag/8.9.22"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.9.22"
+            }
+          ]
+        },
+        {
+          "name": "Web Modeler",
+          "version": "8.9.16",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/web-modeler-restapi/tags?name=8.9.16"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "trainName": "8.9+gen29",
+    "releaseDate": "2026-11-25",
+    "trainStartDate": "2026-11-23",
+    "version": {
+      "saas": "8.9+gen29",
+      "helm": "8.9-14.12.4",
+      "label": null,
+      "components": [
+        {
+          "name": "Camunda Platform (Helm)",
+          "version": "14.12.4",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda-platform-helm/releases/tag/camunda-platform-8.9-14.12.4"
+            }
+          ]
+        },
+        {
+          "name": "Orchestration Cluster",
+          "version": "8.9.30",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.9.30"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.9.30"
+            }
+          ]
+        },
+        {
+          "name": "Identity Management",
+          "version": "8.9.15",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.9.15"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.9.30",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.9.30"
+            }
+          ]
+        },
+        {
+          "name": "Connectors",
+          "version": "8.9.22",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/connectors/releases/tag/8.9.22"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.9.22"
+            }
+          ]
+        },
+        {
+          "name": "Web Modeler",
+          "version": "8.9.16",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/web-modeler-restapi/tags?name=8.9.16"
             }
           ]
         }
@@ -477,12 +889,140 @@
           ]
         },
         {
+          "name": "Orchestration Cluster",
+          "version": "8.8.48",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.8.48"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.8.48"
+            }
+          ]
+        },
+        {
           "name": "Identity Management",
           "version": "8.8.24",
           "links": [
             {
               "label": "Docker Hub",
               "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.8.24"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.8.48",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.8.48"
+            }
+          ]
+        },
+        {
+          "name": "Connectors",
+          "version": "8.8.29",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/connectors/releases/tag/8.8.29"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.8.29"
+            }
+          ]
+        },
+        {
+          "name": "Web Modeler",
+          "version": "8.8.27",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/web-modeler-webapp/tags?name=8.8.27"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "trainName": "8.8+gen47",
+    "releaseDate": "2026-11-25",
+    "trainStartDate": "2026-11-24",
+    "version": {
+      "saas": "8.8+gen47",
+      "helm": "8.8-13.14.7",
+      "label": null,
+      "components": [
+        {
+          "name": "Camunda Platform (Helm)",
+          "version": "13.14.7",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda-platform-helm/releases/tag/camunda-platform-8.8-13.14.7"
+            }
+          ]
+        },
+        {
+          "name": "Orchestration Cluster",
+          "version": "8.8.48",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.8.48"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.8.48"
+            }
+          ]
+        },
+        {
+          "name": "Identity Management",
+          "version": "8.8.23",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/identity/tags?name=8.8.23"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.8.48",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.8.48"
+            }
+          ]
+        },
+        {
+          "name": "Connectors",
+          "version": "8.8.29",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/connectors/releases/tag/8.8.29"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/connectors-bundle/tags?name=8.8.29"
+            }
+          ]
+        },
+        {
+          "name": "Web Modeler",
+          "version": "8.8.27",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/web-modeler-webapp/tags?name=8.8.27"
             }
           ]
         }
