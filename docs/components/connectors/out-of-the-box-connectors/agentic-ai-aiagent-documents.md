@@ -26,7 +26,7 @@ The model doesn't receive the bytes of a document. Instead, it receives a refere
 The model can do four things with a reference:
 
 1. **Read the document.** The agent automatically adds the built-in tool `c8__load_document` to its tools. The model calls this tool when it decides it needs the content of a document.
-2. **Pass the document to a tool.** The model hands the reference to a tool that declares a document parameter, and the tool receives the actual document.
+2. **Pass the document to a tool.** The model hands the reference to a tool that declares a document parameter with the [`fromAi`](#pass-documents-to-tools) type `document`, and the tool receives the actual document.
 3. **Return the document.** The model calls the built-in tool `c8__return_document` to add the document to the final response of the agent.
 4. **Refer to the document later.** The agent remembers every document it has seen for as long as the agent runs, even after the conversation memory drops the message where the document first appeared.
 
@@ -119,8 +119,8 @@ An element that uses an earlier version of the element template works without do
 | Use **Reference** when...                                             | Use **Content** when...                                |
 | :-------------------------------------------------------------------- | :----------------------------------------------------- |
 | Documents are large or numerous.                                      | The model must read every document of the user prompt. |
-| The model only passes the documents to tools or returns them.         | The documents are small.                               |
-| The model provider can't read the file type of some of the documents. | You want to save the model call that each load needs.  |
+| The model only passes the documents to tools or returns them.         | You want to save the model call that each load needs.  |
+| The model provider can't read the file type of some of the documents. |                                                        |
 
 For example, use **Content** for an agent that analyzes every document a user attaches to the prompt. Use **Reference** for an agent that sorts incoming documents and passes each one to the right tool.
 
@@ -197,7 +197,7 @@ The model chooses from the documents it knows. It passes the reference it read i
 }
 ```
 
-The connector replaces this reference with the Camunda document before the tool runs. The tool receives the document itself, the same value as a document from a start form or a connector result. You can use it wherever a Camunda document is accepted, such as in the body of a REST connector.
+The connector replaces this reference with the Camunda document before the tool runs. The tool receives the document itself, the same value as a document from a start form or a connector result. You can use it wherever a Camunda document is accepted.
 
 A document parameter can be the parameter itself, the `items` of an array, or a property of an object, at any depth:
 
@@ -224,13 +224,9 @@ To make a document parameter optional, use the `options` parameter of `fromAi` a
 
 ### What happens when the model passes an invalid value
 
-When the model passes anything other than the reference of a known document, the agent doesn't run the tool. Instead, the agent sends an error message back to the model as the result of the tool call. The message tells the model what to correct, so the model can fix the call and try again. No incident is raised.
+When the model passes anything other than the reference of a known document, the agent doesn't run the tool. Instead, the agent sends an error message back to the model as the result of the tool call. No incident is raised.
 
-| What the model passed                                     | Message the model receives                                                                                                                                                                                                                   |
-| :-------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A reference with an id the agent doesn't know             | `Parameter 'docs[1]' has the id 'doc_000000000000', but the conversation has no document with this id. Pass the handle of a document from the conversation: a JSON object such as {"type":"camunda.agenticai.documentHandle","id":"doc_…"}.` |
-| A bare id, other text, or a number instead of a reference | `Parameter 'docs[1]' must be the handle of a document from the conversation: a JSON object such as {"type":"camunda.agenticai.documentHandle","id":"doc_…"}.`                                                                                |
-| A value of the wrong structure around the document        | `Parameter 'message' must be an object.` or `Parameter 'message.attachments' must be an array.`                                                                                                                                              |
+The message names the parameter, explains what is wrong, and shows what a valid reference looks like. For example, the model learns that it passed an id the conversation doesn't contain, text instead of a reference, or a value of the wrong structure. The model can then fix the call and try again.
 
 ## Load documents on demand
 
@@ -253,6 +249,8 @@ The agent offers both built-in tools to the model, and their definitions count a
 ## Return documents from the agent
 
 An agent can return documents with the final response. This lets an agent create or process a document during its run, such as a chart generated from a large CSV file, and hand the result back to your process.
+
+The model decides which documents to return and under which key. To get documents back, instruct the agent in the system prompt or the user prompt, for example: "Return the chart you create as a document with the key `sales_chart`."
 
 The agent returns a document with the built-in tool `c8__return_document`.
 
@@ -306,4 +304,4 @@ The [conversation history](/components/agentic-orchestration/evaluate-agents/mon
 
 When the model passes an invalid value to a document parameter, the agent doesn't raise an incident. The model receives a message and can try again. See [what happens when the model passes an invalid value](#what-happens-when-the-model-passes-an-invalid-value).
 
-Other document errors fail the job with an incident. For the error codes `DOCUMENT_PARAMETER_NOT_SUPPORTED`, `DOCUMENT_PARAMETER_SCHEMA_INVALID`, `UNSUPPORTED_DOCUMENT_REFERENCE`, `DOCUMENT_ID_COLLISION`, and `RUNTIME_TOOL_NAME_CONFLICT`, see [error handling](./agentic-ai-aiagent-subprocess.md#error-handling).
+Other document errors fail the job with an incident. See the [error codes](./agentic-ai-aiagent-subprocess.md#error-handling) of the AI Agent connector.

@@ -22,7 +22,7 @@ import PageDescription from '@site/src/components/PageDescription';
 
 #### AI Agent connector: document references and document tools
 
-<!-- https://github.com/camunda/experience-pdp/issues/81, https://github.com/camunda/connectors/issues/7781 -->
+<!-- https://github.com/camunda/connectors/issues/7781 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Agentic orchestration">Agentic orchestration</span><span class="badge badge--medium" title="This feature affects AI agents">AI agents</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
