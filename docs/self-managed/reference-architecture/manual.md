@@ -39,7 +39,7 @@ This section includes deployment reference architectures for manual setups:
 
 This above diagram illustrates a single-machine deployment using the single JAR package. While simple and effective for lightweight setups, scaling to multiple machines requires careful planning.
 
-### High Availability (HA)
+### High availability (HA)
 
 ![HA JAR](./img/manual-ha.jpg)
 

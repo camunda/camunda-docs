@@ -42,18 +42,18 @@ With the Camunda Spring Boot Starter, you can build:
 
 | Camunda Spring Boot Starter artifact | Camunda Spring Boot Starter version | JDK  | Bundled Spring Boot version | Compatible Spring Boot version(s) |
 | ------------------------------------ | ----------------------------------- | ---- | --------------------------- | --------------------------------- |
-| `camunda-spring-boot-starter`        | 8.10.x                              | ≥ 17 | 4.1.x                       |                                   |
-| `camunda-spring-boot-4-starter`      | 8.10.x                              | ≥ 17 | 4.1.x                       |                                   |
-| `camunda-spring-boot-3-starter`      | 8.10.x                              | ≥ 17 | 3.5.x                       |                                   |
+| `camunda-spring-boot-starter`        | 8.11.x                              | ≥ 17 | 4.2.x                       |                                   |
+| `camunda-spring-boot-4-starter`      | 8.11.x                              | ≥ 17 | 4.2.x                       |                                   |
+| `camunda-spring-boot-3-starter`      | 8.11.x                              | ≥ 17 | 3.5.x                       |                                   |
 
 For Spring Boot OSS and Commercial support dates, see the [Spring Boot support timeline](https://spring.io/projects/spring-boot#support).
 
 ### Dedicated Spring Boot 3 and 4 modules
 
-Starting with Camunda 8.10, the default `camunda-spring-boot-starter` artifact is bundled with **Spring Boot 4.1.x**. Additionally, two dedicated modules are available:
+Starting with Camunda 8.11, the default `camunda-spring-boot-starter` artifact bundles Spring Boot 4.2.x. Two dedicated modules are also available:
 
-- **`camunda-spring-boot-4-starter`**: Identical to `camunda-spring-boot-starter`. Use this if you want to explicitly target Spring Boot 4.1.x.
-- **`camunda-spring-boot-3-starter`**: Bundled with Spring Boot 3.5.x. Use this if your application is not yet ready to upgrade to Spring Boot 4.1.x.
+- **`camunda-spring-boot-4-starter`**: Identical to `camunda-spring-boot-starter`. Use this if you want to explicitly target Spring Boot 4.
+- **`camunda-spring-boot-3-starter`**: Bundled with Spring Boot 3.5.x. Use this if your application still uses Spring Boot 3.
 
 :::caution Spring Boot 3.5.x OSS support window
 Spring's open source support for Spring Boot 3.5.x ended in June 2026 (see [Spring Boot support timeline](https://spring.io/projects/spring-boot#support)). Camunda continues to support and maintain `camunda-spring-boot-3-starter` until the end of Spring Commercial support for Spring Boot 3.x.
@@ -72,7 +72,7 @@ To use the Spring Boot 3 module, replace the default dependency in your project:
 <dependency>
   <groupId>io.camunda</groupId>
   <artifactId>camunda-spring-boot-3-starter</artifactId>
-  <version>8.9.x</version>
+  <version>8.11.x</version>
 </dependency>
 ```
 
@@ -124,7 +124,7 @@ Add the Camunda Spring Boot Starter to your project:
 <dependency>
   <groupId>io.camunda</groupId>
   <artifactId>camunda-spring-boot-starter</artifactId>
-  <version>8.9.x</version>
+  <version>8.11.x</version>
 </dependency>
 ```
 

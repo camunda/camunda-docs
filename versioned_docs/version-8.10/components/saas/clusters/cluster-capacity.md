@@ -44,6 +44,10 @@ View cluster load in the **Clusters** page:
    - Hover over individual nodes in the chart to view data for a specific time or day.
    - Click the **Refresh** icon to refresh and update the cluster load data.
 
+:::note
+Cluster load is measured for the whole cluster only. You can't view cluster load for an individual tenant.
+:::
+
 ## Manage cluster load
 
 Cluster load will fluctuate based on incoming user requests and internal processing load:

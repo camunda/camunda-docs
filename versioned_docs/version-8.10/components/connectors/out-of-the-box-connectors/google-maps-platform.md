@@ -5,65 +5,77 @@ sidebar_label: Google Maps
 description: Learn how to validate addresses, retrieve postal addresses, and calculate distances with Google Maps Platform connector.
 ---
 
-The **Google Maps Platform connector** in an inbound connector that allows you to validate addresses, retrieve postal addresses, and calculate distances with [Google Maps Platform Service](https://mapsplatform.google.com/) in BPMN process.
+import OutboundConnectorBasics from '../../../components/react-components/\_connector-outbound-basics.md'
+import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
 
-## Create a Google Maps Platform connector task
+Validate addresses, get place IDs, and calculate distances with Google Maps Platform from your BPMN process.
 
-import ConnectorTask from '../../../components/react-components/connector-task.md'
+## About this connector
 
-<ConnectorTask/>
+The Google Maps Platform connector is an outbound connector that integrates your process with the [Google Maps Platform](https://mapsplatform.google.com/). Use it to validate and standardize an address, get the Google Maps place ID of an address, and calculate the distance between two places.
 
-## Make your Google Maps Platform connector executable
+Each operation uses a different Google Maps Platform API, which you must enable for your Google Cloud project. See [Prerequisites](#prerequisites).
 
-To work with the Google Maps Platform connector, choose the required operation type in the **Operation** section and enable the required Google Service API (which depends on the operation). Set the API key in the **Authentication** section and complete the mandatory fields highlighted in red in the connector on the right side of the screen under the **Deploy** button.
+## Prerequisites
+
+To use the Google Maps Platform connector, you need:
+
+- A Google Cloud project with an [API key](https://cloud.google.com/docs/authentication/api-keys#create).
+- The Google API for each operation you use enabled for your project:
+  - **Validate address**: [Address Validation API](https://developers.google.com/maps/documentation/address-validation/overview). See [Set up Address Validation](https://developers.google.com/maps/documentation/address-validation/cloud-setup).
+  - **Get place ID**: [Places API](https://developers.google.com/maps/documentation/places/web-service). See [Use API keys with the Places API](https://developers.google.com/maps/documentation/places/web-service/get-api-key).
+  - **Calculate distance**: [Directions API](https://developers.google.com/maps/documentation/directions). See [Use API keys with the Directions API](https://developers.google.com/maps/documentation/directions/get-api-key).
 
 :::note
-All the mandatory and non-mandatory fields and required settings depending on the operation selection you choose are covered in the upcoming sections.
+Use secrets to avoid exposing your API key as plain text. Refer to [manage secrets](/components/saas/clusters/manage-secrets.md) to learn more, for example by naming your secret `GOOGLE_MAPS_PLATFORM_API_KEY`.
 :::
 
-## Authentication
+<OutboundConnectorBasics />
 
-In the **Authentication** section, set the relevant API key. Refer to the [official documentation](https://cloud.google.com/docs/authentication/api-keys#create) for more information on creating an API key.
+## Configuration
 
-:::note
-We advise you to keep your authentications and secrets data safe and avoid exposing it in the BPMN XML file by creating a secret:
+### Authentication
 
-1. Follow our [guide for creating secrets](/components/saas/clusters/manage-secrets.md).
-2. Name your secret (i.e `GOOGLE_MAPS_PLATFORM_API_KEY`) so you can reference it later in the connector.
+Enter an **API key** in the task.
 
-:::
+| Property | Type   | Required | Description                                      |
+| :------- | :----- | :------- | :----------------------------------------------- |
+| API key  | String | Yes      | Your Google Maps Platform API key. Use a secret. |
 
-## Operation types
+### Operation
+
+| Property       | Type     | Required | Description                                                                                                                                                              |
+| :------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operation type | Dropdown | Yes      | The operation to run: [Validate address](#validate-address), [Get place ID](#get-place-id), or [Calculate distance](#calculate-distance). The other inputs depend on it. |
+
+### Advanced
+
+| Property           | Type   | Required | Description                                                                                                                                                | Example |
+| :----------------- | :----- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Connection timeout | String | No       | Timeout in seconds to establish a connection, or `0` for an infinite timeout. Accepts a number of seconds or a FEEL expression. The default is 20 seconds. | `20`    |
+
+## Operations
 
 ### Validate address
 
-This operation allows you to validate an address and its components, standardize the address for mailing, and determine the best known geocode for it.
-To use this operation, enable the [Google Address Validation API](https://developers.google.com/maps/documentation/address-validation/overview). Refer to the [official documentation](https://developers.google.com/maps/documentation/address-validation/cloud-setup) for more information on enabling the Google API.
+Validates an address and its components, standardizes the address for mailing, and determines the best known geocode for it. Requires the [Address Validation API](https://developers.google.com/maps/documentation/address-validation/overview).
 
-### Get place ID
+#### Input parameters
 
-This operation allows you to get the Google Maps place ID by address.
-To use this operation, enable the [Google Places API](https://developers.google.com/maps/documentation/places/web-service). Refer to the [official documentation](https://developers.google.com/maps/documentation/places/web-service/get-api-key) for more information on enabling the Google API.
+| Property    | Type   | Required | Description                                                                                                                                                                               | Example                  |
+| :---------- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------- |
+| Region code | String | No       | Region code of the address. Find supported region codes in the [Address Validation coverage documentation](https://developers.google.com/maps/documentation/address-validation/coverage). | `US`                     |
+| Locality    | String | No       | An incorporated city or town political entity.                                                                                                                                            | `Mountain View`          |
+| Address     | String | Yes      | Unstructured address.                                                                                                                                                                     | `1600 Amphitheatre Pkwy` |
 
-### Calculate distance
+#### Output
 
-This operation allows you to calculate a distance between two place IDs.
-To use this operation, enable the [Google Directions API](https://developers.google.com/maps/documentation/directions). Refer to the [official documentation](https://developers.google.com/maps/documentation/directions/get-api-key) for more information on enabling the Google API.
+For a full example of the response, refer to the [Address Validation API documentation](https://developers.google.com/maps/documentation/address-validation/requests-validate-address#address_validation_response). The pre-filled **Result expression** returns whether the address is complete, whether it has unconfirmed components, the formatted address, and the postal address:
 
-## Usage
-
-### Address validation, formatting, getting postal address
-
-1. Select **Validate Address** from the **Operation type** dropdown in the **Operation** section.
-2. Populate the **Authentication** section as described in the [respective section](#authentication).
-3. (Optional) In the **Input** section, set **Region Code** (i.e `US`). You can find supported region codes [here](https://developers.google.com/maps/documentation/address-validation/coverage).
-4. (Optional) In the **Input** section, set **Locality**, an incorporated city or town political entity (i.e `Mountain View`).
-5. In the **Input** section, set **Address**, an incorporated city or town political entity (i.e `1600 Amphitheatre Pkwy`).
-6. In the **Output** section, set **Result Variable** or **Result Expression**. Refer to the [response mapping documentation](/components/connectors/use-connectors/index.md#variable-and-response-mapping) to learn more.
-7. Find a full example of the **Google Maps Platform connector** response [here](https://developers.google.com/maps/documentation/address-validation/requests-validate-address#address_validation_response). To get postal address and formatted address, set to **Result Expression** in the FEEL expression:
-
-```
-{
+```feel
+={
+ addressComplete: if response.body.result.verdict.addressComplete = null then false else response.body.result.verdict.addressComplete,
+ hasUnconfirmedComponents: if response.body.result.verdict.hasUnconfirmedComponents = null then false else true,
  formattedAddress: response.body.result.address.formattedAddress,
  postalAddress: response.body.result.address.postalAddress
 }
@@ -71,47 +83,56 @@ To use this operation, enable the [Google Directions API](https://developers.goo
 
 ### Get place ID
 
-1. Select **Get Place ID** from the **Operation type** dropdown in the **Operation** section.
-2. Populate the **Authentication** section as described in the [respective section](#authentication).
-3. In the **Input** section, set **Address**. This address can be `formatedAddress`, which you can get using [this example](#address-validation-formatting-getting-postal-address).
-4. In the **Output** section in the **Result Expression** property, the following expression is preset:
+Gets the Google Maps place ID of an address. Requires the [Places API](https://developers.google.com/maps/documentation/places/web-service).
 
-```
-{
-   placeId: response.body.candidates[1].place_id
-}
+#### Input parameters
+
+| Property | Type   | Required | Description                                                                                                           | Example |
+| :------- | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------- | :------ |
+| Address  | String | Yes      | Complete address. You can use the `formattedAddress` returned by the [Validate address](#validate-address) operation. |         |
+
+#### Output
+
+The pre-filled **Result expression** returns the place ID of the first candidate:
+
+```feel
+={placeId: response.body.candidates[1].place_id}
 ```
 
-In this way, the response of this method will contain a mapping from the variable 'placeId' and the ID of the place:
+The result contains the `placeId` variable with the ID of the place:
 
 ```json
 {
-  "placeId": "place....."
+  "placeId": "ChIJrTLr-GyuEmsRBfy61i59si0"
 }
 ```
 
 ### Calculate distance
 
-1. Select **Calculate Distance** from the **Operation type** dropdown in the **Operation** section.
-2. Populate the **Authentication** section as described in the [respective section](#authentication).
-3. In the **Input** section, set **Destination**, the place ID value that you want to use as the destination for calculating distance.
-4. In the **Input** section, set **Origin**, the place ID value that you want to use as the starting point for calculating distance.
-5. Select the unit system to use when displaying results from the **Units** dropdown in the **Input** section.
-6. Select the transportation mode to use when calculating distances and directions from the **Mode** dropdown in the **Input** section.
-7. In the **Output** section, set **Result Variable** or **Result Expression**. Refer to the [response mapping documentation](/components/connectors/use-connectors/index.md#variable-and-response-mapping) to learn more.
-8. Find a full example of the **Google Maps Platform connector** response [here](https://developers.google.com/maps/documentation/directions/start#getting-directions). To get a distance, set **Result Expression** in the FEEL expression:
+Calculates the distance between two places that you identify by place ID. Requires the [Directions API](https://developers.google.com/maps/documentation/directions).
 
-```
-{
+#### Input parameters
+
+| Property    | Type     | Required | Description                                                                                                                             | Example |
+| :---------- | :------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Destination | String   | Yes      | The place ID value to use as the destination for calculating the distance.                                                              |         |
+| Origin      | String   | Yes      | The place ID value to use as the starting point for calculating the distance.                                                           |         |
+| Units       | Dropdown | Yes      | Unit system for the returned distances: **Metric** (kilometers and meters) or **Imperial** (miles and feet). The default is **Metric**. |         |
+| Mode        | Dropdown | Yes      | Transportation mode: **Driving**, **Walking**, **Bicycling**, or **Transit**. The default is **Driving**.                               |         |
+
+#### Output
+
+For a full example of the response, refer to the [Directions API documentation](https://developers.google.com/maps/documentation/directions/start#getting-directions). The pre-filled **Result expression** returns the duration and distance of the first leg of the first route:
+
+```feel
+={
+ duration: response.body.routes[1].legs[1].duration.text,
  distance: response.body.routes[1].legs[1].distance.text
 }
 ```
 
-## Using Google Maps Platform connector best practice
+<ErrorHandling />
 
-There is no guarantee a queue item will be processed right away. In that case, we suggest building your BPMN diagram to periodically retry polling.
-To learn more, refer to the entry titled _Solution with Timer and Loop_ on the [Camunda BPMN examples](https://camunda.com/bpmn/examples/) page.
+## Further resources
 
-:::note
-To avoid performance issues, it is recommended to limit the number of loop retries.
-:::
+- [Google Maps Platform documentation](https://developers.google.com/maps/documentation)

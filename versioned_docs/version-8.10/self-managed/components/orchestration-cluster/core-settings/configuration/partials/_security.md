@@ -50,6 +50,12 @@ Physical Tenant deployments use additional cluster administrator settings under 
 Disabling CSRF protection is not recommended for production environments as it leaves your application vulnerable to cross-site request forgery attacks. `ignored-path-patterns` has the same effect for any path it matches. Scope patterns as narrowly as possible, such as a specific API endpoint that doesn't rely on session-cookie authentication, rather than a broad prefix.
 :::
 
+### `camunda.security.bpmn`
+
+| Property                                             | Description                                                                                                                                                                                                                           | Default value | Overridable per Physical Tenant |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------- |
+| `camunda.security.bpmn.follow-schema-location-hints` | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off only once no stored version of those models still needs the hints. Available in 8.10.13+. | `false`       | No                              |
+
 ### `camunda.security.http-headers`
 
 | Property                                                                  | Description                                                                                                                                                                                                                                                             | Related Header                                                                                                                                                                                                                                           | Default value                     | Overridable per Physical Tenant |
@@ -437,6 +443,12 @@ Client assertion settings are configured per identity provider. Each provider su
 | `CAMUNDA_SECURITY_CSRF_ENABLED`             | Enables or disables CSRF protection. Disabling CSRF protection is not recommended for production environments as it leaves your application vulnerable to cross-site request forgery attacks.                                                             | `true`        | No                              |
 | `CAMUNDA_SECURITY_CSRF_COOKIEHTTPONLY`      | Sets `HttpOnly` on the `X-CSRF-TOKEN` cookie. Leave this `false` for browser-facing web applications, which need to read the token from JavaScript. Set it to `true` only if you exclusively serve API clients that read the token from response headers. | `false`       | No                              |
 | `CAMUNDA_SECURITY_CSRF_IGNOREDPATHPATTERNS` | Ant-style path patterns that CSRF protection ignores, in addition to the unprotected paths and the login and logout endpoints, which are always ignored.                                                                                                  |               | No                              |
+
+### `CAMUNDA_SECURITY_BPMN`
+
+| Property                                          | Description                                                                                                                                                                                                                           | Default value | Overridable per Physical Tenant |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------- |
+| `CAMUNDA_SECURITY_BPMN_FOLLOWSCHEMALOCATIONHINTS` | Follows the `xsi:schemaLocation` hints in BPMN models. Use it only as a temporary fallback for models that no longer parse, and turn it off only once no stored version of those models still needs the hints. Available in 8.10.13+. | `false`       | No                              |
 
 ### `CAMUNDA_SECURITY_HTTPHEADERS`
 

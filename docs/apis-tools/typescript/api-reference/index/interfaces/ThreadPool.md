@@ -125,9 +125,18 @@ The caller is responsible for checking idleness first.
 
 ##### callbacks
 
+###### jobContext?
+
+`Omit`\<`ClientCallJobContext`, `"jobKey"`\>
+
+Retry context for the job's own commands awaited through the client proxy.
+
 ###### onComplete
 
-(`completionAction?`) => `void`
+(`completionAction?`, `handlerError?`, `terminalActions?`) => `void`
+
+`handlerError` is set when the handler threw after issuing a terminal command.
+`terminalActions` lists every sendable terminal command the handler issued, in order.
 
 ###### onError
 

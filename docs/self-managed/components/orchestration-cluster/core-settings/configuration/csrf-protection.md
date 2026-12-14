@@ -1,13 +1,13 @@
 ---
 id: csrf-protection
 title: "CSRF protection"
-description: "Cross-Site Request Forgery (CSRF) is a type of malicious exploit where unauthorized commands are transmitted from a user that the web application trusts."
+description: "Cross-site request forgery (CSRF) is a type of malicious exploit where unauthorized commands are transmitted from a user that the web application trusts."
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-Cross-Site Request Forgery (CSRF) is a type of malicious exploit where unauthorized commands are
+Cross-site request forgery (CSRF) is a type of malicious exploit where unauthorized commands are
 transmitted from a user that the web application trusts. In a CSRF attack, an attacker tricks a victim's
 browser into making unwanted requests to a web application where the victim is authenticated.
 

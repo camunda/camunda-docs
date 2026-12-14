@@ -89,7 +89,9 @@ The tenant id of the created process instance.
 variables: object;
 ```
 
-All the variables visible in the root scope.
+The result variables of the process instance. Only filled when the request sets
+`awaitCompletion` to `true`; otherwise this is an empty object. Use `fetchVariables`
+to limit which variables are returned.
 
 #### Index Signature
 

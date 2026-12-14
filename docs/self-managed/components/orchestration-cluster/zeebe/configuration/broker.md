@@ -733,6 +733,25 @@ camunda:
     io-thread-count: 2
 ```
 
+### camunda.system.upgrade
+
+Configure how the cluster behaves during an upgrade.
+
+| Field                        | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Example Value |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| enable-version-check         | Controls whether the version compatibility check is enforced during migration. Use this to test migration logic with snapshot or alpha versions. The default value is `true`, which means you cannot migrate to incompatible versions such as `SNAPSHOT` or `alpha`.                                                                                                                                                                                                                                                                                                        | false         |
+| behavior-version-commit-mode | Selects how the cluster commits new behavior after an upgrade. Accepted values are `automatic` (default) and `manual`. An empty or unset value means `automatic`. In 8.11, this property has no effect. You can set it before you upgrade to 8.12, where it takes effect. Set the same value on every broker. A value this version doesn't recognize is accepted and ignored. The brokers read the value at startup, so a change requires a restart. This setting can also be overridden using the environment variable `CAMUNDA_SYSTEM_UPGRADE_BEHAVIORVERSIONCOMMITMODE`. | manual        |
+
+#### YAML snippet
+
+```yaml
+camunda:
+  system:
+    upgrade:
+      enable-version-check: false
+      behavior-version-commit-mode: manual
+```
+
 ### camunda.processing.flow-control.request
 
 Configure flow control for user requests.
@@ -1088,15 +1107,15 @@ Configuration options for primary storage continuous backups.
 
 #### camunda.data.primary-storage.backup
 
-| Field                        | Description                                                                                                                                            | Example value    |
-| :--------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------- |
-| `continuous`                 | Enables or disables the continuous backups feature.                                                                                                    | `true`           |
-| `required`                   | Forces the continuous backups feature to be properly configured during broker startup.                                                                 | `true`           |
-| `schedule`                   | The interval at which a primary storage backup is taken. Can be a CRON expression, an ISO-8601 duration, or `none`.                                    | `PT12H`          |
-| `checkpoint-interval`        | The interval at which checkpoints are ingested into the log stream. Uses an ISO-8601 duration.                                                         | `PT5M`           |
-| `offset`                     | Optional offset for the generated backup identifiers.                                                                                                  | `20260215115715` |
-| `retention.window`           | The active window of backups available for restore in the configured backup store. Uses an ISO-8601 duration.                                          | `P1W`            |
-| `retention.cleanup-schedule` | The interval at which the retention mechanism checks for backups outside the active window. Can be a CRON expression, an ISO-8601 duration, or `none`. | `PT1H`           |
+| Field                        | Description                                                                                                                                                           | Example value    |
+| :--------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------- |
+| `continuous`                 | Enables or disables the continuous backups feature.                                                                                                                   | `true`           |
+| `required`                   | Forces the continuous backups feature to be properly configured during broker startup.                                                                                | `true`           |
+| `schedule`                   | The interval at which a primary storage backup is taken. Can be a CRON expression, an ISO-8601 duration, or `none`.                                                   | `PT12H`          |
+| `checkpoint-interval`        | The interval at which checkpoints are ingested into the log stream. Uses an ISO-8601 duration.                                                                        | `PT5M`           |
+| `offset`                     | Optional offset for the generated backup identifiers.                                                                                                                 | `20260215115715` |
+| `retention.window`           | The active window of backups available for restore in the configured backup store. Uses an ISO-8601 duration. Week notation (`W`) is not supported, use days instead. | `P7D`            |
+| `retention.cleanup-schedule` | The interval at which the retention mechanism checks for backups outside the active window. Can be a CRON expression, an ISO-8601 duration, or `none`.                | `PT1H`           |
 
 <Tabs>
   <TabItem value="application.yaml" label="Application properties">
@@ -1112,7 +1131,7 @@ camunda:
         checkpoint-interval: "PT1M"
         offset: 20260215115715
         retention:
-          window: "P1W"
+          window: "P7D"
           cleanup-schedule: "PT1H"
 ```
 
@@ -1126,7 +1145,7 @@ CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_CONTINUOUS=true
 CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_SCHEDULE="PT10M"
 CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_CHECKPOINTINTERVAL="PT1M"
 CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_OFFSET=20260215115715
-CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_RETENTION_WINDOW="P1W"
+CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_RETENTION_WINDOW="P7D"
 CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_RETENTION_CLEANUPSCHEDULE="PT1H"
 ```
 

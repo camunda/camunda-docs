@@ -2,7 +2,7 @@
 id: choose-right-model-agentic
 title: Choose the right LLM
 sidebar_label: Choose the right LLM
-description: Choose the right Large Language Model (LLM) to ensure your AI agent reliably executes tasks in a Camunda process.
+description: Choose the right large language model (LLM) to ensure your AI agent reliably executes tasks in a Camunda process.
 ---
 
 import PageDescription from '@site/src/components/PageDescription';
@@ -20,8 +20,8 @@ Consider the following aspects regarding your model requirements and setup const
 | Consideration             | Description                                                                                                                                                          |
 | :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Hosting**               | Cloud-only vs. on-premises deployment. For compliance-heavy or air-gapped environments, self-hostable open-source models are preferred.                              |
-| **Data sensitivity**      | Workflows handling Personally Identifiable Information (PII) or confidential data may require private deployments or self-hosting to meet data control requirements. |
-| **Cost vs. speed**        | Larger models offer higher accuracy but often with higher latency and cost. Balance performance against Service Level Agreements (SLAs) and budgets.                 |
+| **Data sensitivity**      | Workflows handling personally identifiable information (PII) or confidential data may require private deployments or self-hosting to meet data control requirements. |
+| **Cost vs. speed**        | Larger models offer higher accuracy but often with higher latency and cost. Balance performance against service level agreements (SLAs) and budgets.                 |
 | **Accuracy vs. openness** | Proprietary models often lead in benchmark accuracy. Open-source models provide flexibility, fine-tuning, and offline use cases.                                     |
 
 ## Measure agent performance
