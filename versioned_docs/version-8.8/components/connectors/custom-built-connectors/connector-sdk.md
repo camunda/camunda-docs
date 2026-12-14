@@ -1061,7 +1061,7 @@ Use it as a drop-in replacement for `spring-boot-starter-camunda-connectors`. Th
 - The starter builds on Spring Boot 4.0. It is also tested with Spring Boot 4.1. We recommend Spring Boot 4.1, because its open-source support covers the full Camunda 8.8 support window.
 
 :::note
-The `camunda/connectors` and `camunda/connectors-bundle` Docker images stay on Spring Boot 3.5 for all Camunda 8.8 patch releases.
+The `camunda/connectors` and `camunda/connectors-bundle` Docker images stay on Spring Boot 3.5 for all Camunda 8.8 patch releases. These images include Spring Boot 3.5 security patches from enterprise support, which are not publicly available.
 :::
 
 For details on how Camunda handles major version transitions and end-of-support windows, see [Spring Boot/Framework/Security updates](/reference/announcements-release-notes/release-policy.md#spring-bootframeworksecurity-updates).
