@@ -1033,6 +1033,39 @@ camunda.client.rest-address=http://localhost:8080
 
 For authentication and SaaS properties, see [Connectors configuration](/self-managed/components/connectors/connectors-configuration.md). For all available properties, see the [properties reference](/apis-tools/camunda-spring-boot-starter/properties-reference.md). Properties starting with `zeebe.client` or `camunda.client.zeebe` are [legacy names](/apis-tools/camunda-spring-boot-starter/configuration.md#legacy-property-names) from Camunda 8.7 and earlier.
 
+#### Version compatibility
+
+| Connectors Spring Boot Starter artifact    | Version  | JDK  | Bundled Spring Boot version | Compatible Spring Boot version(s) |
+| ------------------------------------------ | -------- | ---- | --------------------------- | --------------------------------- |
+| `spring-boot-starter-camunda-connectors`   | 8.8.x    | ≥ 21 | 3.5.x                       |                                   |
+| `spring-boot-4-starter-camunda-connectors` | >=8.8.33 | ≥ 21 | 4.0.x                       | 4.1.x                             |
+
+For Spring Boot OSS and Commercial support dates, see the [Spring Boot support timeline](https://spring.io/projects/spring-boot#support).
+
+#### Spring Boot 4 support
+
+Starting with the Connectors 8.8.33 patch release, a dedicated starter artifact provides Spring Boot 4 support:
+
+```xml
+<dependency>
+    <groupId>io.camunda.connector</groupId>
+    <artifactId>spring-boot-4-starter-camunda-connectors</artifactId>
+    <version>${version.connectors}</version>
+</dependency>
+```
+
+Use it as a drop-in replacement for `spring-boot-starter-camunda-connectors`. The default starter stays on Spring Boot 3.5 for all Camunda 8.8 patch releases.
+
+- The Spring Boot 4 starter includes the [`camunda-spring-boot-4-starter`](/apis-tools/camunda-spring-boot-starter/getting-started.md#spring-boot-40-support). Do not add `camunda-spring-boot-starter` to your project.
+- Inbound connectors, outbound connectors, and the health indicators work with the default settings.
+- The starter builds on Spring Boot 4.0. It is also tested with Spring Boot 4.1. Open-source support for Spring Boot 4.0 ends in December 2026, so we recommend Spring Boot 4.1.
+
+:::note
+The `camunda/connectors` and `camunda/connectors-bundle` Docker images stay on Spring Boot 3.5 for all Camunda 8.8 patch releases.
+:::
+
+For details on how Camunda handles major version transitions and end-of-support windows, see [Spring Boot/Framework/Security updates](/reference/announcements-release-notes/release-policy.md#spring-bootframeworksecurity-updates).
+
 ### Docker runtime image
 
 This option is applicable for those users who prefer Docker.

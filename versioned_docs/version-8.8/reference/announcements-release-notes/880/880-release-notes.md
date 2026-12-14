@@ -242,6 +242,16 @@ A new `getJson` intrinsic function accepts a document and an optional FEEL expre
 
 Use the `@Header` annotation to bind a header value (for example, a FEEL expression) to a model class.
 
+### Spring Boot 4 support for the Connectors Spring Boot Starter
+
+<!-- https://github.com/camunda/connectors/issues/11432 -->
+
+The `spring-boot-starter-camunda-connectors` bundles Spring Boot 3.5.x.
+
+From the `8.8.33` patch onward, the dedicated `spring-boot-4-starter-camunda-connectors` artifact supports Spring Boot 4.0.x and 4.1.x. Use it as a drop-in replacement to run connectors in a Spring Boot 4 application.
+
+<p><a href="../../../../components/connectors/custom-built-connectors/connector-sdk/#spring-boot-4-support" class="link-arrow">Spring Boot 4 support</a></p>
+
 ### SQL connector Oracle database connection
 
 <!-- https://github.com/camunda/connectors/issues/5074 -->
