@@ -82,7 +82,7 @@ The gateway registers each stream once on every broker. When a job becomes avail
 
 Streaming workers still poll to backfill any jobs a stream can't push. While these polls return no jobs, the Java client backs off, so streaming workers send few activation requests.
 
-For details, see [idle workers and cost](/components/concepts/job-workers.md#idle-workers-and-cost) and [job streaming](/components/concepts/job-workers.md#job-streaming). For measurements, see [idle job workers and job polling load](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load).
+For details, see [idle workers and cost](/components/concepts/job-workers.md#understand-the-cost-of-idle-job-workers) and [job streaming](/components/concepts/job-workers.md#job-streaming). For measurements, see [idle job workers and job polling load](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load).
 
 ## Export pipeline
 

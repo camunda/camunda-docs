@@ -82,7 +82,7 @@ The gateway registers each stream on every broker once. A partition then pushes 
 
 Streaming workers still poll to backfill the jobs a stream can't push, with a backoff in the Java client while the polls return no jobs, which reduces their activation requests. In 8.8 the backoff is short (about five seconds), so the saving is modest.
 
-See [idle workers and cost](/components/concepts/job-workers.md#idle-workers-and-cost) and [job streaming](/components/concepts/job-workers.md#job-streaming). For measurements, read the chaos day post [Idle job workers and job polling load](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load).
+See [idle workers and cost](/components/concepts/job-workers.md#understand-the-cost-of-idle-job-workers) and [job streaming](/components/concepts/job-workers.md#job-streaming). For measurements, read the chaos day post [Idle job workers and job polling load](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load).
 
 ## Export pipeline
 

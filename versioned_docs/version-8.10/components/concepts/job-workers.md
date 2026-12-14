@@ -24,7 +24,7 @@ Job worker types are subject to backend-dependent length limits: up to **32,768 
 - **Variables**: The contextual/business data of the process instance required by the worker to do its work.
 - **Tags**: Immutable labels copied from the process instance at job creation. This is great for providing additional metadata (e.g., `reference:1234`, `team:accounting`, `trace-id:3004`). See [tags](#tags) and [process instance creation tags](/components/concepts/process-instance-creation.md#tags).
 
-## Requesting jobs
+## Request jobs
 
 Job workers request jobs of a certain type on a regular interval (i.e. polling). This interval and the number of jobs requested are configurable in the [Zeebe client](/apis-tools/working-with-apis-tools.md).
 
@@ -75,7 +75,7 @@ Leave a few seconds of room. The gateway starts the long poll only after it chec
 
 If polls still never return with a correct timeout, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
 
-#### Idle workers and cost
+#### Understand the cost of idle job workers
 
 Workers that poll a job type with no available jobs still send requests. Each idle worker sends about one request per long-polling timeout, and the gateway tries every partition for each new request. One request therefore becomes one activation command per partition on the brokers, and each command writes two records to the log.
 
