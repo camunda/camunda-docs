@@ -37,6 +37,12 @@ In the **Authentication** section, select **Bearer Token** to provide a static a
 While the static access token is useful for getting started, it is recommended to provide the **OAuth 2.0** client credentials.
 :::
 
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the authentication details on each element. When you select a credential, the authentication fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+A Salesforce credential can hold a bearer token or OAuth 2.0 client credentials. The **Salesforce base URL** is still set on the task.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ## Operation
 
 ### Operation types

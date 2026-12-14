@@ -25,7 +25,7 @@ Enable the flag only where components share an audience. With a distinct audienc
 
 For the flag to change anything, each component must name itself when it asks Management Identity for a user's permissions. Without a component ID, a component receives every permission on its audience, as it does when the flag is off.
 
-Components that support scoping ship with their component ID already set, so you don't need to configure it. To override the default, set the following on the component that asks for permissions:
+Optimize and Camunda Hub send their component ID by default, so you don't need to configure it. To override the default, set the following on the component that asks for permissions:
 
 | Environment variable           | Application property            | Description                                                      |
 | :----------------------------- | :------------------------------ | :--------------------------------------------------------------- |

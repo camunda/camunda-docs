@@ -49,6 +49,45 @@ Releases in each section are listed newest first. For installation instructions,
 ## Alpha
 
 <details>
+<summary>2.0.0-alpha.2 (2026-12-03)</summary>
+
+:::caution
+To install ProcessOS Harness 2.0.0-alpha.2 or later, you need version 0.6.0 or later of the ProcessOS Harness c8ctl plugin, so update it first with `c8 upgrade plugin @camunda8/c8ctl-plugin-process-os`.
+:::
+
+#### Features
+
+- Stage 1 - plugins base contract and init.check
+- Stage 1' - bundle side of the plugin cli
+- Scaffold and run the CPT harness for a python target sdk
+- Signal job failures through a shared failure file
+- Annotate every ad-hoc sub-process with its goal
+- Apply the Camunda brand to reader pages
+- Stage 2a - discovery hook contracts and raw material
+- Stage 2b - round-step dispatcher, raw-material publication and queries
+- Stage 2c - discovery runs the plugin round steps and knowledge slots
+- Add opencode as a release bundle target
+- Stage 3 - discovery specialists through discovery.gather
+
+#### Bug fixes
+
+- Keep a wrapped status-line command's output when it ignores stdin
+- Read an answer typed on the Answer marker line
+- Check transition request tier against iteration manifest
+- Keep connector and AI Agent template bindings across generator re-runs
+- Report unbound call points when seeding the migration tier
+- Accept feedback-fold paraphrases in scorer
+- Make tier run statement mandatory
+- Cover process-main.bpmn and new-step structural gaps
+- Skip error end events caught inside the process
+- Exit 2 on a missing bpmnlint config, fall back when default is absent
+- Group each question on the gaps forms and keep the row id
+- Guide message buffering and report message scope
+- Skip deploy check when bpmn-color writes a diagram
+
+</details>
+
+<details>
 <summary>2.0.0-alpha.1 (2026-11-19)</summary>
 
 #### Features

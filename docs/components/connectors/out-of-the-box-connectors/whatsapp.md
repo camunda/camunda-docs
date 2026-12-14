@@ -27,6 +27,10 @@ The **WhatsApp connector** supports authentication through Meta access tokens. T
 
 Once the token is obtained, put it in the **Access token** field of the **Authentication** section.
 
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the access token on each element. When you select a credential, the **Access token** field is hidden, and the credential supplies it. Leave the field empty to configure authentication manually.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 :::note
 Use secrets to avoid exposing your WhatsApp access token credentials as plain text.
 See our documentation on [managing secrets](/components/saas/clusters/manage-secrets.md) to learn more.
