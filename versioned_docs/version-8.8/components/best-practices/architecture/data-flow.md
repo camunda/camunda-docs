@@ -61,11 +61,11 @@ flowchart LR
     G -- "JOB_BATCH ACTIVATE" --> P3["Partition 3"]
 ```
 
-While no job is available, each `ActivateJobs` request becomes one `JOB_BATCH ACTIVATE` command per partition, and each command writes a command record and an event record. The cost grows with the number of polling workers and partitions, and shrinks with a longer long poll timeout, though the gateway also re-probes the partitions for each waiting job type at most every probe interval, 10 seconds by default.
+When no jobs are available, each `ActivateJobs` request becomes one `JOB_BATCH ACTIVATE` command per partition, and each command writes a command record and an event record. This cost grows with the number of polling workers and partitions, and shrinks with a longer long-polling timeout. However, the gateway also re-probes the partitions for each waiting job type at most once per probe interval, which is 10 seconds by default.
 
 ### Streaming path
 
-To avoid the overhead of polling, job streaming lets workers open a stream and have the gateway push jobs to them as they become available.
+With job streaming, you can avoid the overhead of polling: workers open a stream, and the gateway pushes jobs to them as they become available:
 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 160}}}%%
