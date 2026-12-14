@@ -39,7 +39,7 @@ On requesting jobs, the following properties can be set:
 - **MaxJobsToActivate**: The maximum number of jobs which should be activated by this request.
 - **FetchVariables**: A list of required variable names. If the list is empty, all variables visible from the job's element are requested: the element's own local variables and the variables of every enclosing scope up to the process instance. A local variable hides a variable with the same name in an outer scope. Variables that live in a sibling scope, such as a parallel subprocess, are not included. To keep job payloads small, set `fetchVariables` to the variables your worker needs instead of leaving it empty.
 
-Camunda doesn't guarantee the order in which jobs are activated across partitions. Don't build logic that depends on the order in which jobs from different partitions reach a worker.
+Camunda doesn't guarantee the order in which jobs from different partitions reach a worker. Don't assume the job of the instance you created first arrives first.
 
 ### Long polling
 
