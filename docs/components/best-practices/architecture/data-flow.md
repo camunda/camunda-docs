@@ -52,7 +52,7 @@ See [internal processing](../../zeebe/technical-concepts/internal-processing.md)
 
 ## Job activation path
 
-A job is a unit of work, such as a service task, that a [job worker](/components/concepts/job-workers.md) activates, runs, and completes. Job workers get jobs either by polling the gateway or through a stream the gateway keeps open. Polling costs broker work for every request, even when no job is available. Streaming pushes jobs to workers as they become available.
+A [job](/reference/glossary.md#job) is a unit of work, such as a service task, that a [job worker](/components/concepts/job-workers.md) activates, runs, and completes. Job workers get jobs either by polling the gateway or through a stream the gateway keeps open. Polling costs broker work for every request, even when no job is available. Streaming pushes jobs to workers as they become available.
 
 ### Polling path
 
