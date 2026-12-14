@@ -3014,7 +3014,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Tasklist/Zeebe/Operate 8.8.7, 8.7.21, 8.6.33
 
-## Notice 36
+## Notice 36: Oracle Java SE flaw in Identity {#notice-36}
 
 ### Publication date
 
@@ -3040,7 +3040,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Management Identity 8.8.3, 8.7.11, 8.6.23
 
-## Notice 35
+## Notice 35: Aurora JDBC wrapper privilege escalation {#notice-35}
 
 ### Publication date
 
@@ -3071,7 +3071,7 @@ Camunda has provided the following releases which contain the fix:
 - Web Modeler Self-Managed 8.8.3, 8.7.13, 8.6.22
 - Management Identity 8.8.2, 8.7.10, 8.6.22
 
-## Notice 34
+## Notice 34: MSSQL driver input validation {#notice-34}
 
 ### Publication date
 
@@ -3095,7 +3095,7 @@ Camunda has provided the following release which contains the fix:
 
 - Web Modeler Self-Managed 8.8.2
 
-## Notice 33
+## Notice 33: Unauthorized signal broadcast {#notice-33}
 
 ### Publication date
 
@@ -3123,7 +3123,7 @@ Camunda has provided the following release which contains the fix:
 
 - Orchestration Cluster 8.8.1
 
-## Notice 32
+## Notice 32: Tomcat MadeYouReset in Identity {#notice-32}
 
 ### Publication date
 
@@ -3149,7 +3149,7 @@ Camunda has provided the following release which contains the fix:
 
 - Management Identity 8.7.8
 
-## Notice 31
+## Notice 31: Undertow stream reset abuse {#notice-31}
 
 ### Publication date
 
@@ -3181,7 +3181,7 @@ Camunda has provided the following releases which contain the fix:
 
 The fix was deployed to Web Modeler SaaS on October 14, 2025, 14:26 CET.
 
-## Notice 30
+## Notice 30: Netty request smuggling {#notice-30}
 
 ### Publication date
 
@@ -3221,7 +3221,7 @@ Camunda has provided the following releases which contain the fix:
 - Optimize 8.7.10, 8.6.17
 - Management Identity 8.7.7, 8.6.20, 8.5.22
 
-## Notice 29
+## Notice 29: DHE resource exhaustion in Zeebe {#notice-29}
 
 ### Publication date
 
@@ -3251,7 +3251,7 @@ server.ssl.ciphers=TLS_RSA_WITH_AES_256_GCM_SHA384,TLS_RSA_WITH_AES_128_GCM_SHA2
 
 There is no known mitigation other than disabling the use of DHE and ECDHE cipher suites.
 
-## Notice 28
+## Notice 28: Jetty HTTP/2 CPU exhaustion {#notice-28}
 
 ### Publication date
 
@@ -3277,7 +3277,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Optimize 8.7.9, 8.6.16
 
-## Notice 27
+## Notice 27: SMTP injection in Optimize {#notice-27}
 
 ### Publication date
 
@@ -3303,7 +3303,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Optimize 8.7.8, 8.6.15
 
-## Notice 26
+## Notice 26: Nested JWT JSON DoS {#notice-26}
 
 ### Publication date
 
@@ -3329,7 +3329,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Optimize 8.7.8, 8.6.15
 
-## Notice 25
+## Notice 25: Tomcat MadeYouReset in Zeebe, Optimize {#notice-25}
 
 ### Publication date
 
@@ -3364,7 +3364,7 @@ Camunda has provided the following releases which contain the fix:
 - Operate 8.7.11, 8.6.25, 8.5.19
 - Optimize 8.7.8, 8.6.15
 
-## Notice 24
+## Notice 24: Netty HTTP/2 frame DoS {#notice-24}
 
 ### Publication date
 
@@ -3402,7 +3402,7 @@ Camunda has provided the following releases which contain the fix:
 - Management Identity 8.7.6, 8.6.19, 8.5.20
 - Optimize 8.7.8, 8.6.15
 
-## Notice 23
+## Notice 23: Tomcat resource exhaustion {#notice-23}
 
 ### Publication date
 
@@ -3440,7 +3440,7 @@ Camunda has provided the following releases which contain the fix:
 - Management Identity 8.7.5, 8.6.18, 8.5.19
 - Optimize 8.7.7, 8.6.13
 
-## Notice 22
+## Notice 22: Multipart upload DoS {#notice-22}
 
 ### Publication date
 
@@ -3475,7 +3475,7 @@ Camunda has provided the following releases which contain the fix:
 - Operate 8.6.23
 - Operate 8.7.9
 
-## Notice 21
+## Notice 21: PostgreSQL driver MITM in Web Modeler {#notice-21}
 
 ### Publication date
 
@@ -3500,7 +3500,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Web Modeler Self-Managed 8.6.12
 - Camunda Web Modeler Self-Managed 8.7.3
 
-## Notice 20
+## Notice 20: JWT bypass in Optimize {#notice-20}
 
 ### Publication date
 
@@ -3525,7 +3525,7 @@ Camunda has provided the following release which contains a fix:
 - [Camunda Optimize 8.6.10](https://github.com/camunda/camunda/releases/tag/8.6.10-optimize)
 - [Camunda Optimize 8.7.3](https://github.com/camunda/camunda/releases/tag/8.7.3-optimize)
 
-## Notice 19
+## Notice 19: Node.js remote crash {#notice-19}
 
 ### Publication date
 
@@ -3554,7 +3554,7 @@ Camunda has provided the following releases which contain the fix:
 
 The fix was deployed to Web Modeler SaaS on May 19, 2025, 15:10 CET.
 
-## Notice 18
+## Notice 18: JWT bypass in Optimize {#notice-18}
 
 ### Publication date
 
@@ -3578,7 +3578,7 @@ Camunda has provided the following release which contains a fix:
 
 - Camunda Optimize 8.4.16, 8.5.13, 8.6.7, 8.7.0, 3.12.16, 3.13.13, 3.14.4, 3.15.2
 
-## Notice 17
+## Notice 17: Protobuf StackOverflow DoS {#notice-17}
 
 ### Publication date
 
@@ -3611,7 +3611,7 @@ Camunda has provided the following release which contains a fix:
 
 - [Camunda Zeebe 8.6.13](https://github.com/camunda/camunda/releases/tag/8.6.13)
 
-## Notice 16
+## Notice 16: Crafted packets crash Zeebe Gateway {#notice-16}
 
 ### Publication date
 
@@ -3635,7 +3635,7 @@ Camunda has provided the following release which contains a fix:
 
 - [Camunda Zeebe 8.6.12](https://github.com/camunda/camunda/releases/tag/8.6.12)
 
-## Notice 15
+## Notice 15: Script execution via crafted URLs in Optimize {#notice-15}
 
 ### Publication date
 
@@ -3659,7 +3659,7 @@ Camunda has provided the following release which contains a fix:
 
 - [Camunda Optimize 8.6.6](https://github.com/camunda/camunda/releases/tag/8.6.6-optimize)
 
-## Notice 14
+## Notice 14: koa ReDoS {#notice-14}
 
 ### Publication date
 
@@ -3690,7 +3690,7 @@ Camunda has provided the following releases which contain the fix:
 
 The fix was deployed to Web Modeler SaaS on February 14, 2025, 08:50 CET.
 
-## Notice 13
+## Notice 13: Tomcat DoS in Identity {#notice-13}
 
 ### Publication date
 
@@ -3716,7 +3716,7 @@ Camunda has provided the following release which contains a fix:
 
 - Camunda Management Identity 8.5.4
 
-## Notice 12
+## Notice 12: libwebp overflow in Desktop Modeler {#notice-12}
 
 ### Publication date
 
@@ -3742,7 +3742,7 @@ Camunda has provided the following release which contains a fix:
 
 - [Camunda Desktop Modeler 5.15.2](https://downloads.camunda.cloud/release/camunda-modeler/5.15.2/)
 
-## Notice 11
+## Notice 11: Unauthenticated Tasklist API access {#notice-11}
 
 ### Publication date
 
@@ -3776,7 +3776,7 @@ Camunda has provided the following releases which contain a fix
 
 - [Tasklist 8.2.2](https://github.com/camunda/camunda-platform/releases/tag/8.2.2)
 
-## Notice 10
+## Notice 10: OpenSSL flaws in Tasklist image {#notice-10}
 
 ### Publication date
 
@@ -3806,7 +3806,7 @@ Camunda has provided the following releases which contain a fix
 - [Tasklist 8.1.3](https://github.com/camunda/camunda-platform/releases/tag/8.1.3)
 - [Tasklist 8.0.8](https://github.com/camunda/camunda-platform/releases/tag/8.0.8)
 
-## Notice 9
+## Notice 9: Spring4Shell {#notice-9}
 
 ### Publication date
 
@@ -3833,7 +3833,7 @@ Camunda has provided the following releases which contain a fix
 - [Zeebe, Operate and Tasklist 1.3.7](https://github.com/camunda-cloud/zeebe/releases/tag/1.3.7)
 - [Zeebe, Operate and Tasklist 1.2.12](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.12)
 
-## Notice 8
+## Notice 8: Log4j JDBC Appender RCE in Zeebe, Operate, Tasklist {#notice-8}
 
 ### Publication date
 
@@ -3859,7 +3859,7 @@ Camunda has provided the following releases which contain a fix
 - [Zeebe, Operate and Tasklist 1.2.9](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.9)
 - [Zeebe, Operate and Tasklist 1.1.10](https://github.com/camunda-cloud/zeebe/releases/tag/1.1.10)
 
-## Notice 7
+## Notice 7: Log4j JDBC Appender RCE in IAM {#notice-7}
 
 ### Publication date
 
@@ -3884,7 +3884,7 @@ Camunda has provided the following releases which contain a fix
 
 - [IAM 1.2.9](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.9)
 
-## Notice 6
+## Notice 6: Log4j recursion DoS in Zeebe, Operate, Tasklist {#notice-6}
 
 ### Publication date
 
@@ -3910,7 +3910,7 @@ Camunda has provided the following releases which contain a fix
 - [Zeebe, Operate and Tasklist 1.2.8](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.8)
 - [Zeebe, Operate and Tasklist 1.1.9](https://github.com/camunda-cloud/zeebe/releases/tag/1.1.9)
 
-## Notice 5
+## Notice 5: Log4j recursion DoS in IAM {#notice-5}
 
 ### Publication date
 
@@ -3938,7 +3938,7 @@ Camunda has provided the following releases which contain a fix
 
 - [IAM 1.2.8](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.8)
 
-## Notice 4
+## Notice 4: Log4j incomplete fix in Zeebe, Operate, Tasklist {#notice-4}
 
 ### Publication date
 
@@ -3964,7 +3964,7 @@ Camunda has provided the following releases which contain a fix
 - [Zeebe, Operate and Tasklist 1.2.7](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.7)
 - [Zeebe, Operate and Tasklist 1.1.8](https://github.com/camunda-cloud/zeebe/releases/tag/1.1.8)
 
-## Notice 3
+## Notice 3: Log4j incomplete fix in IAM {#notice-3}
 
 ### Publication date
 
@@ -3992,7 +3992,7 @@ Camunda has provided the following releases which contain a fix
 
 - [IAM 1.2.7](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.7)
 
-## Notice 2
+## Notice 2: Log4Shell in Zeebe, Operate, Tasklist {#notice-2}
 
 ### Publication date
 
@@ -4020,7 +4020,7 @@ Camunda has provided the following releases which contain a fix
 
 Apply the patches mentioned above or set the JVM option `-Dlog4j2.formatMsgNoLookups=true`
 
-## Notice 1
+## Notice 1: Log4Shell in IAM {#notice-1}
 
 ### Publication date
 
