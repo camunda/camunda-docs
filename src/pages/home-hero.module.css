@@ -306,6 +306,16 @@
   font-size: 1rem;
 }
 
+/* Dark mode: the Search button outline is a lighter grey, so it reads on the
+   dark bar. */
+:global([data-theme="dark"]) .heroField .ghost {
+  border-color: #71717a;
+}
+
+:global([data-theme="dark"]) .heroField .ghost:hover {
+  border-color: var(--hh-heading);
+}
+
 .fieldIcon svg {
   width: 24px;
   height: 24px;
@@ -345,6 +355,19 @@
   font-size: 1.2rem;
 }
 
+/* On small screens the buttons stack and share the same width, centered. */
+@media (max-width: 700px) {
+  .heroActions {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .heroActions .button {
+    width: 80%;
+  }
+}
+
 /* Dark mode: Get started is a solid white button, so it stands out. */
 :global([data-theme="dark"]) .heroActions .button:not(.ghost) {
   background: #ffffff;
@@ -356,6 +379,32 @@
   background: #e4e4e7;
   border-color: #e4e4e7;
   color: #0a0a0a;
+}
+
+/* Hover: the button lifts slightly. */
+.heroActions .button {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.heroActions .button:hover,
+.heroActions .button:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroActions .button {
+    transition: none;
+  }
+
+  .heroActions .button:hover,
+  .heroActions .button:focus-visible {
+    transform: none;
+  }
 }
 
 /* Arrow after the button text. It slides right on hover. */

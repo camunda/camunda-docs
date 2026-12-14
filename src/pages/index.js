@@ -14,7 +14,7 @@ import heroBg from "../../static/img/home-hero-bg.webp";
 // Badges under the search bar. Each goes to a docs page.
 const QUICK_LINKS = [
   {
-    label: "How do I build an AI agent?",
+    label: "I want to build an AI agent",
     to: "/docs/guides/getting-started-agentic-orchestration/",
   },
   {
@@ -121,8 +121,8 @@ function HeroSearch() {
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Search the docs or ask a question about Camunda 8"
-          aria-label="Search the docs or ask a question about Camunda 8"
+          placeholder="Search the docs or ask AI"
+          aria-label="Search the docs or ask AI"
           autoComplete="off"
         />
         <button
