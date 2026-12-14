@@ -121,8 +121,8 @@ function HeroSearch() {
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Search the docs or ask AI"
-          aria-label="Search the docs or ask AI"
+          placeholder="Ask AI or search the docs"
+          aria-label="Ask AI or search the docs"
           autoComplete="off"
         />
         <button

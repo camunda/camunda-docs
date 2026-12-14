@@ -27,6 +27,36 @@ export const PRODUCTS = [
     to: "/docs/components/modeler/about-modeler/",
   },
   {
+    title: "Desktop Modeler",
+    description:
+      "Model BPMN, DMN, and forms in a desktop app that works alongside your IDE.",
+    category: "Build and model",
+    deploy: "both",
+    to: "/docs/components/modeler/desktop-modeler/",
+  },
+  {
+    title: "Best practices",
+    description:
+      "Proven guidance for modeling, development, architecture, and operations.",
+    category: "Build and model",
+    deploy: "both",
+    to: "/docs/components/best-practices/best-practices-overview/",
+  },
+  {
+    title: "BPMN",
+    description: "Model executable processes in the BPMN standard notation.",
+    category: "Build and model",
+    deploy: "both",
+    to: "/docs/components/modeler/bpmn/modeler-bpmn/",
+  },
+  {
+    title: "DMN",
+    description: "Model business decisions with decision tables and DRDs.",
+    category: "Build and model",
+    deploy: "both",
+    to: "/docs/components/modeler/dmn/desktop-modeler-dmn/",
+  },
+  {
     title: "Forms",
     description: "Design the forms people fill in as part of a process.",
     category: "Build and model",
@@ -87,6 +117,14 @@ export const PRODUCTS = [
     to: "/docs/components/document-handling/use-cases/",
   },
   {
+    title: "App integrations",
+    description:
+      "Work with Camunda tasks, processes, and notifications in Microsoft Teams and Slack.",
+    category: "Integrate",
+    deploy: "both",
+    to: "/docs/components/camunda-integrations/app-integrations/",
+  },
+  {
     title: "RPA",
     description: "Automate work in systems that have no API.",
     category: "Integrate",
@@ -96,7 +134,7 @@ export const PRODUCTS = [
   {
     title: "Admin",
     description: "Manage organizations, clusters, members, and access.",
-    category: "Integrate",
+    category: "Deploy and operate",
     deploy: "saas",
     to: "/docs/components/admin/admin-introduction/",
   },
@@ -106,6 +144,14 @@ export const PRODUCTS = [
     category: "AI",
     deploy: "both",
     to: "/docs/components/agentic-orchestration/overview/",
+  },
+  {
+    title: "Intelligent Document Processing",
+    description:
+      "Extract data from and classify documents, then use the results in your processes.",
+    category: "AI",
+    deploy: "both",
+    to: "/docs/components/hub/workspace/modeler/idp/",
   },
   {
     title: "ProcessOS",
@@ -143,6 +189,27 @@ export const PRODUCTS = [
     to: "/docs/apis-tools/java-client/getting-started/",
   },
   {
+    title: "C# SDK",
+    description: "Build process applications and job workers in C#.",
+    category: "APIs and SDKs",
+    deploy: "both",
+    to: "/docs/apis-tools/csharp-sdk/",
+  },
+  {
+    title: "Python SDK",
+    description: "Build process applications and job workers in Python.",
+    category: "APIs and SDKs",
+    deploy: "both",
+    to: "/docs/apis-tools/python-sdk/",
+  },
+  {
+    title: "TypeScript SDK",
+    description: "Build process applications and job workers in TypeScript.",
+    category: "APIs and SDKs",
+    deploy: "both",
+    to: "/docs/apis-tools/typescript/typescript-sdk/",
+  },
+  {
     title: "Spring Boot Starter",
     description: "Use Camunda from a Spring Boot application.",
     category: "APIs and SDKs",
@@ -150,11 +217,19 @@ export const PRODUCTS = [
     to: "/docs/apis-tools/camunda-spring-boot-starter/getting-started/",
   },
   {
-    title: "c8ctl",
+    title: "Camunda 8 CLI (c8ctl)",
     description: "The command line for deploying and managing processes.",
     category: "APIs and SDKs",
     deploy: "both",
     to: "/docs/apis-tools/c8ctl/getting-started/",
+  },
+  {
+    title: "SaaS",
+    description:
+      "Use Camunda 8 as a fully managed cloud service, with no install.",
+    category: "Deploy and operate",
+    deploy: "saas",
+    to: "/docs/components/saas/",
   },
   {
     title: "Self-Managed",
@@ -164,17 +239,10 @@ export const PRODUCTS = [
     to: "/docs/self-managed/about-self-managed/",
   },
   {
-    title: "Reference architecture",
+    title: "Reference architectures",
     description: "Recommended production setups for Self-Managed.",
     category: "Deploy and operate",
     deploy: "sm",
     to: "/docs/self-managed/reference-architecture/",
-  },
-  {
-    title: "Audit log",
-    description: "Track who did what across your Camunda 8 environment.",
-    category: "Deploy and operate",
-    deploy: "both",
-    to: "/docs/components/audit-log/overview/",
   },
 ];

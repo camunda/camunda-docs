@@ -5,6 +5,11 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import styles from "./styles.module.css";
 import { CATEGORIES, PRODUCTS } from "./products";
 
+// Filter badges are shown A to Z too, with "All" first.
+const SORTED_CATEGORIES = [...CATEGORIES].sort((a, b) =>
+  a.localeCompare(b, "en", { sensitivity: "base" })
+);
+
 // Cards are always shown A to Z, whatever order products.js lists them in.
 const SORTED_PRODUCTS = [...PRODUCTS].sort((a, b) =>
   a.title.localeCompare(b.title, "en", { sensitivity: "base" })
@@ -47,7 +52,7 @@ export default function BrowseProducts() {
           category.
         </p>
         <div className={styles.pills} role="group" aria-label="Category">
-          {["All", ...CATEGORIES].map((c) => (
+          {["All", ...SORTED_CATEGORIES].map((c) => (
             <button
               key={c}
               type="button"
