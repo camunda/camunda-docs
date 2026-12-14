@@ -2867,6 +2867,7 @@ module.exports = {
             id: "self-managed/upgrade/helm/index",
           },
           items: [
+            "self-managed/upgrade/helm/8100-to-8110",
             "self-managed/upgrade/helm/890-to-8100",
             "self-managed/upgrade/helm/combined-to-split-topology",
             "self-managed/upgrade/helm/connect-existing-clusters",
@@ -2879,7 +2880,10 @@ module.exports = {
             type: "doc",
             id: "self-managed/upgrade/components/index",
           },
-          items: ["self-managed/upgrade/components/890-to-8100"],
+          items: [
+            "self-managed/upgrade/components/8100-to-8110",
+            "self-managed/upgrade/components/890-to-8100",
+          ],
         },
       ],
     },

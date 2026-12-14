@@ -271,6 +271,92 @@ The dashboards of 8.11 require Grafana 13 or later. Earlier Grafana versions can
 </div>
 </div>
 
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Elasticsearch 8 no longer supported {#elasticsearch-8-no-longer-supported}
+
+Camunda 8.11 drops support for Elasticsearch 8. The minimum supported Elasticsearch version is now 9.6. Elasticsearch 8.19 reaches [end of life](https://www.elastic.co/support/eol) on July 15, 2027, shortly after the release of Camunda 8.11.
+
+**Action:** Upgrade Elasticsearch 8.19 clusters to Elasticsearch 9.6 or later before moving to Camunda 8.11. You can do this while you still run Camunda 8.10, which supports Elasticsearch 9.4 or later. If your cluster was first created with Elasticsearch 7 or earlier, reindex the indices that were created in those versions before you upgrade to Elasticsearch 9, because Elasticsearch 9 doesn't support normal use of them.
+
+<p className="link-arrow">[Supported environments](/reference/supported-environments.md)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Elasticsearch 9.4 and 9.5 no longer supported {#elasticsearch-94-95-no-longer-supported}
+
+Camunda 8.11 raises the minimum supported Elasticsearch 9.x version to 9.6. Elastic supports only the two most recent minor versions of Elasticsearch 9.
+
+**Action:** Upgrade Elasticsearch 9.4 or 9.5 clusters to 9.6 or later before moving to Camunda 8.11. You can do this while you still run Camunda 8.10.
+
+<p className="link-arrow">[Supported environments](/reference/supported-environments.md)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### OpenSearch 3.7 and 3.8 no longer supported {#opensearch-37-38-no-longer-supported}
+
+Camunda 8.11 supports OpenSearch 3.6, which is a long-term support (LTS) release, and OpenSearch 3.9 or later. OpenSearch 3.7 and 3.8 are no longer supported.
+
+On Amazon OpenSearch Service, Camunda 8.11 supports OpenSearch 2.19 and 3.9 or later. Amazon OpenSearch Service doesn't offer OpenSearch 3.6.
+
+**Action:** Upgrade OpenSearch 3.7 or 3.8 clusters to 3.9 or later before moving to Camunda 8.11. You can do this while you still run Camunda 8.10. On Amazon OpenSearch Service, upgrade your domain to OpenSearch 3.9 or later.
+
+<p className="link-arrow">[Supported environments](/reference/supported-environments.md)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### PostgreSQL 19 added {#postgresql-19-added}
+
+Camunda 8.11 adds support for PostgreSQL 19. Supported PostgreSQL versions are now 15, 16, 17, 18, and 19. Support for Amazon Aurora PostgreSQL is unchanged at versions 15, 16, 17, and 18, because Aurora doesn't offer PostgreSQL 19 yet.
+
+<p className="link-arrow">[RDBMS version support policy](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### H2 2.4 no longer supported {#h2-24-no-longer-supported}
+
+Camunda 8.11 drops support for H2 2.4. Only H2 2.5 is now supported.
+
+- The bundled H2 driver in Camunda images is on the 2.5 line.
+- H2 remains supported for development, testing, and evaluation only. Production use is not recommended.
+
+<p className="link-arrow">[RDBMS version support policy](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md)</p>
+
+</div>
+</div>
+
 ## Engine
 
 <div className="release-announcement-row">
