@@ -1044,7 +1044,7 @@ For Spring Boot OSS and Commercial support dates, see the [Spring Boot support t
 
 #### Spring Boot 4 support
 
-Starting with the Connectors 8.8.33 patch release, a dedicated starter artifact provides Spring Boot 4 support:
+From the Connectors 8.8.33 patch release, a dedicated starter gives Spring Boot 4 support:
 
 ```xml
 <dependency>
@@ -1058,11 +1058,13 @@ Use it as a drop-in replacement for `spring-boot-starter-camunda-connectors`. Th
 
 - The Spring Boot 4 starter includes the [`camunda-spring-boot-4-starter`](/apis-tools/camunda-spring-boot-starter/getting-started.md#spring-boot-40-support). Do not add `camunda-spring-boot-starter` to your project.
 - Inbound connectors, outbound connectors, and the health indicators work with the default settings.
-- The starter builds on Spring Boot 4.0. It is also tested with Spring Boot 4.1. We recommend Spring Boot 4.1, because its open-source support covers the full Camunda 8.8 support window. To use Spring Boot 4.1, set the Spring Boot parent or the `spring-boot-dependencies` BOM of your project to a 4.1.x version. Remove any Spring Boot 3 dependency management from your project.
-- The Camunda 8.8 connectors runtime uses Jackson 2. Spring Boot 4 uses Jackson 3 by default. If webhooks are enabled (the default), the starter registers a Jackson 2 `MappingJackson2HttpMessageConverter` bean. Spring MVC uses this converter for the JSON requests and responses of all controllers in your application, not only for webhooks. To use a different converter, define your own `MappingJackson2HttpMessageConverter` bean. Your bean replaces the converter of the starter. Register the `io.camunda.connector.document.jackson.JacksonModuleDocumentSerializer` module on its object mapper. Without this module, webhook responses that contain documents do not serialize as Camunda document references.
+- The starter builds on Spring Boot 4.0. Camunda also tests it with Spring Boot 4.1.
+- We recommend Spring Boot 4.1, because its open-source support covers the full Camunda 8.8 support window. To use Spring Boot 4.1, set the Spring Boot parent or the `spring-boot-dependencies` BOM of your project to a 4.1.x version. Remove all Spring Boot 3 dependency management from your project.
+- The Camunda 8.8 connectors runtime uses Jackson 2. Spring Boot 4 uses Jackson 3 by default. If you do not disable webhooks, the starter registers a Jackson 2 `MappingJackson2HttpMessageConverter` bean. Spring MVC uses this converter for the JSON requests and responses of all controllers in your application, not only for webhooks.
+- To use a different converter, define your own `MappingJackson2HttpMessageConverter` bean. Your bean replaces the converter of the starter. Register the `io.camunda.connector.document.jackson.JacksonModuleDocumentSerializer` module on its object mapper. Without this module, the runtime does not serialize documents in webhook responses as Camunda document references.
 
 :::note
-The `camunda/connectors` and `camunda/connectors-bundle` Docker images stay on Spring Boot 3.5 for all Camunda 8.8 patch releases. These images include Spring Boot 3.5 security patches from enterprise support, which are not publicly available.
+The `camunda/connectors` and `camunda/connectors-bundle` Docker images stay on Spring Boot 3.5 for all Camunda 8.8 patch releases. These images include Spring Boot 3.5 security patches from enterprise support. These patches are not publicly available.
 :::
 
 For details on how Camunda handles major version transitions and end-of-support windows, see [Spring Boot/Framework/Security updates](/reference/announcements-release-notes/release-policy.md#spring-bootframeworksecurity-updates).

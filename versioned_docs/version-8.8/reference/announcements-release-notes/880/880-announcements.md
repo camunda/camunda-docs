@@ -758,7 +758,7 @@ These changes do not introduce new fields or richer context, but instead ensure 
 
 #### Spring Boot 4 support for the Connectors Spring Boot Starter {#connectors-spring-boot-4-support}
 
-With the Connectors 8.8.33 patch release, the dedicated `spring-boot-4-starter-camunda-connectors` module is released for the [Connectors Spring Boot Starter runtime](/components/connectors/custom-built-connectors/connector-sdk.md#spring-boot-4-support). It is a drop-in replacement for the default Spring Boot 3.5.x-based `spring-boot-starter-camunda-connectors`.
+The Connectors 8.8.33 patch release adds the dedicated `spring-boot-4-starter-camunda-connectors` starter for the [Connectors Spring Boot Starter runtime](/components/connectors/custom-built-connectors/connector-sdk.md#spring-boot-4-support). It is a drop-in replacement for the default `spring-boot-starter-camunda-connectors`. The default starter uses Spring Boot 3.5.x.
 
 You must use it if you want to migrate your connector runtime application to Spring Boot 4.
 

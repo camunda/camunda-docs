@@ -246,9 +246,9 @@ Use the `@Header` annotation to bind a header value (for example, a FEEL express
 
 <!-- https://github.com/camunda/connectors/issues/11432 -->
 
-The `spring-boot-starter-camunda-connectors` bundles Spring Boot 3.5.x.
+The default `spring-boot-starter-camunda-connectors` starter bundles Spring Boot 3.5.x.
 
-From the `8.8.33` patch onward, the dedicated `spring-boot-4-starter-camunda-connectors` artifact supports Spring Boot 4.0.x and 4.1.x. Use it as a drop-in replacement to run connectors in a Spring Boot 4 application.
+From the `8.8.33` patch onward, the dedicated `spring-boot-4-starter-camunda-connectors` starter supports Spring Boot 4.0.x and 4.1.x. Use it as a drop-in replacement to run connectors in a Spring Boot 4 application.
 
 <p><a href="../../../../components/connectors/custom-built-connectors/connector-sdk/#spring-boot-4-support" class="link-arrow">Spring Boot 4 support</a></p>
 
