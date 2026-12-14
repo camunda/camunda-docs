@@ -38,7 +38,7 @@ export const PRODUCTS = [
     title: "Best practices",
     description:
       "Proven guidance for modeling, development, architecture, and operations.",
-    category: "Build and model",
+    category: "Deploy and operate",
     deploy: "both",
     to: "/docs/components/best-practices/best-practices-overview/",
   },
@@ -55,6 +55,13 @@ export const PRODUCTS = [
     category: "Build and model",
     deploy: "both",
     to: "/docs/components/modeler/dmn/desktop-modeler-dmn/",
+  },
+  {
+    title: "Glossary",
+    description: "Definitions of the terms and abbreviations used in the docs.",
+    category: "Build and model",
+    deploy: "both",
+    to: "/docs/reference/glossary/",
   },
   {
     title: "Forms",
@@ -146,6 +153,14 @@ export const PRODUCTS = [
     to: "/docs/components/agentic-orchestration/overview/",
   },
   {
+    title: "AI agents",
+    description:
+      "Add agents to a process that use an LLM and tools to reach a goal.",
+    category: "AI",
+    deploy: "both",
+    to: "/docs/components/agentic-orchestration/ai-agents/",
+  },
+  {
     title: "Intelligent Document Processing",
     description:
       "Extract data from and classify documents, then use the results in your processes.",
@@ -210,6 +225,13 @@ export const PRODUCTS = [
     to: "/docs/apis-tools/typescript/typescript-sdk/",
   },
   {
+    title: "Camunda Process Test",
+    description: "Test your BPMN processes and process applications in Java.",
+    category: "APIs and SDKs",
+    deploy: "both",
+    to: "/docs/apis-tools/testing/getting-started/",
+  },
+  {
     title: "Spring Boot Starter",
     description: "Use Camunda from a Spring Boot application.",
     category: "APIs and SDKs",
@@ -222,6 +244,13 @@ export const PRODUCTS = [
     category: "APIs and SDKs",
     deploy: "both",
     to: "/docs/apis-tools/c8ctl/getting-started/",
+  },
+  {
+    title: "Camunda 8 Run",
+    description: "Run Camunda 8 on your machine for local development.",
+    category: "Deploy and operate",
+    deploy: "sm",
+    to: "/docs/self-managed/quickstart/developer-quickstart/c8run/",
   },
   {
     title: "SaaS",
