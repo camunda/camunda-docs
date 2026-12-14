@@ -1,8 +1,14 @@
 import React from "react";
+import clsx from "clsx";
 import Link from "@docusaurus/Link";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import styles from "./styles.module.css";
-import Art from "./art";
+import agentImg from "../../../docs/reference/img/whats-new-agent-monitoring.png";
+import processosImg from "../../../docs/components/process-os-harness/img/builder-task-in-modeler.png";
+import hubImg from "../../../docs/reference/img/whats-new-hub.png";
+import regionsImg from "../../../docs/self-managed/concepts/multi-region/img/multi-region-overview.png";
+import tenantsImg from "../../../docs/self-managed/concepts/multi-tenancy/img/tenancy-models-comparison.png";
+import designImg from "../../../docs/reference/img/whats-new-design.png";
 
 // Highlights from "What's new in Camunda 8.10". Update this list and VERSION
 // when a new version ships.
@@ -15,62 +21,168 @@ const HIGHLIGHTS = [
     description:
       "Live agent state, tool calls, and conversation history, plus testing, auditability, and control-plane monitoring.",
     to: `${BASE}whats-new-in-810/#agentic-orchestration`,
-    art: "agent",
-    tint: "var(--wn-accent)",
+    image: agentImg,
   },
   {
     title: "ProcessOS",
     description:
       "Discover existing processes, re-engineer them against outcomes, and generate executable Camunda solutions.",
     to: `${BASE}whats-new-in-810/#processos`,
-    art: "processos",
-    tint: "var(--wn-warm)",
+    image: processosImg,
   },
   {
     title: "Camunda Hub",
     description:
       "One place to build, govern, and run process solutions. It replaces Web Modeler and Console.",
     to: `${BASE}whats-new-in-810/#camunda-hub`,
-    art: "hub",
-    tint: "var(--wn-accent)",
+    image: hubImg,
   },
   {
     title: "Multi-region resilience",
     description:
       "Replicate process state synchronously across regions, so losing a region costs no committed data.",
     to: `${BASE}whats-new-in-810/#multi-region-resilience`,
-    art: "regions",
-    tint: "var(--wn-green)",
+    image: regionsImg,
   },
   {
     title: "Physical tenant isolation",
     description:
       "Per-tenant APIs, web apps, roles, and identity provider selection. Logical multi-tenancy is officially supported on SaaS.",
     to: `${BASE}whats-new-in-810/#strong-tenant-isolation-via-physical-tenants`,
-    art: "tenants",
-    tint: "var(--wn-warm)",
+    image: tenantsImg,
+    // Crop to the middle "Physical tenant" part of the comparison diagram.
+    crop: { zoom: 1.9, origin: "50% 0", position: "50% 0" },
   },
   {
     title: "Camunda design system",
     description:
       "A new look and a persistent sidebar across all components, with clear context and better accessibility.",
     to: `${BASE}whats-new-in-810/#camunda-design-system`,
-    art: "design",
-    tint: "var(--wn-accent)",
+    image: designImg,
   },
 ];
 
 function Highlight({ item }) {
   return (
     <Link to={useBaseUrl(item.to)} className={styles.card}>
-      <div className={styles.art} style={{ "--wn-tint": item.tint }}>
-        <Art name={item.art} />
+      <div className={styles.shot}>
+        <span className={styles.shotFrame}>
+          <img
+            src={item.image}
+            alt=""
+            loading="lazy"
+            style={
+              item.crop && {
+                "--shot-zoom": item.crop.zoom,
+                "--shot-origin": item.crop.origin,
+                "--shot-pos": item.crop.position,
+              }
+            }
+          />
+        </span>
       </div>
       <div className={styles.cardBody}>
         <h3 className={styles.cardTitle}>{item.title}</h3>
         <p className={styles.cardText}>{item.description}</p>
       </div>
     </Link>
+  );
+}
+
+const ROTATE_MS = 8000;
+
+function Carousel({ children }) {
+  const trackRef = React.useRef(null);
+  const [state, setState] = React.useState({ active: 0, pages: 1 });
+  const [paused, setPaused] = React.useState(false);
+
+  // One step is one card plus the gap. The number of dots is the number of
+  // positions the row can scroll to, so it changes with the cards in view.
+  const stepOf = (el) => {
+    const card = el.firstElementChild;
+    if (!card) return 0;
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+    return card.offsetWidth + gap;
+  };
+
+  const update = React.useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = stepOf(el);
+    if (!step) return;
+    const last = Math.max(
+      0,
+      Math.round((el.scrollWidth - el.clientWidth) / step)
+    );
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+    const active = atEnd
+      ? last
+      : Math.min(last, Math.round(el.scrollLeft / step));
+    setState((prev) =>
+      prev.active === active && prev.pages === last + 1
+        ? prev
+        : { active, pages: last + 1 }
+    );
+  }, []);
+
+  React.useEffect(() => {
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [update]);
+
+  const goTo = (i) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollTo({ left: i * stepOf(el), behavior: "smooth" });
+  };
+
+  // Advance on a timer, wrapping back to the start. Pauses while the pointer
+  // or keyboard focus is inside, and is off for reduced-motion users. The timer
+  // restarts after any move, including a manual one.
+  const { active, pages } = state;
+  React.useEffect(() => {
+    if (pages < 2 || paused) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return undefined;
+    }
+    const timer = setTimeout(() => goTo((active + 1) % pages), ROTATE_MS);
+    return () => clearTimeout(timer);
+  }, [active, pages, paused]);
+
+  return (
+    <div
+      className={styles.carousel}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div
+        className={styles.track}
+        ref={trackRef}
+        onScroll={update}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Highlights"
+      >
+        {children}
+      </div>
+      {state.pages > 1 && (
+        <div className={styles.dots} role="group" aria-label="Choose position">
+          {Array.from({ length: state.pages }, (_, i) => (
+            <button
+              key={i}
+              type="button"
+              className={clsx(styles.dot, i === state.active && styles.dotOn)}
+              aria-label={`Show highlights ${i + 1} of ${state.pages}`}
+              aria-pressed={i === state.active}
+              onClick={() => goTo(i)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -105,11 +217,11 @@ export default function WhatsNewVersion() {
             Release notes
           </Link>
         </div>
-        <div className={styles.grid}>
+        <Carousel>
           {HIGHLIGHTS.map((h) => (
             <Highlight key={h.title} item={h} />
           ))}
-        </div>
+        </Carousel>
       </div>
     </section>
   );

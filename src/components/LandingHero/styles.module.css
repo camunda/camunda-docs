@@ -744,6 +744,46 @@ a.cardLink:focus-visible {
   background: transparent;
 }
 
+/* A zoomed screenshot card is just the screenshot: no card frame, background,
+   or padding. The image is cropped in on its top left. */
+.card.cardBare {
+  max-width: none;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.card .shotZoom {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 200px;
+  overflow: hidden;
+  border: 1px solid var(--hero-card-line);
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* The image keeps its own shape and is cropped by the frame, and it does not
+   set the height: the card stretches to its neighbour. Zoom stays modest
+   because the screenshot is a bitmap and blurs when scaled up too far. */
+.card .shotZoom .shot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  transform-origin: 0 0;
+  transform: scale(var(--shot-zoom, 1))
+    translate(calc(var(--shot-x, 0) * -1%), calc(var(--shot-y, 0) * -1%));
+}
+
 /* Small screens: card stacks above the copy (the old PNG was hidden here). */
 @media (max-width: 996px) {
   .hero {

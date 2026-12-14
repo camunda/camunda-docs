@@ -14,8 +14,20 @@ import PopularLinks from "../components/PopularLinks";
 import ReleasesAndNotices from "../components/ReleasesAndNotices";
 import PromoBanner from "../components/PromoBanner";
 import { HeroCards } from "../components/LandingHero";
-import { getStartedAgentOverlay } from "../../docs/guides/react-components/_hero-data";
+import operateInstance from "../components/BuildWithCamundaOnboarding/assets/operate-instance.png";
 import heroBg from "../../static/img/home-hero-bg.webp";
+
+// The same Operate screenshot card as on the Build with Camunda page.
+const OPERATE_CARD = {
+  kind: "image",
+  title: "Operate",
+  meta: "Process instance",
+  src: operateInstance,
+  zoom: 1.5,
+  // Start the crop at the left of the process diagram.
+  focus: { x: 12, y: 6 },
+  alt: "Operate showing the Rocket Launch process instance with its diagram, instance history and variables",
+};
 
 const search_agentic_url =
   "/docs/components/agentic-orchestration/agentic-orchestration-overview/";
@@ -39,8 +51,115 @@ function AskAiIcon() {
   );
 }
 
+function SearchIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="9" r="6" />
+      <path d="M13.5 13.5L17 17" />
+    </svg>
+  );
+}
+
+// A tabbed card: a tab bar with a sliding underline, and panels that
+// cross-fade. All panels sit in one grid cell, so the card keeps the height of
+// the tallest panel and nothing jumps when the tab changes.
+function TabCard({ label, idPrefix, tabs, tab, setTab, panels }) {
+  const tabRefs = React.useRef({});
+  const [indicator, setIndicator] = React.useState(null);
+
+  const measure = React.useCallback(() => {
+    const el = tabRefs.current[tab];
+    if (!el) return;
+    setIndicator({ left: el.offsetLeft, width: el.offsetWidth });
+  }, [tab]);
+
+  React.useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    // Tab widths change once the web font has loaded.
+    document.fonts?.ready.then(measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
+  return (
+    <section
+      className={clsx(heroStyles.card, heroStyles.tabbed)}
+      aria-label={label}
+    >
+      <div
+        className={clsx(
+          heroStyles.tabBar,
+          indicator && heroStyles.tabBarMeasured
+        )}
+        role="tablist"
+        aria-label={label}
+      >
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            ref={(el) => {
+              tabRefs.current[t.id] = el;
+            }}
+            className={heroStyles.tab}
+            type="button"
+            role="tab"
+            id={`${idPrefix}-tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`${idPrefix}-panel-${t.id}`}
+            onClick={() => setTab(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+        {indicator && (
+          <span
+            className={heroStyles.tabIndicator}
+            style={{
+              width: indicator.width,
+              transform: `translateX(${indicator.left}px)`,
+            }}
+            aria-hidden="true"
+          />
+        )}
+      </div>
+      <div className={heroStyles.tabPanels}>
+        {tabs.map((t) => (
+          <div
+            key={t.id}
+            className={clsx(
+              heroStyles.tabPanel,
+              tab !== t.id && heroStyles.tabPanelHidden
+            )}
+            role="tabpanel"
+            id={`${idPrefix}-panel-${t.id}`}
+            aria-labelledby={`${idPrefix}-tab-${t.id}`}
+            aria-hidden={tab !== t.id}
+          >
+            {panels[t.id]}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function AskAiCard() {
+  const [tab, setTab] = React.useState("ask");
   const [question, setQuestion] = React.useState("");
+  const mcpUrl = useBaseUrl("docs/reference/mcp-docs/");
+  const [shortcut, setShortcut] = React.useState("Ctrl K");
+  React.useEffect(() => {
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘ K");
+  }, []);
 
   const ask = (q) => {
     const query = q.trim();
@@ -51,59 +170,122 @@ function AskAiCard() {
     window.Kapa.open(query ? { mode: "ai", query, submit: true } : {});
   };
 
-  return (
-    <section className={heroStyles.card} aria-labelledby="home-ask-ai">
-      <div className={heroStyles.cardHead}>
-        <h2 id="home-ask-ai">
-          <AskAiIcon /> Ask AI
-        </h2>
-        <p>Get answers with sources, based on the Camunda 8 documentation.</p>
-      </div>
-      <form
-        className={heroStyles.field}
-        onSubmit={(e) => {
-          e.preventDefault();
-          ask(question);
-        }}
-      >
-        <input
-          type="text"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask a question about Camunda 8"
-          aria-label="Ask a question about Camunda 8"
-          autoComplete="off"
-        />
-        <button className={heroStyles.button} type="submit">
-          Ask
-        </button>
-      </form>
-      <div className={heroStyles.chips}>
-        <span className={heroStyles.chipsLabel}>Try asking</span>
-        {ASK_EXAMPLES.map((q) => (
-          <button
-            key={q}
-            className={heroStyles.chip}
-            type="button"
-            onClick={() => ask(q)}
-          >
-            {q}
-          </button>
-        ))}
-      </div>
-      <p className={heroStyles.note}>
-        <button
-          className={heroStyles.noteLink}
-          type="button"
-          onClick={() => document.querySelector(".DocSearch-Button")?.click()}
+  const openSearch = () => document.querySelector(".DocSearch-Button")?.click();
+
+  const tabs = [
+    { id: "ask", label: "Ask AI" },
+    { id: "search", label: "Search" },
+  ];
+
+  const panels = {
+    ask: (
+      <>
+        <div className={heroStyles.cardHead}>
+          <h2>
+            <AskAiIcon /> Ask AI
+          </h2>
+          <p>Get answers with sources, based on the Camunda 8 documentation.</p>
+        </div>
+        <form
+          className={heroStyles.field}
+          onSubmit={(e) => {
+            e.preventDefault();
+            ask(question);
+          }}
         >
-          Search the docs
-        </button>{" "}
-        or ask from your editor using the{" "}
-        <Link to={useBaseUrl("docs/reference/mcp-docs/")}>Docs MCP server</Link>
-        .
-      </p>
-    </section>
+          <input
+            type="text"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Ask a question about Camunda 8"
+            aria-label="Ask a question about Camunda 8"
+            autoComplete="off"
+          />
+          <button className={heroStyles.button} type="submit">
+            Ask
+          </button>
+        </form>
+        <div className={heroStyles.chips}>
+          <span className={heroStyles.chipsLabel}>Try asking</span>
+          {ASK_EXAMPLES.map((q) => (
+            <button
+              key={q}
+              className={heroStyles.chip}
+              type="button"
+              onClick={() => ask(q)}
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+        <p className={heroStyles.note}>
+          Ask from your editor using the{" "}
+          <Link to={mcpUrl}>Docs MCP server</Link>.
+        </p>
+      </>
+    ),
+    search: (
+      <>
+        <div className={heroStyles.cardHead}>
+          <h2>
+            <SearchIcon /> Search Camunda 8 docs
+          </h2>
+          <p>
+            Find guides, APIs, and reference pages across the Camunda 8 docs.
+          </p>
+        </div>
+        <button
+          className={clsx(heroStyles.field, heroStyles.searchField)}
+          type="button"
+          onClick={openSearch}
+          aria-label="Search the docs"
+        >
+          <span className={heroStyles.searchPlaceholder}>
+            Search Camunda 8 docs
+          </span>
+          <kbd className={heroStyles.kbd}>{shortcut}</kbd>
+        </button>
+        <ul className={clsx(heroStyles.checks, heroStyles.tips)}>
+          <li>
+            <CheckIcon />
+            <span>
+              Use keywords, not questions. Try "FEEL expression" instead of "how
+              do I write a FEEL expression".
+            </span>
+          </li>
+          <li>
+            <CheckIcon />
+            <span>
+              Search using exact names, such as connector names, API endpoints,
+              and config properties (for example{" "}
+              <code>zeebe.client.broker</code>).
+            </span>
+          </li>
+        </ul>
+        <p className={heroStyles.note}>
+          Prefer a conversation?{" "}
+          <button
+            className={heroStyles.noteLink}
+            type="button"
+            onClick={() => setTab("ask")}
+          >
+            Ask AI
+          </button>
+          .
+        </p>
+      </>
+    ),
+  };
+
+  return (
+    <TabCard
+      label="Ask AI or search the docs"
+      idPrefix="home-ask"
+      tabs={tabs}
+      tab={tab}
+      setTab={setTab}
+      panels={panels}
+    />
   );
 }
 
@@ -300,9 +482,6 @@ function StartBuildingCard() {
   const buildUrl = useBaseUrl("build-with-camunda");
   const guidesUrl = useBaseUrl("docs/guides/");
   const c8ctlUrl = useBaseUrl("docs/apis-tools/c8ctl/getting-started/");
-  const agentUrl = useBaseUrl(
-    "docs/guides/getting-started-agentic-orchestration/"
-  );
 
   const tabs = [
     { id: "start", label: "Get started" },
@@ -325,17 +504,16 @@ function StartBuildingCard() {
             <Link className={heroStyles.button} to={guidesUrl}>
               Get started
             </Link>
-            <Link className={heroStyles.textLink} to={agentUrl}>
-              Build your first AI agent
-            </Link>
           </div>
         </div>
-        <HeroCards
-          cards={[getStartedAgentOverlay]}
-          href="/docs/guides/"
-          unversioned
-          ariaLabel="Get started with Camunda"
-        />
+        <div className={heroStyles.startMedia}>
+          <HeroCards
+            cards={[OPERATE_CARD]}
+            href="/docs/guides/"
+            unversioned
+            ariaLabel="Get started with Camunda"
+          />
+        </div>
       </div>
     ),
     local: (
@@ -343,8 +521,7 @@ function StartBuildingCard() {
         <h2>Start with one command</h2>
         <p className={heroStyles.panelText}>
           Install the Camunda 8 CLI (c8ctl), then set up a local cluster,
-          Desktop Modeler and an example process. Needs Node.js 22.18+. The
-          first run downloads about 1.2 GB.
+          Desktop Modeler and an example process.
         </p>
         <CopyBox
           display="npm install -g @camunda8/cli && c8ctl setup"
@@ -352,6 +529,9 @@ function StartBuildingCard() {
           label="Copy command"
         />
         <LegalNote />
+        <p className={heroStyles.legal}>
+          Needs Node.js 22.18+. The first run downloads about 1.2 GB.
+        </p>
         <div className={heroStyles.actions}>
           <Link className={heroStyles.button} to={`${buildUrl}#self-managed`}>
             Start building
@@ -417,48 +597,14 @@ function StartBuildingCard() {
   };
 
   return (
-    <section
-      className={clsx(heroStyles.card, heroStyles.tabbed)}
-      aria-label="Start building"
-    >
-      <div
-        className={heroStyles.tabBar}
-        role="tablist"
-        aria-label="Start building"
-      >
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            className={heroStyles.tab}
-            type="button"
-            role="tab"
-            id={`home-tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`home-tab-panel-${t.id}`}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div className={heroStyles.tabPanels}>
-        {tabs.map((t) => (
-          <div
-            key={t.id}
-            className={clsx(
-              heroStyles.tabPanel,
-              tab !== t.id && heroStyles.tabPanelHidden
-            )}
-            role="tabpanel"
-            id={`home-tab-panel-${t.id}`}
-            aria-labelledby={`home-tab-${t.id}`}
-            aria-hidden={tab !== t.id}
-          >
-            {panels[t.id]}
-          </div>
-        ))}
-      </div>
-    </section>
+    <TabCard
+      label="Start building"
+      idPrefix="home"
+      tabs={tabs}
+      tab={tab}
+      setTab={setTab}
+      panels={panels}
+    />
   );
 }
 

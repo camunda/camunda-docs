@@ -4,7 +4,6 @@ import Link from "@docusaurus/Link";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import styles from "./styles.module.css";
 import { CATEGORIES, PRODUCTS } from "./products";
-import { ICONS } from "./icons";
 
 // Cards are always shown A to Z, whatever order products.js lists them in.
 const SORTED_PRODUCTS = [...PRODUCTS].sort((a, b) =>
@@ -15,28 +14,9 @@ function ProductCard({ product }) {
   const href = useBaseUrl(product.to);
   return (
     <Link to={href} className={styles.card}>
-      <div className={styles.cardTop}>
-        {ICONS[product.title] ? (
-          <svg
-            className={styles.icon}
-            viewBox="0 0 24 24"
-            width="24"
-            height="24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            dangerouslySetInnerHTML={{ __html: ICONS[product.title] }}
-          />
-        ) : (
-          <span />
-        )}
-        <span className={styles.tag}>{product.category}</span>
-      </div>
       <h3 className={styles.cardTitle}>{product.title}</h3>
       <p className={styles.cardText}>{product.description}</p>
+      <span className={styles.tag}>{product.category}</span>
     </Link>
   );
 }

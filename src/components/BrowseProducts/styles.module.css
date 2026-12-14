@@ -92,14 +92,6 @@
   text-decoration: none;
 }
 
-.cardTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.3rem;
-}
-
 .icon {
   flex: none;
   width: 20px;
@@ -121,7 +113,8 @@
 }
 
 .tag {
-  margin-left: auto;
+  align-self: flex-start;
+  margin-top: 0.4rem;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: var(--ifm-color-emphasis-100);
