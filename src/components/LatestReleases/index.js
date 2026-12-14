@@ -5,7 +5,7 @@ import entries from "@site/src/data/release-versions.json";
 import RssLink from "../ReleasesAndNotices/RssLink";
 import styles from "./styles.module.css";
 
-const MAX_MINORS = 3;
+const MAX_MINORS = 4;
 const RELEASE_VERSIONS_PATH = "/docs/reference/release-versions/";
 // Components shown on each card, in order. Names match the data file.
 const COMPONENTS = ["Orchestration Cluster", "Connectors", "Optimize"];
@@ -71,8 +71,16 @@ function Item({ label, value }) {
 }
 
 function ReleaseCard({ item }) {
+  const to = useBaseUrl(
+    `${RELEASE_VERSIONS_PATH}?camunda-version=${item.minor}#${item.date}`
+  );
   return (
-    <div className={styles.card}>
+    <Link
+      to={to}
+      className={styles.card}
+      title={`View Camunda ${item.minor} release versions`}
+      aria-label={`Camunda ${item.minor}, ${formatDate(item.date)}: view release versions`}
+    >
       <div className={styles.cardHeader}>
         <h4 className={styles.cardTitle}>Camunda {item.minor}</h4>
         <span className={styles.date}>{formatDate(item.date)}</span>
@@ -84,7 +92,7 @@ function ReleaseCard({ item }) {
           <Item key={name} label={name} value={item.components[name]} />
         ))}
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -101,7 +109,12 @@ export default function LatestReleases() {
             feedUrl="pathname:///rss/releases/versions.xml"
             label="Subscribe to the release versions RSS feed"
           />
-          <Link className={styles.viewAll} to={allUrl}>
+          <Link
+            className={styles.viewAll}
+            to={allUrl}
+            title="View all release versions"
+            aria-label="View all: see every Camunda 8 release version"
+          >
             View all
           </Link>
         </div>

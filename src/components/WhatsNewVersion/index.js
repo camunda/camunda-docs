@@ -64,7 +64,12 @@ const HIGHLIGHTS = [
 
 function Highlight({ item }) {
   return (
-    <Link to={useBaseUrl(item.to)} className={styles.card}>
+    <Link
+      to={useBaseUrl(item.to)}
+      className={styles.card}
+      title={`Read more: ${item.title}`}
+      aria-label={`${item.title}: ${item.description}`}
+    >
       <div className={styles.shot}>
         <span className={styles.shotFrame}>
           <img
@@ -176,6 +181,7 @@ function Carousel({ children }) {
               type="button"
               className={clsx(styles.dot, i === state.active && styles.dotOn)}
               aria-label={`Show highlights ${i + 1} of ${state.pages}`}
+              title={`Show highlights ${i + 1} of ${state.pages}`}
               aria-pressed={i === state.active}
               onClick={() => goTo(i)}
             />
@@ -201,20 +207,26 @@ export default function WhatsNewVersion() {
           <Link
             className={styles.button}
             to={useBaseUrl(`${BASE}whats-new-in-810/`)}
+            title={`Read what's new in Camunda ${VERSION}`}
+            aria-label={`What's new in Camunda ${VERSION}: read the overview of new features`}
           >
             What's new in Camunda {VERSION}
           </Link>
           <Link
             className={styles.button}
             to={useBaseUrl(`${BASE}8100-announcements/`)}
+            title={`Read the Camunda ${VERSION} release announcements`}
+            aria-label={`${VERSION} release announcements: read the Camunda ${VERSION} announcements`}
           >
-            Release announcements
+            {VERSION} release announcements
           </Link>
           <Link
             className={styles.button}
             to={useBaseUrl(`${BASE}8100-release-notes/`)}
+            title={`Read the Camunda ${VERSION} release notes`}
+            aria-label={`${VERSION} release notes: read the Camunda ${VERSION} release notes`}
           >
-            Release notes
+            {VERSION} release notes
           </Link>
         </div>
         <Carousel>

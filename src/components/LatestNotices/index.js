@@ -10,7 +10,14 @@ const NOTICES_PATH = "/docs/reference/notices/";
 function NoticeCard({ notice }) {
   const to = useBaseUrl(`${NOTICES_PATH}#notice-${notice.number}`);
   return (
-    <Link to={to} className={styles.card}>
+    <Link
+      to={to}
+      className={styles.card}
+      title={`Read security notice ${notice.number}`}
+      aria-label={`Notice ${notice.number}, ${notice.date}: read the security notice${
+        notice.cves.length ? ` (${notice.cves.join(", ")})` : ""
+      }`}
+    >
       <div className={styles.cardHeader}>
         <h4 className={styles.cardTitle}>Notice {notice.number}</h4>
         <span className={styles.date}>{notice.date}</span>
@@ -38,7 +45,12 @@ export default function LatestNotices() {
             feedUrl="pathname:///rss/security/notices.xml"
             label="Subscribe to the security notices RSS feed"
           />
-          <Link className={styles.viewAll} to={allUrl}>
+          <Link
+            className={styles.viewAll}
+            to={allUrl}
+            title="View all security notices"
+            aria-label="View all: see every Camunda 8 security notice"
+          >
             View all
           </Link>
         </div>

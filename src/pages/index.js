@@ -14,19 +14,26 @@ import heroBg from "../../static/img/home-hero-bg.webp";
 // Badges under the search bar. Each goes to a docs page.
 const QUICK_LINKS = [
   {
-    label: "I want to build an AI agent",
+    label: "Build your first AI agent",
+    hint: "Open the getting started guide for agentic orchestration",
     to: "/docs/guides/getting-started-agentic-orchestration/",
   },
   {
     label: "What is agentic orchestration?",
+    hint: "Read the agentic orchestration overview",
     to: "/docs/components/agentic-orchestration/agentic-orchestration-overview/",
   },
-  { label: "What is FEEL?", to: "/docs/components/modeler/feel/what-is-feel/" },
+  {
+    label: "What is FEEL?",
+    hint: "Read what FEEL is and where to use it",
+    to: "/docs/components/modeler/feel/what-is-feel/",
+  },
   {
     label: "How do I migrate from Camunda 7?",
+    hint: "Open the guide to migrating from Camunda 7",
     to: "/docs/guides/migrating-from-camunda-7/",
   },
-  { label: "Downloads", to: "/downloads" },
+  { label: "Downloads", hint: "Go to the downloads page", to: "/downloads" },
 ];
 
 // The same star image as the Ask AI button in the navbar. The image is white,
@@ -62,7 +69,12 @@ function SearchIcon() {
 
 function QuickLink({ item }) {
   return (
-    <Link className={heroStyles.chip} to={useBaseUrl(item.to)}>
+    <Link
+      className={heroStyles.chip}
+      to={useBaseUrl(item.to)}
+      title={item.hint}
+      aria-label={`${item.label}: ${item.hint}`}
+    >
       {item.label}
     </Link>
   );
@@ -129,10 +141,17 @@ function HeroSearch() {
           className={clsx(heroStyles.button, heroStyles.ghost)}
           type="button"
           onClick={() => search(question)}
+          title="Search the Camunda docs"
+          aria-label="Search: search the Camunda docs"
         >
           Search
         </button>
-        <button className={heroStyles.button} type="submit">
+        <button
+          className={heroStyles.button}
+          type="submit"
+          title="Ask the Camunda AI assistant"
+          aria-label="Ask AI: send your question to the Camunda AI assistant"
+        >
           <AskAiIcon /> Ask AI
         </button>
       </form>
@@ -172,11 +191,21 @@ function HeroActions() {
   const buildUrl = useBaseUrl("build-with-camunda");
   return (
     <div className={heroStyles.heroActions}>
-      <Link className={heroStyles.button} to={guidesUrl}>
+      <Link
+        className={heroStyles.button}
+        to={guidesUrl}
+        title="Open the Camunda 8 getting started guides"
+        aria-label="Get started: open the Camunda 8 getting started guides"
+      >
         Get started
         <ButtonArrow />
       </Link>
-      <Link className={clsx(heroStyles.button, heroStyles.ghost)} to={buildUrl}>
+      <Link
+        className={clsx(heroStyles.button, heroStyles.ghost)}
+        to={buildUrl}
+        title="Open the Build with Camunda page"
+        aria-label="Start building with Camunda: open the Build with Camunda page"
+      >
         Start building with Camunda
       </Link>
     </div>

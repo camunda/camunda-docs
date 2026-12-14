@@ -108,7 +108,7 @@
 @media (min-width: 997px) {
   .panel {
     display: grid;
-    grid-row: span 4;
+    grid-row: span 5;
     grid-template-rows: subgrid;
     row-gap: 0.75rem;
   }

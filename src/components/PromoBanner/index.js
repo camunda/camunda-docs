@@ -13,10 +13,15 @@ function isActive(promo, now) {
   return (!start || now >= start) && (!end || now <= end);
 }
 
-function Cta({ cta }) {
+function Cta({ cta, title }) {
   const href = useBaseUrl(cta.url);
   return (
-    <Link className={styles.cta} to={href}>
+    <Link
+      className={styles.cta}
+      to={href}
+      title={`${cta.label}: ${title}`}
+      aria-label={`${cta.label}: ${title}`}
+    >
       {cta.label}
       <svg
         width="16"
@@ -93,13 +98,15 @@ export default function PromoBanner() {
               className={clsx(styles.slide, i === current && styles.slideOn)}
               aria-hidden={i !== current}
             >
-              <span className={styles.tag}>{p.tag}</span>
+              <span className={styles.tag} title={`Category: ${p.tag}`}>
+                {p.tag}
+              </span>
               <div className={styles.copy}>
                 <strong className={styles.title}>{p.title}</strong>
                 <span className={styles.text}>{p.text}</span>
               </div>
               <span className={styles.ctaWrap} inert={i !== current}>
-                <Cta cta={p.cta} />
+                <Cta cta={p.cta} title={p.title} />
               </span>
             </div>
           ))}
@@ -116,6 +123,7 @@ export default function PromoBanner() {
                 type="button"
                 className={clsx(styles.dot, i === current && styles.dotOn)}
                 aria-label={`Show ${p.title}`}
+                title={`Show ${p.title}`}
                 aria-pressed={i === current}
                 onClick={() => setIndex(i)}
               />

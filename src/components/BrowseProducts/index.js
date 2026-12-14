@@ -18,10 +18,17 @@ const SORTED_PRODUCTS = [...PRODUCTS].sort((a, b) =>
 function ProductCard({ product }) {
   const href = useBaseUrl(product.to);
   return (
-    <Link to={href} className={styles.card}>
+    <Link
+      to={href}
+      className={styles.card}
+      title={`${product.title}: ${product.description}`}
+      aria-label={`${product.title}: ${product.description} (${product.category})`}
+    >
       <h3 className={styles.cardTitle}>{product.title}</h3>
       <p className={styles.cardText}>{product.description}</p>
-      <span className={styles.tag}>{product.category}</span>
+      <span className={styles.tag} title={`Category: ${product.category}`}>
+        {product.category}
+      </span>
     </Link>
   );
 }
@@ -58,7 +65,14 @@ export default function BrowseProducts() {
               type="button"
               className={clsx(styles.pill, category === c && styles.pillActive)}
               aria-pressed={category === c}
-              onClick={() => setCategory(c)}
+              title={
+                category === c && c !== "All"
+                  ? `Clear the ${c} filter and show all ${count("All")} products`
+                  : `Show ${count(c)} ${c === "All" ? "" : c + " "}products`
+              }
+              aria-label={`${c}, ${count(c)} products`}
+              // Clicking the selected filter again clears it.
+              onClick={() => setCategory(category === c ? "All" : c)}
             >
               {c} <span className={styles.pillCount}>{count(c)}</span>
             </button>
