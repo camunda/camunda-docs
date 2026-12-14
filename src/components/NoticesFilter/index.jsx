@@ -80,6 +80,13 @@ export default function NoticesFilter({ children }) {
   const [counts, setCounts] = useState({ shown: 0, total: 0 });
   const [availableProducts, setAvailableProducts] = useState([]);
 
+  // Prefill the search box from the ?q= query, for example from a link on the
+  // home page.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setQuery(q);
+  }, []);
+
   // Collect the notices once the page content is rendered.
   useEffect(() => {
     const container =

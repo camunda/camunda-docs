@@ -121,3 +121,64 @@
     display: contents;
   }
 }
+
+.head {
+  min-width: 0;
+}
+
+.search {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.searchRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.searchLabel {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-400);
+  border-radius: 6px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.searchInput:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 1px;
+}
+
+.searchButton {
+  min-height: 34px;
+  padding: 0 1rem;
+  border: 1px solid var(--ifm-color-emphasis-900);
+  border-radius: 6px;
+  background: var(--ifm-color-emphasis-900);
+  color: var(--ifm-background-color);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.searchButton:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 2px;
+}

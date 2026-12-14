@@ -545,7 +545,7 @@ module.exports = {
       },
     ],
     // Newest security notices for the home page
-    ["./static/plugins/security-notices-data", { maxItems: 4 }],
+    ["./static/plugins/security-notices-data", { maxItems: 3 }],
     [
       // RSS feed for release versions
       "./static/plugins/release-versions-feed",
