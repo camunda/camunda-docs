@@ -644,17 +644,25 @@ camunda:
         revocation-endpoint-uri: https://<YOUR_IDP>/oauth2/revoke
 ```
 
-Three consequences are worth planning for once revocation is enabled:
+Two consequences are worth planning for once revocation is enabled:
 
 - Logout now makes an outbound call from Camunda to the identity provider, so the provider must be
-  reachable from the Camunda deployment. Each request is bounded at roughly three seconds, and
-  logout can send two requests (see the next point). The call fails soft: if the provider is
-  unreachable or rejects the request, the user is still logged out locally and a warning is logged.
-- If the client authenticates with `private_key_jwt`, identity providers differ in the audience they
-  accept in the client assertion. Camunda first sends the revocation endpoint as the audience, which
-  Okta requires. If the provider answers `invalid_client`, Camunda sends the request once more with
-  the issuer as the audience, which Keycloak and Auth0 accept. With Keycloak, the first request is
-  therefore logged as a failed client authentication on every logout.
+  reachable from the Camunda deployment. Each request is bounded at roughly three seconds. The call
+  fails soft: if the provider is unreachable or rejects the request, the user is still logged out
+  locally and a warning is logged.
+  - If the client authenticates with `private_key_jwt`, logout can send two requests, because
+    identity providers differ in the audience they accept in the client assertion. Camunda first
+    sends the revocation endpoint as the audience, which Okta requires. If the provider answers
+    `invalid_client`, Camunda sends the request once more with the issuer as the audience, which
+    Keycloak and Auth0 accept. If `issuer-uri` is not configured, Camunda uses the token endpoint
+    instead, which Keycloak also accepts. The second request is sent only if the revocation
+    endpoint has the same scheme, host, and port as the token endpoint.
+  - With `private_key_jwt`, Keycloak logs the first request as a failed client authentication on
+    every logout, because it rejects the revocation endpoint as the audience. Camunda logs the
+    retry at `DEBUG` level and logs a warning only if both requests fail.
+  - With `private_key_jwt`, any `invalid_client` answer triggers the second request, not only a
+    wrong audience. A genuine credential problem, such as a wrong key or client ID, therefore
+    produces two failed requests per logout, followed by a warning.
 - Microsoft Entra ID publishes no revocation endpoint, so refresh tokens are not revoked there even
   with revocation enabled. Entra deployments are otherwise unaffected.
 
