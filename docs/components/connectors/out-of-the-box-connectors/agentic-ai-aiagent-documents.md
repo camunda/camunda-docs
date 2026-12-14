@@ -19,9 +19,9 @@ An AI agent works with documents the way a person works with a folder of files: 
 
 ### The model sees a reference, not the file
 
-A language model has a limited context window, and every token in it costs time and money. A large PDF or CSV export can fill the window on its own.
+A large PDF or CSV export can fill the context window of the model on its own, which leaves less room for the rest of the conversation.
 
-The model doesn't receive the bytes of a document. Instead, it receives a reference: a handle that holds the file name, the file type, and the size of the document. A reference is short, so an agent can keep track of many documents at once.
+The model doesn't receive the bytes of a document. Instead, it receives a reference: a handle that holds the file name, the file type, and the size of the document. A reference takes a few dozen tokens, no matter how large the document is, so an agent can keep track of many documents at once.
 
 The model can do four things with a reference:
 
@@ -44,6 +44,8 @@ The agent supports only documents stored in Camunda. Links to external locations
 
 ### Example: analyze a large export
 
+An agent can orchestrate a workflow that involves documents without ever reading them. This saves time and tokens, and keeps the context window focused on the task.
+
 Consider an agent that handles a monthly sales export. A user starts the process and attaches a 5 MB CSV file.
 
 1. **The agent receives a reference.** The model sees the file name, the type `text/csv`, and the size. It doesn't see the 5 MB of data.
@@ -51,7 +53,7 @@ Consider an agent that handles a monthly sales export. A user starts the process
 3. **The model passes the document to a tool.** A tool of the agent aggregates sales by region. The tool declares its file parameter with `fromAi(toolCall.export, "The sales export to aggregate.", "document")`. The model calls the tool with the reference, and the tool receives the actual file and does the heavy lifting in your process.
 4. **The tool returns a new document.** The tool generates a chart and returns it. The agent registers the chart, and the model sees its reference.
 5. **The model returns the chart.** It calls `c8__return_document` to add the chart to its final response, together with a short description.
-6. **Your process receives the result.** The chart is available in the `responseDocuments` of the agent response. The model never read a single row of the CSV file.
+6. **Your process receives the result.** The chart is available in the `responseDocuments` of the agent response.
 
 The following diagram shows the example. Only references reach the model. The documents themselves pass between your process, the agent, and the tool.
 
@@ -74,7 +76,7 @@ sequenceDiagram
 
 If the model needs to read some of a document, for example to check the first rows of the CSV, it calls `c8__load_document`. The content then arrives right after the tool results, and the model can continue.
 
-## Supported document types
+## Document types the model can read
 
 Because file type support varies by LLM provider and model, you must test your document use case with the provider you are using.
 
@@ -101,18 +103,20 @@ The AI Agent Sub-process and AI Agent Task element templates always use document
 
 The **Document delivery** field in the **User prompt** group controls how the documents of the user prompt reach the model:
 
-| Value                   | Description                                                                                                   |
-| :---------------------- | :------------------------------------------------------------------------------------------------------------ |
-| **Reference** (default) | The model loads the content of a document of the user prompt only when it needs it.                           |
-| **Content**             | The model gets the full content of every document of the user prompt with the prompt, which uses more tokens. |
+| Value                   | Description                                                                                           |
+| :---------------------- | :---------------------------------------------------------------------------------------------------- |
+| **Reference** (default) | The model loads the content of a document of the user prompt only when it needs it.                   |
+| **Content**             | The model gets the full content of each document included in the user prompt, which uses more tokens. |
 
-An agent reads its document handling when it creates a new agent instance. Changing the document delivery affects only agent instances that start afterward. A running agent instance keeps the document handling it started with.
+An agent reads its document handling setting when it creates a new agent instance. Changing the document delivery affects only agent instances that start afterward. A running agent instance keeps the document handling it started with.
 
 :::note
 An element that uses an earlier version of the element template works without document references. Updating the element template turns document references on for new agent instances. Running agent instances keep their behavior.
 :::
 
 ### Choose the document delivery
+
+Use **Content** for an agent that analyzes every document a user attaches to the prompt. Use **Reference** for an agent that sorts incoming documents and passes each one to the right tool.
 
 **Document delivery** applies only to the documents of the user prompt. The documents of tool call results and events always arrive as references.
 
@@ -121,8 +125,6 @@ An element that uses an earlier version of the element template works without do
 | Documents are large or numerous.                                      | The model must read every document of the user prompt. |
 | The model only passes the documents to tools or returns them.         | You want to save the model call that each load needs.  |
 | The model provider can't read the file type of some of the documents. |                                                        |
-
-For example, use **Content** for an agent that analyzes every document a user attaches to the prompt. Use **Reference** for an agent that sorts incoming documents and passes each one to the right tool.
 
 ### Turn off document references
 
@@ -136,7 +138,7 @@ Without document references, the agent works with documents as in earlier versio
 - The model gets the full content of every supported document, in the user prompt and after each tool result that contains documents.
 - The agent doesn't offer the built-in tools `c8__load_document` and `c8__return_document`, and its response contains no `responseDocuments`.
 - Tools can't take documents as parameters. A tool that uses the `fromAi` type `document` fails with `DOCUMENT_PARAMETER_NOT_SUPPORTED`.
-- The agent accepts all kinds of document references, including external and inline documents.
+- The agent doesn't validate document reference types, so external and inline documents don't cause an error.
 - The document delivery must be **Content**. With **Reference**, the agent fails with the message `The document delivery "Reference" requires document references.`
 
 ## Documents in the user prompt
@@ -168,7 +170,9 @@ When document references are turned off, the tool call result keeps a lightweigh
 
 ### Supported document references
 
-The agent accepts only Camunda documents. External documents (a URL) and inline documents (content embedded in the reference) aren't supported yet. A tool call result, a user prompt, or an event that contains such a document fails with the error code `UNSUPPORTED_DOCUMENT_REFERENCE`. When document references are turned off, the agent accepts all kinds of document references.
+The agent accepts only Camunda documents. External documents (a URL) and inline documents (content embedded in the reference) aren't supported yet. A tool call result, a user prompt, or an event that contains such a document fails with the error code `UNSUPPORTED_DOCUMENT_REFERENCE`. To use a file from an external location, retrieve it with a tool, such as a [REST connector](/components/connectors/protocol/rest.md) with the **Response format** set to **Document reference**. The tool result gives the agent a Camunda document.
+
+When document references are turned off, the agent doesn't validate document reference types.
 
 ## Pass documents to tools
 
@@ -178,15 +182,15 @@ A tool can receive a document the agent knows. To declare a document parameter, 
 fromAi(toolCall.report, "The report to upload.", "document")
 ```
 
-For example, an [Email connector](./email-outbound.md#send-email) tool can attach the document the agent selects to an email. Select a Camunda document as the source of the **Attachment** field and use the following expression:
+For example, an [Email connector](./email-outbound.md#send-email) tool can attach the documents the agent selects to an email. Select a Camunda document as the source of the **Attachment** field, select **Multiple**, and use the following expression:
 
 ```feel
-=fromAi(toolCall.attachment, "The document to attach to the email.", "document")
+=fromAi(toolCall.attachments, "The documents to attach to the email.", "array", {items: {type: "document"}})
 ```
 
 ### What the model passes and what the tool receives
 
-The model chooses from the documents it knows. It passes the reference it read in the conversation, a small object with the document's `type` and `id`:
+The model chooses from the documents it knows. It passes the document reference it read in the conversation, a `camunda.agenticai.documentHandle` object with the document's `type` and `id`:
 
 ```json
 {
@@ -220,13 +224,14 @@ To make a document parameter optional, use the `options` parameter of `fromAi` a
 ### Limitations of document parameters
 
 - The type `document` works only in a parameter, in the `items` of an array, or in a property of an object. It is not supported in a union such as `anyOf`, `oneOf`, or a type array like `["string", "document"]`. To accept text or a document, declare two optional parameters. To accept several documents, declare an array.
+- Document parameters work only for tools that are BPMN elements of the agent. MCP and A2A tools can't take documents as parameters, because the remote side defines their tool schema.
 - A running agent instance cannot start using document parameters. Start a new process instance after you change the configuration.
 
 ### What happens when the model passes an invalid value
 
 When the model passes anything other than the reference of a known document, the agent doesn't run the tool. Instead, the agent sends an error message back to the model as the result of the tool call. No incident is raised.
 
-The message names the parameter, explains what is wrong, and shows what a valid reference looks like. For example, the model learns that it passed an id the conversation doesn't contain, text instead of a reference, or a value of the wrong structure. The model can then fix the call and try again.
+The message names the parameter, explains what is wrong, and shows what a valid reference looks like. For example, the model learns that it passed an `id` the conversation doesn't contain, text instead of a reference, or a value of the wrong structure. The model can then fix the call and try again.
 
 ## Load documents on demand
 
@@ -236,7 +241,7 @@ The model decides on its own when it needs the content of a document. It then ca
 | :--------- | :------- | :------------------------------------- |
 | `document` | Yes      | The reference of the document to load. |
 
-The tool returns the text `The content of the document follows.` After the tool results, the agent adds a message that starts with `Content of the documents from the tool results above (added by the system):` and holds the reference and the content of each loaded document. Supported file types arrive as content blocks (see [supported document types](#supported-document-types)).
+The tool returns the text `The content of the document follows.` After the tool results, the agent adds a message that starts with `Content of the documents from the tool results above (added by the system):` and holds the reference and the content of each loaded document. Supported file types arrive as content blocks (see [document types the model can read](#document-types-the-model-can-read)).
 
 The agent adds this content to every later request for as long as the result of the `c8__load_document` call stays in the memory window.
 
@@ -298,7 +303,7 @@ The AI Agent Task returns `responseDocuments` in the same way as part of its res
 
 ## Review documents in the conversation history
 
-The [conversation history](/components/agentic-orchestration/evaluate-agents/monitor-ai-agents.md#step-4-review-the-conversation-history) of an agent shows what the model read. Each document appears as its reference, followed by the document itself. Content that the model loaded with `c8__load_document` appears as a separate entry after the tool results.
+The [conversation history](/components/agentic-orchestration/evaluate-agents/monitor-ai-agents.md#step-4-review-the-conversation-history) of an agent shows the conversation with the model. Each document appears as its reference, followed by a card of the document. The card appears even where the model received only the reference, so it doesn't mean that the model read the content. Content that the model loaded with `c8__load_document` appears as a separate entry after the tool results.
 
 ## Errors
 
