@@ -10,7 +10,7 @@ An exclusive gateway (or XOR-gateway) allows you to make a decision based on dat
 
 If an exclusive gateway has multiple outgoing sequence flows, all sequence flows except one must have a `conditionExpression` to define when the flow is taken. The gateway can have one sequence flow without `conditionExpression`, which must be defined as the default flow.
 
-When entering an exclusive gateway, the system evaluates the `conditionExpression` of each outgoing sequence flow in the order they are defined in the BPMN XML and selects the first flow whose condition is fulfilled.
+When entering an exclusive gateway, the system evaluates the `conditionExpression` of each outgoing sequence flow and selects the last flow in BPMN XML order whose condition is fulfilled. If the conditions of several sequence flows can be fulfilled at the same time, define the conditions so they exclude each other, so the path doesn't depend on this order.
 
 If no condition is fulfilled, it takes the **default flow** of the gateway. If the gateway has no default flow, an [incident](/components/concepts/incidents.md) is created.
 
