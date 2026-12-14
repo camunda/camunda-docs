@@ -195,7 +195,7 @@ openssl genrsa -out private_key.pem 2048
 ```
 
 <h4>2. Create a certificate signing request</h4>
-Generate a Certificate Signing Request (CSR) using the key created in step 1.
+Generate a certificate signing request (CSR) using the key created in step 1.
 
 ```sh
 openssl req -new -key private_key.pem -out cert.csr
@@ -312,7 +312,7 @@ In the case of a merge conflict, select between your local Camunda Hub changes a
 
 Once the pull is complete and any merge conflicts are resolved, Camunda Hub will push its changes. The newly created snapshot is now accessible via the **View snapshot** button in the success notification.
 
-On push, Camunda Hub writes its project ID to `hub.projectId` in `camunda.json` at the Git sync root (the repository root or the configured **Repository path**). Desktop Modeler and `c8ctl` use this descriptor to recognize the local folder as a Camunda project linked to Hub. Hub does not overwrite a link to another project.
+On push, Camunda Hub writes its project ID to `hub.projectId` in `camunda.json` at the Git sync root (the repository root or the configured **Repository path**). Desktop Modeler and the [Camunda 8 CLI (`c8ctl`)](/apis-tools/c8ctl/getting-started.md) use this descriptor to recognize the local folder as a Camunda project linked to Hub. Hub does not overwrite a link to another project.
 
 ## Manage existing configurations
 

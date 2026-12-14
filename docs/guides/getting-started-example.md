@@ -43,7 +43,7 @@ You will:
 
 ## Prerequisites
 
-To set up Camunda 8 locally with the Camunda CLI (recommended), install [Node.js](https://nodejs.org/en/download) 22.18 or later.
+To set up Camunda 8 locally with the Camunda 8 CLI (`c8ctl`), the recommended option, install [Node.js](https://nodejs.org/en/download) 22.18 or later.
 
 To run the example project, install the tools required for your programming language:
 
@@ -63,7 +63,7 @@ To run the example project, install the tools required for your programming lang
   </TabItem>
   <TabItem value="nodejs">
 <ul>
-    <li>[Node.js](https://nodejs.org/en) 20+ (22.18+ if you use the Camunda CLI)</li>
+    <li>[Node.js](https://nodejs.org/en) 20+ (22.18+ if you use the CLI)</li>
     <li>NPM 11+</li>
 </ul>
   </TabItem>
@@ -89,13 +89,13 @@ In this section, you'll set up a local Camunda 8 environment with the following 
 
 <Tabs groupId="local-setup" defaultValue="cli" values={
 [
-{ label: 'Camunda CLI (recommended)', value: 'cli', },
+{ label: 'Camunda 8 CLI (recommended)', value: 'cli', },
 { label: 'Manual setup', value: 'manual', },
 ]}>
 
 <TabItem value="cli">
 
-1. Install the [Camunda CLI](/apis-tools/c8ctl/getting-started.md). It requires [Node.js](https://nodejs.org/en/download) 22.18 or later.
+1. Install the [Camunda 8 CLI](/apis-tools/c8ctl/getting-started.md). It requires [Node.js](https://nodejs.org/en/download) 22.18 or later.
 
    ```bash
    npm install -g @camunda8/cli
@@ -104,7 +104,7 @@ In this section, you'll set up a local Camunda 8 environment with the following 
 2. Run the guided setup, and keep **Local cluster** and **Desktop Modeler** selected:
 
    ```bash
-   c8ctl setup
+   c8 setup
    ```
 
    The setup downloads and starts Camunda 8 Run and installs Desktop Modeler.
@@ -329,13 +329,13 @@ You can stop Camunda 8 Run:
 
 <Tabs groupId="local-setup" defaultValue="cli" values={
 [
-{ label: 'Camunda CLI (recommended)', value: 'cli', },
+{ label: 'Camunda 8 CLI (recommended)', value: 'cli', },
 { label: 'Manual setup', value: 'manual', },
 ]}>
 <TabItem value="cli">
 
 ```bash
-c8ctl cluster stop
+c8 cluster stop
 ```
 
 </TabItem>

@@ -29,7 +29,7 @@ Use `c8ctl` to:
 
 ## Prerequisites
 
-- **Node.js ≥ 22.18.0** (required for native TypeScript support)
+- **Node.js 22.20.0+ (Node 22) or 24.5.0+** (required for native TypeScript support and post-quantum TLS key exchange)
 
 ## Install
 
@@ -50,9 +50,9 @@ c8ctl setup          # interactive wizard
 c8ctl setup --yes    # set up the defaults, without prompting
 ```
 
-Each step announces its title and ends in `[SUCCESS]`, `[ERROR]`, or `[SKIPPED]`; a failed step does not stop the rest. The blueprint project and the cluster MCP connection need the local cluster — deselect the cluster and both options are disabled. A browser window opens when the local cluster reports healthy; the docs MCP connection asks you to sign in in a browser on first use.
+Each step announces its title and ends in `[SUCCESS]`, `[WARNING]`, `[ERROR]`, or `[SKIPPED]`. Skipped steps include a reason and a command to complete them later; for example, setup reports `c8ctl skills install` when no supported AI coding harness is detected, and `c8ctl mcp install --profile local` or `c8ctl mcp install --docs` when no MCP client is detected. Warnings and skips are non-fatal; only errors make setup exit nonzero. The final summary reports completed, skipped, warning, and failed steps, and “What’s next” includes skipped work. The blueprint project and the cluster MCP connection need the local cluster — deselect the cluster and both options are disabled. A browser window opens when the local cluster reports healthy; the docs MCP connection asks you to sign in in a browser on first use.
 
-A run without a selection (piped output, CI) installs nothing unless you pass `--yes`. Setup always uses the Rocket Launch example; it does not ask you to choose a blueprint. `--json` prints the plan without executing it, and `--dry-run` previews it. A re-run reuses finished work where possible; the deploy, process start, and skills install repeat by design. The exit code is `0` when every selected setup step succeeded (or nothing was installed for lack of a go-ahead) and `1` when arguments fail validation or a step failed — other eligible steps still ran, while their dependents were skipped. Ctrl+C ends the wizard by signal (`130` on POSIX shells).
+A run without a selection (piped output, CI) installs nothing unless you pass `--yes`. Setup always uses the Rocket Launch example; it does not ask you to choose a blueprint. `--json` prints the plan without executing it, and `--dry-run` previews it. A re-run reuses finished work where possible; the deploy, process start, and skills install repeat by design. The exit code is `0` when selected steps succeed, are skipped with follow-up instructions, or complete with warnings (or nothing was installed for lack of a go-ahead). It is `1` when arguments fail validation or a step fails — unrelated steps still run, while their dependents and the deploy finale are skipped. Ctrl+C ends the wizard by signal (`130` on POSIX shells).
 
 Use `--modeler` / `--no-modeler` to force or skip the Desktop Modeler step regardless of the selection, and `--docs-mcp` to include the docs MCP connection (off unless selected or flagged).
 
@@ -65,18 +65,7 @@ c8ctl setup --remove                        # preview what would be removed
 c8ctl setup --remove --yes                  # remove without prompting
 ```
 
-Confirm the removal in the interactive prompt, or pass `--yes` for non-interactive use. With `--json` or `--dry-run`, the command prints only a preview of what would be removed.
-
-You cannot combine `--remove` with `--modeler`, `--no-modeler`, or `--docs-mcp`.
-Removal delegates to the relevant commands:
-
-- **Cluster:** Runs `c8ctl cluster stop --purge`, then `c8ctl cluster purge` or `c8ctl cluster delete`, depending on the installed version. This stops the cluster and deletes all cached Camunda 8 Run installations—including versions downloaded before or outside setup—and their runtime data and downloaded binaries. Process state deployed by setup is deleted with the runtime data.
-- **MCP:** Runs `c8ctl mcp uninstall`.
-- **Skills:** Runs `c8ctl skills uninstall`. Local edits in skill folders are removed.
-- **Modeler:** Runs `c8ctl modeler uninstall`.
-- **Blueprints:** Removes the listed blueprint files. Untracked blueprint files are kept.
-
-The command exits with `0` if all requested actions succeed, or `1` if any action fails. It continues with the remaining removal actions if one fails.
+Confirm in the interactive prompt or pass `--yes` in non-interactive use; `--json` and `--dry-run` print only the removal preview. `--remove` cannot be combined with `--modeler`, `--no-modeler`, or `--docs-mcp`. Removal delegates to the owning commands — `c8ctl cluster stop --purge` followed by `c8ctl cluster purge`/`delete` per installed version (the cluster is stopped, and its runtime data and downloaded binaries are deleted — setup-deployed process state goes with the runtime data), `c8ctl mcp uninstall`, `c8ctl skills uninstall`, and `c8ctl modeler uninstall`. Local edits in skill folders and listed blueprint files are removed; untracked blueprint files are kept. The cluster step removes every cached Camunda 8 Run installation — including versions downloaded before or outside setup — together with their runtime data. Removal exits `0` when every requested action succeeds and `1` if any action fails; the other removal actions still run.
 
 ## Manage Camunda Desktop Modeler
 
@@ -661,4 +650,5 @@ Debug output is written to stderr and does not interfere with normal command out
 
 - [Cluster inspection and process management](cluster-inspection.md) — list, search, and manage process instances, user tasks, incidents, and jobs.
 - [Development workflows](development-workflows.md) — deploy, run, watch, and configure profiles and MCP proxy.
+- [Generated API commands](cluster-api-and-hub.md) — call any Orchestration Cluster API or Camunda Hub API operation with `cluster-api` and `hub`.
 - [Extend `c8ctl` with plugins](plugins.md) — scaffold, install, and manage custom CLI plugins.

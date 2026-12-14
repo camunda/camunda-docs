@@ -155,6 +155,8 @@ paths:
         snapshot data is preserved. The file cannot be recovered afterwards.
         This works in one step and does not require the file to be
         soft-deleted first.
+      x-cli:
+        command: [file, delete-permanently]
       x-added-in-version: "8.10"
       tags:
         - File
@@ -510,6 +512,8 @@ components:
             - rpa
             - markdown
             - tests
+            - python-script
+            - javascript-script
         content:
           description: >
             The content of the file. Present in single-file responses (get, create, update)
@@ -751,6 +755,8 @@ components:
             - rpa
             - markdown
             - tests
+            - python-script
+            - javascript-script
         projectKey:
           description: The key of the project the file belonged to.
           allOf:

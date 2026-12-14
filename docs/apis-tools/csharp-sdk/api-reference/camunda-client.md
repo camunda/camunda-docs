@@ -1921,6 +1921,51 @@ public static async Task SearchAgentInstancesExample()
 }
 ```
 
+#### SearchCasesAsync(CaseSearchQuery?, ConsistencyOptions\<CaseSearchQueryResult\>?, CancellationToken)
+
+```csharp
+public Task<CaseSearchQueryResult> SearchCasesAsync(CaseSearchQuery? body = null, ConsistencyOptions<CaseSearchQueryResult>? consistency = null, CancellationToken ct = default)
+```
+
+Search cases
+
+Search for cases based on given criteria. Each case is returned with its stages.
+
+| Parameter     | Type                                        | Description |
+| ------------- | ------------------------------------------- | ----------- |
+| `body`        | `CaseSearchQuery`                           |             |
+| `consistency` | `ConsistencyOptions<CaseSearchQueryResult>` |             |
+| `ct`          | `CancellationToken`                         |             |
+
+**Returns:** `Task<CaseSearchQueryResult>`
+
+**Example**
+
+```csharp
+public static async Task SearchCasesExample()
+{
+    using var client = CamundaClient.Create();
+
+    var result = await client.SearchCasesAsync(new CaseSearchQuery
+    {
+        Filter = new CaseFilter
+        {
+            State = CaseStateEnum.ACTIVE,
+        },
+        Page = new LimitPagination
+        {
+            Limit = 50,
+        },
+    });
+
+    foreach (var caseResult in result.Items)
+    {
+        Console.WriteLine(
+            $"Case: {caseResult.CaseKey}, title: {caseResult.Title}, state: {caseResult.State}");
+    }
+}
+```
+
 #### SearchGlobalTaskListenersAsync(GlobalTaskListenerSearchQueryRequest?, ConsistencyOptions\<GlobalTaskListenerSearchQueryResult\>?, CancellationToken)
 
 ```csharp
@@ -2099,7 +2144,7 @@ Take a runtime backup
 
 Triggers a backup of runtime data on all partitions of the physical tenant.
 
-The `backupId` must be omitted if continuous backups and/or a backup or checkpoint schedule is enabled for the physical tenant, as the id is generated automatically. Otherwise, `backupId` is required.
+The `backupId` must be omitted if continuous backups and/or a backup or checkpoint schedule is enabled for the physical tenant, as the id is generated automatically. Otherwise, `backupId` is required. Physical tenants with an Elasticsearch or OpenSearch secondary storage always require a `backupId`, even with continuous backups enabled.
 
 | Parameter | Type                       | Description |
 | --------- | -------------------------- | ----------- |
@@ -2135,7 +2180,7 @@ Take a runtime backup on one or every physical tenant
 
 Triggers a runtime backup on every physical tenant of the cluster, or on the one named by `physicalTenantId`. A cluster-wide backup is a set of independent per-tenant backups, not an atomic snapshot of the cluster: they are neither coordinated nor rolled back together, and each tenant stores its own, so the same `backupId` can be used for all of them.
 
-Every targeted physical tenant must be in the same backup-id mode. `backupId` must be omitted when every targeted tenant generates its own ids (because continuous backups and/or a backup or checkpoint schedule is enabled for it), and is required when none of them does. A cluster whose targeted tenants mix the two modes is rejected with 400 and has to be driven one tenant at a time through `POST /v2/backups/runtime`. In generated-id mode each tenant generates its own id, so the response reports an id per physical tenant rather than one for the cluster.
+Every targeted physical tenant must be in the same backup-id mode. `backupId` must be omitted when every targeted tenant generates its own ids (because continuous backups and/or a backup or checkpoint schedule is enabled for it), and is required when none of them does. Tenants with an Elasticsearch or OpenSearch secondary storage never generate their own ids, even with continuous backups enabled. A cluster whose targeted tenants mix the two modes is rejected with 400 and has to be driven one tenant at a time through `POST /v2/backups/runtime`. In generated-id mode each tenant generates its own id, so the response reports an id per physical tenant rather than one for the cluster.
 
 The trigger is all-or-error, and never silent about a partial trigger: if any targeted tenant cannot be triggered the response carries an error status, but its body still lists every targeted tenant — which ones were triggered, under which `backupId` to monitor or delete them, and why the others failed. Nothing is rolled back, so the backups that were triggered keep running and have to be deleted explicitly. A request rejected before any tenant was triggered answers with a problem detail instead, and nothing is running.
 
@@ -5801,7 +5846,7 @@ public static async Task GetUserTaskFormExample(UserTaskKey userTaskKey)
 public Task<UserTaskLookupResult> LookupUserTaskAsync(UserTaskKey userTaskKey, UserTaskLookupRequest? body = null, CancellationToken ct = default)
 ```
 
-Look up an active user task (alpha)
+Look up an active user task
 
 Returns an active user task together with the variables visible to it, read from the engine's state instead of secondary storage. The task and its variables are read at the same point in processing, so they are consistent with each other and with any command the engine has already processed, for example the completion of a previous task.
 
@@ -5810,8 +5855,6 @@ The response includes the task's lifecycle `state`. Use it to interpret the retu
 Only active tasks can be looked up. The lookup returns 404 when the task doesn't exist, when it was already completed or canceled (use the user task search for those), or when it belongs to a tenant the caller isn't assigned to. It returns 409 when the task's process instance is banned: an instance that hit an unrecoverable error and can only be canceled.
 
 Each lookup is processed by the engine. Use it when a task is opened, not for polling.
-
-This endpoint is an alpha feature and may be subject to change in future releases.
 
 | Parameter     | Type                    | Description |
 | ------------- | ----------------------- | ----------- |
@@ -6070,7 +6113,7 @@ Cancels a running batch operation. This is done asynchronously, the progress can
 public Task CancelBatchOperationAsync(BatchOperationKey batchOperationKey, CancellationToken ct = default)
 ```
 
-Overload without a request body. Sends an empty JSON object (`{}`).
+Overload without a request body. Sends no request body.
 
 | Parameter           | Type                | Description |
 | ------------------- | ------------------- | ----------- |
@@ -6146,7 +6189,7 @@ Resumes a suspended batch operation. This is done asynchronously, the progress c
 public Task ResumeBatchOperationAsync(BatchOperationKey batchOperationKey, CancellationToken ct = default)
 ```
 
-Overload without a request body. Sends an empty JSON object (`{}`).
+Overload without a request body. Sends no request body.
 
 | Parameter           | Type                | Description |
 | ------------------- | ------------------- | ----------- |
@@ -6260,7 +6303,7 @@ Suspends a running batch operation. This is done asynchronously, the progress ca
 public Task SuspendBatchOperationAsync(BatchOperationKey batchOperationKey, CancellationToken ct = default)
 ```
 
-Overload without a request body. Sends an empty JSON object (`{}`).
+Overload without a request body. Sends no request body.
 
 | Parameter           | Type                | Description |
 | ------------------- | ------------------- | ----------- |

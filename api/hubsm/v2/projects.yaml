@@ -168,6 +168,8 @@ paths:
         its ancestor workspace was soft-deleted), then the operation
         fails with 409. Instead, delete the original target of the
         soft-delete operation.
+      x-cli:
+        command: [project, delete-permanently]
       x-added-in-version: "8.10"
       tags:
         - Project

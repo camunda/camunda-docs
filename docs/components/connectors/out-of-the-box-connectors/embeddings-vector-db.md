@@ -12,7 +12,7 @@ Embed documents into a vector database and retrieve them by similarity search to
 
 ## About this connector
 
-The **Vector Database connector** embeds, stores, and retrieves Large Language Model (LLM) embeddings. This enables building AI-based solutions such as context document search, long-term LLM memory, and agentic AI interaction. For an example, see how to [add long-term memory to your AI agents](/components/agentic-orchestration/rag-ai-agents.md).
+The **Vector Database connector** embeds, stores, and retrieves large language model (LLM) embeddings. This enables building AI-based solutions such as context document search, long-term LLM memory, and agentic AI interaction. For an example, see how to [add long-term memory to your AI agents](/components/agentic-orchestration/rag-ai-agents.md).
 
 The connector supports two operations:
 

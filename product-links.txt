@@ -60,6 +60,7 @@ https://docs.camunda.io/p/administration-api-authentication
 https://docs.camunda.io/p/available-connectors
 https://docs.camunda.io/p/cluster-auto-pause
 https://docs.camunda.io/p/defining-templates
+https://docs.camunda.io/p/desktop-modeler-configuring-templates
 https://docs.camunda.io/p/dmn
 https://docs.camunda.io/p/feel-data-types
 https://docs.camunda.io/p/feel-introduction

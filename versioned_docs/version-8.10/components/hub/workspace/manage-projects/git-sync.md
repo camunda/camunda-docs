@@ -195,7 +195,7 @@ openssl genrsa -out private_key.pem 2048
 ```
 
 <h4>2. Create a certificate signing request</h4>
-Generate a Certificate Signing Request (CSR) using the key created in step 1.
+Generate a certificate signing request (CSR) using the key created in step 1.
 
 ```sh
 openssl req -new -key private_key.pem -out cert.csr

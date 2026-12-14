@@ -90,7 +90,7 @@ c8 deploy ./my-project
 
 When scanning directories, `c8ctl` includes files with the following extensions by default:
 
-`.bpmn`, `.dmn`, `.form`
+`.bpmn`, `.dmn`, `.form`, `.rpa`
 
 Use `--extensions` to add more types to the directory scan (merged with the defaults):
 

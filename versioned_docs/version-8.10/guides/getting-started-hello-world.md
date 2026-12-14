@@ -29,7 +29,7 @@ After completing this guide, you will have a BPMN process running locally in Cam
 
 ## Prerequisites
 
-To set up Camunda 8 locally with the Camunda CLI (recommended), install [Node.js](https://nodejs.org/en/download) 22.18 or later.
+To set up Camunda 8 locally with the Camunda 8 CLI (`c8ctl`), the recommended option, install [Node.js](https://nodejs.org/en/download) 22.18 or later.
 
 ## Step 1: Set up Camunda 8 locally
 
@@ -41,13 +41,13 @@ In this step, you'll set up a local Camunda 8 environment with the following com
 
 <Tabs groupId="local-setup" defaultValue="cli" values={
 [
-{ label: 'Camunda CLI (recommended)', value: 'cli', },
+{ label: 'Camunda 8 CLI (recommended)', value: 'cli', },
 { label: 'Manual setup', value: 'manual', },
 ]}>
 
 <TabItem value="cli">
 
-1. Install the [Camunda CLI](/apis-tools/c8ctl/getting-started.md). It requires [Node.js](https://nodejs.org/en/download) 22.18 or later.
+1. Install the [Camunda 8 CLI](/apis-tools/c8ctl/getting-started.md). It requires [Node.js](https://nodejs.org/en/download) 22.18 or later.
 
    ```bash
    npm install -g @camunda8/cli
@@ -56,7 +56,7 @@ In this step, you'll set up a local Camunda 8 environment with the following com
 2. Run the guided setup, and keep **Local cluster**, **Desktop Modeler**, and **Example project** selected:
 
    ```bash
-   c8ctl setup
+   c8 setup
    ```
 
 The setup downloads and starts Camunda 8 Run, installs Desktop Modeler, and creates the Rocket Launch project in a `rocket-launch` folder in your current directory. It then deploys the project and starts a process instance, so you can skip to [Step 3: Explore your process in Operate](#step-3-explore-your-process-in-operate).
@@ -76,11 +76,11 @@ The setup downloads and starts Camunda 8 Run, installs Desktop Modeler, and crea
 ## Step 2: Deploy and run your model
 
 :::note
-If you set up your local Camunda 8 environment using the Camunda CLI, your model is already deployed and running. You can still follow these steps to start more instances from Desktop Modeler.
+If you set up your local Camunda 8 environment using the CLI, your model is already deployed and running. You can still follow these steps to start more instances from Desktop Modeler.
 :::
 
 1. Open Desktop Modeler.
-2. Click **File**, then **Open File** to open the process model `rocket-launch.bpmn`. With `c8ctl setup`, it's in the `rocket-launch` folder. With the manual setup, it's in the `1-rocket-launch` folder of the extracted example projects.
+2. Click **File**, then **Open File** to open the process model `rocket-launch.bpmn`. With `c8 setup`, it's in the `rocket-launch` folder. With the manual setup, it's in the `1-rocket-launch` folder of the extracted example projects.
 3. Deploy your model by clicking the rocket icon in the bottom toolbar. You can use the pre-configured **c8run (local)** connection and click **Deploy Camunda Project**. This automatically deploys all resources in the [project](../components/concepts/projects.md), including the DMN decision table.
 4. Click the play icon in the bottom toolbar to start a new [process instance](/reference/glossary.md#process-instance).
 5. Run the model instance by setting the input mission variables. For example:
@@ -148,13 +148,13 @@ You can now stop your Camunda 8 Run local environment:
 
 <Tabs groupId="local-setup" defaultValue="cli" values={
 [
-{ label: 'Camunda CLI (recommended)', value: 'cli', },
+{ label: 'Camunda 8 CLI (recommended)', value: 'cli', },
 { label: 'Manual setup', value: 'manual', },
 ]}>
 <TabItem value="cli">
 
 ```bash
-c8ctl cluster stop
+c8 cluster stop
 ```
 
 </TabItem>

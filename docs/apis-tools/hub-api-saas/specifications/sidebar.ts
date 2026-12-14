@@ -50,6 +50,42 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Credential",
+      items: [
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-saas/specifications/create-credential",
+          label: "Create a credential",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-saas/specifications/get-credential",
+          label: "Get a credential",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-saas/specifications/update-credential",
+          label: "Update a credential",
+          className: "api-method patch",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-saas/specifications/delete-credential",
+          label: "Delete a credential",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-saas/specifications/search-credentials",
+          label: "Search credentials",
+          className: "api-method post",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Environment",
       items: [
         {

@@ -15,7 +15,7 @@ import styles from "./styles.module.css";
 import { detectOS } from "../../utils/detectOS";
 
 export const INSTALL_COMMAND = "$ npm install -g @camunda8/cli";
-export const SETUP_COMMAND = "$ c8ctl setup";
+export const SETUP_COMMAND = "$ c8 setup";
 const CAMUNDA_MINOR = downloads.camundaRun.version
   .split(".")
   .slice(0, 2)
@@ -38,10 +38,10 @@ const SETUP_HERO_CARDS = [
   },
   {
     kind: "code",
-    title: "Camunda CLI",
+    title: "Camunda 8 CLI",
     meta: "c8ctl",
     float: true,
-    code: "# Inspect your process instance\n$ c8ctl get process-instance \\\n    2251800272160253 --profile local",
+    code: "# Inspect your process instance\n$ c8 get process-instance \\\n    2251800272160253 --profile local",
   },
 ];
 const OPERATE_URL = "http://localhost:8080/operate";
@@ -135,7 +135,7 @@ function Guided() {
           1
         </span>
         <section aria-labelledby="install-cli">
-          <h3 id="install-cli">Install the Camunda CLI</h3>
+          <h3 id="install-cli">Install the Camunda 8 CLI</h3>
           <TerminalWindow title="Terminal" trackingTitle="install_cli">
             {INSTALL_COMMAND}
           </TerminalWindow>
@@ -219,7 +219,7 @@ function Guided() {
             <strong>Use the CLI:</strong> Start using CLI commands to explore
             your process, such as inspecting your process instance, rerunning
             the process, and more. See{" "}
-            <Link to="#cli-reference">Essential Camunda CLI commands</Link>.
+            <Link to="#cli-reference">Essential Camunda 8 CLI commands</Link>.
           </p>
         </section>
       </li>
@@ -373,7 +373,7 @@ export default function LocalOnboarding() {
       <div className={pageStyles.sectionHeader}>
         <h2 className={pageStyles.sectionTitle}>Run Camunda locally</h2>
         <p className={pageStyles.sectionSub}>
-          Install the Camunda CLI (c8ctl) via npm and set up a local Camunda{" "}
+          Install the Camunda 8 CLI (c8ctl) via npm and set up a local Camunda{" "}
           {CAMUNDA_MINOR}+ environment.
         </p>
         <div className={pageStyles.promptRow}>
