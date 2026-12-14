@@ -23,7 +23,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 4rem 0 6rem;
+  padding: 3.25rem 0 5rem;
   background: var(--hh-page);
   color: var(--hh-fg);
 }
@@ -56,7 +56,8 @@
   z-index: -1;
   background-image: var(--hh-bg);
   background-repeat: no-repeat;
-  background-position: center bottom;
+  /* Pushed below the hero edge, so the dome sits lower behind the content. */
+  background-position: center calc(100% + 110px);
   background-size: max(100%, 1280px) auto;
 }
 
@@ -104,11 +105,11 @@
 
 .intro {
   text-align: center;
-  margin-bottom: 3.5rem;
+  margin-bottom: 0;
 }
 
 .title {
-  margin: 0 auto 0.75rem;
+  margin: 0 auto 1rem;
   text-wrap: balance;
   padding: 0;
   border: 0;
@@ -127,57 +128,10 @@
   color: var(--hh-fg);
 }
 
-/* Wider than the 1140px .container, so the cards get more room. */
-.cardsWrap {
-  padding: 0 1.5rem;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem;
-  max-width: 1280px;
-  margin: 0 auto;
-}
-
 @media (max-width: 800px) {
   .hero {
-    padding: 2.5rem 0 3rem;
+    padding: 2.25rem 0 3.5rem;
   }
-  .cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  padding: 1.5rem;
-  text-align: left;
-  background: var(--hh-card-bg);
-  border: 1px solid var(--hh-card-line);
-  border-radius: 12px;
-  box-shadow: var(--hh-card-shadow);
-}
-
-.cardHead h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--hh-heading);
-}
-
-.cardHead p {
-  margin: 0.25rem 0 0;
-  font-size: 0.95rem;
-  color: var(--hh-muted);
 }
 
 .askIcon {
@@ -265,9 +219,7 @@
 }
 
 .button:focus-visible,
-.chip:focus-visible,
-.copy:focus-visible,
-.textLink:focus-visible {
+.chip:focus-visible {
   outline: 2px solid var(--hh-agent);
   outline-offset: 2px;
 }
@@ -286,15 +238,13 @@
 }
 
 /* Dark mode: card buttons are outlines instead of filled. */
-:global([data-theme="dark"]) .button:not(.ghost),
-:global([data-theme="dark"]) .promptBtn button {
+:global([data-theme="dark"]) .button:not(.ghost) {
   background: transparent;
   border-color: var(--hh-heading);
   color: var(--hh-heading);
 }
 
-:global([data-theme="dark"]) .button:not(.ghost):hover,
-:global([data-theme="dark"]) .promptBtn button:hover {
+:global([data-theme="dark"]) .button:not(.ghost):hover {
   background: var(--hh-soft);
   border-color: var(--hh-heading);
   color: var(--hh-heading);
@@ -305,533 +255,128 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-}
-
-.chipsLabel {
-  font-size: 0.85rem;
-  color: var(--hh-muted);
+  gap: 0.4rem;
 }
 
 .chip {
-  padding: 0.35rem 0.75rem;
+  padding: 0.2rem 0.6rem;
   border: 1px solid var(--hh-card-line);
   border-radius: 999px;
-  background: var(--hh-card-bg);
+  background: color-mix(in srgb, var(--hh-card-bg) 55%, transparent);
+  backdrop-filter: blur(4px);
   color: var(--hh-heading);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .chip:hover {
+  color: var(--hh-heading);
+  text-decoration: none;
   border-color: var(--hh-heading);
 }
 
-.note {
-  margin: auto 0 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--hh-card-line);
-  font-size: 0.875rem;
-  color: var(--hh-muted);
-}
-
-.note a,
-.noteLink {
-  color: var(--hh-heading);
-  text-decoration: underline;
-}
-
-/* A button that looks like the links beside it. */
-.noteLink {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-}
-
-.noteLink:focus-visible {
-  outline: 2px solid var(--hh-agent);
-  outline-offset: 2px;
-}
-
-.searchField {
-  width: 100%;
-  padding: 0 0.9rem;
-  font: inherit;
-  text-align: left;
-  cursor: text;
-}
-
-.checks.tips {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.6rem;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--hh-muted);
-}
-
-.searchPlaceholder {
-  flex: 1;
-  font-size: 1rem;
-  color: var(--hh-muted);
-}
-
-.kbd {
-  padding: 0.1rem 0.45rem;
-  border: 1px solid var(--hh-card-line);
-  border-radius: 6px;
-  background: var(--hh-soft);
-  font: inherit;
-  font-size: 0.8rem;
-  color: var(--hh-muted);
-}
-
-/* Start building: tabbed card */
-.tabbed {
-  padding: 0;
-  gap: 0;
-  overflow: hidden;
-}
-
-.tabBar {
-  position: relative;
-  display: flex;
-  border-bottom: 1px solid var(--hh-card-line);
-  background: var(--hh-soft);
-}
-
-.tab {
-  padding: 0.8rem 1.1rem;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  background: none;
-  color: var(--hh-muted);
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.tab:hover {
-  color: var(--hh-heading);
-}
-
-.tab[aria-selected="true"] {
-  background: var(--hh-card-bg);
-  color: var(--hh-heading);
-  border-bottom-color: var(--hh-heading);
-}
-
-/* Once the sliding underline is measured, it replaces the tab's own border. */
-.tabBarMeasured .tab[aria-selected="true"] {
-  border-bottom-color: transparent;
-}
-
-.tabIndicator {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--hh-heading);
-  transition:
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  pointer-events: none;
-}
-
-.tab:focus-visible {
-  outline: 2px solid var(--hh-agent);
-  outline-offset: -2px;
-}
-
-/* Every panel sits in the same grid cell, so the card is as tall as the
-   tallest panel and the buttons stay put when the tab changes. */
-.tabPanels {
-  display: grid;
-  flex: 1;
-}
-
-.tabPanel {
-  grid-area: 1 / 1;
+/* Search bar under the subtitle. */
+.searchWrap {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding: 1.5rem;
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease,
-    visibility 0s;
+  gap: 1.75rem;
+  max-width: 920px;
+  margin: 2.5rem auto 0;
 }
 
-/* Fades out and drops slightly. Visibility flips after the fade, so the
-   panel is not clickable or focusable while hidden. */
-.tabPanelHidden {
-  opacity: 0;
-  transform: translateY(6px);
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease,
-    visibility 0s linear 0.2s;
+.heroField {
+  min-height: 60px;
+  gap: 0.75rem;
+  padding: 0 0.75rem 0 1.25rem;
+  border-radius: 14px;
+  box-shadow: 0 6px 24px -10px rgba(23, 23, 60, 0.25);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tabPanel,
-  .tabPanelHidden,
-  .tabIndicator {
-    transition: none;
-  }
-  .tabPanelHidden {
-    transform: none;
-  }
+.heroField input {
+  min-height: 52px;
+  font-size: 1.15rem;
 }
 
-.tabPanel h2 {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--hh-heading);
+.heroField .button {
+  min-height: 44px;
+  padding: 0 1.4rem;
+  font-size: 1rem;
 }
 
-.panelText {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: var(--hh-muted);
+.fieldIcon svg {
+  width: 24px;
+  height: 24px;
 }
 
-.cmd {
-  display: flex;
-  align-items: stretch;
-  background: var(--hh-card-bg);
-  border: 1px solid var(--hh-card-line);
-  border-radius: 8px;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.8rem;
-  color: var(--hh-heading);
-}
-
-.cmd code {
-  flex: 1;
-  min-width: 0;
-  padding: 0.7rem 0.9rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  background: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
-}
-
-.copy {
+.fieldIcon {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  border: 0;
-  border-left: 1px solid var(--hh-card-line);
-  border-radius: 0 8px 8px 0;
-  background: none;
+  flex: none;
   color: var(--hh-muted);
-  cursor: pointer;
 }
 
-.copy:hover {
-  color: var(--hh-heading);
-  background: var(--hh-soft);
+.chipsCenter {
+  justify-content: center;
 }
 
-.actions {
+/* Ask AI button: the star icon follows the button text color. */
+.button .askIcon {
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+}
+
+/* Buttons under the search bar. */
+.heroActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  margin-top: auto;
+  justify-content: center;
+  gap: 1rem 1.75rem;
+  margin-top: 3.5rem;
 }
 
-.textLink {
-  color: var(--hh-heading);
-  font-size: 0.9rem;
-  font-weight: 500;
-  text-decoration: underline;
+.heroActions .button {
+  gap: 0;
+  min-height: 64px;
+  padding: 0 2.25rem;
+  font-size: 1.2rem;
 }
 
-.promptBlock {
-  margin: 0;
-  padding: 0.5rem 0.6rem;
-  background: var(--hh-soft);
-  border: 1px solid var(--hh-card-line);
-  border-radius: 8px;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.68rem;
-  line-height: 1.4;
-  color: var(--hh-heading);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+/* Dark mode: Get started is a solid white button, so it stands out. */
+:global([data-theme="dark"]) .heroActions .button:not(.ghost) {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0a0a0a;
 }
 
-.promptBlock code {
-  padding: 0;
-  background: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
+:global([data-theme="dark"]) .heroActions .button:not(.ghost):hover {
+  background: #e4e4e7;
+  border-color: #e4e4e7;
+  color: #0a0a0a;
 }
 
-.checks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  color: var(--hh-text, inherit);
+/* Arrow after the button text. It slides right on hover. */
+.buttonArrow {
+  flex: none;
+  margin-left: 10px;
+  transition: transform 0.3s;
 }
 
-.checksSide {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-  padding-top: 2.25rem;
+.heroActions .button:hover .buttonArrow,
+.heroActions .button:focus-visible .buttonArrow {
+  transform: translateX(2px);
 }
 
-.checks li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  margin: 0;
-}
-
-.checkIcon {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-@media (max-width: 600px) {
-  .checks {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.legal {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: var(--hh-muted);
-}
-
-.legal a {
-  color: inherit;
-  text-decoration: underline;
-}
-
-.legal a:hover {
-  color: var(--hh-heading);
-}
-
-/* The shared copy prompt button, black in light mode like the other primary
-   buttons. Dark mode keeps the button's own styling. */
-:global([data-theme="light"]) .promptBtn button {
-  background: #171717;
-  border-color: #171717;
+/* Start building: white text and a thick white outline, no fill. */
+.heroActions .ghost,
+.heroActions .ghost:hover {
+  border: 2px solid #ffffff;
   color: #ffffff;
 }
 
-:global([data-theme="light"]) .promptBtn button:hover {
-  background: #3a3a3a;
-  border-color: #3a3a3a;
-}
-
-/* Same height as the other buttons in the card, so the button row lines up on
-   every tab. */
-.promptBtn button {
-  min-height: 40px;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
-/* "View instructions": a button that looks like the links beside it. */
-.linkButton {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-/* Dialog showing prompt.md. It is in the top layer but still inherits the
-   hero's color variables from its place in the page. */
-.dialog {
-  width: min(760px, calc(100vw - 2rem));
-  max-height: calc(100vh - 4rem);
-  padding: 1.25rem 1.5rem 1.5rem;
-  background: var(--hh-card-bg);
-  color: var(--hh-fg);
-  border: 1px solid var(--hh-card-line);
-  border-radius: 12px;
-  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.45);
-}
-
-.dialog[open] {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.dialog::backdrop {
-  background: rgba(10, 10, 10, 0.55);
-}
-
-.dialogHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.dialogHead h2 {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--hh-heading);
-}
-
-.dialogClose {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--hh-muted);
-  cursor: pointer;
-}
-
-.dialogClose:hover {
-  background: var(--hh-soft);
-  color: var(--hh-heading);
-}
-
-.dialogClose:focus-visible,
-.dialogBody:focus-visible,
-.linkButton:focus-visible {
-  outline: 2px solid var(--hh-agent);
-  outline-offset: 2px;
-}
-
-.dialogText {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--hh-muted);
-}
-
-.dialogText a {
-  color: var(--hh-heading);
-  text-decoration: underline;
-}
-
-.dialogBody {
-  margin: 0;
-  min-height: 0;
-  padding: 0.9rem 1rem;
-  overflow: auto;
-  background: var(--hh-soft);
-  border: 1px solid var(--hh-card-line);
-  border-radius: 8px;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.78rem;
-  line-height: 1.55;
-  color: var(--hh-heading);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.dialogBody code {
-  padding: 0;
-  background: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
-}
-
-/* Get started tab: text and buttons beside the "Build your first agent" card. */
-.startGrid {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-
-/* The screenshot runs off the right edge of the card, past the panel padding. */
-.startMedia {
-  align-self: stretch;
-  margin-right: -1.5rem;
-}
-
-/* Pass the stretched height down to the screenshot, so its bottom lines up with
-   the bottom of the buttons. */
-.startMedia > div,
-.startMedia > div > a,
-.startMedia > div > a > div {
-  height: 100%;
-}
-
-.startText {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  gap: 0.85rem;
-}
-
-.startText h2 {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--hh-heading);
-}
-
-@media (max-width: 600px) {
-  .startGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .startMedia {
-    margin-right: 0;
-  }
-}
-
-/* Between 801px and 1100px the two hero cards are too narrow to fit the
-   agent card beside the text, so only the text and buttons show. */
-@media (min-width: 801px) and (max-width: 1100px) {
-  .startGrid:not(.splitGrid) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .startGrid > :nth-child(2):not(.checksSide) {
-    display: none;
-  }
+.heroActions .ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
 }

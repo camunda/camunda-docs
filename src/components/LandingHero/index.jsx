@@ -502,30 +502,11 @@ function Hub({ card }) {
 }
 
 // A screenshot: card.src (an imported image) and card.alt.
-// `card.zoom` (optional) crops in on the screenshot, starting at `card.focus`
-// (x and y, in percent of the image from its top left), so the UI
-// is larger in a small card, and the title row is left out so the card is just
-// the screen. Without it the whole screenshot is shown under a title row.
 function Screenshot({ card }) {
   return (
     <>
-      {!card.zoom && <CardHead title={card.title} meta={card.meta} />}
-      {card.zoom ? (
-        <span className={styles.shotZoom}>
-          <img
-            className={styles.shot}
-            src={card.src}
-            alt={card.alt || ""}
-            style={{
-              "--shot-zoom": card.zoom,
-              "--shot-x": card.focus?.x ?? 0,
-              "--shot-y": card.focus?.y ?? 0,
-            }}
-          />
-        </span>
-      ) : (
-        <img className={styles.shot} src={card.src} alt={card.alt || ""} />
-      )}
+      <CardHead title={card.title} meta={card.meta} />
+      <img className={styles.shot} src={card.src} alt={card.alt || ""} />
     </>
   );
 }
@@ -640,11 +621,7 @@ export function HeroCards({ cards, href, ariaLabel, unversioned }) {
     return (
       <div
         key={card.title}
-        className={clsx(
-          styles.card,
-          i > 0 && styles.overlay,
-          card.zoom && styles.cardBare
-        )}
+        className={clsx(styles.card, i > 0 && styles.overlay)}
         aria-hidden={i > 0 ? "true" : undefined}
       >
         <Body card={card} />
