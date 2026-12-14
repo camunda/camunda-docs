@@ -77,6 +77,7 @@ The following key changes were also released as part of an 8.8.x patch release.
 
 | Patch release                                                       | Artifact   | Type            | Key change                                                                                                                                            |
 | :------------------------------------------------------------------ | :--------- | :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [8.8.50](https://github.com/camunda/camunda/releases/tag/8.8.50)    | Core       | Breaking change | [Operate and Tasklist V1 OpenAPI documents corrected](#v1-openapi-documents-corrected)                                                                |
 | [8.8.49](https://github.com/camunda/camunda/releases/tag/8.8.49)    | Core       | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                                                            |
 | [8.8.39](https://github.com/camunda/camunda/releases/tag/8.8.39)    | Core       | Known issue     | [Process definition draining deletion requires an 8.9.19+ upgrade target](#draining-deletion-upgrade-constraint)                                      |
 | [8.8.34](https://github.com/camunda/camunda/releases/tag/8.8.34)    | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)                                       |
@@ -93,6 +94,39 @@ The following key changes were also released as part of an 8.8.x patch release.
 | [8.8.0](https://github.com/camunda/camunda/releases/tag/8.8.0)      | Core       | Regression      | [Spring SDK: workers with legacy `ActivatedJob` don't fetch all variables](#spring-legacy-activatedjob-fetch-variables)                               |
 
 ### APIs & tools
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Operate and Tasklist V1 OpenAPI documents corrected {#v1-openapi-documents-corrected}
+
+Starting with 8.8.50, the Operate V1 and Tasklist V1 OpenAPI documents describe these APIs correctly again.
+
+Because of a dependency version mismatch, Camunda 8.8.15 to 8.8.49 published incorrect documents at `/v3/api-docs/Operate-v1` and `/v3/api-docs/Tasklist-v1`. For the elements in the following table, the corrected documents match the ones published up to 8.8.14. The APIs themselves don't change: they accept the same requests and return the same responses as before. The Orchestration Cluster REST API isn't affected.
+
+| Document element                                                                     | Incorrect documents (8.8.15 to 8.8.49) | Corrected documents                           |
+| :----------------------------------------------------------------------------------- | :------------------------------------- | :-------------------------------------------- |
+| Operate V1 `key` path parameters, for example in `GET /v1/process-instances/{key}`   | `string`                               | `integer` (`int64`)                           |
+| Operate V1 search request bodies, for example in `POST /v1/process-instances/search` | `string`                               | Typed schemas, such as `QueryProcessInstance` |
+| `version` parameter of the Tasklist V1 `GET /v1/forms/{formId}` endpoint             | `string`                               | `integer` (`int64`)                           |
+| `204 No Content` response of `POST /v1/tasks/{taskId}/variables`                     | `string` schema                        | No schema                                     |
+| Default values                                                                       | Placeholders, such as `""` and `false` | No placeholders                               |
+| Schemas such as `UserTaskFilter` and `SearchQueryPageRequest`                        | Marked `nullable`                      | Not marked `nullable`                         |
+
+The documents also differ from 8.8.14 in ways that don't come from this mismatch: they use OpenAPI 3.0.1 instead of 3.1.0, include the `POST /v1/user-tasks/{userTaskKey}/effective-variables/search` endpoint, and type `FormResult.schema` as `string`. These changes already shipped in 8.8.49 or earlier, so updating to 8.8.50 doesn't change them.
+
+You're affected if you use these documents to generate API clients, validate requests or responses, run contract tests, or import the APIs into an API gateway. If you only call the APIs, no action is required.
+
+**Action:** After you update to 8.8.50 or later, take the following steps that apply to you:
+
+- If you generated clients from the documents published by 8.8.15 to 8.8.49, regenerate them from the corrected documents. Then adjust your code: pass keys as numbers (for example `Long`), and build search requests with the generated query classes.
+- If you validate requests or responses, run contract tests, or import the APIs into an API gateway, replace the documents you saved from 8.8.15 to 8.8.49 with the corrected ones.
+
+</div>
+</div>
 
 <div className="release-announcement-row">
 <div className="release-announcement-badge">
