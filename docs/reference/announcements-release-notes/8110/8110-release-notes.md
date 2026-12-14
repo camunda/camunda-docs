@@ -203,7 +203,7 @@ The single-element testing panel is now renamed to **Validate**. Panel buttons n
 
 Centralized secret resolution adds an environment variable store that resolves `camunda.secrets.<name>` references from environment variables carrying a mandatory prefix. Use it for local, CI, and lightweight setups, and for Helm installations that pass Kubernetes Secrets in as environment variables, without running an external vault.
 
-The store reads the environment once at startup, so changing a value requires a restart. A missing, malformed, or reserved prefix such as `CAMUNDA_` or `ZEEBE_` refuses startup with a message naming the setting.
+The store reads the environment once at startup, so changing a value requires a restart. If the prefix is missing, malformed, or reserved, such as `CAMUNDA_` or `ZEEBE_`, Camunda refuses to start and the error message names the setting.
 
 Camunda 8 Run supports the store through `C8RUN_SECRETS_MODE=env` and `C8RUN_SECRETS_ENV_PREFIX`, with a separate variable prefix for each Physical Tenant.
 
