@@ -241,11 +241,9 @@ You can [autofill the `toolCallResult` output](#autofill-a-toolcallresult-output
 
 ### Document support
 
-Tool call responses can contain [Camunda document references](/self-managed/concepts/document-handling/overview.md)
-nested anywhere within the result structure. The agent extracts these documents and, depending on the configuration,
-gives the LLM a reference to each document or passes the content as native content blocks.
+Tool call responses can contain [Camunda documents](/self-managed/concepts/document-handling/overview.md) nested anywhere within the result structure. By default, the agent extracts these documents and gives the model a document handle for each one. The model loads the content when it needs it.
 
-For supported file types and details on how documents are resolved, see [document support](./agentic-ai-aiagent-documents.md#documents-in-tool-call-results).
+For details, see [documents in tool call results](./agentic-ai-aiagent-documents.md#documents-in-tool-call-results).
 
 <a id="assisted-tool-configuration-in-camunda-hub"></a>
 

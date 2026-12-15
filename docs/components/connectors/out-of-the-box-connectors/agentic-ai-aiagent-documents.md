@@ -244,7 +244,7 @@ The model decides on its own when it needs the content of a document. It then ca
 | :--------- | :------- | :---------------------------------- |
 | `document` | Yes      | The handle of the document to load. |
 
-The tool returns the text `The content of the document follows.` After the tool results, the agent adds a message that starts with `Content of the documents from the tool results above (added by the system):` and holds the handle and the content of each loaded document. Supported file types arrive as content blocks (see [document types the model can read](#document-types-the-model-can-read)).
+The tool result only says that the content follows. Not all model providers support documents in tool call results, so the agent adds the content of each loaded document in a separate message right after the tool results. Supported file types arrive as content blocks (see [document types the model can read](#document-types-the-model-can-read)).
 
 The agent adds this content to every later request for as long as the result of the `c8__load_document` call stays in the memory window.
 
