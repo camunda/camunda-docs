@@ -52,16 +52,33 @@ A [job](/reference/glossary.md#job) is a unit of work, such as a service task, t
 
 ### Polling path
 
+The cost of polling depends on whether jobs are available.
+
+#### Jobs are available
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 160}}}%%
+flowchart LR
+    W["Polling worker"] -- "ActivateJobs" --> G["Gateway"]
+    G -- "JOB_BATCH ACTIVATE" --> P["Partition with jobs"]
+    P -. "activated jobs" .-> G
+    G -. "jobs in the response" .-> W
+```
+
+The gateway asks the partitions in turn until it has activated enough jobs, then returns them in the response right away. The worker doesn't wait for the long-polling timeout, so its request rate follows how fast it takes jobs.
+
+#### No jobs are available
+
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 160}}}%%
 flowchart LR
     W["Polling workers<br/>(including idle ones)"] -- "ActivateJobs,<br/>about one per worker<br/>per long-polling timeout" --> G["Gateway"]
-    G -- "JOB_BATCH ACTIVATE" --> P1["Partition 1"]
-    G -- "JOB_BATCH ACTIVATE" --> P2["Partition 2"]
-    G -- "JOB_BATCH ACTIVATE" --> P3["Partition 3"]
+    G -- "JOB_BATCH ACTIVATE,<br/>finds no jobs" --> P1["Partition 1"]
+    G -- "JOB_BATCH ACTIVATE,<br/>finds no jobs" --> P2["Partition 2"]
+    G -- "JOB_BATCH ACTIVATE,<br/>finds no jobs" --> P3["Partition 3"]
 ```
 
-When no jobs are available, each `ActivateJobs` request becomes one `JOB_BATCH ACTIVATE` command per partition, and each command writes a command record and an event record. This cost grows with the number of polling workers and partitions, and shrinks with a longer long-polling timeout. However, the gateway also re-probes the partitions for each waiting job type at most once per probe interval, which is 10 seconds by default.
+Each `ActivateJobs` request becomes one `JOB_BATCH ACTIVATE` command per partition, and each command writes a command record and an event record. The gateway then keeps the request open until the long-polling timeout, and the worker sends the next one. This cost grows with the number of polling workers and partitions, and shrinks with a longer long-polling timeout. However, the gateway also re-probes the partitions for each waiting job type at most once per probe interval, which is 10 seconds by default.
 
 ### Streaming path
 
