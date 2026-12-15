@@ -253,3 +253,9 @@
     transform: none;
   }
 }
+
+/* Dark mode: softer borders on the cards and dividers. */
+:global([data-theme="dark"]) .banner {
+  --ifm-color-emphasis-300: #2c2c31;
+  --ifm-color-emphasis-600: #52525b;
+}

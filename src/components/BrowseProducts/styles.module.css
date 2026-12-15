@@ -135,3 +135,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Dark mode: softer borders on the cards and dividers. */
+:global([data-theme="dark"]) .section {
+  --ifm-color-emphasis-300: #2c2c31;
+  --ifm-color-emphasis-600: #52525b;
+}

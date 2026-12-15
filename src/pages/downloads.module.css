@@ -57,7 +57,7 @@
 }
 
 .heroIntroTight {
-  padding: 4rem 0 2.5rem !important;
+  padding: 3.25rem 0 2.5rem !important;
   margin-bottom: 0 !important;
 }
 
@@ -66,12 +66,12 @@
   height: auto;
 }
 
-/* Dark mode: drop the purple hero field, stripe, grid and fade */
+/* Dark mode: the orb background comes from build-with-camunda.module.css; the
+   fade and grid overlays are off. */
 [data-theme="dark"] .downloadsHero {
   background-color: transparent;
 }
 
-[data-theme="dark"] .downloadsHero::before,
 [data-theme="dark"] .downloadsHero::after,
 [data-theme="dark"] .downloadsHeroGlow {
   display: none;
@@ -344,4 +344,20 @@
 /* The page styles remove link underlines; mark links like the onboarding does */
 .downloadCardNote a {
   border-bottom: 1px solid currentColor;
+}
+
+/* Dark mode: the hero is short, so fade the orb out at the bottom too. */
+[data-theme="dark"] .downloadsHero::before {
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 55%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 55%,
+    transparent 100%
+  );
 }

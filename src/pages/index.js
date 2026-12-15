@@ -38,16 +38,22 @@ const QUICK_LINKS = [
   { label: "Downloads", hint: "Go to the downloads page", to: "/downloads" },
 ];
 
-// The same star image as the Ask AI button in the navbar. The image is white,
-// so it is used as a mask and colored purple to show on the card.
+// Outline sparkle for the Ask AI button: a big and a small four-point star,
+// stroked thin in the button text color.
 function AskAiIcon() {
-  const star = useBaseUrl("/img/ai-star.png");
   return (
-    <span
+    <svg
       className={heroStyles.askIcon}
-      style={{ "--ai-star": `url(${star})` }}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
       aria-hidden="true"
-    />
+    >
+      <path d="M10 5l1.9 5.1L17 12l-5.1 1.9L10 19l-1.9-5.1L3 12l5.1-1.9z" />
+      <path d="M18.5 3l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
+    </svg>
   );
 }
 

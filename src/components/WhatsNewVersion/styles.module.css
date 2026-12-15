@@ -243,3 +243,9 @@
   --wn-accent: #8785ff;
   --wn-grid: rgba(255, 255, 255, 0.05);
 }
+
+/* Dark mode: softer borders on the cards and dividers. */
+:global([data-theme="dark"]) .section {
+  --ifm-color-emphasis-300: #2c2c31;
+  --ifm-color-emphasis-600: #52525b;
+}
