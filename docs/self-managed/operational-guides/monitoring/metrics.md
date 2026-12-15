@@ -259,6 +259,55 @@ The following metrics are related to process processing:
 | `zeebe_pending_incidents_total`            | The number of currently pending incidents, that is, not resolved.                                                                                                                                                                  |
 | `zeebe_process_definitions_draining_count` | The number of process definitions currently draining, that is, deleted but retained until their running process instances finish. Metric type: gauge, reported on the partition leader.<br/>Labels: `physicalTenant`, `partition`. |
 
+### Baseline metrics
+
+Start with four rates to see whether a cluster is making progress. They use two counters and work in Prometheus and Grafana without extra configuration.
+
+| Baseline metric             | Counter                               | Label filter                           |
+| :-------------------------- | :------------------------------------ | :------------------------------------- |
+| Process instances created   | `zeebe_element_instance_events_total` | `type="PROCESS"`, `action="activated"` |
+| Process instances completed | `zeebe_element_instance_events_total` | `type="PROCESS"`, `action="completed"` |
+| Jobs created                | `zeebe_job_events_total`              | `action="created"`                     |
+| Jobs completed              | `zeebe_job_events_total`              | `action="completed"`                   |
+
+The `PROCESS` element type is the process instance itself. An activated `PROCESS` element is a created process instance. The counters also carry a `partition` label, and `zeebe_job_events_total` carries a `type` label with the job type, which differs for each application.
+
+The following example queries sum across partitions and job types, so the result is one cluster-wide rate for each metric:
+
+```promql
+# Process instances created per second
+sum(rate(zeebe_element_instance_events_total{type="PROCESS", action="activated"}[5m]))
+
+# Process instances completed per second
+sum(rate(zeebe_element_instance_events_total{type="PROCESS", action="completed"}[5m]))
+
+# Jobs created per second
+sum(rate(zeebe_job_events_total{action="created"}[5m]))
+
+# Jobs completed per second
+sum(rate(zeebe_job_events_total{action="completed"}[5m]))
+```
+
+To break a rate down, use `sum by (type)` on the job queries or `sum by (partition)` on any query.
+
+#### Read the baseline metrics together
+
+- **Created and completed process instances are close to each other.** In steady state, the completion rate follows the creation rate. Long-running processes, such as those that wait for timers or messages, legitimately keep the completion rate below the creation rate.
+- **Jobs created and jobs completed are close to each other.** If created stays above completed, workers are slow, missing, or failing jobs. Compare `created` with `activated` and `pushed` to find out which.
+- **Rates drop to zero while load continues.** Check [health metrics](#health-metrics) and [backpressure](#performance-metrics) next.
+
+The rates depend on your processes. A process without service tasks creates no jobs, and a process with several service tasks creates several jobs per process instance. Compare against your own normal load rather than a fixed number. In a load test that started 10 process instances per second with one service task each, all four rates were about 10 per second.
+
+:::note
+The `terminated` action of `zeebe_element_instance_events_total` doesn't appear in this baseline, because it only occurs when element instances are canceled.
+:::
+
+#### Map the baseline to other monitoring systems
+
+Other monitoring systems receive the same counters through [OpenTelemetry export](#opentelemetry-protocol) or by scraping the Prometheus endpoint. Metric names can change depending on the integration, so look up the name in your tool first. For example, Datadog may rename or prefix imported metrics.
+
+In any tool, keep the same structure: filter the counter by the `type` and `action` labels listed above, sum across `partition` and job `type`, and display the result as a per-second rate (in Datadog, apply the `per second` rate function to the summed counter).
+
 ### Performance metrics
 
 The following metrics are related to performance. For example, Zeebe has a backpressure mechanism to reject requests when it receives more requests than it can handle without incurring high processing latency.
