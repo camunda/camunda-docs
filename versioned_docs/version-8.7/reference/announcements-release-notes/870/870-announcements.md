@@ -75,20 +75,16 @@ immediately and removed once its instances finish. See [resource
 deletion](/components/concepts/resource-deletion.md#draining). As a result, this draining introduces new records that
 older 8.8 patches cannot replay.
 
-**Safe upgrade targets:** 8.8.39 or later.
+**Safe upgrade targets:** 8.8.39+.
 
 - This constraint primarily affects Self-Managed operators, who choose their own target patch.
 - Camunda 8 SaaS is not affected as its upgrade path is gated to safe targets.
 
 **Action:**
 
-- When upgrading a Self-Managed cluster from 8.7 to 8.8, target **8.8.39 or later**. We recommend the latest 8.8 patch,
-  which includes later draining fixes.
-- Don't delete process definitions during a [rolling
-  update](/self-managed/zeebe-deployment/operations/update-zeebe.md#rolling-update) to 8.7.48. Brokers on an older
-  patch cannot process the draining records.
-- If Operate runs with `createSchema=false`, add the `state` field mapping before you upgrade Operate to 8.7.48. See the
-  [mapping steps](/self-managed/operate-deployment/schema-and-migration.md#process-definition-state-field).
+- When upgrading a Self-Managed cluster from 8.7 to 8.8, target **8.8.39+**. We recommend the latest 8.8 patch, which includes later draining fixes.
+- Don't delete process definitions during a [rolling update](/self-managed/zeebe-deployment/operations/update-zeebe.md#rolling-update) to 8.7.48. Brokers on an older patch can't process the draining records.
+- If Operate runs with `createSchema=false`, add the `state` field mapping before you upgrade Operate to 8.7.48. See the [mapping steps](/self-managed/operate-deployment/schema-and-migration.md#process-definition-state-field).
 
 ### Schema location hints in BPMN and DMN models are ignored {#schema-location-hints-ignored}
 
