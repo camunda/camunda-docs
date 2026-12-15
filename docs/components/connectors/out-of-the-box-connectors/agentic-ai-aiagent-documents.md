@@ -136,7 +136,9 @@ The **Document delivery** field in the **User prompt** group, below the **Docume
 | **Reference** (default) | The documents are passed by reference. The model gets the document handle of each document and loads the content only when it needs it. |
 | **Content**             | The model gets the full content of each document with the prompt, which uses more tokens.                                               |
 
-A running agent instance keeps the document handling setting it started with. Changing the document delivery or updating the element template affects only agent instances that start afterward. An element on an earlier element template version has document references disabled until you update it.
+A running agent instance keeps the document handling setting it started with. Changing the document delivery or updating the element template affects only agent instances that start afterward.
+
+An element on an earlier version of the AI Agent Sub-process or AI Agent Task element template has document references disabled until you update it. After the update, documents reach the model as handles instead of content, and the model loads the content when it needs it. See [choose the document delivery](#choose-the-document-delivery) for documents of the user prompt, and [documents in tool call results](#documents-in-tool-call-results) for documents from tools.
 
 ### Choose the document delivery
 
@@ -171,6 +173,8 @@ For example, a tool can return a document for the agent to work with:
 - A user task tool with a [Filepicker](/components/modeler/forms/form-element-library/forms-element-library-filepicker.md) form lets a person upload a document as part of a human-in-the-loop workflow.
 
 The tool call result shows each document as its handle, and the model can load its content or pass it to another tool.
+
+The model decides whether it needs the content of a document. If an agent must read every document that a tool returns, say so in the system prompt, for example: "Read the documents that tools return before you answer."
 
 ### Supported documents
 
