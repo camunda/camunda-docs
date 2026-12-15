@@ -34,7 +34,43 @@ In Self-Managed, review [connector secrets configuration](/self-managed/componen
 
 ## Use secrets in a workflow
 
-Secrets are used inside connector tasks in your BPMN model. Add a connector task, then reference the secret key with a [legacy secret reference](/reference/glossary.md#secret-reference-legacy) in a field that supports secrets.
+Secrets are used inside connector tasks in your BPMN model. Add a connector task, then reference the secret key with a [secret reference](/reference/glossary.md#secret-reference-orchestration-cluster) in a field that supports secrets. Use the recommended `camunda.secrets.<key>` syntax. The [legacy syntax](#use-legacy-secret-references) remains supported for existing models.
+
+Example for a connector field that builds an authorization header value:
+
+```feel
+="Bearer " + camunda.secrets.MY_API_KEY
+```
+
+Example for a FEEL expression in an input mapping:
+
+```feel
+= { myHeader: "Bearer " + camunda.secrets.MY_API_KEY }
+```
+
+For more details on where secrets are supported, see the [Connectors guide](/components/connectors/use-connectors/index.md#using-secrets).
+
+Now you can reference your secret in any connector as described in the [Connectors guide](/components/connectors/use-connectors/index.md#using-secrets).
+
+To reuse a complete set of authentication and connection settings, rather than a single value, see [credentials](/components/hub/organization/credentials/index.md). A credential's sensitive fields reference secrets you create here.
+
+## Reference connector secrets as `camunda.secrets.<name>`
+
+In SaaS, `camunda.secrets.<key>` is the recommended way to reference the connector secrets you create here. Camunda resolves these references centrally, and you can use them directly in connector fields and input mappings. The legacy `{{secrets.KEY}}` syntax remains supported. For example, write `Bearer {{secrets.MY_API_KEY}}` as `="Bearer " + camunda.secrets.MY_API_KEY`.
+
+To move existing models to this syntax, see [Migrate to `camunda.secrets.<name>`](/components/connectors/use-connectors/migrate-secrets.md#migrate-in-saas). In SaaS, you only update the references in your models.
+
+To learn how to use these references, see [Secret references in input mappings](/components/concepts/variables.md#secret-references-in-input-mappings). To understand how Camunda resolves a reference before job activation, see [Secret resolution and job activation](/components/concepts/secret-resolution-and-job-activation.md).
+
+In SaaS, the secret store is provisioned and managed for you. You don't configure a store type, path, or credentials. Add and update values on the **Cluster secrets** tab; the cluster can resolve them without additional setup.
+
+In Self-Managed, an operator must [configure the secret store](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#secrets).
+
+A key referenced as `camunda.secrets.<key>` can contain only ASCII letters, digits, `_`, and `-`. Rename any key with other characters before you use it this way. To learn where such a key still works, see [reference a name with other characters](/components/concepts/secret-resolution.md#reference-a-name-with-other-characters). A key with a `-` must be backtick-escaped in FEEL (for example, `` =camunda.secrets.`db-password` ``), because a bare `-` is FEEL's minus operator.
+
+## Use legacy secret references
+
+Existing models can keep using the [legacy secret reference](/reference/glossary.md#secret-reference-legacy) `{{secrets.<key>}}`. It remains fully supported, so you can [migrate](/components/connectors/use-connectors/migrate-secrets.md#migrate-in-saas) at your own pace.
 
 Example for a plain text field (for example, an authorization header value):
 
@@ -47,23 +83,3 @@ Example for a FEEL expression (note the double quotes around the placeholder):
 ```feel
 = { myHeader: "{{secrets.MY_API_KEY}}" }
 ```
-
-For more details on where secrets are supported, see the [Connectors guide](/components/connectors/use-connectors/index.md#using-secrets).
-
-Now you can reference your secret in any connector as described in the [Connectors guide](/components/connectors/use-connectors/index.md#using-secrets).
-
-To reuse a complete set of authentication and connection settings, rather than a single value, see [credentials](/components/hub/organization/credentials/index.md). A credential's sensitive fields reference secrets you create here.
-
-## Reference connector secrets as `camunda.secrets.<name>`
-
-In SaaS, you can also reference the connector secrets you create here through centralized secret resolution by using `camunda.secrets.<key>`. You can use these references directly in connector fields and input mappings, in addition to the legacy `{{secrets.KEY}}` syntax. For example, write `Bearer {{secrets.MY_API_KEY}}` as `="Bearer " + camunda.secrets.MY_API_KEY`.
-
-To move existing models to this syntax, see [Migrate to `camunda.secrets.<name>`](/components/connectors/use-connectors/migrate-secrets.md#migrate-in-saas). In SaaS, you only update the references in your models.
-
-To learn how to use these references, see [Secret references in input mappings](/components/concepts/variables.md#secret-references-in-input-mappings). To understand how Camunda resolves a reference before job activation, see [Secret resolution and job activation](/components/concepts/secret-resolution-and-job-activation.md).
-
-In SaaS, the secret store is provisioned and managed for you. You don't configure a store type, path, or credentials. Add and update values on the **Cluster secrets** tab; the cluster can resolve them without additional setup.
-
-In Self-Managed, an operator must [configure the secret store](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#secrets).
-
-A key referenced as `camunda.secrets.<key>` can contain only ASCII letters, digits, `_`, and `-`. Rename any key with other characters before you use it this way. To learn where such a key still works, see [reference a name with other characters](/components/concepts/secret-resolution.md#reference-a-name-with-other-characters). A key with a `-` must be backtick-escaped in FEEL (for example, `` =camunda.secrets.`db-password` ``), because a bare `-` is FEEL's minus operator.
