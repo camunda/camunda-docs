@@ -34,29 +34,27 @@ In Self-Managed, review [connector secrets configuration](/self-managed/componen
 
 ## Use secrets in a workflow
 
-Secrets are used inside connector tasks in your BPMN model. Add a connector task, then reference the secret key with a [secret reference](/reference/glossary.md#secret-reference-orchestration-cluster) in a field that supports secrets. Use the recommended `camunda.secrets.<key>` syntax. The [legacy syntax](#use-legacy-secret-references) remains supported for existing models.
+Secrets are used inside connector tasks in your BPMN model. Add a connector task, then reference the secret key with a [secret reference](/reference/glossary.md#secret-reference-orchestration-cluster) in a field that supports secrets. Use the recommended `camunda.secrets.<key>` syntax. It also works in the input mappings of any job worker, not only in connector tasks. The [legacy syntax](#use-legacy-secret-references) remains supported for existing models.
 
-Example for a connector field that builds an authorization header value:
+Text around the secret, for example an authorization header value:
 
 ```feel
 ="Bearer " + camunda.secrets.MY_API_KEY
 ```
 
-Example for a FEEL expression in an input mapping:
+A secret in a FEEL context:
 
 ```feel
-= { myHeader: "Bearer " + camunda.secrets.MY_API_KEY }
+= { myHeader: camunda.secrets.MY_API_KEY }
 ```
 
-For more details on where secrets are supported, see the [Connectors guide](/components/connectors/use-connectors/index.md#using-secrets).
-
-Now you can reference your secret in any connector as described in the [Connectors guide](/components/connectors/use-connectors/index.md#using-secrets).
+For more details on where secrets are supported, see [Using `camunda.secrets.*` references](/components/connectors/use-connectors/index.md#using-camundasecrets-references). For how to rewrite existing references, see [Rewrite secret references](/components/connectors/use-connectors/migrate-secrets.md#rewrite-secret-references).
 
 To reuse a complete set of authentication and connection settings, rather than a single value, see [credentials](/components/hub/organization/credentials/index.md). A credential's sensitive fields reference secrets you create here.
 
 ## Reference connector secrets as `camunda.secrets.<name>`
 
-In SaaS, `camunda.secrets.<key>` is the recommended way to reference the connector secrets you create here. Camunda resolves these references centrally, and you can use them directly in connector fields and input mappings. The legacy `{{secrets.KEY}}` syntax remains supported. For example, write `Bearer {{secrets.MY_API_KEY}}` as `="Bearer " + camunda.secrets.MY_API_KEY`.
+In SaaS, `camunda.secrets.<key>` is the recommended way to reference the connector secrets you create here. Camunda resolves these references centrally, and you can use them directly in connector fields that accept a FEEL expression and in input mappings. The legacy `{{secrets.KEY}}` syntax remains supported. For example, write `Bearer {{secrets.MY_API_KEY}}` as `="Bearer " + camunda.secrets.MY_API_KEY`.
 
 To move existing models to this syntax, see [Migrate to `camunda.secrets.<name>`](/components/connectors/use-connectors/migrate-secrets.md#migrate-in-saas). In SaaS, you only update the references in your models.
 
