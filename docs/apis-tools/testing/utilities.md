@@ -120,9 +120,68 @@ void shouldCompleteJobWithExampleData() {
 
 Add example data during modeling to provide context and make writing FEEL expressions easier. By using the same example
 data for mocks, you keep the data in the BPMN process itself and avoid repeating them in the process tests. This can
-simplify your tests and reducing the maintenance effort.
+simplify your tests and reduce the maintenance effort.
 
 :::
+
+### Complete with dynamic variables
+
+With `thenComplete(Function)`, you can complete jobs with variables derived from the job's own variables. Use it when the output depends on the input, such as in a multi-instance activity that runs the same job type once per item.
+
+Your function receives the job's variables, including the variables of the multi-instance scope such as `loopCounter` and the input element. It returns the variables to complete the job with.
+
+```java
+@Test
+void shouldCompleteJobWithDynamicVariables() {
+    // given: mock job worker for the job type "analyze-sample"
+    processTestContext
+        .mockJobWorker("analyze-sample")
+        .thenComplete(jobVariables -> {
+            final boolean firstSample = jobVariables.get("loopCounter").equals(1);
+
+            return Map.of("sampleType", firstSample ? "regolith" : "basalt");
+        });
+
+    // when: create a process instance
+    // then: verify that the process instance completed all tasks
+}
+```
+
+If the function returns `null` or throws an exception, the job fails. The job's retries decrease by one, and an incident is created when no retries are left.
+
+Because a failing job can be retried, the function can run multiple times for the same job. Keep the function free of side effects. [`getInvocations()`](#inspect-mock-invocations) counts every attempt, including retries.
+
+### Complete with a variables table
+
+With `VariablesTable`, you can complete jobs with variables selected from a table of rows. Each row has a `when` condition that is matched against the job's variables, and the variables to return when it matches. Use it for a fixed set of inputs and outputs, without writing conditional logic in the test.
+
+```java
+@Test
+void shouldCompleteJobWithVariablesTable() {
+    // given: mock job worker for the job type "analyze-sample"
+    processTestContext
+        .mockJobWorker("analyze-sample")
+        .thenComplete(
+            VariablesTable.when(Map.of("loopCounter", 1))
+                .thenReturn(Map.of("sampleType", "regolith"))
+                .when(Map.of("loopCounter", 2))
+                .thenReturn(Map.of("sampleType", "basalt"))
+                .when(Map.of())
+                .thenReturn(Map.of("sampleType", "unknown")));
+
+    // when: create a process instance
+    // then: verify that the process instance completed all tasks
+}
+```
+
+The mock evaluates the rows in order, using the following rules:
+
+- The first matching row wins.
+- A row matches when every entry of `when` is present in the job's variables with an equal value. The job can have additional variables.
+- Nested objects and lists are compared as a whole.
+- A `null` value matches only a job variable that is present and has the value `null`. A missing variable never matches.
+- An empty `when` matches every job. Add it as the last row to define a default.
+- If no row matches, the job completes without variables.
 
 ### Throw BPMN error
 
@@ -265,7 +324,10 @@ void shouldMockChildProcess() {
 ## Mock DMN decisions
 
 You can mock a DMN decision for a business rule task to simulate its output without evaluating the actual DMN decision.
-The mock deploys a dummy DMN decision with the given decision ID that returns the given variables.
+The mock deploys a dummy DMN decision with the given decision ID that returns the given output.
+The output can be a value, a list, or a map.
+You can optionally add a version tag. This is required when the business rule task uses `bindingType="versionTag"` to resolve the decision by a specific version.
+To mock the same decision for several version tags, create one mock per version tag. Each business rule task with `bindingType="versionTag"` gets the output of the mock with its version tag.
 
 When to use it:
 
@@ -277,12 +339,23 @@ When to use it:
 @Test
 void shouldMockDmnDecision() {
     // given: mock DMN decision with the decision ID "credit-check-decision"
-    final Map<String, Object> variables = Map.of(
+    final Map<String, Object> decisionOutput = Map.of(
         "approved", true,
         "riskLevel", "low",
         "creditLimit", 5000
     );
-    processTestContext.mockDmnDecision("credit-check-decision", variables);
+
+    // 1) Return the decision output
+    processTestContext.mockDmnDecision()
+        .withDecisionId("credit-check-decision")
+        .thenReturn(decisionOutput);
+
+    // 2) Return the decision output with a version tag
+    // Use when the business rule task has bindingType="versionTag"
+    processTestContext.mockDmnDecision()
+        .withDecisionId("credit-check-decision")
+        .withVersionTag("1.7.1")
+        .thenReturn(decisionOutput);
 
     // when: create a process instance
     // then: verify that the process instance completed the business rule task
@@ -723,6 +796,9 @@ instance key.
 Predefined incident selectors are available in the `io.camunda.process.test.api.assertions.IncidentSelectors` class.
 
 ```java
+// Assert an incident by the BPMN element ID "approve_request_task"
+assertThatIncident(IncidentSelectors.byElementId("approve_request_task")).isActive();
+
 // Resolve an incident by the BPMN element ID "approve_request_task"
 processTestContext.resolveIncident(IncidentSelectors.byElementId("approve_request_task"));
 ```

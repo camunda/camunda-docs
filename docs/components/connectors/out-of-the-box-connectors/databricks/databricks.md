@@ -60,6 +60,12 @@ Model Serving invocations are the only requests without an `/api/2.0` prefix. Ev
 
 The OAuth token endpoint is derived from the workspace URL, so it does not need to be configured separately.
 
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the workspace URL and the authentication details on each element. When you select a credential, the **Workspace URL** field and the authentication fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+A Databricks credential can hold OAuth M2M client credentials or a personal access token.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ## Handle common workflows
 
 ### Run a long SQL statement

@@ -58,7 +58,7 @@ const SearchableTable = () => {
   const connectors = [
     {
       name: "AI Agent",
-      description: "Integrate Large Language Models (LLMs) with AI agents.",
+      description: "Integrate large language models (LLMs) with AI agents.",
       type: "Outbound",
       link: "../agentic-ai-aiagent",
       image: AiagentImg,
@@ -97,14 +97,14 @@ const SearchableTable = () => {
       description:
         "Send events using Amazon EventBridge service within your processes.",
       type: "Outbound",
-      link: "../amazon-eventbridge/?awseventbridge=outbound",
+      link: "../amazon-eventbridge-outbound/",
       image: AmazonEventbridgeImg,
     },
     {
       name: "Amazon EventBridge Webhook",
       description: "Start a process instance triggered by Amazon EventBridge.",
       type: "Inbound",
-      link: "../amazon-eventbridge/?awseventbridge=inbound",
+      link: "../amazon-eventbridge-inbound/",
       image: AmazonEventbridgeImg,
     },
     {
@@ -133,28 +133,28 @@ const SearchableTable = () => {
       name: "Amazon SNS inbound",
       description: "Trigger your process with an Amazon SNS notification.",
       type: "Inbound",
-      link: "../amazon-sns/?amazonsns=inbound",
+      link: "../amazon-sns-inbound/",
       image: AmazonSnsImg,
     },
     {
       name: "Amazon SNS outbound",
       description: "Send messages to Amazon SNS from your processes.",
       type: "Outbound",
-      link: "../amazon-sns/?amazonsns=outbound",
+      link: "../amazon-sns-outbound/",
       image: AmazonSnsImg,
     },
     {
       name: "Amazon SQS",
       description: "Send messages to Amazon SQS from your processes.",
       type: "Outbound",
-      link: "../amazon-sqs/?amazonsqs=outbound",
+      link: "../amazon-sqs-outbound/",
       image: AmazonSqsImg,
     },
     {
       name: "Amazon SQS",
       description: "Receive messages from Amazon SQS in your processes.",
       type: "Inbound",
-      link: "../amazon-sqs/?amazonsqs=inbound",
+      link: "../amazon-sqs-inbound/",
       image: AmazonSqsImg,
     },
     {
@@ -260,14 +260,14 @@ const SearchableTable = () => {
       name: "GitHub",
       description: "Manage GitHub issues and releases from your processes.",
       type: "Outbound",
-      link: "../github/?github=outbound",
+      link: "../github-outbound/",
       image: GithubImg,
     },
     {
       name: "GitHub Webhook",
       description: "Start a process instance triggered by a GitHub event.",
       type: "Inbound",
-      link: "../github/?github=inbound",
+      link: "../github-inbound/",
       image: GithubImg,
     },
     {
@@ -406,7 +406,7 @@ const SearchableTable = () => {
       name: "Polling",
       description:
         "Poll an endpoint at regular intervals, enabling periodic data fetching.",
-      type: "Outbound",
+      type: "Inbound",
       link: "../../protocol/polling/",
       image: RestImg,
     },
@@ -517,7 +517,7 @@ const SearchableTable = () => {
     {
       name: "Vector database",
       description:
-        "Embed, store, and retrieve Large Language Model (LLM) embeddings.",
+        "Embed, store, and retrieve large language model (LLM) embeddings.",
       type: "Outbound",
       link: "../embeddings-vector-db/",
       image: VectorImg,

@@ -13,17 +13,21 @@ import PageDescription from '@site/src/components/PageDescription';
 
 Cross-region cold recovery creates a new Orchestration Cluster in a secondary region and restores selected backup data after a primary-region outage. A warm standby cluster is not running before the outage.
 
-Cross-region cold recovery is generally available starting from Camunda 8.7 or later. It is supported for AWS and GCP clusters, including AWS clusters that use a customer-managed [Bring Your Own Key (BYOK)](/components/saas/byok/index.md) configuration.
+Cross-region cold recovery is generally available starting from Camunda 8.7 or later. It is supported for AWS and GCP clusters, including AWS clusters that use a customer-managed [bring your own key (BYOK)](/components/saas/byok/index.md) configuration.
 
 ## Supported region pairs
 
-Cross-region cold recovery is available only for specific region pairs marked **Failover supported** when you select your region and backup location in Console. Each pair supports failover in both directions.
+Cross-region cold recovery is available only for specific region pairs marked **Cold recovery supported** when you select your region and backup location in Console. Each pair supports failover in both directions.
 
 | Cloud provider | Region pair                                                                     |
 | -------------- | ------------------------------------------------------------------------------- |
 | AWS            | US East (Ohio) (us-east-2) and US East (N. Virginia) (us-east-1)                |
 | AWS            | US East (Ohio) (us-east-2) and US West (Oregon) (us-west-2)                     |
+| AWS            | US East (N. Virginia) (us-east-1) and US West (Oregon) (us-west-2)              |
+| AWS            | Europe (Ireland) (eu-west-1) and Europe (Frankfurt) (eu-central-1)              |
+| AWS            | Europe (Ireland) (eu-west-1) and Europe (Paris) (eu-west-3)                     |
 | GCP            | Council Bluffs, Iowa (us-central1) and Moncks Corner, South Carolina (us-east1) |
+| GCP            | Montréal (northamerica-northeast1) and Toronto (northamerica-northeast2)        |
 
 ## Restored data
 
@@ -90,7 +94,7 @@ Camunda does not create, manage, or modify customer VPC infrastructure.
 
 ## Restore external encryption
 
-This section applies only to AWS clusters that use a customer-managed [Bring Your Own Key (BYOK)](/components/saas/byok/index.md) configuration. If you don't use BYOK, or your cluster is on GCP, skip this section.
+This section applies only to AWS clusters that use a customer-managed [bring your own key (BYOK)](/components/saas/byok/index.md) configuration. If you don't use BYOK, or your cluster is on GCP, skip this section.
 
 You are responsible for configuring the KMS key policies for the recovered cluster.
 
@@ -125,4 +129,4 @@ You can configure a 15-minute backup schedule for the organization, but this sch
 - Recovery is cold and creates a new cluster. It is not an active-active or warm-standby configuration.
 - Failover and failback depend on backup replication and may be affected by replication lag.
 - Failover requires at least one available backup in the recovery region. If none is available, failover cannot proceed.
-- Bring Your Own Key (BYOK) failover is supported for AWS clusters only.
+- Bring your own key (BYOK) failover is supported for AWS clusters only.

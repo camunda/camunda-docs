@@ -86,7 +86,7 @@ module.exports = {
       label: "Agentic orchestration",
       link: {
         type: "doc",
-        id: "guides/build-with-ai/overview",
+        id: "components/agentic-orchestration/overview",
       },
       items: [
         {
@@ -105,6 +105,10 @@ module.exports = {
         {
           type: "category",
           label: "Build",
+          link: {
+            type: "doc",
+            id: "components/agentic-orchestration/build-agents",
+          },
           items: [
             "components/agentic-orchestration/camunda-provided-llm",
             "components/agentic-orchestration/add-tool-to-ai-agent",
@@ -116,6 +120,10 @@ module.exports = {
         {
           type: "category",
           label: "Evaluate",
+          link: {
+            type: "doc",
+            id: "components/agentic-orchestration/evaluate-agents/evaluate-ai-agents",
+          },
           items: [
             "components/agentic-orchestration/evaluate-agents/monitor-ai-agents",
             "components/agentic-orchestration/evaluate-agents/detect-off-rail-agents",
@@ -126,6 +134,10 @@ module.exports = {
         {
           type: "category",
           label: "Best practices",
+          link: {
+            type: "doc",
+            id: "components/agentic-orchestration/best-practices-agentic",
+          },
           items: [
             "components/agentic-orchestration/ai-usage-guidelines",
             "components/agentic-orchestration/ao-design",
@@ -191,6 +203,7 @@ module.exports = {
                 "components/process-os-harness/best-practices/data-handling",
               ],
             },
+            "components/process-os-harness/changelog",
           ],
         },
       ],
@@ -235,7 +248,7 @@ module.exports = {
             require("./docs/components/modeler/forms/sidebar-schema"),
             require("./docs/components/modeler/element-templates/sidebar-schema"),
             "components/modeler/data-handling",
-            "components/modeler/task-testing",
+            "components/modeler/element-validation",
             require("./docs/components/modeler/reference/sidebar-schema"),
           ],
         },
@@ -400,6 +413,7 @@ module.exports = {
           items: [
             "components/hub/workspace/modeler/idp/idp-configuration",
             "components/hub/workspace/modeler/idp/idp-projects",
+            "components/hub/workspace/modeler/idp/idp-templates-in-projects",
             "components/hub/workspace/modeler/idp/idp-document-classification",
             {
               type: "category",
@@ -459,6 +473,19 @@ module.exports = {
           ],
         },
         "components/wait-states/overview",
+        {
+          type: "category",
+          label: "Audit log",
+          link: {
+            type: "doc",
+            id: "components/audit-log/overview",
+          },
+          items: [
+            "components/audit-log/overview/access-control",
+            "components/audit-log/overview/recorded-operations",
+            "components/audit-log/overview/operation-structure",
+          ],
+        },
         {
           type: "category",
           label: "Camunda integrations",
@@ -982,7 +1009,7 @@ module.exports = {
                     "components/hub/workspace/modeler/validation/test-your-process",
                     "components/hub/workspace/modeler/validation/test-files",
                     "components/hub/workspace/modeler/validation/token-simulation",
-                    "components/hub/workspace/modeler/validation/task-testing",
+                    "components/hub/workspace/modeler/validation/element-validation",
                   ],
                 },
                 "components/hub/workspace/modeler/modeler-settings",
@@ -1016,6 +1043,7 @@ module.exports = {
         {
           "Element templates": [
             "components/modeler/desktop-modeler/element-templates/configuring-templates",
+            "components/modeler/desktop-modeler/element-templates/hosting-template-sources",
             "components/modeler/desktop-modeler/element-templates/using-templates",
           ],
         },
@@ -1029,7 +1057,7 @@ module.exports = {
           ],
         },
         "components/modeler/desktop-modeler/settings/settings",
-        "components/modeler/desktop-modeler/task-testing",
+        "components/modeler/desktop-modeler/element-validation",
         "components/modeler/desktop-modeler/troubleshooting",
       ],
     },
@@ -1106,11 +1134,25 @@ module.exports = {
                         "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-task-example",
                       ],
                     },
+                    {
+                      type: "category",
+                      label: "Fundamentals",
+                      items: [
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-execution-model",
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions",
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-model-providers",
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents",
+                      ],
+                    },
+                    {
+                      type: "category",
+                      label: "Advanced topics",
+                      items: [
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-process-instance-migration",
+                        "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-customization",
+                      ],
+                    },
                     "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-upgrade",
-                    "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-model-providers",
-                    "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions",
-                    "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents",
-                    "components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-customization",
                   ],
                 },
                 {
@@ -1141,11 +1183,26 @@ module.exports = {
                 "components/connectors/out-of-the-box-connectors/amazon-bedrock-knowledgebase",
                 "components/connectors/out-of-the-box-connectors/amazon-comprehend",
                 "components/connectors/out-of-the-box-connectors/amazon-dynamodb",
-                "components/connectors/out-of-the-box-connectors/amazon-eventbridge",
+                {
+                  "AWS EventBridge": [
+                    "components/connectors/out-of-the-box-connectors/amazon-eventbridge-inbound",
+                    "components/connectors/out-of-the-box-connectors/amazon-eventbridge-outbound",
+                  ],
+                },
                 "components/connectors/out-of-the-box-connectors/aws-lambda",
                 "components/connectors/out-of-the-box-connectors/amazon-sagemaker",
-                "components/connectors/out-of-the-box-connectors/amazon-sns",
-                "components/connectors/out-of-the-box-connectors/amazon-sqs",
+                {
+                  "AWS SNS": [
+                    "components/connectors/out-of-the-box-connectors/amazon-sns-inbound",
+                    "components/connectors/out-of-the-box-connectors/amazon-sns-outbound",
+                  ],
+                },
+                {
+                  "AWS SQS": [
+                    "components/connectors/out-of-the-box-connectors/amazon-sqs-inbound",
+                    "components/connectors/out-of-the-box-connectors/amazon-sqs-outbound",
+                  ],
+                },
                 "components/connectors/out-of-the-box-connectors/amazon-s3",
                 "components/connectors/out-of-the-box-connectors/amazon-textract",
               ],
@@ -1168,13 +1225,19 @@ module.exports = {
               ],
             },
             "components/connectors/out-of-the-box-connectors/easy-post",
+            "components/connectors/out-of-the-box-connectors/elevenlabs",
             {
               Email: [
                 "components/connectors/out-of-the-box-connectors/email-inbound",
                 "components/connectors/out-of-the-box-connectors/email-outbound",
               ],
             },
-            "components/connectors/out-of-the-box-connectors/github",
+            {
+              GitHub: [
+                "components/connectors/out-of-the-box-connectors/github-inbound",
+                "components/connectors/out-of-the-box-connectors/github-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/gitlab",
             {
               Google: [
@@ -1201,6 +1264,8 @@ module.exports = {
                 "components/connectors/out-of-the-box-connectors/microsoft-o365-mail-inbound",
               ],
             },
+            "components/connectors/out-of-the-box-connectors/mixpanel",
+            "components/connectors/out-of-the-box-connectors/notion",
             "components/connectors/out-of-the-box-connectors/openai",
             "components/connectors/out-of-the-box-connectors/orchestration-cluster-api",
             "components/connectors/out-of-the-box-connectors/rabbitmq",
@@ -1208,6 +1273,7 @@ module.exports = {
             "components/connectors/out-of-the-box-connectors/salesforce",
             "components/connectors/out-of-the-box-connectors/sendgrid",
             "components/connectors/out-of-the-box-connectors/slack",
+            "components/connectors/out-of-the-box-connectors/snowflake",
             "components/connectors/protocol/soap",
             "components/connectors/out-of-the-box-connectors/sql",
             "components/connectors/out-of-the-box-connectors/twilio",
@@ -1570,6 +1636,7 @@ module.exports = {
             },
           ],
         },
+        "apis-tools/choose-between-rest-and-grpc",
       ],
     },
     {
@@ -1804,6 +1871,7 @@ module.exports = {
       ],
     },
     "reference/announcements-release-notes/release-policy",
+    "reference/release-versions",
     "reference/notices",
     "reference/licenses",
     "reference/public-api",
@@ -2531,6 +2599,7 @@ module.exports = {
                     "self-managed/components/orchestration-cluster/core-settings/configuration/licensing",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/webserver",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/logging",
+                    "self-managed/components/orchestration-cluster/orchestration-cluster-api-rest-deployment-configuration",
                     "self-managed/components/orchestration-cluster/core-settings/configuration/admin-identity-as-code",
                   ],
                 },
@@ -2728,6 +2797,7 @@ module.exports = {
                 "self-managed/components/management-identity/configuration/configure-external-identity-provider",
                 "self-managed/components/management-identity/configuration/alternative-db",
                 "self-managed/components/management-identity/configuration/initialize-tenants",
+                "self-managed/components/management-identity/configuration/scope-permissions-by-component",
               ],
             },
             "self-managed/components/management-identity/authentication",
@@ -2797,6 +2867,7 @@ module.exports = {
             id: "self-managed/upgrade/helm/index",
           },
           items: [
+            "self-managed/upgrade/helm/8100-to-8110",
             "self-managed/upgrade/helm/890-to-8100",
             "self-managed/upgrade/helm/combined-to-split-topology",
             "self-managed/upgrade/helm/connect-existing-clusters",
@@ -2809,7 +2880,10 @@ module.exports = {
             type: "doc",
             id: "self-managed/upgrade/components/index",
           },
-          items: ["self-managed/upgrade/components/890-to-8100"],
+          items: [
+            "self-managed/upgrade/components/8100-to-8110",
+            "self-managed/upgrade/components/890-to-8100",
+          ],
         },
       ],
     },

@@ -61,6 +61,14 @@ Select the **UiPath connector** and fill out the following properties under the 
 
 Find more information about the OAuth client credentials flow in the [RFC reference](https://www.rfc-editor.org/rfc/rfc6749#section-4.4).
 
+### Use a reusable credential
+
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the authentication details and the UiPath instance URL, organization, and tenant on each element. When you select a credential, the authentication fields and the **UiPath instance URL**, **UiPath organization**, and **UiPath tenant** fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+A UiPath credential can hold a bearer token or OAuth 2.0 client credentials.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
+
 ### Add queue item
 
 This operation allows you to create a new item and add it to a queue from UiPath Orchestrator. To execute it, take the following steps:
@@ -75,10 +83,10 @@ This operation allows you to create a new item and add it to a queue from UiPath
 
 For this section, you must fill out the following fields:
 
-1. **Cloud URL**: Comes with a default value of `cloud.uipath.com`. You can always change it, if needed. To use a connector secret, use a double curly braces notation, e.g. `{{secrets.MY_SECRET_VALUE}}`.
-2. **Cloud organization**: The name of your organization. See [about organizations](https://docs.uipath.com/automation-cloud/docs/about-organizations) to learn more. To use a connectors secret, use a double curly braces notation, e.g. `{{secrets.MY_SECRET_VALUE}}`.
-3. **Cloud tenant**: The name of the tenant. See [about tenants](https://docs.uipath.com/automation-cloud/docs/about-tenants) to learn more. To use a connectors secret, use a double curly braces notation, e.g. `{{secrets.MY_SECRET_VALUE}}`.
-4. **Organization Unit ID**: Click **Orchestrator** and you will find the ID in the URL. For example, `https://cloud.uipath.com/MyOrg/MyTenant/orchestrator_/?tid=26929&fid=112233` where the **Organization Unit ID** is `112233`. To use a connectors secret, use a double curly braces notation, e.g. `{{secrets.MY_SECRET_VALUE}}`.
+1. **UiPath instance URL**: Comes with a default value of `cloud.uipath.com`. You can always change it, if needed. To use a connector secret, use a double curly braces notation, for example, `{{secrets.MY_SECRET_VALUE}}`.
+2. **UiPath organization**: The name of your organization. See [about organizations](https://docs.uipath.com/automation-cloud/docs/about-organizations) to learn more. To use a connector secret, use a double curly braces notation, for example, `{{secrets.MY_SECRET_VALUE}}`.
+3. **UiPath tenant**: The name of the tenant. See [about tenants](https://docs.uipath.com/automation-cloud/docs/about-tenants) to learn more. To use a connector secret, use a double curly braces notation, for example, `{{secrets.MY_SECRET_VALUE}}`.
+4. **Organization unit ID**: Click **Orchestrator** and you will find the ID in the URL. For example, `https://cloud.uipath.com/MyOrg/MyTenant/orchestrator_/?tid=26929&fid=112233` where the **Organization unit ID** is `112233`. To use a connector secret, use a double curly braces notation, for example, `{{secrets.MY_SECRET_VALUE}}`.
 
 #### Input
 
@@ -88,7 +96,7 @@ For this section, fill out the following fields:
 2. _(Optional)_ **Defer date**: The earliest date and time at which the item is available for processing. If empty, the item can be processed as soon as possible. Expected date format is `yyyy-MM-dd`.
 3. _(Optional)_ **Due date**: The latest date and time at which the item should be processed. If empty, the item can be processed at any given time. Expected date format is `yyyy-MM-dd`.
 4. _(Optional)_ **Priority**: Select a value from the dropdown list to represent the priority level of the queue item to be added. This property is a criterion for the prioritization of queue items, alongside **Deadline** and **Postpone**.
-5. _(Optional)_ **Specific Content for UiPath Job**: Data that will be passed in to the job. This must be in JSON format.
+5. _(Optional)_ **Specific content for a UiPath job**: Data that will be passed in to the job. This must be in JSON format.
 
 ```
 = {

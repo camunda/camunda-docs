@@ -510,6 +510,7 @@ components:
         - USER_TASK
         - VARIABLE
         - CLIENT
+        - PROBE
     AuditLogOperationTypeEnum:
       type: string
       description: The type of operation performed.

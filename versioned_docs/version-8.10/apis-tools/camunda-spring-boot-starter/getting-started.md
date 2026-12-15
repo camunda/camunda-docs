@@ -23,6 +23,7 @@ The Camunda Spring Boot Starter is part of the Camunda 8 [public API](/reference
 
 - Uses the new Camunda Java Client under the hood
 - REST is the default protocol (gRPC is configurable)
+- Configuration properties use the `camunda.client.*` prefix instead of `zeebe.client.*` or `camunda.client.zeebe.*`, see [legacy property names](./configuration.md#legacy-property-names)
 - Spring Zeebe SDK will be **removed in version 8.10**
 - **Migrate before upgrading to 8.10** to avoid breaking changes
 
@@ -41,8 +42,8 @@ With the Camunda Spring Boot Starter, you can build:
 
 | Camunda Spring Boot Starter artifact | Camunda Spring Boot Starter version | JDK  | Bundled Spring Boot version | Compatible Spring Boot version(s) |
 | ------------------------------------ | ----------------------------------- | ---- | --------------------------- | --------------------------------- |
-| `camunda-spring-boot-starter`        | 8.10.x                              | ≥ 17 | 4.1.x                       |                                   |
-| `camunda-spring-boot-4-starter`      | 8.10.x                              | ≥ 17 | 4.1.x                       |                                   |
+| `camunda-spring-boot-starter`        | 8.10.x                              | ≥ 17 | 4.1.x                       | 4.2.x                             |
+| `camunda-spring-boot-4-starter`      | 8.10.x                              | ≥ 17 | 4.1.x                       | 4.2.x                             |
 | `camunda-spring-boot-3-starter`      | 8.10.x                              | ≥ 17 | 3.5.x                       |                                   |
 
 For Spring Boot OSS and Commercial support dates, see the [Spring Boot support timeline](https://spring.io/projects/spring-boot#support).
@@ -71,7 +72,7 @@ To use the Spring Boot 3 module, replace the default dependency in your project:
 <dependency>
   <groupId>io.camunda</groupId>
   <artifactId>camunda-spring-boot-3-starter</artifactId>
-  <version>8.9.x</version>
+  <version>8.10.x</version>
 </dependency>
 ```
 
@@ -123,7 +124,7 @@ Add the Camunda Spring Boot Starter to your project:
 <dependency>
   <groupId>io.camunda</groupId>
   <artifactId>camunda-spring-boot-starter</artifactId>
-  <version>8.9.x</version>
+  <version>8.10.x</version>
 </dependency>
 ```
 

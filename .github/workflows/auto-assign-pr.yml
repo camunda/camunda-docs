@@ -7,7 +7,7 @@ on:
 
 jobs:
   add_assignees:
-    if: startsWith(github.actor, 'renovate') == false && startsWith(github.actor, 'camunda-docs-pr-automation') == false
+    if: startsWith(github.actor, 'renovate') == false && startsWith(github.actor, 'camunda-docs-pr-automation') == false && startsWith(github.actor, 'monorepo-devops-automation') == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions-ecosystem/action-add-assignees@a5b84af721c4a621eb9c7a4a95ec20a90d0b88e9 # v1.0.1

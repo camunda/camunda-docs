@@ -39,29 +39,35 @@ Cloning an `Authentication` shares the same underlying OAuth token cache.
 
 Resolved SDK configuration.
 
+`Debug` is hand-written rather than derived: this struct holds the OAuth client secret
+and the basic-auth password, it is re-exported from the crate root, and every client
+hands out a reference to its resolved config — so `{config:?}` is reachable from user
+code and from anything that embeds a `CamundaConfig` in its own derived `Debug`.
+
 ### Fields
 
-| Field                      | Type                  | Description                                                                                                                                                                                                                               |
-| -------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rest_address`             | `String`              | Base REST address of the Orchestration Cluster, including the `/v2` suffix (unless `CAMUNDA_REST_ADDRESS_EXACT` is truthy, in which case the configured address is used as-is, with only trailing slashes trimmed — no `/v2` appended).   |
-| `rest_address_exact`       | `bool`                | Whether `CAMUNDA_REST_ADDRESS_EXACT` opted the REST address out of the `/v2` suffix. Threaded into Falcon command-stream URL construction so an exact base path is reduced to the bare origin — even when that path itself ends in `/v2`. |
-| `auth_strategy`            | `AuthStrategy`        | Authentication strategy.                                                                                                                                                                                                                  |
-| `client_id`                | `Option<String>`      | OAuth 2.0 client id (client-credentials grant).                                                                                                                                                                                           |
-| `client_secret`            | `Option<String>`      | OAuth 2.0 client secret.                                                                                                                                                                                                                  |
-| `oauth_url`                | `Option<String>`      | OAuth 2.0 token endpoint URL.                                                                                                                                                                                                             |
-| `token_audience`           | `Option<String>`      | OAuth token audience (sent as the `audience` form parameter).                                                                                                                                                                             |
-| `oauth_scope`              | `Option<String>`      | OAuth scope (optional).                                                                                                                                                                                                                   |
-| `oauth_cache_dir`          | `Option<String>`      | Directory for the on-disk OAuth token cache (`CAMUNDA_OAUTH_CACHE_DIR`). When set, fetched tokens are persisted so they survive process restarts.                                                                                         |
-| `basic_auth_username`      | `Option<String>`      | Basic-auth username.                                                                                                                                                                                                                      |
-| `basic_auth_password`      | `Option<String>`      | Basic-auth password.                                                                                                                                                                                                                      |
-| `default_tenant_id`        | `Option<String>`      | Default tenant id applied to operations that accept one.                                                                                                                                                                                  |
-| `backpressure_profile`     | `BackpressureProfile` | Adaptive backpressure profile (`CAMUNDA_SDK_BACKPRESSURE_PROFILE`).                                                                                                                                                                       |
-| `log_level`                | `LogLevel`            | SDK log level (`CAMUNDA_SDK_LOG_LEVEL`).                                                                                                                                                                                                  |
-| `eventual_poll_default_ms` | `u64`                 | Default per-operation timeout, in milliseconds, for eventual-consistency polling helpers (`CAMUNDA_SDK_EVENTUAL_POLL_DEFAULT_MS`).                                                                                                        |
-| `retry`                    | `RetryConfig`         | Transient-error HTTP retry policy.                                                                                                                                                                                                        |
-| `tls`                      | `TlsConfig`           | TLS / mutual-TLS configuration.                                                                                                                                                                                                           |
-| `worker_defaults`          | `WorkerDefaults`      | Default job-worker settings sourced from `CAMUNDA_WORKER_*`.                                                                                                                                                                              |
-| `falcon`                   | `bool`                | Whether to upgrade to the nanobpmn command-stream transport when the gateway advertises it (`CAMUNDA_FALCON`, default on). When off, the SDK stays on pure REST even against a nanobpmn gateway.                                          |
+| Field                      | Type                    | Description                                                                                                                                                                                                                               |
+| -------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rest_address`             | `String`                | Base REST address of the Orchestration Cluster, including the `/v2` suffix (unless `CAMUNDA_REST_ADDRESS_EXACT` is truthy, in which case the configured address is used as-is, with only trailing slashes trimmed — no `/v2` appended).   |
+| `rest_address_exact`       | `bool`                  | Whether `CAMUNDA_REST_ADDRESS_EXACT` opted the REST address out of the `/v2` suffix. Threaded into Falcon command-stream URL construction so an exact base path is reduced to the bare origin — even when that path itself ends in `/v2`. |
+| `auth_strategy`            | `AuthStrategy`          | Authentication strategy.                                                                                                                                                                                                                  |
+| `client_id`                | `Option<String>`        | OAuth 2.0 client id (client-credentials grant).                                                                                                                                                                                           |
+| `client_secret`            | `Option<String>`        | OAuth 2.0 client secret.                                                                                                                                                                                                                  |
+| `oauth_url`                | `Option<String>`        | OAuth 2.0 token endpoint URL.                                                                                                                                                                                                             |
+| `token_audience`           | `Option<String>`        | OAuth token audience (sent as the `audience` form parameter).                                                                                                                                                                             |
+| `oauth_scope`              | `Option<String>`        | OAuth scope (optional).                                                                                                                                                                                                                   |
+| `oauth_cache_dir`          | `Option<String>`        | Directory for the on-disk OAuth token cache (`CAMUNDA_OAUTH_CACHE_DIR`). When set, fetched tokens are persisted so they survive process restarts.                                                                                         |
+| `basic_auth_username`      | `Option<String>`        | Basic-auth username.                                                                                                                                                                                                                      |
+| `basic_auth_password`      | `Option<String>`        | Basic-auth password.                                                                                                                                                                                                                      |
+| `default_tenant_id`        | `Option<String>`        | Default tenant id applied to operations that accept one.                                                                                                                                                                                  |
+| `backpressure_profile`     | `BackpressureProfile`   | Adaptive backpressure profile (`CAMUNDA_SDK_BACKPRESSURE_PROFILE`).                                                                                                                                                                       |
+| `log_level`                | `LogLevel`              | SDK log level (`CAMUNDA_SDK_LOG_LEVEL`).                                                                                                                                                                                                  |
+| `eventual_poll_default_ms` | `u64`                   | Default per-operation timeout, in milliseconds, for eventual-consistency polling helpers (`CAMUNDA_SDK_EVENTUAL_POLL_DEFAULT_MS`).                                                                                                        |
+| `retry`                    | `RetryConfig`           | Transient-error HTTP retry policy.                                                                                                                                                                                                        |
+| `job_command_retry`        | `JobCommandRetryConfig` | Job-command retry rule for unfenced fail / throw-error after an unknown outcome (`CAMUNDA_JOB_COMMAND_RETRY_*`).                                                                                                                          |
+| `tls`                      | `TlsConfig`             | TLS / mutual-TLS configuration.                                                                                                                                                                                                           |
+| `worker_defaults`          | `WorkerDefaults`        | Default job-worker settings sourced from `CAMUNDA_WORKER_*`.                                                                                                                                                                              |
+| `falcon`                   | `bool`                  | Whether to upgrade to the nanobpmn command-stream transport when the gateway advertises it (`CAMUNDA_FALCON`, default on). When off, the SDK stays on pure REST even against a nanobpmn gateway.                                          |
 
 ### Methods
 
@@ -90,6 +96,21 @@ Options controlling an eventual-consistency poll.
 | `retry_not_found` | Whether to treat `404` as "not yet consistent" (default `true`). |
 | `timeout`         | Set an explicit overall timeout.                                 |
 
+## JobCommandRetryConfig
+
+The job-command retry rule's one trade-off switch (`CAMUNDA_JOB_COMMAND_RETRY_*`).
+
+Set it on the client with `CamundaOptions::with_job_command_retry`
+or the environment, or per worker on `JobWorkerConfig`.
+Precedence: per-worker option, explicit client config, environment, default.
+
+### Fields
+
+| Field                     | Type                   | Description                                                                                                                        |
+| ------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `unfenced_fail_and_error` | `UnfencedFailAndError` | `CAMUNDA_JOB_COMMAND_RETRY_UNFENCED` (`off` \| `within-lease`, default `off`).                                                     |
+| `lease_margin_ms`         | `u64`                  | `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS` (default 2000): with `within-lease`, retries stop this long before the job's deadline. |
+
 ## LogLevel
 
 SDK log level, controlling the verbosity of the SDK's structured logging.
@@ -115,8 +136,10 @@ SDK log level, controlling the verbosity of the SDK's structured logging.
 
 Transient-error HTTP retry policy (`CAMUNDA_SDK_HTTP_RETRY_*`).
 
-Initiating operations that fail with a retryable signal (HTTP 429/503, or a network
-error) are retried with exponential backoff and full jitter.
+Initiating operations that fail with a retryable signal (HTTP 429/502/503/504, or a
+network error) are retried with exponential backoff and full jitter. Job commands
+(complete / fail / throw error) use the same backoff and attempt limit under the
+job-command retry rule (see `JobCommandRetryConfig`).
 
 ### Fields
 
@@ -133,6 +156,9 @@ TLS / mutual-TLS configuration (`CAMUNDA_MTLS_*`).
 A client certificate (`cert` + `key`) enables mutual TLS; a `ca` enables trusting a
 private certificate authority. Inline PEM values take precedence over the `*_path`
 file locations.
+
+`Debug` is hand-written for the same reason as `CamundaConfig`'s: the inline PEM
+fields carry private key material.
 
 ### Fields
 
@@ -151,6 +177,23 @@ file locations.
 | Method          | Description                                   |
 | --------------- | --------------------------------------------- |
 | `is_configured` | Whether any TLS material has been configured. |
+
+## UnfencedFailAndError
+
+Whether a `failJob` / `throwError` **without a lease token** is retried after an
+unknown outcome (504, a timeout, or a connection reset after sending).
+
+A command with a lease token is fenced: a retry that lands after the job was
+re-activated is rejected, so it is always retried. An unfenced fail or throw-error is
+not: once the job's lease has expired, another worker may hold the job, and a late
+retry would fail or error-throw _that_ worker's activation.
+
+### Variants
+
+| Variant       | Payload | Description                                                                                                                                     |
+| ------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Off`         | —       | Never retry an unfenced fail / throw-error after an unknown outcome (default).                                                                  |
+| `WithinLease` | —       | Retry it, but only while this worker can still hold the job: retries stop at the job's deadline minus `JobCommandRetryConfig::lease_margin_ms`. |
 
 ## WorkerDefaults
 

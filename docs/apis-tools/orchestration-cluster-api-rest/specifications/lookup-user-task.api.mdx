@@ -1,0 +1,789 @@
+---
+id: lookup-user-task
+title: "Look up an active user task"
+sidebar_label: "Look up an active user task"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerStronglyConsistentExtension from "@site/src/mdx/MarkerStronglyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Look up an active user task"} <MarkerAddedInVersion version="8.11" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/user-tasks/{userTaskKey}/lookup"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerStronglyConsistentExtension />
+
+Returns an active user task together with the variables visible to it, read from the
+engine's state instead of secondary storage. The task and its variables are read at the
+same point in processing, so they are consistent with each other and with any command the
+engine has already processed, for example the completion of a previous task.
+
+The response includes the task's lifecycle `state`. Use it to interpret the returned
+values: while a change to the task is in progress, the task fields and variables are the
+ones from before the change, and `state` names the pending change. For example, with
+`ASSIGNING` the returned `assignee` is still the previous one, because task listeners can
+deny the new assignment; with `COMPLETING` the variables don't include the ones sent with
+the completion yet.
+
+Only active tasks can be looked up. The lookup returns 404 when the task doesn't exist,
+when it was already completed or canceled (use the user task search for those), or when it
+belongs to a tenant the caller isn't assigned to. It returns 409 when the task's process
+instance is banned: an instance that hit an unrecoverable error and can only be canceled.
+
+Each lookup is processed by the engine. Use it when a task is opened, not for polling.
+
+<MarkerRequiredPermissions
+  permissions={[
+    {
+      anyOf: [
+        {
+          resourceType: "PROCESS_DEFINITION",
+          permissionType: "READ_USER_TASK",
+        },
+        { resourceType: "USER_TASK", permissionType: "READ" },
+      ],
+    },
+  ]}
+/>
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  parameters={[
+    {
+      name: "userTaskKey",
+      in: "path",
+      required: true,
+      description: "The key of the user task to look up.",
+      schema: {
+        type: "string",
+        format: "string<UserTaskKey>",
+        description: "System-generated key for a user task.",
+      },
+    },
+  ]}
+></ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{
+    required: false,
+    content: {
+      "application/json": {
+        schema: {
+          type: "object",
+          properties: {
+            fetchVariables: {
+              description:
+                "The names of the variables to return. If absent or empty, all variables visible to the user task are returned. A name without a matching variable is left out of the response.\n",
+              type: "array",
+              example: ["recommendation", "applicant"],
+              items: { type: "string" },
+            },
+          },
+          title: "UserTaskLookupRequest",
+        },
+      },
+    },
+  }}
+></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The user task and its variables are returned.",
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: [
+              "userTaskKey",
+              "state",
+              "elementId",
+              "elementInstanceKey",
+              "processInstanceKey",
+              "rootProcessInstanceKey",
+              "processDefinitionId",
+              "processDefinitionKey",
+              "processDefinitionVersion",
+              "tenantId",
+              "assignee",
+              "candidateGroups",
+              "candidateUsers",
+              "dueDate",
+              "followUpDate",
+              "formKey",
+              "externalFormReference",
+              "customHeaders",
+              "priority",
+              "tags",
+              "businessId",
+              "displayName",
+              "creationDate",
+              "variables",
+            ],
+            properties: {
+              userTaskKey: {
+                allOf: [
+                  {
+                    description: "System-generated key for a user task.",
+                    format: "UserTaskKey",
+                    type: "string",
+                    allOf: [
+                      {
+                        description:
+                          "Zeebe Engine resource key (Java long serialized as string)",
+                        type: "string",
+                        title: "LongKey",
+                      },
+                    ],
+                    title: "UserTaskKey",
+                  },
+                ],
+                description: "The key of the user task.",
+              },
+              state: {
+                description:
+                  "The lifecycle state of an active user task. A state ending in `-ING` means a change to the\ntask is in progress, for example waiting for task listeners; the task fields still hold\nthe values from before the change. A claim in progress is reported as `ASSIGNING`, as in\nthe user task search.\n",
+                type: "string",
+                enum: [
+                  "CREATING",
+                  "CREATED",
+                  "ASSIGNING",
+                  "UPDATING",
+                  "COMPLETING",
+                  "CANCELING",
+                ],
+                title: "UserTaskLookupStateEnum",
+              },
+              elementId: {
+                description: "The element ID of the user task.",
+                allOf: [
+                  {
+                    description: "The model-defined id of an element.",
+                    format: "ElementId",
+                    type: "string",
+                    example: "Activity_106kosb",
+                    title: "ElementId",
+                  },
+                ],
+              },
+              elementInstanceKey: {
+                allOf: [
+                  {
+                    description: "System-generated key for a element instance.",
+                    format: "ElementInstanceKey",
+                    example: "2251799813686789",
+                    type: "string",
+                    allOf: [
+                      {
+                        description:
+                          "Zeebe Engine resource key (Java long serialized as string)",
+                        type: "string",
+                        title: "LongKey",
+                      },
+                    ],
+                    title: "ElementInstanceKey",
+                  },
+                ],
+                description: "The key of the element instance.",
+              },
+              processInstanceKey: {
+                allOf: [
+                  {
+                    description: "System-generated key for a process instance.",
+                    format: "ProcessInstanceKey",
+                    example: "2251799813690746",
+                    type: "string",
+                    allOf: [
+                      {
+                        description:
+                          "Zeebe Engine resource key (Java long serialized as string)",
+                        type: "string",
+                        title: "LongKey",
+                      },
+                    ],
+                    title: "ProcessInstanceKey",
+                  },
+                ],
+                description: "The key of the process instance.",
+              },
+              rootProcessInstanceKey: {
+                description:
+                  "The key of the root process instance. The root process instance is the top-level\nancestor in the process instance hierarchy. This field is only present for data\nbelonging to process instance hierarchies created in version 8.9 or later.\n",
+                nullable: true,
+                allOf: [
+                  {
+                    description: "System-generated key for a process instance.",
+                    format: "ProcessInstanceKey",
+                    example: "2251799813690746",
+                    type: "string",
+                    allOf: [
+                      {
+                        description:
+                          "Zeebe Engine resource key (Java long serialized as string)",
+                        type: "string",
+                        title: "LongKey",
+                      },
+                    ],
+                    title: "ProcessInstanceKey",
+                  },
+                ],
+              },
+              processDefinitionId: {
+                allOf: [
+                  {
+                    description:
+                      "Id of a process definition, from the model. Only ids of process definitions that are deployed are useful.",
+                    format: "ProcessDefinitionId",
+                    type: "string",
+                    example: "new-account-onboarding-workflow",
+                    title: "ProcessDefinitionId",
+                  },
+                ],
+                description: "The ID of the process definition.",
+              },
+              processDefinitionKey: {
+                allOf: [
+                  {
+                    description:
+                      "System-generated key for a deployed process definition.",
+                    format: "ProcessDefinitionKey",
+                    example: "2251799813686749",
+                    type: "string",
+                    allOf: [
+                      {
+                        description:
+                          "Zeebe Engine resource key (Java long serialized as string)",
+                        type: "string",
+                        title: "LongKey",
+                      },
+                    ],
+                    title: "ProcessDefinitionKey",
+                  },
+                ],
+                description: "The key of the process definition.",
+              },
+              processDefinitionVersion: {
+                type: "integer",
+                description: "The version of the process definition.",
+                format: "int32",
+              },
+              tenantId: {
+                example: "customer-service",
+                description: "The unique identifier of the tenant.",
+                format: "TenantId",
+                type: "string",
+                title: "TenantId",
+              },
+              assignee: {
+                nullable: true,
+                description:
+                  "The assignee of the user task. While the task is in the `CREATING` state, the assignee from the process model is not set yet.\n",
+                type: "string",
+              },
+              candidateGroups: {
+                type: "array",
+                description: "The candidate groups for this user task.",
+                items: { type: "string" },
+              },
+              candidateUsers: {
+                type: "array",
+                description: "The candidate users for this user task.",
+                items: { type: "string" },
+              },
+              dueDate: {
+                description: "The due date of the user task.",
+                nullable: true,
+                type: "string",
+                format: "date-time",
+              },
+              followUpDate: {
+                description: "The follow-up date of the user task.",
+                nullable: true,
+                type: "string",
+                format: "date-time",
+              },
+              formKey: {
+                description: "The key of the form.",
+                nullable: true,
+                allOf: [
+                  {
+                    description: "System-generated key for a deployed form.",
+                    format: "FormKey",
+                    example: "2251799813684365",
+                    type: "string",
+                    allOf: [
+                      {
+                        description:
+                          "Zeebe Engine resource key (Java long serialized as string)",
+                        type: "string",
+                        title: "LongKey",
+                      },
+                    ],
+                    title: "FormKey",
+                  },
+                ],
+              },
+              externalFormReference: {
+                description: "The external form reference.",
+                nullable: true,
+                type: "string",
+              },
+              customHeaders: {
+                type: "object",
+                description: "Custom headers for the user task.",
+                additionalProperties: { type: "string" },
+              },
+              priority: {
+                type: "integer",
+                description:
+                  "The priority of the user task. The higher the value the higher the priority.",
+                minimum: 0,
+                maximum: 100,
+              },
+              tags: {
+                description:
+                  "List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.",
+                type: "array",
+                format: "string<Tag>[]",
+                example: ["high-touch", "remediation"],
+                items: {
+                  description:
+                    "A tag. Needs to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.",
+                  example: "business_key:1234",
+                  format: "Tag",
+                  type: "string",
+                  title: "Tag",
+                },
+                uniqueItems: true,
+                maxItems: 10,
+                title: "TagSet",
+              },
+              businessId: {
+                description:
+                  "The business ID of the owning process instance, inherited when the user task was\ncreated. This is `null` for user tasks whose owning process instance has no business ID.\n",
+                nullable: true,
+                allOf: [
+                  {
+                    description:
+                      "An optional, user-defined string identifier that identifies the process instance\nwithin the scope of a process definition (scoped by tenant). If provided and uniqueness\nenforcement is enabled, the engine will reject creation if another root process instance\nwith the same business id is already active for the same process definition.\nNote that any active child process instances with the same business id are not taken into account.\n",
+                    format: "BusinessId",
+                    type: "string",
+                    example: "order-12345",
+                    title: "BusinessId",
+                  },
+                ],
+              },
+              displayName: {
+                description:
+                  "The display name of the user task, evaluated from the model when the user task was\ncreated. This is `null` when the model defines no display name or when its evaluation\nfails. An empty or failed evaluation leaves the field empty.\n",
+                nullable: true,
+                type: "string",
+                maxLength: 256,
+              },
+              creationDate: {
+                type: "string",
+                description: "The creation date of the user task.",
+                format: "date-time",
+              },
+              variables: {
+                description:
+                  "The variables visible to the user task, as a JSON object of name and value. If a name exists in several scopes, the value of the innermost scope is returned. Values are never truncated.\n",
+                type: "object",
+                additionalProperties: true,
+              },
+            },
+            title: "UserTaskLookupResult",
+          },
+        },
+      },
+    },
+    "400": {
+      description: "The provided data is not valid.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "403": {
+      description: "Forbidden. The request is not allowed.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "404": {
+      description:
+        "No active user task with the given key is visible to the caller: the task doesn't exist, was already completed or canceled, or belongs to a tenant the caller isn't assigned to.\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "409": {
+      description:
+        "The user task can't be looked up because its process instance is banned: it hit an unrecoverable error and can only be canceled. More details are provided in the response body.\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "503": {
+      description:
+        "The service is currently unavailable. This may happen only on some requests where the system creates backpressure to prevent the server's compute resources from being exhausted, avoiding more severe failures. In this case, the title of the error object contains `RESOURCE_EXHAUSTED`. Clients are recommended to eventually retry those requests after a backoff period. You can learn more about the backpressure mechanism here: https://docs.camunda.io/docs/components/zeebe/technical-concepts/internal-processing/#handling-backpressure .\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>
