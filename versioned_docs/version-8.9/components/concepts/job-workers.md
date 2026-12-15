@@ -25,7 +25,7 @@ Job worker types are subject to backend-dependent length limits: up to **32,768 
 - **Variables**: The contextual/business data of the process instance required by the worker to do its work.
 - **Tags**: Immutable labels copied from the process instance at job creation. This is great for providing additional metadata (e.g., `reference:1234`, `team:accounting`, `trace-id:3004`). See [tags](#tags) and [process instance creation tags](/components/concepts/process-instance-creation.md#tags).
 
-## Requesting jobs
+## Request jobs
 
 Job workers request jobs of a certain type on a regular interval (i.e. polling). This interval and the number of jobs requested are configurable in the [Zeebe client](/apis-tools/working-with-apis-tools.md).
 
@@ -73,6 +73,20 @@ The job worker's own timeout for the request must be longer than the long poll. 
 Leave a few seconds of room. The gateway starts the long poll only after it checks all partitions once. When the long poll ends, the response still needs a few milliseconds plus the network round trip.
 
 If polls still never return with a correct timeout, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
+
+#### Understand the cost of idle job workers
+
+Workers that poll a job type with no available jobs still send requests. Each idle worker sends about one request per long-polling timeout, and the gateway tries every partition for each new request. One request therefore becomes one activation command per partition on the brokers, and each command writes two records to the log.
+
+On a cluster with spare capacity, idle workers had no measurable effect on throughput in our tests, but they still cost CPU and log records, and each activation command is processed in sequence with the other commands on its partition. The cost grows with more idle workers, more partitions, and shorter long-polling timeouts. Workers that share a job type still each send their own requests, so sharing a type doesn't reduce the request cost. gRPC long polling is cheaper than REST, and [job streaming](#job-streaming) removes most of the overhead.
+
+The gateway also re-probes the partitions for each waiting job type at most once per probe interval (`camunda.api.long-polling.probe-timeout`, default 10 seconds). Raising the long-polling timeout above the probe interval therefore saves little when few workers poll a job type.
+
+In [a Camunda 8.7 load test](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load), REST long polling also added latency and dropped requests, and a small gateway ran out of memory with many idle REST long pollers. Other versions weren't measured.
+
+Streaming workers still poll to backfill, since polling is the only way to serve jobs created before the stream existed and jobs returned to the broker. While these polls return no jobs, the Java client backs them off, up to about one minute by default, so idle streaming workers send few requests.
+
+See [how job streaming and polling deliver jobs](#how-job-streaming-and-polling-deliver-jobs) for the delivery paths, the [job activation path](/components/best-practices/architecture/data-flow.md#job-activation-path) for diagrams, and [idle job workers and job polling load](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load) for measurements.
 
 ### Job queuing
 
