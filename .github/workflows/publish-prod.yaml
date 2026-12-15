@@ -9,44 +9,6 @@ permissions:
   id-token: write
 
 jobs:
-  publish:
-    runs-on: gcp-core-16-release
-    container: node:24
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Dependencies
-        run: npm ci
-      - name: Build
-        run: npm run build
-        env:
-          NODE_OPTIONS: --max_old_space_size=8192
-          DOCS_SITE_URL: https://unsupported.docs.camunda.io
-          DOCS_SITE_BASE_URL: /8.6/
-      - name: Import Secrets
-        id: secrets
-        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
-        with:
-          url: ${{ secrets.VAULT_ADDR }}
-          method: jwt
-          role: ${{ secrets.VAULT_JWT_ROLE }}
-          path: ${{ secrets.VAULT_JWT_PATH }}
-          jwtGithubAudience: ${{ secrets.VAULT_JWT_AUDIENCE }}
-          exportEnv: false
-          secrets: |
-            secret/data/products/camunda-docs/ci/publish PROD_UNSUPPORTED_PATH;
-            secret/data/products/camunda-docs/ci/publish HOST;
-            secret/data/products/camunda-docs/ci/publish USER;
-            secret/data/products/camunda-docs/ci/publish PRIVATE_KEY;
-      - name: Publish
-        timeout-minutes: 30
-        uses: ./.github/actions/rsync-publish
-        with:
-          remote_path: ${{ steps.secrets.outputs.PROD_UNSUPPORTED_PATH }}/8.6
-          remote_host: ${{ steps.secrets.outputs.HOST }}
-          remote_user: ${{ steps.secrets.outputs.USER }}
-          remote_key: ${{ steps.secrets.outputs.PRIVATE_KEY }}
-  # Temporarily publish to the old server and new server in parallel. Once we're satisfied everything is working properly,
-  # we can remove the old server deployment job.
   publish-aws:
     runs-on: gcp-core-16-release
     container: node:24
