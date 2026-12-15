@@ -59,7 +59,7 @@ A [job](/reference/glossary.md#job) is a unit of work, such as a service task, t
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 160}}}%%
 flowchart LR
-    W["Polling workers<br/>(including idle ones)"] -- "ActivateJobs,<br/>about one per worker<br/>per long poll timeout" --> G["Gateway"]
+    W["Polling workers<br/>(including idle ones)"] -- "ActivateJobs,<br/>about one per worker<br/>per long-polling timeout" --> G["Gateway"]
     G -- "JOB_BATCH ACTIVATE" --> P1["Partition 1"]
     G -- "JOB_BATCH ACTIVATE" --> P2["Partition 2"]
     G -- "JOB_BATCH ACTIVATE" --> P3["Partition 3"]

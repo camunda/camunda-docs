@@ -65,15 +65,13 @@ If polls still never return with a correct timeout, see [detect stuck job worker
 
 #### Understand the cost of idle job workers
 
-Workers that poll for a job type without work still send requests. Each idle worker sends about one request per long poll timeout, and the gateway tries every partition for each new request. One request therefore becomes one activation command per partition on the brokers, and each command writes two records to the log.
+Workers that poll for a job type without work still send requests. Each idle worker sends about one request per long-polling timeout, and the gateway tries every partition for each new request. One request therefore becomes one activation command per partition on the brokers, and each command writes two records to the log.
 
-On a cluster with spare capacity, idle workers don't reduce throughput, but they cost CPU and log records. The cost grows with the number of idle workers, the number of partitions, and shorter long poll timeouts. Workers that share a job type still each send their own requests, so sharing a type doesn't reduce the request cost. gRPC long polling is cheaper than REST, and [job streaming](#job-streaming) reduces the overhead, though less than in later versions.
+On a cluster with spare capacity, idle workers had no measurable effect on throughput in our tests, but they still cost CPU and log records, and each activation command is processed in sequence with the other commands on its partition. The cost grows with the number of idle workers, the number of partitions, and shorter long-polling timeouts. Workers that share a job type still each send their own requests, so sharing a type doesn't reduce the request cost. gRPC long polling is cheaper than REST, and [job streaming](#job-streaming) reduces the overhead, though less than in later versions.
 
-The gateway also re-probes the partitions for each waiting job type at most every probe interval (`camunda.api.long-polling.probe-timeout`, default 10 seconds). Raising the long poll timeout above the probe interval therefore saves little when few workers poll a job type.
+The gateway also re-probes the partitions for each waiting job type at most every probe interval (`camunda.api.long-polling.probe-timeout`, default 10 seconds). Raising the long-polling timeout above the probe interval therefore saves little when few workers poll a job type.
 
 In [a Camunda 8.7 load test](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load), REST long polling also added latency and dropped requests, and a small gateway ran out of memory with many idle REST long pollers. Other versions weren't measured.
-
-Workers that receive an occasional job may cost more than fully idle ones, which we haven't measured. When a partition creates a job, the gateway wakes the next waiting request and tries the partitions again, and the worker then opens a new long poll.
 
 Streaming workers still poll to backfill. Polling is the only path that serves jobs created before the stream existed and jobs returned to the broker. The Java client backs off these polls, up to about five seconds by default, while they return no jobs. Because this backoff is short, an idle streaming worker with the default 10-second long poll still sends about one request every 15 seconds, compared with about one every 10 seconds when polling. Later versions back off for longer.
 
