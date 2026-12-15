@@ -48,7 +48,7 @@ Authenticate with a reusable Notion credential or with an access token on the ta
 
 #### Resolve secrets from Azure Key Vault
 
-<!-- https://github.com/camunda/camunda/issues/67748, https://github.com/camunda/camunda/issues/67204 -->
+Issues: https://github.com/camunda/camunda/issues/67748, https://github.com/camunda/camunda/issues/67204
 
 <div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
 
