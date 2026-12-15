@@ -112,16 +112,6 @@
   line-height: 1.45;
 }
 
-.tag {
-  align-self: flex-start;
-  margin-top: 0.4rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  background: var(--ifm-color-emphasis-100);
-  color: var(--ifm-color-emphasis-700);
-  font-size: 0.75rem;
-}
-
 .empty {
   padding: 2rem 0;
   text-align: center;

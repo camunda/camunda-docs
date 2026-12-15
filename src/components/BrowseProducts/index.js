@@ -26,9 +26,6 @@ function ProductCard({ product }) {
     >
       <h3 className={styles.cardTitle}>{product.title}</h3>
       <p className={styles.cardText}>{product.description}</p>
-      <span className={styles.tag} title={`Category: ${product.category}`}>
-        {product.category}
-      </span>
     </Link>
   );
 }

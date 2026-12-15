@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import Layout from "@theme/Layout";
 import Link from "@docusaurus/Link";
@@ -9,6 +9,8 @@ import BrowseProducts from "../components/BrowseProducts";
 import WhatsNewVersion from "../components/WhatsNewVersion";
 import ReleasesAndNotices from "../components/ReleasesAndNotices";
 import PromoBanner from "../components/PromoBanner";
+import { AGENT_PROMPT } from "../components/BuildWithCamundaOnboarding/CopyPromptButton";
+import AgentIcons from "../components/BuildWithCamundaOnboarding/AgentIcons";
 import heroBg from "../../static/img/home-hero-bg.webp";
 
 // Badges under the search bar. Each goes to a docs page.
@@ -224,12 +226,177 @@ function HeroActions() {
         className={clsx(heroStyles.button, heroStyles.ghost)}
         to={buildUrl}
         title="Open the Build with Camunda page"
-        aria-label="Start building with Camunda: open the Build with Camunda page"
+        aria-label="Start building: open the Build with Camunda page"
       >
         <TerminalIcon />
-        Start building with Camunda
+        Start building
       </Link>
     </div>
+  );
+}
+
+function LegalNote({ children }) {
+  return (
+    <p className={heroStyles.legal}>
+      {children}
+      By downloading our self-managed packages, you agree to our{" "}
+      <a
+        href="https://legal.camunda.com/privacy-and-data-protection#product-privacy-policy"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Privacy Policy
+      </a>{" "}
+      and{" "}
+      <a
+        href="https://legal.camunda.com/licensing-and-other-legal-terms#self-managed-non-production-terms"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Terms of Use
+      </a>
+      .
+    </p>
+  );
+}
+
+function AgentPrompt() {
+  const [state, setState] = useState("idle");
+  const timer = useRef();
+  const dialog = useRef(null);
+  const [text, setText] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const fileUrl = useBaseUrl("build-with-camunda/prompt.md");
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Opens a dialog with the full prompt.md the assistant reads. The file is
+  // loaded when the dialog first opens, so it is always the live file.
+  const openInstructions = async () => {
+    dialog.current?.showModal();
+    if (text !== null) return;
+    try {
+      const res = await fetch(fileUrl);
+      if (!res.ok) throw new Error(res.statusText);
+      setText(await res.text());
+      setFailed(false);
+    } catch (e) {
+      setFailed(true);
+    }
+  };
+
+  const copy = () => {
+    Promise.resolve()
+      .then(() => navigator.clipboard.writeText(AGENT_PROMPT))
+      .then(
+        () => {
+          setState("copied");
+          window.dataLayer?.push({
+            event: "copy_command",
+            terminal_title: "Agent prompt",
+            command: "agent-prompt",
+          });
+        },
+        () => setState("failed")
+      )
+      .then(() => {
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setState("idle"), 2500);
+      });
+  };
+
+  return (
+    <>
+      <div className={heroStyles.agentPill}>
+        <span className={heroStyles.agentLabel}>Are you an agent?</span>
+        <span className={heroStyles.agentSep} aria-hidden="true">
+          →
+        </span>
+        <span className={heroStyles.agentCta}>
+          Run Camunda locally with this prompt
+        </span>
+        <button
+          type="button"
+          className={heroStyles.agentCode}
+          onClick={copy}
+          aria-label="Copy the setup prompt for your AI coding assistant"
+        >
+          <AgentIcons className={heroStyles.agentIcons} />
+          <span className={heroStyles.agentCodeText}>{AGENT_PROMPT}</span>
+          <span className={heroStyles.agentTip} aria-hidden="true">
+            {AGENT_PROMPT}
+          </span>
+          <span className={heroStyles.agentCopy}>
+            {state === "copied" ? "Copied!" : "Copy prompt"}
+          </span>
+        </button>
+        <dialog
+          ref={dialog}
+          className={heroStyles.dialog}
+          aria-labelledby="home-instructions-title"
+          onClick={(e) => {
+            // A click on the backdrop lands on the dialog element itself.
+            if (e.target === dialog.current) dialog.current.close();
+          }}
+        >
+          <div className={heroStyles.dialogHead}>
+            <h2 id="home-instructions-title">What your assistant reads</h2>
+            <button
+              className={heroStyles.dialogClose}
+              type="button"
+              aria-label="Close"
+              onClick={() => dialog.current?.close()}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+          <p className={heroStyles.dialogText}>
+            Copy the prompt into your AI coding assistant so it can install and
+            run Camunda for you. These are the instructions in the file the
+            prompt points to. Your assistant tells you what it is doing and asks
+            before installing anything.{" "}
+            <a href={fileUrl} target="_blank" rel="noopener noreferrer">
+              Open the file
+            </a>
+            .
+          </p>
+          <LegalNote />
+          <pre className={heroStyles.dialogBody} tabIndex={0}>
+            <code>
+              {failed
+                ? "The instructions could not be loaded. Use the Open the file link instead."
+                : (text ?? "Loading…")}
+            </code>
+          </pre>
+        </dialog>
+        <span role="status" className={heroStyles.srOnly}>
+          {state === "copied" && "Prompt copied to clipboard"}
+          {state === "failed" && "Copy failed. Copy the prompt manually."}
+        </span>
+      </div>
+      <LegalNote>
+        <button
+          type="button"
+          className={heroStyles.agentLink}
+          onClick={openInstructions}
+        >
+          View the prompt.md instructions
+        </button>
+        {". "}
+      </LegalNote>
+    </>
   );
 }
 
@@ -263,6 +430,11 @@ function Home() {
         </div>
       </header>
       <main>
+        <section className={heroStyles.agentSection} aria-label="For AI agents">
+          <div className="container">
+            <AgentPrompt />
+          </div>
+        </section>
         <BrowseProducts />
         <WhatsNewVersion />
         <ReleasesAndNotices />

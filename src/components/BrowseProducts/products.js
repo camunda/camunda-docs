@@ -47,14 +47,14 @@ export const PRODUCTS = [
     description: "Model executable processes in the BPMN standard notation.",
     category: "Build and model",
     deploy: "both",
-    to: "/docs/components/modeler/bpmn/modeler-bpmn/",
+    to: "/docs/components/modeler/bpmn/",
   },
   {
     title: "DMN",
     description: "Model business decisions with decision tables and DRDs.",
     category: "Build and model",
     deploy: "both",
-    to: "/docs/components/modeler/dmn/desktop-modeler-dmn/",
+    to: "/docs/components/modeler/dmn/",
   },
   {
     title: "Glossary",

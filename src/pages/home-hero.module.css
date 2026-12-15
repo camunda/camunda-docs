@@ -1,7 +1,8 @@
 /* Homepage hero: pixel-grid background with two cards (Ask AI, Start building).
    Colors mirror the landing hero tokens (src/components/LandingHero) and the
    neutral design system palette. */
-.hero {
+.hero,
+.agentSection {
   --hh-glow: #7d7dff;
   --hh-glow-soft: #c4c4ff;
   --hh-glow-warm: #ffcdb3;
@@ -28,7 +29,8 @@
   color: var(--hh-fg);
 }
 
-:global([data-theme="dark"]) .hero {
+:global([data-theme="dark"]) .hero,
+:global([data-theme="dark"]) .agentSection {
   --hh-glow: #4a4ad8;
   --hh-glow-soft: #23234f;
   --hh-glow-warm: #5a3220;
@@ -109,7 +111,7 @@
 }
 
 .title {
-  margin: 0 auto 1rem;
+  margin: 0 auto 1.25rem;
   text-wrap: balance;
   padding: 0;
   border: 0;
@@ -123,7 +125,7 @@
 .subtitle {
   margin: 0 auto;
   text-wrap: balance;
-  font-size: 1.125rem;
+  font-size: 1.3125rem;
   line-height: 1.5;
   color: var(--hh-fg);
 }
@@ -295,9 +297,9 @@
 .searchWrap {
   display: flex;
   flex-direction: column;
-  gap: calc(1.75rem - 10px);
+  gap: 1rem;
   max-width: 920px;
-  margin: 2.5rem auto 0;
+  margin: 3.5rem auto 0;
 }
 
 .heroField {
@@ -358,7 +360,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem 1.75rem;
-  margin-top: calc(3.5rem + 10px);
+  margin-top: 5rem;
 }
 
 .heroActions .button {
@@ -446,4 +448,305 @@
 
 .heroActions .ghost:hover {
   background: rgba(255, 255, 255, 0.14);
+}
+
+/* "Are you an agent?" pill under the buttons. Clicking the code chip copies
+   the setup prompt. */
+.agentPill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2.5rem auto 0;
+  padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+  border: 1px solid var(--hh-card-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--hh-card-bg) 70%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: 0.95rem;
+}
+
+.agentLabel {
+  color: var(--hh-muted);
+}
+
+.agentSep {
+  color: var(--hh-muted);
+}
+
+.agentCta {
+  font-weight: 500;
+  color: var(--hh-heading);
+}
+
+.agentCode {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 340px;
+  min-width: 0;
+  padding: 0.35rem 0.5rem 0.35rem 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--hh-soft);
+  color: var(--hh-heading);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.agentCode:hover {
+  background: color-mix(in srgb, var(--hh-soft) 80%, var(--hh-heading));
+}
+
+.agentCode:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+.agentCodeText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agentCopy {
+  flex: none;
+  padding: 0.15rem 0.6rem;
+  border-radius: 6px;
+  background: var(--hh-card-bg);
+  font-family: inherit;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .agentPill {
+    padding: 0.75rem;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Dialog showing prompt.md. It is in the top layer but still inherits the
+   hero's color variables from its place in the page. */
+.dialog {
+  white-space: normal;
+  width: min(760px, calc(100vw - 2rem));
+  max-height: calc(100vh - 4rem);
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--hh-card-bg);
+  color: var(--hh-fg);
+  border: 1px solid var(--hh-card-line);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.45);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dialog::backdrop {
+  background: rgba(10, 10, 10, 0.55);
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dialogHead h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--hh-heading);
+}
+
+.dialogClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--hh-muted);
+  cursor: pointer;
+}
+
+.dialogClose:hover {
+  background: var(--hh-soft);
+  color: var(--hh-heading);
+}
+
+.dialogClose:focus-visible,
+.dialogBody:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+.dialogText {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--hh-muted);
+}
+
+.dialogText a {
+  color: var(--hh-heading);
+  text-decoration: underline;
+}
+
+.dialogBody {
+  margin: 0;
+  min-height: 0;
+  padding: 0.9rem 1rem;
+  overflow: auto;
+  background: var(--hh-soft);
+  border: 1px solid var(--hh-card-line);
+  border-radius: 8px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--hh-heading);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dialogBody code {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+
+/* "View prompt.md": a text button at the end of the agent pill. */
+.agentLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hh-heading);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.agentLink:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+/* Legal note in the prompt.md dialog. */
+.legal {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--hh-muted);
+}
+
+.legal a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.legal a:hover {
+  color: var(--hh-heading);
+}
+
+/* Legal note under the agent pill: centered and narrow. */
+.agentPill + .legal {
+  max-width: none;
+  margin: 1rem auto 0;
+  text-align: center;
+}
+
+/* Strip between the hero and "Browse documentation" holding the agent pill. */
+.agentSection {
+  padding: 2.5rem 0 3.5rem;
+  background: var(--hh-page);
+  color: var(--hh-fg);
+}
+
+.agentSection .agentPill {
+  margin-top: 0;
+}
+
+/* Assistant logos at the start of the prompt chip. */
+.agentIcons {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.agentIcons svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* On wider screens keep the agent pill and its note on one line each. */
+@media (min-width: 701px) {
+  .agentPill {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .agentPill + .legal {
+    white-space: nowrap;
+  }
+}
+
+/* The strip must not clip the full-prompt tooltip. */
+.agentSection {
+  overflow: visible;
+}
+
+/* Full prompt, shown on hover or focus because the chip text is cut off. */
+.agentTip {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 10;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 2rem));
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--hh-card-line);
+  border-radius: 8px;
+  background: var(--hh-card-bg);
+  box-shadow: var(--hh-card-shadow);
+  color: var(--hh-fg);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease;
+}
+
+.agentCode:hover .agentTip,
+.agentCode:focus-visible .agentTip {
+  opacity: 1;
+  visibility: visible;
 }
