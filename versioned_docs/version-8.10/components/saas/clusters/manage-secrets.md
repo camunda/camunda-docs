@@ -48,7 +48,7 @@ A secret in a FEEL context:
 = { myHeader: camunda.secrets.MY_API_KEY }
 ```
 
-For more details on where secrets are supported, see [Using `camunda.secrets.*` references](/components/connectors/use-connectors/index.md#using-camundasecrets-references). For how to rewrite existing references, see [Rewrite secret references](/components/connectors/use-connectors/migrate-secrets.md#rewrite-secret-references).
+For more details on where secrets are supported, see [using `camunda.secrets.*` references](/components/connectors/use-connectors/index.md#using-camundasecrets-references). To learn how to update existing references, see [rewrite secret references](/components/connectors/use-connectors/migrate-secrets.md#rewrite-secret-references).
 
 To reuse a complete set of authentication and connection settings, rather than a single value, see [credentials](/components/hub/organization/credentials/index.md). A credential's sensitive fields reference secrets you create here.
 
@@ -68,15 +68,15 @@ A key referenced as `camunda.secrets.<key>` can contain only ASCII letters, digi
 
 ## Use legacy secret references
 
-Existing models can keep using the [legacy secret reference](/reference/glossary.md#secret-reference-legacy) `{{secrets.<key>}}`. It remains fully supported, so you can [migrate](/components/connectors/use-connectors/migrate-secrets.md#migrate-in-saas) at your own pace.
+Existing models can keep using the [legacy secret reference](/reference/glossary.md#secret-reference-legacy) `{{secrets.<key>}}`. The legacy syntax remains fully supported, so you can [migrate to the new syntax](/components/connectors/use-connectors/migrate-secrets.md#migrate-in-saas) at your own pace.
 
-Example for a plain text field (for example, an authorization header value):
+In a plain text field, such as an authorization header value, use the placeholder directly:
 
 ```txt
 Bearer {{secrets.MY_API_KEY}}
 ```
 
-Example for a FEEL expression (note the double quotes around the placeholder):
+In a FEEL expression, wrap the placeholder in double quotes:
 
 ```feel
 = { myHeader: "{{secrets.MY_API_KEY}}" }
