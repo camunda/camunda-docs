@@ -142,11 +142,11 @@ Once connected successfully, your project will display a **Sync with GitLab** bu
 
 <h3> Register an App in Microsoft Entra </h3>
 
-:::note
-Web Modeler SaaS supports authenticating against `Microsoft Entra ID (global service)`. Other [national clouds](https://learn.microsoft.com/en-us/entra/identity-platform/authentication-national-cloud#microsoft-entra-authentication-endpoints) can be used in Self-Managed by setting the environment variable `CAMUNDA_MODELER_GITSYNC_AZURE_AUTHORITY_BASE_PATH`.
-:::
+Git Sync supports Azure DevOps Services. It does not support Azure DevOps Server (on-premises) or personal access token (PAT) authentication for Azure.
 
-Web Modeler requires an application to be registered with Microsoft Entra ID to sync changes with your Azure repository.
+Web Modeler requires a Microsoft Entra ID application with a client certificate. Web Modeler SaaS uses the global Microsoft Entra ID service.
+In Self-Managed, set `CAMUNDA_MODELER_GITSYNC_AZURE_AUTHORITY_BASE_PATH` to use a [Microsoft Entra ID national cloud endpoint](https://learn.microsoft.com/en-us/entra/identity-platform/authentication-national-cloud#microsoft-entra-authentication-endpoints).
+This setting changes the authentication endpoint, not the authentication method.
 
 1. Follow the [Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) documentation to register an application. Be sure to save your `Application (client) ID` and `Directory (tenant) ID`.
 
@@ -165,10 +165,6 @@ Ensure the following:
 - _Azure DevOps Groups_ is set to `Project Contributors`.
 
 <h3> Configure Azure in Web Modeler </h3>
-
-:::note
-When using Web Modeler Self-Managed with a self-hosted Azure DevOps Server instance, ensure the environment variable `CAMUNDA_MODELER_GITSYNC_AZURE_BASEURL` is set to the API URL of your self-hosted Azure DevOps Server instance.
-:::
 
 1. Within Web Modeler, navigate to the process application you would like to connect to Azure, and select **Connect repository**.
 

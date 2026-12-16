@@ -1,5 +1,51 @@
 [
   {
+    "trainName": "8.8+gen50",
+    "releaseDate": "2026-12-15",
+    "trainStartDate": "2026-12-15",
+    "version": {
+      "saas": "8.8+gen50",
+      "helm": "8.8-13.14.11",
+      "label": null,
+      "components": [
+        {
+          "name": "Camunda Platform (Helm)",
+          "version": "13.14.11",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda-platform-helm/releases/tag/camunda-platform-8.8-13.14.11"
+            }
+          ]
+        },
+        {
+          "name": "Orchestration Cluster",
+          "version": "8.8.50",
+          "links": [
+            {
+              "label": "GitHub changelog",
+              "url": "https://github.com/camunda/camunda/releases/tag/8.8.50"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/camunda/tags?name=8.8.50"
+            }
+          ]
+        },
+        {
+          "name": "Optimize",
+          "version": "8.8.50",
+          "links": [
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/camunda/optimize/tags?name=8.8.50"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     "trainName": "8.11.0-alpha2",
     "releaseDate": "2026-12-08",
     "version": {
