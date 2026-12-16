@@ -22,7 +22,6 @@
     "prettier": "prettier",
     "prepare": "husky",
     "personas:validate": "node personas/validate.js",
-    "personas:sync": "node personas/sections.js",
     "test": "jest",
     "test:regression": "playwright test spec/",
     "test:watch": "jest --watch",

@@ -11,27 +11,7 @@ target-personas:
 
 Use this page to choose the Docker Compose file that matches your local setup, find component URLs, and review authentication defaults.
 
-<!-- personas:start (generated from target-personas; run npm run personas:sync) -->
-
-<div className="personas-box">
-
-:::info Who this page is for
-This page is written for readers with working experience in:
-
-- **Linux and shell**
-  Comfortable working in a Unix-like terminal and running shell scripts.
-- **Docker**
-  Runs containers locally and understands images, volumes, and ports.
-- **Docker Compose**
-  Runs multi-container local environments with Compose files.
-- **OIDC and identity providers**
-  Integrates applications with an OpenID Connect identity provider.
-
-:::
-
-</div>
-
-<!-- personas:end -->
+<TargetPersonas />
 
 ## Choose a Docker Compose configuration
 

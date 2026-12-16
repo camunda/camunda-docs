@@ -16,27 +16,7 @@ import TabItem from "@theme/TabItem";
 
 Camunda 8 Run supports multiple [secondary storage](/reference/glossary.md#secondary-storage) options. **H2 is the default secondary storage** for lightweight Camunda 8 Run setups and quickstarts. If you need full-text indexing, search, or advanced analytics, use an external Elasticsearch instance.
 
-<!-- personas:start (generated from target-personas; run npm run personas:sync) -->
-
-<div className="personas-box">
-
-:::info Who this page is for
-This page is written for readers with working experience in:
-
-- **Linux and shell**
-  Comfortable working in a Unix-like terminal and running shell scripts.
-- **Java and JVM operations**
-  Can run and tune Java applications, without being a Java developer.
-- **Relational databases**
-  Administers a relational database that backs an application.
-- **Elasticsearch and OpenSearch**
-  Operates an Elasticsearch or OpenSearch cluster.
-
-:::
-
-</div>
-
-<!-- personas:end -->
+<TargetPersonas />
 
 ## Configure or switch secondary storage (H2 or Elasticsearch)
 

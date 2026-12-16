@@ -14,31 +14,7 @@ target-personas:
 
 This procedure removes a lost region from a [dual-region ECS Fargate deployment](./aws-ecs-dual-region.md) and adds it back once it recovers. It uses the [`failover.sh`](https://github.com/camunda/camunda-deployment-references/blob/main/aws/containers/ecs-dual-region-fargate/procedure/failover.sh) and [`failback.sh`](https://github.com/camunda/camunda-deployment-references/blob/main/aws/containers/ecs-dual-region-fargate/procedure/failback.sh) scripts from the reference repository. Failover is manual. No automated, health-check-driven failover is included.
 
-<!-- personas:start (generated from target-personas; run npm run personas:sync) -->
-
-<div className="personas-box">
-
-:::info Who this page is for
-This page is written for readers with working experience in:
-
-- **Linux and shell**
-  Comfortable working in a Unix-like terminal and running shell scripts.
-- **Terraform**
-  Provisions infrastructure with Terraform.
-- **AWS fundamentals**
-  Works in an AWS account with IAM, networking, and the CLI.
-- **Amazon ECS and Fargate**
-  Runs containerized services on Amazon ECS.
-- **Amazon RDS and Aurora PostgreSQL**
-  Provisions and connects to managed PostgreSQL on AWS.
-- **Camunda 8 architecture**
-  Understands Camunda 8 components and how a cluster fits together.
-
-:::
-
-</div>
-
-<!-- personas:end -->
+<TargetPersonas />
 
 ## Zones API operations the scripts run
 

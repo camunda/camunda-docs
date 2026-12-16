@@ -15,23 +15,7 @@ import {C8Run} from "@site/src/components/CamundaDistributions";
 
 Use this page to install Camunda 8 Run locally, start it on macOS, Linux, or Windows, and shut it down cleanly.
 
-<!-- personas:start (generated from target-personas; run npm run personas:sync) -->
-
-<div className="personas-box">
-
-:::info Who this page is for
-This page is written for readers with working experience in:
-
-- **Linux and shell**
-  Comfortable working in a Unix-like terminal and running shell scripts.
-- **Java and JVM operations**
-  Can run and tune Java applications, without being a Java developer.
-
-:::
-
-</div>
-
-<!-- personas:end -->
+<TargetPersonas />
 
 ## Prerequisites
 
