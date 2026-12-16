@@ -61,6 +61,25 @@ function minorVersion({ saas, helm, trainName }) {
   return match ? match[1] : saas || helm || trainName;
 }
 
+// Hides the right-hand and mobile table of contents entries for months and
+// dates that the filter removed, so the TOC matches the visible page. The TOC
+// is built from the page front matter, so it is filtered in the DOM.
+function setHidden(el, hidden) {
+  el.hidden = hidden;
+  el.style.display = hidden ? "none" : "";
+}
+
+function syncToc(hiddenIds) {
+  document
+    .querySelectorAll('.table-of-contents a[href^="#"]')
+    .forEach((link) => {
+      const item = link.closest("li");
+      if (!item) return;
+      const id = decodeURIComponent(link.getAttribute("href").slice(1));
+      setHidden(item, hiddenIds.has(id));
+    });
+}
+
 function VersionContent({ version }) {
   return (
     <>
@@ -267,7 +286,8 @@ function MonthGroup({ month, monthReleases, isLatest }) {
 }
 
 export default function ReleaseVersions() {
-  const [filterVersion, setFilterVersion] = React.useState("all");
+  const [filterVersion, setFilterVersion] = React.useState(null);
+  const hiddenIdsRef = React.useRef(new Set());
 
   const allVersions = [
     ...new Set(releases.flatMap((r) => r.versions.map((v) => minorVersion(v)))),
@@ -275,14 +295,17 @@ export default function ReleaseVersions() {
 
   const groups = [];
   const seen = new Map();
+  const hiddenIds = new Set();
 
   for (const release of releases) {
-    const filteredVersions =
-      filterVersion === "all"
-        ? release.versions
-        : release.versions.filter((v) => minorVersion(v) === filterVersion);
+    const filteredVersions = filterVersion
+      ? release.versions.filter((v) => minorVersion(v) === filterVersion)
+      : release.versions;
 
-    if (filteredVersions.length === 0) continue;
+    if (filteredVersions.length === 0) {
+      hiddenIds.add(release.date);
+      continue;
+    }
 
     const key = monthKey(release.date);
     if (!seen.has(key)) {
@@ -295,26 +318,65 @@ export default function ReleaseVersions() {
     }
     seen.get(key).push({ ...release, versions: filteredVersions });
   }
+  for (const release of releases) {
+    const key = monthKey(release.date);
+    if (!seen.has(key)) hiddenIds.add(monthId(release.date));
+  }
+
+  // Reapply after every render, and when the mobile TOC or a route change
+  // re-renders its entries.
+  hiddenIdsRef.current = hiddenIds;
+  React.useEffect(() => {
+    syncToc(hiddenIds);
+  });
+  React.useEffect(() => {
+    let frame = null;
+    const observer = new MutationObserver(() => {
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        syncToc(hiddenIdsRef.current);
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      if (frame !== null) cancelAnimationFrame(frame);
+      syncToc(new Set());
+    };
+  }, []);
 
   return (
     <>
       <div className={styles.controls}>
-        <label htmlFor="version-filter" className={styles.label}>
-          Filter by version:
-        </label>
-        <select
-          id="version-filter"
-          className={styles.filterSelect}
-          value={filterVersion}
-          onChange={(e) => setFilterVersion(e.target.value)}
+        <div
+          className={styles.chips}
+          role="toolbar"
+          aria-label="Filter releases by version"
         >
-          <option value="all">All versions</option>
           {allVersions.map((v) => (
-            <option key={v} value={v}>
+            <button
+              key={v}
+              type="button"
+              className={`${styles.chip} ${
+                filterVersion === v ? styles.chipActive : ""
+              }`}
+              aria-pressed={filterVersion === v}
+              onClick={() => setFilterVersion(filterVersion === v ? null : v)}
+            >
               {v}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
+        {filterVersion && (
+          <button
+            type="button"
+            className={styles.clear}
+            onClick={() => setFilterVersion(null)}
+          >
+            Clear filter
+          </button>
+        )}
       </div>
       {groups.map(({ key, label, releases: monthReleases }, i) => (
         <MonthGroup

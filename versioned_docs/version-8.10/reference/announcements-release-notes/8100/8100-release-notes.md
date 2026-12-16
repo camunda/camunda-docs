@@ -1634,7 +1634,7 @@ Camunda 8.10 adds first-class support for asynchronously replicated relational d
 
 <!-- https://github.com/camunda/product-hub/issues/3588 -->
 
-Camunda 8.10 supports Elasticsearch 9.4+, Elasticsearch 8.19+, OpenSearch 3.5+, and OpenSearch 2.19+. Operators can upgrade their search layer to the latest certified versions without impact on process history, active instance visibility, or incident management.
+Camunda 8.10 supports Elasticsearch 9.4+, Elasticsearch 8.19+, OpenSearch 3.6+, and OpenSearch 2.19+. Operators can upgrade their search layer to the latest certified versions without impact on process history, active instance visibility, or incident management.
 
 <p class="link-arrow">[Supported environments](/reference/supported-environments.md)</p>
 

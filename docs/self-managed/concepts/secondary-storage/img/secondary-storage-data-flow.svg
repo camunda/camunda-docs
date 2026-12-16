@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 960" width="1280" height="960">
+<rect x="0" y="0" width="1280" height="960" fill="#FFFFFF" />
+<rect x="40" y="40" width="716" height="580" fill="#FFFFFF" stroke="#FC5D0D" stroke-width="2" />
+<text x="398.0" y="86.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Orchestration Cluster</text>
+<rect x="64" y="110" width="280" height="70" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="204.0" y="152.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Operate, Tasklist, Admin</text>
+<rect x="64" y="240" width="280" height="80" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="204.0" y="277.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Orchestration Cluster</text>
+<text x="204.0" y="302.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">API</text>
+<rect x="384" y="110" width="348" height="485" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="558.0" y="152.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Zeebe Broker</text>
+<rect x="408" y="176" width="300" height="125" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="558.0" y="208.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Camunda exporter</text>
+<text x="558.0" y="235.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Enable for Orchestration</text>
+<text x="558.0" y="257.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Cluster on ES/OS</text>
+<rect x="408" y="311" width="300" height="125" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="558.0" y="343.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Elasticsearch/</text>
+<text x="558.0" y="368.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">OpenSearch exporter</text>
+<text x="558.0" y="395.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Enable when Optimize</text>
+<text x="558.0" y="417.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">is deployed</text>
+<rect x="408" y="446" width="300" height="125" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="558.0" y="478.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">RDBMS exporter</text>
+<text x="558.0" y="505.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Enable for RDBMS</text>
+<text x="558.0" y="527.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">backend</text>
+<rect x="840" y="40" width="360" height="70" fill="#FFFFFF" stroke="#26D07C" stroke-width="2" />
+<text x="1020.0" y="88.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Optimize</text>
+<rect x="840" y="170" width="360" height="270" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="1020.0" y="318.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Elasticsearch/OpenSearch</text>
+<rect x="840" y="480" width="360" height="150" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="1020.0" y="536.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">RDBMS</text>
+<text x="1020.0" y="572.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">PostgreSQL, Oracle, MariaDB,</text>
+<text x="1020.0" y="594.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">MySQL, SQL Server</text>
+<polyline points="204.0,180.0 204.0,228.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="204,240 196.0,226.0 212.0,226.0" fill="#000000" />
+<polyline points="708.0,238.0 828.0,238.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="840,238 826.0,246.0 826.0,230.0" fill="#000000" />
+<polyline points="708.0,373.0 828.0,373.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="840,373 826.0,381.0 826.0,365.0" fill="#000000" />
+<polyline points="708.0,508.0 828.0,508.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="840,508 826.0,516.0 826.0,500.0" fill="#000000" />
+<polyline points="1020.0,110.0 1020.0,158.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="1020,170 1012.0,156.0 1028.0,156.0" fill="#000000" />
+<polyline points="264.0,320.0 264.0,670.0 1020.0,670.0 1020.0,642.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="1020,630 1028.0,644.0 1012.0,644.0" fill="#000000" />
+<polyline points="204.0,320.0 204.0,710.0 1250.0,710.0 1250.0,290.0 1212.0,290.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="1200,290 1214.0,282.0 1214.0,298.0" fill="#000000" />
+<text x="40" y="768.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Choose one secondary storage backend for the Orchestration Cluster:</text>
+<text x="40" y="790.5" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">RDBMS, or Elasticsearch/OpenSearch. Optimize requires</text>
+<text x="40" y="813.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Elasticsearch/OpenSearch.</text>
+<rect x="780" y="750" width="440" height="170" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="804" y="794.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#000000" font-weight="700">Connections</text>
+<polyline points="804.0,822.0 852.0,822.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="864,822 850.0,830.0 850.0,814.0" fill="#000000" />
+<text x="880" y="830.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">HTTP(S) / database protocol</text>
+<text x="804" y="872.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Arrows show request direction. Responses</text>
+<text x="804" y="894.5" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">return on the same connection.</text>
+</svg>
