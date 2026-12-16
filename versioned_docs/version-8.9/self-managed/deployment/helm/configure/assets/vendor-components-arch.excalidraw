@@ -114,10 +114,6 @@
       "frameId": null,
       "boundElements": [
         {
-          "type": "text",
-          "id": "oc__t"
-        },
-        {
           "type": "arrow",
           "id": "oc_es_br"
         },
@@ -155,10 +151,6 @@
       "frameId": null,
       "boundElements": [
         {
-          "type": "text",
-          "id": "opt__t"
-        },
-        {
           "type": "arrow",
           "id": "opt_es_br"
         }
@@ -191,10 +183,6 @@
       "groupIds": [],
       "frameId": null,
       "boundElements": [
-        {
-          "type": "text",
-          "id": "mi__t"
-        },
         {
           "type": "arrow",
           "id": "kc_trunk"
@@ -232,10 +220,6 @@
       "groupIds": [],
       "frameId": null,
       "boundElements": [
-        {
-          "type": "text",
-          "id": "wm__t"
-        },
         {
           "type": "arrow",
           "id": "pg_trunk"
@@ -821,7 +805,7 @@
       "type": "text",
       "x": 478.125,
       "y": 178,
-      "width": 123.75000000000001,
+      "width": 145.76250000000002,
       "height": 31.25,
       "angle": 0,
       "strokeColor": "#000000",
@@ -926,7 +910,7 @@
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "oc",
+      "containerId": null,
       "autoResize": true,
       "lineHeight": 1.25
     },
@@ -963,16 +947,16 @@
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "opt",
+      "containerId": null,
       "autoResize": true,
       "lineHeight": 1.25
     },
     {
       "id": "mi__t",
       "type": "text",
-      "x": 484.44444444444446,
+      "x": 481.79,
       "y": 268.6111111111111,
-      "width": 116.11111111111113,
+      "width": 121.42,
       "height": 52.77777777777778,
       "angle": 0,
       "strokeColor": "#000000",
@@ -1000,7 +984,7 @@
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "mi",
+      "containerId": null,
       "autoResize": true,
       "lineHeight": 1.25
     },
@@ -1037,7 +1021,7 @@
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "wm",
+      "containerId": null,
       "autoResize": true,
       "lineHeight": 1.25
     },
@@ -1155,7 +1139,7 @@
     {
       "id": "kc_b",
       "type": "text",
-      "x": 466.2,
+      "x": 453.53333333333325,
       "y": 724,
       "width": 199.4666666666667,
       "height": 26.666666666666664,
@@ -1194,7 +1178,7 @@
       "type": "text",
       "x": 751.5,
       "y": 696,
-      "width": 110.00000000000001,
+      "width": 120.20125,
       "height": 25.0,
       "angle": 0,
       "strokeColor": "#000000",

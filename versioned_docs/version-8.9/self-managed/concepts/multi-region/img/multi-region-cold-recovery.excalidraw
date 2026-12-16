@@ -112,10 +112,6 @@
       "frameId": null,
       "boundElements": [
         {
-          "type": "text",
-          "id": "oc__t"
-        },
-        {
           "type": "arrow",
           "id": "oc_db"
         },
@@ -599,7 +595,10 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "oc__t",
@@ -634,7 +633,7 @@
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "oc",
+      "containerId": null,
       "autoResize": true,
       "lineHeight": 1.25,
       "customData": {
@@ -646,7 +645,7 @@
       "type": "text",
       "x": 278.4,
       "y": 386,
-      "width": 88.0,
+      "width": 92.495,
       "height": 25.0,
       "angle": 0,
       "strokeColor": "#000000",
@@ -723,7 +722,7 @@
       "type": "text",
       "x": 238.52499999999998,
       "y": 434,
-      "width": 158.95000000000002,
+      "width": 183.12125,
       "height": 21.25,
       "angle": 0,
       "strokeColor": "#000000",
