@@ -3,6 +3,15 @@ id: aws-ecs-dual-region
 title: "Dual-region setup (ECS Fargate)"
 description: "Reference architecture for Camunda 8 Self-Managed on AWS ECS Fargate in an active-active dual-region configuration backed by Aurora Global Database."
 sidebar_position: 2
+target-personas:
+  - linux-shell
+  - docker
+  - terraform
+  - aws-core
+  - aws-ecs
+  - aws-aurora-rds
+  - networking-basics
+  - camunda-architecture
 ---
 
 This reference architecture deploys Camunda 8 Self-Managed across two AWS regions on ECS Fargate in an active-active configuration, with Aurora Global Database as secondary storage and Camunda 8.10 unified `/v2/*` REST API.
@@ -10,6 +19,28 @@ This reference architecture deploys Camunda 8 Self-Managed across two AWS region
 :::note Reference architecture
 This guide covers the **Orchestration Cluster** and Connectors.
 :::
+
+<!-- personas:start (generated from target-personas; run npm run personas:sync) -->
+
+<div className="personas-box">
+
+:::info Who this page is for
+This page is written for readers with working experience in:
+
+- **Linux and shell**: Comfortable working in a Unix-like terminal and running shell scripts.
+- **Docker**: Runs containers locally and understands images, volumes, and ports.
+- **Terraform**: Provisions infrastructure with Terraform.
+- **AWS fundamentals**: Works in an AWS account with IAM, networking, and the CLI.
+- **Amazon ECS and Fargate**: Runs containerized services on Amazon ECS.
+- **Amazon RDS and Aurora PostgreSQL**: Provisions and connects to managed PostgreSQL on AWS.
+- **Networking basics**: Understands IP networking, ports, and DNS at a working level.
+- **Camunda 8 architecture**: Understands Camunda 8 components and how a cluster fits together.
+
+:::
+
+</div>
+
+<!-- personas:end -->
 
 ## What you get
 

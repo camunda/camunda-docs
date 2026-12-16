@@ -3,6 +3,9 @@ id: c8run-troubleshooting
 title: Troubleshoot Camunda 8 Run
 sidebar_label: "Troubleshooting"
 description: Identify and resolve common issues when starting, configuring, or using Camunda 8 Run.
+target-personas:
+  - linux-shell
+  - java-jvm
 ---
 
 Camunda 8 Run provides log files in the `c8run/log` directory that can help diagnose most issues. Check these logs first when troubleshooting:
@@ -11,6 +14,22 @@ Camunda 8 Run provides log files in the `c8run/log` directory that can help diag
 - `connectors.log` – Connectors component
 
 If you configured external Elasticsearch, inspect that deployment's logs separately.
+
+<!-- personas:start (generated from target-personas; run npm run personas:sync) -->
+
+<div className="personas-box">
+
+:::info Who this page is for
+This page is written for readers with working experience in:
+
+- **Linux and shell**: Comfortable working in a Unix-like terminal and running shell scripts.
+- **Java and JVM operations**: Can run and tune Java applications, without being a Java developer.
+
+:::
+
+</div>
+
+<!-- personas:end -->
 
 ## Startup failures
 

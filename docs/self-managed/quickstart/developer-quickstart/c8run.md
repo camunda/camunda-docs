@@ -3,6 +3,9 @@ id: c8run
 title: "Developer quickstart – Camunda 8 Run"
 sidebar_label: "Camunda 8 Run"
 description: "A quickstart guide for developers to deploy and run Camunda 8 Self-Managed locally with Camunda 8 Run, including setup, configuration, and key components."
+target-personas:
+  - linux-shell
+  - java-jvm
 ---
 
 :::note
@@ -28,6 +31,22 @@ Camunda 8 Run also supports document storage and management with [document handl
 For the latest list of supported relational databases and versions, see the
 [RDBMS version support policy](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md).
 :::
+
+<!-- personas:start (generated from target-personas; run npm run personas:sync) -->
+
+<div className="personas-box">
+
+:::info Who this page is for
+This page is written for readers with working experience in:
+
+- **Linux and shell**: Comfortable working in a Unix-like terminal and running shell scripts.
+- **Java and JVM operations**: Can run and tune Java applications, without being a Java developer.
+
+:::
+
+</div>
+
+<!-- personas:end -->
 
 ## Pages in this section
 

@@ -2,6 +2,11 @@
 title: Configure secondary storage in Camunda 8 Run
 sidebar_label: Secondary storage
 description: Configure H2, external relational databases, or Elasticsearch as secondary storage in Camunda 8 Run.
+target-personas:
+  - linux-shell
+  - java-jvm
+  - relational-databases
+  - elasticsearch-opensearch
 ---
 
 import Tabs from "@theme/Tabs";
@@ -10,6 +15,24 @@ import TabItem from "@theme/TabItem";
 <!-- markdownlint-disable MD033 MD036 -->
 
 Camunda 8 Run supports multiple [secondary storage](/reference/glossary.md#secondary-storage) options. **H2 is the default secondary storage** for lightweight Camunda 8 Run setups and quickstarts. If you need full-text indexing, search, or advanced analytics, use an external Elasticsearch instance.
+
+<!-- personas:start (generated from target-personas; run npm run personas:sync) -->
+
+<div className="personas-box">
+
+:::info Who this page is for
+This page is written for readers with working experience in:
+
+- **Linux and shell**: Comfortable working in a Unix-like terminal and running shell scripts.
+- **Java and JVM operations**: Can run and tune Java applications, without being a Java developer.
+- **Relational databases**: Administers a relational database that backs an application.
+- **Elasticsearch and OpenSearch**: Operates an Elasticsearch or OpenSearch cluster.
+
+:::
+
+</div>
+
+<!-- personas:end -->
 
 ## Configure or switch secondary storage (H2 or Elasticsearch)
 
