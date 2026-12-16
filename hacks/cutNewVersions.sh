@@ -59,5 +59,5 @@ git commit -m "release: new version numbers in check-versions workflow"
 
 echo "🎉 Automated steps are complete! Next steps:"
 echo "  1. Continue the manual steps defined in howtos/release-procedure.md."
-echo "  2. Open a PR with only the first commit in this branch. It's a big one, and reviewing it will crash your browser!"
-echo "  3. Open a second PR, into the first PR, with the remaining commits on this branch. These are all the reviewable changes."
+echo "  2. Open a PR with only the first commit in this branch."
+echo "  3. Open a second PR, into the first PR, with the remaining commits on this branch."
