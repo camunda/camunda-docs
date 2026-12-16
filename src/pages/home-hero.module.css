@@ -456,7 +456,7 @@
   background: rgba(255, 255, 255, 0.14);
 }
 
-/* "Are you an agent?" pill under the buttons. Clicking the code chip copies
+/* "Agent or AI assistant?" pill under the buttons. Clicking the code chip copies
    the setup prompt. */
 .agentPill {
   display: flex;
