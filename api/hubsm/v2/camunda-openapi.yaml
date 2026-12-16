@@ -10,7 +10,7 @@ info:
   title: Hub API
   description: |
     The Hub API lets you manage workspaces, projects, files, folders,
-    versions, and members in Camunda Hub programmatically.
+    versions, members, and credentials in Camunda Hub programmatically.
 
     ## Authentication
 
@@ -79,6 +79,8 @@ tags:
     description: Catalog asset management operations.
   - name: Cluster
     description: Cluster registration operations.
+  - name: Credential
+    description: Credential management and deployment operations.
   - name: Environment
     description: Environment management operations.
   - name: File
@@ -105,6 +107,16 @@ paths:
     $ref: "clusters.yaml#/paths/~1clusters~1usage-metrics"
   /clusters/{clusterId}:
     $ref: "clusters.yaml#/paths/~1clusters~1{clusterId}"
+  /credentials:
+    $ref: "credentials.yaml#/paths/~1credentials"
+  /credentials/{credentialKey}:
+    $ref: "credentials.yaml#/paths/~1credentials~1{credentialKey}"
+  /credentials/search:
+    $ref: "credentials.yaml#/paths/~1credentials~1search"
+  /credentials/{credentialKey}/deployments:
+    $ref: "credentials.yaml#/paths/~1credentials~1{credentialKey}~1deployments"
+  /credentials/{credentialKey}/deployments/{environmentKey}:
+    $ref: "credentials.yaml#/paths/~1credentials~1{credentialKey}~1deployments~1{environmentKey}"
   /environments:
     $ref: "environments.yaml#/paths/~1environments"
   /workspaces/{workspaceKey}/environments:

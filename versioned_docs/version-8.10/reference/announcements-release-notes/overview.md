@@ -6,6 +6,7 @@ description: "What's new, release notes, announcements, and supporting informati
 ---
 
 import PageDescription from '@site/src/components/PageDescription';
+import EventBanner from '@site/src/components/EventBanner';
 import ReleasesGrid from '../react-components/\_release-card';
 import { releaseInfoCards } from '../react-components/\_release-card-data';
 
@@ -23,6 +24,8 @@ See what's new in Camunda 8.10, key changes and [supported environments](/refere
 - Refer to the [quality board](https://github.com/orgs/camunda/projects/187/views/21) for an overview of known bugs by component and severity.
 
 :::
+
+<EventBanner title="Release Highlight: Camunda 8.10" description="Join a live session with CamundaSuccess Collective to see what's new in 8.10 and what to plan for before you upgrade." buttonLabel="Register now" buttonHref="https://success.camunda.com/customersuccesscenter/s/my-success-collective?category=camunda-release" />
 
 ## Release schedule
 

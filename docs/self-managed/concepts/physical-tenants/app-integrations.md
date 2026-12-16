@@ -36,28 +36,9 @@ Three different concepts on this page use the word "tenant". Keep them apart:
 
 App Integrations resolves a tenant independently on each of its four paths.
 
-```mermaid
-graph TD
-    subgraph ai["App Integrations deployment (shared)"]
-        be["Backend"]
-        db[("Database\nusers, notification rules")]
-        bot["Microsoft Teams app\nand bot registration"]
-    end
+<!-- Editable source: ./img/app-integrations-tenant-resolution.excalidraw -->
 
-    subgraph cluster["Orchestration cluster"]
-        td["default\ncluster URLs"]
-        ta["tenanta\n/physical-tenants/tenanta"]
-        tb["tenantb\n/physical-tenants/tenantb"]
-    end
-
-    be --- db
-    be --- bot
-    be -->|"API calls per tenant"| td
-    be --> ta
-    be --> tb
-    ta -->|"exporter events"| be
-    tb --> be
-```
+![A shared App Integrations deployment contains a backend, a database for users and notification rules, and the Microsoft Teams app and bot registration. The backend makes API calls to the default, tenanta, and tenantb Physical Tenants of the orchestration cluster, and tenanta and tenantb send exporter events back to the backend.](./img/app-integrations-tenant-resolution.svg)
 
 **Outbound API calls** are issued against the tenant's own orchestration URL, derived as `<cluster-url>/physical-tenants/<physicalTenantId>` unless the tenant configures an explicit one. The `default` tenant uses the cluster URL unchanged.
 

@@ -30,6 +30,10 @@ The following components are officially part of the Camunda 8 public API:
 - [Camunda Java client](/apis-tools/java-client/getting-started.md): Java Client to interact with Orchestration Cluster REST API and Zeebe gRPC.
 - [Camunda Spring Boot Starter](/apis-tools/camunda-spring-boot-starter/getting-started.md): Spring Boot Client to interact with Orchestration Cluster REST API and Zeebe gRPC.
 
+:::note
+Upgrade the Orchestration Cluster first, then your clients, SDKs, and the Connectors runtime. Don't run a client, SDK, or the Connectors runtime at a higher minor or patch version than the Orchestration Cluster. A newer client might call endpoints, properties, or filters that the cluster doesn't support yet, and the cluster rejects such requests, for example with an HTTP 400 error such as `Request property [filter.state] cannot be parsed`.
+:::
+
 ## What is not included in the public API
 
 Some APIs are excluded from the public API by design. While we aim for stability, they may evolve more quickly or follow different lifecycles.

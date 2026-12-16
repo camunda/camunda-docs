@@ -106,7 +106,7 @@ An interrupting event sub-process is a special case: it cancels all active eleme
 
 You can collect the output of inner flows in an ad-hoc sub-process by defining the `outputCollection` and `outputElement` expressions.
 
-- `outputCollection` defines the variable name that stores the collected output (for example, `results`). This variable is created as a local variable of the ad-hoc sub-process and updated whenever an inner flow completes. When the ad-hoc sub-process completes, the `outputCollection` variable is [propagated](components/concepts/variables.md#variable-propagation) to the parent scope.
+- `outputCollection` defines the variable name that stores the collected output (for example, `results`). This variable is created as a local variable of the ad-hoc sub-process and updated whenever an inner flow completes. The collection holds the results in the order the inner flows complete, not in the order they were activated. This differs from a [multi-instance activity](/components/modeler/bpmn/multi-instance/multi-instance.md), where each result is placed at the index of its input element. When the ad-hoc sub-process completes, the `outputCollection` variable is [propagated](components/concepts/variables.md#variable-propagation) to the parent scope.
 
 - `outputElement` defines the output of the inner flow (for example, `= result`). This expression usually [accesses a variable](/components/modeler/feel/language-guide/feel-variables.md#access-variable) of the inner flow that holds the output value. This variable should be created with the output value, for example, by a job worker providing a variable with the name `result`.
 
@@ -140,7 +140,7 @@ An ad-hoc sub-process can define input and output
 **Output variable mappings** are applied on completing the ad-hoc sub-process. They can be used to propagate local variables
 from the ad-hoc sub-process into the process instance. By default, no local variables are propagated.
 
-Variables written by the activities the ad-hoc sub-process activates stay local to each activation and are not propagated on their own. If an output collection is configured, it is propagated to the parent scope when the ad-hoc sub-process completes. For how an ad-hoc sub-process compares to other elements, see [variable propagation by BPMN element](/components/concepts/variables.md#variable-propagation-by-bpmn-element).
+Variables that the ad-hoc sub-process defines locally, for example through input mappings, are not propagated unless an output mapping propagates them. If an output collection is configured, it is propagated to the parent scope when the ad-hoc sub-process completes. For how an ad-hoc sub-process compares to other elements, see [variable propagation by BPMN element](/components/concepts/variables.md#variable-propagation-by-bpmn-element).
 
 ## XML representation
 
