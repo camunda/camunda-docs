@@ -98,6 +98,8 @@ const ROTATE_MS = 8000;
 
 function Carousel({ children }) {
   const trackRef = React.useRef(null);
+  const rootRef = React.useRef(null);
+  const [inView, setInView] = React.useState(false);
   const [state, setState] = React.useState({ active: 0, pages: 1 });
   const [paused, setPaused] = React.useState(false);
 
@@ -142,21 +144,39 @@ function Carousel({ children }) {
     el.scrollTo({ left: i * stepOf(el), behavior: "smooth" });
   };
 
-  // Advance on a timer, wrapping back to the start. Pauses while the pointer
-  // or keyboard focus is inside, and is off for reduced-motion users. The timer
-  // restarts after any move, including a manual one.
+  // The carousel only starts once it is scrolled into view, and stops again
+  // when it leaves the screen.
+  React.useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.4 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Advance on a timer, wrapping back to the start. Runs only while the
+  // carousel is on screen, pauses while the pointer or keyboard focus is
+  // inside, and is off for reduced-motion users. The timer restarts after any
+  // move, including a manual one.
   const { active, pages } = state;
   React.useEffect(() => {
-    if (pages < 2 || paused) return undefined;
+    if (pages < 2 || paused || !inView) return undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return undefined;
     }
     const timer = setTimeout(() => goTo((active + 1) % pages), ROTATE_MS);
     return () => clearTimeout(timer);
-  }, [active, pages, paused]);
+  }, [active, pages, paused, inView]);
 
   return (
     <div
+      ref={rootRef}
       className={styles.carousel}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
