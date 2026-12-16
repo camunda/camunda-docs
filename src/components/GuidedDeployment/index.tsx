@@ -11,7 +11,7 @@
  * - `FollowsFromChoices`: what a step without a decision needs.
  * - `GuidedNext`: the previous and next page of the flow.
  * - `Recommendation`: the components, topology, storage, and warnings that
- *   the discovery answers lead to.
+ *   the answers lead to.
  * - `YourArchitecture`: the final architecture, with its diagram, its bill of
  *   materials, and the matching reference architectures.
  * - `Downloads`: the bundle of the final architecture, a link to its zip
@@ -1086,18 +1086,17 @@ function ArchitectureSummary({ architecture }: { architecture: Architecture }) {
 }
 
 /**
- * The recommendation that the discovery answers lead to: the components and
- * their dependencies, the topology, storage, identity, and warnings, before
- * the reader picks a platform.
+ * The recommendation that the answers lead to: the components and their
+ * dependencies, the topology, storage, identity, and warnings, after the
+ * reader picked the platform and the technical options.
  */
 export function Recommendation() {
   const { base } = useGuidedLocation();
   const { choices, resolution } = useGuided();
   const architecture = useMemo(() => graph.derive(choices), [choices]);
-  const platform = engine.findOption("platform", resolution.values.platform);
   const open = engine
     .progress(resolution)
-    .filter((s) => s.status === "open" && s.step.phase === "discover")
+    .filter((s) => s.status === "open")
     .map((s) => s.step);
   return (
     <section
@@ -1118,20 +1117,6 @@ export function Recommendation() {
         </div>
       )}
       <ArchitectureSummary architecture={architecture} />
-      <h3>Platform</h3>
-      <p data-guided-recommended-platform={resolution.values.platform ?? ""}>
-        {platform ? (
-          <>
-            {resolution.questions.platform.source === "chosen"
-              ? "You chose "
-              : "Recommended for how your team runs software: "}
-            <strong>{platform.label}</strong>.{" "}
-          </>
-        ) : null}
-        Choose the platform on{" "}
-        <Link to={pageUrl(base, "platform")}>Platform</Link>. Your answers stay
-        as they are.
-      </p>
     </section>
   );
 }

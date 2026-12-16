@@ -66,7 +66,6 @@ A team that runs containers without Kubernetes automates processes that call ext
   - How long do you keep the history of finished processes? **Days or weeks** (default)
 - Operations
   - How does your team prefer to run software? **In managed containers, without Kubernetes**
-- Recommendation
 - Platform
   - Which cloud provider do you use? **Amazon Web Services (AWS)** (the only option)
   - Where does Camunda run? **Amazon ECS with Fargate** (the only option)
@@ -78,6 +77,7 @@ A team that runs containers without Kubernetes automates processes that call ext
   - Do you create a backup bucket? **Create a backup bucket** (default)
   - How do users reach the web applications and APIs? **Without a domain** (default)
   - What does the management plane hold? **No management plane** (the only option)
+- Recommendation
 
 #### Diagram
 
@@ -185,7 +185,6 @@ People across the organization work on tasks and analysts build reports. The rec
   - How long do you keep the history of finished processes? **Days or weeks** (default)
 - Operations
   - How does your team prefer to run software? **On Kubernetes** (default)
-- Recommendation
 - Platform
   - Which cloud provider do you use? **Amazon Web Services (AWS)** (default)
   - Where does Camunda run? **Amazon EKS** (the only option)
@@ -197,6 +196,7 @@ People across the organization work on tasks and analysts build reports. The rec
   - Do you create a backup bucket? **Create a backup bucket** (default)
   - How do users reach the web applications and APIs? **HTTPS with your certificate and domain** (recommended)
   - What does the management plane hold? **Management Identity only** (recommended)
+- Recommendation
 
 #### Diagram
 
@@ -319,7 +319,6 @@ Teams design processes in the browser and manage clusters centrally, with Keyclo
   - How long do you keep the history of finished processes? **Days or weeks** (default)
 - Operations
   - How does your team prefer to run software? **On Kubernetes** (default)
-- Recommendation
 - Platform
   - Which cloud provider do you use? **Microsoft Azure**
   - Where does Camunda run? **Azure Kubernetes Service (AKS)** (the only option)
@@ -331,6 +330,7 @@ Teams design processes in the browser and manage clusters centrally, with Keyclo
   - Do you create a backup bucket? **Create a backup bucket** (default)
   - How do users reach the web applications and APIs? **Without a domain** (default)
   - What does the management plane hold? **Camunda Hub and Management Identity** (the only option)
+- Recommendation
 
 #### Diagram
 
@@ -446,7 +446,6 @@ Business-critical processes that must recover in about 15 minutes after a region
   - How long do you keep the history of finished processes? **Days or weeks** (default)
 - Operations
   - How does your team prefer to run software? **On Kubernetes** (default)
-- Recommendation
 - Platform
   - Which cloud provider do you use? **Amazon Web Services (AWS)** (default)
   - Where does Camunda run? **Amazon EKS** (the only option)
@@ -459,6 +458,7 @@ Business-critical processes that must recover in about 15 minutes after a region
   - Do you create a backup bucket? **Create a backup bucket** (default)
   - How do users reach the web applications and APIs? **HTTPS with your certificate and domain** (recommended)
   - What does the management plane hold? **No management plane** (default)
+- Recommendation
 
 #### Diagram
 

@@ -112,13 +112,13 @@ describe("discovery questions", () => {
     }
   });
 
-  it("come before the recommendation, the platform, and the technical options", () => {
+  it("come before the platform, the technical options, and the recommendation", () => {
     const phases = model.steps.map((s) => s.phase);
     expect(phases).toEqual([
       ...Array(6).fill("discover"),
-      "recommend",
       "platform",
       "refine",
+      "recommend",
     ]);
     const position = (id) => model.questionOrder.indexOf(id);
     expect(position("operations")).toBeLessThan(position("provider"));
@@ -590,7 +590,12 @@ describe("flow and progress", () => {
       page = engine.nextPage(page.id, {});
     }
     expect(ids).toEqual(model.pages.map((p) => p.id));
-    expect(engine.previousPage("recommendation", {})?.id).toBe("operations");
+    expect(engine.previousPage("recommendation", {})?.id).toBe(
+      "technical-options"
+    );
+    expect(engine.nextPage("operations", {})?.id).toBe("platform");
+    expect(engine.nextPage("technical-options", {})?.id).toBe("recommendation");
+    expect(engine.nextPage("recommendation", {})?.id).toBe("your-architecture");
   });
 
   it("marks the capabilities done once a box is checked or cleared", () => {

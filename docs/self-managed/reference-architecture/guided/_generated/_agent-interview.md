@@ -11,9 +11,9 @@ Find your architecture follows the rules of graph version 2, for Camunda 8.11. R
 | [Availability](/self-managed/reference-architecture/guided/availability.md)                | `availability`                                                                       |
 | [Retention](/self-managed/reference-architecture/guided/retention.md)                      | `retention`                                                                          |
 | [Operations](/self-managed/reference-architecture/guided/operations.md)                    | `operations`                                                                         |
-| [Recommendation](/self-managed/reference-architecture/guided/recommendation.md)            | None                                                                                 |
 | [Platform](/self-managed/reference-architecture/guided/platform.md)                        | `provider`, `platform`                                                               |
 | [Technical options](/self-managed/reference-architecture/guided/technical-options.md)      | `regions`, `zones`, `network`, `link`, `storage`, `backup`, `tls`, `managementPlane` |
+| [Recommendation](/self-managed/reference-architecture/guided/recommendation.md)            | None                                                                                 |
 | [Your architecture](/self-managed/reference-architecture/guided/your-architecture.md)      | None                                                                                 |
 
 ### Choices

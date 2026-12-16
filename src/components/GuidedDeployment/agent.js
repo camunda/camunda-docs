@@ -311,9 +311,9 @@ function pageMarkdown(page) {
     }
   } else if (page.id === "recommendation") {
     parts.push(
-      `This step asks nothing. Present the recommendation of the answers so far: give every question that has no answer yet the answer that it takes without a choice, under the rules of its step, then derive the components, dependencies, topology, storage, identity, exposure, and warnings with the tables of the [result contract](${pageDoc(
+      `This step asks nothing. Present the recommendation of the answers: give every question that has no answer yet the answer that it takes without a choice, under the rules of its step, then derive the components, dependencies, topology, storage, identity, exposure, and warnings with the tables of the [result contract](${pageDoc(
         "your-architecture"
-      )}). Say which provider and platform \`provider\` and \`platform\` take now, under the rules of the Platform step, and that the user chooses them in the next step. Don't list reference architectures yet: they depend on the platform.`
+      )}). The reference architectures and the download come on the next page.`
     );
   } else if (page.id === "your-architecture") {
     parts.push(

@@ -26,4 +26,4 @@ Rules:
 
 Without a choice: the only available option, or else the first available option in the table that is recommended, or else `kubernetes`, the default, if it's available.
 
-**Next:** read [Recommendation](/self-managed/reference-architecture/guided/recommendation.md).
+**Next:** read [Platform](/self-managed/reference-architecture/guided/platform.md).

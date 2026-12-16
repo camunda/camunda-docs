@@ -152,4 +152,4 @@ Rules:
 
 Without a choice: the only available option, or else the first available option in the table that is recommended, or else `none`, the default, if it's available.
 
-**Next:** read [Your architecture](/self-managed/reference-architecture/guided/your-architecture.md): its result contract is the last part of the page, after the examples.
+**Next:** read [Recommendation](/self-managed/reference-architecture/guided/recommendation.md).

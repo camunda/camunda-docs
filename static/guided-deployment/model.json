@@ -169,13 +169,6 @@
       ]
     },
     {
-      "id": "recommendation",
-      "title": "Recommendation",
-      "phase": "recommend",
-      "page": "recommendation",
-      "questions": []
-    },
-    {
       "id": "platform",
       "title": "Platform",
       "phase": "platform",
@@ -200,6 +193,13 @@
         "tls",
         "managementPlane"
       ]
+    },
+    {
+      "id": "recommendation",
+      "title": "Recommendation",
+      "phase": "recommend",
+      "page": "recommendation",
+      "questions": []
     }
   ],
   "pages": [
@@ -245,12 +245,6 @@
       "step": "operations"
     },
     {
-      "id": "recommendation",
-      "title": "Recommendation",
-      "url": "/docs/next/self-managed/reference-architecture/guided/recommendation/",
-      "step": "recommendation"
-    },
-    {
       "id": "platform",
       "title": "Platform",
       "url": "/docs/next/self-managed/reference-architecture/guided/platform/",
@@ -261,6 +255,12 @@
       "title": "Technical options",
       "url": "/docs/next/self-managed/reference-architecture/guided/technical-options/",
       "step": "technical-options"
+    },
+    {
+      "id": "recommendation",
+      "title": "Recommendation",
+      "url": "/docs/next/self-managed/reference-architecture/guided/recommendation/",
+      "step": "recommendation"
     },
     {
       "id": "your-architecture",
@@ -3769,12 +3769,6 @@
         "notes": []
       },
       {
-        "step": "recommendation",
-        "title": "Recommendation",
-        "answers": [],
-        "notes": []
-      },
-      {
         "step": "platform",
         "title": "Platform",
         "answers": [
@@ -3849,6 +3843,12 @@
             "source": "only"
           }
         ],
+        "notes": []
+      },
+      {
+        "step": "recommendation",
+        "title": "Recommendation",
+        "answers": [],
         "notes": []
       }
     ],
@@ -4195,12 +4195,6 @@
           "notes": []
         },
         {
-          "step": "recommendation",
-          "title": "Recommendation",
-          "answers": [],
-          "notes": []
-        },
-        {
           "step": "platform",
           "title": "Platform",
           "answers": [
@@ -4275,6 +4269,12 @@
               "source": "only"
             }
           ],
+          "notes": []
+        },
+        {
+          "step": "recommendation",
+          "title": "Recommendation",
+          "answers": [],
           "notes": []
         }
       ],
@@ -4705,12 +4705,6 @@
           "notes": []
         },
         {
-          "step": "recommendation",
-          "title": "Recommendation",
-          "answers": [],
-          "notes": []
-        },
-        {
           "step": "platform",
           "title": "Platform",
           "answers": [
@@ -4785,6 +4779,12 @@
               "source": "recommended"
             }
           ],
+          "notes": []
+        },
+        {
+          "step": "recommendation",
+          "title": "Recommendation",
+          "answers": [],
           "notes": []
         }
       ],
@@ -5216,12 +5216,6 @@
           "notes": []
         },
         {
-          "step": "recommendation",
-          "title": "Recommendation",
-          "answers": [],
-          "notes": []
-        },
-        {
           "step": "platform",
           "title": "Platform",
           "answers": [
@@ -5296,6 +5290,12 @@
               "source": "only"
             }
           ],
+          "notes": []
+        },
+        {
+          "step": "recommendation",
+          "title": "Recommendation",
+          "answers": [],
           "notes": []
         }
       ],
@@ -5675,12 +5675,6 @@
           "notes": []
         },
         {
-          "step": "recommendation",
-          "title": "Recommendation",
-          "answers": [],
-          "notes": []
-        },
-        {
           "step": "platform",
           "title": "Platform",
           "answers": [
@@ -5762,6 +5756,12 @@
               "source": "default"
             }
           ],
+          "notes": []
+        },
+        {
+          "step": "recommendation",
+          "title": "Recommendation",
+          "answers": [],
           "notes": []
         }
       ],

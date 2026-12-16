@@ -2,7 +2,7 @@
 id: guided-deployment
 title: "Find your architecture"
 sidebar_label: "Find your architecture"
-description: "Answer six questions about your business, review the Camunda architecture they lead to, choose a platform, and refine it into a reference architecture for Camunda 8 Self-Managed."
+description: "Answer six questions about your business, choose a platform, refine the technical options, and review the Camunda 8 Self-Managed architecture and reference architecture they lead to."
 pagination_prev: null
 pagination_next: null
 ---
@@ -12,7 +12,7 @@ import LinkKeys from "./_generated/_link-keys.md";
 import Rules from "./_generated/_rules.md";
 import AgentOverview from "./_generated/_agent-overview.md";
 
-Find your architecture recommends a Camunda 8 Self-Managed architecture from what your business needs. You answer six questions, review the Camunda components they lead to, choose a platform, and refine the technical options. The result links to the reference architectures that implement it.
+Find your architecture recommends a Camunda 8 Self-Managed architecture from what your business needs. You answer six questions, choose a platform, and refine the technical options. Then you review the Camunda components they lead to. The result links to the reference architectures that implement it.
 
 <GuidedProgress />
 
@@ -28,9 +28,9 @@ Find your architecture starts with your business and ends with the infrastructur
 | [Availability](./availability.md)           | What must happen when a cloud region fails                           |
 | [Retention](./retention.md)                 | How long you keep the history of finished processes                  |
 | [Operations](./operations.md)               | How your team prefers to run software                                |
-| [Recommendation](./recommendation.md)       | Nothing: review the components, topology, storage, and warnings      |
 | [Platform](./platform.md)                   | The cloud provider and the platform                                  |
 | [Technical options](./technical-options.md) | Regions, zones, network, storage, backups, TLS, and management plane |
+| [Recommendation](./recommendation.md)       | Nothing: review the components, topology, storage, and warnings      |
 | [Your architecture](./your-architecture.md) | Nothing: share the architecture, and open its reference architecture |
 
 The rules come from one model of every question, option, and rule, and from a graph of the Camunda components and what each one requires, for Camunda 8.11. Open it to see which answer enables, recommends, or rules out which option:

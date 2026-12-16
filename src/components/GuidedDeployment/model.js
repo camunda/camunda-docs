@@ -6,8 +6,8 @@
  *
  * The flow is component first. Six discovery questions ask what the business
  * needs: capabilities, users, sign-in, availability, retention, and how the
- * team prefers to run software. The recommendation follows from them. Then the
- * reader picks a platform, and refines the supported technical options.
+ * team prefers to run software. Then the reader picks a platform, and refines
+ * the supported technical options. The recommendation follows from them all.
  *
  * This file is the single source of truth. The choice panels, the conditional
  * content, the progress indicator, the "Your architecture" page, and the
@@ -19,7 +19,7 @@
  * ----------
  * - A **step** is a band of the flow, such as Availability. It has a page and
  *   asks zero or more questions, in order. Its `phase` is `discover`,
- *   `recommend`, `platform`, or `refine`.
+ *   `platform`, `refine`, or `recommend`.
  * - A **question** is one decision, such as "Which cloud provider do you
  *   use?". Its id is also the query string key of a shareable link
  *   (`?provider=azure`). A question with `kind: "toggle"` is a yes or no
@@ -199,13 +199,6 @@ const steps = [
     questions: ["operations"],
   },
   {
-    id: "recommendation",
-    title: "Recommendation",
-    phase: "recommend",
-    page: "recommendation",
-    questions: [],
-  },
-  {
     id: "platform",
     title: "Platform",
     phase: "platform",
@@ -227,6 +220,13 @@ const steps = [
       "tls",
       "managementPlane",
     ],
+  },
+  {
+    id: "recommendation",
+    title: "Recommendation",
+    phase: "recommend",
+    page: "recommendation",
+    questions: [],
   },
 ];
 
@@ -263,18 +263,18 @@ const pages = [
     title: "Operations",
     step: "operations",
   },
-  {
-    id: "recommendation",
-    path: "recommendation",
-    title: "Recommendation",
-    step: "recommendation",
-  },
   { id: "platform", path: "platform", title: "Platform", step: "platform" },
   {
     id: "technical-options",
     path: "technical-options",
     title: "Technical options",
     step: "technical-options",
+  },
+  {
+    id: "recommendation",
+    path: "recommendation",
+    title: "Recommendation",
+    step: "recommendation",
   },
   {
     id: "your-architecture",

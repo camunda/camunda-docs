@@ -64,4 +64,21 @@ describe("guided pages", () => {
       expect(frontMatter).toContain("pagination_next: null");
     }
   });
+
+  it("list the pages in the sidebar in the order of the flow", () => {
+    const sidebar = fs.readFileSync(
+      path.join(__dirname, "../../../sidebars.js"),
+      "utf8"
+    );
+    const prefix = "self-managed/reference-architecture/guided/";
+    const listed = [
+      ...sidebar.matchAll(
+        /"self-managed\/reference-architecture\/guided\/([^"]+)"/g
+      ),
+    ]
+      .map((m) => m[1])
+      .filter((p) => p !== "agent-interview");
+    expect(listed).toEqual(model.pages.map((p) => p.path));
+    expect(sidebar).toContain(`${prefix}agent-interview`);
+  });
 });

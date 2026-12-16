@@ -62,7 +62,6 @@ Without choices, Find your architecture uses the recommendation or the default o
   - How long do you keep the history of finished processes? **Days or weeks** (default)
 - Operations
   - How does your team prefer to run software? **On Kubernetes** (default)
-- Recommendation
 - Platform
   - Which cloud provider do you use? **Amazon Web Services (AWS)** (default)
   - Where does Camunda run? **Amazon EKS** (the only option)
@@ -74,6 +73,7 @@ Without choices, Find your architecture uses the recommendation or the default o
   - Do you create a backup bucket? **Create a backup bucket** (default)
   - How do users reach the web applications and APIs? **Without a domain** (default)
   - What does the management plane hold? **No management plane** (the only option)
+- Recommendation
 
 #### Diagram
 

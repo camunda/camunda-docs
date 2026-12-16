@@ -123,7 +123,7 @@ describe("all options diagram", () => {
   it("keeps the steps in the order of the flow", () => {
     expect(all[0]).toBe("flowchart TB");
     expect(all).toContain(
-      "step_capabilities ~~~ step_users ~~~ step_sign_in ~~~ step_availability ~~~ step_retention ~~~ step_operations ~~~ step_recommendation ~~~ step_platform ~~~ step_technical_options"
+      "step_capabilities ~~~ step_users ~~~ step_sign_in ~~~ step_availability ~~~ step_retention ~~~ step_operations ~~~ step_platform ~~~ step_technical_options ~~~ step_recommendation"
     );
   });
 
