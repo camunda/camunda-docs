@@ -1,5 +1,5 @@
 import React from "react";
-import Admonition from "@theme/Admonition";
+import Heading from "@theme/Heading";
 import { useDoc } from "@docusaurus/plugin-content-docs/client";
 import { usePluginData } from "@docusaurus/useGlobalData";
 
@@ -16,17 +16,18 @@ export default function TargetPersonas() {
 
   return (
     <div className="personas-box">
-      <Admonition type="info" title="Who this page is for">
-        <p>This page is written for readers with working experience in:</p>
-        <ul>
-          {selected.map((p) => (
-            <li key={p.id}>
-              <strong>{p.name}</strong>
-              {p.summary}
-            </li>
-          ))}
-        </ul>
-      </Admonition>
+      <Heading as="h2" id="who-this-page-is-for">
+        Who this page is for
+      </Heading>
+      <p>This page is written for readers with working experience in:</p>
+      <ul>
+        {selected.map((p) => (
+          <li key={p.id}>
+            <strong>{p.name}</strong>
+            {p.summary}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

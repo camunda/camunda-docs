@@ -3425,12 +3425,12 @@ h3 + .release-announcement-row {
    Sits right before the first h2, with the personas laid out in a row. */
 .personas-box {
   margin: 1.5rem 0;
-  font-size: 0.9rem;
-  line-height: 1.4;
 }
 
-.personas-box .admonition {
-  margin-bottom: 0;
+.personas-box p,
+.personas-box ul {
+  font-size: 0.9rem;
+  line-height: 1.4;
 }
 
 .personas-box ul {
