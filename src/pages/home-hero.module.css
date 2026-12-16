@@ -134,6 +134,14 @@
   color: var(--hh-fg);
 }
 
+/* Overflow visible, so the search results panel can hang below the hero. The
+   background (.grid) is cut to the hero's own box. The z-index keeps the panel
+   above the sections after the hero. */
+.hero {
+  overflow: visible;
+  z-index: 2;
+}
+
 @media (max-width: 800px) {
   .hero {
     padding: 2.25rem 0 3.5rem;
@@ -306,6 +314,113 @@
   margin: 3.5rem auto 0;
 }
 
+.searchRow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.searchRow .heroField {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Clear (X) button at the end of the text, before the Search button. */
+.clearButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--hh-muted);
+  cursor: pointer;
+}
+
+.clearButton:hover {
+  color: var(--hh-heading);
+  background: var(--hh-soft);
+}
+
+.clearButton:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+/* Search button inside the bar, shown once something is typed. In dark mode its
+   outline is a lighter grey, so it reads on the dark bar. */
+:global([data-theme="dark"]) .heroField .ghost {
+  border-color: #71717a;
+}
+
+:global([data-theme="dark"]) .heroField .ghost:hover {
+  border-color: var(--hh-heading);
+}
+
+/* Ask AI: outlined button the height of the search bar. */
+.searchRow .askButton {
+  min-height: 54px;
+  padding: 0 1.4rem;
+  border-radius: 14px;
+  font-size: 1.05rem;
+}
+
+/* Light mode: purple gradient fill with the gradient outline, as on the navbar
+   Ask AI button. Dark mode keeps the white outline, as the navbar button does. */
+:global([data-theme="light"]) .searchRow .askButton {
+  color: #ffffff;
+  background-image:
+    linear-gradient(135deg, #6967ff, #280892), var(--kapa-border-gradient);
+  background-size:
+    100% 100%,
+    600% 600%;
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  border: 3px solid transparent;
+}
+
+:global([data-theme="light"]) .searchRow .askButton:hover,
+:global([data-theme="light"]) .searchRow .askButton:focus-visible {
+  color: #ffffff;
+  opacity: 1;
+  border-color: #6967ff;
+}
+
+/* Hover: the button lifts, as the Get started button does. */
+.searchRow .askButton {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.searchRow .askButton:hover,
+.searchRow .askButton:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchRow .askButton {
+    transition: none;
+  }
+
+  .searchRow .askButton:hover,
+  .searchRow .askButton:focus-visible {
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .searchRow {
+    flex-direction: column;
+  }
+}
+
 .heroField {
   min-height: 54px;
   gap: 0.75rem;
@@ -323,16 +438,6 @@
   min-height: 40px;
   padding: 0 0.9rem;
   font-size: 1rem;
-}
-
-/* Dark mode: the Search button outline is a lighter grey, so it reads on the
-   dark bar. */
-:global([data-theme="dark"]) .heroField .ghost {
-  border-color: #71717a;
-}
-
-:global([data-theme="dark"]) .heroField .ghost:hover {
-  border-color: var(--hh-heading);
 }
 
 .fieldIcon svg {

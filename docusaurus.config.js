@@ -914,7 +914,7 @@ module.exports = {
       apiKey: "68db7725a8410eace68419c29385ad1e",
       appId: "6KYF3VMCXZ",
       indexName: "camunda-v3",
-      placeholder: "Search Camunda 8 docs",
+      placeholder: "Search documentation",
     },
     languageTabs: [
       {

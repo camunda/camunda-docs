@@ -88,10 +88,13 @@ function QuickLink({ item }) {
   );
 }
 
-// One bar under the subtitle. Enter asks the AI; the Search button opens the
-// docs search (Algolia) with whatever was typed.
+// An Ask AI button beside a search bar. Type a question, then choose: the Ask AI
+// button sends it to the AI assistant (with an empty bar it just opens the
+// assistant), while Enter or the Search button in the bar opens the docs search
+// window (Algolia) with the text.
 function HeroSearch() {
   const [question, setQuestion] = React.useState("");
+  const inputRef = React.useRef(null);
 
   const ask = (q) => {
     const query = q.trim();
@@ -126,43 +129,75 @@ function HeroSearch() {
 
   return (
     <div className={heroStyles.searchWrap}>
-      <form
-        className={clsx(heroStyles.field, heroStyles.heroField)}
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          ask(question);
-        }}
-      >
-        <span className={heroStyles.fieldIcon}>
-          <SearchIcon />
-        </span>
-        <input
-          type="text"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask AI or search the docs"
-          aria-label="Ask AI or search the docs"
-          autoComplete="off"
-        />
+      <div className={heroStyles.searchRow}>
         <button
-          className={clsx(heroStyles.button, heroStyles.ghost)}
+          className={clsx(heroStyles.button, heroStyles.askButton)}
           type="button"
-          onClick={() => search(question)}
-          title="Search the Camunda docs"
-          aria-label="Search: search the Camunda docs"
-        >
-          Search
-        </button>
-        <button
-          className={heroStyles.button}
-          type="submit"
+          onClick={() => ask(question)}
           title="Ask the Camunda AI assistant"
-          aria-label="Ask AI: send your question to the Camunda AI assistant"
+          aria-label="Ask AI: ask the Camunda AI assistant"
         >
           <AskAiIcon /> Ask AI
         </button>
-      </form>
+        <form
+          className={clsx(heroStyles.field, heroStyles.heroField)}
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            search(question);
+          }}
+        >
+          <span className={heroStyles.fieldIcon}>
+            <SearchIcon />
+          </span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Search documentation"
+            aria-label="Search documentation"
+            autoComplete="off"
+          />
+          {question && (
+            <button
+              type="button"
+              className={heroStyles.clearButton}
+              onClick={() => {
+                setQuestion("");
+                inputRef.current?.focus();
+              }}
+              title="Clear the search"
+              aria-label="Clear the search"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                width="18"
+                height="18"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 5l10 10M15 5L5 15"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          )}
+          {question.trim() && (
+            <button
+              className={clsx(heroStyles.button, heroStyles.ghost)}
+              type="submit"
+              title="Search the Camunda docs"
+              aria-label="Search: search the Camunda docs"
+            >
+              Search
+            </button>
+          )}
+        </form>
+      </div>
       <div className={clsx(heroStyles.chips, heroStyles.chipsCenter)}>
         {QUICK_LINKS.map((item) => (
           <QuickLink key={item.to} item={item} />
