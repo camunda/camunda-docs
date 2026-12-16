@@ -68,7 +68,13 @@ Use `filter.status` to list only references in a given state, for example to fin
 | `EXPIRED`        | The secret's expiry date has passed.                                         |
 | `NOT_YET_ACTIVE` | The secret's activation date is in the future.                               |
 
-A secret that matches more than one state is reported once, in this order of precedence: `DISABLED`, `EXPIRED`, `NOT_YET_ACTIVE`. Resolution refuses secrets in any state other than `ACTIVE`.
+A secret can match more than one non-`ACTIVE` state. In that case, it's reported once, using the first matching state in this order:
+
+1. `DISABLED`
+2. `EXPIRED`
+3. `NOT_YET_ACTIVE`
+
+Resolution refuses secrets in any state other than `ACTIVE`.
 
 Keep the following in mind when filtering:
 
