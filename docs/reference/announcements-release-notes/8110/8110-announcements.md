@@ -116,6 +116,43 @@ Then remove the property.
 
 <div className="release-announcement-row">
 <div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### New `CALL_ACTIVITY_STUB` job kind {#call-activity-stub-job-kind}
+
+Starting with 8.11, the job kind enums contain the new value `CALL_ACTIVITY_STUB`. A job of this kind stands in for the called process of a stubbed call activity, so the call activity can complete without starting a child process instance.
+
+Adding a value to a public enum can break typed or exhaustive enum handling. For example, an exhaustive `switch` over the job kind without a `default` branch fails to compile, or throws an exception at runtime.
+
+The new value is added to the following enums:
+
+| API or library             | Enum                                                |
+| :------------------------- | :-------------------------------------------------- |
+| Orchestration Cluster API  | `JobKindEnum`, also used by `JobKindFilterProperty` |
+| Zeebe gRPC API             | `JobKind` (value `4`)                               |
+| Camunda Java client        | `io.camunda.client.api.search.enums.JobKind`        |
+| Zeebe protocol (exporters) | `io.camunda.zeebe.protocol.record.value.JobKind`    |
+
+Custom exporters receive job records of this kind in addition to the other job kinds.
+
+**Action:** Take the following action for your integration type:
+
+| Integration type       | Action required                                                                                                       |
+| :--------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| Official SDK users     | Update to the 8.11 SDK version.                                                                                       |
+| Generated-client users | Regenerate your client and add fallback or `default` handling for enum parsing and matching.                          |
+| Custom integrations    | Review exhaustive enum handling (for example, a `switch` over the job kind) and add a `default` branch or a new case. |
+| Custom exporters       | Review exhaustive handling of `JobRecordValue#getJobKind()` and add a `default` branch or a case for the new value.   |
+
+<p className="link-arrow">[camunda/camunda#71968](https://github.com/camunda/camunda/issues/71968)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
 <span className="badge badge--change">Change</span>
 </div>
 <div className="release-announcement-content">
