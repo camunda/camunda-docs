@@ -3275,7 +3275,7 @@ h3 + .release-announcement-row {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  background: var(--ifm-background-surface-color);
+  background: transparent;
 }
 
 .expandable-table-header-title {
