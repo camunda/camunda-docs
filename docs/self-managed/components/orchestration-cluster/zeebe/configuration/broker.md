@@ -975,7 +975,7 @@ For embedded gateway configuration, use the current gateway configuration proper
 #### zeebe.broker.gateway.multitenancy
 
 :::note
-This section describes configuration for **logical tenants**. For strong physical isolation of separate teams or organizations within a single cluster, see [Physical Tenants](/self-managed/concepts/multi-tenancy/physical-tenants.md).
+This section describes configuration for **logical tenants**. For separate secondary storage and backups per tenant within one cluster, see [Physical Tenants](/self-managed/concepts/multi-tenancy/physical-tenants.md).
 :::
 
 Multi-tenancy in Zeebe can be configured with the following configuration properties.
