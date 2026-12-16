@@ -1,32 +1,34 @@
-# Persona definitions (proof of concept).
+# Prior-knowledge definitions (proof of concept).
 #
-# A persona is a modular bundle of prerequisite knowledge. Self-Managed docs
-# list the personas they are written for in frontmatter:
+# A prior-knowledge topic is a modular skill set or body of prerequisite
+# knowledge, such as "Kubernetes" or "AWS". Self-Managed docs list the topics
+# they assume in frontmatter:
 #
-#   target-personas:
+#   prior-knowledge:
 #     - kubernetes
 #     - helm
 #
-# The union of the listed personas defines what a reader is EXPECTED to know.
-# Anything a document needs that is outside that union must be explained in the
-# document or linked to; otherwise it is a gap.
+# The union of the listed topics defines the reader persona the page is written
+# for, and what that reader is EXPECTED to know. Anything a document needs that
+# is outside that union must be explained in the document or linked to;
+# otherwise it is a gap.
 #
 # Schema (all fields required unless marked optional):
 #   id:           kebab-case key used in frontmatter. Must be unique.
 #   name:         Display name.
-#   summary:      One sentence describing who this reader is.
-#   knows:        What a reader with this persona can do without instruction.
-#   does_not_know: Adjacent topics a reader with ONLY this persona should not
+#   summary:      One sentence describing what a reader with this knowledge can do.
+#   knows:        What a reader with this knowledge can do without instruction.
+#   does_not_know: Adjacent topics a reader with ONLY this knowledge should not
 #                 be assumed to know. Docs that rely on these need to cover
-#                 them or add the relevant persona. (Use to catch gaps.)
-#   related:      (optional) Persona ids that often pair with this one.
+#                 them or add the relevant topic. (Use to catch gaps.)
+#   related:      (optional) Topic ids that often pair with this one.
 #
 # Keep entries concrete and testable. "Understands VPCs" is vague; "Can
 # explain the difference between public and private subnets" is checkable.
 
 version: 1
 
-personas:
+topics:
   # ---------------------------------------------------------------------------
   # Foundations
   # ---------------------------------------------------------------------------
@@ -68,7 +70,7 @@ personas:
       - Create a keystore or truststore (PEM, PKCS12, JKS)
       - Recognize and diagnose common certificate errors
     does_not_know:
-      - Automated issuance tooling such as cert-manager or ACM, unless paired with that persona
+      - Automated issuance tooling such as cert-manager or ACM, unless paired with that topic
       - Mutual TLS design between services
     related: [networking-basics]
 
@@ -226,7 +228,7 @@ personas:
       - Explain IAM Roles for Service Accounts (IRSA) and EKS Pod Identity
       - Explain the AWS Load Balancer Controller
     does_not_know:
-      - General Kubernetes concepts, unless paired with the kubernetes persona
+      - General Kubernetes concepts, unless paired with the kubernetes topic
     related: [aws-core, kubernetes, terraform]
 
   - id: aws-aurora-rds

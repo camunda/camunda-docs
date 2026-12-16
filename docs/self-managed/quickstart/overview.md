@@ -3,7 +3,7 @@ id: overview
 title: "Quickstart"
 sidebar_label: "Quickstart"
 description: ""
-target-personas:
+prior-knowledge:
   - linux-shell
   - docker
   - docker-compose
@@ -22,7 +22,7 @@ You’ll find two tailored quickstart paths:
 These quickstarts are intended for local testing and learning purposes only. They are not designed for production deployments.
 :::
 
-<TargetPersonas />
+<PriorKnowledge />
 
 ## Quickstart for developers
 

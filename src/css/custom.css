@@ -3421,19 +3421,19 @@ h3 + .release-announcement-row {
   ) !important;
 }
 
-/* "Who this page is for" box (<TargetPersonas /> component).
-   Sits right before the first h2, with the personas laid out in a row. */
-.personas-box {
+/* "Who this page is for" box (<PriorKnowledge /> component).
+   Sits right before the first h2, with the topics laid out in a row. */
+.prior-knowledge-box {
   margin: 1.5rem 0;
 }
 
-.personas-box p,
-.personas-box ul {
+.prior-knowledge-box p,
+.prior-knowledge-box ul {
   font-size: 0.9rem;
   line-height: 1.4;
 }
 
-.personas-box ul {
+.prior-knowledge-box ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: 0.5rem 1.5rem;
@@ -3442,10 +3442,10 @@ h3 + .release-announcement-row {
   list-style: none;
 }
 
-.personas-box li {
+.prior-knowledge-box li {
   margin: 0;
 }
 
-.personas-box li strong {
+.prior-knowledge-box li strong {
   display: block;
 }

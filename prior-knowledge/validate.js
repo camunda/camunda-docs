@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-// Validates personas.yaml and every `target-personas` list in docs/.
-// Usage: node personas/validate.js   (exit code 1 on any error)
-const { loadPersonas, findTaggedDocs, FRONTMATTER_KEY } = require("./lib");
+// Validates prior-knowledge.yaml and every `prior-knowledge` list in docs/.
+// Usage: node prior-knowledge/validate.js   (exit code 1 on any error)
+const { loadTopics, findTaggedDocs, FRONTMATTER_KEY } = require("./lib");
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const STRING_FIELDS = ["id", "name", "summary"];
 const LIST_FIELDS = ["knows", "does_not_know"];
 
 const errors = [];
-const personas = loadPersonas();
-if (personas.length === 0) errors.push("personas.yaml: no personas found");
+const topics = loadTopics();
+if (topics.length === 0) errors.push("prior-knowledge.yaml: no topics found");
 
 const ids = new Set();
-for (const p of personas) {
-  const label = `persona "${p.id ?? "?"}"`;
+for (const p of topics) {
+  const label = `topic "${p.id ?? "?"}"`;
   for (const f of STRING_FIELDS) {
     if (typeof p[f] !== "string" || !p[f].trim())
       errors.push(`${label}: missing or empty "${f}"`);
@@ -27,23 +27,23 @@ for (const p of personas) {
   if (ids.has(p.id)) errors.push(`${label}: duplicate id`);
   ids.add(p.id);
 }
-for (const p of personas) {
+for (const p of topics) {
   for (const r of p.related ?? []) {
     if (!ids.has(r))
-      errors.push(`persona "${p.id}": related persona "${r}" does not exist`);
+      errors.push(`topic "${p.id}": related topic "${r}" does not exist`);
   }
 }
 
 const docs = findTaggedDocs();
 for (const doc of docs) {
-  if (!Array.isArray(doc.personas) || doc.personas.length === 0) {
+  if (!Array.isArray(doc.topics) || doc.topics.length === 0) {
     errors.push(`${doc.file}: ${FRONTMATTER_KEY} must be a non-empty list`);
     continue;
   }
   const seen = new Set();
-  for (const id of doc.personas) {
-    if (!ids.has(id)) errors.push(`${doc.file}: unknown persona "${id}"`);
-    if (seen.has(id)) errors.push(`${doc.file}: duplicate persona "${id}"`);
+  for (const id of doc.topics) {
+    if (!ids.has(id)) errors.push(`${doc.file}: unknown topic "${id}"`);
+    if (seen.has(id)) errors.push(`${doc.file}: duplicate topic "${id}"`);
     seen.add(id);
   }
 }
@@ -54,5 +54,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `OK: ${personas.length} personas, ${docs.length} docs with ${FRONTMATTER_KEY}.`
+  `OK: ${topics.length} topics, ${docs.length} docs with ${FRONTMATTER_KEY}.`
 );

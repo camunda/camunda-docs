@@ -97,7 +97,7 @@ module.exports = {
       },
     ],
     "./static/plugins/bpmn-js",
-    "./static/plugins/personas",
+    "./static/plugins/prior-knowledge",
     "./static/plugins/webpack-node-polyfills",
     [
       // Operate API docs generation

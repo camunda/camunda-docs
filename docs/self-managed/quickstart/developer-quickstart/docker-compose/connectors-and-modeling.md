@@ -2,7 +2,7 @@
 title: Use connectors and deploy processes with Docker Compose
 sidebar_label: Connectors and modeling
 description: Configure centralized and legacy secrets, add custom connectors, and deploy processes locally with Docker Compose.
-target-personas:
+prior-knowledge:
   - linux-shell
   - docker
   - docker-compose
@@ -12,7 +12,7 @@ target-personas:
 
 Use this page to work with connectors and local modeling tools in the Docker Compose quickstart.
 
-<TargetPersonas />
+<PriorKnowledge />
 
 ## Use connectors
 

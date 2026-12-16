@@ -1,17 +1,17 @@
-// Shared helpers for the persona definitions and the pages that target them.
+// Shared helpers for the prior-knowledge definitions and the pages that target them.
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
 const matter = require("gray-matter");
 
 const ROOT = path.resolve(__dirname, "..");
-const PERSONAS_FILE = path.join(__dirname, "personas.yaml");
+const TOPICS_FILE = path.join(__dirname, "prior-knowledge.yaml");
 const DOCS_DIR = path.join(ROOT, "docs");
-const FRONTMATTER_KEY = "target-personas";
+const FRONTMATTER_KEY = "prior-knowledge";
 
-function loadPersonas() {
-  const data = yaml.load(fs.readFileSync(PERSONAS_FILE, "utf8"));
-  return data && Array.isArray(data.personas) ? data.personas : [];
+function loadTopics() {
+  const data = yaml.load(fs.readFileSync(TOPICS_FILE, "utf8"));
+  return data && Array.isArray(data.topics) ? data.topics : [];
 }
 
 function walk(dir, out = []) {
@@ -23,8 +23,8 @@ function walk(dir, out = []) {
   return out;
 }
 
-// Returns [{ file, personas, title, content }] for every doc in docs/ that
-// declares target-personas. Versioned docs are intentionally not scanned.
+// Returns [{ file, topics, title, content }] for every doc in docs/ that
+// declares prior-knowledge. Versioned docs are intentionally not scanned.
 function findTaggedDocs() {
   const docs = [];
   for (const file of walk(DOCS_DIR)) {
@@ -34,7 +34,7 @@ function findTaggedDocs() {
     if (parsed.data[FRONTMATTER_KEY] === undefined) continue;
     docs.push({
       file: path.relative(ROOT, file),
-      personas: parsed.data[FRONTMATTER_KEY],
+      topics: parsed.data[FRONTMATTER_KEY],
       title: parsed.data.title || path.basename(file),
       content: parsed.content,
     });
@@ -45,6 +45,6 @@ function findTaggedDocs() {
 module.exports = {
   ROOT,
   FRONTMATTER_KEY,
-  loadPersonas,
+  loadTopics,
   findTaggedDocs,
 };

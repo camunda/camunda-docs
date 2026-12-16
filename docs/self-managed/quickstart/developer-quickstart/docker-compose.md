@@ -3,7 +3,7 @@ id: docker-compose
 title: "Developer quickstart with Docker Compose"
 sidebar_label: "Docker Compose"
 description: "A quickstart guide for developers to deploy and run Camunda 8 Self-Managed locally with Docker Compose, including setup, configuration, secondary storage, connectors, and modeling."
-target-personas:
+prior-knowledge:
   - linux-shell
   - docker
   - docker-compose
@@ -23,7 +23,7 @@ Camunda 8 with Docker Compose includes the following:
 - Connectors
 - File-based H2 as the default secondary storage in the lightweight configuration
 
-<TargetPersonas />
+<PriorKnowledge />
 
 ## Pages in this section
 

@@ -3,7 +3,7 @@ id: c8run
 title: "Developer quickstart – Camunda 8 Run"
 sidebar_label: "Camunda 8 Run"
 description: "A quickstart guide for developers to deploy and run Camunda 8 Self-Managed locally with Camunda 8 Run, including setup, configuration, and key components."
-target-personas:
+prior-knowledge:
   - linux-shell
   - java-jvm
 ---
@@ -32,7 +32,7 @@ For the latest list of supported relational databases and versions, see the
 [RDBMS version support policy](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md).
 :::
 
-<TargetPersonas />
+<PriorKnowledge />
 
 ## Pages in this section
 

@@ -3,19 +3,19 @@ import Heading from "@theme/Heading";
 import { useDoc } from "@docusaurus/plugin-content-docs/client";
 import { usePluginData } from "@docusaurus/useGlobalData";
 
-// Renders the "Who this page is for" box from the page's `target-personas`
-// frontmatter, using the persona definitions in personas/personas.yaml.
-export default function TargetPersonas() {
+// Renders the "Who this page is for" box from the page's `prior-knowledge`
+// frontmatter, using the topic definitions in prior-knowledge/prior-knowledge.yaml.
+export default function PriorKnowledge() {
   const { frontMatter } = useDoc();
-  const { personas } = usePluginData("personas-plugin");
-  const ids = frontMatter["target-personas"] ?? [];
-  const byId = new Map(personas.map((p) => [p.id, p]));
+  const { topics } = usePluginData("prior-knowledge-plugin");
+  const ids = frontMatter["prior-knowledge"] ?? [];
+  const byId = new Map(topics.map((p) => [p.id, p]));
   const selected = ids.map((id) => byId.get(id)).filter(Boolean);
 
   if (selected.length === 0) return null;
 
   return (
-    <div className="personas-box">
+    <div className="prior-knowledge-box">
       <Heading as="h2" id="who-this-page-is-for">
         Who this page is for
       </Heading>

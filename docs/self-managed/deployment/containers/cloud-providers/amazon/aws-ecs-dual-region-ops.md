@@ -3,7 +3,7 @@ id: aws-ecs-dual-region-ops
 title: "Dual-region operational procedure (ECS Fargate)"
 sidebar_label: "Dual-region operational procedure (ECS Fargate)"
 description: "Fail over from a lost region and fail back to both regions in the Camunda 8 dual-region reference architecture on AWS ECS Fargate."
-target-personas:
+prior-knowledge:
   - linux-shell
   - terraform
   - aws-core
@@ -14,7 +14,7 @@ target-personas:
 
 This procedure removes a lost region from a [dual-region ECS Fargate deployment](./aws-ecs-dual-region.md) and adds it back once it recovers. It uses the [`failover.sh`](https://github.com/camunda/camunda-deployment-references/blob/main/aws/containers/ecs-dual-region-fargate/procedure/failover.sh) and [`failback.sh`](https://github.com/camunda/camunda-deployment-references/blob/main/aws/containers/ecs-dual-region-fargate/procedure/failback.sh) scripts from the reference repository. Failover is manual. No automated, health-check-driven failover is included.
 
-<TargetPersonas />
+<PriorKnowledge />
 
 ## Zones API operations the scripts run
 

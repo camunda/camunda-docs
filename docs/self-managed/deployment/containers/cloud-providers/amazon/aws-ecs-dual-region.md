@@ -3,7 +3,7 @@ id: aws-ecs-dual-region
 title: "Dual-region setup (ECS Fargate)"
 description: "Reference architecture for Camunda 8 Self-Managed on AWS ECS Fargate in an active-active dual-region configuration backed by Aurora Global Database."
 sidebar_position: 2
-target-personas:
+prior-knowledge:
   - linux-shell
   - docker
   - terraform
@@ -20,7 +20,7 @@ This reference architecture deploys Camunda 8 Self-Managed across two AWS region
 This guide covers the **Orchestration Cluster** and Connectors.
 :::
 
-<TargetPersonas />
+<PriorKnowledge />
 
 ## What you get
 

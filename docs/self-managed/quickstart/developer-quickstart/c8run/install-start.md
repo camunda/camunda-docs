@@ -2,7 +2,7 @@
 title: Install and start Camunda 8 Run
 sidebar_label: Install and start
 description: Install Camunda 8 Run locally, start it on macOS, Linux, or Windows, and shut it down cleanly.
-target-personas:
+prior-knowledge:
   - linux-shell
   - java-jvm
 ---
@@ -15,7 +15,7 @@ import {C8Run} from "@site/src/components/CamundaDistributions";
 
 Use this page to install Camunda 8 Run locally, start it on macOS, Linux, or Windows, and shut it down cleanly.
 
-<TargetPersonas />
+<PriorKnowledge />
 
 ## Prerequisites
 
