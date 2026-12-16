@@ -171,6 +171,13 @@ jobs:
         id: check_changes
         working-directory: docs
         run: |
+          # lint-staged runs Prettier in a pre-commit hook. If the synced changes are only
+          # formatting changes, Prettier reverts them at commit time, and lint-staged fails the
+          # commit with "Prevented an empty git commit!". To avoid this, stage the changes and run
+          # lint-staged before checking for changes, so formatting-only changes are dropped here.
+          git add -A
+          npx lint-staged --allow-empty
+
           if git diff-index --quiet HEAD; then
             echo "No changes to commit."
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
