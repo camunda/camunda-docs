@@ -48,14 +48,14 @@ await client.RunWorkersAsync(ct: cts.Token);
 
 The handler return value determines the job outcome:
 
-| Handler behavior              | Job outcome                                           |
-| ----------------------------- | ----------------------------------------------------- |
-| Return `object`               | Auto-complete with those variables                    |
-| Return `null`                 | Auto-complete with no variables                       |
-| Return `JobCompletionRequest` | Complete with structured result (corrections, denial) |
-| Throw `BpmnErrorException`    | Trigger a BPMN error boundary event                   |
-| Throw `JobFailureException`   | Fail with custom retries / back-off                   |
-| Throw any other exception     | Auto-fail with `retries - 1`                          |
+| Handler behavior              | Job outcome                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| Return `object`               | Auto-complete with those variables                                                                |
+| Return `null`                 | Auto-complete with no variables                                                                   |
+| Return `JobCompletionRequest` | Complete with structured result (corrections, denial)                                             |
+| Throw `BpmnErrorException`    | Trigger a BPMN error boundary event (optionally with variables, or from a full `JobErrorRequest`) |
+| Throw `JobFailureException`   | Fail with custom retries / back-off / variables, or from a full `JobFailRequest`                  |
+| Throw any other exception     | Auto-fail with `retries - 1`                                                                      |
 
 **Behaviour change:** if the handler itself already sent a terminal command for its own job
 (`CompleteJobAsync`, `FailJobAsync` or `ThrowJobErrorAsync`), the worker sends no automatic
@@ -64,7 +64,7 @@ one that throws after it is not auto-failed. The command's outcome is succeeded 
 second command would only fail or race the first. The skip is logged at debug level. Previously
 the worker still sent an automatic complete when the handler returned.
 
-<!-- snippet-source: docs/examples/ReadmeExamples.cs | regions: ErrorHandling+ErrorHandlingFailure -->
+<!-- snippet-source: docs/examples/ReadmeExamples.cs | regions: ErrorHandling+ErrorHandlingFailure+ErrorHandlingFailureRequest -->
 
 ```csharp
 // BPMN error — caught by error boundary events in the process model
@@ -72,6 +72,16 @@ throw new BpmnErrorException("INVALID_ORDER", "Order not found");
 
 // Explicit failure with retry control
 throw new JobFailureException("Service unavailable", retries: 2, retryBackOffMs: 5000);
+
+// Explicit failure with the full request body: every JobFailRequest field
+// (including variables) is forwarded; the worker injects only the lease token.
+throw new JobFailureException(new JobFailRequest
+{
+    ErrorMessage = "Service unavailable",
+    Retries = 2,
+    RetryBackOff = 5000,
+    Variables = new { lastError = "503" },
+});
 ```
 
 ## Job Variables Are Untrusted Input

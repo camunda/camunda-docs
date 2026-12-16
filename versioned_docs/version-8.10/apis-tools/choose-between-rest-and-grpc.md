@@ -1,7 +1,7 @@
 ---
 id: choose-between-rest-and-grpc
-title: "Choose between REST and gRPC"
-sidebar_label: "Choose between REST and gRPC"
+title: "Choose REST or gRPC"
+sidebar_label: "Choose REST or gRPC"
 description: "Decide whether to use the Camunda REST API, gRPC, or both, and when job streaming beats polling for your job workers."
 ---
 

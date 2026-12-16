@@ -147,6 +147,7 @@ CAMUNDA_OAUTH_URL=https://login.cloud.camunda.io/oauth/token
 | `Auth:ClientSecret`               | `CAMUNDA_CLIENT_SECRET`                                                                           |
 | `Auth:BasicUsername`              | `CAMUNDA_BASIC_AUTH_USERNAME`                                                                     |
 | `Auth:BasicPassword`              | `CAMUNDA_BASIC_AUTH_PASSWORD`                                                                     |
+| `Auth:BearerToken`                | `CAMUNDA_BEARER_TOKEN`                                                                            |
 | `OAuth:Url`                       | `CAMUNDA_OAUTH_URL`                                                                               |
 | `OAuth:ClientId`                  | `CAMUNDA_CLIENT_ID`                                                                               |
 | `OAuth:ClientSecret`              | `CAMUNDA_CLIENT_SECRET`                                                                           |

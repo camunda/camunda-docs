@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1188 920" width="1188" height="920">
+<rect x="0" y="0" width="1188" height="920" fill="#FFFFFF" />
+<rect x="40" y="40" width="1108" height="184" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="64" y="82.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">App Integrations deployment (shared)</text>
+<rect x="64" y="110" width="300" height="90" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="214.0" y="142.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Database</text>
+<text x="214.0" y="170.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">users, notification rules</text>
+<rect x="440" y="110" width="300" height="90" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="590.0" y="162.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Backend</text>
+<rect x="816" y="110" width="308" height="90" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="970.0" y="142.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">Microsoft Teams app</text>
+<text x="970.0" y="167.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">and bot registration</text>
+<polyline points="440.0,155.0 376.0,155.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="364,155 378.0,147.0 378.0,163.0" fill="#000000" />
+<polyline points="740.0,155.0 804.0,155.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="816,155 802.0,163.0 802.0,147.0" fill="#000000" />
+<rect x="40" y="480" width="1108" height="194" fill="#FFFFFF" stroke="#FC5D0D" stroke-width="2" />
+<text x="64" y="522.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#000000" font-weight="700">Orchestration cluster</text>
+<rect x="64" y="550" width="300" height="100" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="214.0" y="592.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">default</text>
+<text x="214.0" y="622.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">cluster URLs</text>
+<rect x="444" y="550" width="300" height="100" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="594.0" y="592.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">tenanta</text>
+<text x="594.0" y="622.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">/physical-tenants/tenanta</text>
+<rect x="824" y="550" width="300" height="100" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="974.0" y="592.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000" font-weight="700">tenantb</text>
+<text x="974.0" y="622.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">/physical-tenants/tenantb</text>
+<polyline points="450.0,200.0 450.0,300.0 340.0,300.0 340.0,538.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="340,550 332.0,536.0 348.0,536.0" fill="#000000" />
+<polyline points="560.0,200.0 560.0,538.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="560,550 552.0,536.0 568.0,536.0" fill="#000000" />
+<polyline points="630.0,550.0 630.0,212.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="630,200 638.0,214.0 622.0,214.0" fill="#000000" />
+<polyline points="700.0,200.0 700.0,300.0 920.0,300.0 920.0,538.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="920,550 912.0,536.0 928.0,536.0" fill="#000000" />
+<polyline points="984.0,550.0 984.0,250.0 730.0,250.0 730.0,212.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="730,200 738.0,214.0 722.0,214.0" fill="#000000" />
+<text x="548" y="400.0" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">API calls</text>
+<text x="642" y="400.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Exporter events</text>
+<text x="740" y="278.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">Exporter events</text>
+<text x="740" y="330.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">API calls per tenant</text>
+<rect x="40" y="710" width="460" height="170" fill="#FFFFFF" stroke="#434343" stroke-width="2" />
+<text x="64" y="754.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#000000" font-weight="700">Connections</text>
+<polyline points="64.0,782.0 112.0,782.0" fill="none" stroke="#000000" stroke-width="2" />
+<polygon points="124,782 110.0,790.0 110.0,774.0" fill="#000000" />
+<text x="140" y="790.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#000000">HTTP(S) / database protocol</text>
+<text x="64" y="832.0" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">Arrows show request direction. Responses</text>
+<text x="64" y="854.5" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#000000">return on the same connection.</text>
+</svg>

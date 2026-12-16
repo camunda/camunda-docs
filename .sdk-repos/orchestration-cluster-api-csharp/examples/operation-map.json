@@ -1185,6 +1185,13 @@
       "label": "Resume a batch operation"
     }
   ],
+  "searchCases": [
+    {
+      "file": "Case.cs",
+      "region": "SearchCases",
+      "label": "Search cases"
+    }
+  ],
   "cancelProcessInstancesBatchOperation": [
     {
       "file": "BatchOperation.cs",

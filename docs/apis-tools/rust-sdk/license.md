@@ -2,7 +2,7 @@
 id: license
 title: "License"
 sidebar_label: "License"
-sidebar_position: 16
+sidebar_position: 17
 mdx:
   format: md
 ---

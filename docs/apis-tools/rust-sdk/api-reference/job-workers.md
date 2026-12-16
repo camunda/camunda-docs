@@ -50,12 +50,13 @@ fails the job.
 
 ### Methods
 
-| Method                  | Description                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------- |
-| `clears_due_date`       | Whether the due date is cleared.                                             |
-| `clears_follow_up_date` | Whether the follow-up date is cleared.                                       |
-| `error`                 | Why this result cannot be sent, if a builder failed to serialize part of it. |
-| `model`                 | The generated model, including any cleared due or follow-up date.            |
+| Method                  | Description                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `clears_due_date`       | Whether the due date is cleared.                                                                                                 |
+| `clears_follow_up_date` | Whether the follow-up date is cleared.                                                                                           |
+| `error`                 | Why this result cannot be sent, if a builder failed to serialize part of it.                                                     |
+| `is_absent`             | Whether this completion sends no job result at all (it was built only to carry other completion options, such as a business id). |
+| `model`                 | The generated model, including any cleared due or follow-up date.                                                                |
 
 ## Job
 
@@ -87,7 +88,7 @@ The action a handler asks the worker to take after processing a job.
 | Variant              | Payload                                                                                                    | Description                                                                                                                                                          |
 | -------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Complete`           | `{ variables: Option<Value> }`                                                                             | Complete the job, optionally with output variables.                                                                                                                  |
-| `CompleteWithResult` | `{ variables: Option<Value>, result: CompletionResult }`                                                   | Complete the job with a job result -- user-task listener corrections or denial, or the elements an ad-hoc sub-process activates -- optionally with output variables. |
+| `CompleteWithResult` | `{ variables: Option<Value>, result: CompletionResult, business_id: Option<String> }`                      | Complete the job with a job result -- user-task listener corrections or denial, or the elements an ad-hoc sub-process activates -- optionally with output variables. |
 | `Fail`               | `{ error_message: String, retries: Option<i32>, retry_backoff_ms: Option<i64>, variables: Option<Value> }` | Fail the job, decrementing retries (unless `retries` is set explicitly).                                                                                             |
 | `Error`              | `{ error_code: String, error_message: Option<String>, variables: Option<Value> }`                          | Throw a BPMN error to be caught by an error boundary event.                                                                                                          |
 | `Leave`              | —                                                                                                          | Take no action; the job remains activated until its timeout elapses.                                                                                                 |
@@ -103,6 +104,77 @@ The action a handler asks the worker to take after processing a job.
 | `error`                              | Throw a BPMN error with the given error code.                               |
 | `fail`                               | Fail the job with an error message (retries are decremented by the engine). |
 | `leave`                              | Leave the job activated (take no action).                                   |
+
+## JobBpmnError
+
+A BPMN error with every option of the `JobErrorRequest` body: error code, error
+message and variables. The worker adds the lease token itself.
+
+```rust
+use camunda_orchestration_sdk::{JobAction, JobBpmnError};
+
+let action: JobAction = JobBpmnError::new("CARD_DECLINED")
+    .error_message("card declined by issuer")
+    .variables(serde_json::json!({ "reason": "insufficient funds" }))
+    .into();
+```
+
+### Methods
+
+| Method          | Description                                                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `error_message` | Set the error message.                                                                                                                               |
+| `new`           | A BPMN error with the given error code (equivalent to `JobAction::error`).                                                                           |
+| `variables`     | Set variables on the error's catch scope. A serialization failure fails the job with a message naming it instead of throwing the error without them. |
+
+## JobCompletion
+
+A job completion with every option of the `JobCompletionRequest` body: output
+variables, a job result and a business id. The worker adds the lease token itself.
+
+Converts into a `JobAction`; return it from a handler with `.into()`.
+
+```rust
+use camunda_orchestration_sdk::{JobAction, JobCompletion};
+
+let action: JobAction = JobCompletion::new()
+    .variables(serde_json::json!({ "paid": true }))
+    .business_id("order-4711")
+    .into();
+```
+
+### Methods
+
+| Method        | Description                                                              |
+| ------------- | ------------------------------------------------------------------------ |
+| `business_id` | Set the business id to assign to the process instance.                   |
+| `new`         | A completion with no options set (equivalent to `JobAction::complete`).  |
+| `result`      | Set the job result (see `JobAction::complete_with_result`).              |
+| `variables`   | Set the output variables. A serialization failure fails the job instead. |
+
+## JobFailure
+
+A job failure with every option of the `JobFailRequest` body: error message, retries,
+retry back-off and variables. The worker adds the lease token itself.
+
+```rust
+use camunda_orchestration_sdk::{JobAction, JobFailure};
+
+let action: JobAction = JobFailure::new("downstream unavailable")
+    .retries(3)
+    .retry_backoff_ms(30_000)
+    .variables(serde_json::json!({ "lastError": "503" }))
+    .into();
+```
+
+### Methods
+
+| Method             | Description                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `new`              | A failure with an error message (equivalent to `JobAction::fail`).                                              |
+| `retries`          | Set the job's remaining retries explicitly.                                                                     |
+| `retry_backoff_ms` | Delay the next retry by this many milliseconds.                                                                 |
+| `variables`        | Set variables on the job's local scope. A serialization failure fails the job with a message naming it instead. |
 
 ## JobHandler
 
