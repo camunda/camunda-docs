@@ -1,14 +1,11 @@
 // @ts-check
 /**
- * Generates Mermaid flowcharts from the model of the guided deployment:
+ * Generates a Mermaid flowchart from the model of the guided deployment:
+ * `architectureDiagram(choices)`, the architecture that the choices describe,
+ * composed from the diagram contributions of the base, of every answer that
+ * applies, and of the components that the graph derives.
  *
- * - `architectureDiagram(choices)`: the architecture that the choices
- *   describe, composed from the diagram contributions of the base, of every
- *   answer that applies, and of the components that the graph derives.
- * - `allOptionsDiagram()`: every step, question, and option, with the rules
- *   between them.
- *
- * Both are plain strings, so they can be tested without a browser and shown
+ * It's a plain string, so it can be tested without a browser and shown
  * with `@theme/Mermaid`.
  */
 
@@ -338,91 +335,4 @@ function architectureDiagram(choices) {
   return lines.join("\n");
 }
 
-/**
- * Builds the diagram of every option and rule of the model.
- *
- * @returns {string}
- */
-function allOptionsDiagram() {
-  /** @param {string} q @param {string} o */
-  const optionId = (q, o) => safeId(`${q}__${o}`);
-  /** @type {string[]} */
-  const lines = [
-    "flowchart TB",
-    "  classDef unavailable stroke-dasharray: 5 5,opacity:0.6",
-  ];
-  /** @type {string[]} */
-  const edges = [];
-
-  /**
-   * One edge from an option to every option a condition names.
-   *
-   * @param {string} from
-   * @param {Condition} condition
-   * @param {string} label
-   * @param {"requires" | "excludes" | "asks"} kind
-   */
-  const conditionEdges = (from, condition, label, kind) => {
-    for (const [q, allowed] of Object.entries(condition)) {
-      const text =
-        allowed.length > 1 && kind === "requires" ? `${label} one of` : label;
-      for (const o of allowed) {
-        const target = optionId(q, o);
-        if (kind === "excludes")
-          edges.push(`  ${from} -- ${quote(text)} --x ${target}`);
-        else if (kind === "asks")
-          edges.push(`  ${target} -. ${quote(text)} .-> ${from}`);
-        else edges.push(`  ${from} -. ${quote(text)} .-> ${target}`);
-      }
-    }
-  };
-
-  for (const step of model.steps) {
-    lines.push(`  subgraph step_${safeId(step.id)}[${quote(step.title)}]`);
-    if (step.questions.length === 0) {
-      lines.push(
-        `    step_${safeId(step.id)}_info[${quote("No decision: follows from the choices above")}]`
-      );
-    }
-    for (const questionId of step.questions) {
-      const question = model.questionsById[questionId];
-      const groupId = `q_${safeId(questionId)}`;
-      lines.push(`    subgraph ${groupId}[${quote(question.label)}]`);
-      for (const option of question.options) {
-        const id = optionId(questionId, option.id);
-        lines.push(
-          `      ${id}[${quote(option.label)}]${option.unavailable ? ":::unavailable" : ""}`
-        );
-        for (const requirement of option.requires ?? []) {
-          const when = requirement.when
-            ? Object.entries(requirement.when)
-                .flatMap(([q, os]) =>
-                  os.map((o) => engine.findOption(q, o)?.label ?? o)
-                )
-                .join(" or ")
-            : "";
-          conditionEdges(
-            id,
-            requirement.needs,
-            when ? `with ${when}, requires` : "requires",
-            "requires"
-          );
-        }
-        if (option.excludes) {
-          conditionEdges(id, option.excludes, "excludes", "excludes");
-        }
-      }
-      lines.push("    end");
-      if (question.appliesWhen) {
-        conditionEdges(groupId, question.appliesWhen, "asks", "asks");
-      }
-    }
-    lines.push("  end");
-  }
-  // Invisible links keep the steps in the order of the guide, top to bottom,
-  // although the rules point back at earlier steps.
-  const order = `  ${model.steps.map((s) => `step_${safeId(s.id)}`).join(" ~~~ ")}`;
-  return [...lines, order, ...edges].join("\n");
-}
-
-module.exports = { architectureDiagram, allOptionsDiagram };
+module.exports = { architectureDiagram };

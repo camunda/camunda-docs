@@ -23,4 +23,4 @@
 | `tls`             | Technical options | How do users reach the web applications and APIs?                   | `https`, `http` (default)                                |
 | `managementPlane` | Technical options | What does the management plane hold?                                | `none` (default), `identity`, `hub`                      |
 
-For example, the link of the example "Recover a business-critical deployment in minutes" is [`your-architecture/?tasks=yes&monitor=yes&users=organization&availability=critical`](/self-managed/reference-architecture/guided/your-architecture.md?tasks=yes&monitor=yes&users=organization&availability=critical).
+For example, a link with four choices: [`your-architecture/?tasks=yes&monitor=yes&users=organization&availability=critical`](/self-managed/reference-architecture/guided/your-architecture.md?tasks=yes&monitor=yes&users=organization&availability=critical).

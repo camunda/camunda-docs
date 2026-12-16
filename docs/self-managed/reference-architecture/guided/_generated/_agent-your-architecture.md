@@ -21,7 +21,7 @@ Present the result in these parts, in this order. Take every part from the table
 11. **Assumptions**: all of them.
 12. **Downloads**: the row of the download table for `platform`, `regions`, and `storage`, as the downloads part below says. Never offer a download that it doesn't.
 
-When the answers that apply are the answers of an example on this page, your result must equal the architecture of that example. The Your architecture page, opened with the link, derives the architecture with the rules engine. That's the final check: if the user reports a difference, the page is right.
+The Your architecture page, opened with the link, derives the architecture with the rules engine. That's the final check: if the user reports a difference, the page is right.
 
 #### Components
 

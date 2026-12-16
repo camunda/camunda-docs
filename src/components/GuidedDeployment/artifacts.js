@@ -920,17 +920,18 @@ function linkKeysMarkdown() {
         .join(", "),
     ];
   });
-  const example = model.examples[model.examples.length - 1];
-  const query = search(engine.resolve(example.choices).chosen);
+  const query = search(
+    engine.resolve(model.examples[model.examples.length - 1].choices).chosen
+  );
   return [
     table(["Key", "Step", "Question", "Values"], rows),
-    `For example, the link of the example "${example.title}" is [\`your-architecture/${query}\`](${pageDoc(
+    `For example, a link with four choices: [\`your-architecture/${query}\`](${pageDoc(
       "your-architecture"
     )}${query}).`,
   ].join("\n\n");
 }
 
-/** Every rule with its id, for the "All options" panel. */
+/** Every rule with its id, for the overview. */
 function rulesMarkdown() {
   const rows = rules().map((rule) => {
     const subject = rule.page
@@ -948,45 +949,6 @@ function rulesMarkdown() {
   ].join("\n\n");
 }
 
-/** The reference architectures and what each one deploys. */
-function referencesMarkdown() {
-  const yesNo = (/** @type {boolean} */ value) => (value ? "Yes" : "No");
-  const rows = graph.references.map((r) => [
-    r.title,
-    `${mdLinks(r.docs.slice(0, 1))}${
-      r.repo ? `, [Terraform](${REFERENCES_REPO}${r.repo})` : ""
-    }`,
-    graph.STATUS_TEXT[r.status],
-    r.regions.join(", "),
-    r.storageLabel,
-    r.status === "guidance" ? "-" : yesNo(r.deploys.optimize),
-    r.status === "guidance" ? "-" : yesNo(r.deploys.managementIdentity),
-    r.status === "guidance" ? "-" : yesNo(r.deploys.hub),
-    r.deploys.auth.length === 0
-      ? "-"
-      : r.deploys.auth
-          .map((a) => engine.findOption("signIn", a)?.label ?? a)
-          .join(", "),
-  ]);
-  return [
-    `The reference architectures that Find your architecture recommends, for Camunda ${graph.version.camunda}, and what each one deploys. Components that a reference doesn't deploy are listed as gaps in your architecture.`,
-    table(
-      [
-        "Reference architecture",
-        "Documentation",
-        "Status",
-        "Regions",
-        "Secondary storage",
-        "Optimize",
-        "Management Identity",
-        "Camunda Hub",
-        "Sign-in",
-      ],
-      rows
-    ),
-  ].join("\n\n");
-}
-
 /** The architecture without choices, as text. */
 function defaultArchitectureMarkdown() {
   return [
@@ -998,31 +960,6 @@ function defaultArchitectureMarkdown() {
     "The Mermaid source of the diagram of the defaults:",
     mermaidBlock(diagrams.architectureDiagram({})),
   ].join("\n\n");
-}
-
-/** The worked examples, for the "Your architecture" page. */
-function examplesMarkdown() {
-  return model.examples
-    .map((example) => {
-      const { chosen } = engine.resolve(example.choices);
-      return [
-        `### ${example.title}`,
-        example.description,
-        `[Open this architecture](${pageDoc("your-architecture")}${search(
-          chosen
-        )}). Its link holds ${choicesText(
-          chosen
-        )}, and every other question takes its recommendation or default. Link to share: \`${SITE_URL}${
-          architecture(chosen).url
-        }\`.`,
-        architectureMarkdown(chosen, "####"),
-        "#### Bill of materials",
-        bomList(chosen),
-        "#### Diagram",
-        mermaidBlock(diagrams.architectureDiagram(chosen)),
-      ].join("\n\n");
-    })
-    .join("\n\n");
 }
 
 const GENERATED_NOTE =
@@ -1050,9 +987,7 @@ function partials() {
   }
   add("_link-keys.md", linkKeysMarkdown());
   add("_rules.md", rulesMarkdown());
-  add("_references.md", referencesMarkdown());
   add("_default-architecture.md", defaultArchitectureMarkdown());
-  add("_examples.md", examplesMarkdown());
   // Required here, not at the top: the interview uses the helpers of this file.
   for (const [name, body] of Object.entries(require("./agent").partials())) {
     add(name, body);

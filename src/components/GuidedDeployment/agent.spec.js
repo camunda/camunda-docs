@@ -17,6 +17,7 @@ const model = require("./model");
 const engine = require("./engine");
 const graph = require("./graph");
 const agent = require("./agent");
+const artifacts = require("./artifacts");
 const download = require("./download");
 const pin = require("./release.pin.json");
 const { GUIDED, exported, agentDownloads } = require("./markdownExport");
@@ -648,7 +649,7 @@ describe("the Markdown interview", () => {
         return;
       }
       expect(text.trim().split("\n").pop()).toBe(
-        `**Next:** read [${next.title}](${GUIDED_DOCS}${next.path}.md)${next.id === "your-architecture" ? ": its result contract is the last part of the page, after the examples" : ""}.`
+        `**Next:** read [${next.title}](${GUIDED_DOCS}${next.path}.md)${next.id === "your-architecture" ? ": its result contract is the last part of the page" : ""}.`
       );
     }
   );
@@ -703,16 +704,17 @@ describe("the Markdown interview", () => {
     }
   });
 
-  it("gives every example the link that the result contract builds", async () => {
+  it("gives every example of the model the link that the result contract builds", async () => {
     const page = await exported("your-architecture");
     const base = page.match(/\*\*Link\*\*: `([^`?]+)\?<choices>`/)?.[1];
     expect(base).toBe(
       "https://docs.camunda.io/docs/next/self-managed/reference-architecture/guided/your-architecture/"
     );
+    const { examples } = artifacts.modelDocument();
     for (const example of model.examples) {
       const { chosen } = resolve(reader, example.choices);
-      expect(page).toContain(
-        `Link to share: \`${base}${link(reader, chosen)}\`.`
+      expect(`${base}${link(reader, chosen)}`).toBe(
+        `https://docs.camunda.io${examples.find((e) => e.id === example.id)?.url}`
       );
     }
   });

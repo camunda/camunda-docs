@@ -93,7 +93,7 @@ describe("Markdown export of the guided pages", () => {
     }
   });
 
-  it("describes the architecture, the link format, and the examples", async () => {
+  it("describes the architecture and the link format, without examples or a reference comparison", async () => {
     const overview = await exported("guided-deployment");
     expect(overview).toContain(
       `[model](${SITE_URL}/guided-deployment/model.json)`
@@ -108,13 +108,17 @@ describe("Markdown export of the guided pages", () => {
     expect(architecture).toContain(
       "Without choices, Find your architecture uses the recommendation or the default of every question."
     );
-    expect(architecture).toContain("| Reference architecture");
-    for (const example of model.examples) {
-      expect(architecture).toContain(`### ${example.title}`);
-    }
-    expect(architecture.match(/```mermaid/g)?.length).toBe(
-      model.examples.length + 1
+    expect(architecture).not.toMatch(
+      /\| Reference architecture +\| Documentation/
     );
+    expect(architecture).not.toMatch(
+      /^#+ (Start from an example|Compare the reference architectures|See every option)/m
+    );
+    for (const example of model.examples) {
+      expect(architecture).not.toContain(`### ${example.title}`);
+    }
+    // The diagram of the defaults only.
+    expect(architecture.match(/```mermaid/g)?.length).toBe(1);
   });
 });
 

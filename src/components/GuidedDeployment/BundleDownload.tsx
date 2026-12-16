@@ -308,19 +308,13 @@ function Regenerate({
   );
 }
 
-/**
- * The download section of Your architecture. Its children are the generated
- * description of the release and its coverage, as text: shown collapsed, and
- * part of the Markdown export.
- */
+/** The download section of Your architecture. */
 export function BundleDownload({
   platformUrl,
   architectureUrl,
-  children,
 }: {
   platformUrl: string;
   architectureUrl: string;
-  children?: React.ReactNode;
 }) {
   const url = useBaseUrl(`/${download.RELEASE_PATH}/${pin.name}/manifest.json`);
   const state = useManifest(url);
@@ -489,12 +483,6 @@ export function BundleDownload({
       {body}
       {manifest && (
         <Regenerate manifest={manifest} architectureUrl={architectureUrl} />
-      )}
-      {children && (
-        <details className={styles.details}>
-          <summary>Reference release and bundle coverage, as text</summary>
-          {children}
-        </details>
       )}
     </div>
   );

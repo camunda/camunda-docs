@@ -81,4 +81,38 @@ describe("guided pages", () => {
     expect(listed).toEqual(model.pages.map((p) => p.path));
     expect(sidebar).toContain(`${prefix}agent-interview`);
   });
+
+  it("keep the generated text for agents out of the rendered page", () => {
+    // These components take generated partials as children for the
+    // Markdown export, and don't render them.
+    const exportOnly = [
+      "ChoicePanel",
+      "YourArchitecture",
+      "Downloads",
+      "ForAgents",
+    ];
+    for (const page of model.pages) {
+      const source = read(page.path);
+      const body = source.split("\n---\n").slice(1).join("\n---\n");
+      for (const [, name] of body.matchAll(
+        /^import (\w+) from "\.\/_generated\/[^"]+";$/gm
+      )) {
+        const at = body.indexOf(`<${name} />`);
+        expect([page.id, name, at]).not.toEqual([page.id, name, -1]);
+        const open = exportOnly.filter((tag) => {
+          const before = body.slice(0, at);
+          return (
+            before.lastIndexOf(`<${tag}`) > before.lastIndexOf(`</${tag}>`)
+          );
+        });
+        expect([page.id, name, open.length]).toEqual([page.id, name, 1]);
+      }
+    }
+    const components = [
+      fs.readFileSync(path.join(__dirname, "index.tsx"), "utf8"),
+      fs.readFileSync(path.join(__dirname, "BundleDownload.tsx"), "utf8"),
+    ].join("\n");
+    expect(components).not.toContain("{children}");
+    expect(components).not.toContain("AllOptions");
+  });
 });

@@ -16,13 +16,13 @@
  *   materials, and the matching reference architectures.
  * - `Downloads`: the bundle of the final architecture, a link to its zip
  *   among the assets of the pinned reference release (`BundleDownload.tsx`).
- * - `AllOptions`: the diagram of every option and rule.
  * - `ForAgents`: the instructions for AI agents of a page.
  *
  * Every component renders the default view on the server, so the static HTML
- * holds all content and search indexes it. The Markdown export of a page (for
- * LLMs and agents) holds the generated partials that the page passes as
- * children, without the component tags.
+ * holds all content and search indexes it. The generated partials that a page
+ * passes as children, such as the options and rules as text, are for the
+ * Markdown export (for LLMs and agents) only: the components don't render
+ * them, and the export holds them without the component tags.
  *
  * Inputs, buttons, and links carry stable ids and `data-guided-*` attributes,
  * so browser automation doesn't depend on the layout.
@@ -726,12 +726,11 @@ function ToggleGroup({ stepId }: { stepId: string }) {
 /**
  * The choice panel of a step (`step="network"`) or of one question
  * (`question="auth"`). Its children are the generated options and rules of the
- * question, as text: shown collapsed, and part of the Markdown export.
+ * question, as text, for the Markdown export only.
  */
 export function ChoicePanel({
   step,
   question,
-  children,
 }: {
   step?: string;
   question?: string;
@@ -757,12 +756,6 @@ export function ChoicePanel({
         questionIds.map((id) => <Question key={id} questionId={id} />)
       )}
       <ClearedNotice questionIds={questionIds} />
-      {children && (
-        <details className={styles.details} data-guided-rules="">
-          <summary>Options and rules</summary>
-          {children}
-        </details>
-      )}
     </section>
   );
 }
@@ -1168,9 +1161,9 @@ function References({ architecture }: { architecture: Architecture }) {
  * The architecture of the reader's choices: the components, the matching
  * reference architectures, a diagram, the bill of materials, and the Mermaid
  * source. Its children are the generated architecture of the defaults, as
- * text: shown collapsed, and part of the Markdown export.
+ * text, for the Markdown export only.
  */
-export function YourArchitecture({ children }: { children?: React.ReactNode }) {
+export function YourArchitecture(_: { children?: React.ReactNode }) {
   const { base } = useGuidedLocation();
   const { choices, resolution } = useGuided();
   const diagram = useMemo(
@@ -1262,65 +1255,31 @@ export function YourArchitecture({ children }: { children?: React.ReactNode }) {
           <code data-guided-mermaid="">{diagram}</code>
         </pre>
       </details>
-      {children && (
-        <details className={styles.details}>
-          <summary>The architecture of the defaults, as text</summary>
-          {children}
-        </details>
-      )}
     </div>
   );
 }
 
 /**
  * The download of the final architecture. Its children are the generated
- * description of the reference release and its coverage, as text.
+ * description of the reference release and its coverage, as text, for the
+ * Markdown export only.
  */
-export function Downloads({ children }: { children?: React.ReactNode }) {
+export function Downloads(_: { children?: React.ReactNode }) {
   const { base } = useGuidedLocation();
   return (
     <BundleDownload
       platformUrl={pageUrl(base, "platform")}
       architectureUrl={pageUrl(base, "your-architecture")}
-    >
-      {children}
-    </BundleDownload>
-  );
-}
-
-/**
- * Every option of the guide and the rules between them, as a diagram. Its
- * children are the generated list of rules, as text.
- */
-export function AllOptions({ children }: { children?: React.ReactNode }) {
-  const diagram = useMemo(() => diagrams.allOptionsDiagram(), []);
-  return (
-    <details className={styles.details}>
-      <summary>All options and how they depend on each other</summary>
-      <p>
-        Each box is an option of a step. A dotted arrow labeled{" "}
-        <strong>requires</strong> points at the earlier choice that the option
-        needs, a line labeled <strong>excludes</strong> ends at an option that
-        the choice rules out, and an arrow labeled <strong>asks</strong> points
-        at a question that only some choices raise. Dashed boxes can't be
-        chosen.
-      </p>
-      <Mermaid value={diagram} />
-      {children}
-    </details>
+    />
   );
 }
 
 /**
  * The instructions for AI agents of a page: its questions and rules in the ids
- * of the model, and the page to read next. Its children are generated, shown
- * collapsed, and part of the Markdown export, where agents read them.
+ * of the model, and the page to read next, or other text for agents and tools
+ * only. Its children are for the Markdown export, where agents read them: the
+ * page doesn't show them.
  */
-export function ForAgents({ children }: { children?: React.ReactNode }) {
-  return (
-    <details className={styles.details} data-guided-agents="">
-      <summary>Instructions for AI agents</summary>
-      {children}
-    </details>
-  );
+export function ForAgents(_: { children?: React.ReactNode }) {
+  return null;
 }

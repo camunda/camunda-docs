@@ -264,7 +264,7 @@ function nextMarkdown(pageId) {
       parts.push(
         `read ${pageLink(page.id)}${
           page.id === "your-architecture"
-            ? ": its result contract is the last part of the page, after the examples"
+            ? ": its result contract is the last part of the page"
             : ""
         }`
       );
@@ -535,7 +535,7 @@ function resultContract() {
       "11. **Assumptions**: all of them.",
       "12. **Downloads**: the row of the download table for `platform`, `regions`, and `storage`, as the downloads part below says. Never offer a download that it doesn't.",
     ].join("\n"),
-    "When the answers that apply are the answers of an example on this page, your result must equal the architecture of that example. The Your architecture page, opened with the link, derives the architecture with the rules engine. That's the final check: if the user reports a difference, the page is right.",
+    "The Your architecture page, opened with the link, derives the architecture with the rules engine. That's the final check: if the user reports a difference, the page is right.",
     "#### Components",
     table(
       ["Component ID", "Component", "What it does", "Learn more"],

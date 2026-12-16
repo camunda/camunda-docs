@@ -21,7 +21,7 @@ Choose the cloud provider and the platform that Camunda runs on. Each platform l
 
 </ChoicePanel>
 
-Your earlier answers stay as they are when you change the platform. If a technical option no longer fits, it's replaced by the nearest one, and the page says so. See [the reference architectures and what they deploy](./your-architecture.md#compare-the-reference-architectures).
+Your earlier answers stay as they are when you change the platform. If a technical option no longer fits, it's replaced by the nearest one, and the page says so.
 
 <ForAgents>
 

@@ -1,6 +1,6 @@
 // @ts-check
 
-const { architectureDiagram, allOptionsDiagram } = require("./mermaid");
+const { architectureDiagram } = require("./mermaid");
 
 /** @param {string} diagram */
 const lines = (diagram) => diagram.split("\n").map((line) => line.trim());
@@ -104,35 +104,5 @@ describe("architecture diagram", () => {
         all.filter((l) => l === "end").length
       );
     }
-  });
-});
-
-describe("all options diagram", () => {
-  const diagram = allOptionsDiagram();
-  const all = lines(diagram);
-
-  it("has a subgraph for every step and question", () => {
-    expect(all).toContain('subgraph step_platform["Platform"]');
-    expect(all).toContain('subgraph q_platform["Where does Camunda run?"]');
-    expect(all).toContain('platform__eks["Amazon EKS"]');
-    expect(all).toContain(
-      'step_recommendation_info["No decision: follows from the choices above"]'
-    );
-  });
-
-  it("keeps the steps in the order of the flow", () => {
-    expect(all[0]).toBe("flowchart TB");
-    expect(all).toContain(
-      "step_capabilities ~~~ step_users ~~~ step_sign_in ~~~ step_availability ~~~ step_retention ~~~ step_operations ~~~ step_platform ~~~ step_technical_options ~~~ step_recommendation"
-    );
-  });
-
-  it("draws the rules", () => {
-    expect(all).toContain('signIn__builtin -. "requires" .-> analyze__no');
-    expect(all).toContain('platform__ec2 -. "requires" .-> design__no');
-    expect(all).toContain(
-      'managementPlane__hub -. "with Amazon ECS with Fargate, requires" .-> regions__1'
-    );
-    expect(all).toContain('regions__2 -. "asks" .-> q_link');
   });
 });
