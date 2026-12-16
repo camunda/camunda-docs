@@ -33,6 +33,91 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 109
+
+### Publication date
+
+December 16, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe (8.7 and earlier)
+
+### Impact
+
+The Zeebe gateway's gRPC API used a version of the Netty HTTP/2 codec that is vulnerable to [CVE-2026-142450](https://www.cve.org/CVERecord?id=CVE-2026-142450). A client can send many HTTP/2 SETTINGS frames that change the header table size while never sending a request. Netty buffered these updates without limit, so the gateway's memory use grew until it ran out of heap memory (denial of service).
+
+The attack doesn't require authentication: it happens before any gRPC call is made, so Camunda's authentication and authorization checks don't apply. TLS doesn't prevent it unless clients must present a certificate (mTLS). The vulnerability doesn't allow data access or code execution.
+
+The REST API, Operate, Tasklist, Optimize, and Identity are not affected.
+
+This issue affects Camunda 8 Self-Managed installations where clients can open HTTP/2 connections to the gateway's gRPC port directly, or through a load balancer that forwards the connection without terminating HTTP/2 (for example, an L4 load balancer or TLS passthrough). Installations behind a reverse proxy or ingress that terminates HTTP/2 are not reachable from outside. Camunda 8 SaaS is not affected: the ingress in front of the gateway terminates HTTP/2, so client SETTINGS frames don't reach the gateway.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.5, ≤ 8.9.24, or ≤ 8.8.42
+- Camunda Zeebe ≤ 8.7.47 or ≤ 8.6.44
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.6, 8.9.25, 8.8.43, 8.11.0-alpha1
+- Camunda Zeebe 8.7.48, 8.6.45
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**:
+
+- Expose the gateway's gRPC port only through a reverse proxy or ingress that terminates HTTP/2, or keep it reachable only from the clients that need it.
+- Use network policies to restrict access to the gRPC port.
+- Require client certificates (mTLS) on the gRPC API.
+
+## Notice 108
+
+### Publication date
+
+December 16, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe, Operate, and Tasklist (8.7 and earlier)
+
+### Impact
+
+The Orchestration Cluster (or Zeebe, Operate, and Tasklist) uses Netty's DNS resolver to resolve the hostnames of cluster members. It used a version of the Netty DNS codec that is vulnerable to [CVE-2026-142440](https://www.cve.org/CVERecord?id=CVE-2026-142440). The codec didn't limit the number of records in a DNS response, and processing a response with a very large number of records took quadratic time and memory. A crafted DNS response could block the thread that handles cluster communication and exhaust memory (denial of service).
+
+To exploit this, an attacker must be able to answer the DNS queries of the cluster: by controlling the DNS server it uses, or by spoofing DNS responses on the network path to it. It can't be triggered through Camunda's APIs. The vulnerability doesn't allow data access or code execution.
+
+Optimize, Identity, and Connectors are not affected.
+
+This issue affects Camunda 8 Self-Managed installations. Camunda 8 SaaS is not affected: clusters resolve the hostnames of cluster members through the Kubernetes DNS on Camunda's own nodes, which attackers can't control or reach.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.5, ≤ 8.9.24, or ≤ 8.8.42
+- Camunda Zeebe, Operate, and Tasklist ≤ 8.7.47 or ≤ 8.6.44
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.6, 8.9.25, 8.8.43, 8.11.0-alpha1
+- Camunda Zeebe, Operate, and Tasklist 8.7.48, 8.6.45
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**:
+
+- Use a trusted DNS resolver that the cluster reaches over a trusted network, such as the Kubernetes cluster DNS.
+- Use network policies to restrict which DNS servers the cluster can send queries to and receive responses from.
+
 ## Notice 107
 
 ### Publication date
