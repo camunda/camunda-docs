@@ -15,7 +15,14 @@ Ask: "How does your team prefer to run software?" Learn more: [Kubernetes refere
 | `containers` | In managed containers, without Kubernetes |             |
 | `vms`        | On virtual machines                       |             |
 
-Rules: none. Every option is always available.
+Rules:
+
+- `operations.openshift.requires.availability`: `openshift` is unavailable unless `availability` is `standard` or `critical`. Reason: Processing through a region loss needs three regions, which only Amazon EKS supports.
+- `operations.containers.requires.analyze`: `containers` is unavailable unless `analyze` is `no`. Reason: Amazon ECS doesn't run Optimize.
+- `operations.containers.requires.availability`: `containers` is unavailable unless `availability` is `standard` or `critical`. Reason: Processing through a region loss needs three regions, which only Amazon EKS supports.
+- `operations.containers.requires.availability.when.design`: `containers` is unavailable when `design` is `yes`, unless `availability` is `standard`. Reason: With Camunda Hub, Amazon ECS runs in one region only, so it can't recover from a region loss in minutes.
+- `operations.vms.requires.analyze+design`: `vms` is unavailable unless `analyze` is `no` and `design` is `no`. Reason: Amazon EC2 doesn't run Optimize or Camunda Hub.
+- `operations.vms.requires.availability`: `vms` is unavailable unless `availability` is `standard`. Reason: Amazon EC2 runs in one region only, so it can't recover from a region loss in minutes.
 
 Without a choice: the only available option, or else the first available option in the table that is recommended, or else `kubernetes`, the default, if it's available.
 

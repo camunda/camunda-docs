@@ -222,8 +222,8 @@ describe("golden recommendations", () => {
       { availability: "critical", operations: "containers" },
     ],
     [
-      "business critical on Amazon EC2, single region with a warning",
-      { availability: "critical", operations: "vms" },
+      "business critical on AKS, single region with a warning",
+      { availability: "critical", provider: "azure" },
     ],
     ["continuous processing on Amazon EKS", { availability: "continuous" }],
     [
@@ -281,47 +281,137 @@ describe("topology", () => {
   });
 });
 
-describe("operating preference warnings", () => {
-  it.each([
-    [
-      "Optimize rules out Amazon ECS on AWS",
-      { operations: "containers", analyze: "yes" },
-      "eks",
-      ["platform.operations.containers.optimize"],
-    ],
-    [
-      "managed containers on Azure",
-      { operations: "containers", provider: "azure" },
-      "aks",
-      ["platform.operations.mismatch"],
-    ],
-    ["managed containers on AWS", { operations: "containers" }, "ecs", []],
-    [
-      "Camunda Hub rules out Amazon EC2",
-      { operations: "vms", design: "yes" },
-      "eks",
-      ["platform.operations.vms"],
-    ],
-    [
-      "virtual machines on Google Cloud",
-      { operations: "vms", provider: "gcp" },
-      "gke",
-      ["platform.operations.vms.provider"],
-    ],
-    [
-      "OpenShift on Azure",
-      { operations: "openshift", provider: "azure" },
-      "aks",
-      ["platform.operations.openshift"],
-    ],
-  ])("%s", (_, choices, platform, ids) => {
-    const architecture = graph.derive(choices);
-    expect(architecture.answers.platform).toBe(platform);
+describe("operating preferences", () => {
+  /** The operations preference of each platform. */
+  const OPERATIONS = {
+    eks: "kubernetes",
+    aks: "kubernetes",
+    gke: "kubernetes",
+    rosa: "openshift",
+    ecs: "containers",
+    ec2: "vms",
+  };
+
+  /**
+   * Every combination of the answers that decide the platform, chosen in the
+   * order of the flow, with every platform, region count, and management
+   * plane picked afterwards.
+   */
+  function* combinations() {
+    for (const analyze of ["no", "yes"])
+      for (const design of ["no", "yes"])
+        for (const availability of ["standard", "critical", "continuous"])
+          for (const operations of [
+            "kubernetes",
+            "openshift",
+            "containers",
+            "vms",
+          ])
+            for (const provider of ["aws", "azure", "gcp"])
+              for (const platform of Object.keys(OPERATIONS))
+                for (const regions of ["1", "2", "3"])
+                  for (const managementPlane of ["none", "identity", "hub"])
+                    yield {
+                      analyze,
+                      design,
+                      availability,
+                      operations,
+                      provider,
+                      platform,
+                      regions,
+                      managementPlane,
+                    };
+  }
+
+  it("never lead to a platform of another preference", () => {
+    for (const choices of combinations()) {
+      const { values } = engine.resolve(choices);
+      expect([choices, values.platform, OPERATIONS[values.platform]]).toEqual([
+        choices,
+        values.platform,
+        values.operations,
+      ]);
+    }
+  });
+
+  it("never lead to Amazon ECS or Amazon EC2 with Optimize, or Amazon EC2 with Camunda Hub", () => {
+    for (const choices of combinations()) {
+      const { values } = engine.resolve(choices);
+      if (values.analyze === "yes") {
+        expect([choices, values.platform]).not.toEqual([
+          choices,
+          expect.stringMatching(/^(ecs|ec2)$/),
+        ]);
+      }
+      if (values.design === "yes" || values.managementPlane === "hub") {
+        expect([choices, values.platform]).not.toEqual([choices, "ec2"]);
+      }
+    }
+  });
+
+  it("meet the availability with the platform of the preference", () => {
+    for (const choices of combinations()) {
+      const { values } = engine.resolve({ ...choices, regions: undefined });
+      if (values.provider !== "aws") continue;
+      const regions = { standard: "1", critical: "2", continuous: "3" }[
+        values.availability
+      ];
+      expect([choices, values.regions]).toEqual([choices, regions]);
+    }
+  });
+
+  it("never advise dual-region for Amazon ECS with Camunda Hub", () => {
+    for (const choices of combinations()) {
+      const architecture = graph.derive(choices);
+      const { answers } = architecture;
+      if (answers.platform !== "ecs" || answers.managementPlane !== "hub") {
+        continue;
+      }
+      expect([choices, answers.regions]).toEqual([choices, "1"]);
+      for (const warning of architecture.warnings) {
+        expect([choices, warning.text]).not.toEqual([
+          choices,
+          expect.stringMatching(/dual-region|two regions/i),
+        ]);
+      }
+    }
+    const ecsHub = graph.derive({
+      availability: "critical",
+      operations: "containers",
+      managementPlane: "hub",
+      signIn: "oidc",
+      regions: "1",
+    });
+    expect(ecsHub.answers).toMatchObject({
+      platform: "ecs",
+      managementPlane: "hub",
+    });
+    expect(ecsHub.warnings.map((w) => w.id)).toContain(
+      "availability.critical.single-region.ecs-hub"
+    );
+    expect(ecsHub.warnings.map((w) => w.id)).not.toContain(
+      "availability.critical.single-region"
+    );
+  });
+
+  it("say that Camunda Hub stays in one region with a multi-region cluster", () => {
+    const architecture = graph.derive({
+      design: "yes",
+      availability: "critical",
+    });
+    expect(architecture.answers).toMatchObject({
+      platform: "eks",
+      regions: "2",
+      managementPlane: "hub",
+    });
     expect(
-      architecture.warnings
-        .map((w) => w.id)
-        .filter((id) => id.startsWith("platform.operations"))
-    ).toEqual(ids);
+      architecture.warnings.find(
+        (w) => w.id === "regions.multi.management-plane"
+      )?.text
+    ).toMatch(/Camunda Hub runs in a single region/);
+    expect(engine.findOption("regions", "2")?.description).toMatch(
+      /Camunda Hub stays in one region/
+    );
   });
 });
 
@@ -369,13 +459,13 @@ describe("cross-provider paths", () => {
   it("enable Camunda Hub in the same release on single-region ROSA only", () => {
     const [single] = graph.derive({
       design: "yes",
-      platform: "rosa",
+      operations: "openshift",
     }).references;
     expect(single.id).toBe("aws-rosa-single-region");
     expect(single.gaps[0]).toMatch(/same release .* single-region OpenShift/);
     const [dual] = graph.derive({
       design: "yes",
-      platform: "rosa",
+      operations: "openshift",
       regions: "2",
     }).references;
     expect(dual.id).toBe("aws-rosa-dual-region");
@@ -557,7 +647,9 @@ describe("references and links", () => {
           (r) => r.platform === platform
         )?.provider;
         const enabled = engine
-          .resolve({ provider: provider ?? "aws", platform })
+          .resolve(
+            engine.withImplied({ provider: provider ?? "aws", platform })
+          )
           .questions.regions.options.find(
             (o) => o.option.id === regions
           )?.enabled;

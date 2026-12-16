@@ -171,7 +171,7 @@ exports[`golden recommendations Optimize on a relational database on Amazon EKS 
 }
 `;
 
-exports[`golden recommendations business critical on Amazon EC2, single region with a warning 1`] = `
+exports[`golden recommendations business critical on AKS, single region with a warning 1`] = `
 {
   "components": [
     "orchestration-cluster",
@@ -179,15 +179,16 @@ exports[`golden recommendations business critical on Amazon EC2, single region w
     "backup",
   ],
   "gaps": [
+    "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak.",
     "It doesn't create a backup bucket.",
   ],
-  "platform": "ec2",
+  "platform": "aks",
   "references": [
-    "aws-ec2-single-region (exact)",
+    "azure-aks-single-region (exact)",
   ],
   "regions": "1",
   "signIn": "builtin",
-  "storage": "Amazon OpenSearch Service",
+  "storage": "Elasticsearch, deployed with ECK",
   "warnings": [
     "availability.critical.single-region",
   ],

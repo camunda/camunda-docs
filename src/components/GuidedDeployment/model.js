@@ -55,6 +55,8 @@
  *   applies.
  * - `option.nearest`: the options that replace this one, in order, when the
  *   reader picked it and a change disables it. The first enabled one wins.
+ * - `option.implies`: choices that a link with this option implies when it
+ *   leaves them out, such as the operations preference of a platform.
  *
  * Unanswered questions never disable anything: the default view of a page
  * shows every option and all content.
@@ -98,6 +100,7 @@
  * @property {boolean=} default
  * @property {Condition[]=} defaultWhen
  * @property {string[]=} nearest
+ * @property {Record<string, string>=} implies Choices that a link with this option implies when it leaves them out.
  * @property {string=} unavailable
  * @property {Requirement[]=} requires
  * @property {Condition=} excludes
@@ -139,6 +142,9 @@
  * @property {Record<string, string>} choices
  * @typedef {{ key?: string, values?: Record<string, string> }} LegacyKey
  */
+
+/** Why a Kubernetes platform needs the Kubernetes preference. */
+const KUBERNETES_ONLY = "Only when your team prefers Kubernetes";
 
 /** A yes or no question: the reader checks a box for yes. */
 const TOGGLE = [
@@ -590,14 +596,49 @@ const questions = [
       {
         id: "openshift",
         label: "On Red Hat OpenShift",
+        requires: [
+          {
+            needs: { availability: ["standard", "critical"] },
+            reason:
+              "Processing through a region loss needs three regions, which only Amazon EKS supports",
+          },
+        ],
       },
       {
         id: "containers",
         label: "In managed containers, without Kubernetes",
+        requires: [
+          {
+            needs: { analyze: ["no"] },
+            reason: "Amazon ECS doesn't run Optimize",
+          },
+          {
+            needs: { availability: ["standard", "critical"] },
+            reason:
+              "Processing through a region loss needs three regions, which only Amazon EKS supports",
+          },
+          {
+            when: { design: ["yes"] },
+            needs: { availability: ["standard"] },
+            reason:
+              "With Camunda Hub, Amazon ECS runs in one region only, so it can't recover from a region loss in minutes",
+          },
+        ],
       },
       {
         id: "vms",
         label: "On virtual machines",
+        requires: [
+          {
+            needs: { analyze: ["no"], design: ["no"] },
+            reason: "Amazon EC2 doesn't run Optimize or Camunda Hub",
+          },
+          {
+            needs: { availability: ["standard"] },
+            reason:
+              "Amazon EC2 runs in one region only, so it can't recover from a region loss in minutes",
+          },
+        ],
       },
     ],
   },
@@ -619,11 +660,23 @@ const questions = [
       {
         id: "azure",
         label: "Microsoft Azure",
+        requires: [
+          {
+            needs: { operations: ["kubernetes"] },
+            reason: "On Microsoft Azure, Camunda runs on Kubernetes (AKS) only",
+          },
+        ],
         diagram: { groups: [{ id: "cloud", label: "Microsoft Azure" }] },
       },
       {
         id: "gcp",
         label: "Google Cloud",
+        requires: [
+          {
+            needs: { operations: ["kubernetes"] },
+            reason: "On Google Cloud, Camunda runs on Kubernetes (GKE) only",
+          },
+        ],
         diagram: { groups: [{ id: "cloud", label: "Google Cloud" }] },
       },
     ],
@@ -638,9 +691,13 @@ const questions = [
       {
         id: "eks",
         label: "Amazon EKS",
+        implies: { operations: "kubernetes" },
         description: "Kubernetes, with the Helm chart.",
         default: true,
-        requires: [{ needs: { provider: ["aws"] }, reason: "Runs on AWS" }],
+        requires: [
+          { needs: { provider: ["aws"] }, reason: "Runs on AWS" },
+          { needs: { operations: ["kubernetes"] }, reason: KUBERNETES_ONLY },
+        ],
         defaultWhen: [{ provider: ["aws"], operations: ["kubernetes"] }],
         nearest: ["aks", "gke"],
         diagram: {
@@ -650,9 +707,16 @@ const questions = [
       {
         id: "rosa",
         label: "Red Hat OpenShift Service on AWS (ROSA)",
+        implies: { operations: "openshift" },
         description:
           "OpenShift with hosted control planes, with the Helm chart.",
-        requires: [{ needs: { provider: ["aws"] }, reason: "Runs on AWS" }],
+        requires: [
+          { needs: { provider: ["aws"] }, reason: "Runs on AWS" },
+          {
+            needs: { operations: ["openshift"] },
+            reason: "Only when your team prefers Red Hat OpenShift",
+          },
+        ],
         defaultWhen: [{ provider: ["aws"], operations: ["openshift"] }],
         nearest: ["eks", "aks", "gke"],
         diagram: { groups: [{ id: "cluster", label: "ROSA cluster" }] },
@@ -660,9 +724,14 @@ const questions = [
       {
         id: "ecs",
         label: "Amazon ECS with Fargate",
+        implies: { operations: "containers" },
         description: "Containers without operating Kubernetes.",
         requires: [
           { needs: { provider: ["aws"] }, reason: "Runs on AWS" },
+          {
+            needs: { operations: ["containers"] },
+            reason: "Only when your team prefers managed containers",
+          },
           {
             needs: { analyze: ["no"] },
             reason:
@@ -678,9 +747,14 @@ const questions = [
       {
         id: "ec2",
         label: "Amazon EC2",
+        implies: { operations: "vms" },
         description: "Virtual machines, with the Camunda application.",
         requires: [
           { needs: { provider: ["aws"] }, reason: "Runs on AWS" },
+          {
+            needs: { operations: ["vms"] },
+            reason: "Only when your team prefers virtual machines",
+          },
           {
             needs: { analyze: ["no"], design: ["no"] },
             reason:
@@ -701,6 +775,7 @@ const questions = [
       {
         id: "aks",
         label: "Azure Kubernetes Service (AKS)",
+        implies: { operations: "kubernetes" },
         description: "Kubernetes, with the Helm chart.",
         requires: [
           { needs: { provider: ["azure"] }, reason: "Runs on Microsoft Azure" },
@@ -712,6 +787,7 @@ const questions = [
       {
         id: "gke",
         label: "Google Kubernetes Engine (GKE)",
+        implies: { operations: "kubernetes" },
         description: "Kubernetes, with the Helm chart.",
         requires: [
           { needs: { provider: ["gcp"] }, reason: "Runs on Google Cloud" },
@@ -744,7 +820,7 @@ const questions = [
         id: "2",
         label: "Two regions",
         description:
-          "Dual-region: recovery in about 15 minutes after a region loss, with a manual failover.",
+          "Dual-region: recovery in about 15 minutes after a region loss, with a manual failover. Camunda Hub stays in one region.",
         defaultWhen: [{ availability: ["critical"] }],
         nearest: ["1"],
         requires: [
@@ -766,7 +842,7 @@ const questions = [
         id: "3",
         label: "Three regions",
         description:
-          "Multi-region RDBMS: processing continues through the loss of a region.",
+          "Multi-region RDBMS: processing continues through the loss of a region. Camunda Hub stays in one region.",
         defaultWhen: [{ availability: ["continuous"] }],
         nearest: ["2", "1"],
         requires: [

@@ -135,13 +135,56 @@ describe("discovery questions", () => {
 });
 
 describe("option filtering", () => {
-  it("enables every platform of the cloud provider when nothing is chosen", () => {
+  it("offers the platform of the operations preference only", () => {
     const platform = optionStates({}, "platform");
-    for (const id of ["eks", "rosa", "ecs", "ec2"]) {
-      expect(platform[id].enabled).toBe(true);
+    expect(platform.eks.enabled).toBe(true);
+    for (const id of ["rosa", "ecs", "ec2"]) {
+      expect(platform[id].enabled).toBe(false);
     }
+    expect(platform.ecs.reasons).toEqual([
+      "Only when your team prefers managed containers",
+    ]);
     expect(platform.aks.reasons).toEqual(["Runs on Microsoft Azure"]);
     expect(platform.gke.reasons).toEqual(["Runs on Google Cloud"]);
+    /** @param {import("./engine").Choices} choices */
+    const enabled = (choices) =>
+      Object.values(optionStates(choices, "platform"))
+        .filter((o) => o.enabled)
+        .map((o) => o.option.id);
+    expect(enabled({ operations: "kubernetes" })).toEqual(["eks"]);
+    expect(enabled({ operations: "openshift" })).toEqual(["rosa"]);
+    expect(enabled({ operations: "containers" })).toEqual(["ecs"]);
+    expect(enabled({ operations: "vms" })).toEqual(["ec2"]);
+    expect(enabled({ provider: "azure" })).toEqual(["aks"]);
+    expect(enabled({ provider: "gcp" })).toEqual(["gke"]);
+  });
+
+  it("never offers Amazon ECS or Amazon EC2 to a team that chose Kubernetes", () => {
+    const resolution = engine.resolve({
+      operations: "kubernetes",
+      platform: "ecs",
+    });
+    expect(resolution.values.platform).toBe("eks");
+    expect(resolution.questions.platform.options[2].enabled).toBe(false);
+    expect(
+      engine.resolve({ operations: "kubernetes", platform: "ec2" }).values
+        .platform
+    ).toBe("eks");
+  });
+
+  it("offers Kubernetes only on Microsoft Azure and Google Cloud", () => {
+    for (const operations of ["openshift", "containers", "vms"]) {
+      const provider = optionStates({ operations }, "provider");
+      expect([
+        operations,
+        provider.azure.enabled,
+        provider.gcp.enabled,
+      ]).toEqual([operations, false, false]);
+    }
+    expect(optionStates({}, "provider").azure.enabled).toBe(true);
+    expect(
+      engine.resolve({ operations: "containers", provider: "azure" }).values
+    ).toMatchObject({ provider: "aws", platform: "ecs" });
   });
 
   it("disables basic sign-in when Optimize or Camunda Hub need Management Identity", () => {
@@ -160,15 +203,55 @@ describe("option filtering", () => {
     expect(availability.continuous.reasons[0]).toMatch(/Optimize/);
   });
 
-  it("rules out the platforms that can't run the components", () => {
-    const withOptimize = optionStates({ analyze: "yes" }, "platform");
-    expect(withOptimize.ec2.enabled).toBe(false);
-    expect(withOptimize.ecs.enabled).toBe(false);
-    expect(withOptimize.eks.enabled).toBe(true);
-    expect(withOptimize.rosa.enabled).toBe(true);
-    const withHub = optionStates({ design: "yes" }, "platform");
-    expect(withHub.ec2.enabled).toBe(false);
-    expect(withHub.ecs.enabled).toBe(true);
+  it("rules out the operations preferences that can't run the components", () => {
+    const withOptimize = optionStates({ analyze: "yes" }, "operations");
+    expect(withOptimize.vms.enabled).toBe(false);
+    expect(withOptimize.containers.enabled).toBe(false);
+    expect(withOptimize.containers.reasons).toEqual([
+      "Amazon ECS doesn't run Optimize",
+    ]);
+    expect(withOptimize.kubernetes.enabled).toBe(true);
+    expect(withOptimize.openshift.enabled).toBe(true);
+    const withHub = optionStates({ design: "yes" }, "operations");
+    expect(withHub.vms.enabled).toBe(false);
+    expect(withHub.containers.enabled).toBe(true);
+    // A link or an earlier choice can't reach Amazon ECS with Optimize.
+    expect(
+      engine.resolve({ analyze: "yes", operations: "containers" }).values
+    ).toMatchObject({ operations: "kubernetes", platform: "eks" });
+    expect(
+      engine.resolve(engine.withImplied({ analyze: "yes", platform: "ecs" }))
+        .values.platform
+    ).toBe("eks");
+  });
+
+  it("rules out the operations preferences that can't meet the availability", () => {
+    /** @param {import("./engine").Choices} choices */
+    const enabled = (choices) =>
+      Object.values(optionStates(choices, "operations"))
+        .filter((o) => o.enabled)
+        .map((o) => o.option.id);
+    expect(enabled({ availability: "standard", design: "yes" })).toEqual([
+      "kubernetes",
+      "openshift",
+      "containers",
+    ]);
+    expect(enabled({ availability: "critical" })).toEqual([
+      "kubernetes",
+      "openshift",
+      "containers",
+    ]);
+    // Amazon ECS with Camunda Hub runs in one region only.
+    expect(enabled({ availability: "critical", design: "yes" })).toEqual([
+      "kubernetes",
+      "openshift",
+    ]);
+    expect(
+      optionStates({ availability: "critical", design: "yes" }, "operations")
+        .containers.reasons[0]
+    ).toMatch(/Camunda Hub, Amazon ECS runs in one region only/);
+    // Only Amazon EKS has a reference for three regions.
+    expect(enabled({ availability: "continuous" })).toEqual(["kubernetes"]);
   });
 
   it("offers two regions only on platforms with a dual-region reference", () => {
@@ -180,7 +263,7 @@ describe("option filtering", () => {
     ]) {
       expect([
         platform,
-        optionStates({ platform }, "regions")["2"].enabled,
+        optionStates(engine.withImplied({ platform }), "regions")["2"].enabled,
       ]).toEqual([platform, enabled]);
     }
     expect(optionStates({ provider: "azure" }, "regions")["2"].enabled).toBe(
@@ -192,39 +275,57 @@ describe("option filtering", () => {
   });
 
   it("offers three regions only on Amazon EKS, without Optimize", () => {
-    expect(optionStates({ platform: "eks" }, "regions")["3"].enabled).toBe(
-      true
-    );
-    expect(optionStates({ platform: "rosa" }, "regions")["3"].enabled).toBe(
-      false
-    );
+    expect(
+      optionStates(engine.withImplied({ platform: "eks" }), "regions")["3"]
+        .enabled
+    ).toBe(true);
+    expect(
+      optionStates(engine.withImplied({ platform: "rosa" }), "regions")["3"]
+        .enabled
+    ).toBe(false);
     const withOptimize = optionStates(
-      { analyze: "yes", platform: "eks" },
+      engine.withImplied({ analyze: "yes", platform: "eks" }),
       "regions"
     );
     expect(withOptimize["3"].enabled).toBe(false);
   });
 
   it("matches the secondary storage to the reference architectures", () => {
-    expect(optionStates({ platform: "ecs" }, "storage").search.enabled).toBe(
-      false
+    expect(
+      optionStates(engine.withImplied({ platform: "ecs" }), "storage").search
+        .enabled
+    ).toBe(false);
+    const dual = optionStates(
+      engine.withImplied({ platform: "eks", regions: "2" }),
+      "storage"
     );
-    const dual = optionStates({ platform: "eks", regions: "2" }, "storage");
     expect(dual.search.enabled).toBe(true);
     expect(dual.rdbms.enabled).toBe(false);
-    const ecsDual = optionStates({ platform: "ecs", regions: "2" }, "storage");
+    const ecsDual = optionStates(
+      engine.withImplied({ platform: "ecs", regions: "2" }),
+      "storage"
+    );
     expect(ecsDual.rdbms.enabled).toBe(true);
-    const three = optionStates({ platform: "eks", regions: "3" }, "storage");
+    const three = optionStates(
+      engine.withImplied({ platform: "eks", regions: "3" }),
+      "storage"
+    );
     expect(three.search.enabled).toBe(false);
     expect(three.rdbms.enabled).toBe(true);
   });
 
   it("requires TLS for OIDC sign-in on Amazon ECS", () => {
-    const tls = optionStates({ signIn: "oidc", platform: "ecs" }, "tls");
+    const tls = optionStates(
+      engine.withImplied({ signIn: "oidc", platform: "ecs" }),
+      "tls"
+    );
     expect(tls.http.enabled).toBe(false);
     expect(tls.http.reasons[0]).toMatch(/ACM certificate/);
     expect(
-      optionStates({ signIn: "oidc", platform: "eks" }, "tls").http.enabled
+      optionStates(
+        engine.withImplied({ signIn: "oidc", platform: "eks" }),
+        "tls"
+      ).http.enabled
     ).toBe(true);
   });
 
@@ -241,8 +342,8 @@ describe("option filtering", () => {
   it("asks about the cross-region network only with several regions", () => {
     expect(engine.resolve({}).questions.link.applicable).toBe(false);
     expect(
-      engine.resolve({ platform: "eks", regions: "2" }).questions.link
-        .applicable
+      engine.resolve(engine.withImplied({ platform: "eks", regions: "2" }))
+        .questions.link.applicable
     ).toBe(true);
     expect(
       engine.resolve({ provider: "gcp" }).questions.network.applicable
@@ -251,16 +352,28 @@ describe("option filtering", () => {
 
   it("offers a transit gateway with two regions on ECS only", () => {
     expect(
-      optionStates({ platform: "ecs", regions: "2" }, "link").tgw.enabled
+      optionStates(
+        engine.withImplied({ platform: "ecs", regions: "2" }),
+        "link"
+      ).tgw.enabled
     ).toBe(true);
     expect(
-      optionStates({ platform: "eks", regions: "2" }, "link").tgw.enabled
+      optionStates(
+        engine.withImplied({ platform: "eks", regions: "2" }),
+        "link"
+      ).tgw.enabled
     ).toBe(false);
     expect(
-      optionStates({ platform: "rosa", regions: "2" }, "link").tgw.enabled
+      optionStates(
+        engine.withImplied({ platform: "rosa", regions: "2" }),
+        "link"
+      ).tgw.enabled
     ).toBe(false);
     expect(
-      optionStates({ platform: "eks", regions: "3" }, "link").tgw.enabled
+      optionStates(
+        engine.withImplied({ platform: "eks", regions: "3" }),
+        "link"
+      ).tgw.enabled
     ).toBe(true);
   });
 });
@@ -275,7 +388,8 @@ describe("recommendations", () => {
     expect(values({ operations: "openshift" }).platform).toBe("rosa");
     expect(values({ provider: "azure" }).platform).toBe("aks");
     expect(values({ provider: "gcp" }).platform).toBe("gke");
-    expect(engine.resolve({}).questions.platform.source).toBe("recommended");
+    // Kubernetes on AWS leaves one platform.
+    expect(engine.resolve({}).questions.platform.source).toBe("only");
   });
 
   it("recommend sign-in from the users and the components", () => {
@@ -295,9 +409,9 @@ describe("recommendations", () => {
   it("fall back to one region when the platform has no dual-region reference", () => {
     const resolution = engine.resolve({
       availability: "critical",
-      operations: "vms",
+      provider: "azure",
     });
-    expect(resolution.values.platform).toBe("ec2");
+    expect(resolution.values.platform).toBe("aks");
     expect(resolution.values.regions).toBe("1");
     expect(resolution.dropped).toEqual([]);
   });
@@ -325,13 +439,13 @@ describe("no restart", () => {
     const start = { operations: "vms", platform: "ec2", backup: "none" };
     const { choices, cleared } = engine.choose(start, "analyze", "yes");
     expect(choices).toEqual({
-      operations: "vms",
       analyze: "yes",
       platform: "eks",
       backup: "none",
     });
     expect(cleared.map(engine.describeCleared)).toEqual([
-      'Platform: "Amazon EC2" was replaced by the nearest alternative, "Amazon EKS". The manual installation on virtual machines doesn\'t support Optimize, Management Identity, or Camunda Hub.',
+      'Operations: "On virtual machines" was cleared. Amazon EC2 doesn\'t run Optimize or Camunda Hub. It\'s now "On Kubernetes".',
+      'Platform: "Amazon EC2" was replaced by the nearest alternative, "Amazon EKS". Only when your team prefers virtual machines. The manual installation on virtual machines doesn\'t support Optimize, Management Identity, or Camunda Hub.',
     ]);
   });
 
@@ -400,11 +514,11 @@ describe("no restart", () => {
 
   it("clears one answer without touching the others", () => {
     const { choices } = engine.choose(
-      { users: "organization", platform: "rosa" },
+      { users: "organization", operations: "openshift", platform: "rosa" },
       "users",
       undefined
     );
-    expect(choices).toEqual({ platform: "rosa" });
+    expect(choices).toEqual({ operations: "openshift", platform: "rosa" });
   });
 });
 
@@ -429,6 +543,16 @@ describe("URL encoding", () => {
       analyze: "yes",
       platform: "eks",
     });
+    expect(engine.decodeChoices("?platform=ecs")).toEqual({
+      operations: "containers",
+      platform: "ecs",
+    });
+    expect(engine.decodeChoices("?operations=kubernetes&platform=ecs")).toEqual(
+      {
+        operations: "kubernetes",
+        platform: "eks",
+      }
+    );
   });
 
   it("translates the keys of the infrastructure-first guided deployment", () => {
@@ -438,6 +562,8 @@ describe("URL encoding", () => {
       )
     ).toEqual({
       signIn: "oidc",
+      // A platform implies its operations preference.
+      operations: "containers",
       platform: "ecs",
       regions: "2",
       storage: "rdbms",

@@ -68,8 +68,8 @@ A team that runs containers without Kubernetes automates processes that call ext
   - How does your team prefer to run software? **In managed containers, without Kubernetes**
 - Recommendation
 - Platform
-  - Which cloud provider do you use? **Amazon Web Services (AWS)** (default)
-  - Where does Camunda run? **Amazon ECS with Fargate** (recommended)
+  - Which cloud provider do you use? **Amazon Web Services (AWS)** (the only option)
+  - Where does Camunda run? **Amazon ECS with Fargate** (the only option)
 - Technical options
   - How many regions does the Orchestration Cluster span? **One region, three availability zones** (default)
   - How are brokers and replicas laid out over the regions? **Three brokers, three replicas** (the only option)
@@ -188,7 +188,7 @@ People across the organization work on tasks and analysts build reports. The rec
 - Recommendation
 - Platform
   - Which cloud provider do you use? **Amazon Web Services (AWS)** (default)
-  - Where does Camunda run? **Amazon EKS** (recommended)
+  - Where does Camunda run? **Amazon EKS** (the only option)
 - Technical options
   - How many regions does the Orchestration Cluster span? **One region, three availability zones** (default)
   - How are brokers and replicas laid out over the regions? **Three brokers, three replicas** (the only option)
@@ -449,7 +449,7 @@ Business-critical processes that must recover in about 15 minutes after a region
 - Recommendation
 - Platform
   - Which cloud provider do you use? **Amazon Web Services (AWS)** (default)
-  - Where does Camunda run? **Amazon EKS** (recommended)
+  - Where does Camunda run? **Amazon EKS** (the only option)
 - Technical options
   - How many regions does the Orchestration Cluster span? **Two regions** (recommended)
   - How are brokers and replicas laid out over the regions? **Two regions: 4-4** (the only option)

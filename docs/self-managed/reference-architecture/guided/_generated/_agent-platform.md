@@ -14,7 +14,10 @@ Ask: "Which cloud provider do you use?" Applies always.
 | `azure`   | Microsoft Azure                     |             |
 | `gcp`     | Google Cloud                        |             |
 
-Rules: none. Every option is always available.
+Rules:
+
+- `provider.azure.requires.operations`: `azure` is unavailable unless `operations` is `kubernetes`. Reason: On Microsoft Azure, Camunda runs on Kubernetes (AKS) only.
+- `provider.gcp.requires.operations`: `gcp` is unavailable unless `operations` is `kubernetes`. Reason: On Google Cloud, Camunda runs on Kubernetes (GKE) only.
 
 Without a choice: the only available option, or else the first available option in the table that is recommended, or else `aws`, the default, if it's available.
 
@@ -34,16 +37,20 @@ Ask: "Where does Camunda run?" Applies always.
 Rules:
 
 - `platform.eks.requires.provider`: `eks` is unavailable unless `provider` is `aws`. Reason: Runs on AWS.
+- `platform.eks.requires.operations`: `eks` is unavailable unless `operations` is `kubernetes`. Reason: Only when your team prefers Kubernetes.
 - `platform.eks.recommends.0`: `eks` is recommended when `provider` is `aws` and `operations` is `kubernetes`.
 - `platform.eks.nearest`: if a change makes a chosen `eks` unavailable, replace it with the first available of `aks` or `gke`.
 - `platform.rosa.requires.provider`: `rosa` is unavailable unless `provider` is `aws`. Reason: Runs on AWS.
+- `platform.rosa.requires.operations`: `rosa` is unavailable unless `operations` is `openshift`. Reason: Only when your team prefers Red Hat OpenShift.
 - `platform.rosa.recommends.0`: `rosa` is recommended when `provider` is `aws` and `operations` is `openshift`.
 - `platform.rosa.nearest`: if a change makes a chosen `rosa` unavailable, replace it with the first available of `eks`, `aks`, or `gke`.
 - `platform.ecs.requires.provider`: `ecs` is unavailable unless `provider` is `aws`. Reason: Runs on AWS.
+- `platform.ecs.requires.operations`: `ecs` is unavailable unless `operations` is `containers`. Reason: Only when your team prefers managed containers.
 - `platform.ecs.requires.analyze`: `ecs` is unavailable unless `analyze` is `no`. Reason: The Amazon ECS reference architectures don't deploy Optimize, and no guide runs it on Amazon ECS.
 - `platform.ecs.recommends.0`: `ecs` is recommended when `provider` is `aws` and `operations` is `containers`.
 - `platform.ecs.nearest`: if a change makes a chosen `ecs` unavailable, replace it with the first available of `eks`, `aks`, or `gke`.
 - `platform.ec2.requires.provider`: `ec2` is unavailable unless `provider` is `aws`. Reason: Runs on AWS.
+- `platform.ec2.requires.operations`: `ec2` is unavailable unless `operations` is `vms`. Reason: Only when your team prefers virtual machines.
 - `platform.ec2.requires.analyze+design`: `ec2` is unavailable unless `analyze` is `no` and `design` is `no`. Reason: The manual installation on virtual machines doesn't support Optimize, Management Identity, or Camunda Hub.
 - `platform.ec2.recommends.0`: `ec2` is recommended when `provider` is `aws` and `operations` is `vms`.
 - `platform.ec2.nearest`: if a change makes a chosen `ec2` unavailable, replace it with the first available of `ecs`, `eks`, `aks`, or `gke`.

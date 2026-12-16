@@ -77,6 +77,7 @@
     "requires: the option is disabled unless `needs` holds. With `when`, only while `when` holds, and an unset question in `when` counts as not holding. An unset question in `needs` counts as holding.",
     "excludes: while this option applies, the named options of a later question are disabled.",
     "unavailable: the option can't be chosen.",
+    "implies: a link that holds this option and leaves out the named questions takes the named options for them, such as the operations preference of a platform.",
     "nearest: when a chosen option is disabled by a change, the first enabled option in its nearest list replaces it and counts as chosen. Without one, the choice is dropped with its reason, and the question falls back to its recommendation, default, or only option. Unknown keys and values are ignored.",
     "The graph derives the architecture from the answers that apply: a component is part of it when one of its selectedWhen conditions holds, and a dependency when both ends are. Every derived component names the rules that selected it.",
     "A reference architecture matches when its platform, region count, and secondary storage match the answers. Without one, the nearest references on the same platform are listed, and every reference lists the gaps between what it deploys and the architecture.",
@@ -644,21 +645,30 @@
           "id": "openshift",
           "label": "On Red Hat OpenShift",
           "default": false,
-          "rules": [],
+          "rules": [
+            "operations.openshift.requires.availability"
+          ],
           "disabledBy": []
         },
         {
           "id": "containers",
           "label": "In managed containers, without Kubernetes",
           "default": false,
-          "rules": [],
+          "rules": [
+            "operations.containers.requires.analyze",
+            "operations.containers.requires.availability",
+            "operations.containers.requires.availability.when.design"
+          ],
           "disabledBy": []
         },
         {
           "id": "vms",
           "label": "On virtual machines",
           "default": false,
-          "rules": [],
+          "rules": [
+            "operations.vms.requires.analyze+design",
+            "operations.vms.requires.availability"
+          ],
           "disabledBy": []
         }
       ]
@@ -683,14 +693,18 @@
           "id": "azure",
           "label": "Microsoft Azure",
           "default": false,
-          "rules": [],
+          "rules": [
+            "provider.azure.requires.operations"
+          ],
           "disabledBy": []
         },
         {
           "id": "gcp",
           "label": "Google Cloud",
           "default": false,
-          "rules": [],
+          "rules": [
+            "provider.gcp.requires.operations"
+          ],
           "disabledBy": []
         }
       ]
@@ -723,8 +737,12 @@
             "aks",
             "gke"
           ],
+          "implies": {
+            "operations": "kubernetes"
+          },
           "rules": [
             "platform.eks.requires.provider",
+            "platform.eks.requires.operations",
             "platform.eks.recommends.0",
             "platform.eks.nearest"
           ],
@@ -750,8 +768,12 @@
             "aks",
             "gke"
           ],
+          "implies": {
+            "operations": "openshift"
+          },
           "rules": [
             "platform.rosa.requires.provider",
+            "platform.rosa.requires.operations",
             "platform.rosa.recommends.0",
             "platform.rosa.nearest"
           ],
@@ -777,8 +799,12 @@
             "aks",
             "gke"
           ],
+          "implies": {
+            "operations": "containers"
+          },
           "rules": [
             "platform.ecs.requires.provider",
+            "platform.ecs.requires.operations",
             "platform.ecs.requires.analyze",
             "platform.ecs.recommends.0",
             "platform.ecs.nearest"
@@ -806,8 +832,12 @@
             "aks",
             "gke"
           ],
+          "implies": {
+            "operations": "vms"
+          },
           "rules": [
             "platform.ec2.requires.provider",
+            "platform.ec2.requires.operations",
             "platform.ec2.requires.analyze+design",
             "platform.ec2.recommends.0",
             "platform.ec2.nearest"
@@ -830,6 +860,9 @@
             "eks",
             "gke"
           ],
+          "implies": {
+            "operations": "kubernetes"
+          },
           "rules": [
             "platform.aks.requires.provider",
             "platform.aks.recommends.0",
@@ -853,6 +886,9 @@
             "eks",
             "aks"
           ],
+          "implies": {
+            "operations": "kubernetes"
+          },
           "rules": [
             "platform.gke.requires.provider",
             "platform.gke.recommends.0",
@@ -888,7 +924,7 @@
         {
           "id": "2",
           "label": "Two regions",
-          "description": "Dual-region: recovery in about 15 minutes after a region loss, with a manual failover.",
+          "description": "Dual-region: recovery in about 15 minutes after a region loss, with a manual failover. Camunda Hub stays in one region.",
           "default": false,
           "recommendedWhen": [
             {
@@ -911,7 +947,7 @@
         {
           "id": "3",
           "label": "Three regions",
-          "description": "Multi-region RDBMS: processing continues through the loss of a region.",
+          "description": "Multi-region RDBMS: processing continues through the loss of a region. Camunda Hub stays in one region.",
           "default": false,
           "recommendedWhen": [
             {
@@ -1364,6 +1400,112 @@
       "reason": "If a change rules it out, replaced by the first available of Recover in about 15 minutes, with no data loss"
     },
     {
+      "id": "operations.openshift.requires.availability",
+      "kind": "requires",
+      "question": "operations",
+      "option": "openshift",
+      "needs": {
+        "availability": [
+          "standard",
+          "critical"
+        ]
+      },
+      "reason": "Processing through a region loss needs three regions, which only Amazon EKS supports"
+    },
+    {
+      "id": "operations.containers.requires.analyze",
+      "kind": "requires",
+      "question": "operations",
+      "option": "containers",
+      "needs": {
+        "analyze": [
+          "no"
+        ]
+      },
+      "reason": "Amazon ECS doesn't run Optimize"
+    },
+    {
+      "id": "operations.containers.requires.availability",
+      "kind": "requires",
+      "question": "operations",
+      "option": "containers",
+      "needs": {
+        "availability": [
+          "standard",
+          "critical"
+        ]
+      },
+      "reason": "Processing through a region loss needs three regions, which only Amazon EKS supports"
+    },
+    {
+      "id": "operations.containers.requires.availability.when.design",
+      "kind": "requires",
+      "question": "operations",
+      "option": "containers",
+      "when": {
+        "design": [
+          "yes"
+        ]
+      },
+      "needs": {
+        "availability": [
+          "standard"
+        ]
+      },
+      "reason": "With Camunda Hub, Amazon ECS runs in one region only, so it can't recover from a region loss in minutes"
+    },
+    {
+      "id": "operations.vms.requires.analyze+design",
+      "kind": "requires",
+      "question": "operations",
+      "option": "vms",
+      "needs": {
+        "analyze": [
+          "no"
+        ],
+        "design": [
+          "no"
+        ]
+      },
+      "reason": "Amazon EC2 doesn't run Optimize or Camunda Hub"
+    },
+    {
+      "id": "operations.vms.requires.availability",
+      "kind": "requires",
+      "question": "operations",
+      "option": "vms",
+      "needs": {
+        "availability": [
+          "standard"
+        ]
+      },
+      "reason": "Amazon EC2 runs in one region only, so it can't recover from a region loss in minutes"
+    },
+    {
+      "id": "provider.azure.requires.operations",
+      "kind": "requires",
+      "question": "provider",
+      "option": "azure",
+      "needs": {
+        "operations": [
+          "kubernetes"
+        ]
+      },
+      "reason": "On Microsoft Azure, Camunda runs on Kubernetes (AKS) only"
+    },
+    {
+      "id": "provider.gcp.requires.operations",
+      "kind": "requires",
+      "question": "provider",
+      "option": "gcp",
+      "needs": {
+        "operations": [
+          "kubernetes"
+        ]
+      },
+      "reason": "On Google Cloud, Camunda runs on Kubernetes (GKE) only"
+    },
+    {
       "id": "platform.eks.requires.provider",
       "kind": "requires",
       "question": "platform",
@@ -1374,6 +1516,18 @@
         ]
       },
       "reason": "Runs on AWS"
+    },
+    {
+      "id": "platform.eks.requires.operations",
+      "kind": "requires",
+      "question": "platform",
+      "option": "eks",
+      "needs": {
+        "operations": [
+          "kubernetes"
+        ]
+      },
+      "reason": "Only when your team prefers Kubernetes"
     },
     {
       "id": "platform.eks.recommends.0",
@@ -1414,6 +1568,18 @@
       "reason": "Runs on AWS"
     },
     {
+      "id": "platform.rosa.requires.operations",
+      "kind": "requires",
+      "question": "platform",
+      "option": "rosa",
+      "needs": {
+        "operations": [
+          "openshift"
+        ]
+      },
+      "reason": "Only when your team prefers Red Hat OpenShift"
+    },
+    {
       "id": "platform.rosa.recommends.0",
       "kind": "recommends",
       "question": "platform",
@@ -1451,6 +1617,18 @@
         ]
       },
       "reason": "Runs on AWS"
+    },
+    {
+      "id": "platform.ecs.requires.operations",
+      "kind": "requires",
+      "question": "platform",
+      "option": "ecs",
+      "needs": {
+        "operations": [
+          "containers"
+        ]
+      },
+      "reason": "Only when your team prefers managed containers"
     },
     {
       "id": "platform.ecs.requires.analyze",
@@ -1502,6 +1680,18 @@
         ]
       },
       "reason": "Runs on AWS"
+    },
+    {
+      "id": "platform.ec2.requires.operations",
+      "kind": "requires",
+      "question": "platform",
+      "option": "ec2",
+      "needs": {
+        "operations": [
+          "vms"
+        ]
+      },
+      "reason": "Only when your team prefers virtual machines"
     },
     {
       "id": "platform.ec2.requires.analyze+design",
@@ -2847,6 +3037,14 @@
             "1"
           ]
         },
+        "unless": {
+          "platform": [
+            "ecs"
+          ],
+          "managementPlane": [
+            "hub"
+          ]
+        },
         "text": "Your availability goal recommends two regions. With one region, you restore from backups after a region loss, which takes hours. To evolve, keep the backup bucket, and move to dual-region when a platform with a dual-region reference fits.",
         "links": [
           {
@@ -2860,6 +3058,34 @@
           {
             "label": "Dual-region",
             "url": "/docs/next/self-managed/concepts/multi-region/dual-region/"
+          }
+        ]
+      },
+      {
+        "id": "availability.critical.single-region.ecs-hub",
+        "when": {
+          "availability": [
+            "critical"
+          ],
+          "regions": [
+            "1"
+          ],
+          "platform": [
+            "ecs"
+          ],
+          "managementPlane": [
+            "hub"
+          ]
+        },
+        "text": "With Camunda Hub, Amazon ECS runs in one region only. After a region loss, you restore from backups, which takes hours.",
+        "links": [
+          {
+            "label": "Multi-region resilience",
+            "url": "/docs/next/self-managed/concepts/multi-region/resilience-tiers/"
+          },
+          {
+            "label": "Cold Recovery",
+            "url": "/docs/next/self-managed/concepts/multi-region/cold-recovery/"
           }
         ]
       },
@@ -2954,7 +3180,7 @@
             "hub"
           ]
         },
-        "text": "The multi-region references deploy the Orchestration Cluster only. Deploy the management plane as separate releases.",
+        "text": "The multi-region references deploy the Orchestration Cluster only. Deploy the management plane as separate releases in one region: Camunda Hub runs in a single region, with no multi-region guarantees.",
         "links": [
           {
             "label": "Install the deployment topology",
@@ -3043,88 +3269,6 @@
             "url": "/docs/next/self-managed/reference-architecture/reference-architecture/#secondary-storage-architecture"
           }
         ]
-      },
-      {
-        "id": "platform.operations.mismatch",
-        "when": {
-          "operations": [
-            "containers"
-          ],
-          "provider": [
-            "azure",
-            "gcp"
-          ]
-        },
-        "text": "No reference architecture runs managed containers on your cloud provider without Kubernetes. The recommendation uses Kubernetes.",
-        "links": []
-      },
-      {
-        "id": "platform.operations.containers.optimize",
-        "when": {
-          "operations": [
-            "containers"
-          ],
-          "provider": [
-            "aws"
-          ],
-          "analyze": [
-            "yes"
-          ]
-        },
-        "unless": {
-          "platform": [
-            "ecs"
-          ]
-        },
-        "text": "The Amazon ECS reference architectures don't deploy Optimize, and no guide runs it on Amazon ECS. The recommendation uses Kubernetes.",
-        "links": []
-      },
-      {
-        "id": "platform.operations.vms",
-        "when": {
-          "operations": [
-            "vms"
-          ],
-          "provider": [
-            "aws"
-          ]
-        },
-        "unless": {
-          "platform": [
-            "ec2"
-          ]
-        },
-        "text": "The reference architecture on virtual machines runs on Amazon EC2, and doesn't support Optimize, Management Identity, or Camunda Hub. The recommendation uses another platform.",
-        "links": []
-      },
-      {
-        "id": "platform.operations.vms.provider",
-        "when": {
-          "operations": [
-            "vms"
-          ],
-          "provider": [
-            "azure",
-            "gcp"
-          ]
-        },
-        "text": "The reference architecture on virtual machines runs on Amazon EC2, on AWS. The recommendation uses the Kubernetes service of your cloud provider.",
-        "links": []
-      },
-      {
-        "id": "platform.operations.openshift",
-        "when": {
-          "operations": [
-            "openshift"
-          ]
-        },
-        "unless": {
-          "platform": [
-            "rosa"
-          ]
-        },
-        "text": "The OpenShift reference architecture runs on ROSA, on AWS. The recommendation uses the Kubernetes service of your cloud provider.",
-        "links": []
       }
     ],
     "exposure": [
@@ -3646,7 +3790,7 @@
             "label": "Where does Camunda run?",
             "value": "eks",
             "answer": "Amazon EKS",
-            "source": "recommended"
+            "source": "only"
           }
         ],
         "notes": []
@@ -4065,14 +4209,14 @@
               "label": "Which cloud provider do you use?",
               "value": "aws",
               "answer": "Amazon Web Services (AWS)",
-              "source": "default"
+              "source": "only"
             },
             {
               "question": "platform",
               "label": "Where does Camunda run?",
               "value": "ecs",
               "answer": "Amazon ECS with Fargate",
-              "source": "recommended"
+              "source": "only"
             }
           ],
           "notes": []
@@ -4582,7 +4726,7 @@
               "label": "Where does Camunda run?",
               "value": "eks",
               "answer": "Amazon EKS",
-              "source": "recommended"
+              "source": "only"
             }
           ],
           "notes": []
@@ -5552,7 +5696,7 @@
               "label": "Where does Camunda run?",
               "value": "eks",
               "answer": "Amazon EKS",
-              "source": "recommended"
+              "source": "only"
             }
           ],
           "notes": []

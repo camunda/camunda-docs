@@ -267,6 +267,7 @@ const SEMANTICS = [
   "requires: the option is disabled unless `needs` holds. With `when`, only while `when` holds, and an unset question in `when` counts as not holding. An unset question in `needs` counts as holding.",
   "excludes: while this option applies, the named options of a later question are disabled.",
   "unavailable: the option can't be chosen.",
+  "implies: a link that holds this option and leaves out the named questions takes the named options for them, such as the operations preference of a platform.",
   "nearest: when a chosen option is disabled by a change, the first enabled option in its nearest list replaces it and counts as chosen. Without one, the choice is dropped with its reason, and the question falls back to its recommendation, default, or only option. Unknown keys and values are ignored.",
   "The graph derives the architecture from the answers that apply: a component is part of it when one of its selectedWhen conditions holds, and a dependency when both ends are. Every derived component names the rules that selected it.",
   "A reference architecture matches when its platform, region count, and secondary storage match the answers. Without one, the nearest references on the same platform are listed, and every reference lists the gaps between what it deploys and the architecture.",
@@ -348,6 +349,7 @@ function modelDocument() {
         default: Boolean(option.default),
         ...(option.defaultWhen ? { recommendedWhen: option.defaultWhen } : {}),
         ...(option.nearest ? { nearest: option.nearest } : {}),
+        ...(option.implies ? { implies: option.implies } : {}),
         ...(option.unavailable ? { unavailable: option.unavailable } : {}),
         rules: ruleIds(
           (rule) =>

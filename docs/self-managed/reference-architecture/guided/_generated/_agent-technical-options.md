@@ -8,11 +8,11 @@ This step asks 8 questions, one at a time, in this order. Apply the rules to the
 
 Ask: "How many regions does the Orchestration Cluster span?" Learn more: [Multi-region resilience](/self-managed/concepts/multi-region/resilience-tiers.md). Applies always.
 
-| Option ID | Option                                         | Description                                                                            |
-| --------- | ---------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `1`       | One region, three availability zones (default) | Survives the loss of a zone. Restore from backups after the loss of a region.          |
-| `2`       | Two regions                                    | Dual-region: recovery in about 15 minutes after a region loss, with a manual failover. |
-| `3`       | Three regions                                  | Multi-region RDBMS: processing continues through the loss of a region.                 |
+| Option ID | Option                                         | Description                                                                                                             |
+| --------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `1`       | One region, three availability zones (default) | Survives the loss of a zone. Restore from backups after the loss of a region.                                           |
+| `2`       | Two regions                                    | Dual-region: recovery in about 15 minutes after a region loss, with a manual failover. Camunda Hub stays in one region. |
+| `3`       | Three regions                                  | Multi-region RDBMS: processing continues through the loss of a region. Camunda Hub stays in one region.                 |
 
 Rules:
 

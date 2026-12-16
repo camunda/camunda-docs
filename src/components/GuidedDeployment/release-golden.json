@@ -195,7 +195,7 @@
     "id": "rosa-dual-region",
     "answers": {
       "connect": "yes",
-      "availability": "continuous",
+      "availability": "critical",
       "operations": "openshift",
       "provider": "aws",
       "platform": "rosa",

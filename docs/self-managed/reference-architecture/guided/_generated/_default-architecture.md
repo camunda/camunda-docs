@@ -65,7 +65,7 @@ Without choices, Find your architecture uses the recommendation or the default o
 - Recommendation
 - Platform
   - Which cloud provider do you use? **Amazon Web Services (AWS)** (default)
-  - Where does Camunda run? **Amazon EKS** (recommended)
+  - Where does Camunda run? **Amazon EKS** (the only option)
 - Technical options
   - How many regions does the Orchestration Cluster span? **One region, three availability zones** (default)
   - How are brokers and replicas laid out over the regions? **Three brokers, three replicas** (the only option)

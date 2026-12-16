@@ -54,7 +54,7 @@ describe("Markdown export of the guided pages", () => {
     }
     const platform = await exported("platform");
     expect(platform).toMatch(
-      /\| `ec2` +\| Amazon EC2 +\|.*\| Runs on AWS\. The manual installation on virtual machines doesn't support Optimize, Management Identity, or Camunda Hub +\|/
+      /\| `ec2` +\| Amazon EC2 +\|.*\| Runs on AWS\. Only when your team prefers virtual machines\. The manual installation on virtual machines doesn't support Optimize, Management Identity, or Camunda Hub +\|/
     );
   });
 

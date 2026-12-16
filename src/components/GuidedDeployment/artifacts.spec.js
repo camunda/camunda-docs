@@ -86,11 +86,19 @@ describe("choices schema", () => {
   it.each([
     ["no choices", {}],
     ["two regions on Amazon EKS", { platform: "eks", regions: "2" }],
-    ["Amazon EC2 in one region", { regions: "1", platform: "ec2" }],
+    [
+      "Amazon EC2 in one region",
+      { operations: "vms", regions: "1", platform: "ec2" },
+    ],
     ["Optimize with Keycloak", { analyze: "yes", signIn: "keycloak" }],
     [
       "Camunda Hub on Amazon ECS with OIDC",
-      { design: "yes", signIn: "oidc", platform: "ecs" },
+      {
+        design: "yes",
+        signIn: "oidc",
+        operations: "containers",
+        platform: "ecs",
+      },
     ],
     ["AKS on Azure", { provider: "azure", platform: "aks" }],
     ...model.examples.map((example) => [example.title, example.choices]),
@@ -185,6 +193,7 @@ describe("model document", () => {
       ?.options.find((o) => o.id === "ec2");
     expect(ec2?.rules).toEqual([
       "platform.ec2.requires.provider",
+      "platform.ec2.requires.operations",
       "platform.ec2.requires.analyze+design",
       "platform.ec2.recommends.0",
       "platform.ec2.nearest",

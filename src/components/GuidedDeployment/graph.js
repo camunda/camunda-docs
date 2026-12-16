@@ -790,8 +790,20 @@ const warnings = [
   {
     id: "availability.critical.single-region",
     when: { availability: ["critical"], regions: ["1"] },
+    unless: { platform: ["ecs"], managementPlane: ["hub"] },
     text: "Your availability goal recommends two regions. With one region, you restore from backups after a region loss, which takes hours. To evolve, keep the backup bucket, and move to dual-region when a platform with a dual-region reference fits.",
     links: [DOCS.resilience, DOCS.coldRecovery, DOCS.dualRegion],
+  },
+  {
+    id: "availability.critical.single-region.ecs-hub",
+    when: {
+      availability: ["critical"],
+      regions: ["1"],
+      platform: ["ecs"],
+      managementPlane: ["hub"],
+    },
+    text: "With Camunda Hub, Amazon ECS runs in one region only. After a region loss, you restore from backups, which takes hours.",
+    links: [DOCS.resilience, DOCS.coldRecovery],
   },
   {
     id: "availability.continuous.regions",
@@ -821,7 +833,7 @@ const warnings = [
   {
     id: "regions.multi.management-plane",
     when: { regions: ["2", "3"], managementPlane: ["identity", "hub"] },
-    text: "The multi-region references deploy the Orchestration Cluster only. Deploy the management plane as separate releases.",
+    text: "The multi-region references deploy the Orchestration Cluster only. Deploy the management plane as separate releases in one region: Camunda Hub runs in a single region, with no multi-region guarantees.",
     links: [DOCS.topology],
   },
   {
@@ -866,34 +878,6 @@ const warnings = [
         href: "/self-managed/reference-architecture/reference-architecture.md#secondary-storage-architecture",
       },
     ],
-  },
-  {
-    id: "platform.operations.mismatch",
-    when: { operations: ["containers"], provider: ["azure", "gcp"] },
-    text: "No reference architecture runs managed containers on your cloud provider without Kubernetes. The recommendation uses Kubernetes.",
-  },
-  {
-    id: "platform.operations.containers.optimize",
-    when: { operations: ["containers"], provider: ["aws"], analyze: ["yes"] },
-    unless: { platform: ["ecs"] },
-    text: "The Amazon ECS reference architectures don't deploy Optimize, and no guide runs it on Amazon ECS. The recommendation uses Kubernetes.",
-  },
-  {
-    id: "platform.operations.vms",
-    when: { operations: ["vms"], provider: ["aws"] },
-    unless: { platform: ["ec2"] },
-    text: "The reference architecture on virtual machines runs on Amazon EC2, and doesn't support Optimize, Management Identity, or Camunda Hub. The recommendation uses another platform.",
-  },
-  {
-    id: "platform.operations.vms.provider",
-    when: { operations: ["vms"], provider: ["azure", "gcp"] },
-    text: "The reference architecture on virtual machines runs on Amazon EC2, on AWS. The recommendation uses the Kubernetes service of your cloud provider.",
-  },
-  {
-    id: "platform.operations.openshift",
-    when: { operations: ["openshift"] },
-    unless: { platform: ["rosa"] },
-    text: "The OpenShift reference architecture runs on ROSA, on AWS. The recommendation uses the Kubernetes service of your cloud provider.",
   },
 ];
 

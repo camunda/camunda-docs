@@ -344,10 +344,31 @@ function encodeChoices(choices) {
 }
 
 /**
+ * Adds the choices that the options imply (`option.implies`) and that the
+ * choices leave out, such as the operations preference of a platform.
+ *
+ * @param {Choices} choices
+ * @returns {Choices}
+ */
+function withImplied(choices) {
+  /** @type {Choices} */
+  const result = { ...choices };
+  for (const [questionId, value] of Object.entries(choices)) {
+    const implied = findOption(questionId, value)?.implies ?? {};
+    for (const [key, impliedValue] of Object.entries(implied)) {
+      if (result[key] === undefined) result[key] = impliedValue;
+    }
+  }
+  return result;
+}
+
+/**
  * Reads choices from a query string. Unknown keys and values are ignored, and
  * the result is resolved, so a hand-edited link can't select a combination
  * that the rules forbid. Keys and values of an earlier version of the guide
  * (`model.legacy`) are translated, and a current key wins over a legacy one.
+ * An option can imply other choices (`option.implies`) that the link leaves
+ * out, such as the operations preference of a platform.
  * Returns `undefined` when the query string has no choices at all.
  *
  * @param {string} search
@@ -373,7 +394,7 @@ function decodeChoices(search) {
     if (findOption(questionId, value)) choices[questionId] = value;
   }
   if (!found) return undefined;
-  return resolve(choices).chosen;
+  return resolve(withImplied(choices)).chosen;
 }
 
 /**
@@ -555,6 +576,7 @@ module.exports = {
   describeCleared,
   encodeChoices,
   decodeChoices,
+  withImplied,
   searchWithChoices,
   withoutChoices,
   nextPage,

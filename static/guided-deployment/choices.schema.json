@@ -284,6 +284,225 @@
       }
     },
     {
+      "$comment": "operations.openshift.requires.availability",
+      "description": "Processing through a region loss needs three regions, which only Amazon EKS supports",
+      "if": {
+        "required": [
+          "operations"
+        ],
+        "properties": {
+          "operations": {
+            "const": "openshift"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.availability.standard"
+          },
+          {
+            "$ref": "#/definitions/answer.availability.critical"
+          },
+          {
+            "$ref": "#/definitions/answer.availability.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "operations.containers.requires.analyze",
+      "description": "Amazon ECS doesn't run Optimize",
+      "if": {
+        "required": [
+          "operations"
+        ],
+        "properties": {
+          "operations": {
+            "const": "containers"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.analyze.no"
+          },
+          {
+            "$ref": "#/definitions/answer.analyze.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "operations.containers.requires.availability",
+      "description": "Processing through a region loss needs three regions, which only Amazon EKS supports",
+      "if": {
+        "required": [
+          "operations"
+        ],
+        "properties": {
+          "operations": {
+            "const": "containers"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.availability.standard"
+          },
+          {
+            "$ref": "#/definitions/answer.availability.critical"
+          },
+          {
+            "$ref": "#/definitions/answer.availability.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "operations.containers.requires.availability.when.design",
+      "description": "With Camunda Hub, Amazon ECS runs in one region only, so it can't recover from a region loss in minutes",
+      "if": {
+        "allOf": [
+          {
+            "required": [
+              "operations"
+            ],
+            "properties": {
+              "operations": {
+                "const": "containers"
+              }
+            }
+          },
+          {
+            "$ref": "#/definitions/answer.design.yes"
+          }
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.availability.standard"
+          },
+          {
+            "$ref": "#/definitions/answer.availability.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "operations.vms.requires.analyze+design",
+      "description": "Amazon EC2 doesn't run Optimize or Camunda Hub",
+      "if": {
+        "required": [
+          "operations"
+        ],
+        "properties": {
+          "operations": {
+            "const": "vms"
+          }
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/answer.analyze.no"
+              },
+              {
+                "$ref": "#/definitions/answer.analyze.unset"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/answer.design.no"
+              },
+              {
+                "$ref": "#/definitions/answer.design.unset"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "operations.vms.requires.availability",
+      "description": "Amazon EC2 runs in one region only, so it can't recover from a region loss in minutes",
+      "if": {
+        "required": [
+          "operations"
+        ],
+        "properties": {
+          "operations": {
+            "const": "vms"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.availability.standard"
+          },
+          {
+            "$ref": "#/definitions/answer.availability.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "provider.azure.requires.operations",
+      "description": "On Microsoft Azure, Camunda runs on Kubernetes (AKS) only",
+      "if": {
+        "required": [
+          "provider"
+        ],
+        "properties": {
+          "provider": {
+            "const": "azure"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.operations.kubernetes"
+          },
+          {
+            "$ref": "#/definitions/answer.operations.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "provider.gcp.requires.operations",
+      "description": "On Google Cloud, Camunda runs on Kubernetes (GKE) only",
+      "if": {
+        "required": [
+          "provider"
+        ],
+        "properties": {
+          "provider": {
+            "const": "gcp"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.operations.kubernetes"
+          },
+          {
+            "$ref": "#/definitions/answer.operations.unset"
+          }
+        ]
+      }
+    },
+    {
       "$comment": "platform.eks.requires.provider",
       "description": "Runs on AWS",
       "if": {
@@ -303,6 +522,30 @@
           },
           {
             "$ref": "#/definitions/answer.provider.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "platform.eks.requires.operations",
+      "description": "Only when your team prefers Kubernetes",
+      "if": {
+        "required": [
+          "platform"
+        ],
+        "properties": {
+          "platform": {
+            "const": "eks"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.operations.kubernetes"
+          },
+          {
+            "$ref": "#/definitions/answer.operations.unset"
           }
         ]
       }
@@ -332,6 +575,30 @@
       }
     },
     {
+      "$comment": "platform.rosa.requires.operations",
+      "description": "Only when your team prefers Red Hat OpenShift",
+      "if": {
+        "required": [
+          "platform"
+        ],
+        "properties": {
+          "platform": {
+            "const": "rosa"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.operations.openshift"
+          },
+          {
+            "$ref": "#/definitions/answer.operations.unset"
+          }
+        ]
+      }
+    },
+    {
       "$comment": "platform.ecs.requires.provider",
       "description": "Runs on AWS",
       "if": {
@@ -351,6 +618,30 @@
           },
           {
             "$ref": "#/definitions/answer.provider.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "platform.ecs.requires.operations",
+      "description": "Only when your team prefers managed containers",
+      "if": {
+        "required": [
+          "platform"
+        ],
+        "properties": {
+          "platform": {
+            "const": "ecs"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.operations.containers"
+          },
+          {
+            "$ref": "#/definitions/answer.operations.unset"
           }
         ]
       }
@@ -399,6 +690,30 @@
           },
           {
             "$ref": "#/definitions/answer.provider.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "platform.ec2.requires.operations",
+      "description": "Only when your team prefers virtual machines",
+      "if": {
+        "required": [
+          "platform"
+        ],
+        "properties": {
+          "platform": {
+            "const": "ec2"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.operations.vms"
+          },
+          {
+            "$ref": "#/definitions/answer.operations.unset"
           }
         ]
       }
@@ -1149,6 +1464,70 @@
       ]
     },
     "answer.design.unset": false,
+    "answer.availability.standard": {
+      "anyOf": [
+        {
+          "required": [
+            "availability"
+          ],
+          "properties": {
+            "availability": {
+              "const": "standard"
+            }
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "availability"
+            ]
+          }
+        }
+      ]
+    },
+    "answer.availability.critical": {
+      "required": [
+        "availability"
+      ],
+      "properties": {
+        "availability": {
+          "const": "critical"
+        }
+      }
+    },
+    "answer.availability.unset": false,
+    "answer.design.yes": {
+      "required": [
+        "design"
+      ],
+      "properties": {
+        "design": {
+          "const": "yes"
+        }
+      }
+    },
+    "answer.operations.kubernetes": {
+      "anyOf": [
+        {
+          "required": [
+            "operations"
+          ],
+          "properties": {
+            "operations": {
+              "const": "kubernetes"
+            }
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "operations"
+            ]
+          }
+        }
+      ]
+    },
+    "answer.operations.unset": false,
     "answer.provider.aws": {
       "anyOf": [
         {
@@ -1171,6 +1550,36 @@
       ]
     },
     "answer.provider.unset": false,
+    "answer.operations.openshift": {
+      "required": [
+        "operations"
+      ],
+      "properties": {
+        "operations": {
+          "const": "openshift"
+        }
+      }
+    },
+    "answer.operations.containers": {
+      "required": [
+        "operations"
+      ],
+      "properties": {
+        "operations": {
+          "const": "containers"
+        }
+      }
+    },
+    "answer.operations.vms": {
+      "required": [
+        "operations"
+      ],
+      "properties": {
+        "operations": {
+          "const": "vms"
+        }
+      }
+    },
     "answer.provider.azure": {
       "required": [
         "provider"
@@ -1255,54 +1664,6 @@
                       "$ref": "#/definitions/answer.design.no"
                     },
                     {
-                      "$ref": "#/definitions/answer.operations.openshift"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
                       "$ref": "#/definitions/answer.operations.unset"
                     },
                     {
@@ -1352,70 +1713,6 @@
                     },
                     {
                       "$ref": "#/definitions/answer.operations.kubernetes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.openshift"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.aws"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
                     },
                     {
                       "$ref": "#/definitions/answer.provider.unset"
@@ -1495,54 +1792,6 @@
                       "$ref": "#/definitions/answer.design.unset"
                     },
                     {
-                      "$ref": "#/definitions/answer.operations.openshift"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
                       "$ref": "#/definitions/answer.operations.unset"
                     },
                     {
@@ -1607,86 +1856,6 @@
                       "$ref": "#/definitions/answer.design.no"
                     },
                     {
-                      "$ref": "#/definitions/answer.operations.openshift"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.aws"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.aws"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
                       "$ref": "#/definitions/answer.operations.unset"
                     },
                     {
@@ -1736,86 +1905,6 @@
                     },
                     {
                       "$ref": "#/definitions/answer.operations.kubernetes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.openshift"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.aws"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.aws"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
                     },
                     {
                       "$ref": "#/definitions/answer.provider.unset"
@@ -1895,86 +1984,6 @@
                       "$ref": "#/definitions/answer.design.unset"
                     },
                     {
-                      "$ref": "#/definitions/answer.operations.openshift"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.aws"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.aws"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
                       "$ref": "#/definitions/answer.operations.unset"
                     },
                     {
@@ -2024,54 +2033,6 @@
                     },
                     {
                       "$ref": "#/definitions/answer.operations.kubernetes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.openshift"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.no"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
                     },
                     {
                       "$ref": "#/definitions/answer.provider.unset"
@@ -2151,70 +2112,6 @@
                       "$ref": "#/definitions/answer.design.yes"
                     },
                     {
-                      "$ref": "#/definitions/answer.operations.openshift"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.aws"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.yes"
-                    },
-                    {
                       "$ref": "#/definitions/answer.operations.unset"
                     },
                     {
@@ -2264,54 +2161,6 @@
                     },
                     {
                       "$ref": "#/definitions/answer.operations.kubernetes"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.openshift"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.containers"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.provider.unset"
-                    }
-                  ]
-                },
-                {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/answer.analyze.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.design.unset"
-                    },
-                    {
-                      "$ref": "#/definitions/answer.operations.vms"
                     },
                     {
                       "$ref": "#/definitions/answer.provider.unset"
@@ -2355,68 +2204,6 @@
           ]
         }
       ]
-    },
-    "answer.operations.kubernetes": {
-      "anyOf": [
-        {
-          "required": [
-            "operations"
-          ],
-          "properties": {
-            "operations": {
-              "const": "kubernetes"
-            }
-          }
-        },
-        {
-          "not": {
-            "required": [
-              "operations"
-            ]
-          }
-        }
-      ]
-    },
-    "answer.operations.openshift": {
-      "required": [
-        "operations"
-      ],
-      "properties": {
-        "operations": {
-          "const": "openshift"
-        }
-      }
-    },
-    "answer.operations.containers": {
-      "required": [
-        "operations"
-      ],
-      "properties": {
-        "operations": {
-          "const": "containers"
-        }
-      }
-    },
-    "answer.operations.vms": {
-      "required": [
-        "operations"
-      ],
-      "properties": {
-        "operations": {
-          "const": "vms"
-        }
-      }
-    },
-    "answer.operations.unset": false,
-    "answer.design.yes": {
-      "required": [
-        "design"
-      ],
-      "properties": {
-        "design": {
-          "const": "yes"
-        }
-      }
     },
     "answer.analyze.yes": {
       "required": [
@@ -2726,7 +2513,581 @@
         }
       ]
     },
-    "answer.platform.unset": false,
+    "answer.platform.unset": {
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.openshift"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.openshift"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.aws"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.openshift"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.openshift"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.aws"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.aws"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.openshift"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.aws"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.aws"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.openshift"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.aws"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.aws"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.openshift"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.no"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.openshift"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.aws"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.yes"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.openshift"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.containers"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/answer.analyze.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.design.unset"
+                },
+                {
+                  "$ref": "#/definitions/answer.operations.vms"
+                },
+                {
+                  "$ref": "#/definitions/answer.provider.unset"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "answer.regions.1": {
       "anyOf": [
         {
@@ -6068,27 +6429,6 @@
         }
       ]
     },
-    "answer.availability.standard": {
-      "anyOf": [
-        {
-          "required": [
-            "availability"
-          ],
-          "properties": {
-            "availability": {
-              "const": "standard"
-            }
-          }
-        },
-        {
-          "not": {
-            "required": [
-              "availability"
-            ]
-          }
-        }
-      ]
-    },
     "answer.platform.ec2": {
       "anyOf": [
         {
@@ -7680,16 +8020,6 @@
         }
       ]
     },
-    "answer.availability.critical": {
-      "required": [
-        "availability"
-      ],
-      "properties": {
-        "availability": {
-          "const": "critical"
-        }
-      }
-    },
     "answer.availability.continuous": {
       "required": [
         "availability"
@@ -7700,7 +8030,6 @@
         }
       }
     },
-    "answer.availability.unset": false,
     "answer.regions.unset": false,
     "answer.regions.2": {
       "anyOf": [
