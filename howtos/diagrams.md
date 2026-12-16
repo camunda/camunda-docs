@@ -181,17 +181,18 @@ Give every diagram descriptive alt text. Explain essential architecture, configu
 
 ## Contrast addendum for infrastructure diagrams
 
-The infrastructure diagrams (AWS, ROSA, OpenShift, Kubernetes, dual-region) follow the guide above. They add these contrast rules, measured against white, because several guide colors differ in what they can do as text and as a shape:
+The AWS, ROSA, OpenShift, Kubernetes, and dual-region infrastructure diagrams share the guide's text black (`#000000`), neutral box gray (`#434343`), Orangemunda (`#FC5D0D`) shapes, Sardinia (`#A2191F`) for Connectors, and Bernd's Hoodie (`#0072CE`) for Management Identity. They keep a wider set of semantic colors for network and infrastructure elements (region, VPC, subnet, availability zone, load balancer, Kubernetes cluster), because those boxes must stay distinguishable from each other. Measured against white:
 
-| Color          | Hex       | Ratio on white | Use                                                                                                                                                          |
-| -------------- | --------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Orangemunda    | `#FC5D0D` | 3.1:1          | Shapes only, such as the Orchestration Cluster outline. It fails 4.5:1 as text. Use `#000000` for labels, or `#B75D14` (4.6:1) if an orange label is needed. |
-| Greenmunda     | `#26D07C` | 2.0:1          | Decorative accent only. It fails 3:1 even as a shape, so give it a boundary of `#434343`.                                                                    |
-| Purple Wool    | `#C629CD` | 4.6:1          | Passes as a connector and as text.                                                                                                                           |
-| Failure violet | `#9B7EDE` | 3.3:1          | Failure and interruption markers. Passes 3:1 as a shape. Not for text.                                                                                       |
+| Color                     | Ratio on white | Use                                                                                    |
+| ------------------------- | -------------- | -------------------------------------------------------------------------------------- |
+| Orangemunda `#FC5D0D`     | 3.1:1          | Shapes only. It fails 4.5:1 as text, so keep labels black or use `#B75D14` (4.6:1).    |
+| Greenmunda `#26D07C`      | 2.0:1          | Decorative accent only. It fails 3:1 even as a shape, so give it a `#434343` boundary. |
+| Component green `#1D9E4B` | 3.5:1          | Component chip outlines. Use `#17803D` (5.0:1) for text.                               |
+| Region teal `#00A19B`     | 3.2:1          | Shell outlines. Use `#00847F` (4.6:1) for text.                                        |
+| Network purple `#7E3FF2`  | 5.4:1          | VPC, load balancer, and network outlines and text.                                     |
 
-A tinted panel such as Spacecraft (`#F7F7F7`) lowers every ratio. Re-measure any label or meaningful shape you place on one. AWS, Kubernetes, and other vendor icons keep their own artwork and colors.
+A tinted panel such as `#FBFBFB` or `#F7F7F7` lowers every ratio. Re-measure any label or meaningful shape you place on one. Vendor icons keep their own artwork and colors.
 
-Export with Excalidraw 0.18.0 `exportToSvg`, with **Background** on, dark mode off, **Embed scene** off, and a padding of 24. Reapply the bold-title weights from the previous section. A PDF companion is generated from the exported SVG at the SVG's canvas size, so it never disagrees with it.
+Export with Excalidraw 0.18.0 `exportToSvg`, with **Background** on, dark mode off, **Embed scene** off, and a padding of 10 for these diagrams. Reapply bold weights as described above. Regenerate a PDF companion from the exported SVG whenever the SVG changes.
 
 In `.md` files, an imported SVG is a React component (SVGR), not a URL, so `<img src={Foo}>` breaks the build. Embed it with Markdown image syntax, or render the component with `role="img"`. If the build still reports a raster you already replaced, clear the cache with `rm -rf .docusaurus node_modules/.cache build`.
