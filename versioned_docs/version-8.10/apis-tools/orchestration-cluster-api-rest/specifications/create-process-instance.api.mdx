@@ -1,0 +1,1188 @@
+---
+id: create-process-instance
+title: "Create process instance"
+sidebar_label: "Create process instance"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: versioned_docs/version-8.10/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerStronglyConsistentExtension from "@site/src/mdx/MarkerStronglyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Create process instance"} <MarkerAddedInVersion version="8.6" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/process-instances"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerStronglyConsistentExtension />
+
+Creates and starts an instance of the specified process.
+The process definition to use to create the instance can be specified either using its unique key
+(as returned by Deploy resources), or using the BPMN process id and either a version or a version tag.
+If only the process definition id is given, the latest ACTIVE version is used.
+If no ACTIVE version exists, the request is rejected as not found.
+
+Waits for the completion of the process instance before returning a result
+when awaitCompletion is enabled.
+
+<MarkerRequiredPermissions
+  permissions={[
+    {
+      resourceType: "PROCESS_DEFINITION",
+      permissionType: "CREATE_PROCESS_INSTANCE",
+    },
+  ]}
+/>
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails parameters={undefined}></ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{
+    required: true,
+    content: {
+      "application/json": {
+        schema: {
+          description:
+            "Instructions for creating a process instance. The process definition can be specified\neither by id, by id and version tag, or by key.\n",
+          oneOf: [
+            {
+              type: "object",
+              title: "Process creation by key",
+              required: ["processDefinitionKey"],
+              allOf: [
+                {
+                  type: "object",
+                  description:
+                    "Fields shared by all process instance creation instructions.",
+                  properties: {
+                    variables: {
+                      description:
+                        "JSON object that will instantiate the variables for the root variable scope\nof the process instance.\n",
+                      type: "object",
+                      additionalProperties: true,
+                    },
+                    tenantId: {
+                      description:
+                        "The tenant id of the process definition.\nIf multi-tenancy is enabled, provide the tenant id of the process definition to start a\nprocess instance of. If multi-tenancy is disabled, don't provide this parameter.\n",
+                      allOf: [
+                        {
+                          example: "customer-service",
+                          description: "The unique identifier of the tenant.",
+                          format: "TenantId",
+                          type: "string",
+                          title: "TenantId",
+                        },
+                      ],
+                    },
+                    operationReference: {
+                      description:
+                        "A reference key chosen by the user that will be part of all records resulting from this operation.\nMust be > 0 if provided.\n",
+                      type: "integer",
+                      format: "int64",
+                      minimum: 1,
+                      title: "OperationReference",
+                    },
+                    startInstructions: {
+                      description:
+                        "List of start instructions. By default, the process instance will start at\nthe start event. If provided, the process instance will apply start instructions\nafter it has been created.\n",
+                      type: "array",
+                      items: {
+                        type: "object",
+                        required: ["elementId"],
+                        properties: {
+                          elementId: {
+                            description:
+                              'Future extensions might include:\n  - different types of start instructions\n  - ability to set local variables for different flow scopes\n\nFor now, however, the start instruction is implicitly a "startBeforeElement" instruction\n',
+                            allOf: [
+                              {
+                                description:
+                                  "The model-defined id of an element.",
+                                format: "ElementId",
+                                type: "string",
+                                example: "Activity_106kosb",
+                                title: "ElementId",
+                              },
+                            ],
+                          },
+                        },
+                        title: "ProcessInstanceCreationStartInstruction",
+                      },
+                    },
+                    runtimeInstructions: {
+                      description:
+                        "Runtime instructions (alpha). List of instructions that affect the runtime behavior of\nthe process instance. Refer to specific instruction types for more details.\n\nThis parameter is an alpha feature and may be subject to change\nin future releases.\n",
+                      type: "array",
+                      items: {
+                        discriminator: {
+                          propertyName: "type",
+                          mapping: {
+                            TERMINATE_PROCESS_INSTANCE: {
+                              type: "object",
+                              description:
+                                "Terminates the process instance after a specific BPMN element is completed or terminated.\n",
+                              required: ["afterElementId"],
+                              properties: {
+                                type: {
+                                  description:
+                                    "The type of the runtime instruction",
+                                  type: "string",
+                                  example: "TERMINATE_PROCESS_INSTANCE",
+                                },
+                                afterElementId: {
+                                  description:
+                                    "The id of the element that, once completed or terminated, will cause the process to be terminated.\n",
+                                  example: "Activity_106kb",
+                                  allOf: [
+                                    {
+                                      description:
+                                        "The model-defined id of an element.",
+                                      format: "ElementId",
+                                      type: "string",
+                                      example: "Activity_106kosb",
+                                      title: "ElementId",
+                                    },
+                                  ],
+                                },
+                              },
+                              "x-properties-added-in-version": [
+                                { propertyName: "type", addedInVersion: "8.9" },
+                              ],
+                              title:
+                                "ProcessInstanceCreationTerminateInstruction",
+                            },
+                          },
+                        },
+                        oneOf: [
+                          {
+                            type: "object",
+                            description:
+                              "Terminates the process instance after a specific BPMN element is completed or terminated.\n",
+                            required: ["afterElementId"],
+                            properties: {
+                              type: {
+                                description:
+                                  "The type of the runtime instruction",
+                                type: "string",
+                                example: "TERMINATE_PROCESS_INSTANCE",
+                                "x-added-in-version": "8.9",
+                              },
+                              afterElementId: {
+                                description:
+                                  "The id of the element that, once completed or terminated, will cause the process to be terminated.\n",
+                                example: "Activity_106kb",
+                                allOf: [
+                                  {
+                                    description:
+                                      "The model-defined id of an element.",
+                                    format: "ElementId",
+                                    type: "string",
+                                    example: "Activity_106kosb",
+                                    title: "ElementId",
+                                  },
+                                ],
+                              },
+                            },
+                            title:
+                              "ProcessInstanceCreationTerminateInstruction",
+                          },
+                        ],
+                        title: "ProcessInstanceCreationRuntimeInstruction",
+                      },
+                      "x-added-in-version": "8.8",
+                    },
+                    awaitCompletion: {
+                      description:
+                        "Wait for the process instance to complete. If the process instance does not complete\nwithin the request timeout limit, a 504 response status will be returned. The process\ninstance will continue to run in the background regardless of the timeout. Disabled by\ndefault.\n",
+                      type: "boolean",
+                      default: false,
+                    },
+                    fetchVariables: {
+                      description:
+                        "List of variables by name to be included in the response when awaitCompletion is set to true.\nIf empty, all visible variables in the root scope will be returned.\n",
+                      type: "array",
+                      example: [],
+                      items: { type: "string" },
+                    },
+                    requestTimeout: {
+                      description:
+                        "Timeout (in ms) the request waits for the process to complete. By default or\nwhen set to 0, the generic request timeout configured in the cluster is applied.\n",
+                      type: "integer",
+                      format: "int64",
+                      default: 0,
+                    },
+                    tags: {
+                      description:
+                        "List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.",
+                      type: "array",
+                      format: "string<Tag>[]",
+                      example: ["high-touch", "remediation"],
+                      items: {
+                        description:
+                          "A tag. Needs to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.",
+                        example: "business_key:1234",
+                        format: "Tag",
+                        type: "string",
+                        title: "Tag",
+                      },
+                      uniqueItems: true,
+                      maxItems: 10,
+                      title: "TagSet",
+                      "x-added-in-version": "8.8",
+                    },
+                    businessId: {
+                      description:
+                        "An optional, user-defined string identifier that identifies the process instance\nwithin the scope of a process definition (scoped by tenant). If provided and uniqueness\nenforcement is enabled, the engine will reject creation if another root process instance\nwith the same business id is already active for the same process definition.\nNote that any active child process instances with the same business id are not taken into account.\n",
+                      format: "BusinessId",
+                      type: "string",
+                      example: "order-12345",
+                      title: "BusinessId",
+                      "x-added-in-version": "8.9",
+                    },
+                  },
+                  title: "ProcessInstanceCreationInstructionBase",
+                },
+              ],
+              not: { required: ["processDefinitionVersionTag"] },
+              properties: {
+                processDefinitionKey: {
+                  allOf: [
+                    {
+                      description:
+                        "System-generated key for a deployed process definition.",
+                      format: "ProcessDefinitionKey",
+                      example: "2251799813686749",
+                      type: "string",
+                      allOf: [
+                        {
+                          description:
+                            "Zeebe Engine resource key (Java long serialized as string)",
+                          type: "string",
+                          title: "LongKey",
+                        },
+                      ],
+                      title: "ProcessDefinitionKey",
+                    },
+                  ],
+                  description:
+                    "The unique key identifying the process definition, for example, returned for a process in the\ndeploy resources endpoint.\n",
+                },
+                processDefinitionVersion: {
+                  description:
+                    "As the version is already identified by the `processDefinitionKey`, the value of this field is ignored.\nIt's here for backwards-compatibility only as previous releases accepted it in request bodies.\n",
+                  type: "integer",
+                  format: "int32",
+                  default: -1,
+                },
+              },
+            },
+            {
+              type: "object",
+              title: "Process creation by id",
+              required: ["processDefinitionId"],
+              allOf: [
+                {
+                  type: "object",
+                  description:
+                    "Fields shared by all process instance creation instructions.",
+                  properties: {
+                    variables: {
+                      description:
+                        "JSON object that will instantiate the variables for the root variable scope\nof the process instance.\n",
+                      type: "object",
+                      additionalProperties: true,
+                    },
+                    tenantId: {
+                      description:
+                        "The tenant id of the process definition.\nIf multi-tenancy is enabled, provide the tenant id of the process definition to start a\nprocess instance of. If multi-tenancy is disabled, don't provide this parameter.\n",
+                      allOf: [
+                        {
+                          example: "customer-service",
+                          description: "The unique identifier of the tenant.",
+                          format: "TenantId",
+                          type: "string",
+                          title: "TenantId",
+                        },
+                      ],
+                    },
+                    operationReference: {
+                      description:
+                        "A reference key chosen by the user that will be part of all records resulting from this operation.\nMust be > 0 if provided.\n",
+                      type: "integer",
+                      format: "int64",
+                      minimum: 1,
+                      title: "OperationReference",
+                    },
+                    startInstructions: {
+                      description:
+                        "List of start instructions. By default, the process instance will start at\nthe start event. If provided, the process instance will apply start instructions\nafter it has been created.\n",
+                      type: "array",
+                      items: {
+                        type: "object",
+                        required: ["elementId"],
+                        properties: {
+                          elementId: {
+                            description:
+                              'Future extensions might include:\n  - different types of start instructions\n  - ability to set local variables for different flow scopes\n\nFor now, however, the start instruction is implicitly a "startBeforeElement" instruction\n',
+                            allOf: [
+                              {
+                                description:
+                                  "The model-defined id of an element.",
+                                format: "ElementId",
+                                type: "string",
+                                example: "Activity_106kosb",
+                                title: "ElementId",
+                              },
+                            ],
+                          },
+                        },
+                        title: "ProcessInstanceCreationStartInstruction",
+                      },
+                    },
+                    runtimeInstructions: {
+                      description:
+                        "Runtime instructions (alpha). List of instructions that affect the runtime behavior of\nthe process instance. Refer to specific instruction types for more details.\n\nThis parameter is an alpha feature and may be subject to change\nin future releases.\n",
+                      type: "array",
+                      items: {
+                        discriminator: {
+                          propertyName: "type",
+                          mapping: {
+                            TERMINATE_PROCESS_INSTANCE: {
+                              type: "object",
+                              description:
+                                "Terminates the process instance after a specific BPMN element is completed or terminated.\n",
+                              required: ["afterElementId"],
+                              properties: {
+                                type: {
+                                  description:
+                                    "The type of the runtime instruction",
+                                  type: "string",
+                                  example: "TERMINATE_PROCESS_INSTANCE",
+                                },
+                                afterElementId: {
+                                  description:
+                                    "The id of the element that, once completed or terminated, will cause the process to be terminated.\n",
+                                  example: "Activity_106kb",
+                                  allOf: [
+                                    {
+                                      description:
+                                        "The model-defined id of an element.",
+                                      format: "ElementId",
+                                      type: "string",
+                                      example: "Activity_106kosb",
+                                      title: "ElementId",
+                                    },
+                                  ],
+                                },
+                              },
+                              "x-properties-added-in-version": [
+                                { propertyName: "type", addedInVersion: "8.9" },
+                              ],
+                              title:
+                                "ProcessInstanceCreationTerminateInstruction",
+                            },
+                          },
+                        },
+                        oneOf: [
+                          {
+                            type: "object",
+                            description:
+                              "Terminates the process instance after a specific BPMN element is completed or terminated.\n",
+                            required: ["afterElementId"],
+                            properties: {
+                              type: {
+                                description:
+                                  "The type of the runtime instruction",
+                                type: "string",
+                                example: "TERMINATE_PROCESS_INSTANCE",
+                                "x-added-in-version": "8.9",
+                              },
+                              afterElementId: {
+                                description:
+                                  "The id of the element that, once completed or terminated, will cause the process to be terminated.\n",
+                                example: "Activity_106kb",
+                                allOf: [
+                                  {
+                                    description:
+                                      "The model-defined id of an element.",
+                                    format: "ElementId",
+                                    type: "string",
+                                    example: "Activity_106kosb",
+                                    title: "ElementId",
+                                  },
+                                ],
+                              },
+                            },
+                            title:
+                              "ProcessInstanceCreationTerminateInstruction",
+                          },
+                        ],
+                        title: "ProcessInstanceCreationRuntimeInstruction",
+                      },
+                      "x-added-in-version": "8.8",
+                    },
+                    awaitCompletion: {
+                      description:
+                        "Wait for the process instance to complete. If the process instance does not complete\nwithin the request timeout limit, a 504 response status will be returned. The process\ninstance will continue to run in the background regardless of the timeout. Disabled by\ndefault.\n",
+                      type: "boolean",
+                      default: false,
+                    },
+                    fetchVariables: {
+                      description:
+                        "List of variables by name to be included in the response when awaitCompletion is set to true.\nIf empty, all visible variables in the root scope will be returned.\n",
+                      type: "array",
+                      example: [],
+                      items: { type: "string" },
+                    },
+                    requestTimeout: {
+                      description:
+                        "Timeout (in ms) the request waits for the process to complete. By default or\nwhen set to 0, the generic request timeout configured in the cluster is applied.\n",
+                      type: "integer",
+                      format: "int64",
+                      default: 0,
+                    },
+                    tags: {
+                      description:
+                        "List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.",
+                      type: "array",
+                      format: "string<Tag>[]",
+                      example: ["high-touch", "remediation"],
+                      items: {
+                        description:
+                          "A tag. Needs to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.",
+                        example: "business_key:1234",
+                        format: "Tag",
+                        type: "string",
+                        title: "Tag",
+                      },
+                      uniqueItems: true,
+                      maxItems: 10,
+                      title: "TagSet",
+                      "x-added-in-version": "8.8",
+                    },
+                    businessId: {
+                      description:
+                        "An optional, user-defined string identifier that identifies the process instance\nwithin the scope of a process definition (scoped by tenant). If provided and uniqueness\nenforcement is enabled, the engine will reject creation if another root process instance\nwith the same business id is already active for the same process definition.\nNote that any active child process instances with the same business id are not taken into account.\n",
+                      format: "BusinessId",
+                      type: "string",
+                      example: "order-12345",
+                      title: "BusinessId",
+                      "x-added-in-version": "8.9",
+                    },
+                  },
+                  title: "ProcessInstanceCreationInstructionBase",
+                },
+              ],
+              not: { required: ["processDefinitionVersionTag"] },
+              properties: {
+                processDefinitionId: {
+                  description:
+                    "The BPMN process id of the process definition to start an instance of.\n",
+                  allOf: [
+                    {
+                      description:
+                        "Id of a process definition, from the model. Only ids of process definitions that are deployed are useful.",
+                      format: "ProcessDefinitionId",
+                      type: "string",
+                      example: "new-account-onboarding-workflow",
+                      title: "ProcessDefinitionId",
+                    },
+                  ],
+                },
+                processDefinitionVersion: {
+                  description:
+                    "The version of the process. If omitted, the latest active version is used.\n",
+                  type: "integer",
+                  format: "int32",
+                  default: -1,
+                },
+              },
+            },
+            {
+              type: "object",
+              title: "Process creation by version tag",
+              required: ["processDefinitionId", "processDefinitionVersionTag"],
+              allOf: [
+                {
+                  type: "object",
+                  description:
+                    "Fields shared by all process instance creation instructions.",
+                  properties: {
+                    variables: {
+                      description:
+                        "JSON object that will instantiate the variables for the root variable scope\nof the process instance.\n",
+                      type: "object",
+                      additionalProperties: true,
+                    },
+                    tenantId: {
+                      description:
+                        "The tenant id of the process definition.\nIf multi-tenancy is enabled, provide the tenant id of the process definition to start a\nprocess instance of. If multi-tenancy is disabled, don't provide this parameter.\n",
+                      allOf: [
+                        {
+                          example: "customer-service",
+                          description: "The unique identifier of the tenant.",
+                          format: "TenantId",
+                          type: "string",
+                          title: "TenantId",
+                        },
+                      ],
+                    },
+                    operationReference: {
+                      description:
+                        "A reference key chosen by the user that will be part of all records resulting from this operation.\nMust be > 0 if provided.\n",
+                      type: "integer",
+                      format: "int64",
+                      minimum: 1,
+                      title: "OperationReference",
+                    },
+                    startInstructions: {
+                      description:
+                        "List of start instructions. By default, the process instance will start at\nthe start event. If provided, the process instance will apply start instructions\nafter it has been created.\n",
+                      type: "array",
+                      items: {
+                        type: "object",
+                        required: ["elementId"],
+                        properties: {
+                          elementId: {
+                            description:
+                              'Future extensions might include:\n  - different types of start instructions\n  - ability to set local variables for different flow scopes\n\nFor now, however, the start instruction is implicitly a "startBeforeElement" instruction\n',
+                            allOf: [
+                              {
+                                description:
+                                  "The model-defined id of an element.",
+                                format: "ElementId",
+                                type: "string",
+                                example: "Activity_106kosb",
+                                title: "ElementId",
+                              },
+                            ],
+                          },
+                        },
+                        title: "ProcessInstanceCreationStartInstruction",
+                      },
+                    },
+                    runtimeInstructions: {
+                      description:
+                        "Runtime instructions (alpha). List of instructions that affect the runtime behavior of\nthe process instance. Refer to specific instruction types for more details.\n\nThis parameter is an alpha feature and may be subject to change\nin future releases.\n",
+                      type: "array",
+                      items: {
+                        discriminator: {
+                          propertyName: "type",
+                          mapping: {
+                            TERMINATE_PROCESS_INSTANCE: {
+                              type: "object",
+                              description:
+                                "Terminates the process instance after a specific BPMN element is completed or terminated.\n",
+                              required: ["afterElementId"],
+                              properties: {
+                                type: {
+                                  description:
+                                    "The type of the runtime instruction",
+                                  type: "string",
+                                  example: "TERMINATE_PROCESS_INSTANCE",
+                                },
+                                afterElementId: {
+                                  description:
+                                    "The id of the element that, once completed or terminated, will cause the process to be terminated.\n",
+                                  example: "Activity_106kb",
+                                  allOf: [
+                                    {
+                                      description:
+                                        "The model-defined id of an element.",
+                                      format: "ElementId",
+                                      type: "string",
+                                      example: "Activity_106kosb",
+                                      title: "ElementId",
+                                    },
+                                  ],
+                                },
+                              },
+                              "x-properties-added-in-version": [
+                                { propertyName: "type", addedInVersion: "8.9" },
+                              ],
+                              title:
+                                "ProcessInstanceCreationTerminateInstruction",
+                            },
+                          },
+                        },
+                        oneOf: [
+                          {
+                            type: "object",
+                            description:
+                              "Terminates the process instance after a specific BPMN element is completed or terminated.\n",
+                            required: ["afterElementId"],
+                            properties: {
+                              type: {
+                                description:
+                                  "The type of the runtime instruction",
+                                type: "string",
+                                example: "TERMINATE_PROCESS_INSTANCE",
+                                "x-added-in-version": "8.9",
+                              },
+                              afterElementId: {
+                                description:
+                                  "The id of the element that, once completed or terminated, will cause the process to be terminated.\n",
+                                example: "Activity_106kb",
+                                allOf: [
+                                  {
+                                    description:
+                                      "The model-defined id of an element.",
+                                    format: "ElementId",
+                                    type: "string",
+                                    example: "Activity_106kosb",
+                                    title: "ElementId",
+                                  },
+                                ],
+                              },
+                            },
+                            title:
+                              "ProcessInstanceCreationTerminateInstruction",
+                          },
+                        ],
+                        title: "ProcessInstanceCreationRuntimeInstruction",
+                      },
+                      "x-added-in-version": "8.8",
+                    },
+                    awaitCompletion: {
+                      description:
+                        "Wait for the process instance to complete. If the process instance does not complete\nwithin the request timeout limit, a 504 response status will be returned. The process\ninstance will continue to run in the background regardless of the timeout. Disabled by\ndefault.\n",
+                      type: "boolean",
+                      default: false,
+                    },
+                    fetchVariables: {
+                      description:
+                        "List of variables by name to be included in the response when awaitCompletion is set to true.\nIf empty, all visible variables in the root scope will be returned.\n",
+                      type: "array",
+                      example: [],
+                      items: { type: "string" },
+                    },
+                    requestTimeout: {
+                      description:
+                        "Timeout (in ms) the request waits for the process to complete. By default or\nwhen set to 0, the generic request timeout configured in the cluster is applied.\n",
+                      type: "integer",
+                      format: "int64",
+                      default: 0,
+                    },
+                    tags: {
+                      description:
+                        "List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.",
+                      type: "array",
+                      format: "string<Tag>[]",
+                      example: ["high-touch", "remediation"],
+                      items: {
+                        description:
+                          "A tag. Needs to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.",
+                        example: "business_key:1234",
+                        format: "Tag",
+                        type: "string",
+                        title: "Tag",
+                      },
+                      uniqueItems: true,
+                      maxItems: 10,
+                      title: "TagSet",
+                      "x-added-in-version": "8.8",
+                    },
+                    businessId: {
+                      description:
+                        "An optional, user-defined string identifier that identifies the process instance\nwithin the scope of a process definition (scoped by tenant). If provided and uniqueness\nenforcement is enabled, the engine will reject creation if another root process instance\nwith the same business id is already active for the same process definition.\nNote that any active child process instances with the same business id are not taken into account.\n",
+                      format: "BusinessId",
+                      type: "string",
+                      example: "order-12345",
+                      title: "BusinessId",
+                      "x-added-in-version": "8.9",
+                    },
+                  },
+                  title: "ProcessInstanceCreationInstructionBase",
+                },
+              ],
+              not: {
+                anyOf: [
+                  { required: ["processDefinitionVersion"] },
+                  { required: ["processDefinitionKey"] },
+                ],
+              },
+              properties: {
+                processDefinitionId: {
+                  description:
+                    "The BPMN process id of the process definition to start an instance of.\n",
+                  allOf: [
+                    {
+                      description:
+                        "Id of a process definition, from the model. Only ids of process definitions that are deployed are useful.",
+                      format: "ProcessDefinitionId",
+                      type: "string",
+                      example: "new-account-onboarding-workflow",
+                      title: "ProcessDefinitionId",
+                    },
+                  ],
+                },
+                processDefinitionVersionTag: {
+                  description:
+                    "The version tag of the process definition to start an instance of.\nIf several deployed versions carry the same tag, the most recently deployed one is used.\n",
+                  type: "string",
+                  minLength: 1,
+                  "x-added-in-version": "8.10",
+                },
+              },
+            },
+          ],
+          title: "ProcessInstanceCreationInstruction",
+        },
+        examples: {
+          "By process definition key": {
+            summary: "Create a process instance by processDefinitionKey.",
+            value: { processDefinitionKey: "12345543223453245", variables: {} },
+          },
+          "By process definition id": {
+            summary:
+              "Create a process instance by processDefinitionId and version.",
+            value: {
+              processDefinitionId: "my-business-process",
+              processDefinitionVersion: 1,
+              variables: {},
+            },
+          },
+          "By process definition id and version tag": {
+            summary:
+              "Create a process instance by processDefinitionId and processDefinitionVersionTag.",
+            value: {
+              processDefinitionId: "my-business-process",
+              processDefinitionVersionTag: "release-2026-10",
+              variables: {},
+            },
+          },
+        },
+      },
+    },
+  }}
+></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The process instance was created.",
+      content: {
+        "application/json": {
+          schema: {
+            required: [
+              "processDefinitionId",
+              "processDefinitionKey",
+              "processDefinitionVersion",
+              "tenantId",
+              "variables",
+              "processInstanceKey",
+              "tags",
+              "businessId",
+            ],
+            type: "object",
+            properties: {
+              processDefinitionId: {
+                description:
+                  "The BPMN process id of the process definition which was used to create the process.\ninstance\n",
+                allOf: [
+                  {
+                    description:
+                      "Id of a process definition, from the model. Only ids of process definitions that are deployed are useful.",
+                    format: "ProcessDefinitionId",
+                    type: "string",
+                    example: "new-account-onboarding-workflow",
+                    title: "ProcessDefinitionId",
+                  },
+                ],
+                example: "my-process-model-1",
+              },
+              processDefinitionVersion: {
+                description:
+                  "The version of the process definition which was used to create the process instance.\n",
+                type: "integer",
+                format: "int32",
+                example: 3,
+              },
+              tenantId: {
+                allOf: [
+                  {
+                    example: "customer-service",
+                    description: "The unique identifier of the tenant.",
+                    format: "TenantId",
+                    type: "string",
+                    title: "TenantId",
+                  },
+                ],
+                description: "The tenant id of the created process instance.",
+                example: "<default>",
+              },
+              variables: {
+                additionalProperties: true,
+                description:
+                  "The result variables of the process instance. Only filled when the request sets\n`awaitCompletion` to `true`; otherwise this is an empty object. Use `fetchVariables`\nto limit which variables are returned.\n",
+                type: "object",
+              },
+              processDefinitionKey: {
+                allOf: [
+                  {
+                    description:
+                      "System-generated key for a deployed process definition.",
+                    format: "ProcessDefinitionKey",
+                    example: "2251799813686749",
+                    type: "string",
+                    allOf: [
+                      {
+                        description:
+                          "Zeebe Engine resource key (Java long serialized as string)",
+                        type: "string",
+                        title: "LongKey",
+                      },
+                    ],
+                    title: "ProcessDefinitionKey",
+                  },
+                ],
+                description:
+                  "The key of the process definition which was used to create the process instance.\n",
+              },
+              processInstanceKey: {
+                allOf: [
+                  {
+                    description: "System-generated key for a process instance.",
+                    format: "ProcessInstanceKey",
+                    example: "2251799813690746",
+                    type: "string",
+                    allOf: [
+                      {
+                        description:
+                          "Zeebe Engine resource key (Java long serialized as string)",
+                        type: "string",
+                        title: "LongKey",
+                      },
+                    ],
+                    title: "ProcessInstanceKey",
+                  },
+                ],
+                description:
+                  "The unique identifier of the created process instance; to be used wherever a request\nneeds a process instance key (e.g. CancelProcessInstanceRequest).\n",
+              },
+              tags: {
+                description:
+                  "List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.",
+                type: "array",
+                format: "string<Tag>[]",
+                example: ["high-touch", "remediation"],
+                items: {
+                  description:
+                    "A tag. Needs to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.",
+                  example: "business_key:1234",
+                  format: "Tag",
+                  type: "string",
+                  title: "Tag",
+                },
+                uniqueItems: true,
+                maxItems: 10,
+                title: "TagSet",
+                "x-added-in-version": "8.8",
+              },
+              businessId: {
+                nullable: true,
+                description: "Business id as provided on creation.",
+                allOf: [
+                  {
+                    description:
+                      "An optional, user-defined string identifier that identifies the process instance\nwithin the scope of a process definition (scoped by tenant). If provided and uniqueness\nenforcement is enabled, the engine will reject creation if another root process instance\nwith the same business id is already active for the same process definition.\nNote that any active child process instances with the same business id are not taken into account.\n",
+                    format: "BusinessId",
+                    type: "string",
+                    example: "order-12345",
+                    title: "BusinessId",
+                  },
+                ],
+                "x-added-in-version": "8.9",
+              },
+            },
+            title: "CreateProcessInstanceResult",
+          },
+        },
+      },
+    },
+    "400": {
+      description: "The provided data is not valid.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "409": {
+      description:
+        "The process instance creation was rejected due to a business ID uniqueness conflict.\nThis can happen only when Business ID Uniqueness Control is enabled and an\nactive root process instance with the provided business ID already exists\nfor the same process definition and tenant.\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "503": {
+      description:
+        "The service is currently unavailable. This may happen only on some requests where the system creates backpressure to prevent the server's compute resources from being exhausted, avoiding more severe failures. In this case, the title of the error object contains `RESOURCE_EXHAUSTED`. Clients are recommended to eventually retry those requests after a backoff period. You can learn more about the backpressure mechanism here: https://docs.camunda.io/docs/components/zeebe/technical-concepts/internal-processing/#handling-backpressure .\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "504": {
+      description:
+        "The process instance creation request timed out in the gateway.\nThis can happen if the `awaitCompletion` request parameter is set to `true`\nand the created process instance did not complete within the defined request timeout.\nThis often happens when the created instance is not fully automated or contains wait states.\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

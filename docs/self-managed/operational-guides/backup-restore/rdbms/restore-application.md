@@ -26,7 +26,7 @@ import RestoreHub from '../\_partials/\_restore-camunda-hub-data.md';
 
 Restore Zeebe partition data with the legacy Restore Application, a standalone app that runs on each broker node while all Camunda components are stopped, when using a relational database management system (RDBMS) as secondary storage.
 
-This page is part of the RDBMS [restore procedure](./restore.md). With Camunda 8.10 and later, you can use the [Restore API](./restore-api.md) instead, which does not require restarting the brokers. To compare the two, see [choosing a restore approach](../backup-and-restore.md#choosing-a-restore-approach).
+This page is part of the RDBMS [restore procedure](./restore.md). With Camunda 8.10 and later, you can use the [Restore API](./restore-api.md) instead, which does not require restarting the brokers. To compare the two, see [choosing a restore approach](./restore.md#choosing-a-restore-approach).
 
 After you ensure all [prerequisites](#prerequisites) are met, the procedure consists of the following steps:
 
@@ -67,6 +67,8 @@ Persistent volumes or disks must not contain any pre-existing data before restor
 
 :::warning
 When restoring, provide the same configuration (node id, data directory, cluster size, and replication count) as the broker that will be running on this node. The partition count **must be the same** as in the backup.
+
+Make sure `ZEEBE_BROKER_CLUSTER_NODEID` is set on each node to the ID of the broker that will run there.
 
 The number of partitions backed up is also visible via the [backup management API](../zeebe-backup-and-restore.md#list-backups-api).
 If brokers were dynamically scaled between backup and restore, this is not an issue — as long as the partition count remains unchanged.
@@ -123,6 +125,9 @@ export CAMUNDA_DATA_SECONDARY_STORAGE_RDBMS_URL="jdbc:postgresql://localhost:543
 # Ensure backup store is configured
 export CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_STORE=S3
 # ... other store config
+
+# Set this node's ID, from 0 to the cluster size minus one
+export ZEEBE_BROKER_CLUSTER_NODEID=<nodeId>
 
 mkdir -p camunda
 tar -xzf camunda-zeebe-X.Y.Z.tar.gz --strip-components=1 -C camunda/

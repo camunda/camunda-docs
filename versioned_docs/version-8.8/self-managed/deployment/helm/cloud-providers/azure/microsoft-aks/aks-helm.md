@@ -105,6 +105,10 @@ These variables will be referenced in later steps, so make sure they are set in 
 
 ### ingress-nginx
 
+:::warning
+`ingress-nginx` is archived upstream and no longer receives security fixes. It is affected by [CVE-2026-123007](https://www.cve.org/CVERecord?id=CVE-2026-123007), an HTTP/2 remote code execution vulnerability in NGINX that no `ingress-nginx` release fixes. Do not use it for new deployments. Use a maintained Ingress controller instead, for example Contour, as the 8.9 and later reference architectures do. Existing deployments keep working, but plan a migration.
+:::
+
 [Ingress-nginx](https://github.com/kubernetes/ingress-nginx) is an open-source Kubernetes Ingress controller that provides a way to manage external access to services within a Kubernetes cluster. It acts as a reverse proxy and load balancer, routing incoming traffic to the appropriate services based on rules defined in the Ingress resource.
 
 The following installs `ingress-nginx` in the `ingress-nginx` namespace via Helm. For more configuration options, consult the [Helm chart](https://github.com/kubernetes/ingress-nginx/tree/main/charts/ingress-nginx).
@@ -594,7 +598,7 @@ The following values are required for OAuth authentication:
 
 The following are some advanced configuration topics to consider for your cluster:
 
-- [Camunda production installation guide with Kubernetes and Helm](versioned_docs/version-8.7/self-managed/operational-guides/production-guide/helm-chart-production-guide.md)
+- [Camunda production installation guide with Kubernetes and Helm](/self-managed/deployment/helm/install/production/index.md)
 - [Cluster autoscaling](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/cloudprovider/azure/README.md)
 
 To get more familiar with our product stack, visit the following topics:

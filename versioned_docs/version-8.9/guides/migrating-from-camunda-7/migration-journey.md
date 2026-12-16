@@ -276,7 +276,8 @@ Typical preparation steps include:
 - **Remove the usage of internal APIs** or calls that depend on the transactionally integrated architecture of Camunda 7 (for example, querying the HistoryService within a JavaDelgate and expect it to know current changes already).
 
 - **Increase test coverage** of the solution to increase confidence that code conversions during migration do not break anything. This is especially important if your C7-based solutions lack good test coverage. To avoid migration effort on test cases, ideally **abstract the test cases from the Camunda version** used, either by using a small own abstraction layer, or by using a test framework such as [Cucumber](https://cucumber.io/) or [Sentinel](https://developer.hashicorp.com/sentinel/docs/intro).
-<!-- TODO: Mention Scenario Tests -->
+
+  Scenario tests, for example with [camunda-platform-scenario](https://github.com/camunda-community-hub/camunda-platform-scenario), describe what happens at each wait state instead of the exact path through the process, so they need fewer changes when the model changes. Camunda Process Test supports the same idea with [conditional behavior](/apis-tools/testing/utilities.md#conditional-behavior) (8.9 or later), and the [migration agent skill](./migration-tooling/index.md#migrate-process-tests) migrates camunda-platform-scenario tests to it.
 
 - **Structural changes in your BPMN model** to make them runnable on Camunda 8. One trigger could be that you are using constructs that are not supported in Camunda 8 (for example, execution listeners on sequence flows). Or you want to get your models into a state that allows runtime data migration (see [data migration](#migrate-data-optional)), for example by adding artificial wait states before multi-instance tasks (as multiple instance is not supported for runtime data migration).
 
@@ -312,9 +313,7 @@ Depending on your architecture you might also have to **re-architect** core part
 
 <!--TODO: Add list features that are not planned -->
 
-<!--TODO!!! -->
-
-As part of this effort you also have to **adjust your test cases**. If you used [camunda-bpm-assert](https://github.com/camunda/camunda-bpm-platform/tree/master/test-utils/assert), a natural choice is to migrate to [Camunda Process Test](https://github.com/camunda/camunda/tree/main/testing/camunda-process-test-java). You can also leverage [code conversion patterns](./migration-tooling/code-conversion.md) or [OpenRewrite recipes](https://docs.openrewrite.org/). If you use other means of testing (such as Cucumber, camunda-bpm-scenario, and so on) you must adjust accordingly.
+As part of this effort you also have to **adjust your test cases**. If you used [camunda-bpm-assert](https://github.com/camunda/camunda-bpm-platform/tree/master/test-utils/assert), a natural choice is to migrate to [Camunda Process Test](https://github.com/camunda/camunda/tree/stable/8.9/testing/camunda-process-test-java) (CPT). The [migration agent skill](./migration-tooling/index.md#migrate-process-tests) migrates Camunda-related process and decision tests to CPT and can check them against the Camunda 7 test results. It also migrates camunda-platform-scenario tests, and it reports BDD layers such as Cucumber or JGiven for manual migration. You can also leverage [code conversion patterns](./migration-tooling/code-conversion.md) or [OpenRewrite recipes](https://docs.openrewrite.org/).
 
 The [Code Migration Detector](https://github.com/camunda-community-hub/camunda-7-to-8-migration/tree/main/code-migration-detector) (based on ArchUnit) can check how much Camunda 7 API is used in your codebase to allow you refactor to reduce the footprint step-by-step. Ideally, you can remove any Camunda 7 dependency at the end of your refactoring.
 
@@ -335,7 +334,7 @@ While Camunda sees a lot of value in doing both tasks at the same time - as you 
 
 With your solution code migrated, you also need to look at your production data. Camunda provides the **[Data Migrator](./migration-tooling/data-migrator/index.md)** to be used for this. You might need to customize the data migrator, especially if you used complex data formats in Camunda 7 (for example, Java objects) that need to be converted to something Camunda 8 can handle (for example, JSON). As part of this step you might also need to extract big payloads and binaries (such as documents) into an external data store and reference it from the process (using for example upcoming document handling possibilities).
 
-Data to be migrated includes **runtime instances, audit data, and optimize data**. Let's look at it one by one.
+You can migrate **runtime instances and audit data**. Optimize data cannot be migrated. Let's look at each type of data.
 
 ![A diagram showing data migration](../img/data-migration.png)
 
@@ -365,11 +364,9 @@ Migrating audit data is optional. If you need to do it, consider that audit data
 
 **Optimize data**
 
-The process intelligence tool Optimize keeps a lot of audit data to allow various analysis. This data might also want to be migrated when switching to Camunda 8.
+The process intelligence tool Optimize keeps a lot of audit data to allow various analysis.
 
-Optimize data migration **is currently not yet possible**, but this is planned on the roadmap.
-
-<!-- TODO link to the roadmap item -->
+Optimize data **cannot be migrated** to Camunda 8.
 
 ## <span className="callout">6</span>Roll out
 

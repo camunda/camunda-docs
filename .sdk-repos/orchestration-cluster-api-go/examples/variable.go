@@ -5,7 +5,7 @@ import (
 	"context"
 	"fmt"
 
-	camunda "github.com/camunda/orchestration-cluster-api-go"
+	camunda "github.com/camunda/orchestration-cluster-api-go/v11"
 )
 
 func searchVariablesExample(ctx context.Context, client *camunda.CamundaClient) error {
@@ -18,6 +18,41 @@ func searchVariablesExample(ctx context.Context, client *camunda.CamundaClient) 
 		fmt.Printf("%v\n", v)
 	}
 	// endregion SearchVariables
+	return nil
+}
+
+func searchVariableHistoryExample(ctx context.Context, client *camunda.CamundaClient) error {
+	// region SearchVariableHistory
+	query := camunda.NewVariableHistoryItemSearchQuery()
+
+	filter := camunda.NewVariableHistoryItemFilter()
+	variableName := "orderTotal"
+	filter.SetName(camunda.StringAsStringFilterProperty(&variableName))
+	query.SetFilter(*filter)
+
+	page := camunda.NewLimitPagination()
+	page.SetLimit(20)
+	query.SetPage(camunda.LimitPaginationAsSearchQueryPageRequest(page))
+
+	result, err := client.SearchVariableHistory(ctx, *query)
+	if err != nil {
+		return err
+	}
+	for _, item := range result.GetItems() {
+		fmt.Printf("%s changed to %s at %s\n", item.GetName(), item.GetValue(), item.GetTimestamp())
+	}
+	// endregion SearchVariableHistory
+	return nil
+}
+
+func getVariableHistoryItemExample(ctx context.Context, client *camunda.CamundaClient) error {
+	// region GetVariableHistoryItem
+	item, err := client.GetVariableHistoryItem(ctx, camunda.MustVariableHistoryItemKey("2251799813685391"))
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%s changed to %s at %s\n", item.GetName(), item.GetValue(), item.GetTimestamp())
+	// endregion GetVariableHistoryItem
 	return nil
 }
 

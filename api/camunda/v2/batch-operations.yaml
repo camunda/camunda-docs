@@ -13,6 +13,8 @@ paths:
 
         [[REQUIRED_PERMISSIONS:eyJwZXJtaXNzaW9ucyI6W3sicmVzb3VyY2VUeXBlIjoiQkFUQ0giLCJwZXJtaXNzaW9uVHlwZSI6IlJFQUQifV19]]
 
+        [[SCOPE:physical-tenant]]
+
         [[ADDED_IN_VERSION:8.8]]
 
         [[CONSISTENCY:EVENTUAL]]
@@ -61,6 +63,8 @@ paths:
 
         [[REQUIRED_PERMISSIONS:eyJwZXJtaXNzaW9ucyI6W3sicmVzb3VyY2VUeXBlIjoiQkFUQ0giLCJwZXJtaXNzaW9uVHlwZSI6IlJFQUQifV0sImVuZm9yY2VtZW50IjoiZmlsdGVyIn0]]
 
+        [[SCOPE:physical-tenant]]
+
         [[ADDED_IN_VERSION:8.8]]
 
         [[CONSISTENCY:EVENTUAL]]
@@ -101,6 +105,8 @@ paths:
 
 
         [[REQUIRED_PERMISSIONS:eyJwZXJtaXNzaW9ucyI6W3sicmVzb3VyY2VUeXBlIjoiQkFUQ0giLCJwZXJtaXNzaW9uVHlwZSI6IlVQREFURSJ9XX0]]
+
+        [[SCOPE:physical-tenant]]
 
         [[ADDED_IN_VERSION:8.8]]
 
@@ -149,6 +155,8 @@ paths:
 
 
         [[REQUIRED_PERMISSIONS:eyJwZXJtaXNzaW9ucyI6W3sicmVzb3VyY2VUeXBlIjoiQkFUQ0giLCJwZXJtaXNzaW9uVHlwZSI6IlVQREFURSJ9XX0]]
+
+        [[SCOPE:physical-tenant]]
 
         [[ADDED_IN_VERSION:8.8]]
 
@@ -200,6 +208,8 @@ paths:
 
         [[REQUIRED_PERMISSIONS:eyJwZXJtaXNzaW9ucyI6W3sicmVzb3VyY2VUeXBlIjoiQkFUQ0giLCJwZXJtaXNzaW9uVHlwZSI6IlVQREFURSJ9XX0]]
 
+        [[SCOPE:physical-tenant]]
+
         [[ADDED_IN_VERSION:8.8]]
 
         [[CONSISTENCY:STRONG]]
@@ -249,6 +259,8 @@ paths:
 
 
         [[REQUIRED_PERMISSIONS:eyJwZXJtaXNzaW9ucyI6W3sicmVzb3VyY2VUeXBlIjoiQkFUQ0giLCJwZXJtaXNzaW9uVHlwZSI6IlJFQUQifV0sImVuZm9yY2VtZW50IjoiZmlsdGVyIn0]]
+
+        [[SCOPE:physical-tenant]]
 
         [[ADDED_IN_VERSION:8.8]]
 
@@ -412,7 +424,11 @@ components:
           type: string
           description: |
             The end date of the batch operation.
-            This is `null` if the batch operation is still running.
+            This is `null` while the batch operation is running or suspended. Once the `state` is
+            `COMPLETED`, `PARTIALLY_COMPLETED` or `FAILED`, it is set only after all items have
+            been processed (completed or failed). Until then it stays `null`, so a finished
+            `state` does not guarantee an `endDate`.
+            A canceled batch operation gets its end date when it is canceled.
           format: date-time
           nullable: true
         actorType:
@@ -607,7 +623,13 @@ components:
         filter:
           allOf:
             - $ref: "decision-instances.yaml#/components/schemas/DecisionInstanceFilter"
-          description: The decision instance filter.
+          description: |
+            The decision instance filter.
+            A property whose `$in` or `$notIn` list contains `null`, or that has no usable value
+            at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error
+            rather than being silently ignored.
+            An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is
+            accepted and the empty list is ignored.
         operationReference:
           $ref: "keys.yaml#/components/schemas/OperationReference"
       required:
@@ -619,7 +641,15 @@ components:
         filter:
           allOf:
             - $ref: "process-instances.yaml#/components/schemas/ProcessInstanceFilter"
-          description: The process instance filter.
+          description: |
+            The process instance filter.
+            A property whose `$in` or `$notIn` list contains `null`, or that has no usable value
+            at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error
+            rather than being silently ignored.
+            An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is
+            accepted and the empty list is ignored.
+            This also applies to the properties of each `$or` branch and to the `value` of each
+            `variables` entry.
         operationReference:
           $ref: "keys.yaml#/components/schemas/OperationReference"
       required:
@@ -634,7 +664,15 @@ components:
         filter:
           allOf:
             - $ref: "process-instances.yaml#/components/schemas/ProcessInstanceFilter"
-          description: The process instance filter.
+          description: |
+            The process instance filter.
+            A property whose `$in` or `$notIn` list contains `null`, or that has no usable value
+            at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error
+            rather than being silently ignored.
+            An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is
+            accepted and the empty list is ignored.
+            This also applies to the properties of each `$or` branch and to the `value` of each
+            `variables` entry.
         operationReference:
           $ref: "keys.yaml#/components/schemas/OperationReference"
       required:
@@ -649,7 +687,15 @@ components:
         filter:
           allOf:
             - $ref: "process-instances.yaml#/components/schemas/ProcessInstanceFilter"
-          description: The process instance filter.
+          description: |
+            The process instance filter.
+            A property whose `$in` or `$notIn` list contains `null`, or that has no usable value
+            at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error
+            rather than being silently ignored.
+            An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is
+            accepted and the empty list is ignored.
+            This also applies to the properties of each `$or` branch and to the `value` of each
+            `variables` entry.
         operationReference:
           $ref: "keys.yaml#/components/schemas/OperationReference"
       required:
@@ -660,7 +706,15 @@ components:
         filter:
           allOf:
             - $ref: "process-instances.yaml#/components/schemas/ProcessInstanceFilter"
-          description: The process instance filter.
+          description: |
+            The process instance filter.
+            A property whose `$in` or `$notIn` list contains `null`, or that has no usable value
+            at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error
+            rather than being silently ignored.
+            An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is
+            accepted and the empty list is ignored.
+            This also applies to the properties of each `$or` branch and to the `value` of each
+            `variables` entry.
         migrationPlan:
           allOf:
             - $ref: "#/components/schemas/ProcessInstanceMigrationBatchOperationPlan"
@@ -699,7 +753,15 @@ components:
         filter:
           allOf:
             - $ref: "process-instances.yaml#/components/schemas/ProcessInstanceFilter"
-          description: The process instance filter.
+          description: |
+            The process instance filter.
+            A property whose `$in` or `$notIn` list contains `null`, or that has no usable value
+            at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error
+            rather than being silently ignored.
+            An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is
+            accepted and the empty list is ignored.
+            This also applies to the properties of each `$or` branch and to the `value` of each
+            `variables` entry.
         moveInstructions:
           type: array
           items:
@@ -739,7 +801,15 @@ components:
         filter:
           allOf:
             - $ref: "process-instances.yaml#/components/schemas/ProcessInstanceFilter"
-          description: The process instance filter.
+          description: |
+            The process instance filter.
+            A property whose `$in` or `$notIn` list contains `null`, or that has no usable value
+            at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error
+            rather than being silently ignored.
+            An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is
+            accepted and the empty list is ignored.
+            This also applies to the properties of each `$or` branch and to the `value` of each
+            `variables` entry.
         operationReference:
           $ref: "keys.yaml#/components/schemas/OperationReference"
       required:
@@ -751,7 +821,15 @@ components:
         filter:
           allOf:
             - $ref: "process-instances.yaml#/components/schemas/ProcessInstanceFilter"
-          description: The process instance filter.
+          description: |
+            The process instance filter.
+            A property whose `$in` or `$notIn` list contains `null`, or that has no usable value
+            at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error
+            rather than being silently ignored.
+            An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is
+            accepted and the empty list is ignored.
+            This also applies to the properties of each `$or` branch and to the `value` of each
+            `variables` entry.
         operationReference:
           $ref: "keys.yaml#/components/schemas/OperationReference"
       required:

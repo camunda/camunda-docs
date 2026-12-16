@@ -1,0 +1,368 @@
+---
+id: add-clock
+title: "Add time to internal clock"
+sidebar_label: "Add time to internal clock"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerStronglyConsistentExtension from "@site/src/mdx/MarkerStronglyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Add time to internal clock"} <MarkerAddedInVersion version="8.11" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/clock/add"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerStronglyConsistentExtension />
+
+Moves the Zeebe engine's internal clock forward or backward by the given offset.
+Unlike pinning, the clock keeps ticking in real time after the offset is added. If the
+clock is pinned, it stays pinned and moves to the pinned time plus the offset.
+
+Each request adds to the time of the clock, so adding `PT1H` twice moves the clock two
+hours ahead. Use `POST /v2/clock/reset` to remove all added time and return the clock to
+the system time.
+
+The response contains the new time of the clock. The change reaches all partitions
+shortly after it is accepted, so a request sent right after it may still use the previous
+time.
+
+<MarkerRequiredPermissions
+  permissions={[{ resourceType: "SYSTEM", permissionType: "UPDATE" }]}
+/>
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails parameters={undefined}></ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{
+    required: true,
+    content: {
+      "application/json": {
+        schema: {
+          type: "object",
+          properties: {
+            offset: {
+              description:
+                "The time to add to the clock, as an ISO 8601 duration in days, hours, minutes, and\nseconds (for example `PT1H` for one hour or `P1D` for one day). Use a negative\nduration such as `-PT1H` to move the clock backward. The request is rejected if the\nnew time would be before 1970-01-01T00:00:00Z.\n",
+              type: "string",
+              example: "PT1H",
+            },
+          },
+          required: ["offset"],
+          title: "ClockAddRequest",
+        },
+      },
+    },
+  }}
+></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The time was added to the clock.",
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              timestamp: {
+                description:
+                  "The current time of the clock, as an ISO 8601 date-time.",
+                type: "string",
+                format: "date-time",
+                example: "2025-01-01T12:00:00.000Z",
+              },
+            },
+            required: ["timestamp"],
+            title: "ClockResult",
+          },
+        },
+      },
+    },
+    "400": {
+      description: "The provided data is not valid.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "403": {
+      description: "Forbidden. The request is not allowed.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "503": {
+      description:
+        "The service is currently unavailable. This may happen only on some requests where the system creates backpressure to prevent the server's compute resources from being exhausted, avoiding more severe failures. In this case, the title of the error object contains `RESOURCE_EXHAUSTED`. Clients are recommended to eventually retry those requests after a backoff period. You can learn more about the backpressure mechanism here: https://docs.camunda.io/docs/components/zeebe/technical-concepts/internal-processing/#handling-backpressure .\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

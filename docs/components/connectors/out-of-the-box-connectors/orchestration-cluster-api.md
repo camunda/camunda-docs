@@ -20,13 +20,13 @@ To use the **Orchestration Cluster API connector**, you need an active Camunda 8
 
 You also need OAuth 2.0 client credentials with permission to call the Orchestration Cluster API. Follow the links below to learn more about API client configuration.
 
-- [API client configuration in Camunda 8 SaaS](/components/hub/organization/manage-clusters/manage-api-clients.md)
+- [API client configuration in Camunda 8 SaaS](/components/saas/clusters/manage-api-clients.md)
 - [Token-based authentication in Camunda 8 Self-Managed](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-authentication.md#using-a-token-oidcjwt)
 
 Basic authentication (username and password) is not supported. Only OAuth 2.0 client credentials are accepted.
 
 :::note
-Use secrets to store credentials so you don't expose sensitive information directly from the process. See [managing secrets](/components/hub/organization/manage-clusters/manage-secrets.md) to learn more.
+Use secrets to store credentials so you don't expose sensitive information directly from the process. See [managing secrets](/components/saas/clusters/manage-secrets.md) to learn more.
 :::
 
 ## Create an Orchestration Cluster API connector task
@@ -41,7 +41,7 @@ Choose between **Camunda SaaS** and **Camunda Self-managed** depending on your C
 
 ### SaaS clusters
 
-If you are using a SaaS cluster, you will be required to provide your **Region** and **Cluster ID**. You will see these values when you [create an API client](/components/hub/organization/manage-clusters/manage-api-clients.md#create-a-client) for your cluster.
+If you are using a SaaS cluster, you will be required to provide your **Region** and **Cluster ID**. You will see these values when you [create an API client](/components/saas/clusters/manage-api-clients.md#create-a-client) for your cluster.
 
 ### Self-Managed clusters
 
@@ -50,7 +50,7 @@ If you are using a Self-Managed cluster, you need to provide two URLs:
 - URL of your OAuth token endpoint
 - Base URL of the Orchestration Cluster REST API (must end with `/v2`)
 
-If you are testing this connector on your local machine with the Camunda 8 Docker Compose setup, set the following URLs:
+If you are testing this connector on your local machine with the [full Camunda 8 Docker Compose configuration](/self-managed/quickstart/developer-quickstart/docker-compose/configuration.md#full-configuration), which includes Keycloak, set the following URLs:
 
 - OAuth Token endpoint: `http://localhost:18080/auth/realms/camunda-platform/protocol/openid-connect/token`
 - Base URL: `http://localhost:8080/v2`
@@ -58,12 +58,20 @@ If you are testing this connector on your local machine with the Camunda 8 Docke
 ## Configure authentication
 
 For both SaaS and Self-Managed clusters, you need to provide **Client ID** and **Client secret**.
-You will see these values when you [create an API client](/components/hub/organization/manage-clusters/manage-api-clients.md#create-a-client) for your cluster.
+You will see these values when you [create an API client](/components/saas/clusters/manage-api-clients.md#create-a-client) for your cluster.
 
 For Self-Managed clusters, you can additionally specify:
 
 - **Audience**: The OAuth audience expected by your identity provider. Leave empty unless your identity provider requires a specific value.
 - **Scopes**: Space-separated OAuth 2.0 scopes. Required by some identity providers, for example Microsoft Entra ID, which requires `api://<client-id>/.default`.
+
+### Use a reusable credential
+
+In Camunda 8.11 and later, you can select a reusable credential in the **Authentication credential** field instead of entering the cluster information and the client credentials on each element. When you select a credential, the cluster and authentication fields are hidden, and the credential supplies them. Leave the field empty to configure authentication manually.
+
+An Orchestration credential can hold a SaaS or a Self-Managed cluster.
+
+For more information, see [using credentials](/components/connectors/use-connectors/index.md#using-credentials) and [credentials](/components/hub/organization/credentials/index.md).
 
 ## Choose endpoint and operation
 
@@ -120,6 +128,10 @@ For **Search**, the following search parameters can be configured:
 - **Page from (offset)**: Zero-based index of the first result, for offset-based pagination.
 
 **Page after**, **Page before**, and **Page from** are mutually exclusive. See [pagination](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-data-fetching.md#page) for more details.
+
+## Set the connection timeout
+
+In the **Error handling** section, **Connection timeout** sets how many seconds the connector waits to connect to the Orchestration Cluster and to receive the response. The default is 20 seconds. Setting it to `0` disables the timeout, which isn't recommended in production.
 
 ## Handle the API response
 

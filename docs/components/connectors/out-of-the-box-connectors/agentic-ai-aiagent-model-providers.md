@@ -40,10 +40,11 @@ Select and configure the model **Provider** you want to use from the following s
 - [AWS Bedrock Converse](#aws-bedrock-converse).
 - [OpenAI](#openai) (directly, via Microsoft Foundry/Azure, or via a custom OpenAI-compatible endpoint).
 - [Google Gemini](#google-gemini) (directly, or via Google Enterprise Agent Platform).
+- [Mistral AI](#mistral-ai) (directly, or via a custom Mistral-compatible endpoint).
 - [Custom implementation](#custom-implementation) (Self-Managed/Hybrid only).
 
 :::tip
-Use [connector secrets](/components/hub/organization/manage-clusters/manage-secrets.md) to store credentials and avoid exposing sensitive information directly in the process.
+Use [connector secrets](/components/saas/clusters/manage-secrets.md) to store credentials and avoid exposing sensitive information directly in the process.
 :::
 
 ### Anthropic
@@ -131,26 +132,26 @@ Authentication fields per method:
 
 #### Anthropic model and parameters
 
-| Field                      | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| :------------------------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Model**                  | Yes      | The model ID to use. See the [Claude models overview](https://docs.anthropic.com/en/docs/about-claude/models/all-models). On the Microsoft Foundry backend, enter the deployment name instead.                                                                                                                                                                                                                                                            |
-| **Effort**                 | No       | Controls how many tokens the model spends when responding, trading thoroughness against speed and cost. Not supported on all models. See the [effort documentation](https://platform.claude.com/docs/en/build-with-claude/effort).                                                                                                                                                                                                                        |
-| **Thinking mode**          | No       | Extended thinking mechanism: `enabled` uses a manual token budget (older models), `adaptive` lets the model manage it (newer models), `disabled` turns it off. Support varies by model.                                                                                                                                                                                                                                                                   |
-| **Thinking budget tokens** | Depends  | Maximum number of tokens the model may spend on extended thinking (minimum 1024). Shown only when **Thinking mode** is `enabled`.                                                                                                                                                                                                                                                                                                                         |
-| **Thinking display**       | No       | Controls how extended thinking is returned when **Thinking mode** is `adaptive`: `summarized` includes a plain-text summary in the response, `omitted` leaves it out.                                                                                                                                                                                                                                                                                     |
-| **Enable prompt caching**  | No       | Enables Anthropic's automatic prompt caching. See the [prompt caching documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#automatic-caching).                                                                                                                                                                                                                                                                             |
-| **Maximum tokens**         | No       | The maximum number of tokens per request to generate before stopping.                                                                                                                                                                                                                                                                                                                                                                                     |
-| **Temperature**            | No       | Primary response-variation control from 0 to 1. Lower values favor likely tokens more strongly; higher values increase variation.                                                                                                                                                                                                                                                                                                                         |
-| **top P**                  | No       | Advanced nucleus-sampling control from 0 to 1. Limits selection to likely tokens whose cumulative probability reaches this value.                                                                                                                                                                                                                                                                                                                         |
-| **top K**                  | No       | Advanced sampling control configured as a positive integer. Limits selection to this number of the most likely tokens.                                                                                                                                                                                                                                                                                                                                    |
-| **Timeout**                | No       | Maximum time to wait for the model API call, in [ISO-8601 duration format](https://en.wikipedia.org/wiki/ISO_8601#Durations) (for example, `PT60S`). Defaults to three minutes; must not exceed the job worker timeout, or the job may be reassigned while the call is still in progress. Self-Managed Spring connector runtime instances can override the default via the `camunda.connector.agenticai.aiagent.chat-model.api.default-timeout` property. |
+| Field                      | Required | Description                                                                                                                                                                                                                        |
+| :------------------------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Model**                  | Yes      | The model ID to use. See the [Claude models overview](https://docs.anthropic.com/en/docs/about-claude/models/all-models). On the Microsoft Foundry backend, enter the deployment name instead.                                     |
+| **Effort**                 | No       | Controls how many tokens the model spends when responding, trading thoroughness against speed and cost. Not supported on all models. See the [effort documentation](https://platform.claude.com/docs/en/build-with-claude/effort). |
+| **Thinking mode**          | No       | Extended thinking mechanism: `enabled` uses a manual token budget (older models), `adaptive` lets the model manage it (newer models), `disabled` turns it off. Support varies by model.                                            |
+| **Thinking budget tokens** | Depends  | Maximum number of tokens the model may spend on extended thinking (minimum 1024). Shown only when **Thinking mode** is `enabled`.                                                                                                  |
+| **Thinking display**       | No       | Controls how extended thinking is returned when **Thinking mode** is `adaptive`: `summarized` includes a plain-text summary in the response, `omitted` leaves it out.                                                              |
+| **Enable prompt caching**  | No       | Enables Anthropic's automatic prompt caching. See the [prompt caching documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#automatic-caching).                                                      |
+| **Maximum tokens**         | No       | The maximum number of tokens per request to generate before stopping.                                                                                                                                                              |
+| **Temperature**            | No       | Primary response-variation control from 0 to 1. Lower values favor likely tokens more strongly; higher values increase variation.                                                                                                  |
+| **top P**                  | No       | Advanced nucleus-sampling control from 0 to 1. Limits selection to likely tokens whose cumulative probability reaches this value.                                                                                                  |
+| **top K**                  | No       | Advanced sampling control configured as a positive integer. Limits selection to this number of the most likely tokens.                                                                                                             |
+| **Timeout**                | No       | Maximum time to wait for a model API call. See [model call timeout](#model-call-timeout).                                                                                                                                          |
 
 ### AWS Bedrock Converse
 
 Select this provider to use a model provided by the [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html) service through the generic [Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html) API.
 
 :::tip
-This is the right choice for non-Anthropic model families available on Bedrock. For example, Amazon Nova, Meta Llama, or Mistral models. If you're running **Anthropic Claude** models on Bedrock, use the [Anthropic provider](#anthropic)'s AWS Bedrock Mantle backend to access Anthropic-specific configuration.
+This is the right choice for non-Anthropic model families available on Bedrock. For example, Amazon Nova, Meta Llama, or Mistral models hosted on Bedrock. If you're running **Anthropic Claude** models on Bedrock, use the [Anthropic provider](#anthropic)'s AWS Bedrock Mantle backend to access Anthropic-specific configuration.
 :::
 
 | Field               | Required | Description                                                                                                                                                                                                                                                                                      |
@@ -163,14 +164,14 @@ Model availability depends on the region and model. See [supported foundation mo
 
 #### AWS Bedrock Converse model and parameters
 
-| Field                     | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| :------------------------ | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Model**                 | Yes      | The model ID to use. See [inference profile support](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html).                                                                                                                                                                                                                                                                                                               |
-| **Enable prompt caching** | No       | Enables Bedrock's automatic prompt caching. See the [prompt caching documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html).                                                                                                                                                                                                                                                                                             |
-| **Maximum tokens**        | No       | The maximum number of tokens per request to generate before stopping. Leave unset to use the model default.                                                                                                                                                                                                                                                                                                                                               |
-| **Temperature**           | No       | Primary response-variation control. Lower values favor likely tokens more strongly; higher values increase variation. Supported ranges vary by model.                                                                                                                                                                                                                                                                                                     |
-| **top P**                 | No       | Advanced nucleus-sampling control from 0 to 1. Limits selection to likely tokens whose cumulative probability reaches this value.                                                                                                                                                                                                                                                                                                                         |
-| **Timeout**               | No       | Maximum time to wait for the model API call, in [ISO-8601 duration format](https://en.wikipedia.org/wiki/ISO_8601#Durations) (for example, `PT60S`). Defaults to three minutes; must not exceed the job worker timeout, or the job may be reassigned while the call is still in progress. Self-Managed Spring connector runtime instances can override the default via the `camunda.connector.agenticai.aiagent.chat-model.api.default-timeout` property. |
+| Field                     | Required | Description                                                                                                                                                   |
+| :------------------------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Model**                 | Yes      | The model ID to use. See [inference profile support](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html).                   |
+| **Enable prompt caching** | No       | Enables Bedrock's automatic prompt caching. See the [prompt caching documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html). |
+| **Maximum tokens**        | No       | The maximum number of tokens per request to generate before stopping. Leave unset to use the model default.                                                   |
+| **Temperature**           | No       | Primary response-variation control. Lower values favor likely tokens more strongly; higher values increase variation. Supported ranges vary by model.         |
+| **top P**                 | No       | Advanced nucleus-sampling control from 0 to 1. Limits selection to likely tokens whose cumulative probability reaches this value.                             |
+| **Timeout**               | No       | Maximum time to wait for a model API call. See [model call timeout](#model-call-timeout).                                                                     |
 
 Bedrock Converse doesn't support a **Reasoning**/**Effort** configuration or a **top K** parameter.
 
@@ -239,7 +240,7 @@ Connect to any LLM that exposes an OpenAI-compatible API, including open-weight 
 
 Authentication fields per method:
 
-- **None**: sends no credentials of your own. The connector still sends a placeholder `Authorization: Bearer not-required` header, which self-hosted no-auth servers such as Ollama or LM Studio ignore.
+- **None**: sends no credentials, for an endpoint that doesn't require them.
 - **API key**: sends the configured API key with each request.
 - **OAuth 2.0**: requests a bearer token through the [OAuth 2.0 client credentials flow](https://www.rfc-editor.org/rfc/rfc6749#section-4.4) and sends it with each request.
   - **OAuth 2.0 token endpoint**: the token endpoint of the authorization server.
@@ -254,16 +255,18 @@ Authentication fields per method:
 
 #### OpenAI model and parameters
 
-| Field                                                                            | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| :------------------------------------------------------------------------------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Model**                                                                        | Yes      | The model ID to use. See the [OpenAI models documentation](https://platform.openai.com/docs/models). On the Microsoft Foundry backend, enter the deployment name instead.                                                                                                                                                                                                                                                                                 |
-| **Effort**                                                                       | No       | Controls how many tokens the model spends when responding, trading thoroughness against speed and cost. Not supported on all models. See the [Responses](https://developers.openai.com/api/reference/resources/responses/methods/create) or [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) API reference.                                                                         |
-| **Max output tokens** (Responses) / **Max completion tokens** (Chat Completions) | No       | The maximum number of tokens per request to generate before stopping. The field name depends on the selected **API**.                                                                                                                                                                                                                                                                                                                                     |
-| **Temperature**                                                                  | No       | Primary response-variation control from 0 to 2. Lower values favor likely tokens more strongly; higher values increase variation.                                                                                                                                                                                                                                                                                                                         |
-| **top P**                                                                        | No       | Advanced nucleus-sampling control from 0 to 1. Limits selection to likely tokens whose cumulative probability reaches this value.                                                                                                                                                                                                                                                                                                                         |
-| **Timeout**                                                                      | No       | Maximum time to wait for the model API call, in [ISO-8601 duration format](https://en.wikipedia.org/wiki/ISO_8601#Durations) (for example, `PT60S`). Defaults to three minutes; must not exceed the job worker timeout, or the job may be reassigned while the call is still in progress. Self-Managed Spring connector runtime instances can override the default via the `camunda.connector.agenticai.aiagent.chat-model.api.default-timeout` property. |
+| Field                                                                            | Required | Description                                                                                                                                                                                                                                                                                                                                                                       |
+| :------------------------------------------------------------------------------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Model**                                                                        | Yes      | The model ID to use. See the [OpenAI models documentation](https://platform.openai.com/docs/models). On the Microsoft Foundry backend, enter the deployment name instead.                                                                                                                                                                                                         |
+| **Effort**                                                                       | No       | Controls how many tokens the model spends when responding, trading thoroughness against speed and cost. Not supported on all models. See the [Responses](https://developers.openai.com/api/reference/resources/responses/methods/create) or [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) API reference. |
+| **Max output tokens** (Responses) / **Max completion tokens** (Chat Completions) | No       | The maximum number of tokens per request to generate before stopping. The field name depends on the selected **API**.                                                                                                                                                                                                                                                             |
+| **Temperature**                                                                  | No       | Primary response-variation control from 0 to 2. Lower values favor likely tokens more strongly; higher values increase variation.                                                                                                                                                                                                                                                 |
+| **top P**                                                                        | No       | Advanced nucleus-sampling control from 0 to 1. Limits selection to likely tokens whose cumulative probability reaches this value.                                                                                                                                                                                                                                                 |
+| **Timeout**                                                                      | No       | Maximum time to wait for a model API call. See [model call timeout](#model-call-timeout).                                                                                                                                                                                                                                                                                         |
 
-OpenAI doesn't support a **top K** parameter. Prompt caching is automatic when the request meets OpenAI's caching requirements and isn't user-configurable.
+OpenAI doesn't support a **top K** parameter.
+
+Prompt caching is automatic when the request meets OpenAI's caching requirements and isn't user-configurable.
 
 ### Google Gemini
 
@@ -297,20 +300,80 @@ Gemini models through Google Cloud's Enterprise Agent Platform (formerly Vertex 
 
 #### Google Gemini model and parameters
 
-| Field                        | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| :--------------------------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Model**                    | Yes      | The model ID to use. See the [Gemini models documentation](https://ai.google.dev/gemini-api/docs/models).                                                                                                                                                                                                                                                                                                                                                 |
-| **Thinking budget (tokens)** | No       | Gemini 2.5 models: token budget for extended thinking. `-1` = dynamic, `0` = disabled. Mutually exclusive with **Thinking level**. See the [thinking documentation](https://ai.google.dev/gemini-api/docs/thinking).                                                                                                                                                                                                                                      |
-| **Thinking level**           | No       | Gemini 3.x models: qualitative thinking effort (`default`/`minimal`/`low`/`medium`/`high`). Mutually exclusive with **Thinking budget**.                                                                                                                                                                                                                                                                                                                  |
-| **Maximum tokens**           | No       | The maximum number of tokens to generate before stopping.                                                                                                                                                                                                                                                                                                                                                                                                 |
-| **Temperature**              | No       | Primary response-variation control. Lower values favor likely tokens more strongly; higher values increase variation. Supported ranges vary by model.                                                                                                                                                                                                                                                                                                     |
-| **top P**                    | No       | Advanced nucleus-sampling control from 0 to 1. Limits selection to likely tokens whose cumulative probability reaches this value.                                                                                                                                                                                                                                                                                                                         |
-| **top K**                    | No       | Advanced sampling control configured as a positive integer. Limits selection to this number of the most likely tokens.                                                                                                                                                                                                                                                                                                                                    |
-| **Timeout**                  | No       | Maximum time to wait for the model API call, in [ISO-8601 duration format](https://en.wikipedia.org/wiki/ISO_8601#Durations) (for example, `PT60S`). Defaults to three minutes; must not exceed the job worker timeout, or the job may be reassigned while the call is still in progress. Self-Managed Spring connector runtime instances can override the default via the `camunda.connector.agenticai.aiagent.chat-model.api.default-timeout` property. |
+| Field                        | Required | Description                                                                                                                                                                                                          |
+| :--------------------------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Model**                    | Yes      | The model ID to use. See the [Gemini models documentation](https://ai.google.dev/gemini-api/docs/models).                                                                                                            |
+| **Thinking budget (tokens)** | No       | Gemini 2.5 models: token budget for extended thinking. `-1` = dynamic, `0` = disabled. Mutually exclusive with **Thinking level**. See the [thinking documentation](https://ai.google.dev/gemini-api/docs/thinking). |
+| **Thinking level**           | No       | Gemini 3.x models: qualitative thinking effort (`default`/`minimal`/`low`/`medium`/`high`). Mutually exclusive with **Thinking budget**.                                                                             |
+| **Maximum tokens**           | No       | The maximum number of tokens to generate before stopping.                                                                                                                                                            |
+| **Temperature**              | No       | Primary response-variation control. Lower values favor likely tokens more strongly; higher values increase variation. Supported ranges vary by model.                                                                |
+| **top P**                    | No       | Advanced nucleus-sampling control from 0 to 1. Limits selection to likely tokens whose cumulative probability reaches this value.                                                                                    |
+| **top K**                    | No       | Advanced sampling control configured as a positive integer. Limits selection to this number of the most likely tokens.                                                                                               |
+| **Timeout**                  | No       | Maximum time to wait for a model API call. See [model call timeout](#model-call-timeout).                                                                                                                            |
 
 :::note
 Prompt caching is automatic when the request meets Gemini's caching requirements and isn't user-configurable.
 :::
+
+### Mistral AI
+
+Select this provider to use Mistral models, such as `mistral-large-4`.
+
+:::note
+The Mistral AI provider is available from Camunda 8.10.5.
+:::
+
+Choose a **Connection** to specify how to access the Mistral API:
+
+<Tabs groupId="mistral-backend" defaultValue="api" values={[
+{label: 'Mistral API', value: 'api'},
+{label: 'Custom / compatible endpoint', value: 'custom'},
+]}>
+<TabItem value="api">
+
+The native, hosted Mistral API. The endpoint is fixed to `https://api.mistral.ai/v1`.
+
+| Field               | Required | Description                                     |
+| :------------------ | :------- | :---------------------------------------------- |
+| **Mistral API key** | Yes      | Your Mistral account API key for authorization. |
+
+</TabItem>
+<TabItem value="custom">
+
+Any endpoint implementing the Mistral chat completions API, such as a proxy or gateway in front of Mistral.
+
+| Field              | Required | Description                                                                        |
+| :----------------- | :------- | :--------------------------------------------------------------------------------- |
+| **API endpoint**   | Yes      | Base URL of the Mistral-compatible API. The connector appends `/chat/completions`. |
+| **Authentication** | Yes      | **None** (default), **API key**, or **OAuth 2.0** client credentials.              |
+
+Authentication fields per method:
+
+- **None**: sends no credentials, for an endpoint that doesn't require them.
+- **API key**: sends the configured API key with each request.
+- **OAuth 2.0**: requests a bearer token through the [OAuth 2.0 client credentials flow](https://www.rfc-editor.org/rfc/rfc6749#section-4.4) and sends it with each request.
+  - **OAuth 2.0 token endpoint**: the token endpoint of the authorization server.
+  - **Client ID**: the client ID of the OAuth client.
+  - **Client secret**: the client secret of the OAuth client.
+  - **Audience**: (optional) the unique identifier of the target API. Required by some authorization servers only.
+  - **Client authentication**: whether to send the client credentials as a Basic authentication header (default) or in the request body.
+  - **Scopes**: (optional) a space-separated list of scopes to request, for example `read:models read:deployments`.
+
+</TabItem>
+</Tabs>
+
+#### Mistral AI model and parameters
+
+| Field           | Required | Description                                                                                                                                                                                                                                                       |
+| :-------------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Model**       | Yes      | The model ID to use, for example `mistral-large-4`. See the [Mistral models overview](https://docs.mistral.ai/getting-started/models/models_overview/).                                                                                                           |
+| **Effort**      | No       | Controls how many tokens the model spends thinking before responding: **default** (model default), **none**, or **high**. Only supported on reasoning-capable models. See the [Mistral reasoning documentation](https://docs.mistral.ai/capabilities/reasoning/). |
+| **Max tokens**  | No       | The maximum number of tokens per request to generate before stopping.                                                                                                                                                                                             |
+| **Temperature** | No       | Primary response-variation control from 0 to 1.5. Lower values favor likely tokens more strongly; higher values increase variation.                                                                                                                               |
+| **top P**       | No       | Advanced nucleus-sampling control from 0 to 1. Limits selection to likely tokens whose cumulative probability reaches this value.                                                                                                                                 |
+| **Timeout**     | No       | Maximum time to wait for a model API call. See [model call timeout](#model-call-timeout).                                                                                                                                                                         |
+
+The Mistral AI provider supports tool calling, structured output, and multimodal input (PDF documents and images). For reasoning models, the connector preserves the model's reasoning content and replays it on subsequent turns of the conversation.
 
 ### Custom implementation
 
@@ -320,14 +383,21 @@ Available in Self-Managed or [hybrid](/reference/glossary.md#hybrid-mode) deploy
 
 Select this provider to use a custom chat model provider implementation that you've registered with the connector runtime, instead of one of the built-in providers above.
 
-| Field                   | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| :---------------------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Provider type**       | Yes      | Identifier for the custom chat model provider. Must match the identifier configured for the custom implementation.                                                                                                                                                                                                                                                                                                                                        |
-| **Provider parameters** | No       | Parameters for the custom chat model provider implementation, as a FEEL context.                                                                                                                                                                                                                                                                                                                                                                          |
-| **Model**               | Yes      | Identifier of the model to use, interpreted by the custom implementation.                                                                                                                                                                                                                                                                                                                                                                                 |
-| **Timeout**             | No       | Maximum time to wait for the model API call, in [ISO-8601 duration format](https://en.wikipedia.org/wiki/ISO_8601#Durations) (for example, `PT60S`). Defaults to three minutes; must not exceed the job worker timeout, or the job may be reassigned while the call is still in progress. Self-Managed Spring connector runtime instances can override the default via the `camunda.connector.agenticai.aiagent.chat-model.api.default-timeout` property. |
+| Field                   | Required | Description                                                                                                        |
+| :---------------------- | :------- | :----------------------------------------------------------------------------------------------------------------- |
+| **Provider type**       | Yes      | Identifier for the custom chat model provider. Must match the identifier configured for the custom implementation. |
+| **Provider parameters** | No       | Parameters for the custom chat model provider implementation, as a FEEL context.                                   |
+| **Model**               | Yes      | Identifier of the model to use, interpreted by the custom implementation.                                          |
 
-Implementing a custom provider requires building and registering a chat model provider with your Self-Managed or hybrid connector runtime, similar to how [custom conversation storage backends](./agentic-ai-aiagent-customization.md#custom-conversation-storage) are registered.
+To implement a custom provider, register a `ChatModelFactory` bean with your Self-Managed or hybrid connector runtime. See [custom chat model provider](./agentic-ai-aiagent-customization.md#custom-chat-model-provider).
+
+## Model call timeout
+
+Every built-in provider has an optional **Timeout** field. It sets the maximum time to wait for a model API call, in [ISO-8601 duration format](https://en.wikipedia.org/wiki/ISO_8601#Durations). For example, `PT3M`.
+
+- The default is three minutes.
+- The timeout must not exceed the job worker timeout. Otherwise, the job may be reassigned while a model call is still in progress.
+- In Self-Managed Spring connector runtime instances, you can override the default with the `camunda.connector.agenticai.aiagent.chat-model.api.default-timeout` property.
 
 ## Customize AI backend requests
 
@@ -341,5 +411,6 @@ Use these fields to add or override values in the request.
 
 Whether these fields are available depends on the selected provider or backend:
 
-- For backends with a well-known REST-style API, such as the native Anthropic API, OpenAI API, Google Gemini, and Enterprise Agent Platform backends, these fields are reserved for internal or future use and are not exposed in the properties panel.
+- For backends with a well-known REST-style API, such as the native Anthropic API, OpenAI API, and Mistral API backends, these fields are reserved for internal or future use, and for use in custom element templates. They are not exposed in the properties panel.
+- The Google Gemini provider, including its Enterprise Agent Platform backend, doesn't support these fields.
 - For backends without a fixed request structure, such as AWS Bedrock Converse and custom or compatible endpoints, these fields are available as editable [FEEL](/components/modeler/feel/what-is-feel.md) map expressions. You can use them to adapt the request to your deployment.

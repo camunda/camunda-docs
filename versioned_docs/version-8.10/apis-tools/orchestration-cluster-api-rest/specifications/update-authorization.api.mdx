@@ -1,0 +1,579 @@
+---
+id: update-authorization
+title: "Update authorization"
+sidebar_label: "Update authorization"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "put api-method"
+info_path: versioned_docs/version-8.10/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerStronglyConsistentExtension from "@site/src/mdx/MarkerStronglyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Update authorization"} <MarkerAddedInVersion version="8.8" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"put"}
+  path={"/authorizations/{authorizationKey}"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerStronglyConsistentExtension />
+
+Update the authorization with the given key.
+
+<MarkerRequiredPermissions
+  permissions={[{ resourceType: "AUTHORIZATION", permissionType: "UPDATE" }]}
+/>
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  parameters={[
+    {
+      name: "authorizationKey",
+      in: "path",
+      required: true,
+      description: "The key of the authorization to delete.",
+      schema: {
+        allOf: [
+          {
+            description:
+              "Zeebe Engine resource key (Java long serialized as string)",
+            type: "string",
+            title: "LongKey",
+          },
+        ],
+        description: "System-generated key for an authorization.",
+        format: "AuthorizationKey",
+        example: "2251799813684332",
+        type: "string",
+        title: "AuthorizationKey",
+      },
+    },
+  ]}
+></ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{
+    content: {
+      "application/json": {
+        schema: {
+          type: "object",
+          oneOf: [
+            {
+              type: "object",
+              properties: {
+                ownerId: {
+                  description: "The ID of the owner of the permissions.",
+                  type: "string",
+                },
+                ownerType: {
+                  type: "string",
+                  description: "The type of the owner of permissions.",
+                  enum: [
+                    "USER",
+                    "CLIENT",
+                    "ROLE",
+                    "GROUP",
+                    "MAPPING_RULE",
+                    "UNSPECIFIED",
+                  ],
+                  title: "OwnerTypeEnum",
+                },
+                resourceId: {
+                  description: "The ID of the resource to add permissions to.",
+                  type: "string",
+                },
+                resourceType: {
+                  description: "The type of resource to add permissions to.",
+                  allOf: [
+                    {
+                      description:
+                        "The type of resource to add/remove permissions to/from.",
+                      type: "string",
+                      enum: [
+                        "AUDIT_LOG",
+                        "AUTHORIZATION",
+                        "BACKUP",
+                        "BATCH",
+                        "CLUSTER_VARIABLE",
+                        "COMPONENT",
+                        "DECISION_DEFINITION",
+                        "DECISION_REQUIREMENTS_DEFINITION",
+                        "DOCUMENT",
+                        "EXPORTER",
+                        "EXPRESSION",
+                        "GLOBAL_LISTENER",
+                        "GROUP",
+                        "MAPPING_RULE",
+                        "MESSAGE",
+                        "PROBE",
+                        "PROCESS_DEFINITION",
+                        "RESOURCE",
+                        "ROLE",
+                        "SECRET",
+                        "SYSTEM",
+                        "TENANT",
+                        "USER",
+                        "USER_TASK",
+                      ],
+                      title: "ResourceTypeEnum",
+                    },
+                  ],
+                },
+                permissionTypes: {
+                  type: "array",
+                  description: "The permission types to add.",
+                  items: {
+                    allOf: [
+                      {
+                        description: "Specifies the type of permissions.",
+                        type: "string",
+                        enum: [
+                          "ACCESS",
+                          "ANSWER",
+                          "CANCEL_PROCESS_INSTANCE",
+                          "CLAIM",
+                          "CLAIM_USER_TASK",
+                          "COMPLETE",
+                          "COMPLETE_USER_TASK",
+                          "CREATE",
+                          "CREATE_BATCH_OPERATION_CANCEL_PROCESS_INSTANCE",
+                          "CREATE_BATCH_OPERATION_DELETE_DECISION_DEFINITION",
+                          "CREATE_BATCH_OPERATION_DELETE_DECISION_INSTANCE",
+                          "CREATE_BATCH_OPERATION_DELETE_PROCESS_DEFINITION",
+                          "CREATE_BATCH_OPERATION_DELETE_PROCESS_INSTANCE",
+                          "CREATE_BATCH_OPERATION_MIGRATE_PROCESS_INSTANCE",
+                          "CREATE_BATCH_OPERATION_MODIFY_PROCESS_INSTANCE",
+                          "CREATE_BATCH_OPERATION_RESOLVE_INCIDENT",
+                          "CREATE_BATCH_OPERATION_SUSPEND_PROCESS_INSTANCE",
+                          "CREATE_BATCH_OPERATION_UPDATE_JOB",
+                          "CREATE_DECISION_INSTANCE",
+                          "CREATE_PROCESS_INSTANCE",
+                          "CREATE_TASK_LISTENER",
+                          "DELETE",
+                          "DELETE_DECISION_INSTANCE",
+                          "DELETE_DRD",
+                          "DELETE_FORM",
+                          "DELETE_PROCESS",
+                          "DELETE_PROCESS_INSTANCE",
+                          "DELETE_RESOURCE",
+                          "DELETE_TASK_LISTENER",
+                          "EVALUATE",
+                          "MODIFY_PROCESS_INSTANCE",
+                          "PAUSE",
+                          "READ",
+                          "READ_DECISION_DEFINITION",
+                          "READ_DECISION_INSTANCE",
+                          "READ_JOB_METRIC",
+                          "READ_PROCESS_DEFINITION",
+                          "READ_PROCESS_INSTANCE",
+                          "READ_USAGE_METRIC",
+                          "READ_USER_TASK",
+                          "READ_TASK_LISTENER",
+                          "RESTORE",
+                          "REVEAL",
+                          "SUSPEND_PROCESS_DEFINITION",
+                          "SUSPEND_PROCESS_INSTANCE",
+                          "UPDATE",
+                          "UPDATE_PROCESS_INSTANCE",
+                          "UPDATE_USER_TASK",
+                          "UPDATE_TASK_LISTENER",
+                        ],
+                        title: "PermissionTypeEnum",
+                      },
+                    ],
+                  },
+                },
+              },
+              required: [
+                "ownerId",
+                "ownerType",
+                "resourceId",
+                "resourceType",
+                "permissionTypes",
+              ],
+              title: "AuthorizationIdBasedRequest",
+            },
+            {
+              type: "object",
+              properties: {
+                ownerId: {
+                  description: "The ID of the owner of the permissions.",
+                  type: "string",
+                },
+                ownerType: {
+                  type: "string",
+                  description: "The type of the owner of permissions.",
+                  enum: [
+                    "USER",
+                    "CLIENT",
+                    "ROLE",
+                    "GROUP",
+                    "MAPPING_RULE",
+                    "UNSPECIFIED",
+                  ],
+                  title: "OwnerTypeEnum",
+                },
+                resourcePropertyName: {
+                  description:
+                    "The name of the resource property on which this authorization is based.",
+                  type: "string",
+                  "x-added-in-version": "8.9",
+                },
+                resourceType: {
+                  description: "The type of resource to add permissions to.",
+                  allOf: [
+                    {
+                      description:
+                        "The type of resource to add/remove permissions to/from.",
+                      type: "string",
+                      enum: [
+                        "AUDIT_LOG",
+                        "AUTHORIZATION",
+                        "BACKUP",
+                        "BATCH",
+                        "CLUSTER_VARIABLE",
+                        "COMPONENT",
+                        "DECISION_DEFINITION",
+                        "DECISION_REQUIREMENTS_DEFINITION",
+                        "DOCUMENT",
+                        "EXPORTER",
+                        "EXPRESSION",
+                        "GLOBAL_LISTENER",
+                        "GROUP",
+                        "MAPPING_RULE",
+                        "MESSAGE",
+                        "PROBE",
+                        "PROCESS_DEFINITION",
+                        "RESOURCE",
+                        "ROLE",
+                        "SECRET",
+                        "SYSTEM",
+                        "TENANT",
+                        "USER",
+                        "USER_TASK",
+                      ],
+                      title: "ResourceTypeEnum",
+                    },
+                  ],
+                },
+                permissionTypes: {
+                  type: "array",
+                  description: "The permission types to add.",
+                  items: {
+                    allOf: [
+                      {
+                        description: "Specifies the type of permissions.",
+                        type: "string",
+                        enum: [
+                          "ACCESS",
+                          "ANSWER",
+                          "CANCEL_PROCESS_INSTANCE",
+                          "CLAIM",
+                          "CLAIM_USER_TASK",
+                          "COMPLETE",
+                          "COMPLETE_USER_TASK",
+                          "CREATE",
+                          "CREATE_BATCH_OPERATION_CANCEL_PROCESS_INSTANCE",
+                          "CREATE_BATCH_OPERATION_DELETE_DECISION_DEFINITION",
+                          "CREATE_BATCH_OPERATION_DELETE_DECISION_INSTANCE",
+                          "CREATE_BATCH_OPERATION_DELETE_PROCESS_DEFINITION",
+                          "CREATE_BATCH_OPERATION_DELETE_PROCESS_INSTANCE",
+                          "CREATE_BATCH_OPERATION_MIGRATE_PROCESS_INSTANCE",
+                          "CREATE_BATCH_OPERATION_MODIFY_PROCESS_INSTANCE",
+                          "CREATE_BATCH_OPERATION_RESOLVE_INCIDENT",
+                          "CREATE_BATCH_OPERATION_SUSPEND_PROCESS_INSTANCE",
+                          "CREATE_BATCH_OPERATION_UPDATE_JOB",
+                          "CREATE_DECISION_INSTANCE",
+                          "CREATE_PROCESS_INSTANCE",
+                          "CREATE_TASK_LISTENER",
+                          "DELETE",
+                          "DELETE_DECISION_INSTANCE",
+                          "DELETE_DRD",
+                          "DELETE_FORM",
+                          "DELETE_PROCESS",
+                          "DELETE_PROCESS_INSTANCE",
+                          "DELETE_RESOURCE",
+                          "DELETE_TASK_LISTENER",
+                          "EVALUATE",
+                          "MODIFY_PROCESS_INSTANCE",
+                          "PAUSE",
+                          "READ",
+                          "READ_DECISION_DEFINITION",
+                          "READ_DECISION_INSTANCE",
+                          "READ_JOB_METRIC",
+                          "READ_PROCESS_DEFINITION",
+                          "READ_PROCESS_INSTANCE",
+                          "READ_USAGE_METRIC",
+                          "READ_USER_TASK",
+                          "READ_TASK_LISTENER",
+                          "RESTORE",
+                          "REVEAL",
+                          "SUSPEND_PROCESS_DEFINITION",
+                          "SUSPEND_PROCESS_INSTANCE",
+                          "UPDATE",
+                          "UPDATE_PROCESS_INSTANCE",
+                          "UPDATE_USER_TASK",
+                          "UPDATE_TASK_LISTENER",
+                        ],
+                        title: "PermissionTypeEnum",
+                      },
+                    ],
+                  },
+                },
+              },
+              required: [
+                "ownerId",
+                "ownerType",
+                "resourcePropertyName",
+                "resourceType",
+                "permissionTypes",
+              ],
+              title: "AuthorizationPropertyBasedRequest",
+            },
+          ],
+          description:
+            "Defines an authorization request.\nEither an id-based or a property-based authorization can be provided.\n",
+          title: "AuthorizationRequest",
+        },
+      },
+    },
+    required: true,
+  }}
+></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "204": { description: "The authorization was updated successfully." },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "404": {
+      description: "The authorization with the authorizationKey was not found.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "503": {
+      description:
+        "The service is currently unavailable. This may happen only on some requests where the system creates backpressure to prevent the server's compute resources from being exhausted, avoiding more severe failures. In this case, the title of the error object contains `RESOURCE_EXHAUSTED`. Clients are recommended to eventually retry those requests after a backoff period. You can learn more about the backpressure mechanism here: https://docs.camunda.io/docs/components/zeebe/technical-concepts/internal-processing/#handling-backpressure .\n",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

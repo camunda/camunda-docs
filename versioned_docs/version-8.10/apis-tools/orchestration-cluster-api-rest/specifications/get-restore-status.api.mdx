@@ -1,0 +1,331 @@
+---
+id: get-restore-status
+title: "Get the status of the restore that is currently in progress"
+sidebar_label: "Get the status of the restore that is currently in progress"
+hide_title: true
+hide_table_of_contents: true
+api: eJztWv1y2zYSf5Ut0s7JOerLcdOUadpTZMWnNJUdSbHbWh4bJCEJMQmwAChb0WjmHuKe8J7kZgFS37aTXv87zyRjiVxiF7u//e0SqxkxdKSJf066LJQTpqbkwiMyZYoaLkU7Ij4ZMdNl2kjFeoaaTBOPaBZmipsp8c9nJGBUMdXIzJj45xdzb0YCqnm4uHDhkYjpUPEUlyQ+GYiBOD/vtt5/aHdbh5cnre4v7V6vfdzp+Wz69ub3X98a+mvnEz37Pgun7ednzzQPk9NPwbPT6W/7px/Yr6/j9kfJ31+/OezVT9+3+Q0Pj06nwVn8KdyPJ0Hc/TY8+sCP+dte97TzoV9/+6Yt6tHw/cWFU91rHp+0/HQ81TykcdkwQYUpbjYOD1uHl+3O5Wmri0b5Lyr1WnGzedzptXv9Vqf5m9/rd487R+5Ol5lMCQ1mzEBbL4Ec2m/KuQ7MmBrgGsJMKSZMPAUuIFVypJjWHiiWSmVYBClTECh5zRRQ4b6mVBmOvqtAf8wUw2WogURqA1IsVXABw5iPxgbvUjEFwxNWgWMRsjVTxlTDkAuuxywCM+YamIhSyYUBle/joHbw0j6TMlVe6IeIGcpj1C+kFaZcsAjo0DAFoUzSmFk7iUcU06kUmmniz8h+rYZ/1mHQ/3O+wsVDKQwTBtekaRrz0KK1+lHjwjOiwzFL6F+q0UxTRnwig48sNHZ7f2RcsQhTRxdpEY6pGLF2hBliKIazgbIunBozK1WYW4Y7t+QP7rQTk5HG8W57VyzSRnExIh5hIkvQmnbn8qR7fNRt9XrEI83jX07etfqtQ+KRN432O/uh2eg0W+/w84VH2C3FuBF/7cn5ym522tc+LGwK40zb+Ft558qUqaFUiX7Q6IXy71Dl0ms7dSKe18KWy3tANVAB7d4xvHheq1tBbWiS7tKJhlFDfBJRw8ooSjwisjimAVpiVMZWDduv7R+Ua/Vyrd6v1/wa/vsdbS2iutNSTJs8i1dsNdkqlqhSdEo8wg1L7lhm/Vl0OAXNxShmOUc8BE0nZRG5yGKds/n6xb7ML69d3cbsYsUHUOHkPOAijLOIixFwo+ET8hUfAjcQsFiKkQYjkcTuB0cdHb5jAzttEFkSMLVux9/0kkW1g+iYThgEjInCyxFoCUO66lMuDBsxtQoaLsyz/VXj6vPdbtyNYGlo/DkWyh1Z8znWPFuz5m5wLjl9A2NDqVxN2ALY/4bXpUIpgH4mfBcPFZxqEJ4BDa+ztB1ZynVFx3LGFlZXH38Arssa++XRd3Y96BB2n64tGj9pdQ7bnSPikW6r1z/urn7eJO6lxHzVO3dseVFMnKR24V7Gh+tlRgyVTO6DwL2een6A9izMPK/Xal69Vr+Yr4ftfqpf2nVDl4bdzfgvAakcMhEzrTdWcFHgGq4KP1799QVi3xWIuUcMNy48zuiTwo68jZ7vkHlt0+IeAXermzdXKDL3yEGtfhf8/siYNhDT8FrDhMY8ApqZMRMm75kgVCzCrzS2tWnMaJRXtbOzs3JjKczWO6t1p1kz7ujKUiWDmCV/f6g7a8CJkyzaTEcJGGknGLAI27Lz7psmfH/w7XcXpbExqfar1Zubm4oahmUWcSNVRapRVQ1D/I9ye0XfnNApBAxoFNk40BiWfAE6ZSEf8hC518ImNwY3WhmIB5jK3iui5S1bQrcVTBmhDRUh22Ypt+ymR1dgmClONt+hGvCh2wZuQzecYnndstk+M6RZjGvQQGbGD2Iqrtcqa+HBSIa6EtIkExGtcFmlKa9O9iu1InplXFJXAxqVc1CRJTi3bd80VmdJQtV0wYAbdi7teU0j6C4VLDvkhzl5G/7/7PdPiloUyogti1tuwJrug1rNIwkXPEEGdt/orfv2vFabL4L58H4FsNs0psKl2MamuYAEa4JbbX37+dYLXE7hPKG3b2Wg+7IRGj6hhukLCKnA96/AcptmEXpqga8HkFRWbMgUQ8ndmEqpGW8BSyo+4ps7WTe9OtmvfpSBrlJnKK65SmB5ch86HxbE9WybB95IFfAoYu51d8Fh+UsnjWN5w6J73gIf+eaRbx755pFvdvLNwTYPdOTyBO3OE6C5R77ddYjVEIAQUZjcTCmpQIZ2iQhuxjy2todM62JjOZgf6euRvh7p65G+voS+5h65LdMoYlGZi/KEKe3swPmEXdowod2pz/mMXLMp8Xc94JEJjTNWPIjjmYSZscxHPfb4Dyc3pKoWB4KaqYl9KzyfkUzFxCczR0tzv1qdjaU2c3+GA4x5dbJvNSiOL8sWinjb0VeRXbEMaWwv74Ih3hA0WRyXHKtwzLRxEylo5qfN+AYPR9SwGzq19Izq19W8qL2o7dSAop+xeuOkDW7nVsEqERcqkA92qnDCX6pkjtEohms9XCI/dF0ZsS3wmuu2mvC7E8LzMfvhTYHit2d9dy60GMrdvQTKWBhyMZRWMIfj7h00TtoY7QUUa5V6XthoaIOBcSQ+aTqmhJYYccFYnmcOSQWljrgZZ0EllEk1J9bFX651xjSZb2XgSdtyVCiTJBO2gIoR3HAzBgqFzhfFgKKCg7onT6ApxQTTVQrtrjyBlsgSsGkBIcVajTd6NiplzSPmAR7LWVKPFi8kQ87iSAMNQ5a6eZt71h57DkQkwyxhAmd6buUSmpoTAFw1mv32aevKgytLAOzKs/O+q4b7BlSxgcABkFufRXhuykWamb0KFOc/Gmh8Q6caMu1Oy0IqJDoiXuxDj+UNPuiIvKjaNozWIX3L70wlXGs+Wb5uBWxMJ1wqO2zMEWp9AaH1H0dORJMHgmt4+lRI8/SpPWtbgD5lAiOErsOHjKKhgf/869/QO/xZw4gJnDLnh4wDsW0fBFNAUg5NISyVtl2JYrbVEVKUFzseiML9Ih9LcSYMoMkVeCOVzXoa8JibKdBQSa2tIV7uw4HQTEQ7vQjrTiwi69qcmIcMj+K20f7O3YFTlx9Qr9S+BPVBLINqQrmo5ip0tdn45UPnsFF+1262Or1WuV6pVcytsRmbSm0SKlbsOGLmzw6kNzlttuxWH8f3/w/j+7xAGHZrqmlMuUD2tdCd5f3BOSn6gwsvr/HnZDYLqGYfVDyf4+U/MvxFiX9+sWwJ3G9E8nPmlU6lYWlupTvZGuyvdSpHrT7xCF0vZxsV0K5eTC7EdGXt2cxJ9OU1E/M58XIjDH4n8wvXa2EP3LN07TqfmIoRlvdpyno2NTD7acAwn3uHP2MhlZkKbd+d2B5jhsfr1LCcEZqOkuaW8WBA/pGn+ouqXC2v5bxglWnKB+QlApTqqQhhmInQBnLzJzktV1VKezAbCECy1QbyxeHVLiNKe3bdQjYH/SugN5QvHq1s6ll7SsasEstR6aq7NvXz4etZPut2f+ZQyn8asLhR/LRgvneFK4Kt4iVnSp49clhMzPNBe763dd3uCsAVgBudwNezfLRYDKrn/vLa9gh5Xt1xczHEna/OZIvZ05VT6gyfD8Sc4G+ecnCcTM3YNtl3AMNGPnfv5VrUL3V0DTlu1kKFHo/YEIN+mdtw6VxzyRZxL/8IHSmYn7vIAe0VbMTcBQ9wK1mM951gZXvppWyquDCl4YBshnnmVimiPCB7q45oPrnbCZktqrltlbXWstKLri3G0iyIeWiV8RAc/vtUX8PRXdgfiBwgbvkJVXf4odK0+bAAM0C1CicyjjfY1B3grP7EhWtkaZX/VA4SfEnG8w9Fw+vlYZFbE/VvppVTv7mDBm5uxZpmDvAzxQ17xwUrfb30fpFCzSKF/MWl3iIQLzdQ2c30PWSFzeOdkPT9Nd+tspHYAUkHxa5Fxg+lPQ9ey9sfoinOXiPftydkvt/CPz/+WCR0zMwdkfJ9zJdLJialvZ8W/kH5hWfvQXDFev2nlys4jsVXpQHJHeY/+Sl3lpM4vi6V9vY2XHckH2T5ARkmZmD7omoVurYVcL0EF+W8pBfFW4p4anvgg9oBSCzt3KxV9MpAOOs8PE8E/9VdqCmF5nZvIPjQyn31CgSP0aMD47oAvDwQ84EYJqZygpsflgZFzYZvtA/f6MFADIhXEO0RMwWqMHLLqwX57w0EEvWlV5C0/wqUZfalrKNh7UrRwKwp/2aSK3SPO1dfzP8LFd3LHw==
+sidebar_class_name: "get api-method"
+info_path: versioned_docs/version-8.10/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerStronglyConsistentExtension from "@site/src/mdx/MarkerStronglyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Get the status of the restore that is currently in progress"}{" "}
+  <MarkerAddedInVersion version="8.10" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/restore"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerStronglyConsistentExtension />
+
+Returns the status of the restore that is currently in progress, reported per broker and per partition. There is at most one restore in flight at any time. Once the restore has finished this endpoint returns 404; the per-partition detail is not retained after completion.
+
+<MarkerRequiredPermissions
+  permissions={[{ resourceType: "BACKUP", permissionType: "RESTORE" }]}
+/>
+
+<ParamsDetails parameters={undefined}></ParamsDetails>
+
+<RequestSchema title={"Body"} body={undefined}></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The status of the restore that is currently in progress.",
+      content: {
+        "application/json": {
+          schema: {
+            description:
+              "The status of the restore that is currently in progress.",
+            type: "object",
+            required: ["status", "changeId", "startedAt", "brokers"],
+            properties: {
+              status: {
+                description: "The overall status of the restore.",
+                type: "string",
+                enum: ["IN_PROGRESS", "COMPLETED", "FAILED", "CANCELLED"],
+                example: "IN_PROGRESS",
+              },
+              changeId: {
+                description:
+                  "The ID of the cluster change that performs the restore.",
+                type: "string",
+                example: "7",
+              },
+              startedAt: {
+                description:
+                  "The time the restore started, as an ISO 8601 timestamp.",
+                type: "string",
+                format: "date-time",
+                nullable: true,
+                example: "2024-01-01T10:00:00Z",
+              },
+              brokers: {
+                description: "The per-broker restore status.",
+                type: "array",
+                items: {
+                  description: "The restore status of a single broker.",
+                  type: "object",
+                  required: [
+                    "brokerId",
+                    "partitionsRestored",
+                    "partitionsToRestore",
+                    "partitions",
+                  ],
+                  properties: {
+                    brokerId: {
+                      description:
+                        "The ID of the broker, including its zone if it belongs to one.",
+                      type: "string",
+                      example: "1",
+                    },
+                    partitionsRestored: {
+                      description:
+                        "The number of the broker's partitions that have been restored so far.",
+                      type: "integer",
+                      format: "int32",
+                      example: 1,
+                    },
+                    partitionsToRestore: {
+                      description:
+                        "The total number of the broker's partitions to restore.",
+                      type: "integer",
+                      format: "int32",
+                      example: 3,
+                    },
+                    partitions: {
+                      description:
+                        "The per-partition restore status for this broker.",
+                      type: "array",
+                      items: {
+                        description:
+                          "The restore status of a single partition on a broker.",
+                        type: "object",
+                        required: [
+                          "partitionId",
+                          "state",
+                          "backupIds",
+                          "completedAt",
+                        ],
+                        properties: {
+                          partitionId: {
+                            description: "The ID of the partition.",
+                            type: "integer",
+                            format: "int32",
+                            example: 1,
+                          },
+                          state: {
+                            description: "The restore state of the partition.",
+                            type: "string",
+                            enum: ["PENDING", "RESTORING", "RESTORED"],
+                            example: "RESTORING",
+                          },
+                          backupIds: {
+                            description:
+                              "The IDs of the backups this partition is restored from.",
+                            type: "array",
+                            items: { type: "integer", format: "int64" },
+                            example: [100, 101],
+                          },
+                          completedAt: {
+                            description:
+                              "The time the partition was restored, as an ISO 8601 timestamp; null unless the partition state is `RESTORED`.",
+                            type: "string",
+                            format: "date-time",
+                            nullable: true,
+                            example: "2024-01-01T10:02:00Z",
+                          },
+                        },
+                        title: "RestorePartitionStatus",
+                      },
+                    },
+                  },
+                  title: "RestoreBrokerStatus",
+                },
+              },
+            },
+            title: "RestoreStatusResponse",
+          },
+        },
+      },
+    },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "403": {
+      description: "Forbidden. The request is not allowed.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "404": { description: "No restore is currently in progress." },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

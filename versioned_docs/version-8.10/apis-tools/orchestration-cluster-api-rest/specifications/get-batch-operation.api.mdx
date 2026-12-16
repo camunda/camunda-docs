@@ -1,0 +1,390 @@
+---
+id: get-batch-operation
+title: "Get batch operation"
+sidebar_label: "Get batch operation"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: versioned_docs/version-8.10/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerEventuallyConsistentExtension from "@site/src/mdx/MarkerEventuallyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Get batch operation"} <MarkerAddedInVersion version="8.8" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/batch-operations/{batchOperationKey}"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerEventuallyConsistentExtension />
+
+Get batch operation by key.
+
+<MarkerRequiredPermissions
+  permissions={[{ resourceType: "BATCH", permissionType: "READ" }]}
+/>
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  parameters={[
+    {
+      name: "batchOperationKey",
+      in: "path",
+      required: true,
+      description: "The key (or operate legacy ID) of the batch operation.",
+      schema: {
+        format: "BatchOperationKey | uuid",
+        type: "string",
+        description: "System-generated key for an batch operation.",
+        example: "2251799813684321",
+        title: "BatchOperationKey",
+      },
+    },
+  ]}
+></ParamsDetails>
+
+<RequestSchema title={"Body"} body={undefined}></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The batch operation was found.",
+      content: {
+        "application/json": {
+          schema: {
+            required: [
+              "batchOperationKey",
+              "batchOperationType",
+              "state",
+              "operationsCompletedCount",
+              "operationsFailedCount",
+              "operationsTotalCount",
+              "actorType",
+              "actorId",
+              "errors",
+              "endDate",
+              "startDate",
+            ],
+            type: "object",
+            properties: {
+              batchOperationKey: {
+                allOf: [
+                  {
+                    format: "BatchOperationKey | uuid",
+                    type: "string",
+                    description: "System-generated key for an batch operation.",
+                    example: "2251799813684321",
+                    title: "BatchOperationKey",
+                  },
+                ],
+                description:
+                  "Key or (Operate Legacy ID = UUID) of the batch operation.",
+              },
+              state: {
+                description: "The batch operation state.",
+                type: "string",
+                enum: [
+                  "ACTIVE",
+                  "CANCELED",
+                  "COMPLETED",
+                  "CREATED",
+                  "FAILED",
+                  "PARTIALLY_COMPLETED",
+                  "SUSPENDED",
+                ],
+                title: "BatchOperationStateEnum",
+              },
+              batchOperationType: {
+                description:
+                  "The type of the batch operation.\nThis is `null` for batch operations whose type was never recorded in\nsecondary storage, such as legacy Operate batch operations.\n",
+                nullable: true,
+                allOf: [
+                  {
+                    description: "The type of the batch operation.",
+                    type: "string",
+                    enum: [
+                      "ADD_VARIABLE",
+                      "CANCEL_PROCESS_INSTANCE",
+                      "DELETE_DECISION_DEFINITION",
+                      "DELETE_DECISION_INSTANCE",
+                      "DELETE_PROCESS_DEFINITION",
+                      "DELETE_PROCESS_INSTANCE",
+                      "MIGRATE_PROCESS_INSTANCE",
+                      "MODIFY_PROCESS_INSTANCE",
+                      "RESOLVE_INCIDENT",
+                      "RESUME_PROCESS_INSTANCE",
+                      "SUSPEND_PROCESS_INSTANCE",
+                      "UPDATE_JOB",
+                      "UPDATE_VARIABLE",
+                    ],
+                    title: "BatchOperationTypeEnum",
+                  },
+                ],
+              },
+              startDate: {
+                type: "string",
+                description:
+                  "The start date of the batch operation.\nThis is `null` if the batch operation has not yet started.\n",
+                format: "date-time",
+                nullable: true,
+              },
+              endDate: {
+                type: "string",
+                description:
+                  "The end date of the batch operation.\nThis is `null` while the batch operation is running or suspended. Once the `state` is\n`COMPLETED`, `PARTIALLY_COMPLETED` or `FAILED`, it is set only after all items have\nbeen processed (completed or failed). Until then it stays `null`, so a finished\n`state` does not guarantee an `endDate`.\nA canceled batch operation gets its end date when it is canceled.\n",
+                format: "date-time",
+                nullable: true,
+              },
+              actorType: {
+                description:
+                  "The type of the actor who performed the operation.\nThis is `null` if the batch operation was created before 8.9,\nor if the actor information is not available.\n",
+                nullable: true,
+                allOf: [
+                  {
+                    type: "string",
+                    description:
+                      "The type of actor who performed the operation.",
+                    enum: ["ANONYMOUS", "CLIENT", "UNKNOWN", "USER"],
+                    title: "AuditLogActorTypeEnum",
+                  },
+                ],
+                "x-added-in-version": "8.9",
+              },
+              actorId: {
+                type: "string",
+                description:
+                  "The ID of the actor who performed the operation. Available for batch operations created since 8.9.",
+                nullable: true,
+                "x-added-in-version": "8.9",
+              },
+              operationsTotalCount: {
+                type: "integer",
+                description:
+                  "The total number of items contained in this batch operation.",
+                format: "int32",
+              },
+              operationsFailedCount: {
+                type: "integer",
+                description:
+                  "The number of items which failed during execution of the batch operation. (e.g. because they are rejected by the Zeebe engine).",
+                format: "int32",
+              },
+              operationsCompletedCount: {
+                type: "integer",
+                description: "The number of successfully completed tasks.",
+                format: "int32",
+              },
+              errors: {
+                description:
+                  "The errors that occurred per partition during the batch operation.",
+                type: "array",
+                items: {
+                  required: ["message", "partitionId", "type"],
+                  type: "object",
+                  properties: {
+                    partitionId: {
+                      description: "The partition ID where the error occurred.",
+                      type: "integer",
+                      format: "int32",
+                    },
+                    type: {
+                      description:
+                        "The type of the error that occurred during the batch operation.",
+                      type: "string",
+                      enum: ["QUERY_FAILED", "RESULT_BUFFER_SIZE_EXCEEDED"],
+                    },
+                    message: {
+                      description:
+                        "The error message that occurred during the batch operation.",
+                      type: "string",
+                    },
+                  },
+                  title: "BatchOperationError",
+                },
+              },
+            },
+            title: "BatchOperationResponse",
+          },
+        },
+      },
+    },
+    "400": {
+      description: "The provided data is not valid.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "404": {
+      description: "The batch operation is not found.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

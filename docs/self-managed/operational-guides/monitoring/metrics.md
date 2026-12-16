@@ -60,7 +60,7 @@ Add the following scraping job:
   scheme: http
   static_configs:
   - targets:
-    - localhost: 9600
+    - localhost:9600
 ```
 
 :::warning
@@ -86,7 +86,7 @@ Configure this via the following properties:
 ```yaml
 management:
   # Disable Prometheus
-  promethus.metrics.export.enabled: false
+  prometheus.metrics.export.enabled: false
   # Configure OpenTelemetry Metrics
   otlp:
     metrics:
@@ -275,6 +275,15 @@ Monitor backpressure and processing latency of the commands using the following 
 
 The health of partitions in a broker can be monitored using the metric `zeebe_health`.
 
+### Schema initialization metrics
+
+Use these metrics to monitor secondary-storage readiness and schema initialization:
+
+| Metric name                                       | Type  | Description                                                                       | Labels           |
+| ------------------------------------------------- | ----- | --------------------------------------------------------------------------------- | ---------------- |
+| `camunda.physical.tenant.secondary.storage.ready` | Gauge | Whether the Physical Tenant's secondary storage is ready (`1`) or degraded (`0`). | `physicalTenant` |
+| `camunda.schema.init.time`                        | Timer | Duration of secondary-storage schema initialization for the tenant.               | `physicalTenant` |
+
 ## Execution latency metrics
 
 Brokers can export optional execution latency metrics.
@@ -408,7 +417,7 @@ When the cache hit rate is low, check `camunda.secret.resolution.outcome` first.
 ### Cache size and the configured maximum
 
 `camunda.secret.cache.size` is bounded per store by the
-[`camunda.secrets.cache.max-size`](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#camundasecretscache)
+[`camunda.secrets.cache.max-size`](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#secret-cache)
 property. The bound applies per store, not as a shared budget, so the worst-case memory footprint
 across a deployment is the number of configured stores multiplied by that maximum.
 
@@ -439,6 +448,18 @@ camunda_secret_cache_result_total{result="HIT"} / ignoring(result) sum without (
 For how the broker resolves secret references before job activation, see
 [Secret resolution and job activation](/components/concepts/secret-resolution-and-job-activation.md).
 
+## Job worker metrics
+
+The broker counts job events, and the Java client reports what each worker does. Use both to find workers that stopped activating jobs.
+
+| Metric                                                                               | Exposed by                                                        | Meaning                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zeebe_job_events_total`                                                             | Broker                                                            | Counts job events, labeled by `action` (for example `created`, `activated`, `pushed`) and job `type`. If `created` keeps rising while `activated` and `pushed` stay flat for a job type, no worker is taking that type's jobs. All `action` values are listed in [Process processing metrics](#process-processing-metrics). |
+| `camunda.client.worker.poll.in.flight`                                               | Your application, with the Java client or the Spring Boot starter | Age of the oldest job activation poll that has no response yet. A value far above the request timeout means a worker is stuck waiting.                                                                                                                                                                                      |
+| `executor_active_threads`, `executor_queued_tasks`, `executor_completed_tasks_total` | Your application, with the Spring Boot starter                    | Thread pool of the Camunda client, labeled `name="zeebe_client_thread_pool"`. All threads busy, a growing queue, and no completed tasks mean your job handlers are blocked or too slow.                                                                                                                                     |
+
+For alert rules and how to respond, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
+
 ## Grafana
 
 ### Zeebe
@@ -455,7 +476,7 @@ The following image shows an example of the Zeebe Grafana dashboard after import
 
 #### Physical Tenant filtering
 
-Partition-scoped Zeebe metrics include a `physicalTenant` label. Node-level metrics that are not partition-scoped do not carry this label. The Zeebe dashboard supports filtering and aggregating metrics by `physicalTenant` and `partition`, and exposes `physicalTenant` as a variable selector, so you can monitor throughput, latency, and resource usage for each Physical Tenant independently.
+Partition-scoped Zeebe metrics include a `physicalTenant` label. Most node-level metrics that are not partition-scoped do not carry this label. Per-tenant Hikari connection-pool metrics are an exception. The Zeebe dashboard supports filtering and aggregating metrics by `physicalTenant` and `partition`, and exposes `physicalTenant` as a variable selector, so you can monitor throughput, latency, and resource usage for each Physical Tenant independently.
 
 To compare across tenants in Prometheus queries, use the `physicalTenant` label directly. For example:
 
@@ -471,7 +492,7 @@ Other Grafana dashboards (API panels, gateway panels) are being updated to inclu
 
 A pre-built Grafana dashboard is available for the data layer in the repository:
 
-[monitor/grafana/data_layer.json](https://github.com/camunda/camunda/blob/main/monitor/grafana/dashboards/data_layer.json)
+[monitor/grafana/dashboards/data_layer.json](https://github.com/camunda/camunda/blob/main/monitor/grafana/dashboards/data_layer.json)
 
 To use it:
 

@@ -52,7 +52,7 @@ Using official Kubernetes operators provides several advantages over traditional
 Before proceeding with this guide, ensure you have:
 
 - **Kubernetes cluster**: A functioning cluster with `kubectl` access and block-storage persistent volumes
-- **Cluster admin privileges**: Required to install Custom Resource Definitions (CRDs) and operators
+- **Cluster admin privileges**: Required to install custom resource definitions (CRDs) and operators
 - **Command-line tools**:
   - `kubectl` configured to access your cluster
   - `helm` CLI for deploying Camunda using the Helm chart
@@ -340,7 +340,7 @@ https://github.com/camunda/camunda-deployment-references/blob/main/generic/kuber
 <Tabs groupId="elasticsearch-cr">
   <TabItem value="cluster" label="Elasticsearch Cluster" default>
 
-This configuration creates a production-ready Elasticsearch cluster with security enabled.
+This configuration creates a baseline Elasticsearch cluster with authentication enabled and TLS disabled. Enable TLS before you use it in production.
 
 **Save as** `elasticsearch-cluster.yml`:
 
@@ -376,7 +376,7 @@ Configure Camunda components to use the ECK-managed Elasticsearch.
 https://github.com/camunda/camunda-deployment-references/blob/main/generic/kubernetes/operator-based/elasticsearch/camunda-elastic-values.yml
 ```
 
-**Use case**: External Elasticsearch connection for all orchestration cluster components (Zeebe, Operate, Tasklist, Optimize).
+**Use case**: External Elasticsearch connection for the Orchestration Cluster (Zeebe, Operate, and Tasklist) and Optimize.
 
 **Installation**: Add `-f camunda-elastic-values.yml` to your Helm install command.
 
@@ -389,7 +389,7 @@ https://github.com/camunda/camunda-deployment-references/blob/main/generic/kuber
 
 The [Keycloak Operator](https://www.keycloak.org/operator/installation) provides the official operator-based way to deploy and manage Keycloak instances on Kubernetes. Maintained by the Keycloak team, it provides the recommended approach for automated deployment, configuration, and lifecycle management.
 
-Use the latest Keycloak version listed in our [supported environments matrix](/reference/supported-environments.md).
+Use the latest Keycloak version listed in our [supported environments matrix](/reference/supported-environments.md). For Keycloak support scope, security fixes, and upgrades, see [Keycloak support, security fixes, and upgrades](/self-managed/deployment/helm/configure/authentication-and-authorization/keycloak-support-and-upgrades.md).
 
 We use the Camunda-maintained quay-optimized Keycloak image [camunda/keycloak:quay-optimized-version](https://github.com/camunda/keycloak) as it bundles the Camunda Identity login theme, the `/auth` base path, the AWS JDBC wrapper, and pre-baked configuration.
 
@@ -583,7 +583,7 @@ Before deploying Camunda, ensure you have completed the following:
 
 ### Helm deployment
 
-First, source the environment setup script to set `HELM_CHART_VERSION` and other required variables. See the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/) to choose the appropriate chart version for your deployment:
+First, source the environment setup script to set `CAMUNDA_HELM_CHART_VERSION` and other required variables. See the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/) to choose the appropriate chart version for your deployment:
 
 ```bash reference
 https://github.com/camunda/camunda-deployment-references/blob/main/generic/kubernetes/operator-based/0-set-environment.sh
@@ -600,7 +600,7 @@ Deploy Camunda with external domain configuration:
 
 ```bash
 helm install "$CAMUNDA_RELEASE_NAME" camunda/camunda-platform \
-  --version $HELM_CHART_VERSION \
+  --version "$CAMUNDA_HELM_CHART_VERSION" \
   -f camunda-elastic-values.yml \
   -f camunda-identity-values.yml \
   -f camunda-hub-values.yml \
@@ -615,7 +615,7 @@ Deploy Camunda for local development:
 
 ```bash
 helm install "$CAMUNDA_RELEASE_NAME" camunda/camunda-platform \
-  --version $HELM_CHART_VERSION \
+  --version "$CAMUNDA_HELM_CHART_VERSION" \
   -f camunda-elastic-values.yml \
   -f camunda-identity-values.yml \
   -f camunda-hub-values.yml \
@@ -633,6 +633,34 @@ File origin: Every `-f` file corresponds to a configuration you saved in previou
 
 Component flexibility: Drop files for components you don't deploy (for example, remove `camunda-hub-values.yml` if you're not using Camunda Hub) to reduce footprint.
 :::
+
+### Grant the `kc-admin-api` scope to Management Identity (Keycloak 26.8.2 and later) {#grant-kc-admin-api-scope}
+
+If you use the operator-managed Keycloak in version 26.8.2 or later, grant the `kc-admin-api` client scope to Management Identity after the Helm installation. Keycloak 26.8.2 fixes CVE-2026-19688: the Keycloak Admin REST API only accepts tokens that carry the `kc-admin-api` client scope. Management Identity calls this API with its own `camunda-identity` client, which doesn't get the scope. Without this step, Identity fails at startup with `HTTP status code: 401` and goes into `CrashLoopBackOff`.
+
+From the `generic/kubernetes/operator-based` directory of your copy of the repository, run the grant script:
+
+```bash
+./keycloak/keycloak-grant-identity-admin-api.sh
+```
+
+The script waits for Management Identity to create its client, assigns `kc-admin-api` to it as a default client scope, and restarts Identity:
+
+- It's idempotent. It does nothing if the client already has the scope, or if your Keycloak has no `kc-admin-api` scope (versions earlier than 26.8.2).
+- It reads `CAMUNDA_NAMESPACE` and `CAMUNDA_RELEASE_NAME` from the [environment setup](#step-2-environment-setup). Its other defaults match this guide (pod `keycloak-0`, realm `camunda-platform`). See the script header for the variables that override them.
+- If it can't finish within `KEYCLOAK_ADMIN_API_TIMEOUT_SECONDS` (default `600`), it prints a warning and exits with code `0`. In that case, check that the Identity pod is running before you continue.
+- The script uses `oc` automatically if `kubectl` isn't installed. To force it, set `KUBECTL=oc`.
+
+<details>
+<summary>Grant script source</summary>
+
+```bash reference
+https://github.com/camunda/camunda-deployment-references/blob/main/generic/kubernetes/operator-based/keycloak/keycloak-grant-identity-admin-api.sh
+```
+
+</details>
+
+If you use an external OIDC provider instead of the operator-managed Keycloak, skip this step. This step is temporary until Management Identity assigns the scope itself, tracked in [camunda/camunda#69230](https://github.com/camunda/camunda/issues/69230).
 
 ## Verification and troubleshooting
 

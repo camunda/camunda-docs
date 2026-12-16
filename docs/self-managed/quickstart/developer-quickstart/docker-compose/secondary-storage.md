@@ -13,7 +13,7 @@ Use this page to configure secondary storage for the Orchestration Cluster in th
 
 ## Choose a database configuration path
 
-Camunda 8.10 uses different application configuration files for the lightweight and full Docker Compose setups.
+The lightweight and full Docker Compose setups use different application configuration files.
 
 | Setup                             | Default secondary storage | Select another backend                                                                                                                                                                 |
 | :-------------------------------- | :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -45,7 +45,7 @@ Use this workflow for each backend:
 | Oracle               | `application-oracle.yaml`     | `oracle-secondary`         | Add the Oracle JDBC driver JAR to `driver-lib/` |
 | Microsoft SQL Server | `application-mssql.yaml`      | `mssql-secondary`          | Included                                        |
 
-When the database runs from `docker-compose.override.yaml`, replace `localhost` in the selected JDBC URL with the hostname shown in the table. The MySQL file uses host port `3307` by default; container-to-container traffic uses MySQL port `3306` instead.
+When the database runs from `docker-compose.override.yaml`, replace `localhost` in the selected JDBC URL with the hostname shown in the table. The MySQL file points to `localhost:3307` by default; container-to-container traffic uses MySQL port `3306` instead.
 
 :::note
 Camunda configures the built-in exporter automatically from `camunda.data.secondary-storage.*`. You do not need to add a separate exporter class for the standard Docker Compose quickstart.
@@ -323,7 +323,7 @@ services:
       - secondary-storage
 
   elasticsearch-secondary:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.11
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"

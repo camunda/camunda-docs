@@ -65,10 +65,19 @@ For example, to use your Microsoft Entra unique account ID, set `IDENTITY_INITIA
 Once set, you cannot update your initial claim name and value using environment or Helm values. You must change these values directly in the database.
 :::
 
-| Environment variable           | Description                                                                                                                                     | Default value |
-| :----------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- | :------------ |
-| `IDENTITY_INITIAL_CLAIM_NAME`  | The type of claim to use for the initial user. Examples can include `oid`, `name` or `email`.                                                   | `oid`         |
-| `IDENTITY_INITIAL_CLAIM_VALUE` | The value of the claim to use for the initial user. For the default `oid`, the value usually corresponds to the unique ID of your user account. |               |
+| Environment variable                             | Description                                                                                                                                                                                                                                                                                           | Default value                 |
+| :----------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------- |
+| `IDENTITY_INITIAL_CLAIM_NAME`                    | The type of claim to use for the initial user. Examples can include `oid`, `name` or `email`.                                                                                                                                                                                                         | `oid`                         |
+| `IDENTITY_INITIAL_CLAIM_VALUE`                   | The value of the claim to use for the initial user. For the default `oid`, the value usually corresponds to the unique ID of your user account.                                                                                                                                                       |                               |
+| `CAMUNDA_ORCHESTRATION_CLUSTER_PING_CLAIM_NAME`  | The claim used to identify the identity that calls the [clusters endpoint](/self-managed/components/orchestration-cluster/zeebe/configuration/broker.md#camunda-hub-ping-configuration) (also known as ping) to register the Orchestration Cluster with Camunda Hub.                                  | `sub`                         |
+| `CAMUNDA_ORCHESTRATION_CLUSTER_PING_CLAIM_VALUE` | The expected value of the claim above. See the note below before relying on the default with a non-Keycloak OIDC provider.                                                                                                                                                                            | `service-account-<client-id>` |
+| `KEYCLOAK_INIT_ORCHESTRATION_CLIENT_ID`          | The client ID of the Orchestration Cluster application that Management Identity registers in Keycloak. It supplies the `<client-id>` in the default `CAMUNDA_ORCHESTRATION_CLUSTER_PING_CLAIM_VALUE` (`service-account-<client-id>`). If `CAMUNDA_ORCHESTRATION_CLIENT_ID` is set, it takes priority. | `orchestration`               |
+
+### Ping client claim for non-Keycloak providers
+
+The default `CAMUNDA_ORCHESTRATION_CLUSTER_PING_CLAIM_VALUE` (`service-account-<client-id>`) is a Keycloak-specific naming convention for a client's service account subject. The OIDC specification doesn't define it. Other OIDC providers can populate the `sub` claim differently for a client credentials grant (for example, some reuse the client ID directly). In that case the mapping rule no longer matches, and the ping request fails closed.
+
+If you don't use Keycloak, set `CAMUNDA_ORCHESTRATION_CLUSTER_PING_CLAIM_VALUE` (and `CAMUNDA_ORCHESTRATION_CLUSTER_PING_CLAIM_NAME`, if your provider doesn't use `sub`) to match the actual subject value your provider issues for the Orchestration Cluster's service account.
 
 ## Component configuration
 
@@ -143,18 +152,19 @@ steps:
 
 Identity uses feature flag environment variables to enable and disable features; the supported flags are:
 
-| Environment variable         | Description                                      | Default value |
-| :--------------------------- | :----------------------------------------------- | :------------ |
-| RESOURCE_PERMISSIONS_ENABLED | Controls the resource authorizations feature.    | false         |
-| MULTITENANCY_ENABLED         | Controls the multi-tenancy feature for Optimize. | false         |
+| Environment variable           | Description                                                                                                                                                                                                                                             | Default value |
+| :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------ |
+| RESOURCE_PERMISSIONS_ENABLED   | Controls the resource authorizations feature.                                                                                                                                                                                                           | false         |
+| MULTITENANCY_ENABLED           | Controls the multi-tenancy feature for Optimize.                                                                                                                                                                                                        | false         |
+| SCOPE_PERMISSIONS_BY_COMPONENT | Returns each component only the permissions its own resource server defines when components share an OIDC audience. See [scope permissions by component](/self-managed/components/management-identity/configuration/scope-permissions-by-component.md). | false         |
 
 :::note
-Setting either of the feature flags to `true` requires a database connection. To configure a database
+Setting `RESOURCE_PERMISSIONS_ENABLED` or `MULTITENANCY_ENABLED` to `true` requires a database connection. To configure a database
 connection, see [database configuration](#database-configuration).
 :::
 
 :::note
-When using the Camunda Helm chart, setting `MULTITENANCY_ENABLED: true` alone does not enable the Tenants tab in Management Identity. You must also set `global.multitenancy.enabled: true` in your Helm values. Without the global flag, the Tenants tab does not appear in Management Identity even when `MULTITENANCY_ENABLED` is set to `true`.
+When using the Camunda Helm chart, setting `MULTITENANCY_ENABLED: true` alone does not enable the Tenants tab in Management Identity. You must also set `global.multitenancy.enabled: true` in your Helm values. Without the global flag, the Tenants tab does not appear in Management Identity even when `MULTITENANCY_ENABLED` is set to `true`. The global flag also enables multi-tenancy checks in the Orchestration Cluster. To configure the Orchestration Cluster separately, see [configure multi-tenancy in the Helm chart](/self-managed/deployment/helm/configure/configure-logical-tenants.md).
 :::
 
 ## Logging

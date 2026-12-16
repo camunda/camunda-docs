@@ -1,31 +1,33 @@
 ---
 id: test-your-process
 title: Test your process
-description: "Test mode lets you validate your process against a selected project environment before promoting changes."
+description: "Test mode lets you validate your process against a selected environment before promoting changes."
 keywords: ["test", "test mode", "test case", "test studio", "validation"]
 ---
 
-Test mode is a Zeebe-powered testing environment within Camunda Hub for validating a process at any stage of development. Select any environment configured for your project — development, test, stage, or production — and choose which version to test against. You can view, run, and modify test cases without deploying; deployment is only needed when there are changes made to the diagram. Developers can debug their process logic, testers can manually test the process, and process owners can demo to stakeholders — all within Test mode.
+Test mode is a Zeebe-powered way within Camunda Hub to validate a process at any stage of development. Select any environment assigned to your workspace, for example a development, test, stage, or production environment, and choose which version to test against. You can view, run, and modify test cases without deploying; deployment is only needed when there are changes made to the diagram. Developers can debug their process logic, testers can manually test the process, and process owners can demo to stakeholders, all within Test mode.
 
 ## Opening the Test tab
 
 To use Test mode, open a BPMN diagram and click the **Test** tab. Read the [limitations and availability section](#limitations-and-availability) if this tab is missing.
 
-Select any environment configured for your project as your test target. In SaaS, you can select any cluster configured for the project (development, test, stage, or production). In Self-Managed, you select from the clusters defined in your Camunda Hub [configuration](/self-managed/components/hub/configuration/properties.md#clusters); the Camunda 8 Helm and Docker Compose distributions provide one cluster configured by default.
+Select any [environment](/components/concepts/environments.md) assigned to your workspace as your test target. Each environment shows its tags, such as `dev`, `test`, `stage`, or `prod`. In Self-Managed, the environments come from the clusters defined in your Camunda Hub [configuration](/self-managed/components/hub/configuration/properties.md#clusters); the Camunda 8 Helm and Docker Compose distributions provide one environment, backed by a cluster, by default.
 
 :::caution
-Test mode executes real process logic against the selected cluster, including connectors, messages, and other external actions. If you target a production cluster, this can affect live data and external systems.
+Test mode executes real process logic against the selected environment, including connectors, messages, and other external actions. If you target a production environment, this can affect live data and external systems. Camunda Hub warns you with **This is a production environment** when you select an environment tagged `prod`.
 :::
 
-Opening the **Test** tab no longer deploys your process automatically. Use the **Set up test run** panel to connect a cluster, deploy, and configure a test case — see [get started with Test mode](#get-started-with-test-mode) for the full flow.
+Opening the **Test** tab doesn't deploy your process automatically. Use the **Set up test run** panel to select an environment, deploy, and configure a test case. See [get started with Test mode](#get-started-with-test-mode) for the full flow.
 
-The selected cluster name is shown in the Test action bar. Click it to switch clusters without leaving Test mode; the newly selected cluster becomes the deployment and execution target.
+The Test action bar shows the name of the selected environment, its tags, and its Logical Tenant. Click it to choose a different environment without leaving Test mode. The newly selected environment becomes the deployment and execution target. If no environment is selected, the action bar shows **No environment selected**.
 
-In SaaS, Test mode uses connector secrets from your selected cluster. Connector secrets are not currently supported in Self-Managed.
+If no environment is assigned to your workspace, Test mode tells you that an environment must be assigned to the workspace. Ask an organization admin to [assign an environment](/components/hub/organization/manage-environments/assign-environments.md).
+
+In SaaS, Test mode uses connector secrets from your selected environment. Connector secrets are not currently supported in Self-Managed.
 
 ## Authorizations
 
-If [authorizations](/components/admin/authorization.md) are enabled on the cluster where you will run a test, the following permissions are required for each action:
+If [authorizations](/components/admin/authorization.md) are enabled on the environment where you will run a test, the following permissions are required for each action:
 
 | Resource Type       | Permission                                       | Allowed action                                                                                                  |
 | ------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -52,12 +54,12 @@ When you open the **Test** tab for the first time in a process, the **Set up tes
 
 ### 1. Choose where to run
 
-Click **Connect cluster**, and select a target cluster. Once the cluster is healthy, it advances to the next step.
+Click **Select environment**, and select a target environment. If the environment has more than one Logical Tenant, select one. Once the environment is healthy, it advances to the next step.
 
 ### 2. Choose resources to deploy
 
 - **All resources**: Deploys the whole project, including dependencies like called processes or DMN files.
-- **Only this resource**: Deploys only the open file. 
+- **Only this resource**: Deploys only the open file.
 
 When testing a snapshot version, **Only this resource** is not allowed.
 
@@ -210,15 +212,39 @@ Check that a process or local variable has an expected value.
 
 1. Click **Add assertion** > **Variable**.
 2. Select a variable name from the dropdown list, populated from the variables observed in the most recent test run.
-3. Enter the expected value for that variable.
+3. Enter the expected value for that variable, or check one of the following conditions instead:
+
+   | Condition                 | Description                                                                                                                                                                                                                  |
+   | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Matches a rule (FEEL)** | Enter a [FEEL](/components/modeler/feel/what-is-feel.md) expression that must evaluate to `true` for the variable, for example `amount > 0.8`. The editor suggests the process variables and flags syntax errors.            |
+   | **Similar to**            | Enter an **Expected value** that the variable must be semantically similar to. Optionally set a **Threshold** between `0` (lenient) and `1` (strict). The default is `0.5`.                                                  |
+   | **Evaluated by AI**       | Enter an **Expectation** that an AI judge checks the variable against. Optionally set a **Threshold**, a **Custom prompt**, and **Attach Camunda document references** so the judge can use referenced documents as context. |
+
+:::note
+**Similar to** and **Evaluated by AI** are tagged **CPT only**. Test mode saves them to the test file but skips them when running a test case. They run only when you run the test file with [Camunda Process Test (CPT)](/apis-tools/testing/json-test-cases.md). Because these checks use AI, results can vary between runs.
+:::
 
 #### Element assertions
 
 Check that a specific element reached an expected state.
 
 1. Click **Add assertion** > **Element**.
-2. Select the element on the canvas, or search for it by name in the list.
-3. Choose the expected state from the dropdown list (for example, completed, active, or terminated).
+2. Select one or more elements on the canvas, or search for them by name in the list. Click a selected element again on the canvas to deselect it.
+3. Choose the expected state from the dropdown list:
+
+   | State                        | Description                                                                             |
+   | ---------------------------- | --------------------------------------------------------------------------------------- |
+   | **Active**                   | The element is active.                                                                  |
+   | **Completed**                | The element completed.                                                                  |
+   | **Terminated**               | The element was terminated.                                                             |
+   | **Not active**               | The element is not active.                                                              |
+   | **Never activated**          | The element was never activated.                                                        |
+   | **The only active elements** | Only the selected elements are active. Any other active element fails the assertion.    |
+   | **Completed in this order**  | The selected elements completed in the listed order. Drag the elements to reorder them. |
+
+   Select at least two elements for **Completed in this order**.
+
+4. (Optional) For **Active**, **Completed**, or **Terminated** on a single element, enter a **Number of instances** to assert how many instances of the element are in that state. Leave it empty to accept any number.
 
 #### Process instance assertions
 
@@ -226,13 +252,14 @@ Check the overall state of the process instance.
 
 1. Click **Add assertion** > **Process instance**.
 2. Choose the process instance state from the dropdown list (for example, created, active, completed, or terminated).
+3. (Optional) Check **Has active incidents** to assert that the process instance has active incidents.
 
 #### Update or remove an assertion
 
 Open a saved test case's detail view in the side panel, then edit or delete any existing assertion the same way you added it. After you save a test case for the first time, assertion changes save automatically—no extra save step is needed.
 
 :::note
-Test mode's variable, path, and process instance assertions use the same instructions as [test files](test-files.md#instructions): `ASSERT_VARIABLES`, `ASSERT_ELEMENT_INSTANCE`, and `ASSERT_PROCESS_INSTANCE`. See the [full instruction reference](/apis-tools/testing/json-test-cases.md#reference-instructions) for the underlying schema.
+Test mode's variable, path, and process instance assertions use the same instructions as [test files](test-files.md#instructions): `ASSERT_VARIABLES`, `ASSERT_VARIABLE`, `ASSERT_ELEMENT_INSTANCE`, `ASSERT_ELEMENT_INSTANCES`, and `ASSERT_PROCESS_INSTANCE`. See the [full instruction reference](/apis-tools/testing/json-test-cases.md#reference-instructions) for the underlying schema.
 :::
 
 ### Edit a test case
@@ -369,11 +396,9 @@ For more information about terms, refer to our [licensing and terms page](https:
 ### Camunda 8 SaaS
 
 In Camunda 8 SaaS, Test mode is available to all Camunda Hub users with commenter, editor, or admin permissions within a project.
-Additionally, within their organization, users need to have a [role](/components/hub/organization/manage-users/index.md#roles-and-permissions) which has deployment privileges. [If authorizations are enabled on the cluster, users need to have specific permissions instead.](#authorizations)
+Additionally, within their organization, users need to have a [role](/components/hub/organization/users-and-roles.md#roles-and-permissions) which has deployment privileges. [If authorizations are enabled on the environment, users need to have specific permissions instead.](#authorizations)
 
 ### Camunda 8 Self-Managed
-
-<!-- NEEDS VERIFICATION -->
 
 In Self-Managed, Test mode is controlled by the `camunda.hub.feature.test-mode-enabled` [configuration property](/self-managed/components/hub/configuration/properties.md#feature-flags) in Camunda Hub. This is `true` by default for the Docker and Kubernetes distributions.
 
@@ -388,7 +413,7 @@ Prior to the 8.10 release, Test mode can be accessed by installing the 8.10.0-al
 
 ## Use Test mode with Camunda Self-Managed
 
-After selecting the **Test** tab in Self-Managed, the Test view opens directly. The cluster setup and deployment flow is the same as in SaaS, see [opening the Test tab](#opening-the-test-tab).
+After selecting the **Test** tab in Self-Managed, the Test view opens directly. The environment selection and deployment flow is the same as in SaaS, see [opening the Test tab](#opening-the-test-tab).
 
 ### Limitations {#self-managed-limitations}
 
@@ -399,7 +424,7 @@ After selecting the **Test** tab in Self-Managed, the Test view opens directly. 
 
 ## Test usage and billing considerations
 
-The use of Test mode may result in additional charges depending on your organization's [plan](/components/hub/organization/manage-organization-settings/manage-plan/available-plans.md) and the type of cluster you are using. To avoid extra costs, follow these guidelines based on your plan:
+The use of Test mode may result in additional charges depending on your organization's [plan](/components/saas/organization/manage-plan/available-plans.md) and the type of cluster you are using. To avoid extra costs, follow these guidelines based on your plan:
 
-- **Enterprise plan:** Use a [Basic cluster](/components/concepts/clusters.md#cluster-type) for non-production testing to avoid costs. For further assistance, [contact Camunda support](https://camunda.com/services/support/).
-- **Free trial plan:** You can use any cluster. See [Free Trial clusters](/components/concepts/clusters.md#free-trial-clusters).
+- **Enterprise plan:** Use a [Basic cluster](/components/saas/clusters.md#cluster-type) for non-production testing to avoid costs. For further assistance, [contact Camunda support](https://camunda.com/services/support/).
+- **Free trial plan:** You can use any cluster. See [Free Trial clusters](/components/saas/clusters.md#free-trial-clusters).

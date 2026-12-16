@@ -333,7 +333,7 @@ Uniqueness control is **retroactive**. When you enable it, business IDs that wer
 
 Uniqueness control is opt-in:
 
-- For SaaS, configure this in the [cluster configuration via Camunda Hub](/components/hub/organization/manage-clusters/settings.md#enable-business-id-uniqueness).
+- For SaaS, configure this in the [cluster configuration via Camunda Hub](/components/saas/clusters/settings.md#enable-business-id-uniqueness).
 - For Self-Managed, set the [`camunda.process-instance-creation.business-id-uniqueness-enabled`](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#process-instance-creation) property in the application config (for example, `application.yaml` or as an environment variable).
 
 :::note
@@ -415,6 +415,13 @@ curl -L 'http://localhost:8080/v2/process-instances' \
     "variables": { "orderId": "1234" }
   }'
 ```
+
+## What isn't guaranteed
+
+A single-partition test setup can make some behavior look reliable. In a cluster with several partitions, or under load, it isn't. Don't build logic or tests that depend on the following.
+
+- **Where a new process instance runs.** The gateway spreads new instances across partitions in turn. Two instances created one after the other can run on different partitions, so their keys don't tell you which was created first. Sort by a timestamp or your own [business ID](#business-id) instead. A business ID decides the partition for you.
+- **That the first job exists when the create response arrives.** If you create an instance asynchronously and request jobs right away, the job of the first service task may not exist yet, especially when the instance passes through many elements first. Retry the activation, or use a [job worker](/components/concepts/job-workers.md) that polls continuously.
 
 ## Next steps
 

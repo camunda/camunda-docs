@@ -16,6 +16,11 @@ same amount.
 
 Read more about triggering the compensation in the [compensation events documentation](../compensation-events/compensation-events.md).
 
+:::note
+Each activity supports only one compensation handler. If an activity has more than one compensation boundary event, the
+deployment still succeeds, but the process instance invokes only one of the associated compensation handlers.
+:::
+
 ## Embedded subprocess as compensation handler
 
 ![Process with subprocess as compensation handler](assets/subprocess-compensation-handler.png)

@@ -25,7 +25,7 @@ Before you begin, ensure you have:
 - An OIDC-compliant provider already deployed and accessible.
 - Administrative access to create and configure OIDC clients in your provider.
 - Access to your provider's discovery document to obtain endpoint URLs.
-- A Kubernetes cluster with the Helm CLI v4 installed.
+- A Kubernetes cluster with a [supported Helm CLI version](/reference/supported-environments.md#clients) installed.
 - kubectl configured to access your cluster.
 - When you connect Management Identity to an OIDC provider, you need a database regardless of feature flags. Chart `15.x` no longer bundles one, so provision it with the [CloudNativePG operator](/self-managed/deployment/helm/configure/operator-based-infrastructure.md#postgresql-deployment) or a managed database and connect it through `identity.externalDatabase`, as shown in the examples below. See also [use external PostgreSQL](/self-managed/deployment/helm/configure/database/using-existing-postgres.md).
 
@@ -167,6 +167,8 @@ Camunda components request OIDC scopes when authenticating users. The default sc
 If your provider supports the `offline_access` scope, components will receive refresh tokens. This allows sessions to remain active longer without requiring users to re-authenticate.
 
 If `offline_access` is not available or not granted, users will be redirected to your OIDC provider for re-authentication when their access token expires.
+
+If a refresh fails because the refresh token is no longer valid (for example, because it has expired or been revoked and the provider returns `invalid_grant`) the user is logged out and must sign in again. If the refresh fails because the provider is unavailable or returns a server error, the session is retained, and the request fails with an HTTP `503 Service Unavailable` response. The first request after the provider recovers refreshes the token, so the user does not need to sign in again.
 
 For more information, see [OpenID Connect Core specification](https://openid.net/specs/openid-connect-core-1_0.html#OfflineAccess).
 :::
@@ -594,7 +596,7 @@ identity:
 optimize:
   enabled: true
 
-# Console and Web Modeler (Camunda Hub)
+# Camunda Hub (Console and Web Modeler)
 camundaHub:
   enabled: true # Deploys both Console and Web Modeler
   restapi:
@@ -612,12 +614,17 @@ camundaHub:
 
 **Placeholders to replace:**
 
-| Placeholder                                               | Replace with                                       |
-| --------------------------------------------------------- | -------------------------------------------------- |
-| `https://your-provider.example.com`                       | Your OIDC provider's issuer URL                    |
-| `identity`, `orchestration`, `optimize`, etc.             | Your actual client IDs                             |
-| `identity`, `orchestration`, `optimize` (audience values) | The unique audience you assigned to each component |
-| `admin@example.com`                                       | Your admin user's claim value                      |
+| Placeholder                                                                                                                      | Replace with                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `<issuer-url>`                                                                                                                   | Your OIDC provider's issuer URL                                                          |
+| `<authorization-endpoint-url>`, `<token-endpoint-url>`, `<jwks-endpoint-url>`                                                    | The authorization, token, and JWKS endpoint URLs of your OIDC provider                   |
+| `<identity-client-id>`, `<optimize-client-id>`, `<web-modeler-ui-client-id>`, `<console-client-id>`, `<orchestration-client-id>` | The client ID of each component from your OIDC provider                                  |
+| `<identity-audience>`, `<optimize-audience>`, `<web-modeler-ui-audience>`, `<console-audience>`, `<orchestration-audience>`      | The unique audience you assigned to each component                                       |
+| `<web-modeler-api-audience>`                                                                                                     | The audience for external Web Modeler API access: the API client ID or a custom audience |
+| `<identity-base-url>`, `<optimize-url>`, `<web-modeler-url>`, `<console-url>`, `<orchestration-url>`                             | The URL where each component is accessible                                               |
+| `<user-claim-name>`                                                                                                              | The claim that identifies users in your tokens, such as `email` or `sub`                 |
+| `<admin-user-claim-value>`                                                                                                       | Your admin user's value for that claim, for example `admin@example.com`                  |
+| `<your-email-address>`                                                                                                           | The sender address Web Modeler uses for email notifications                              |
 
 ### Verify before deploying
 

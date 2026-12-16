@@ -168,6 +168,8 @@ paths:
         its ancestor workspace was soft-deleted), then the operation
         fails with 409. Instead, delete the original target of the
         soft-delete operation.
+      x-cli:
+        command: [project, delete-permanently]
       x-added-in-version: "8.10"
       tags:
         - Project
@@ -542,6 +544,11 @@ components:
       type: object
       description: Filter criteria for searching projects.
       properties:
+        projectKey:
+          description: Filter by project key.
+          x-semantic-type: ProjectKey
+          allOf:
+            - $ref: "filters.yaml#/components/schemas/BasicStringFilterProperty"
         workspaceKey:
           description: Filter by workspace key.
           x-semantic-type: WorkspaceKey

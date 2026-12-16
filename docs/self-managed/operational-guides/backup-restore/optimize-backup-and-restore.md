@@ -165,7 +165,7 @@ For the full API reference including response codes, see the [Optimize backup ma
 
 ### 2. Wait for the backup to complete
 
-Backup creation is asynchronous. Poll the following endpoint until the state is `COMPLETE`:
+Backup creation is asynchronous. Poll the following endpoint until the state is `COMPLETED`:
 
 ```bash
 curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups/$BACKUP_ID"
@@ -178,7 +178,7 @@ curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups/$BACKUP_ID"
 {
   "backupId": 1748937221,
   "failureReason": null,
-  "state": "COMPLETE",
+  "state": "COMPLETED",
   "details": [
     {
       "snapshotName": "camunda_optimize_1748937221_<optimize-version>_part_1_of_2",
@@ -201,7 +201,7 @@ curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups/$BACKUP_ID"
 Alternatively, use a loop to wait until completion:
 
 ```bash
-while [[ "$(curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups/$BACKUP_ID" | jq -r .state)" != "COMPLETE" ]]; do
+while [[ "$(curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups/$BACKUP_ID" | jq -r .state)" != "COMPLETED" ]]; do
   echo "Waiting..."
   sleep 5
 done
@@ -210,7 +210,7 @@ echo "Backup $BACKUP_ID complete"
 
 Possible backup states:
 
-- `COMPLETE`: The backup can be used to restore data.
+- `COMPLETED`: The backup can be used to restore data.
 - `IN_PROGRESS`: Backup creation is still in progress. Wait before using for restore.
 - `FAILED`: Something went wrong. Use the [Elasticsearch](https://www.elastic.co/guide/en/elasticsearch/reference/current/get-snapshot-status-api.html) or [OpenSearch](https://opensearch.org/docs/latest/api-reference/snapshots/get-snapshot-status/) get snapshot status API for each snapshot to investigate.
 - `INCOMPATIBLE`: The backup is incompatible with the current Elasticsearch/OpenSearch version.
@@ -279,7 +279,7 @@ curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups"
 [
   {
     "backupId": 1748937221,
-    "state": "COMPLETE",
+    "state": "COMPLETED",
     "details": [
       {
         "snapshotName": "camunda_optimize_1748937221_<optimize-version>_part_1_of_2",
@@ -357,29 +357,26 @@ export BACKUP_ID=1748937221
 
 ### Step 3: Stop Optimize
 
-If you are using an external Elasticsearch/OpenSearch and Kubernetes, you could temporarily [uninstall](https://helm.sh/docs/helm/helm_uninstall/) the Camunda Helm chart or [scale](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_scale/) all components to 0, so that nothing is running and potentially interacting with the datastore.
+Stop Optimize now, before you continue with Step 4. Only Steps 1 and 2 need Optimize running.
 
-In a manual setup, you can simply stop Optimize component.
+If you are using an external Elasticsearch/OpenSearch and Kubernetes, temporarily [uninstall](https://helm.sh/docs/helm/helm_uninstall/) the Camunda Helm chart or [scale](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_scale/) all components to 0, so that nothing is running and potentially interacting with the datastore.
 
-If you are using the Camunda Helm chart with an embedded Elasticsearch, you can achieve this by (for example) disabling Optimize in the `values.yml`.
+With Helm, disable Optimize in `values.yml`:
 
 ```yaml
-elasticsearch:
-  enabled: true
-
 optimize:
   enabled: false
 ```
 
 ### Step 4: Delete all existing Optimize indices
 
-Delete the indices created during startup so they do not block the snapshot restore:
+Delete the indices created during startup so they do not block the snapshot restore. The commands match only indices that start with the default index prefix `optimize-`. If you configured a custom index prefix (see [Elasticsearch index settings](/self-managed/components/optimize/configuration/system-configuration.md#elasticsearch-index-settings) or [OpenSearch index settings](/self-managed/components/optimize/configuration/system-configuration.md#opensearch-index-settings)), use it instead.
 
 <Tabs groupId="search-engine">
   <TabItem value="elasticsearch" label="Elasticsearch" default>
 
 ```bash
-for index in $(curl -s "$ELASTIC_ENDPOINT/_cat/indices?h=index" | grep optimize); do
+for index in $(curl -s "$ELASTIC_ENDPOINT/_cat/indices?h=index" | grep '^optimize-'); do
   echo "Deleting index: $index"
   curl -X DELETE "$ELASTIC_ENDPOINT/$index"
 done
@@ -389,7 +386,7 @@ done
   <TabItem value="opensearch" label="OpenSearch">
 
 ```bash
-for index in $(curl -s "$OPENSEARCH_ENDPOINT/_cat/indices?h=index" | grep optimize); do
+for index in $(curl -s "$OPENSEARCH_ENDPOINT/_cat/indices?h=index" | grep '^optimize-'); do
   echo "Deleting index: $index"
   curl -X DELETE "$OPENSEARCH_ENDPOINT/$index"
 done

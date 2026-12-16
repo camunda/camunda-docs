@@ -44,9 +44,66 @@ Client responses are not sent until the command is fully processed by the engine
 
 This means command response latency is bounded below by Raft commit time, engine processing time, and processing queue length. In a healthy and stable cluster, this typically results in sub-second response latency for simple commands.
 
+Raft commit time depends on disk performance: the leader and enough followers to reach quorum must flush each appended batch to disk before the engine can process the command. Primary storage therefore needs low-latency SSDs with enough sustained IOPS per broker, otherwise throughput drops and latency rises. See [Disk IOPS](sizing-self-managed.md#disk-iops) for the recommended value.
+
 If the engine cannot process commands fast enough, for example, because disk I/O is saturated, network latency is high, or the backlog is large, the Command API applies backpressure to the client.
 
 See [internal processing](../../zeebe/technical-concepts/internal-processing.md) for more details.
+
+## Job activation path
+
+A [job](/reference/glossary.md#job) is a unit of work, such as a service task, that a [job worker](/components/concepts/job-workers.md) activates, runs, and completes. Job workers get jobs either by polling the gateway or through a stream the gateway keeps open. Polling costs broker work for every request, even when no job is available. Streaming pushes jobs to workers as they become available.
+
+### Polling path
+
+The cost of polling depends on whether jobs are available.
+
+#### Jobs are available
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 160}}}%%
+flowchart LR
+    W["Polling worker"] -- "ActivateJobs" --> G["Gateway"]
+    G -- "JOB_BATCH ACTIVATE" --> P["Partition with jobs"]
+    P -. "activated jobs" .-> G
+    G -. "jobs in the response" .-> W
+```
+
+The gateway asks the partitions in turn until it has activated enough jobs, then returns them in the response right away. The worker doesn't wait for the long-polling timeout, so its request rate follows how fast it takes jobs.
+
+#### No jobs are available
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 160}}}%%
+flowchart LR
+    W["Polling workers<br/>(including idle ones)"] -- "ActivateJobs,<br/>about one per worker<br/>per long-polling timeout" --> G["Gateway"]
+    G -- "JOB_BATCH ACTIVATE,<br/>finds no jobs" --> P1["Partition 1"]
+    G -- "JOB_BATCH ACTIVATE,<br/>finds no jobs" --> P2["Partition 2"]
+    G -- "JOB_BATCH ACTIVATE,<br/>finds no jobs" --> P3["Partition 3"]
+```
+
+Each `ActivateJobs` request becomes one `JOB_BATCH ACTIVATE` command per partition, and each command writes a command record and an event record. The gateway then keeps the request open until the long-polling timeout, and the worker sends the next one. This cost grows with the number of polling workers and partitions, and shrinks with a longer long-polling timeout. However, the gateway also re-probes the partitions for each waiting job type at most once per probe interval, which is 10 seconds by default.
+
+### Streaming path
+
+With job streaming, you can avoid the overhead of polling: workers open a stream, and the gateway pushes jobs to them as they become available:
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 160}}}%%
+flowchart LR
+    S["Streaming workers"] -- "open stream" --> G["Gateway"]
+    S -- "backfill poll,<br/>Java client backs off up to about 1 minute<br/>while no jobs return" --> G
+    G -. "register stream" .-> P["Partitions"]
+    P -. "job pushed" .-> G
+    G -. "job pushed" .-> S
+    G -- "JOB_BATCH ACTIVATE<br/>per partition,<br/>backfill only" --> P
+```
+
+The gateway registers each stream once on every broker. When a job becomes available, its partition pushes the job through the gateway to a worker immediately.
+
+Streaming workers still poll to backfill any jobs a stream can't push. While these polls return no jobs, the Java client backs off, so streaming workers send few activation requests.
+
+For details, see [idle workers and cost](/components/concepts/job-workers.md#understand-the-cost-of-idle-job-workers) and [job streaming](/components/concepts/job-workers.md#job-streaming). For measurements, see [idle job workers and job polling load](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load).
 
 ## Export pipeline
 
@@ -81,7 +138,8 @@ Exporter behavior and performance is important for the system, because:
 
 - If an exporter falls behind, it holds up all exporters for that partition.
 - Slow secondary storage directly reduces process execution throughput.
-- Custom exporters can have a high impact on overall throughput if they are not performant enough.
+- A custom exporter runs in the same export step as the built-in exporters. A custom exporter with a slow `export()` method delays exporters that write to secondary storage, such as the Camunda Exporter. As a result, data becomes available later in Operate, Tasklist, and the REST Query API.
+- When flow-control throttling is enabled, a slow custom exporter also reduces the partition’s write rate. See [performance impact](/self-managed/concepts/exporters.md#performance-impact).
 
 ## Query path
 

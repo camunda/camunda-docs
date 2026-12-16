@@ -1,0 +1,763 @@
+---
+id: restore-as-cluster-admin
+title: "Restore one or every physical tenant from a backup"
+sidebar_label: "Restore one or every physical tenant from a backup"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: versioned_docs/version-8.10/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerStronglyConsistentExtension from "@site/src/mdx/MarkerStronglyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Restore one or every physical tenant from a backup"}{" "}
+  <MarkerAddedInVersion version="8.10" /> <MarkerScope scope="cluster-wide" />
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/cluster/v2/restore"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerStronglyConsistentExtension />
+
+Restores physical tenants from backups. The restore is described either by a list of backup IDs or by a time range (`from`/`to`) that selects the backups to restore. Restores are only accepted while the targeted physical tenants are in recovery mode; requests are rejected otherwise. The request is validated and acknowledged, but the restore itself is performed asynchronously.
+
+If the `physicalTenantId` parameter is provided, only that physical tenant is restored and `overrides` must be omitted.
+
+If it is not provided, every physical tenant of the cluster is restored: those named in `overrides` with their own backup selection, all others with the selection at the top level of the request body.
+
+Requires the cluster-admin security chain. Although this operation lists `bearerAuth` / `basicAuth` like the rest of the Orchestration Cluster API, it does not accept an Orchestration Cluster user's credentials — only the separate cluster-admin credentials are valid here.
+
+<MarkerRequiredPermissions permissions={[]} />
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  parameters={[
+    {
+      name: "physicalTenantId",
+      in: "query",
+      required: false,
+      description:
+        "The physical tenant to apply the change to. When omitted, or when passed with an empty value, the change is applied to every physical tenant of the cluster.",
+      schema: { type: "string", example: "default" },
+    },
+    {
+      name: "dryRun",
+      in: "query",
+      required: false,
+      description:
+        "If true, the requested change is only validated and the resulting plan is returned, without applying it to the cluster.",
+      schema: { type: "boolean", default: false },
+    },
+  ]}
+></ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{
+    content: {
+      "application/json": {
+        schema: {
+          description:
+            "Describes a restore request issued by a cluster admin. The backup selection at the top level applies to every targeted physical tenant, except for the ones listed in `overrides`.",
+          type: "object",
+          allOf: [
+            {
+              description:
+                "Describes a restore request. Provide either a list of backup IDs or a time range (`from`/`to`) that selects the backups to restore; the two are mutually exclusive.",
+              type: "object",
+              properties: {
+                from: {
+                  description:
+                    "The start of the time range to restore from, as an ISO 8601 timestamp.",
+                  type: "string",
+                  format: "date-time",
+                  nullable: true,
+                  example: "2024-01-01T10:00:00Z",
+                },
+                to: {
+                  description:
+                    "The end of the time range to restore from, as an ISO 8601 timestamp.",
+                  type: "string",
+                  format: "date-time",
+                  nullable: true,
+                  example: "2024-01-01T12:00:00Z",
+                },
+                backupIds: {
+                  description:
+                    "The IDs of the backups to restore from, one per partition.",
+                  type: "array",
+                  nullable: true,
+                  items: { type: "integer", format: "int64" },
+                  example: [100, 101],
+                },
+              },
+              title: "RestoreRequest",
+            },
+          ],
+          properties: {
+            overrides: {
+              description:
+                "The backup selection to apply to individual physical tenants, keyed by physical tenant id. Only allowed for a cluster-wide restore, that is when no `physicalTenantId` parameter is given.",
+              type: "object",
+              nullable: true,
+              additionalProperties: {
+                description:
+                  "Describes a restore request. Provide either a list of backup IDs or a time range (`from`/`to`) that selects the backups to restore; the two are mutually exclusive.",
+                type: "object",
+                properties: {
+                  from: {
+                    description:
+                      "The start of the time range to restore from, as an ISO 8601 timestamp.",
+                    type: "string",
+                    format: "date-time",
+                    nullable: true,
+                    example: "2024-01-01T10:00:00Z",
+                  },
+                  to: {
+                    description:
+                      "The end of the time range to restore from, as an ISO 8601 timestamp.",
+                    type: "string",
+                    format: "date-time",
+                    nullable: true,
+                    example: "2024-01-01T12:00:00Z",
+                  },
+                  backupIds: {
+                    description:
+                      "The IDs of the backups to restore from, one per partition.",
+                    type: "array",
+                    nullable: true,
+                    items: { type: "integer", format: "int64" },
+                    example: [100, 101],
+                  },
+                },
+                title: "RestoreRequest",
+              },
+              example: { "tenant-a": { backupIds: [55] } },
+            },
+          },
+          title: "ClusterRestoreRequest",
+        },
+      },
+    },
+    required: true,
+  }}
+></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "202": {
+      description:
+        "The restore request was accepted; returns the planned cluster change covering every requested physical tenant.",
+      content: {
+        "application/json": {
+          schema: {
+            description:
+              "The planned changes resulting from a restore request.",
+            type: "object",
+            required: ["changeId", "plannedChanges"],
+            properties: {
+              changeId: {
+                description:
+                  "The ID of the cluster change that was triggered by the request.",
+                type: "string",
+                example: "7",
+              },
+              plannedChanges: {
+                description:
+                  "The operations that will be applied to complete the restore, grouped by the physical tenant they belong to. Groups are restored in parallel; the operations within a group are applied in the given order.",
+                type: "array",
+                items: {
+                  description:
+                    "The operations of a restore that apply to one physical tenant.",
+                  type: "object",
+                  required: ["physicalTenantId", "operations"],
+                  properties: {
+                    physicalTenantId: {
+                      description:
+                        "The physical tenant the operations apply to; null for operations that are not scoped to a single physical tenant, such as broker lifecycle operations.",
+                      type: "string",
+                      nullable: true,
+                      example: "default",
+                    },
+                    operations: {
+                      description:
+                        "The ordered list of operations that will be applied to the physical tenant.",
+                      type: "array",
+                      items: {
+                        description:
+                          "A single operation that is part of a restore. Every operation names the broker that applies it; the rest of its properties depend on what the operation does, so it is reported as one of the variants below, distinguished by `operation`. A property a variant does not declare is absent from the response rather than reported as null.",
+                        discriminator: {
+                          propertyName: "operation",
+                          mapping: {
+                            PartitionPreRestoreOperation: {
+                              description:
+                                "A restore operation that targets a single partition without restoring it, such as the one that prepares the partition for its restore.",
+                              type: "object",
+                              required: [
+                                "operation",
+                                "brokerId",
+                                "partitionId",
+                              ],
+                              properties: {
+                                operation: {
+                                  description: "The type of the operation.",
+                                  type: "string",
+                                  example: "PartitionPreRestoreOperation",
+                                },
+                                brokerId: {
+                                  description:
+                                    "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                  type: "string",
+                                  example: "1",
+                                },
+                                partitionId: {
+                                  description:
+                                    "The partition the operation applies to.",
+                                  type: "integer",
+                                  format: "int32",
+                                  example: 1,
+                                },
+                              },
+                              title: "ClusterRestorePartitionOperation",
+                            },
+                            PartitionRestoreOperation: {
+                              description:
+                                "The operation that restores a single partition from the backups resolved for it.",
+                              type: "object",
+                              required: [
+                                "operation",
+                                "brokerId",
+                                "partitionId",
+                                "backupIds",
+                              ],
+                              properties: {
+                                operation: {
+                                  description: "The type of the operation.",
+                                  type: "string",
+                                  example: "PartitionRestoreOperation",
+                                },
+                                brokerId: {
+                                  description:
+                                    "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                  type: "string",
+                                  example: "1",
+                                },
+                                partitionId: {
+                                  description:
+                                    "The partition the operation restores.",
+                                  type: "integer",
+                                  format: "int32",
+                                  example: 1,
+                                },
+                                backupIds: {
+                                  description:
+                                    "The IDs of the backups the partition is restored from.",
+                                  type: "array",
+                                  items: { type: "integer", format: "int64" },
+                                  example: [100, 101],
+                                },
+                              },
+                              title: "ClusterRestorePartitionRestoreOperation",
+                            },
+                            ModeChangeOperation: {
+                              description:
+                                "The operation that transitions a broker to a mode once its partitions are restored.",
+                              type: "object",
+                              required: ["operation", "brokerId", "mode"],
+                              properties: {
+                                operation: {
+                                  description: "The type of the operation.",
+                                  type: "string",
+                                  example: "ModeChangeOperation",
+                                },
+                                brokerId: {
+                                  description:
+                                    "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                  type: "string",
+                                  example: "1",
+                                },
+                                mode: {
+                                  description:
+                                    "The mode the broker is transitioned to.",
+                                  type: "string",
+                                  example: "PROCESSING",
+                                },
+                              },
+                              title: "ClusterRestoreModeChangeOperation",
+                            },
+                            AwaitModeChangeOperation: {
+                              description:
+                                "The operation that awaits the transition of a broker to a mode.",
+                              type: "object",
+                              required: ["operation", "brokerId", "mode"],
+                              properties: {
+                                operation: {
+                                  description: "The type of the operation.",
+                                  type: "string",
+                                  example: "AwaitModeChangeOperation",
+                                },
+                                brokerId: {
+                                  description:
+                                    "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                  type: "string",
+                                  example: "1",
+                                },
+                                mode: {
+                                  description:
+                                    "The mode the broker is awaited to have transitioned to.",
+                                  type: "string",
+                                  example: "PROCESSING",
+                                },
+                              },
+                              title: "ClusterRestoreAwaitModeChangeOperation",
+                            },
+                            UpdateIncarnationNumberOperation: {
+                              description:
+                                "A restore operation that applies to a broker as a whole: updating its incarnation number, initializing its schema, or updating its routing state.",
+                              type: "object",
+                              required: ["operation", "brokerId"],
+                              properties: {
+                                operation: {
+                                  description: "The type of the operation.",
+                                  type: "string",
+                                  example: "UpdateIncarnationNumberOperation",
+                                },
+                                brokerId: {
+                                  description:
+                                    "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                  type: "string",
+                                  example: "1",
+                                },
+                              },
+                              title: "ClusterRestoreBrokerOperation",
+                            },
+                            SchemaInitializationOperation: {
+                              description:
+                                "A restore operation that applies to a broker as a whole: updating its incarnation number, initializing its schema, or updating its routing state.",
+                              type: "object",
+                              required: ["operation", "brokerId"],
+                              properties: {
+                                operation: {
+                                  description: "The type of the operation.",
+                                  type: "string",
+                                  example: "UpdateIncarnationNumberOperation",
+                                },
+                                brokerId: {
+                                  description:
+                                    "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                  type: "string",
+                                  example: "1",
+                                },
+                              },
+                              title: "ClusterRestoreBrokerOperation",
+                            },
+                            UpdateRoutingState: {
+                              description:
+                                "A restore operation that applies to a broker as a whole: updating its incarnation number, initializing its schema, or updating its routing state.",
+                              type: "object",
+                              required: ["operation", "brokerId"],
+                              properties: {
+                                operation: {
+                                  description: "The type of the operation.",
+                                  type: "string",
+                                  example: "UpdateIncarnationNumberOperation",
+                                },
+                                brokerId: {
+                                  description:
+                                    "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                  type: "string",
+                                  example: "1",
+                                },
+                              },
+                              title: "ClusterRestoreBrokerOperation",
+                            },
+                          },
+                        },
+                        oneOf: [
+                          {
+                            description:
+                              "A restore operation that applies to a broker as a whole: updating its incarnation number, initializing its schema, or updating its routing state.",
+                            type: "object",
+                            required: ["operation", "brokerId"],
+                            properties: {
+                              operation: {
+                                description: "The type of the operation.",
+                                type: "string",
+                                example: "UpdateIncarnationNumberOperation",
+                              },
+                              brokerId: {
+                                description:
+                                  "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                type: "string",
+                                example: "1",
+                              },
+                            },
+                            title: "ClusterRestoreBrokerOperation",
+                          },
+                          {
+                            description:
+                              "A restore operation that targets a single partition without restoring it, such as the one that prepares the partition for its restore.",
+                            type: "object",
+                            required: ["operation", "brokerId", "partitionId"],
+                            properties: {
+                              operation: {
+                                description: "The type of the operation.",
+                                type: "string",
+                                example: "PartitionPreRestoreOperation",
+                              },
+                              brokerId: {
+                                description:
+                                  "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                type: "string",
+                                example: "1",
+                              },
+                              partitionId: {
+                                description:
+                                  "The partition the operation applies to.",
+                                type: "integer",
+                                format: "int32",
+                                example: 1,
+                              },
+                            },
+                            title: "ClusterRestorePartitionOperation",
+                          },
+                          {
+                            description:
+                              "The operation that restores a single partition from the backups resolved for it.",
+                            type: "object",
+                            required: [
+                              "operation",
+                              "brokerId",
+                              "partitionId",
+                              "backupIds",
+                            ],
+                            properties: {
+                              operation: {
+                                description: "The type of the operation.",
+                                type: "string",
+                                example: "PartitionRestoreOperation",
+                              },
+                              brokerId: {
+                                description:
+                                  "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                type: "string",
+                                example: "1",
+                              },
+                              partitionId: {
+                                description:
+                                  "The partition the operation restores.",
+                                type: "integer",
+                                format: "int32",
+                                example: 1,
+                              },
+                              backupIds: {
+                                description:
+                                  "The IDs of the backups the partition is restored from.",
+                                type: "array",
+                                items: { type: "integer", format: "int64" },
+                                example: [100, 101],
+                              },
+                            },
+                            title: "ClusterRestorePartitionRestoreOperation",
+                          },
+                          {
+                            description:
+                              "The operation that transitions a broker to a mode once its partitions are restored.",
+                            type: "object",
+                            required: ["operation", "brokerId", "mode"],
+                            properties: {
+                              operation: {
+                                description: "The type of the operation.",
+                                type: "string",
+                                example: "ModeChangeOperation",
+                              },
+                              brokerId: {
+                                description:
+                                  "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                type: "string",
+                                example: "1",
+                              },
+                              mode: {
+                                description:
+                                  "The mode the broker is transitioned to.",
+                                type: "string",
+                                example: "PROCESSING",
+                              },
+                            },
+                            title: "ClusterRestoreModeChangeOperation",
+                          },
+                          {
+                            description:
+                              "The operation that awaits the transition of a broker to a mode.",
+                            type: "object",
+                            required: ["operation", "brokerId", "mode"],
+                            properties: {
+                              operation: {
+                                description: "The type of the operation.",
+                                type: "string",
+                                example: "AwaitModeChangeOperation",
+                              },
+                              brokerId: {
+                                description:
+                                  "The ID of the broker that applies the operation, including its zone if it belongs to one.",
+                                type: "string",
+                                example: "1",
+                              },
+                              mode: {
+                                description:
+                                  "The mode the broker is awaited to have transitioned to.",
+                                type: "string",
+                                example: "PROCESSING",
+                              },
+                            },
+                            title: "ClusterRestoreAwaitModeChangeOperation",
+                          },
+                        ],
+                        title: "ClusterRestoreOperation",
+                      },
+                    },
+                  },
+                  title: "ClusterRestorePlannedChange",
+                },
+              },
+            },
+            title: "ClusterRestoreResponse",
+          },
+        },
+      },
+    },
+    "400": {
+      description: "The provided data is not valid.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "404": {
+      description:
+        "The requested `physicalTenantId`, or a physical tenant named in `overrides`, does not exist in this cluster.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "409": {
+      description:
+        "A targeted physical tenant is not in recovery mode, so the restore cannot be accepted.",
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

@@ -21,10 +21,11 @@ import TrackRestore from '../\_partials/\_restore-api-track.md';
 import FailedRestore from '../\_partials/\_restore-api-failed.md';
 import RestoreOptimize from '../\_partials/\_restore-optimize-data.md';
 import RestoreHub from '../\_partials/\_restore-camunda-hub-data.md';
+import FewerPartitions from '../\_partials/\_restore-api-fewer-partitions.md';
 
 Restore Zeebe partition data through the Orchestration Cluster Restore API without restarting the brokers, when using a relational database management system (RDBMS) as secondary storage.
 
-This page is part of the RDBMS [restore procedure](./restore.md). To compare it with the legacy Restore Application, see [choosing a restore approach](../backup-and-restore.md#choosing-a-restore-approach).
+This page is part of the RDBMS [restore procedure](./restore.md). To compare it with the legacy Restore Application, see [choosing a restore approach](./restore.md#choosing-a-restore-approach).
 
 ## About the Restore API
 
@@ -41,14 +42,14 @@ Both requests are non-blocking. Each is acknowledged as soon as the cluster acce
 
 The Restore API requires the following:
 
-| Prerequisite     | Description                                                                                                                                                                                    |
-| :--------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Camunda version  | Camunda 8.10 or later, restored with the exact version the backup was created with.                                                                                                            |
-| Backup store     | Every broker is configured with the same backup store that holds the backup, as described in the [RDBMS backup prerequisites](./backup.md#prerequisites).                                      |
-| Completed backup | A completed backup exists for every partition. List the available backups with [list runtime backups](/apis-tools/orchestration-cluster-api-rest/specifications/list-runtime-backups.api.mdx). |
-| Partition count  | The partition count of the cluster matches the partition count of the backup. Brokers can be scaled between backup and restore as long as the partition count is unchanged.                    |
-| API access       | Authenticated access to the Orchestration Cluster REST API. See [authentication](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-authentication.md).                 |
-| Authorizations   | If [authorizations](/components/concepts/access-control/authorizations.md) are enabled, the caller needs the `RESTORE` permission on the `BACKUP` resource.                                    |
+| Prerequisite     | Description                                                                                                                                                                                                                                                            |
+| :--------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Camunda version  | Camunda 8.10 or later, restored with the exact version the backup was created with.                                                                                                                                                                                    |
+| Backup store     | Every broker is configured with the same backup store that holds the backup, as described in the [RDBMS backup prerequisites](./backup.md#prerequisites).                                                                                                              |
+| Completed backup | A completed backup exists for every partition. List the available backups with [list runtime backups](/apis-tools/orchestration-cluster-api-rest/specifications/list-runtime-backups.api.mdx).                                                                         |
+| Partition count  | The partition count of the cluster matches the partition count of the backup. Brokers can be scaled between backup and restore as long as the partition count is unchanged. See [restoring a backup with fewer partitions](#restoring-a-backup-with-fewer-partitions). |
+| API access       | Authenticated access to the Orchestration Cluster REST API. See [authentication](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-authentication.md).                                                                                         |
+| Authorizations   | If [authorizations](/components/concepts/access-control/authorizations.md) are enabled, the caller needs the `RESTORE` permission on the `BACKUP` resource.                                                                                                            |
 
 ## Restoring an RDBMS-backed cluster
 
@@ -150,7 +151,7 @@ Complete this step before you trigger the Zeebe restore. The Restore API switche
 
 ### 3. Trigger the restore {#trigger-the-restore}
 
-There are multiple ways to define your restore point objective depending on your backup strategy. Requests that combine `backupIds` with `from` or `to`, that specify a time range without continuous backups enabled, or that reference a backup with no completed state in the store, are rejected with `400`.
+There are multiple ways to define your restore point objective depending on your backup strategy. Requests that combine `backupIds` with `from` or `to`, or that specify a time range without continuous backups enabled, are rejected with `400`. A request that references an invalid or incomplete backup id is rejected with `404`.
 
 [Provide the restore parameters](/apis-tools/orchestration-cluster-api-rest/specifications/restore.api.mdx). Camunda validates the request, resolves the backups for every partition, and acknowledges the request with `202` before the restore itself runs:
 
@@ -324,6 +325,10 @@ The dry run does not report which backups it resolved. The response only contain
 ## Handling a failed Restore API operation
 
 <FailedRestore />
+
+### Restoring a backup with fewer partitions
+
+<FewerPartitions />
 
 <RestoreOptimize />
 

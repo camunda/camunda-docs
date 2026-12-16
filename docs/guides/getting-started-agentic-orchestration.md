@@ -2,7 +2,7 @@
 id: getting-started-agentic-orchestration
 title: "Build your first AI agent"
 sidebar_label: Build your first AI agent
-description: "Get started with Camunda agentic orchestration by running your first AI agent."
+description: "Get started with Camunda agentic orchestration by building and running your first AI agent."
 keywords: [agentic orchestration, ai agent]
 toc_max_heading_level: 2
 ---
@@ -13,11 +13,9 @@ import AiAgentExampleDiagramImg from './img/ai-agent-example-diagram.png';
 import AiAgentStartFormImg from './img/ai-agent-example-start-form.png';
 import AiAgentPropertiesPanelImg from './img/ai-agent-properties.png';
 import AgentPanelImg from '../components/agentic-orchestration/img/agent-panel.png';
+import PageDescription from '@site/src/components/PageDescription';
 
-<span class="badge badge--beginner">Beginner</span>
-<span class="badge badge--medium">Time estimate: 45 minutes</span>
-
-Get started with Camunda [agentic orchestration](/components/agentic-orchestration/agentic-orchestration-overview.md) by building and running your first [AI agent](/reference/glossary.md#ai-agent).
+<PageDescription />
 
 ## About
 
@@ -28,7 +26,7 @@ Specifically, you will:
 - Run your AI agent using [Camunda 8 SaaS](https://accounts.cloud.camunda.io/signup) or locally with [Camunda 8 Self-Managed](/self-managed/about-self-managed.md).
 - Use an [AI Agent connector](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent.md) to provide interaction and reasoning capabilities to the AI agent.
 - Use an [ad-hoc sub-process](/components/modeler/bpmn/ad-hoc-subprocesses/ad-hoc-subprocesses.md) to define the tools the AI agent should use.
-- Integrate a [Large Language Model (LLM)](/reference/glossary.md#large-language-model-llm) into your AI agent.
+- Integrate a [large language model (LLM)](/reference/glossary.md#large-language-model-llm) into your AI agent.
 
 After completing it, you will have an example AI agent running in Camunda 8.
 
@@ -44,7 +42,7 @@ To build your first AI agent, see the prerequisites below depending on:
 To run your agent, you must have Camunda 8 (version 8.8 or newer) running, using either:
 
 - [Camunda 8 SaaS](/components/saas/saas.md). For example, [sign up for a free SaaS trial account](https://accounts.cloud.camunda.io/signup).
-- [Camunda 8 Self-Managed](/self-managed/about-self-managed.md). For example, follow [run your first local project](../getting-started-example).
+- [Camunda 8 Self-Managed](/self-managed/about-self-managed.md). For example, start [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md) locally by running `c8 cluster start` with the [Camunda 8 CLI (`c8ctl`)](/apis-tools/c8ctl/getting-started.md) (this requires [Node.js](https://nodejs.org/en/download) 22.18 or later).
 
 ### Supported models
 
@@ -87,11 +85,6 @@ Depending on your working environment, follow the corresponding steps below.
 <TabItem value="self-managed">
 
 1. In the [blueprint page](https://marketplace.camunda.com/en-US/apps/587865), click **For SM** and download the blueprint files from the repository.
-
-:::note
-If you’re using Camunda 8 Run and installed it using the [starter package](./getting-started-example.md#download-the-camunda-8-starter-package), the blueprint was already downloaded as part of it.
-:::
-
 2. Open the blueprint BPMN diagram in Desktop Modeler or [upload them to Camunda Hub](/components/hub/workspace/modeler/modeling/import-diagram.md).
 
 </TabItem>
@@ -117,9 +110,9 @@ The example includes a form linked to the start event, allowing you to submit re
 :::tip Understand the decision model behind this example
 To make this agent reliable, treat each activity in the ad-hoc sub-process as a documented tool. Learn why this matters in [Design and architecture: Define your agent tools](/components/agentic-orchestration/design-architecture.md#define-your-agent-tools).
 
-For a runtime view of what the LLM decides vs. what Camunda orchestrates, see [Design and architecture: How execution works in an AI agent](/components/agentic-orchestration/design-architecture.md#how-execution-works-in-an-ai-agent).
+For a runtime view of what the LLM decides vs. what Camunda orchestrates, see [AI agents: How the agent loop works](/components/agentic-orchestration/ai-agents.md#how-the-agent-loop-works).
 
-For prompt configuration details, see [AI Agent connector: System prompt, user prompt, and tool descriptions](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent.md#system-prompt-user-prompt-and-tool-descriptions).
+For prompt configuration details, see [AI Agent connector: System prompt, user prompt, and tool descriptions](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-execution-model.md#system-prompt-user-prompt-and-tool-descriptions).
 :::
 
 ## Step 2: Configure the AI Agent connector
@@ -141,7 +134,7 @@ Camunda-provided LLM is only available in SaaS. It is not available in Self-Mana
 
 <TabItem value="camunda-provided-llm">
 
-1. Verify your organization has **AI features enabled**. Camunda-provided LLM is available automatically when AI features are enabled.
+1. Verify your organization has the **Camunda Provided LLM** toggle enabled in [Camunda Hub](/components/saas/organization/enable-alpha-features.md#enable-camunda-provided-llm). This is a separate toggle from **AI-powered features**.
 1. Keep the AI Agent connector's default settings from the blueprint.
    Most AI blueprints default to use Camunda-provided LLM in SaaS.
    You only need to configure a customer-managed provider if you want custom billing, quotas, or provider control.
@@ -171,7 +164,7 @@ You will configure these secrets differently depending on your working environme
 ]}>
 
 <TabItem value="saas">
-Configure the secrets using the [Console](../components/hub/organization/manage-clusters/manage-secrets.md).
+Configure the secrets using the [Console](../components/saas/clusters/manage-secrets.md).
 </TabItem>
 
 <TabItem value="self-managed">
@@ -236,7 +229,7 @@ The example blueprint downloaded in step one is preconfigured to use AWS Bedrock
 Deploy and run your AI agent in your Camunda cluster.
 
 :::important
-Whether you are testing your agent in Camunda 8 SaaS or locally with Camunda 8 Self-Managed, [connect a cluster](/components/hub/workspace/manage-projects/create-a-project.md#connect-clusters) with version 8.8 or higher to your project before reading further.
+Whether you are testing your agent in Camunda 8 SaaS or locally with Camunda 8 Self-Managed, make sure your workspace has an [environment](/components/hub/organization/manage-environments/assign-environments.md) on a cluster with version 8.8 or higher before reading further.
 :::
 
 Depending on your working environment, test your agent by following the corresponding steps below.
@@ -251,7 +244,7 @@ Depending on your working environment, test your agent by following the correspo
 
 1. In [Camunda Hub](/components/hub/workspace/modeler/index.md), open the BPMN diagram.
 1. Select the [**Test**](/components/hub/workspace/modeler/validation/test-your-process.md) tab.
-1. Select the cluster you want to deploy and test the process on.
+1. Select the environment you want to deploy and test the process on.
 1. Click **Deploy**.
 1. Open the Start form and add a prompt for the AI agent. For example, enter "Tell me a joke" in the **How can I help you today?** field, and click **Start instance**.
 1. The AI agent analyzes your prompt, decides what tools to use, and responds with an answer. Open the **Task form** to view the result.

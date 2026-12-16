@@ -1,0 +1,966 @@
+---
+id: search-batch-operations
+title: "Search batch operations"
+sidebar_label: "Search batch operations"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: versioned_docs/version-8.10/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerEventuallyConsistentExtension from "@site/src/mdx/MarkerEventuallyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Search batch operations"} <MarkerAddedInVersion version="8.8" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/batch-operations/search"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerEventuallyConsistentExtension />
+
+Search for batch operations based on given criteria.
+
+<MarkerRequiredPermissions
+  permissions={[{ resourceType: "BATCH", permissionType: "READ" }]}
+  enforcement={"filter"}
+/>
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails parameters={undefined}></ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{
+    required: false,
+    content: {
+      "application/json": {
+        schema: {
+          description: "Batch operation search request.",
+          type: "object",
+          allOf: [
+            {
+              type: "object",
+              properties: {
+                page: {
+                  description: "Pagination criteria.",
+                  allOf: [
+                    {
+                      description:
+                        "Pagination criteria. Can use offset-based pagination (from/limit) OR cursor-based pagination (after/before + limit), but not both.",
+                      oneOf: [
+                        {
+                          type: "object",
+                          title: "Limit-based pagination",
+                          properties: {
+                            limit: {
+                              description:
+                                "The maximum number of items to return in one request.",
+                              type: "integer",
+                              format: "int32",
+                              default: 100,
+                              minimum: 0,
+                              maximum: 10000,
+                            },
+                          },
+                        },
+                        {
+                          type: "object",
+                          title: "Offset-based pagination",
+                          properties: {
+                            from: {
+                              description:
+                                "The index of items to start searching from.",
+                              type: "integer",
+                              format: "int32",
+                              minimum: 0,
+                            },
+                            limit: {
+                              description:
+                                "The maximum number of items to return in one request.",
+                              type: "integer",
+                              format: "int32",
+                              default: 100,
+                              minimum: 0,
+                            },
+                          },
+                        },
+                        {
+                          type: "object",
+                          title: "Cursor-based forward pagination",
+                          properties: {
+                            after: {
+                              description:
+                                "Use the `endCursor` value from the previous response to fetch the next page of results.",
+                              allOf: [
+                                {
+                                  description:
+                                    "The end cursor in a search query result set.",
+                                  format: "base64",
+                                  type: "string",
+                                  example: "WzIyNTE3OTk4MTM2ODcxMDJd",
+                                  title: "EndCursor",
+                                },
+                              ],
+                            },
+                            limit: {
+                              description:
+                                "The maximum number of items to return in one request.",
+                              type: "integer",
+                              format: "int32",
+                              default: 100,
+                              minimum: 0,
+                              maximum: 10000,
+                            },
+                          },
+                        },
+                        {
+                          type: "object",
+                          title: "Cursor-based backward pagination",
+                          properties: {
+                            before: {
+                              description:
+                                "Use the `startCursor` value from the previous response to fetch the previous page of results.",
+                              allOf: [
+                                {
+                                  description:
+                                    "The start cursor in a search query result set.",
+                                  format: "base64",
+                                  type: "string",
+                                  example: "WzIyNTE3OTk4MTM2ODcxMDJd",
+                                  title: "StartCursor",
+                                },
+                              ],
+                            },
+                            limit: {
+                              description:
+                                "The maximum number of items to return in one request.",
+                              type: "integer",
+                              format: "int32",
+                              default: 100,
+                              minimum: 0,
+                              maximum: 10000,
+                            },
+                          },
+                        },
+                      ],
+                      title: "SearchQueryPageRequest",
+                    },
+                  ],
+                },
+              },
+              title: "SearchQueryRequest",
+            },
+          ],
+          properties: {
+            sort: {
+              description: "Sort field criteria.",
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  field: {
+                    description: "The field to sort by.",
+                    type: "string",
+                    enum: [
+                      "batchOperationKey",
+                      "operationType",
+                      "state",
+                      "startDate",
+                      "endDate",
+                      "actorType",
+                      "actorId",
+                    ],
+                  },
+                  order: {
+                    description:
+                      "The order in which to sort the related field.",
+                    type: "string",
+                    enum: ["ASC", "DESC"],
+                    default: "ASC",
+                    title: "SortOrderEnum",
+                  },
+                },
+                required: ["field"],
+                title: "BatchOperationSearchQuerySortRequest",
+              },
+            },
+            filter: {
+              allOf: [
+                {
+                  description: "Batch operation filter request.",
+                  type: "object",
+                  properties: {
+                    batchOperationKey: {
+                      description:
+                        "The key (or operate legacy ID) of the batch operation.",
+                      allOf: [
+                        {
+                          description:
+                            "String property with basic advanced search capabilities.",
+                          oneOf: [
+                            {
+                              type: "string",
+                              title: "Exact match",
+                              description: "Matches the value exactly.",
+                            },
+                            {
+                              title: "Advanced filter",
+                              description: "Basic advanced string filter.",
+                              type: "object",
+                              properties: {
+                                $eq: {
+                                  description:
+                                    "Checks for equality with the provided value.",
+                                  type: "string",
+                                },
+                                $neq: {
+                                  description:
+                                    "Checks for inequality with the provided value.",
+                                  type: "string",
+                                },
+                                $exists: {
+                                  description:
+                                    "Checks if the current property exists.",
+                                  type: "boolean",
+                                },
+                                $in: {
+                                  description:
+                                    "Checks if the property matches any of the provided values.",
+                                  type: "array",
+                                  items: { type: "string" },
+                                },
+                                $notIn: {
+                                  description:
+                                    "Checks if the property matches none of the provided values.",
+                                  type: "array",
+                                  items: { type: "string" },
+                                },
+                              },
+                            },
+                          ],
+                          title: "BasicStringFilterProperty",
+                        },
+                      ],
+                    },
+                    operationType: {
+                      description: "The type of the batch operation.",
+                      allOf: [
+                        {
+                          description:
+                            "BatchOperationTypeEnum property with full advanced search capabilities.",
+                          oneOf: [
+                            {
+                              type: "string",
+                              title: "Exact match",
+                              description: "Matches the value exactly.",
+                              allOf: [
+                                {
+                                  description:
+                                    "The type of the batch operation.",
+                                  type: "string",
+                                  enum: [
+                                    "ADD_VARIABLE",
+                                    "CANCEL_PROCESS_INSTANCE",
+                                    "DELETE_DECISION_DEFINITION",
+                                    "DELETE_DECISION_INSTANCE",
+                                    "DELETE_PROCESS_DEFINITION",
+                                    "DELETE_PROCESS_INSTANCE",
+                                    "MIGRATE_PROCESS_INSTANCE",
+                                    "MODIFY_PROCESS_INSTANCE",
+                                    "RESOLVE_INCIDENT",
+                                    "RESUME_PROCESS_INSTANCE",
+                                    "SUSPEND_PROCESS_INSTANCE",
+                                    "UPDATE_JOB",
+                                    "UPDATE_VARIABLE",
+                                  ],
+                                  title: "BatchOperationTypeEnum",
+                                },
+                              ],
+                            },
+                            {
+                              title: "Advanced filter",
+                              description:
+                                "Advanced BatchOperationTypeEnum filter.",
+                              type: "object",
+                              properties: {
+                                $eq: {
+                                  description:
+                                    "Checks for equality with the provided value.",
+                                  allOf: [
+                                    {
+                                      description:
+                                        "The type of the batch operation.",
+                                      type: "string",
+                                      enum: [
+                                        "ADD_VARIABLE",
+                                        "CANCEL_PROCESS_INSTANCE",
+                                        "DELETE_DECISION_DEFINITION",
+                                        "DELETE_DECISION_INSTANCE",
+                                        "DELETE_PROCESS_DEFINITION",
+                                        "DELETE_PROCESS_INSTANCE",
+                                        "MIGRATE_PROCESS_INSTANCE",
+                                        "MODIFY_PROCESS_INSTANCE",
+                                        "RESOLVE_INCIDENT",
+                                        "RESUME_PROCESS_INSTANCE",
+                                        "SUSPEND_PROCESS_INSTANCE",
+                                        "UPDATE_JOB",
+                                        "UPDATE_VARIABLE",
+                                      ],
+                                      title: "BatchOperationTypeEnum",
+                                    },
+                                  ],
+                                },
+                                $neq: {
+                                  description:
+                                    "Checks for inequality with the provided value.",
+                                  allOf: [
+                                    {
+                                      description:
+                                        "The type of the batch operation.",
+                                      type: "string",
+                                      enum: [
+                                        "ADD_VARIABLE",
+                                        "CANCEL_PROCESS_INSTANCE",
+                                        "DELETE_DECISION_DEFINITION",
+                                        "DELETE_DECISION_INSTANCE",
+                                        "DELETE_PROCESS_DEFINITION",
+                                        "DELETE_PROCESS_INSTANCE",
+                                        "MIGRATE_PROCESS_INSTANCE",
+                                        "MODIFY_PROCESS_INSTANCE",
+                                        "RESOLVE_INCIDENT",
+                                        "RESUME_PROCESS_INSTANCE",
+                                        "SUSPEND_PROCESS_INSTANCE",
+                                        "UPDATE_JOB",
+                                        "UPDATE_VARIABLE",
+                                      ],
+                                      title: "BatchOperationTypeEnum",
+                                    },
+                                  ],
+                                },
+                                $exists: {
+                                  description:
+                                    "Checks if the current property exists.",
+                                  type: "boolean",
+                                },
+                                $in: {
+                                  description:
+                                    "Checks if the property matches any of the provided values.",
+                                  type: "array",
+                                  items: {
+                                    description:
+                                      "The type of the batch operation.",
+                                    type: "string",
+                                    enum: [
+                                      "ADD_VARIABLE",
+                                      "CANCEL_PROCESS_INSTANCE",
+                                      "DELETE_DECISION_DEFINITION",
+                                      "DELETE_DECISION_INSTANCE",
+                                      "DELETE_PROCESS_DEFINITION",
+                                      "DELETE_PROCESS_INSTANCE",
+                                      "MIGRATE_PROCESS_INSTANCE",
+                                      "MODIFY_PROCESS_INSTANCE",
+                                      "RESOLVE_INCIDENT",
+                                      "RESUME_PROCESS_INSTANCE",
+                                      "SUSPEND_PROCESS_INSTANCE",
+                                      "UPDATE_JOB",
+                                      "UPDATE_VARIABLE",
+                                    ],
+                                    title: "BatchOperationTypeEnum",
+                                  },
+                                },
+                                $like: {
+                                  type: "string",
+                                  description:
+                                    "Checks if the property matches the provided like value.\n\nSupported wildcard characters are:\n\n* `*`: matches zero, one, or multiple characters.\n* `?`: matches one, single character.\n\nWildcard characters can be escaped with backslash, for instance: `\\*`.\n",
+                                  title: "LikeFilter",
+                                },
+                              },
+                            },
+                          ],
+                          title: "BatchOperationTypeFilterProperty",
+                        },
+                      ],
+                    },
+                    state: {
+                      description: "The state of the batch operation.",
+                      allOf: [
+                        {
+                          description:
+                            "BatchOperationStateEnum property with full advanced search capabilities.",
+                          oneOf: [
+                            {
+                              type: "string",
+                              title: "Exact match",
+                              description: "Matches the value exactly.",
+                              allOf: [
+                                {
+                                  description: "The batch operation state.",
+                                  type: "string",
+                                  enum: [
+                                    "ACTIVE",
+                                    "CANCELED",
+                                    "COMPLETED",
+                                    "CREATED",
+                                    "FAILED",
+                                    "PARTIALLY_COMPLETED",
+                                    "SUSPENDED",
+                                  ],
+                                  title: "BatchOperationStateEnum",
+                                },
+                              ],
+                            },
+                            {
+                              title: "Advanced filter",
+                              description:
+                                "Advanced BatchOperationStateEnum filter.",
+                              type: "object",
+                              properties: {
+                                $eq: {
+                                  description:
+                                    "Checks for equality with the provided value.",
+                                  allOf: [
+                                    {
+                                      description: "The batch operation state.",
+                                      type: "string",
+                                      enum: [
+                                        "ACTIVE",
+                                        "CANCELED",
+                                        "COMPLETED",
+                                        "CREATED",
+                                        "FAILED",
+                                        "PARTIALLY_COMPLETED",
+                                        "SUSPENDED",
+                                      ],
+                                      title: "BatchOperationStateEnum",
+                                    },
+                                  ],
+                                },
+                                $neq: {
+                                  description:
+                                    "Checks for inequality with the provided value.",
+                                  allOf: [
+                                    {
+                                      description: "The batch operation state.",
+                                      type: "string",
+                                      enum: [
+                                        "ACTIVE",
+                                        "CANCELED",
+                                        "COMPLETED",
+                                        "CREATED",
+                                        "FAILED",
+                                        "PARTIALLY_COMPLETED",
+                                        "SUSPENDED",
+                                      ],
+                                      title: "BatchOperationStateEnum",
+                                    },
+                                  ],
+                                },
+                                $exists: {
+                                  description:
+                                    "Checks if the current property exists.",
+                                  type: "boolean",
+                                },
+                                $in: {
+                                  description:
+                                    "Checks if the property matches any of the provided values.",
+                                  type: "array",
+                                  items: {
+                                    description: "The batch operation state.",
+                                    type: "string",
+                                    enum: [
+                                      "ACTIVE",
+                                      "CANCELED",
+                                      "COMPLETED",
+                                      "CREATED",
+                                      "FAILED",
+                                      "PARTIALLY_COMPLETED",
+                                      "SUSPENDED",
+                                    ],
+                                    title: "BatchOperationStateEnum",
+                                  },
+                                },
+                                $like: {
+                                  type: "string",
+                                  description:
+                                    "Checks if the property matches the provided like value.\n\nSupported wildcard characters are:\n\n* `*`: matches zero, one, or multiple characters.\n* `?`: matches one, single character.\n\nWildcard characters can be escaped with backslash, for instance: `\\*`.\n",
+                                  title: "LikeFilter",
+                                },
+                              },
+                            },
+                          ],
+                          title: "BatchOperationStateFilterProperty",
+                        },
+                      ],
+                    },
+                    actorType: {
+                      description:
+                        "The type of the actor who performed the operation.",
+                      allOf: [
+                        {
+                          type: "string",
+                          description:
+                            "The type of actor who performed the operation.",
+                          enum: ["ANONYMOUS", "CLIENT", "UNKNOWN", "USER"],
+                          title: "AuditLogActorTypeEnum",
+                        },
+                      ],
+                      "x-added-in-version": "8.9",
+                    },
+                    actorId: {
+                      description:
+                        "The ID of the actor who performed the operation.",
+                      allOf: [
+                        {
+                          description:
+                            "String property with full advanced search capabilities.",
+                          oneOf: [
+                            {
+                              type: "string",
+                              title: "Exact match",
+                              description: "Matches the value exactly.",
+                            },
+                            {
+                              title: "Advanced filter",
+                              description: "Advanced string filter.",
+                              allOf: [
+                                {
+                                  title: "Advanced filter",
+                                  description: "Basic advanced string filter.",
+                                  type: "object",
+                                  properties: {
+                                    $eq: {
+                                      description:
+                                        "Checks for equality with the provided value.",
+                                      type: "string",
+                                    },
+                                    $neq: {
+                                      description:
+                                        "Checks for inequality with the provided value.",
+                                      type: "string",
+                                    },
+                                    $exists: {
+                                      description:
+                                        "Checks if the current property exists.",
+                                      type: "boolean",
+                                    },
+                                    $in: {
+                                      description:
+                                        "Checks if the property matches any of the provided values.",
+                                      type: "array",
+                                      items: { type: "string" },
+                                    },
+                                    $notIn: {
+                                      description:
+                                        "Checks if the property matches none of the provided values.",
+                                      type: "array",
+                                      items: { type: "string" },
+                                    },
+                                  },
+                                },
+                                {
+                                  type: "object",
+                                  properties: {
+                                    $like: {
+                                      type: "string",
+                                      description:
+                                        "Checks if the property matches the provided like value.\n\nSupported wildcard characters are:\n\n* `*`: matches zero, one, or multiple characters.\n* `?`: matches one, single character.\n\nWildcard characters can be escaped with backslash, for instance: `\\*`.\n",
+                                      title: "LikeFilter",
+                                    },
+                                  },
+                                },
+                              ],
+                            },
+                          ],
+                          title: "StringFilterProperty",
+                        },
+                      ],
+                      "x-added-in-version": "8.9",
+                    },
+                  },
+                  title: "BatchOperationFilter",
+                },
+              ],
+              description: "The batch operation search filters.",
+            },
+          },
+          title: "BatchOperationSearchQuery",
+        },
+      },
+    },
+  }}
+></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The batch operation search result.",
+      content: {
+        "application/json": {
+          schema: {
+            description: "The batch operation search query result.",
+            type: "object",
+            required: ["items"],
+            allOf: [
+              {
+                type: "object",
+                required: ["page"],
+                properties: {
+                  page: {
+                    description:
+                      "Pagination information about the search results.",
+                    type: "object",
+                    required: [
+                      "totalItems",
+                      "hasMoreTotalItems",
+                      "startCursor",
+                      "endCursor",
+                    ],
+                    properties: {
+                      totalItems: {
+                        description: "Total items matching the criteria.",
+                        type: "integer",
+                        format: "int64",
+                      },
+                      hasMoreTotalItems: {
+                        description:
+                          "Indicates whether the `totalItems` value has been capped due to system limits. When true, `totalItems` is a lower bound and the actual number of matching items is greater than the reported value.\n",
+                        type: "boolean",
+                      },
+                      startCursor: {
+                        description:
+                          "The cursor value for getting the previous page of results. Use this in the `before` field of an ensuing request.",
+                        nullable: true,
+                        allOf: [
+                          {
+                            description:
+                              "The start cursor in a search query result set.",
+                            format: "base64",
+                            type: "string",
+                            example: "WzIyNTE3OTk4MTM2ODcxMDJd",
+                            title: "StartCursor",
+                          },
+                        ],
+                      },
+                      endCursor: {
+                        description:
+                          "The cursor value for getting the next page of results. Use this in the `after` field of an ensuing request.",
+                        nullable: true,
+                        allOf: [
+                          {
+                            description:
+                              "The end cursor in a search query result set.",
+                            format: "base64",
+                            type: "string",
+                            example: "WzIyNTE3OTk4MTM2ODcxMDJd",
+                            title: "EndCursor",
+                          },
+                        ],
+                      },
+                    },
+                    title: "SearchQueryPageResponse",
+                  },
+                },
+                title: "SearchQueryResponse",
+              },
+            ],
+            properties: {
+              items: {
+                description: "The matching batch operations.",
+                type: "array",
+                items: {
+                  required: [
+                    "batchOperationKey",
+                    "batchOperationType",
+                    "state",
+                    "operationsCompletedCount",
+                    "operationsFailedCount",
+                    "operationsTotalCount",
+                    "actorType",
+                    "actorId",
+                    "errors",
+                    "endDate",
+                    "startDate",
+                  ],
+                  type: "object",
+                  properties: {
+                    batchOperationKey: {
+                      allOf: [
+                        {
+                          format: "BatchOperationKey | uuid",
+                          type: "string",
+                          description:
+                            "System-generated key for an batch operation.",
+                          example: "2251799813684321",
+                          title: "BatchOperationKey",
+                        },
+                      ],
+                      description:
+                        "Key or (Operate Legacy ID = UUID) of the batch operation.",
+                    },
+                    state: {
+                      description: "The batch operation state.",
+                      type: "string",
+                      enum: [
+                        "ACTIVE",
+                        "CANCELED",
+                        "COMPLETED",
+                        "CREATED",
+                        "FAILED",
+                        "PARTIALLY_COMPLETED",
+                        "SUSPENDED",
+                      ],
+                      title: "BatchOperationStateEnum",
+                    },
+                    batchOperationType: {
+                      description:
+                        "The type of the batch operation.\nThis is `null` for batch operations whose type was never recorded in\nsecondary storage, such as legacy Operate batch operations.\n",
+                      nullable: true,
+                      allOf: [
+                        {
+                          description: "The type of the batch operation.",
+                          type: "string",
+                          enum: [
+                            "ADD_VARIABLE",
+                            "CANCEL_PROCESS_INSTANCE",
+                            "DELETE_DECISION_DEFINITION",
+                            "DELETE_DECISION_INSTANCE",
+                            "DELETE_PROCESS_DEFINITION",
+                            "DELETE_PROCESS_INSTANCE",
+                            "MIGRATE_PROCESS_INSTANCE",
+                            "MODIFY_PROCESS_INSTANCE",
+                            "RESOLVE_INCIDENT",
+                            "RESUME_PROCESS_INSTANCE",
+                            "SUSPEND_PROCESS_INSTANCE",
+                            "UPDATE_JOB",
+                            "UPDATE_VARIABLE",
+                          ],
+                          title: "BatchOperationTypeEnum",
+                        },
+                      ],
+                    },
+                    startDate: {
+                      type: "string",
+                      description:
+                        "The start date of the batch operation.\nThis is `null` if the batch operation has not yet started.\n",
+                      format: "date-time",
+                      nullable: true,
+                    },
+                    endDate: {
+                      type: "string",
+                      description:
+                        "The end date of the batch operation.\nThis is `null` while the batch operation is running or suspended. Once the `state` is\n`COMPLETED`, `PARTIALLY_COMPLETED` or `FAILED`, it is set only after all items have\nbeen processed (completed or failed). Until then it stays `null`, so a finished\n`state` does not guarantee an `endDate`.\nA canceled batch operation gets its end date when it is canceled.\n",
+                      format: "date-time",
+                      nullable: true,
+                    },
+                    actorType: {
+                      description:
+                        "The type of the actor who performed the operation.\nThis is `null` if the batch operation was created before 8.9,\nor if the actor information is not available.\n",
+                      nullable: true,
+                      allOf: [
+                        {
+                          type: "string",
+                          description:
+                            "The type of actor who performed the operation.",
+                          enum: ["ANONYMOUS", "CLIENT", "UNKNOWN", "USER"],
+                          title: "AuditLogActorTypeEnum",
+                        },
+                      ],
+                      "x-added-in-version": "8.9",
+                    },
+                    actorId: {
+                      type: "string",
+                      description:
+                        "The ID of the actor who performed the operation. Available for batch operations created since 8.9.",
+                      nullable: true,
+                      "x-added-in-version": "8.9",
+                    },
+                    operationsTotalCount: {
+                      type: "integer",
+                      description:
+                        "The total number of items contained in this batch operation.",
+                      format: "int32",
+                    },
+                    operationsFailedCount: {
+                      type: "integer",
+                      description:
+                        "The number of items which failed during execution of the batch operation. (e.g. because they are rejected by the Zeebe engine).",
+                      format: "int32",
+                    },
+                    operationsCompletedCount: {
+                      type: "integer",
+                      description:
+                        "The number of successfully completed tasks.",
+                      format: "int32",
+                    },
+                    errors: {
+                      description:
+                        "The errors that occurred per partition during the batch operation.",
+                      type: "array",
+                      items: {
+                        required: ["message", "partitionId", "type"],
+                        type: "object",
+                        properties: {
+                          partitionId: {
+                            description:
+                              "The partition ID where the error occurred.",
+                            type: "integer",
+                            format: "int32",
+                          },
+                          type: {
+                            description:
+                              "The type of the error that occurred during the batch operation.",
+                            type: "string",
+                            enum: [
+                              "QUERY_FAILED",
+                              "RESULT_BUFFER_SIZE_EXCEEDED",
+                            ],
+                          },
+                          message: {
+                            description:
+                              "The error message that occurred during the batch operation.",
+                            type: "string",
+                          },
+                        },
+                        title: "BatchOperationError",
+                      },
+                    },
+                  },
+                  title: "BatchOperationResponse",
+                },
+              },
+            },
+            title: "BatchOperationSearchQueryResult",
+          },
+        },
+      },
+    },
+    "400": {
+      description: "The provided data is not valid.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

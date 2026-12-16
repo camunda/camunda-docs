@@ -1,0 +1,708 @@
+---
+id: search-own-authorizations
+title: "Search own authorizations"
+sidebar_label: "Search own authorizations"
+hide_title: true
+hide_table_of_contents: true
+api: eJztO4ty4zaSv4Jl9uqkLCXZk0l2wuxkTpY4E01sSavHTBLLJUMkJCGmAC0AWlZcqrqP2C/cL7lqABRJifTjbq82W2VXuUQSj270C92Nxr2j8EI63qXTjNWSMEUDrChnzpXr8DUR+qUTOp4jCRbBsrdh0JEL+ptuko7rhEQGgq71MM+ZsAm7vBz4fx13Bn572vcHF53hsNPrDj2y/bj55aePCv/U/Q1//jYOtp1vPp+efnt1ZQYNW72+762XW0kDHNUUYZippLHZbvvtaac7/eQPYDrvTf30JGls9brDznDkd1s/e/4nvzsaN89N21CjjeZcILUkKIiFIEwhnK6WhGgtKAvoGkf/KRHfMN26XyISJOAilOgf//13RFkQxSFli3wfiRYCM5gqpIIEKtoixTXAWBKBuEBBRAlTLsISbUgUwa9ackn2A28pRhgtBI/XLhI8Ii4MW+H1GqCJOCJ6vj2qaEYizhYSKV53XEeSIBZUbR3v8t6ZESyIAEY53uXV7sp1BPlbTKQ64+HW8e6dgDNFmIJHvF5HlumNXyWw8N6RwZKsMDyp7Zo4nsNnv5JAOa6Do6g31zAOW9YC5EVRImHcGi8I/OZlo48XlBmiBoIqIiiu5yZ9vDtqYQZERXw+l0TVZlgCA9Oelbngq0ZEV1RVUW8AHJdcFPTDc0VEY0bmXBD0J2RGuGgWK8S4QjOuloAcZ6RkxYqqCD6cw8gjAEck0QCOaTJaErTCd3QVrxCLVzMQlzmiiqyAtUgQFQuGKEOcEWTZCHhZbChTZEGE4zpzLlZYmU9fvdJ6OcdxpBzv9OTEdVaUAQzHg2cDT7ecnOx2O7d8db1iOh8tD8hevDrKQnKXW5RUWChkLApIN4x92prSVezc3w9FH6ZgKyuBcy42WDxISS2Yx8saS2MBrgkLzZTX6BZHMdHks8aB3FIeSySIXHMGAziaExUsdTMjdwoAg/JAlzhS8iH9A0ISFloVAophyzT0t5iIrZ0DSaLptycXrPSb1ylFpRKULRzXIXd4tdY0+fxbZ9sd+V/1RjevL0YXr3rt4O6i/THMkM1Plunsrn5PzH6e+uSYP8PBzWPcNwbpAfZr5fnfCcC++ZlCYPT1XyMGw3S5v39BuMrgrSn0VyBQHy/IwECEJewKO6UdDiVCclGw3iEXCs0picLcXmqXg4XAW8d19PqLNvID4w3zFNPUgACjDQBn23oRQxkQ4dLhG0ZEB7inn0bQDXwPyWMREN2QvPQN/G0Xr7J99BDgMhdhkREEjHQTcHKzpCDYFjUQcEEi7dBppB/CtDlsOa7T9oct8HT3HLbf9+zhQvUAmg/DgHEgOFSQEOYwRMuwPOcZZ1gL0+zZu3OdOY2shS9TutxMibKZYZlVlTAz4UIh8TptUAugle4GL2siVlRKcGOPSbbL8jKVoz1BjyFAj8dgJGwYD/2B4zqt847fHTmuM+id+47rfBj0xn3HdS6a/X6n+2E6GOvP4+6w77c67zt+O0v2XoKf4VJW4GQZEWSCYdJXi5GhcwZX2K6foFUJrXbF8l2CBYOmIzxSXv6zUUpYWM6ypxHjoZ2iaCYchg1BVvyW5GZTvHHg9x1r6bjdGU3Pex8c12mORz/0Bp1fmqNOr+u4zlmz9aMWkrPmqPWDFqLxcOQPpp+ag07zTAtMq3fR73WNaLX9Vgfixmnbf9/pduws+682YL3wu6PhQZdea3xh5vB/6vcGIy2y/k/9ga/jWpDX895Z83x6rkNQ3VwiwRf+cNj8AE/9Qe/M/rb84QHIgT/sjQctP9WIod8a+IDC8OfhyL9wXGfkd5saKatD8DMdNYc/ZlVjkGG90Y7c9pMzM++NVdpdFSk1LjdIsu6Uzpkxgs5uZ4VROyZaVl+dnBQLZCE442aAvPw/hK9Zw2506eqp3XWse7RrPxoBU2Y8DXjGMx6bHSy3Vllk7LOgFVc46mh0XWeJ5QUXZJT9lnEWtV4lLvURupmZjjkCbdaVWmFlYjadTTl2PIr9qG9eg10+RvAIVIeFOicj0WZJ1JKYrM11il3i8i6xRDNCGArweg15l9hYra1UZGWCeVlHn5eEISVi4ubnoBJhFPENEWjGYxYizEINCQcqxlHGgdyv1yyfQqaHYKURw8ya7jUXOoUDmNUnLKXGjPOIYAaLz3KiUOate209ei7QgiiVULrUc0cmLqASHCJNKxNAXFvHjc8RZogwGes0Uur3sjiK8AxUVtPn38f/T4X4+WQsjICPSagj8H8qBX8nYXRx6GHiE2OXndLwJGk/Mh20xGrogMxqTz5b+pD/kjVvD8cTzwgvUr8DBoFhzCH0I9nqXfPFrX6KW/0cP3KJzbaWdfxMkGbz1i/O5L+1M5lTv+PdvH0cZuWEwcqCDnUqqxj23miLyF0QxZLeErShaomui5T6ulpkgo+UrNAelEZjZcHY9v+Edid8IrKHVuo457MmAZ3r0NCqxz5+LLY2R9b1sfkeNVwZfWqBrIEydYefjb1pdlv++TSRwk53OIIvWp2anYvkd5pKl9Gqc3/kZx7z7QO/aVr1w1Qr6LTX9wdad6cPwCwe0PY1jGINfuKYJ0MpVMinDXkcxkXnw6D5vBG9duf9z88YALbj/JM/7XRbnbYxWyU9h+Nh3++2nzH3uN+Gzx97Z2mfByhcPjFIStZcGkLuHwonTZoG7fTlfW9wkb5ZeEcfCmbJWFj75RAl/1PzfGzkuJwH/eZ4qK2032zbnxIxzTdlptANH3tn0wt/NOi0ki8l+0KzkF36+xh2loNZsmqpPxyucuAPR72BmeOT3zyHHeZALHIYPCAzRjj2D+VdcljZT3m8MjtYP2dg90ndI18wl5kt81B+IWRGkM8WlGV2jBuyRZWP+BbCS7ZAEsLjiP5GQjjxNza0WmBU92fJnC0Ag+MszFBHtrUFYVCVQUINCeIbfFCvkIshmodLy0YPr159ffrnb799c/rVN29ef6XPOsrwOpqnOE0EONkN6QCn0hTRQAc/zu6RHFLS7SqfAMnHFT6D/TU8zm4Ud3tC9iGfiAqWJLiRCAsI6PQc+8KSpGoFmaqV1JM4PGjapwR2OVf7gSVr0rwuS5WtBb+lIWRAsMKQn4DihVsc0fCBTNla8FlEVn86zpgdnEOgvumJQqIwjZCJjUCWTccZCSGgvRy8b6FvX3/956vKUqm19BqNzWZTF/OgRkKquKhzsWiIeQD/0K9aR6MlERAhbtGMgFtPASaOsglwafyTICmmsWhrTyWXZylOjpn40BBZJ2BUbOqVYCngFTGpMAsKkneqJCzb61Us6FGU1kTjQQfREOqK5ts0c5PBOXua6OiknzeLMLvJqWVCwZAHsh7gVcxCXKe8gde0cfuqfpJwr6YdwMYMhzWRnC7tZeqxkLKJZLxaYbHX10M8U3zOcIgGKQBLxxTCg0enh+L6w2jUR2YKFPCQWAWiMkEgB/t17sTVvCVnrt+cQA2IZebj62WI3K0jbJOvB4umDK2gDMjMll++XXoaC1yu8N1HPpMj3gwUvQV7cYUCzHTVEEFrLCQJgVJ7+XpEkmqCzIkg0LNYptZYLY8Eiwu6oIcryaPeuH3V+JXPZAMbRGHOrN2xyt02NEwMzWmxobEyhiIMNlBbmGwZnanSIhpJHOnIYUlwSIQWlc+fP9cyFYakME2/P7PavRiuF8P1YrheDNdzDNfXRR5SE87ZFBGgn0QILhAPdA1wCNUjkQYfECkT3DL+2osFerFALxboxQI91QLtXOeuhsOQhDXKardESIMH3FPQUyvCdFJV5xJuIM1QNMB19NFlMhAC3hVRSw53MNZc6nMpDIX9TiPvfTVWpJGPcxvmlFHfDhC32hO7vHdiETmec2/s1s5rNO6XXKqddw+n2LvG7SuNgqAQ32pZhWZj3xL1i3iAo6VB5lhOoSGbTe+JYEmkMndJUCuKJRyfQ7IIfcCKbPC2rrPf+zLHBMybkzcnhRCg6xNmb/Y7yKxcA8ha6gQEGIxCEKbzc4HoCtDkKsYQpkiKetMLGXuBtrA1JJ0Z0J0c1z68T8T84+cRoD/DkgaPTQF9tJzC9jRIL334iWAn5aSX+6LP7CmrKbrUVZCwkrRQcX/4maph5vwyPWnMld5dJp2vSuviirrYOdPzOhAOW01ji39PodoWrMSca2okeZRCNjX7HRDpvUKe1E/t9o4DLXFMHwo5LbNf2JQescs06pJsLAuqlvGsHvBVw24v+18qZUykszuyQ/2OttQBX61ippWVLcwREUYJzDcoMNjW4dLSF1+gFme3oNucSfPlCwT5SlvXEGDwWMz9JhC9mqQhcREczeitLdxHa5rJEuEgIGuFMNvasbqsYcJCHsQrwvbVK6gCqFoziK6brVHnk3/tomttBsm1qytlrpvmDTJhE4bhOpOen4RIFzatY1Wto6RkQCIcbfBW6ms7umwIM850sixZh1zCtStdfkFT38WkDmGVI73L2eztbRqLzsgS31IoqpC6qGJPCxRo+lHYGQDlCaMSffkl4+rLL2GbSc3HmjDgEJAOBimBA6Wveg3bP0qUplvheHnCjvFDs63O6wYq6cyF1L6ZINrhY5zV9iuesIT8ptTEXAtDgHIdvedCmzY8oxFVW4QDwaXUiLiWhhMmiS1VOqQiyhMx4axx9iIaEKjeOJb2c9OCPhn9QKf1k+dI/Szis8YKU9awIGSj1bwYd9vN2nmn5XeHfu20flJXd6b0GXawFWYZPOwFvaNrd0c3CzO31l4uGf5rLhnaXUeRO9VYR5jqwjYtKvfWKTEZ+cw9UvBeDsttdGGicU2uXOteXDr391DwNBbRbgefdWkUXF9MvRF9mTFJK2W8qJaRi5otCEr8p6PSULinY0Y0tbl6sG/W7+r3hrC5zeztyRUPYYzAG9jx8MbxHNgP12ZtUMME3+6dCLNFrDcux8yZHDZldvCDTT9bbIrZNoPh/b3pMeI3hO12jmuXouDd1nbd1SAuGGrjbZw9QAE8mu2aDLUqgS3AMwLaPWzDmZnZcyHwWGm36h6yeFgRax9axkDtzB2jifNfVvHfNHh2s63Z7auG13TifAdKgeWWBWgesyBTxHt0f9g6JpUqup8wBBZYKmRhoLdFuFSqevqkry2ee4vwBtP90HoJuAoMRAYW/BkPx0P3KOt9eGhSUEszcdDOTQaCQwLDtEPiodOTfVvye68RpFIRFmyhK+A3Xo/4hfTQ1ycnJ2iHdtA1WQ+Yj4pZFAhJWqJYN7Wn796hy6tqgjt05BGpR3xRuf7jPYyop97XzkP220FRybv6r5yyysRx0cSp7q4BOAI8dlo9rLz0t2qplbdEVrQwWFJPc4IwleENsqJkiV1WEe4+3Gzq0Z/UKVuZZAfkRMZ+0xd1z+AmXlqGbZvGTBLoVgVWhGRuxXXKN2yat11TspfY2veoyxnxLEOMprxFB9JqmItSQTUd66UQKomMIX2m97Zs7Zl+qShPS7sbUh0Msohp6k3B7jwyPEvp+rGKuPnZqwfvoDRvi7hQ0Wr09tVJdkTVPO4JSOf6bJPKJDlQyaqHa3hY9dIJ9Ok4aBJlOU3yDrASlKnKfLIvcPNQXp2mNNy52bKopEP6SdNO7iZONatGrS/KVSjWPpuVlXoucqkPwxttE9bxLKKBzvnQABmDOsLyBg0fMaYTZq2EgXKLRYl41lvawO5tKtJ9D22q6VoCtAloZcSKkU2pulaqKSCoUsfBElUA4gGbdJl+9cBWIwiKtM37DPcOzikjlT9O8sUCCWcO6xWAM99Z+3xg6waxfGBXhJil1NB5Hl5T6Xl5n2eK19TzSqjVxwKv5HcT9sjE4GNE0vPKKPn4DDk+Z3dkVm7cjFEzhQd/qVRddMbv/hJuGZIq9DydQPc8H36+/z5hTERUiXB5HuwTU8JuK9V3e75D/wNbmHL4Aav4IEGzUgJ/ubFTO6l2KT005CtSKaOr59nkUKWatUW7agZHrRXvrDhp6xGxP1Qmzr1ZlvfFOytupkfvplKpVg+k7gN/1BOrTNhETZz5Sk10wDNRiV80cQoislJ/rLbgjdvTE5hE29JGAw0DDkkCGz6UxCmejTNM9CDROoqTeIKyJQEdDPVs2ht4OKyoT5ghjgvHMMh7+4hRqQTqzkVfJt5cl2weMCkTRud62j+8RYxGIAsTZS98EyEmbDeBu1Zo6iIMoAVmC5KYmg9EaWtjPNCJmq9UvQ88nVcmzn/cTiYMfCVs+He1+x+URVDP
+sidebar_class_name: "post api-method"
+info_path: versioned_docs/version-8.10/apis-tools/orchestration-cluster-api-rest/specifications/orchestration-cluster-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MarkerRequiredPermissions from "@site/src/mdx/MarkerRequiredPermissions";
+
+import MarkerScope from "@site/src/mdx/MarkerScope";
+
+import MarkerAddedInVersion from "@site/src/mdx/MarkerAddedInVersion";
+
+import MarkerEventuallyConsistentExtension from "@site/src/mdx/MarkerEventuallyConsistentExtension";
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading as={"h1"} className={"openapi__heading"}>
+  {"Search own authorizations"} <MarkerAddedInVersion version="8.10" />{" "}
+  <MarkerScope scope="physical-tenant" />
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/authentication/me/authorizations/search"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+<MarkerEventuallyConsistentExtension />
+
+Search for the current authenticated principal's own authorization records — including authorizations granted directly to the user or client, as well as those granted via a group, role, or mapping rule the principal belongs to.
+
+<MarkerRequiredPermissions permissions={[]} />
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails parameters={undefined}></ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{
+    content: {
+      "application/json": {
+        schema: {
+          type: "object",
+          allOf: [
+            {
+              type: "object",
+              properties: {
+                page: {
+                  description: "Pagination criteria.",
+                  allOf: [
+                    {
+                      description:
+                        "Pagination criteria. Can use offset-based pagination (from/limit) OR cursor-based pagination (after/before + limit), but not both.",
+                      oneOf: [
+                        {
+                          type: "object",
+                          title: "Limit-based pagination",
+                          properties: {
+                            limit: {
+                              description:
+                                "The maximum number of items to return in one request.",
+                              type: "integer",
+                              format: "int32",
+                              default: 100,
+                              minimum: 0,
+                              maximum: 10000,
+                            },
+                          },
+                        },
+                        {
+                          type: "object",
+                          title: "Offset-based pagination",
+                          properties: {
+                            from: {
+                              description:
+                                "The index of items to start searching from.",
+                              type: "integer",
+                              format: "int32",
+                              minimum: 0,
+                            },
+                            limit: {
+                              description:
+                                "The maximum number of items to return in one request.",
+                              type: "integer",
+                              format: "int32",
+                              default: 100,
+                              minimum: 0,
+                            },
+                          },
+                        },
+                        {
+                          type: "object",
+                          title: "Cursor-based forward pagination",
+                          properties: {
+                            after: {
+                              description:
+                                "Use the `endCursor` value from the previous response to fetch the next page of results.",
+                              allOf: [
+                                {
+                                  description:
+                                    "The end cursor in a search query result set.",
+                                  format: "base64",
+                                  type: "string",
+                                  example: "WzIyNTE3OTk4MTM2ODcxMDJd",
+                                  title: "EndCursor",
+                                },
+                              ],
+                            },
+                            limit: {
+                              description:
+                                "The maximum number of items to return in one request.",
+                              type: "integer",
+                              format: "int32",
+                              default: 100,
+                              minimum: 0,
+                              maximum: 10000,
+                            },
+                          },
+                        },
+                        {
+                          type: "object",
+                          title: "Cursor-based backward pagination",
+                          properties: {
+                            before: {
+                              description:
+                                "Use the `startCursor` value from the previous response to fetch the previous page of results.",
+                              allOf: [
+                                {
+                                  description:
+                                    "The start cursor in a search query result set.",
+                                  format: "base64",
+                                  type: "string",
+                                  example: "WzIyNTE3OTk4MTM2ODcxMDJd",
+                                  title: "StartCursor",
+                                },
+                              ],
+                            },
+                            limit: {
+                              description:
+                                "The maximum number of items to return in one request.",
+                              type: "integer",
+                              format: "int32",
+                              default: 100,
+                              minimum: 0,
+                              maximum: 10000,
+                            },
+                          },
+                        },
+                      ],
+                      title: "SearchQueryPageRequest",
+                    },
+                  ],
+                },
+              },
+              title: "SearchQueryRequest",
+            },
+          ],
+          properties: {
+            sort: {
+              description: "Sort field criteria.",
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  field: {
+                    description: "The field to sort by.",
+                    type: "string",
+                    enum: [
+                      "ownerId",
+                      "ownerType",
+                      "resourceId",
+                      "resourcePropertyName",
+                      "resourceType",
+                    ],
+                  },
+                  order: {
+                    description:
+                      "The order in which to sort the related field.",
+                    type: "string",
+                    enum: ["ASC", "DESC"],
+                    default: "ASC",
+                    title: "SortOrderEnum",
+                  },
+                },
+                required: ["field"],
+                title: "AuthorizationSearchQuerySortRequest",
+              },
+            },
+            filter: {
+              allOf: [
+                {
+                  description: "Authorization search filter.",
+                  type: "object",
+                  properties: {
+                    ownerId: {
+                      description: "The ID of the owner of permissions.",
+                      type: "string",
+                    },
+                    ownerType: {
+                      type: "string",
+                      description: "The type of the owner of permissions.",
+                      enum: [
+                        "USER",
+                        "CLIENT",
+                        "ROLE",
+                        "GROUP",
+                        "MAPPING_RULE",
+                        "UNSPECIFIED",
+                      ],
+                      title: "OwnerTypeEnum",
+                    },
+                    resourceIds: {
+                      description:
+                        "The IDs of the resource to search permissions for.",
+                      type: "array",
+                      items: { type: "string" },
+                    },
+                    resourcePropertyNames: {
+                      description:
+                        "The names of the resource properties to search permissions for.",
+                      type: "array",
+                      items: { type: "string" },
+                    },
+                    resourceType: {
+                      description:
+                        "The type of resource to search permissions for.",
+                      allOf: [
+                        {
+                          description:
+                            "The type of resource to add/remove permissions to/from.",
+                          type: "string",
+                          enum: [
+                            "AUDIT_LOG",
+                            "AUTHORIZATION",
+                            "BACKUP",
+                            "BATCH",
+                            "CLUSTER_VARIABLE",
+                            "COMPONENT",
+                            "DECISION_DEFINITION",
+                            "DECISION_REQUIREMENTS_DEFINITION",
+                            "DOCUMENT",
+                            "EXPORTER",
+                            "EXPRESSION",
+                            "GLOBAL_LISTENER",
+                            "GROUP",
+                            "MAPPING_RULE",
+                            "MESSAGE",
+                            "PROBE",
+                            "PROCESS_DEFINITION",
+                            "RESOURCE",
+                            "ROLE",
+                            "SECRET",
+                            "SYSTEM",
+                            "TENANT",
+                            "USER",
+                            "USER_TASK",
+                          ],
+                          title: "ResourceTypeEnum",
+                        },
+                      ],
+                    },
+                  },
+                  title: "AuthorizationFilter",
+                },
+              ],
+              description: "The authorization search filters.",
+            },
+          },
+          title: "AuthorizationSearchQuery",
+        },
+      },
+    },
+  }}
+></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The authorization search result.",
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            allOf: [
+              {
+                type: "object",
+                required: ["items"],
+                allOf: [
+                  {
+                    type: "object",
+                    required: ["page"],
+                    properties: {
+                      page: {
+                        description:
+                          "Pagination information about the search results.",
+                        type: "object",
+                        required: [
+                          "totalItems",
+                          "hasMoreTotalItems",
+                          "startCursor",
+                          "endCursor",
+                        ],
+                        properties: {
+                          totalItems: {
+                            description: "Total items matching the criteria.",
+                            type: "integer",
+                            format: "int64",
+                          },
+                          hasMoreTotalItems: {
+                            description:
+                              "Indicates whether the `totalItems` value has been capped due to system limits. When true, `totalItems` is a lower bound and the actual number of matching items is greater than the reported value.\n",
+                            type: "boolean",
+                          },
+                          startCursor: {
+                            description:
+                              "The cursor value for getting the previous page of results. Use this in the `before` field of an ensuing request.",
+                            nullable: true,
+                            allOf: [
+                              {
+                                description:
+                                  "The start cursor in a search query result set.",
+                                format: "base64",
+                                type: "string",
+                                example: "WzIyNTE3OTk4MTM2ODcxMDJd",
+                                title: "StartCursor",
+                              },
+                            ],
+                          },
+                          endCursor: {
+                            description:
+                              "The cursor value for getting the next page of results. Use this in the `after` field of an ensuing request.",
+                            nullable: true,
+                            allOf: [
+                              {
+                                description:
+                                  "The end cursor in a search query result set.",
+                                format: "base64",
+                                type: "string",
+                                example: "WzIyNTE3OTk4MTM2ODcxMDJd",
+                                title: "EndCursor",
+                              },
+                            ],
+                          },
+                        },
+                        title: "SearchQueryPageResponse",
+                      },
+                    },
+                    title: "SearchQueryResponse",
+                  },
+                ],
+                properties: {
+                  items: {
+                    description: "The matching authorizations.",
+                    type: "array",
+                    items: {
+                      required: [
+                        "ownerId",
+                        "ownerType",
+                        "resourceType",
+                        "resourceId",
+                        "resourcePropertyName",
+                        "permissionTypes",
+                        "authorizationKey",
+                      ],
+                      type: "object",
+                      properties: {
+                        ownerId: {
+                          description: "The ID of the owner of permissions.",
+                          type: "string",
+                        },
+                        ownerType: {
+                          type: "string",
+                          description: "The type of the owner of permissions.",
+                          enum: [
+                            "USER",
+                            "CLIENT",
+                            "ROLE",
+                            "GROUP",
+                            "MAPPING_RULE",
+                            "UNSPECIFIED",
+                          ],
+                          title: "OwnerTypeEnum",
+                        },
+                        resourceType: {
+                          description:
+                            "The type of resource that the permissions relate to.",
+                          allOf: [
+                            {
+                              description:
+                                "The type of resource to add/remove permissions to/from.",
+                              type: "string",
+                              enum: [
+                                "AUDIT_LOG",
+                                "AUTHORIZATION",
+                                "BACKUP",
+                                "BATCH",
+                                "CLUSTER_VARIABLE",
+                                "COMPONENT",
+                                "DECISION_DEFINITION",
+                                "DECISION_REQUIREMENTS_DEFINITION",
+                                "DOCUMENT",
+                                "EXPORTER",
+                                "EXPRESSION",
+                                "GLOBAL_LISTENER",
+                                "GROUP",
+                                "MAPPING_RULE",
+                                "MESSAGE",
+                                "PROBE",
+                                "PROCESS_DEFINITION",
+                                "RESOURCE",
+                                "ROLE",
+                                "SECRET",
+                                "SYSTEM",
+                                "TENANT",
+                                "USER",
+                                "USER_TASK",
+                              ],
+                              title: "ResourceTypeEnum",
+                            },
+                          ],
+                        },
+                        resourceId: {
+                          description:
+                            "ID of the resource the permission relates to (mutually exclusive with `resourcePropertyName`).",
+                          nullable: true,
+                          type: "string",
+                        },
+                        resourcePropertyName: {
+                          description:
+                            "The name of the resource property the permission relates to (mutually exclusive with `resourceId`).",
+                          nullable: true,
+                          type: "string",
+                        },
+                        permissionTypes: {
+                          description:
+                            "Specifies the types of the permissions.",
+                          type: "array",
+                          items: {
+                            description: "Specifies the type of permissions.",
+                            type: "string",
+                            enum: [
+                              "ACCESS",
+                              "ANSWER",
+                              "CANCEL_PROCESS_INSTANCE",
+                              "CLAIM",
+                              "CLAIM_USER_TASK",
+                              "COMPLETE",
+                              "COMPLETE_USER_TASK",
+                              "CREATE",
+                              "CREATE_BATCH_OPERATION_CANCEL_PROCESS_INSTANCE",
+                              "CREATE_BATCH_OPERATION_DELETE_DECISION_DEFINITION",
+                              "CREATE_BATCH_OPERATION_DELETE_DECISION_INSTANCE",
+                              "CREATE_BATCH_OPERATION_DELETE_PROCESS_DEFINITION",
+                              "CREATE_BATCH_OPERATION_DELETE_PROCESS_INSTANCE",
+                              "CREATE_BATCH_OPERATION_MIGRATE_PROCESS_INSTANCE",
+                              "CREATE_BATCH_OPERATION_MODIFY_PROCESS_INSTANCE",
+                              "CREATE_BATCH_OPERATION_RESOLVE_INCIDENT",
+                              "CREATE_BATCH_OPERATION_SUSPEND_PROCESS_INSTANCE",
+                              "CREATE_BATCH_OPERATION_UPDATE_JOB",
+                              "CREATE_DECISION_INSTANCE",
+                              "CREATE_PROCESS_INSTANCE",
+                              "CREATE_TASK_LISTENER",
+                              "DELETE",
+                              "DELETE_DECISION_INSTANCE",
+                              "DELETE_DRD",
+                              "DELETE_FORM",
+                              "DELETE_PROCESS",
+                              "DELETE_PROCESS_INSTANCE",
+                              "DELETE_RESOURCE",
+                              "DELETE_TASK_LISTENER",
+                              "EVALUATE",
+                              "MODIFY_PROCESS_INSTANCE",
+                              "PAUSE",
+                              "READ",
+                              "READ_DECISION_DEFINITION",
+                              "READ_DECISION_INSTANCE",
+                              "READ_JOB_METRIC",
+                              "READ_PROCESS_DEFINITION",
+                              "READ_PROCESS_INSTANCE",
+                              "READ_USAGE_METRIC",
+                              "READ_USER_TASK",
+                              "READ_TASK_LISTENER",
+                              "RESTORE",
+                              "REVEAL",
+                              "SUSPEND_PROCESS_DEFINITION",
+                              "SUSPEND_PROCESS_INSTANCE",
+                              "UPDATE",
+                              "UPDATE_PROCESS_INSTANCE",
+                              "UPDATE_USER_TASK",
+                              "UPDATE_TASK_LISTENER",
+                            ],
+                            title: "PermissionTypeEnum",
+                          },
+                        },
+                        authorizationKey: {
+                          allOf: [
+                            {
+                              allOf: [
+                                {
+                                  description:
+                                    "Zeebe Engine resource key (Java long serialized as string)",
+                                  type: "string",
+                                  title: "LongKey",
+                                },
+                              ],
+                              description:
+                                "System-generated key for an authorization.",
+                              format: "AuthorizationKey",
+                              example: "2251799813684332",
+                              type: "string",
+                              title: "AuthorizationKey",
+                            },
+                          ],
+                          description: "The key of the authorization.",
+                        },
+                      },
+                      title: "AuthorizationResult",
+                    },
+                  },
+                },
+                title: "AuthorizationSearchResult",
+              },
+            ],
+            required: ["authorizationsEnabled"],
+            properties: {
+              authorizationsEnabled: {
+                description:
+                  "Indicates whether authorization checks are enabled for the physical tenant of the request.",
+                type: "boolean",
+              },
+            },
+            title: "OwnAuthorizationSearchResult",
+          },
+        },
+      },
+    },
+    "400": {
+      description: "The provided data is not valid.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

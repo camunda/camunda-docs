@@ -1,0 +1,791 @@
+---
+id: search-project-catalog-asset-usages
+title: "Search the catalog assets used within a project"
+description: "Returns the catalog assets that are used within the project with the given project key, matching the given"
+sidebar_label: "Search the catalog assets used within a project"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/apis-tools/hub-api-saas/specifications/hub-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Search the catalog assets used within a project"}
+></Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/projects/{projectKey}/catalog/asset-usages/search"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+Returns the catalog assets that are used within the project with the given project key, matching the given
+search criteria.
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  parameters={[
+    {
+      name: "projectKey",
+      in: "path",
+      required: true,
+      description: "The unique key identifying the project.",
+      schema: {
+        description: "System-generated key for a project.",
+        type: "string",
+        format: "ProjectKey",
+        "x-semantic-type": "ProjectKey",
+        example: "28b47b0a-364c-4dbe-9836-41ab371c15b2",
+        title: "ProjectKey",
+      },
+    },
+  ]}
+></ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{
+    required: false,
+    content: {
+      "application/json": {
+        schema: {
+          type: "object",
+          properties: {
+            page: {
+              description:
+                "Pagination criteria. Supports offset-based pagination (from/limit) or a simple limit.",
+              allOf: [
+                {
+                  oneOf: [
+                    {
+                      type: "object",
+                      title: "Limit-based pagination",
+                      properties: {
+                        limit: {
+                          description:
+                            "The maximum number of items to return in one request.",
+                          type: "integer",
+                          format: "int32",
+                          default: 100,
+                          minimum: 1,
+                          maximum: 10000,
+                        },
+                      },
+                    },
+                    {
+                      type: "object",
+                      title: "Offset-based pagination",
+                      required: ["from"],
+                      properties: {
+                        from: {
+                          description:
+                            "The index of items to start searching from.",
+                          type: "integer",
+                          format: "int32",
+                          minimum: 0,
+                        },
+                        limit: {
+                          description:
+                            "The maximum number of items to return in one request.",
+                          type: "integer",
+                          format: "int32",
+                          default: 100,
+                          minimum: 1,
+                          maximum: 10000,
+                        },
+                      },
+                    },
+                  ],
+                  title: "SearchQueryPage",
+                },
+              ],
+            },
+            sort: {
+              description: "Sort field criteria.",
+              type: "array",
+              items: {
+                type: "object",
+                required: ["field"],
+                properties: {
+                  field: {
+                    description: "The field to sort by.",
+                    type: "string",
+                    enum: ["name"],
+                  },
+                  order: {
+                    description: "The sort direction. Defaults to ASC.",
+                    allOf: [
+                      {
+                        description:
+                          "The order in which to sort the related field.",
+                        type: "string",
+                        enum: ["ASC", "DESC"],
+                        default: "ASC",
+                        title: "SortOrderEnum",
+                      },
+                    ],
+                  },
+                },
+                title: "ProjectCatalogAssetUsageSearchQuerySortRequest",
+              },
+            },
+            filter: {
+              description: "The project catalog asset usage search filters.",
+              allOf: [
+                {
+                  type: "object",
+                  description:
+                    "Filter criteria for searching the catalog assets used within a project.",
+                  properties: {
+                    assetKey: {
+                      description: "Filter by asset key.",
+                      "x-semantic-type": "CatalogAssetKey",
+                      allOf: [
+                        {
+                          description:
+                            "String property with basic advanced search capabilities.",
+                          oneOf: [
+                            {
+                              title: "Exact match",
+                              description: "Matches the value exactly.",
+                              type: "string",
+                            },
+                            {
+                              title: "Advanced filter",
+                              description: "Basic advanced string filter.",
+                              type: "object",
+                              properties: {
+                                $eq: {
+                                  description:
+                                    "Checks for equality with the provided value.",
+                                  type: "string",
+                                },
+                                $neq: {
+                                  description:
+                                    "Checks for inequality with the provided value.",
+                                  type: "string",
+                                },
+                                $exists: {
+                                  description:
+                                    "Checks if the current property exists.",
+                                  type: "boolean",
+                                },
+                                $in: {
+                                  description:
+                                    "Checks if the property matches any of the provided values.",
+                                  type: "array",
+                                  items: { type: "string" },
+                                },
+                                $notIn: {
+                                  description:
+                                    "Checks if the property matches none of the provided values.",
+                                  type: "array",
+                                  items: { type: "string" },
+                                },
+                              },
+                            },
+                          ],
+                          title: "BasicStringFilterProperty",
+                        },
+                      ],
+                    },
+                    name: {
+                      description: "Filter by asset name.",
+                      allOf: [
+                        {
+                          description:
+                            "String property with full advanced search capabilities.",
+                          oneOf: [
+                            {
+                              title: "Exact match",
+                              description: "Matches the value exactly.",
+                              type: "string",
+                            },
+                            {
+                              title: "Advanced filter",
+                              description: "Advanced string filter.",
+                              allOf: [
+                                {
+                                  title: "Advanced filter",
+                                  description: "Basic advanced string filter.",
+                                  type: "object",
+                                  properties: {
+                                    $eq: {
+                                      description:
+                                        "Checks for equality with the provided value.",
+                                      type: "string",
+                                    },
+                                    $neq: {
+                                      description:
+                                        "Checks for inequality with the provided value.",
+                                      type: "string",
+                                    },
+                                    $exists: {
+                                      description:
+                                        "Checks if the current property exists.",
+                                      type: "boolean",
+                                    },
+                                    $in: {
+                                      description:
+                                        "Checks if the property matches any of the provided values.",
+                                      type: "array",
+                                      items: { type: "string" },
+                                    },
+                                    $notIn: {
+                                      description:
+                                        "Checks if the property matches none of the provided values.",
+                                      type: "array",
+                                      items: { type: "string" },
+                                    },
+                                  },
+                                },
+                                {
+                                  type: "object",
+                                  properties: {
+                                    $like: {
+                                      description:
+                                        "Checks if the property matches the provided like value.\n\nSupported wildcard characters are:\n\n* `*`: matches zero, one, or multiple characters.\n* `?`: matches one, single character.\n\nWildcard characters can be escaped with backslash, for instance: `\\*`.\n",
+                                      type: "string",
+                                      title: "LikeFilter",
+                                    },
+                                  },
+                                },
+                              ],
+                            },
+                          ],
+                          title: "StringFilterProperty",
+                        },
+                      ],
+                    },
+                    resourceId: {
+                      description:
+                        "Filter by resource ID (= `id` property of the asset's underlying element template).",
+                      allOf: [
+                        {
+                          description:
+                            "String property with full advanced search capabilities.",
+                          oneOf: [
+                            {
+                              title: "Exact match",
+                              description: "Matches the value exactly.",
+                              type: "string",
+                            },
+                            {
+                              title: "Advanced filter",
+                              description: "Advanced string filter.",
+                              allOf: [
+                                {
+                                  title: "Advanced filter",
+                                  description: "Basic advanced string filter.",
+                                  type: "object",
+                                  properties: {
+                                    $eq: {
+                                      description:
+                                        "Checks for equality with the provided value.",
+                                      type: "string",
+                                    },
+                                    $neq: {
+                                      description:
+                                        "Checks for inequality with the provided value.",
+                                      type: "string",
+                                    },
+                                    $exists: {
+                                      description:
+                                        "Checks if the current property exists.",
+                                      type: "boolean",
+                                    },
+                                    $in: {
+                                      description:
+                                        "Checks if the property matches any of the provided values.",
+                                      type: "array",
+                                      items: { type: "string" },
+                                    },
+                                    $notIn: {
+                                      description:
+                                        "Checks if the property matches none of the provided values.",
+                                      type: "array",
+                                      items: { type: "string" },
+                                    },
+                                  },
+                                },
+                                {
+                                  type: "object",
+                                  properties: {
+                                    $like: {
+                                      description:
+                                        "Checks if the property matches the provided like value.\n\nSupported wildcard characters are:\n\n* `*`: matches zero, one, or multiple characters.\n* `?`: matches one, single character.\n\nWildcard characters can be escaped with backslash, for instance: `\\*`.\n",
+                                      type: "string",
+                                      title: "LikeFilter",
+                                    },
+                                  },
+                                },
+                              ],
+                            },
+                          ],
+                          title: "StringFilterProperty",
+                        },
+                      ],
+                    },
+                    status: {
+                      description:
+                        "Filter by per-asset usage status. Supported values: `UP_TO_DATE`, `UPDATE_AVAILABLE`, `DEPRECATED` (see the description of the `status` response field for their meaning).\n",
+                      allOf: [
+                        {
+                          description:
+                            "String property with basic advanced search capabilities.",
+                          oneOf: [
+                            {
+                              title: "Exact match",
+                              description: "Matches the value exactly.",
+                              type: "string",
+                            },
+                            {
+                              title: "Advanced filter",
+                              description: "Basic advanced string filter.",
+                              type: "object",
+                              properties: {
+                                $eq: {
+                                  description:
+                                    "Checks for equality with the provided value.",
+                                  type: "string",
+                                },
+                                $neq: {
+                                  description:
+                                    "Checks for inequality with the provided value.",
+                                  type: "string",
+                                },
+                                $exists: {
+                                  description:
+                                    "Checks if the current property exists.",
+                                  type: "boolean",
+                                },
+                                $in: {
+                                  description:
+                                    "Checks if the property matches any of the provided values.",
+                                  type: "array",
+                                  items: { type: "string" },
+                                },
+                                $notIn: {
+                                  description:
+                                    "Checks if the property matches none of the provided values.",
+                                  type: "array",
+                                  items: { type: "string" },
+                                },
+                              },
+                            },
+                          ],
+                          title: "BasicStringFilterProperty",
+                        },
+                      ],
+                    },
+                  },
+                  title: "ProjectCatalogAssetUsageFilter",
+                },
+              ],
+            },
+          },
+          title: "ProjectCatalogAssetUsageSearchQuery",
+        },
+      },
+    },
+  }}
+></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The search completed successfully.",
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["items", "page"],
+            properties: {
+              items: {
+                description:
+                  "The matching catalog assets used within the project.",
+                type: "array",
+                items: {
+                  type: "object",
+                  required: [
+                    "assetKey",
+                    "resourceId",
+                    "name",
+                    "status",
+                    "usedVersions",
+                  ],
+                  properties: {
+                    assetKey: {
+                      description: "The unique key identifying this asset.",
+                      allOf: [
+                        {
+                          description:
+                            "System-generated key for a catalog asset.",
+                          type: "string",
+                          format: "CatalogAssetKey",
+                          "x-semantic-type": "CatalogAssetKey",
+                          example: "1e8f0c3a-5b6d-4f2e-9c1a-2d3e4f5a6b7c",
+                          title: "CatalogAssetKey",
+                        },
+                      ],
+                    },
+                    resourceId: {
+                      description:
+                        "The user-provided identifier of the asset (= `id` property of the asset's underlying element template).",
+                      type: "string",
+                    },
+                    name: {
+                      description: "The name of the asset.",
+                      type: "string",
+                    },
+                    status: {
+                      description:
+                        "The asset's usage status within the project:\n\n* `UP_TO_DATE`: The asset is active (= neither unpublished nor deprecated), and only its current latest version is used in the project.\n* `UPDATE_AVAILABLE`: The asset is active, but at least one usage in the project is on an older version or does not reference a version.\n* `DEPRECATED`: The asset is unpublished, or its latest version is deprecated, but it is still used in the project. Takes priority over `UPDATE_AVAILABLE` (if an older, non-deprecated version is used).\n",
+                      type: "string",
+                      enum: ["UP_TO_DATE", "UPDATE_AVAILABLE", "DEPRECATED"],
+                    },
+                    usedVersions: {
+                      description:
+                        "The distinct version numbers of the asset that are in use within the project, in ascending order. Usages that do not reference a version are not listed, so the list can be empty.",
+                      type: "array",
+                      items: { type: "integer", format: "int64" },
+                    },
+                  },
+                  title: "ProjectCatalogAssetUsageResult",
+                },
+              },
+              page: {
+                description: "Pagination information about the search results.",
+                type: "object",
+                required: ["totalItems", "hasMoreTotalItems"],
+                properties: {
+                  totalItems: {
+                    description: "Total items matching the criteria.",
+                    type: "integer",
+                    format: "int64",
+                  },
+                  hasMoreTotalItems: {
+                    description:
+                      "Indicates whether the `totalItems` value has been capped due to system limits.\nWhen true, `totalItems` is a lower bound and the actual number of matching\nitems is greater than the reported value.\n",
+                    type: "boolean",
+                  },
+                },
+                title: "SearchQueryPageResponse",
+              },
+            },
+            title: "ProjectCatalogAssetUsageSearchQueryResult",
+          },
+        },
+      },
+    },
+    "400": {
+      description: "The provided data is not valid.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          example: {
+            type: "about:blank",
+            title: "Bad Request",
+            status: 400,
+            detail:
+              "Validation failed for request body: 'name' must not be blank.",
+            instance: "/api/v2/files",
+          },
+        },
+      },
+    },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          example: {
+            type: "about:blank",
+            title: "Unauthorized",
+            status: 401,
+            detail:
+              "The supplied authentication is not authorized to access this resource.",
+            instance: "/api/v2/files",
+          },
+        },
+      },
+    },
+    "403": {
+      description: "Forbidden. The request is not allowed.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          example: {
+            type: "about:blank",
+            title: "Forbidden",
+            status: 403,
+            detail:
+              "Operation not allowed. Ensure your API credentials have the required permissions.",
+            instance: "/api/v2/files/1eadb755-662f-43bd-81d1-cf36f39a0a03",
+          },
+        },
+      },
+    },
+    "404": {
+      description: "The requested resource was not found.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          example: {
+            type: "about:blank",
+            title: "Not Found",
+            status: 404,
+            detail: "The requested resource was not found.",
+            instance: "/api/v2/files/1eadb755-662f-43bd-81d1-cf36f39a0a03",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          example: {
+            type: "about:blank",
+            title: "Internal Server Error",
+            status: 500,
+            detail:
+              "An unexpected error occurred while processing your request. Please try again later.",
+            instance: "/api/v2/files",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

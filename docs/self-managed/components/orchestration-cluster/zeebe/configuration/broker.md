@@ -8,7 +8,7 @@ description: "Let's analyze how to configure the Zeebe Broker"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-A complete broker configuration template is available in the [Zeebe repo](https://github.com/camunda/camunda/blob/main/dist/src/main/config/broker.yaml.template).
+A complete list of broker configuration properties and their defaults is available in the [Zeebe repo](https://github.com/camunda/camunda/blob/main/dist/src/main/config/defaults.yaml).
 
 ## Conventions
 
@@ -77,7 +77,7 @@ Allows you to configure the SSL security for the REST server.
 
 ```yaml
 server:
-  host: 0.0.0.0
+  address: 0.0.0.0
   port: 8080
   compression:
     enabled: true
@@ -114,7 +114,7 @@ The `management.server` configuration allows you to configure the management ser
 
 ```yaml
 management.server:
-  host: 0.0.0.0
+  address: 0.0.0.0
   port: 9600
   base-path: /
 ```
@@ -327,6 +327,49 @@ camunda:
           replication: 1GB
 ```
 
+### camunda.data.primary-storage.rocks-db
+
+| Field                            | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Example Value |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| memory-allocation-strategy       | Configures how RocksDB memory is allocated. With `PARTITION`, the total memory allocated to RocksDB is the number of partitions times `memory-limit`. With `BROKER`, the total memory equals `memory-limit`. With `FRACTION`, RocksDB is allocated a percentage of total system memory, configured using `memory-fraction`. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_MEMORYALLOCATIONSTRATEGY`. | FRACTION      |
+| memory-limit                     | The memory limit for RocksDB, which is used by Zeebe's state management. Only applies when `memory-allocation-strategy` is `BROKER` (total limit for the broker) or `PARTITION` (limit per partition). It is ignored with `FRACTION`. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_MEMORYLIMIT`.                                                                                                    | 512MB         |
+| memory-fraction                  | The fraction of total system memory to allocate to RocksDB when `memory-allocation-strategy` is `FRACTION`. The value must be between 0 and 1 (exclusive). For example, `0.1` allocates 10% of total system memory. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_MEMORYFRACTION`.                                                                                                                   | 0.1           |
+| memory-minimum                   | The minimum memory to allocate to RocksDB when `memory-allocation-strategy` is `FRACTION`. If `memory-fraction` of total system memory is less than this value, this value is allocated instead. `0` disables the minimum. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_MEMORYMINIMUM`.                                                                                                             | 0             |
+| max-memory-fraction              | The maximum fraction of total system memory RocksDB can use, as a safety cap on top of the memory configured by `memory-allocation-strategy`. The value must be greater than 0 and at most 1, or `-1` to disable the check. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_MAXMEMORYFRACTION`.                                                                                                        | -1            |
+| max-open-files                   | The number of files RocksDB keeps open. `-1` means unlimited. Configure this if the maximum number of open files is limited on your system, or if your RocksDB state has thousands of files. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_MAXOPENFILES`.                                                                                                                                            | -1            |
+| max-write-buffer-number          | The maximum number of write buffers (memtables) RocksDB keeps in memory. About two thirds of the memory allocated to RocksDB is shared equally by the write buffers, so a higher value means less memory per buffer and more frequent, smaller flushes. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_MAXWRITEBUFFERNUMBER`.                                                                         | 6             |
+| min-write-buffer-number-to-merge | The number of full write buffers required before they are merged and flushed to disk. A higher value means less frequent but larger flushes. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_MINWRITEBUFFERNUMBERTOMERGE`.                                                                                                                                                                             | 3             |
+| io-rate-bytes-per-second         | A rate limit for RocksDB write I/O. A value less than or equal to `0` disables the limit. A limit can help avoid write spikes consuming all available IOPS, leading to more predictable read rates. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_IORATEBYTESPERSECOND`.                                                                                                                             | 0             |
+| wal-disabled                     | Disables the RocksDB write-ahead log. Zeebe only recovers from point-in-time snapshots, so disabling the write-ahead log can improve performance. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_WALDISABLED`.                                                                                                                                                                                        | true          |
+| sst-partitioning-enabled         | Partitions RocksDB SST files by virtual column families, which improves compaction and reduces write amplification on larger states. This increases the number of files in the runtime and snapshots. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_SSTPARTITIONINGENABLED`.                                                                                                                         | true          |
+| statistics-enabled               | Enables RocksDB statistics, which are written to the RocksDB log file. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_STATISTICSENABLED`.                                                                                                                                                                                                                                                             | false         |
+| access-metrics                   | Configures which RocksDB column family access metrics are exposed. Valid values are `none` and `fine`. `fine` exposes read, write, delete, and iteration latency metrics per partition and column family. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_ROCKSDB_ACCESSMETRICS`.                                                                                                                              | none          |
+| column-family-options            | Custom RocksDB column family options that override Zeebe's defaults. This setting requires in-depth knowledge of RocksDB. Property names and values are derived from RocksDB's `cf_options.h` and `options_helper.cc`.                                                                                                                                                                                                                                         |               |
+
+#### YAML snippet
+
+```yaml
+camunda:
+  data:
+    primary-storage:
+      rocks-db:
+        memory-allocation-strategy: FRACTION
+        memory-limit: 512MB
+        memory-fraction: 0.1
+        memory-minimum: 0
+        max-memory-fraction: -1
+        max-open-files: -1
+        max-write-buffer-number: 6
+        min-write-buffer-number-to-merge: 3
+        io-rate-bytes-per-second: 0
+        wal-disabled: true
+        sst-partitioning-enabled: true
+        statistics-enabled: false
+        access-metrics: none
+        column-family-options:
+          compaction_pri: kOldestSmallestSeqFirst
+```
+
 ### camunda.data.primary-storage.backup
 
 Configure backup store.
@@ -393,20 +436,20 @@ More compression algorithms are available; check [commons-compress](https://comm
 
 :::
 
-| Field                          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Example Value |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| bucket-name                    | Name of the bucket where the backup will be stored. The bucket must already be created. The bucket must not be shared with other Zeebe clusters. `bucket-name` must not be empty. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_BUCKETNAME`.                                                                                                                                                                                                                                              |               |
-| endpoint                       | Configure URL endpoint for the store. If no endpoint is provided, it is determined based on the configured region. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_ENDPOINT`.                                                                                                                                                                                                                                                                                                               |               |
-| region                         | Configure region. If no region is provided, it is determined as documented by your S3-compatible storage provider. If you use Amazon S3, it is determined as [documented](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/region-selection.html#automatically-determine-the-aws-region-from-the-environment). This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_REGION`.                                                                                                      |               |
-| access-key                     | Configure access credentials. If either `access-key` or `secret-key` is not provided, it is determined as [documented](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html#credentials-chain), not based on your S3-compatible storage provider. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_ACCESSKEY`.                                                                                                                                                   |               |
-| secret-key                     | This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_SECRETKEY`.                                                                                                                                                                                                                                                                                                                                                                                                                                 |               |
-| api-call-timeout               | Configure a maximum duration for all S3 client API calls. Lower values ensure that failed or slow API calls do not block other backups, but may increase the risk that backups cannot be stored if uploading parts of the backup takes longer than the configured timeout. Amazon S3 users can refer [here](https://github.com/aws/aws-sdk-java-v2/blob/master/docs/BestPractices.md#utilize-timeout-configurations). This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_APICALLTIMEOUT`.      | PT180S        |
-| force-path-style-access        | When enabled, forces the S3 client to use path-style access. By default, the client automatically chooses between path-style and virtual-hosted-style. Enable this only if the S3-compatible storage cannot support virtual-hosted-style. Refer to your S3-compatible storage provider or the [Amazon S3 docs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-bucket-intro.html) for more information. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_FORCEPATHSTYLEACCESS`. | false         |
-| compression                    | When set to an algorithm such as `zstd`, enables compression of backup contents. When not set or set to `none`, backup content is not compressed. Enabling compression reduces the required storage space for backups in S3 but also increases CPU and disk utilization while taking a backup. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_COMPRESSION`.                                                                                                                                | none          |
-| base-path                      | When set, all objects in the bucket use this prefix. Must be non-empty and not start or end with `/`. Useful for using the same bucket for multiple Zeebe clusters. In this case, `base-path` must be unique. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_BASEPATH`.                                                                                                                                                                                                                    |               |
-| max-concurrent-connections     | Maximum number of connections allowed in a connection pool. This is used to restrict the maximum number of concurrent uploads to avoid connection timeouts when uploading backups with large or many files. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_MAXCONCURRENTCONNECTIONS`.                                                                                                                                                                                                      |               |
-| connection-acquisition-timeout | Timeout for acquiring an already-established connection from a connection pool to a remote service. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_CONNECTIONACQUISITIONTIMEOUT`.                                                                                                                                                                                                                                                                                                          |               |
-| support-legacy-md5             | Enables the AWS-provided `LegacyMd5Plugin` to extend backwards compatibility of the client. Useful when using an S3-compatible object storage as your backup store that is not up to date with the latest AWS SDK guidelines. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_SUPPORTLEGACYMD5`.                                                                                                                                                                                            | false         |
+| Field                          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Example Value |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| bucket-name                    | Name of the bucket where the backup will be stored. The bucket must already be created. The bucket must not be shared with other Zeebe clusters. `bucket-name` must not be empty. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_BUCKETNAME`.                                                                                                                                                                                                                                                                     |               |
+| endpoint                       | Configure URL endpoint for the store. If no endpoint is provided, it is determined based on the configured region. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_ENDPOINT`.                                                                                                                                                                                                                                                                                                                                      |               |
+| region                         | Configure region. If no region is provided, it is determined as documented by your S3-compatible storage provider. If you use Amazon S3, it is determined as [documented](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/region-selection.html#automatically-determine-the-aws-region-from-the-environment). This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_REGION`.                                                                                                                             |               |
+| access-key                     | Configure access credentials. If either `access-key` or `secret-key` is not provided, it is determined as [documented](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html#credentials-chain), not based on your S3-compatible storage provider. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_ACCESSKEY`.                                                                                                                                                                          |               |
+| secret-key                     | This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_SECRETKEY`.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |               |
+| api-call-timeout               | Configure a maximum duration for all S3 client API calls. Lower values ensure that failed or slow API calls do not block other backups, but may increase the risk that backups cannot be stored if uploading parts of the backup takes longer than the configured timeout. Amazon S3 users can refer [here](https://github.com/aws/aws-sdk-java-v2/blob/master/docs/BestPractices.md#utilize-timeout-configurations). This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_APICALLTIMEOUT`.                             | PT180S        |
+| force-path-style-access        | When enabled, forces the S3 client to use path-style access. By default, the client automatically chooses between path-style and virtual-hosted-style. Enable this only if the S3-compatible storage cannot support virtual-hosted-style. Refer to your S3-compatible storage provider or the [Amazon S3 docs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-bucket-intro.html) for more information. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_FORCEPATHSTYLEACCESS`.                        | false         |
+| compression                    | When set to an algorithm such as `zstd`, enables compression of backup contents. When not set or set to `none`, backup content is not compressed. Enabling compression reduces the required storage space for backups in S3 but also increases CPU and disk utilization while taking a backup. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_COMPRESSION`.                                                                                                                                                       | none          |
+| base-path                      | When set, all objects in the bucket use this prefix. Must be non-empty and not start or end with `/`. Useful for using the same bucket for multiple Zeebe clusters. In this case, `base-path` must be unique. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_BASEPATH`.                                                                                                                                                                                                                                           |               |
+| max-concurrent-connections     | Maximum number of connections allowed in a connection pool. This is used to restrict the maximum number of concurrent uploads to avoid connection timeouts when uploading backups with large or many files. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_MAXCONCURRENTCONNECTIONS`.                                                                                                                                                                                                                             |               |
+| connection-acquisition-timeout | Timeout for acquiring an already-established connection from a connection pool to a remote service. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_CONNECTIONACQUISITIONTIMEOUT`.                                                                                                                                                                                                                                                                                                                                 |               |
+| support-legacy-md5             | Enables the AWS-provided `LegacyMd5Plugin` to extend backwards compatibility of the client. Useful when using an S3-compatible object storage as your backup store that is not up to date with the latest AWS SDK guidelines. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_SUPPORTLEGACYMD5`.                                                                                                                                                                                                                   | false         |
 | ssec-key                       | Base64-encoded 32-byte (AES-256) key enabling [server-side encryption with customer-provided keys (SSE-C)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerSideEncryptionCustomerKeys.html). When set, the key is attached to every backup object write and read; leave unset to disable SSE-C. The same key must be configured on the brokers and on the restore application, as S3 does not store it and cannot return objects without it. This setting can also be overridden using the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_SSECKEY`. |               |
 
 #### YAML snippet
@@ -985,27 +1028,40 @@ security:
 
 ### Camunda Hub ping configuration
 
-This feature enables components like the Zeebe Broker, Tasklist, Operate, and Zeebe Gateway to ping Camunda Hub with license information. For this feature to work, you must enable [dynamic cluster configuration](/self-managed/components/hub/configuration/properties.md#dynamic-cluster-management), which exposes the create cluster API endpoint.
+This feature enables components like the Zeebe Broker, Tasklist, Operate, and Zeebe Gateway to ping Camunda Hub with license information. For this feature to work, you must enable [dynamic cluster management](/self-managed/components/hub/configuration/properties.md#dynamic-cluster-management), which exposes the `POST /clusters` API endpoint.
 
-#### camunda.console.ping
+#### camunda.hub.ping
 
-| Field                        | Description                                                                                                                                                                                 | Example value                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `enabled`                    | Enables or disables the ping to console feature. Disabled by default. This setting can also be overridden using the environment variable `CAMUNDA_CONSOLE_PING_ENABLED`                     | `true`                                     |
-| `endpoint`                   | Create cluster API endpoint where pings should be sent. This setting can also be overridden using the environment variable `CAMUNDA_CONSOLE_PING_ENDPOINT`.                                 | `https://hub.endpoint.com/api/v1/clusters` |
-| `clusterName`                | Cluster name sent with telemetry. This setting can also be overridden using the environment variable `CAMUNDA_CONSOLE_PING_CLUSTERNAME`.                                                    | `test_cluster_name`                        |
-| `pingPeriod`                 | Frequency of pings (for example, `1s`, `1h`, `1d`). This setting can also be overridden using the environment variable `CAMUNDA_CONSOLE_PING_PINGPERIOD`.                                   | `1h`                                       |
-| `properties`                 | Additional properties to include in the ping payload (as key-value pairs). This setting can also be overridden using the environment variable `CAMUNDA_CONSOLE_PING_PROPERTIES`.            | `testProperty: 123`                        |
-| `retry.maxRetries`           | Maximum number of retry attempts after a failed ping. Uses exponential backoff. This setting can also be overridden using the environment variable `CAMUNDA_CONSOLE_PING_RETRY_MAXRETRIES`. | `1`                                        |
-| `retry.minRetryDelay`        | Minimum delay between retries. This setting can also be overridden using the environment variable `CAMUNDA_CONSOLE_PING_RETRY_MINRETRYDELAY`.                                               | `1s`                                       |
-| `retry.maxRetryDelay`        | Maximum delay between retries. This setting can also be overridden using the environment variable `CAMUNDA_CONSOLE_PING_RETRY_MAXRETRYDELAY`.                                               | `10s`                                      |
-| `retry.retryDelayMultiplier` | Multiplier applied to delay between retries. This setting can also be overridden using the environment variable `CAMUNDA_CONSOLE_PING_RETRY_RETRYDELAYMULTIPLIER`.                          | `2`                                        |
+| Field                        | Description                                                                                                                                                                             | Example value                              |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `enabled`                    | Enables or disables the ping to Hub feature. Disabled by default. This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_ENABLED`.                        | `true`                                     |
+| `endpoint`                   | The `POST /clusters` API endpoint where pings are sent. This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_ENDPOINT`.                                 | `https://hub.endpoint.com/api/v1/clusters` |
+| `clusterName`                | Cluster name sent with telemetry. This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_CLUSTERNAME`.                                                    | `test_cluster_name`                        |
+| `pingPeriod`                 | Frequency of pings (for example, `1s`, `1h`, `1d`). This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_PINGPERIOD`.                                   | `1h`                                       |
+| `properties`                 | Additional properties to include in the ping payload (as key-value pairs). This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_PROPERTIES`.            | `testProperty: 123`                        |
+| `retry.maxRetries`           | Maximum number of retry attempts after a failed ping. Uses exponential backoff. This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_RETRY_MAXRETRIES`. | `1`                                        |
+| `retry.minRetryDelay`        | Minimum delay between retries. This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_RETRY_MINRETRYDELAY`.                                               | `1s`                                       |
+| `retry.maxRetryDelay`        | Maximum delay between retries. This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_RETRY_MAXRETRYDELAY`.                                               | `10s`                                      |
+| `retry.retryDelayMultiplier` | Multiplier applied to delay between retries. This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_RETRY_RETRYDELAYMULTIPLIER`.                          | `2`                                        |
+
+#### camunda.hub.ping.credentials
+
+The `POST /clusters` endpoint requires an OAuth 2.0 M2M (machine-to-machine) token. Configure credentials so the cluster can authenticate with Camunda Hub when sending pings.
+
+The client must be granted the `create:*` and `update:*` permissions on the `web-modeler-public-api` application in [Management Identity](/self-managed/components/management-identity/access-management/access-management-overview.md#permissions).
+
+| Field                    | Description                                                                                                                                                                                                                                                                                                                                             | Example value                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `tokenEndpoint`          | The OAuth 2.0 token endpoint used to request an access token. This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_CREDENTIALS_TOKENENDPOINT`.                                                                                                                                                                          | `https://keycloak.example.com/realms/camunda/protocol/openid-connect/token` |
+| `clientId`               | The client ID of the M2M application registered in your identity provider. This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_CREDENTIALS_CLIENTID`.                                                                                                                                                                  | `zeebe-ping-client`                                                         |
+| `clientSecret`           | The client secret for the M2M application. This setting can also be overridden using the environment variable `CAMUNDA_HUB_PING_CREDENTIALS_CLIENTSECRET`.                                                                                                                                                                                              | `***`                                                                       |
+| `tokenRequestParameters` | Additional parameters sent in the token request, for example `audience` or `scope`, as key-value pairs. Some identity providers require them. You can't override `grant_type`, `client_id`, or `client_secret`. This setting can also be overridden using environment variables such as `CAMUNDA_HUB_PING_CREDENTIALS_TOKENREQUESTPARAMETERS_AUDIENCE`. | `audience: https://hub.example.com/api`                                     |
 
 ##### YAML snippet
 
 ```yaml
 camunda:
-  console:
+  hub:
     ping:
       enabled: true
       endpoint: https://hub.endpoint.com/api/v1/clusters
@@ -1018,6 +1074,12 @@ camunda:
         minRetryDelay: 1s
         maxRetryDelay: 10s
         retryDelayMultiplier: 2
+      credentials:
+        tokenEndpoint: https://keycloak.example.com/realms/camunda/protocol/openid-connect/token
+        clientId: zeebe-ping-client
+        clientSecret: "***"
+        tokenRequestParameters:
+          audience: https://hub.example.com/api
 ```
 
 ### Continuous backups configuration
@@ -1026,15 +1088,15 @@ Configuration options for primary storage continuous backups.
 
 #### camunda.data.primary-storage.backup
 
-| Field                        | Description                                                                                                                                            | Example value    |
-| :--------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------- |
-| `continuous`                 | Enables or disables the continuous backups feature.                                                                                                    | `true`           |
-| `required`                   | Forces the continuous backups feature to be properly configured during broker startup.                                                                 | `true`           |
-| `schedule`                   | The interval at which a primary storage backup is taken. Can be a CRON expression, an ISO-8601 duration, or `none`.                                    | `PT12H`          |
-| `checkpoint-interval`        | The interval at which checkpoints are ingested into the log stream. Uses an ISO-8601 duration.                                                         | `PT5M`           |
-| `offset`                     | Optional offset for the generated backup identifiers.                                                                                                  | `20260215115715` |
-| `retention.window`           | The active window of backups available for restore in the configured backup store. Uses an ISO-8601 duration.                                          | `P1W`            |
-| `retention.cleanup-schedule` | The interval at which the retention mechanism checks for backups outside the active window. Can be a CRON expression, an ISO-8601 duration, or `none`. | `PT1H`           |
+| Field                        | Description                                                                                                                                                           | Example value    |
+| :--------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------- |
+| `continuous`                 | Enables or disables the continuous backups feature.                                                                                                                   | `true`           |
+| `required`                   | Forces the continuous backups feature to be properly configured during broker startup.                                                                                | `true`           |
+| `schedule`                   | The interval at which a primary storage backup is taken. Can be a CRON expression, an ISO-8601 duration, or `none`.                                                   | `PT12H`          |
+| `checkpoint-interval`        | The interval at which checkpoints are ingested into the log stream. Uses an ISO-8601 duration.                                                                        | `PT5M`           |
+| `offset`                     | Optional offset for the generated backup identifiers.                                                                                                                 | `20260215115715` |
+| `retention.window`           | The active window of backups available for restore in the configured backup store. Uses an ISO-8601 duration. Week notation (`W`) is not supported, use days instead. | `P7D`            |
+| `retention.cleanup-schedule` | The interval at which the retention mechanism checks for backups outside the active window. Can be a CRON expression, an ISO-8601 duration, or `none`.                | `PT1H`           |
 
 <Tabs>
   <TabItem value="application.yaml" label="Application properties">
@@ -1050,7 +1112,7 @@ camunda:
         checkpoint-interval: "PT1M"
         offset: 20260215115715
         retention:
-          window: "P1W"
+          window: "P7D"
           cleanup-schedule: "PT1H"
 ```
 
@@ -1064,7 +1126,7 @@ CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_CONTINUOUS=true
 CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_SCHEDULE="PT10M"
 CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_CHECKPOINTINTERVAL="PT1M"
 CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_OFFSET=20260215115715
-CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_RETENTION_WINDOW="P1W"
+CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_RETENTION_WINDOW="P7D"
 CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_RETENTION_CLEANUPSCHEDULE="PT1H"
 ```
 

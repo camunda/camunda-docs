@@ -40,11 +40,11 @@ The following images must be available in your air-gapped environment:
 
 **Optional components:**
 
-- [Web Modeler images](/self-managed/deployment/docker/docker.md#component-images):
+- [Web Modeler images](/self-managed/deployment/docker/docker.md#docker-images-and-configuration-references):
   - [camunda/web-modeler-restapi](https://hub.docker.com/r/camunda/web-modeler-restapi)
   - [camunda/web-modeler-websockets](https://hub.docker.com/r/camunda/web-modeler-websockets)
-- [Console images](/self-managed/deployment/docker/docker.md#component-images):
-  - `console/console-sm`
+- [Console images](/self-managed/deployment/docker/docker.md#docker-images-and-configuration-references):
+  - [camunda/console](https://hub.docker.com/r/camunda/console)
 
 **Infrastructure images:**
 
@@ -59,7 +59,7 @@ Choose one of the following image options:
 #### Option A: Open-source Bitnami images (community default)
 
 - [bitnamilegacy/postgresql](https://hub.docker.com/r/bitnamilegacy/postgresql)
-- [camunda/keycloak](https://hub.docker.com/r/camunda/keycloak) (tag: `bitnami-*`)
+- [camunda/keycloak](https://hub.docker.com/r/camunda/keycloak) (tag: `bitnami-*`, no longer rebuilt)
 - [bitnamilegacy/os-shell](https://hub.docker.com/r/bitnamilegacy/os-shell/)
 - [bitnamilegacy/elasticsearch](https://hub.docker.com/r/bitnamilegacy/elasticsearch/)
 
@@ -92,7 +92,7 @@ Camunda provides custom [Keycloak images](https://github.com/camunda/keycloak) t
 For backward compatibility, both variants are also available without the prefix in their respective registries.
 
 :::note
-The open-source variant is based on the `bitnamilegacy` repository and receives no further updates from Bitnami. For production environments, use the enterprise variant or a managed Keycloak service.
+The open-source variant is based on the `bitnamilegacy` repository. Camunda no longer builds this variant. The published `bitnami-*` and non-prefixed tags, including the chart default `26.3.3`, get no more updates, including security fixes. For production environments, use the enterprise variant or a managed Keycloak service.
 :::
 
 :::tip About the original Bitnami Keycloak images
@@ -199,7 +199,7 @@ camunda-platform
 
 - Keycloak depends on Camunda Identity, and PostgreSQL depends on Keycloak.
 - PostgreSQL is also a dependency for Web Modeler.
-  - This dependency is optional: you can install PostgreSQL with Helm or use an existing [external database](/self-managed/deployment/helm/install/quick-install.md#optional-configure-external-database).
+  - This dependency is optional: you can install PostgreSQL with Helm or use an existing [external database](/self-managed/deployment/helm/configure/database/using-existing-postgres.md).
 - Elasticsearch is a dependency for the Orchestration Cluster and Optimize.
 - Connectors can run stand-alone, but if you use inbound capabilities, Operate becomes a dependency.
 

@@ -26,15 +26,16 @@ Red Hat OpenShift, a Kubernetes distribution maintained by [Red Hat](https://www
 
 Deploying Camunda 8 on Red Hat OpenShift is supported using Helm, given the appropriate configurations.
 
-However, it's important to note that the [Security Context Constraints (SCCs)](#security-context-constraints-sccs) and [Routes](./redhat-openshift.md?current-ingress=openshift-routes#using-openshift-routes) configurations might require slight deviations from the guidelines provided in the [general Helm deployment guide](/self-managed/deployment/helm/install/quick-install.md).
+However, it's important to note that the [Security Context Constraints (SCCs)](#security-context-constraints-sccs) and [Routes](./redhat-openshift.md?current-ingress=openshift-routes#configuring-the-ingress) configurations might require slight deviations from the guidelines provided in the [general Helm deployment guide](/self-managed/deployment/helm/install/quick-install.md).
 
 Additional information and a high-level overview of Kubernetes as the upstream project is available on our [Kubernetes deployment reference](/self-managed/reference-architecture/kubernetes.md).
 
 ## Requirements
 
-- [Helm](https://helm.sh/docs/intro/install/)
+- [Helm CLI v4](https://helm.sh/docs/intro/install/) (recommended; see [supported versions](/reference/supported-environments.md#clients)).
 - [kubectl](https://kubernetes.io/docs/tasks/tools/#kubectl) to interact with the cluster.
 - [jq](https://jqlang.github.io/jq/download/) to interact with some variables.
+- [yq](https://github.com/mikefarah/yq/#install) to edit your `values.yml` file.
 - [GNU envsubst](https://www.man7.org/linux/man-pages/man1/envsubst.1.html) to generate manifests.
 - [oc (version supported by your OpenShift)](https://docs.openshift.com/container-platform/4.17/cli_reference/openshift_cli/getting-started-cli.html) to interact with OpenShift.
 - A namespace to host Camunda.
@@ -49,13 +50,13 @@ For the tool versions used, check the [.tool-versions](https://github.com/camund
 This section installs Camunda 8 following the architecture described in the [reference architecture](/self-managed/reference-architecture/reference-architecture.md). The architecture includes the following core components:
 
 - **Orchestration Cluster**: Core process execution engine (Zeebe, Operate, Tasklist, and Admin)
-- **Web Modeler and Console**: Management and design tools (Web Modeler, Console, and Management Identity)
+- **Management plane**: Design and management tools (Camunda Hub and Management Identity)
 
 Infrastructure components are deployed using **official Kubernetes operators** as described in [Deploy infrastructure with Kubernetes operators](/self-managed/deployment/helm/configure/operator-based-infrastructure.md):
 
 - **[Elasticsearch with ECK](#deploy-elasticsearch)**: Document-store example path used in this guide for secondary storage
 - **[PostgreSQL with CloudNativePG](#deploy-postgresql)**: Deployed via [CloudNativePG](https://cloudnative-pg.io/) for Identity and Camunda Hub databases
-- **[Keycloak](#deploy-keycloak) (optional)**: Deployed via the [Keycloak Operator](https://www.keycloak.org/operator/installation) as an identity provider for Single Sign-On (SSO)
+- **[Keycloak](#deploy-keycloak) (optional)**: Deployed via the [Keycloak Operator](https://www.keycloak.org/operator/installation) as an identity provider for single sign-on (SSO)
 
 For OpenShift deployments, the following OpenShift-specific configurations are also included:
 
@@ -205,12 +206,11 @@ This will add the necessary annotation to [enable HTTP/2 for Ingress in your Ope
 
 </details>
 
-<details>
-   <summary>ROSA HCP — additional steps for ALPN h2</summary>
+#### Enable ALPN h2 on ROSA HCP
 
 These steps are required only on **Red Hat OpenShift Service on AWS – Hosted Control Planes (ROSA HCP)** managed clusters. Self-managed OpenShift clusters where the cluster-wide `ingress.operator.openshift.io/default-enable-http2=true` annotation is honored do **not** need this workaround.
 
-On ROSA HCP, the `ingress-config-validation.managed.openshift.io` admission webhook denies the cluster-wide annotation, and the per-`IngressController` annotation alone does not make HAProxy advertise ALPN `h2` on the default certificate path. As a result, gRPC clients (Zeebe) fail with `No ALPN negotiated`.
+On ROSA HCP, the `ingress-config-validation.managed.openshift.io` admission webhook denies the cluster-wide annotation, and the per-`IngressController` annotation alone does not make HAProxy advertise ALPN `h2` on the default certificate path. As a result, gRPC clients fail to connect to the Zeebe Gateway, with `zbctl` reporting `credentials: cannot check peer: missing selected ALPN property`.
 
 The OpenShift router advertises ALPN `h2` on a per-SNI basis through a `crt-list` entry that HAProxy generates only for Routes that carry an explicit `spec.tls.certificate`. In other words, the gRPC Route must reference a TLS Secret in the Camunda namespace; the default `secretName: '-'` (Ingress-Operator-managed) is not enough on ROSA HCP.
 
@@ -223,7 +223,7 @@ To fix this, copy the router default wildcard TLS Secret from `openshift-ingress
    ```
 
    ```bash
-   export CAMUNDA_NAMESPACE="camunda"
+   export CAMUNDA_NAMESPACE="${CAMUNDA_NAMESPACE:-camunda}"
    export CAMUNDA_PLATFORM_ROUTER_TLS_SECRET="camunda-platform-router-tls"
    ./generic/openshift/single-region/procedure/copy-router-tls-secret.sh
    ```
@@ -239,7 +239,17 @@ To fix this, copy the router default wildcard TLS Secret from `openshift-ingress
 
 After applying both steps, the auto-generated Route for the Zeebe gRPC Ingress will carry an inlined `spec.tls.certificate`, HAProxy will emit a per-SNI `[alpn h2,http/1.1]` `crt-list` entry, and gRPC clients will negotiate `h2` successfully.
 
-</details>
+:::warning
+`copy-router-tls-secret.sh` copies the certificate as it exists at that moment. It does not track later changes. When the router wildcard certificate is rotated or replaced, the copy in the Camunda namespace goes stale. The Route keeps serving the old certificate, and gRPC clients fail once that certificate expires or is revoked.
+
+Re-run the script after any router certificate change, then confirm the Route picked the new certificate up:
+
+```bash
+oc -n "$CAMUNDA_NAMESPACE" get route -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.tls.certificate}{"\n"}{end}'
+```
+
+Restarting the Camunda pods does not refresh this certificate and only causes downtime: the pods use the separate internal service certificate described below, not the Route one. To avoid the manual step entirely, manage the copy with a controller that keeps the two Secrets in sync.
+:::
 
 #### Configure Route TLS
 
@@ -264,12 +274,19 @@ PKCS #8 private key encoding. PKCS #8 produces a PEM block with a static header 
 
 </details>
 
-- The second TLS secret is optional and applies only to the exposed Route. By default, `orchestration-route.yml` ships with `orchestration.ingress.grpc.tls.secretName: '-'`, which lets the OpenShift Ingress Operator manage the Route TLS certificate automatically by using the cluster's default wildcard. This is the recommended setup on self-managed OpenShift. If you want to terminate the Route with your own custom certificate, for example, the same TLS secret used for Ingress, set `orchestration.ingress.grpc.tls.secretName` to the name of a TLS secret in the Camunda namespace. The Zeebe Gateway Ingress is configured as a [Re-encrypt Route](https://docs.openshift.com/container-platform/latest/networking/routes/route-configuration.html#nw-ingress-creating-a-route-via-an-ingress_route-configuration) in either case. On ROSA HCP, an explicit per-Route certificate is required for ALPN `h2` to work. See the _ROSA HCP — additional steps for ALPN h2_ section above.
+- The second TLS secret is optional and applies only to the exposed Route. By default, `orchestration-route.yml` ships with `orchestration.ingress.grpc.tls.secretName: '-'`, which lets the OpenShift Ingress Operator manage the Route TLS certificate automatically by using the cluster's default wildcard. This is the recommended setup on self-managed OpenShift. If you want to terminate the Route with your own custom certificate, for example, the same TLS secret used for Ingress, set `orchestration.ingress.grpc.tls.secretName` to the name of a TLS secret in the Camunda namespace. The Zeebe Gateway Ingress is configured as a [Re-encrypt Route](https://docs.openshift.com/container-platform/latest/networking/routes/route-configuration.html#nw-ingress-creating-a-route-via-an-ingress_route-configuration) in either case. On ROSA HCP, an explicit per-Route certificate is required for ALPN `h2` to work. See [Enable ALPN h2 on ROSA HCP](#enable-alpn-h2-on-rosa-hcp).
 
 To configure the orchestration cluster securely, it's essential to set up a secure communication configuration between pods:
 
 - We enable gRPC Ingress for the Zeebe Pod, which sets up a secure proxy that we'll use to communicate with the Zeebe cluster. To avoid conflicts with other services, we use a specific domain (`zeebe-$CAMUNDA_DOMAIN`) for the gRPC proxy, different from the one used by other services (`$CAMUNDA_DOMAIN`). We also note that the port used for gRPC is `443`.
 - We mount the **Service Certificate Secret** (`camunda-platform-internal-service-certificate`) to the Zeebe pod and configure a secure TLS connection.
+- We set `global.tls.caBundle` to the **Service CA Secret** (`camunda-platform-service-ca`) so that the Camunda components trust the gRPC certificate. The OpenShift service CA signs this certificate. The `install-chart.sh` script creates this Secret before the Helm installation. It copies the `service-ca.crt` key from the `openshift-service-ca.crt` ConfigMap in the Camunda namespace. If you install the chart with your own commands, create the Secret before you run Helm:
+
+  ```bash reference
+  https://github.com/camunda/camunda-deployment-references/blob/main/generic/openshift/single-region/procedure/create-service-ca-secret.sh
+  ```
+
+  The Secret is a copy of the ConfigMap at creation time. It does not change when OpenShift rotates the service CA. After a service CA rotation, run `create-service-ca-secret.sh` again, then restart the Camunda pods with `oc rollout restart`. As an alternative to the manual restart, set `global.tls.caBundle.autoRollout: true`. The next `helm upgrade` then restarts the pods when the CA changes. This option requires `get` permission on Secrets and does not work with `helm template`.
 
 Merge the orchestration route overlay into your `values.yml` file:
 
@@ -506,7 +523,7 @@ Deploy Keycloak with OpenShift Routes:
 
 ```bash
 # Deploy the PostgreSQL database for Keycloak
-CLUSTER_FILTER=pg-keycloak (cd generic/kubernetes/operator-based/postgresql && ./deploy.sh)
+(cd generic/kubernetes/operator-based/postgresql && CLUSTER_FILTER="pg-keycloak" ./deploy.sh)
 
 # Deploy Keycloak
 export KEYCLOAK_CONFIG_FILE="keycloak-instance-domain-openshift.yml"
@@ -525,22 +542,22 @@ https://github.com/camunda/camunda-deployment-references/blob/main/generic/kuber
 </TabItem>
 <TabItem value="kubernetes-ingress" label="Using Kubernetes Ingress">
 
-Deploy Keycloak with nginx-ingress:
+Deploy Keycloak with Contour Ingress:
 
 ```bash
 # Deploy the PostgreSQL database for Keycloak
-CLUSTER_FILTER=pg-keycloak (cd generic/kubernetes/operator-based/postgresql && ./deploy.sh)
+(cd generic/kubernetes/operator-based/postgresql && CLUSTER_FILTER="pg-keycloak" ./deploy.sh)
 
 # Deploy Keycloak
-export KEYCLOAK_CONFIG_FILE="keycloak-instance-domain-nginx.yml"
+export KEYCLOAK_CONFIG_FILE="keycloak-instance-domain-contour.yml"
 (cd generic/kubernetes/operator-based/keycloak && ./deploy.sh)
 ```
 
 <details>
-<summary>Review the nginx Keycloak instance configuration</summary>
+<summary>Review the Contour Keycloak instance configuration</summary>
 
 ```yaml reference
-https://github.com/camunda/camunda-deployment-references/blob/main/generic/kubernetes/operator-based/keycloak/keycloak-instance-domain-nginx.yml
+https://github.com/camunda/camunda-deployment-references/blob/main/generic/kubernetes/operator-based/keycloak/keycloak-instance-domain-contour.yml
 ```
 
 </details>
@@ -552,7 +569,7 @@ Deploy Keycloak without external access:
 
 ```bash
 # Deploy the PostgreSQL database for Keycloak
-CLUSTER_FILTER=pg-keycloak (cd generic/kubernetes/operator-based/postgresql && ./deploy.sh)
+(cd generic/kubernetes/operator-based/postgresql && CLUSTER_FILTER="pg-keycloak" ./deploy.sh)
 
 # Deploy Keycloak
 export KEYCLOAK_CONFIG_FILE="keycloak-instance-no-domain.yml"
@@ -575,7 +592,7 @@ For more details on the Keycloak deployment, see [Keycloak deployment in the ope
 
 #### Merge operator overlays into values
 
-Once the operator-managed services are running, merge the corresponding Helm values overlays into your `values.yml` file. These overlays configure Camunda components to use the external operator-managed services instead of embedded subcharts.
+Once the operator-managed services are running, merge the corresponding Helm values overlays into your `values.yml` file. These overlays configure Camunda components to use the external operator-managed services.
 
 Merge the **Elasticsearch** overlay:
 
@@ -727,7 +744,7 @@ The following are the required environment variables with some example values:
 https://github.com/camunda/camunda-deployment-references/blob/main/generic/openshift/single-region/procedure/chart-env.sh
 ```
 
-- `CAMUNDA_NAMESPACE` is the Kubernetes namespace where Camunda will be installed.
+- `CAMUNDA_NAMESPACE` is the Kubernetes namespace where Camunda will be installed. The script sets it to `camunda`. If you use another namespace, for example the one you exported in [Enable ALPN h2 on ROSA HCP](#enable-alpn-h2-on-rosa-hcp), set that value here, or export it again after you run the script.
 - `CAMUNDA_RELEASE_NAME` is the name of the Helm release associated with this Camunda installation.
 
 Then run the following command:
@@ -738,11 +755,20 @@ https://github.com/camunda/camunda-deployment-references/blob/main/generic/opens
 
 This command:
 
+- Creates the `camunda-platform-service-ca` Secret from the OpenShift service CA. The `global.tls.caBundle` setting uses this Secret.
 - Installs (or upgrades) Camunda using the Helm chart.
 - Substitutes the appropriate version using the `$CAMUNDA_HELM_CHART_VERSION` environment variable.
 - Applies the configuration from `generated-values.yml`.
 
 <HelmUpgradeNote />
+
+If you deployed Keycloak with the Keycloak Operator in [Deploy Keycloak](#deploy-keycloak) and it runs version 26.8.2 or later, grant the `kc-admin-api` client scope to Management Identity now. Without this step, Identity fails at startup with `HTTP status code: 401` and goes into `CrashLoopBackOff`. From the repository root, run:
+
+```bash
+generic/kubernetes/operator-based/keycloak/keycloak-grant-identity-admin-api.sh
+```
+
+The script uses `oc` if `kubectl` isn't installed. To force `oc`, set `KUBECTL=oc`. For why this step is needed and how the script behaves, see [Grant the `kc-admin-api` scope to Management Identity](/self-managed/deployment/helm/configure/operator-based-infrastructure.md#grant-kc-admin-api-scope). If you use an external OIDC provider, skip this step.
 
 You can track the progress of the installation with the deployment readiness check script, which requires [jq](https://jqlang.github.io/jq/) to be installed.
 
@@ -992,7 +1018,7 @@ The Camunda Helm chart can be deployed to OpenShift with a few modifications, pr
 
 #### Non-root SCCs
 
-If you intend to deploy Camunda 8 while restricting applications from running as root (e.g., using the `nonroot` built-in SCCs), you'll need to configure each pod and container to run as a non-root user. For example, when deploying Zeebe using a stateful set, you would include the following YAML, replacing `1000` with the desired user ID:
+If you intend to deploy Camunda 8 while restricting applications from running as root (e.g., using the `nonroot` built-in SCCs), you'll need to configure each pod and container to run as a non-root user. For example, when deploying Zeebe using a stateful set, you would include the following YAML, replacing `1000` with the desired user ID and `<container-name>` with the name of the container:
 
 ```yaml
 spec:
@@ -1001,8 +1027,9 @@ spec:
       securityContext:
         runAsUser: 1000
       containers:
-        securityContext:
-          runAsUser: 1000
+        - name: <container-name>
+          securityContext:
+            runAsUser: 1000
 ```
 
 :::note

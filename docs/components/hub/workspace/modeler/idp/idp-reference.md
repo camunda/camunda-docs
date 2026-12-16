@@ -1,7 +1,7 @@
 ---
 id: idp-reference
 title: IDP reference
-description: "Technical reference information for intelligent document processing (IDP), such as technical architecture, supported document file formats, and document storage."
+description: "Technical reference information for IDP, including technical architecture, supported documents, and known limitations."
 ---
 
 import IdpArchitectureImg from './img/idp-architecture-diagram.png';
@@ -14,8 +14,9 @@ import IdpDocumentStorageImg from './img/idp-document-storage.jpg';
 import IdpTableDataImg from './img/idp-table-data.png';
 import TickImg from '/static/img/icon-list-tick.png';
 import CrossImg from '/static/img/icon-list-cross.png';
+import PageDescription from '@site/src/components/PageDescription';
 
-Technical reference information for IDP, including technical architecture, supported documents, and known limitations.
+<PageDescription />
 
 ## Technical architecture {#architecture}
 
@@ -38,7 +39,7 @@ The document extraction template integrates with Camunda document handling conne
 
 :::note
 
-- You may encounter errors during extraction and validation if you have not added your Amazon AWS IAM account `access key` and `secret key` as a [connector secret](/components/hub/organization/manage-clusters/manage-secrets.md) to your environment's cluster. See [configuring IDP](idp-configuration.md).
+- You may encounter errors during extraction and validation if you have not added your Amazon AWS IAM account `access key` and `secret key` as a [connector secret](/components/saas/clusters/manage-secrets.md) to your environment's cluster. See [configuring IDP](idp-configuration.md).
 
 :::
 
@@ -131,9 +132,9 @@ Text extraction engines determine how text is extracted from your documents befo
 The available extraction engines depend on the configuration of your environment's cluster and the cloud provider selected for your document extraction template. For example, AWS Textract is only available when using the AWS provider, while ABBYY Vantage is available across all providers once its connector secrets are configured. See [configuring IDP](idp-configuration.md) for setup details.
 :::
 
-## Optical Character Recognition (OCR) {#ocr}
+## Optical character recognition (OCR) {#ocr}
 
-Optical Character Recognition (OCR) technology is used by several [text extraction engines](#extraction-engines) to detect and extract text and layout from scanned or digital documents.
+Optical character recognition (OCR) technology is used by several [text extraction engines](#extraction-engines) to detect and extract text and layout from scanned or digital documents.
 
 You can use the following OCR-based extraction engines:
 

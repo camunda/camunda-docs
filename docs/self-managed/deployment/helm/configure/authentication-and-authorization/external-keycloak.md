@@ -18,6 +18,8 @@ With minimal configuration for administrative access, the Management Identity co
 
 Use this guide if you already have an existing Keycloak instance and want Camunda to automatically configure the required Keycloak entities.
 
+For Keycloak support scope, security fixes, and upgrades, see [Keycloak support, security fixes, and upgrades](/self-managed/deployment/helm/configure/authentication-and-authorization/keycloak-support-and-upgrades.md).
+
 If you prefer to run Keycloak inside your cluster and deploy it with the Keycloak operator, see the [internal Keycloak guide](/self-managed/deployment/helm/configure/authentication-and-authorization/internal-keycloak.md).
 
 :::tip Private or internal CA
@@ -188,7 +190,7 @@ For additional Keycloak-specific variables you can define under `identity.env`, 
 
 ### Configure components using OIDC
 
-To configure Orchestration Cluster and management components with OIDC, follow the steps in the [Configure components using OIDC section of the internal Keycloak setup guide](/self-managed/deployment/helm/configure/authentication-and-authorization/internal-keycloak.md#configure-components-using-oidc).
+To configure the Orchestration Cluster and management plane components with OIDC, follow the steps in the [Configure components using OIDC section of the internal Keycloak setup guide](/self-managed/deployment/helm/configure/authentication-and-authorization/internal-keycloak.md#configure-components-using-oidc).
 
 Assign each component its own resource audience by default. Keycloak does not enforce this for you, and a shared value lets a token issued for one component be accepted by another. Only configure this trust for a supported integration. See [Assign a unique audience to each component](./generic-oidc-provider.md#assign-a-unique-audience-to-each-component).
 
@@ -287,6 +289,18 @@ To review how each component is configured and which OIDC clients are used:
 
 - Run `kubectl get pods` and `kubectl get configmap`, then use `kubectl describe` to inspect component configurations.
 - Log into Keycloak (using your administrative user) to review the OIDC client setup
+
+## Session and token timeouts
+
+Keycloak realm settings control how long users stay signed in to Camunda web applications such as Operate, Tasklist, and Admin. In the Keycloak admin console, go to **Realm settings** and update the following. See the [Keycloak timeouts reference](https://www.keycloak.org/docs/latest/server_admin/#_timeouts) for details.
+
+| Keycloak setting (realm)           | Effect on Camunda web sessions                                                                                                              |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sessions > SSO Session Idle**    | Users must sign in again after this period without activity.                                                                                |
+| **Sessions > SSO Session Max**     | Users must sign in again after this period, even if they are active.                                                                        |
+| **Tokens > Access Token Lifespan** | How long an access token is valid before it must be refreshed. A short lifespan doesn't sign users out as long as the SSO session is valid. |
+
+The Orchestration Cluster also has its own session inactivity timeout, which is separate from the Keycloak settings. To change it, update [`camunda.security.session.max-inactive-interval`](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#camundasecuritysession).
 
 ## Connect to the cluster
 
