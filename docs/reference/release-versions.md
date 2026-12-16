@@ -15,7 +15,10 @@ import releaseData from '@site/src/data/release-versions.json';
 <RssTip />
 
 export const toc = (() => {
-const entries = [{ value: 'About', id: 'about', level: 2 }];
+const entries = [
+{ value: 'About', id: 'about', level: 2 },
+{ value: 'Browse release versions', id: 'browse-release-versions', level: 2 },
+];
 const seenMonths = new Set();
 const dates = [...new Set(releaseData.map((r) => r.releaseDate))].sort().reverse();
 for (const date of dates) {
@@ -39,5 +42,9 @@ Each release shows the component versions shipped with the release as well as Gi
 **SaaS**: Generation numbers (for example, 8.9+gen9) indicate a patch deployment to the SaaS platform. A higher generation number means a newer patch within the same minor version.
 
 **Self-Managed:** Use the version tabs to find the component versions that correspond to your Helm chart release. To map Helm chart versions to component versions, see the [Camunda Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/).
+
+## Browse release versions
+
+Filter releases by version to find the component versions that ship with a release. Releases are listed newest first.
 
 <ReleaseVersions />

@@ -7,6 +7,8 @@ import IconApiImg from "../img/icon-reference-api.png";
 import IconEnvironmentsImg from "../img/icon-reference-environments.png";
 import IconSourceImg from "../img/icon-reference-source.png";
 import IconDataImg from "../img/icon-reference-data.png";
+import IconSupportImg from "../img/icon-reference-support-grey.png";
+import IconLegalImg from "../img/icon-reference-padlock-grey.png";
 
 export const gettingStartedCards = [
   {
@@ -58,6 +60,13 @@ export const releaseInfoCards = [
 
 export const securityCards = [
   {
+    link: "./release-versions/",
+    title: "Release versions",
+    image: IconReleasesImg,
+    description:
+      "SaaS generations, Helm chart versions, and component versions for each release.",
+  },
+  {
     link: "./notices/",
     title: "Security notices",
     image: IconSecurityImg,
@@ -94,5 +103,19 @@ export const securityCards = [
     title: "Data collection",
     image: IconDataImg,
     description: "Learn more about Camunda data collection and usage metrics.",
+  },
+  {
+    link: "./contact/",
+    title: "Support and feedback",
+    image: IconSupportImg,
+    description:
+      "Get support for Camunda or send us your feedback, bug reports, and feature requests.",
+  },
+  {
+    link: "./legal/",
+    title: "Legal center",
+    image: IconLegalImg,
+    description:
+      "Camunda's licenses, privacy practices, terms of use, and other legal agreements.",
   },
 ];
