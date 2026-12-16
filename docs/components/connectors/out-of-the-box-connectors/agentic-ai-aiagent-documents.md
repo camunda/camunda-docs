@@ -11,7 +11,7 @@ The AI Agent connector works with [Camunda documents](/self-managed/concepts/doc
 - **To tools:** the agent passes a document it knows to a tool that declares a [document parameter](#pass-documents-to-tools).
 - **Out of the agent:** the agent returns documents with its final response as [response documents](#return-documents-from-the-agent).
 
-Agents that use the [legacy element templates](./agentic-ai-aiagent-upgrade.md) always pass the content of every document to the model and don't support document parameters or response documents.
+Agents that use the [legacy element templates](./agentic-ai-aiagent-upgrade.md#legacy-and-new-element-templates) always pass the content of every document to the model and don't support document parameters or response documents.
 
 ## How documents flow
 
@@ -121,13 +121,19 @@ With document references, the model knows each document by its document handle: 
 
 The `id` is specific to the AI Agent. It differs from the `documentId` of the Camunda document, and you can't use it to access the document in the document store.
 
+The agent keeps the references of the documents it knows in the [agent context](./agentic-ai-aiagent-execution-model.md#agent-context), independent of the memory storage type and the conversation memory window. The content of the documents stays in the document store. The agent context grows with every new document reference, because the agent doesn't remove references while it runs.
+
 To pass a document to a tool, the model uses only the `type` and the `id`. The other fields help the model decide what to do with the document without reading it.
 
 The [conversation history](/components/agentic-orchestration/evaluate-agents/monitor-ai-agents.md#step-4-review-the-conversation-history) of an agent shows the documents of the conversation and the handles the model works with.
 
 ## Configure document handling
 
-The AI Agent Sub-process and AI Agent Task element templates always enable document references. The model gets a [document handle](#document-handles) for each document instead of its content. It loads a document with the `c8__load_document` tool, passes it to tools, and returns it with the `c8__return_document` tool. Only Camunda documents are supported, see [supported documents](#supported-documents).
+The AI Agent Sub-process and AI Agent Task element templates always enable document references. The model gets a [document handle](#document-handles) for each document instead of its content. It loads a document with the `c8__load_document` tool, passes it to tools, and returns it with the `c8__return_document` tool. The agent offers both built-in tools to the model, and their definitions count as input tokens in every model call. Only Camunda documents are supported, see [supported documents](#supported-documents).
+
+:::note
+The tool names `c8__load_document` and `c8__return_document` are reserved. A tool of your process with the same name fails the job with the error code `RUNTIME_TOOL_NAME_CONFLICT`.
+:::
 
 The **Document delivery** field in the **User prompt** group, below the **Documents** field, controls how the documents of the user prompt reach the model:
 
@@ -138,7 +144,7 @@ The **Document delivery** field in the **User prompt** group, below the **Docume
 
 A running agent instance keeps the document handling setting it started with. Changing the document delivery or updating the element template affects only agent instances that start afterward.
 
-An element on an earlier version of the AI Agent Sub-process or AI Agent Task element template has document references disabled until you update it. After the update, documents reach the model as handles instead of content, and the model loads the content when it needs it. See [choose the document delivery](#choose-the-document-delivery) for documents of the user prompt, and [documents in tool call results](#documents-in-tool-call-results) for documents from tools.
+An element on an earlier version of the [new element templates](./agentic-ai-aiagent-upgrade.md#legacy-and-new-element-templates) has document references disabled until you update it. After the update, documents reach the model as handles instead of content, and the model loads the content when it needs it. See [choose the document delivery](#choose-the-document-delivery) for documents of the user prompt, and [documents in tool call results](#documents-in-tool-call-results) for documents from tools.
 
 ### Choose the document delivery
 
@@ -149,6 +155,10 @@ Use **Content** for an agent that analyzes every document a user attaches to the
 | Documents are large or numerous.                                      | The model must read every document of the user prompt. |
 | The model only passes the documents to tools or returns them.         | You want to save the model call that each load needs.  |
 | The model provider can't read the file type of some of the documents. |                                                        |
+
+### Supported documents
+
+With document references, the agent supports only Camunda documents. An external or inline document in the user prompt, a tool call result, or an event fails with the error code `UNSUPPORTED_DOCUMENT_REFERENCE`. If an agent needs external or inline documents, [disable document references](#disable-document-references).
 
 ## Documents in the user prompt
 
@@ -175,10 +185,6 @@ For example, a tool can return a document for the agent to work with:
 The tool call result shows each document as its handle, and the model can load its content or pass it to another tool.
 
 The model decides whether it needs the content of a document. If an agent must read every document that a tool returns, say so in the system prompt, for example: "Read the documents that tools return before you answer."
-
-### Supported documents
-
-With document references, the agent supports only Camunda documents. An external or inline document in the user prompt, a tool call result, or an event fails with the error code `UNSUPPORTED_DOCUMENT_REFERENCE`. If an agent needs external or inline documents, [disable document references](#disable-document-references).
 
 ## Pass documents to tools
 
@@ -250,13 +256,7 @@ The model decides on its own when it needs the content of a document. It then ca
 
 The tool result says that the content follows, together with the handle of the document. Not all model providers support documents in tool call results, so the agent adds the content of each loaded document in a separate message right after the tool results. Supported file types arrive as content blocks (see [document types the model can read](#document-types-the-model-can-read)).
 
-The agent adds this content to every later request for as long as the result of the `c8__load_document` call stays in the memory window.
-
-:::note
-The tool names `c8__load_document` and `c8__return_document` are reserved. A tool of your process with the same name fails the job with the error code `RUNTIME_TOOL_NAME_CONFLICT`.
-:::
-
-The agent offers both built-in tools to the model, and their definitions count as input tokens in every model call.
+The agent adds this content to every later request for as long as the result of the `c8__load_document` call stays in the memory window, and the content counts as input tokens in each of these requests. After the result leaves the window, the model no longer sees the content. To read the document again, the model loads it again.
 
 ## Return documents from the agent
 
