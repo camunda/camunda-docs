@@ -348,7 +348,7 @@ function AgentPrompt() {
   return (
     <>
       <div className={heroStyles.agentPill}>
-        <span className={heroStyles.agentLabel}>Agent or AI assistant?</span>
+        <span className={heroStyles.agentLabel}>AI agent quick start</span>
         <span className={heroStyles.agentSep} aria-hidden="true">
           →
         </span>

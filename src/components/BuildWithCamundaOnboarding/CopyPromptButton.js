@@ -4,7 +4,7 @@ import AgentIcons from "./AgentIcons";
 import styles from "../../pages/build-with-camunda.module.css";
 
 export const AGENT_PROMPT =
-  "Read the setup instructions at https://docs.camunda.io/build-with-camunda/prompt.md and follow the steps that fit my machine to set Camunda up for me.";
+  "Read the setup instructions at https://docs.camunda.io/build-with-camunda/prompt.md and follow the steps that fit my machine to set up Camunda for me.";
 
 export default function CopyPromptButton({ prompt = AGENT_PROMPT }) {
   const [state, setState] = useState("idle");
