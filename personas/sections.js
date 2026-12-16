@@ -17,7 +17,7 @@ function renderSection(personaIds, catalog) {
   const byId = new Map(catalog.map((p) => [p.id, p]));
   const personas = personaIds.map((id) => byId.get(id)).filter(Boolean);
   const summaries = personas
-    .map((p) => `- **${p.name}**: ${p.summary}`)
+    .map((p) => `- **${p.name}**\n  ${p.summary}`)
     .join("\n");
   return [
     START,

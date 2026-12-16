@@ -18,8 +18,10 @@ Camunda provides [official Docker images](https://hub.docker.com/u/camunda) for 
 :::info Who this page is for
 This page is written for readers with working experience in:
 
-- **Linux and shell**: Comfortable working in a Unix-like terminal and running shell scripts.
-- **Docker**: Runs containers locally and understands images, volumes, and ports.
+- **Linux and shell**
+  Comfortable working in a Unix-like terminal and running shell scripts.
+- **Docker**
+  Runs containers locally and understands images, volumes, and ports.
 
 :::
 

@@ -23,10 +23,14 @@ Camunda 8 Run supports multiple [secondary storage](/reference/glossary.md#secon
 :::info Who this page is for
 This page is written for readers with working experience in:
 
-- **Linux and shell**: Comfortable working in a Unix-like terminal and running shell scripts.
-- **Java and JVM operations**: Can run and tune Java applications, without being a Java developer.
-- **Relational databases**: Administers a relational database that backs an application.
-- **Elasticsearch and OpenSearch**: Operates an Elasticsearch or OpenSearch cluster.
+- **Linux and shell**
+  Comfortable working in a Unix-like terminal and running shell scripts.
+- **Java and JVM operations**
+  Can run and tune Java applications, without being a Java developer.
+- **Relational databases**
+  Administers a relational database that backs an application.
+- **Elasticsearch and OpenSearch**
+  Operates an Elasticsearch or OpenSearch cluster.
 
 :::
 

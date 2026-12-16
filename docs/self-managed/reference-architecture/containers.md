@@ -24,10 +24,14 @@ The following container deployment options are currently available:
 :::info Who this page is for
 This page is written for readers with working experience in:
 
-- **Docker**: Runs containers locally and understands images, volumes, and ports.
-- **AWS fundamentals**: Works in an AWS account with IAM, networking, and the CLI.
-- **Amazon ECS and Fargate**: Runs containerized services on Amazon ECS.
-- **Camunda 8 architecture**: Understands Camunda 8 components and how a cluster fits together.
+- **Docker**
+  Runs containers locally and understands images, volumes, and ports.
+- **AWS fundamentals**
+  Works in an AWS account with IAM, networking, and the CLI.
+- **Amazon ECS and Fargate**
+  Runs containerized services on Amazon ECS.
+- **Camunda 8 architecture**
+  Understands Camunda 8 components and how a cluster fits together.
 
 :::
 

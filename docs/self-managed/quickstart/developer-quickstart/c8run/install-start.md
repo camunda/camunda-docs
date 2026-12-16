@@ -22,8 +22,10 @@ Use this page to install Camunda 8 Run locally, start it on macOS, Linux, or Win
 :::info Who this page is for
 This page is written for readers with working experience in:
 
-- **Linux and shell**: Comfortable working in a Unix-like terminal and running shell scripts.
-- **Java and JVM operations**: Can run and tune Java applications, without being a Java developer.
+- **Linux and shell**
+  Comfortable working in a Unix-like terminal and running shell scripts.
+- **Java and JVM operations**
+  Can run and tune Java applications, without being a Java developer.
 
 :::
 

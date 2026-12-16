@@ -29,11 +29,16 @@ These quickstarts are intended for local testing and learning purposes only. The
 :::info Who this page is for
 This page is written for readers with working experience in:
 
-- **Linux and shell**: Comfortable working in a Unix-like terminal and running shell scripts.
-- **Docker**: Runs containers locally and understands images, volumes, and ports.
-- **Docker Compose**: Runs multi-container local environments with Compose files.
-- **Kubernetes**: Operates workloads on an existing Kubernetes cluster.
-- **Helm**: Installs and upgrades applications with Helm charts.
+- **Linux and shell**
+  Comfortable working in a Unix-like terminal and running shell scripts.
+- **Docker**
+  Runs containers locally and understands images, volumes, and ports.
+- **Docker Compose**
+  Runs multi-container local environments with Compose files.
+- **Kubernetes**
+  Operates workloads on an existing Kubernetes cluster.
+- **Helm**
+  Installs and upgrades applications with Helm charts.
 
 :::
 

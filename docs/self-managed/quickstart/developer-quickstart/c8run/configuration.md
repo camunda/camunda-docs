@@ -23,10 +23,14 @@ Use this page to configure Camunda 8 Run beyond the default local quickstart.
 :::info Who this page is for
 This page is written for readers with working experience in:
 
-- **Linux and shell**: Comfortable working in a Unix-like terminal and running shell scripts.
-- **Java and JVM operations**: Can run and tune Java applications, without being a Java developer.
-- **TLS and certificates**: Knows how to obtain, install, and rotate TLS certificates.
-- **OIDC and identity providers**: Integrates applications with an OpenID Connect identity provider.
+- **Linux and shell**
+  Comfortable working in a Unix-like terminal and running shell scripts.
+- **Java and JVM operations**
+  Can run and tune Java applications, without being a Java developer.
+- **TLS and certificates**
+  Knows how to obtain, install, and rotate TLS certificates.
+- **OIDC and identity providers**
+  Integrates applications with an OpenID Connect identity provider.
 
 :::
 

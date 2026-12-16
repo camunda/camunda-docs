@@ -21,12 +21,18 @@ This procedure removes a lost region from a [dual-region ECS Fargate deployment]
 :::info Who this page is for
 This page is written for readers with working experience in:
 
-- **Linux and shell**: Comfortable working in a Unix-like terminal and running shell scripts.
-- **Terraform**: Provisions infrastructure with Terraform.
-- **AWS fundamentals**: Works in an AWS account with IAM, networking, and the CLI.
-- **Amazon ECS and Fargate**: Runs containerized services on Amazon ECS.
-- **Amazon RDS and Aurora PostgreSQL**: Provisions and connects to managed PostgreSQL on AWS.
-- **Camunda 8 architecture**: Understands Camunda 8 components and how a cluster fits together.
+- **Linux and shell**
+  Comfortable working in a Unix-like terminal and running shell scripts.
+- **Terraform**
+  Provisions infrastructure with Terraform.
+- **AWS fundamentals**
+  Works in an AWS account with IAM, networking, and the CLI.
+- **Amazon ECS and Fargate**
+  Runs containerized services on Amazon ECS.
+- **Amazon RDS and Aurora PostgreSQL**
+  Provisions and connects to managed PostgreSQL on AWS.
+- **Camunda 8 architecture**
+  Understands Camunda 8 components and how a cluster fits together.
 
 :::
 
