@@ -4,6 +4,7 @@ title: Configuration
 description: "Configure the connector runtime environment based on the Zeebe instance, the connector functions to run, and available secrets."
 ---
 
+import ExpandableTable from "@site/src/components/ExpandableTable";
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
@@ -622,11 +623,15 @@ Validation resolves stored secrets to run a validator, so the endpoint is closed
 
 Configure credential validation with the following properties:
 
+<ExpandableTable title="Credential validation">
+
 | Property                                               | Environment variable                                   | Description                                                                                                                                                                                                                          |
 | ------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `camunda.connector.auth.self-managed.issuer`           | `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_ISSUER`           | The OIDC issuer URL of the identity provider that authenticates your Camunda Hub users. Its discovery endpoint must be reachable from the runtime at startup, and its JWKS endpoint must be reachable whenever a token is validated. |
 | `camunda.connector.auth.self-managed.audience`         | `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_AUDIENCE`         | The `aud` claim carried by the tokens Camunda Hub forwards to this connector runtime. Required whenever `issuer` is set.                                                                                                             |
 | `camunda.connector.configuration.validation.unsecured` | `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED` | Set to `true` to open the endpoint without authentication. Defaults to `false`. Cannot be combined with `issuer` or `audience`.                                                                                                      |
+
+</ExpandableTable>
 
 The two modes are mutually exclusive:
 
@@ -805,9 +810,13 @@ When the download is refused, the connector fails with the error `The external d
 
 The check is enabled by default. Disable it if your connectors download external documents from hosts in your internal network, or if the connector runtime can't resolve external host names itself, for example because all outbound traffic goes through a forward proxy. To disable it, set the following property:
 
+<ExpandableTable title="Host validation">
+
 | Property                                                      | Environment variable                                         | Description                                                                         | Default |
 | ------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------- |
 | `camunda.connector.document.external.host-validation.enabled` | `CAMUNDA_CONNECTOR_DOCUMENT_EXTERNAL_HOSTVALIDATION_ENABLED` | Whether the runtime checks the host of an external document URL before downloading. | `true`  |
+
+</ExpandableTable>
 
 <Tabs groupId="configType" defaultValue="env" queryString values={[
 {label: 'Environment variables', value: 'env' },
@@ -916,6 +925,8 @@ The runtime authenticates with either OAuth 2.0 client credentials or an API key
 1. Otherwise, if an API key is set, the runtime uses API key authentication.
 1. Otherwise the connector is not configured, and every job fails.
 
+<ExpandableTable title="Authentication">
+
 | Environment variable                           | Helm value                                              | Required    | Description                                                                            |
 | :--------------------------------------------- | :------------------------------------------------------ | :---------- | :------------------------------------------------------------------------------------- |
 | `APP_INTEGRATIONS_API_KEY`                     | `connectors.appIntegrations.apiKey.secret`              | For API key | Sent in the `X-API-KEY` header.                                                        |
@@ -925,6 +936,8 @@ The runtime authenticates with either OAuth 2.0 client credentials or an API key
 | `APP_INTEGRATIONS_OAUTH_AUDIENCE`              | `connectors.appIntegrations.oauth.audience`             | No          | Identifier of the API the token is requested for.                                      |
 | `APP_INTEGRATIONS_OAUTH_SCOPES`                | `connectors.appIntegrations.oauth.scopes`               | No          | Requested token scopes.                                                                |
 | `APP_INTEGRATIONS_OAUTH_CLIENT_AUTHENTICATION` | `connectors.appIntegrations.oauth.clientAuthentication` | No          | How the credentials are transmitted: `credentialsBody` (default) or `basicAuthHeader`. |
+
+</ExpandableTable>
 
 ### Configure App Integrations with the Helm chart
 
