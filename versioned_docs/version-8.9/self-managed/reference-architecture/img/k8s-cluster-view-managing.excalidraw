@@ -39,9 +39,9 @@
     {
       "id": "db_a",
       "type": "text",
-      "x": 177.0,
+      "x": 173.96281249999998,
       "y": 78,
-      "width": 132.0,
+      "width": 138.074375,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -67,18 +67,21 @@
       "originalText": "Database",
       "fontSize": 30,
       "fontFamily": 2,
-      "textAlign": "left",
+      "textAlign": "center",
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "db_b",
       "type": "text",
-      "x": 204.5,
+      "x": 194.1078125,
       "y": 118,
-      "width": 77.0,
+      "width": 97.784375,
       "height": 35.0,
       "angle": 0,
       "strokeColor": "#000000",
@@ -104,7 +107,7 @@
       "originalText": "RDBMS",
       "fontSize": 26,
       "fontFamily": 2,
-      "textAlign": "left",
+      "textAlign": "center",
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
@@ -146,9 +149,9 @@
     {
       "id": "auth_a",
       "type": "text",
-      "x": 702.0,
+      "x": 709.4,
       "y": 78,
-      "width": 231.00000000000003,
+      "width": 216.20000000000002,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -174,18 +177,21 @@
       "originalText": "Authentication",
       "fontSize": 30,
       "fontFamily": 2,
-      "textAlign": "left",
+      "textAlign": "center",
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "auth_b",
       "type": "text",
-      "x": 786.7,
+      "x": 783.35,
       "y": 118,
-      "width": 61.60000000000001,
+      "width": 68.3,
       "height": 35.0,
       "angle": 0,
       "strokeColor": "#000000",
@@ -211,7 +217,7 @@
       "originalText": "OIDC",
       "fontSize": 26,
       "fontFamily": 2,
-      "textAlign": "left",
+      "textAlign": "center",
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
@@ -222,7 +228,7 @@
       "type": "text",
       "x": 452,
       "y": 62,
-      "width": 123.20000000000002,
+      "width": 96.35000000000001,
       "height": 35.0,
       "angle": 0,
       "strokeColor": "#000000",
@@ -386,9 +392,9 @@
     {
       "id": "ui_a",
       "type": "text",
-      "x": 1323.6,
+      "x": 1337.6234375,
       "y": 78,
-      "width": 184.8,
+      "width": 156.753125,
       "height": 35.0,
       "angle": 0,
       "strokeColor": "#000000",
@@ -414,18 +420,21 @@
       "originalText": "Web UI / API",
       "fontSize": 26,
       "fontFamily": 2,
-      "textAlign": "left",
+      "textAlign": "center",
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "ui_b",
       "type": "text",
-      "x": 1122.85,
+      "x": 1134.7709375,
       "y": 120,
-      "width": 586.3000000000001,
+      "width": 562.458125,
       "height": 32.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -451,11 +460,14 @@
       "originalText": "Management Identity, Console, Web Modeler",
       "fontSize": 26,
       "fontFamily": 2,
-      "textAlign": "left",
+      "textAlign": "center",
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "cluster",
@@ -546,7 +558,7 @@
       "type": "text",
       "x": 250,
       "y": 482.25,
-      "width": 115.50000000000001,
+      "width": 110.853125,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -576,7 +588,10 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "row1",
@@ -611,7 +626,7 @@
       "type": "text",
       "x": 250,
       "y": 820.25,
-      "width": 115.50000000000001,
+      "width": 110.9009375,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -641,7 +656,10 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "row2",
@@ -676,7 +694,7 @@
       "type": "text",
       "x": 250,
       "y": 1024.25,
-      "width": 132.0,
+      "width": 140.879375,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -706,7 +724,10 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "row3",
@@ -741,7 +762,7 @@
       "type": "text",
       "x": 250,
       "y": 1218.25,
-      "width": 66.0,
+      "width": 76.8265625,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -771,7 +792,10 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "col0",
@@ -925,7 +949,7 @@
       "type": "text",
       "x": 220,
       "y": 318,
-      "width": 316.8,
+      "width": 279.2009375,
       "height": 40.0,
       "angle": 0,
       "strokeColor": "#000000",
@@ -955,7 +979,10 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "ns",
@@ -997,7 +1024,7 @@
       "type": "text",
       "x": 786,
       "y": 302,
-      "width": 148.5,
+      "width": 172.116875,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -1027,14 +1054,17 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "ns_b",
       "type": "text",
       "x": 786,
       "y": 350,
-      "width": 277.20000000000005,
+      "width": 246.704375,
       "height": 35.0,
       "angle": 0,
       "strokeColor": "#000000",
@@ -1106,7 +1136,7 @@
       "type": "text",
       "x": 1498,
       "y": 486,
-      "width": 99.00000000000001,
+      "width": 105.7053125,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -1199,7 +1229,7 @@
       "type": "text",
       "x": 1478.25,
       "y": 620,
-      "width": 181.50000000000003,
+      "width": 191.879375,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -1229,7 +1259,10 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "bus",
@@ -2270,9 +2303,9 @@
     {
       "id": "pad-h0_0",
       "type": "rectangle",
-      "x": 711.5,
+      "x": 712.5,
       "y": 634,
-      "width": 175.0,
+      "width": 197.0425,
       "height": 41.5,
       "angle": 0,
       "strokeColor": "transparent",
@@ -2300,7 +2333,7 @@
       "type": "text",
       "x": 716.5,
       "y": 636,
-      "width": 165.0,
+      "width": 189.0425,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -2330,14 +2363,17 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "pad-h0_1",
       "type": "rectangle",
-      "x": 728.0,
+      "x": 729.0,
       "y": 674,
-      "width": 142.0,
+      "width": 108.6690625,
       "height": 41.5,
       "angle": 0,
       "strokeColor": "transparent",
@@ -2365,7 +2401,7 @@
       "type": "text",
       "x": 733.0,
       "y": 676,
-      "width": 132.0,
+      "width": 100.6690625,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -2400,9 +2436,9 @@
     {
       "id": "pad-h1_0",
       "type": "rectangle",
-      "x": 1044.25,
+      "x": 1045.25,
       "y": 654,
-      "width": 125.50000000000001,
+      "width": 130.7265625,
       "height": 41.5,
       "angle": 0,
       "strokeColor": "transparent",
@@ -2430,7 +2466,7 @@
       "type": "text",
       "x": 1049.25,
       "y": 656,
-      "width": 115.50000000000001,
+      "width": 122.7265625,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -2460,14 +2496,17 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "pad-h2_0",
       "type": "rectangle",
-      "x": 1344.0,
+      "x": 1345.0,
       "y": 666,
-      "width": 142.0,
+      "width": 150.0109375,
       "height": 41.5,
       "angle": 0,
       "strokeColor": "transparent",
@@ -2495,7 +2534,7 @@
       "type": "text",
       "x": 1349.0,
       "y": 668,
-      "width": 132.0,
+      "width": 142.0109375,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -2525,14 +2564,17 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     },
     {
       "id": "pad-h3_0",
       "type": "rectangle",
-      "x": 1643.75,
+      "x": 1644.75,
       "y": 666,
-      "width": 158.5,
+      "width": 174.41125,
       "height": 41.5,
       "angle": 0,
       "strokeColor": "transparent",
@@ -2560,7 +2602,7 @@
       "type": "text",
       "x": 1648.75,
       "y": 668,
-      "width": 148.5,
+      "width": 166.41125,
       "height": 37.5,
       "angle": 0,
       "strokeColor": "#000000",
@@ -2590,7 +2632,10 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "customData": {
+        "svgFontWeight": 700
+      }
     }
   ],
   "appState": {
