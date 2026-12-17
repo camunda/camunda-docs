@@ -3912,7 +3912,7 @@ Camunda has provided the following releases which contain a fix
 - [Zeebe, Operate and Tasklist 1.2.8](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.8)
 - [Zeebe, Operate and Tasklist 1.1.9](https://github.com/camunda-cloud/zeebe/releases/tag/1.1.9)
 
-## Notice 5: Log4j and Logback security updates in IAM {#notice-5}
+## Notice 5: Log4j recursion DoS, IAM not affected {#notice-5}
 
 ### Publication date
 
@@ -3966,7 +3966,7 @@ Camunda has provided the following releases which contain a fix
 - [Zeebe, Operate and Tasklist 1.2.7](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.7)
 - [Zeebe, Operate and Tasklist 1.1.8](https://github.com/camunda-cloud/zeebe/releases/tag/1.1.8)
 
-## Notice 3: Log4j and Logback security updates in IAM {#notice-3}
+## Notice 3: Log4j incomplete fix, IAM not affected {#notice-3}
 
 ### Publication date
 
