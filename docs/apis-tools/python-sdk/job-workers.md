@@ -354,8 +354,32 @@ async def handle_payment(job: ConnectedJobContext) -> dict[str, object]:
 | ------------ | ------------ | -------------------------------------------------------------- |
 | `error_code` | _(required)_ | The error code that is matched against BPMN error catch events |
 | `message`    | `""`         | An optional error message for logging/diagnostics              |
+| `variables`  | `None`       | Variables to set at the error event's scope                    |
 
 The `error_code` must match the error code defined on a BPMN error catch event in your process model. If no catch event matches, the job becomes an incident.
+
+## Completing with result or business id
+
+Returning a `dict` completes the job with those **variables only**. To set any other completion field — `result` (corrections, ad-hoc sub-process activation) or `business_id` (assigns a business id to the job's root process instance) — return a `JobCompletionRequest`. The worker sends it as-is and only adds the job lease token when the job was activated with a lease.
+
+<!-- snippet-source: examples/readme.py | regions: ReadmeJobCompletionRequest -->
+
+```python
+from camunda_orchestration_sdk import BusinessId, ConnectedJobContext
+from camunda_orchestration_sdk.models import (
+    JobCompletionRequest,
+    JobCompletionRequestVariables,
+)
+
+async def create_order(job: ConnectedJobContext) -> JobCompletionRequest:
+    order_id = "order-42"
+    return JobCompletionRequest(
+        variables=JobCompletionRequestVariables.from_dict({"orderId": order_id}),
+        business_id=BusinessId(order_id),
+    )
+```
+
+The server rejects the whole completion (the job stays open) when the business id cannot be assigned: the job belongs to a child process instance started by a call activity, the business id is empty, business id uniqueness enforcement is enabled, or the process instance already has a different business id. Assignment is single and irreversible; re-sending the same business id is a no-op. Only artifacts created after the assignment carry the business id.
 
 ## Job Corrections (User Task Listeners)
 

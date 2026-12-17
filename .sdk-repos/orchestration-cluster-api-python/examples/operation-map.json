@@ -559,6 +559,13 @@
       "label": "Get a batch operation"
     }
   ],
+  "get_case": [
+    {
+      "file": "case.py",
+      "region": "GetCase",
+      "label": "Get a case"
+    }
+  ],
   "get_clock": [
     {
       "file": "admin_operations.py",
@@ -1215,6 +1222,13 @@
       "file": "batch_operation.py",
       "region": "SearchBatchOperations",
       "label": "Search batch operations"
+    }
+  ],
+  "search_cases": [
+    {
+      "file": "case.py",
+      "region": "SearchCases",
+      "label": "Search cases"
     }
   ],
   "search_clients_for_group": [
