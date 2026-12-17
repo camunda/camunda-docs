@@ -37,7 +37,7 @@ jobs:
             fi
             echo "c8ctl_ref=stable/${VERSION#*.}" >> "$GITHUB_OUTPUT"
             echo "docs_root=versioned_docs/version-${VERSION}" >> "$GITHUB_OUTPUT"
-            echo "pr_branch=update-c8ctl-docs/${VERSION}" >> "$GITHUB_OUTPUT"
+            echo "pr_branch=update-c8ctl-docs-${VERSION}" >> "$GITHUB_OUTPUT"
             echo "version_label=${VERSION}" >> "$GITHUB_OUTPUT"
           else
             echo "c8ctl_ref=${{ github.event.inputs.c8ctl_ref || 'main' }}" >> "$GITHUB_OUTPUT"
@@ -138,6 +138,13 @@ jobs:
         id: check_changes
         working-directory: docs
         run: |
+          # lint-staged runs Prettier in a pre-commit hook. If the synced changes are only
+          # formatting changes, Prettier reverts them at commit time, and lint-staged fails the
+          # commit with "Prevented an empty git commit!". To avoid this, stage the changes and run
+          # lint-staged before checking for changes, so formatting-only changes are dropped here.
+          git add -A
+          npx lint-staged --allow-empty
+
           # Use `git status --porcelain` rather than `git diff-index`: the latter
           # ignores untracked files, so a newly added synced page (not yet tracked
           # in camunda-docs) would not be detected and the sync PR would be skipped.

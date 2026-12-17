@@ -1033,6 +1033,42 @@ camunda.client.rest-address=http://localhost:8080
 
 For authentication and SaaS properties, see [Connectors configuration](/self-managed/components/connectors/connectors-configuration.md). For all available properties, see the [properties reference](/apis-tools/camunda-spring-boot-starter/properties-reference.md). Properties starting with `zeebe.client` or `camunda.client.zeebe` are [legacy names](/apis-tools/camunda-spring-boot-starter/configuration.md#legacy-property-names) from Camunda 8.7 and earlier.
 
+#### Version compatibility
+
+| Connectors Spring Boot Starter artifact    | Version  | JDK  | Bundled Spring Boot version | Compatible Spring Boot version(s) |
+| ------------------------------------------ | -------- | ---- | --------------------------- | --------------------------------- |
+| `spring-boot-starter-camunda-connectors`   | 8.8.x    | ≥ 21 | 3.5.x                       |                                   |
+| `spring-boot-4-starter-camunda-connectors` | >=8.8.33 | ≥ 21 | 4.0.x                       | 4.1.x                             |
+
+For Spring Boot OSS and Commercial support dates, see the [Spring Boot support timeline](https://spring.io/projects/spring-boot#support).
+
+#### Spring Boot 4 support
+
+From the Connectors 8.8.33 patch release, a dedicated starter gives Spring Boot 4 support:
+
+```xml
+<dependency>
+    <groupId>io.camunda.connector</groupId>
+    <artifactId>spring-boot-4-starter-camunda-connectors</artifactId>
+    <version>${version.connectors}</version>
+</dependency>
+```
+
+Use it as a drop-in replacement for `spring-boot-starter-camunda-connectors`. The default starter stays on Spring Boot 3.5 for all Camunda 8.8 patch releases.
+
+- The Spring Boot 4 starter includes the [`camunda-spring-boot-4-starter`](/apis-tools/camunda-spring-boot-starter/getting-started.md#spring-boot-40-support). Do not add `camunda-spring-boot-starter` to your project.
+- Inbound connectors, outbound connectors, and the health indicators work with the default settings.
+- The starter builds on Spring Boot 4.0. Camunda also tests it with Spring Boot 4.1.
+- We recommend Spring Boot 4.1, because its open-source support covers the full Camunda 8.8 support window. To use Spring Boot 4.1, set the Spring Boot parent or the `spring-boot-dependencies` BOM of your project to a 4.1.x version. Remove all Spring Boot 3 dependency management from your project.
+- The Camunda 8.8 connectors runtime uses Jackson 2. Spring Boot 4 uses Jackson 3 by default. If you do not disable webhooks, the starter registers a Jackson 2 `MappingJackson2HttpMessageConverter` bean. Spring MVC uses this converter for the JSON requests and responses of all controllers in your application, not only for webhooks.
+- To use a different converter, define your own `MappingJackson2HttpMessageConverter` bean. Your bean replaces the converter of the starter. Register the `io.camunda.connector.document.jackson.JacksonModuleDocumentSerializer` module on its object mapper. Without this module, the runtime does not serialize documents in webhook responses as Camunda document references.
+
+:::note
+The `camunda/connectors` and `camunda/connectors-bundle` Docker images stay on Spring Boot 3.5 for all Camunda 8.8 patch releases. These images include Spring Boot 3.5 security patches from enterprise support. These patches are not publicly available.
+:::
+
+For details on how Camunda handles major version transitions and end-of-support windows, see [Spring Boot/Framework/Security updates](/reference/announcements-release-notes/release-policy.md#spring-bootframeworksecurity-updates).
+
 ### Docker runtime image
 
 This option is applicable for those users who prefer Docker.

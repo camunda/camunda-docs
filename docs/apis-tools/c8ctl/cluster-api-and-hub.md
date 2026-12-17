@@ -65,7 +65,24 @@ c8ctl cluster-api catalog | jq -r '.commands[] | select(.operationId == "searchI
 cluster-api incidents search	POST	/incidents/search
 ```
 
-The catalog is the machine-readable source for scripts and agents, and it always matches the installed version. The [command reference](command-reference.md) lists every generated command in a table, and is generated from the same catalogs.
+The catalog is the machine-readable source for scripts and agents, and it matches the catalog c8ctl uses: the installed SDK's, or a refreshed one (see below). The [command reference](command-reference.md) lists every generated command of the installed SDKs in a table, and is generated from the same catalogs.
+
+## Refresh the catalog from a newer API spec
+
+A Camunda release can add API operations before c8ctl ships an SDK that knows them. `refresh` rebuilds the catalog from a newer spec, so the new operations become commands without upgrading c8ctl:
+
+```bash
+c8ctl cluster-api refresh                             # camunda/camunda at main
+c8ctl cluster-api refresh --ref stable/8.10           # a branch, tag or commit
+c8ctl cluster-api refresh --spec ./rest-api.yaml      # a spec file or http(s) URL
+c8ctl cluster-api refresh --from-cluster              # the spec the connected cluster serves (/v3/api-docs)
+c8ctl hub refresh --spec https://example.com/hub.json # Hub: a spec file or URL
+c8ctl cluster-api refresh --reset                     # use the SDK catalog again
+```
+
+`--ref` clones the spec directory of camunda/camunda (`--repo` for another repository) and needs `git`. c8ctl builds the catalog with the same naming rules as the SDKs and caches it in its data directory (`catalogs/<namespace>/catalog.json`). A refresh replaces the cache atomically: a failed refresh leaves the previous catalog in place. If the cache is unreadable, c8ctl warns and uses the SDK catalog.
+
+`--help` shows where the catalog comes from, and marks the commands that the installed SDK does not know with `(new)`; `catalog` reports the same in its `catalog` key and with `"inSdk": false`. c8ctl still sends every operation the SDK knows through the SDK. A new operation goes out as a plain HTTP request to the profile's REST address, with the profile's credentials, custom headers and `exactBaseUrl` setting and the active tenant as the default, and `--dry-run` previews it. A query parameter of a new operation named like a `refresh` flag (`spec`, `reset`, `ref`, `repo`, `from-cluster`) gets a `query-` prefix too. Refresh and reset regenerate installed shell completions. Commands use the operation-level metadata only: the minimum Camunda version of a new field is not shown yet.
 
 ## Examples
 

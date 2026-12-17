@@ -4,6 +4,8 @@ title: "Overview"
 description: "An overview of all possible configuration options in Optimize."
 ---
 
+import ExpandableTable from "@site/src/components/ExpandableTable";
+
 All distributions of Camunda Optimize come with a predefined set of configuration options that can be overwritten by the user, based on current environment requirements. To do that, have a look into the folder named `config` which contains a file called `environment-config.yaml` with values that override the default Optimize properties.
 
 You can see a sample configuration file with all possible configuration fields
@@ -85,6 +87,8 @@ These values control mechanisms of Optimize related security, e.g. security head
 
 The table marks the settings that Camunda 8.10 deprecates or no longer uses. For the full mapping to `camunda.security.*`, see [component-specific configuration keys](/self-managed/upgrade/components/890-to-8100.md#component-specific-security-configuration-keys-are-deprecated).
 
+<ExpandableTable title="Security">
+
 | YAML path                                        | Environment variable                                    | Default value   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------------------------------ | ------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | security.auth.token.lifeMin                      |                                                         | 60              | Not used in 8.10 unless you opt into the 8.9 component-specific configuration fallback. Optimize uses token-based authentication to keep track of which users are logged in. Define the lifetime of the token in minutes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -95,9 +99,13 @@ The table marks the settings that Camunda 8.10 deprecates or no longer uses. For
 | security.responseHeaders.X-Content-Type-Options  |                                                         | true            | Setting this header will prevent the browser from interpreting files as a different MIME type to what is specified in the Content-Type HTTP header (e.g. treating text/plain as text/css).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | security.responseHeaders.Content-Security-Policy |                                                         | base-uri 'self' | A content security policy (CSP) has significant impact on the way browsers render pages. By default Optimize uses the base-uri directive which restricts the URLs that can be used to the Optimize pages. Find more details in [Mozilla's Content Security Policy Guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy).                                                                                                                                                                                                                                                                                                                                                                   |
 
+</ExpandableTable>
+
 ### Import
 
 These values relate to Optimize data import.
+
+<ExpandableTable title="Import">
 
 | YAML path                                  | Environment variable                                                  | Default value | Description                                                                                                                                                                                                                    |
 | ------------------------------------------ | --------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -105,6 +113,8 @@ These values relate to Optimize data import.
 | import.currentTimeBackoffMilliseconds      |                                                                       | 300000        | The time interval the import backs off from the current tip of the time, to reread potentially missed concurrent writes.                                                                                                       |
 | import.elasticsearchJobExecutorThreadCount |                                                                       | 1             | Number of threads being used to process the import jobs per data type that are writing data to Elasticsearch.                                                                                                                  |
 | import.elasticsearchJobExecutorQueueSize   |                                                                       | 5             | Adjust the queue size of the import jobs per data type that store data to Elasticsearch. A too large value might cause memory problems.                                                                                        |
+
+</ExpandableTable>
 
 ### External API
 
@@ -121,15 +131,21 @@ In Camunda 8.10, the External REST API accepts only OIDC bearer tokens. Configur
 
 :::
 
+<ExpandableTable title="External API">
+
 | YAML path       | Environment variable                                  | Default value | Description                                                                                                                                                                                                                                                  |
 | --------------- | ----------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | api.accessToken | OPTIMIZE_API_ACCESS_TOKEN                             | null          | Not functional in 8.10 unless you opt into the 8.9 component-specific configuration fallback, which Camunda plans to remove in a future release. Through 8.9, a static shared token that a client sends to the secured REST API in the authorization header. |
 | api.jwtSetUri   | SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI | null          | Deprecated in 8.10. Use `camunda.security.authentication.oidc.additional-jwk-set-uris`. Complete URI of the public keys for JWT validation.                                                                                                                  |
 | api.audience    | CAMUNDA_OPTIMIZE_API_AUDIENCE                         | optimize      | Deprecated in 8.10. Use `camunda.security.authentication.oidc.audiences`. Camunda 8.10 does not apply this default. Optimize matches this value with the `aud` field in the JWT.                                                                             |
 
+</ExpandableTable>
+
 ### Container
 
 Settings related to embedded Jetty container, which serves the Optimize application.
+
+<ExpandableTable title="Container">
 
 | YAML path                        | Environment variable                              | Default value | Description                                                                                                                                                                                                                             |
 | -------------------------------- | ------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -145,6 +161,8 @@ Settings related to embedded Jetty container, which serves the Optimize applicat
 | container.http2Enabled           | CAMUNDA_OPTIMIZE_CONTAINER_HTTP2_ENABLED          | false         | Enable use of HTTP/2 for Optimize                                                                                                                                                                                                       |
 | container.enableSniCheck         | CAMUNDA_OPTIMIZE_CONTAINER_ENABLE_SNI_CHECK       | true          | Determines whether SNI checking should be enabled.                                                                                                                                                                                      |
 
+</ExpandableTable>
+
 ### Elasticsearch
 
 These settings are only relevant when operating Optimize with Elasticsearch.
@@ -157,6 +175,8 @@ Please note that you can define a number of connection points
 in a cluster. Therefore, everything that is under `es.connection.nodes` is a list of nodes Optimize can connect to.
 If you have built an Elasticsearch cluster with several nodes it is recommended to define several connection points so that
 if one node fails, Optimize is still able to talk to the cluster.
+
+<ExpandableTable title="Elasticsearch connection">
 
 | YAML path                                     | Environment variable                                                 | Default value | Description                                                                                                                                                                                                                                                                       |
 | --------------------------------------------- | -------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -174,7 +194,11 @@ if one node fails, Optimize is still able to talk to the cluster.
 | es.connection.proxy.password                  |                                                                      | null          | Optional password for HTTP Basic proxy authentication.                                                                                                                                                                                                                            |
 | es.connection.skipHostnameVerification        | CAMUNDA_OPTIMIZE_ELASTICSEARCH_CONNECTION_SKIP_HOSTNAME_VERIFICATION | false         | Determines whether the hostname verification should be skipped.                                                                                                                                                                                                                   |
 
+</ExpandableTable>
+
 #### Elasticsearch index settings
+
+<ExpandableTable title="Elasticsearch index">
 
 | YAML path                                | Environment variable                                                 | Default value | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ---------------------------------------- | -------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -184,9 +208,13 @@ if one node fails, Optimize is still able to talk to the cluster.
 | es.settings.index.refresh_interval       |                                                                      | 2s            | How long Elasticsearch waits until the documents are available for search. A positive value defines the duration in seconds. A value of -1 means that a refresh needs to be done manually.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | es.settings.index.nested_documents_limit | CAMUNDA_OPTIMIZE_ELASTICSEARCH_SETTINGS_INDEX_NESTED_DOCUMENTS_LIMIT | 10000         | Optimize uses nested documents to store list information such as activities or variables belonging to a process instance. This setting defines the maximum number of activities/variables/incidents that a single process instance can contain. This limit helps to prevent out of memory errors and should be used with care. See [troubleshooting](#troubleshooting) if you hit this limit, and refer to the Elasticsearch documentation on this topic for more information.                                                                                                                                                                                                                                                                                                               |
 
+</ExpandableTable>
+
 #### Elasticsearch Security
 
 Define a secured connection to be able to communicate with a secured Elasticsearch instance.
+
+<ExpandableTable title="Elasticsearch security">
 
 | YAML path                               | Environment variable                                                | Default value | Description                                                                                                                                                                                                                                           |
 | --------------------------------------- | ------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -197,11 +225,17 @@ Define a secured connection to be able to communicate with a secured Elasticsear
 | es.security.ssl.certificate_authorities | CAMUNDA_OPTIMIZE_ELASTICSEARCH_SECURITY_SSL_CERTIFICATE_AUTHORITIES | [ ]           | A list of paths to PEM encoded CA certificate files that should be trusted, e.g. ['/path/to/ca.crt']. <br /><br />Note: if you are using a public CA that is already trusted by the Java runtime, you do not need to set the certificate_authorities. |
 | es.security.ssl.selfSigned              | CAMUNDA_OPTIMIZE_ELASTICSEARCH_SECURITY_SSL_SELF_SIGNED             | false         | Used to specify that the certificate was self-signed.                                                                                                                                                                                                 |
 
+</ExpandableTable>
+
 #### Elasticsearch backup settings
+
+<ExpandableTable title="Elasticsearch backup">
 
 | YAML path                | Environment variable                    | Default value | Description                                                              |
 | ------------------------ | --------------------------------------- | ------------- | ------------------------------------------------------------------------ |
 | es.backup.repositoryName | CAMUNDA_OPTIMIZE_BACKUP_REPOSITORY_NAME | ""            | The name of the snapshot repository to be used to back up Optimize data. |
+
+</ExpandableTable>
 
 ### OpenSearch
 
@@ -214,6 +248,8 @@ This section details everything related to building the connection to OpenSearch
 :::note
 You can define a number of connection points in a cluster. Therefore, everything under `opensearch.connection.nodes` is a list of nodes Optimize can connect to. If you have built an OpenSearch cluster with several nodes, it is recommended to define several connection points so if one node fails, Optimize is still able to talk to the cluster.
 :::
+
+<ExpandableTable title="OpenSearch connection">
 
 | YAML path                                          | Environment variable                                              | Default value   | Description                                                                                                                                                                                                                                                                    |
 | -------------------------------------------------- | ----------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -232,7 +268,11 @@ You can define a number of connection points in a cluster. Therefore, everything
 | opensearch.connection.proxy.username               |                                                                   | null            | Optional username for HTTP Basic proxy authentication. If both username and password are set, a preemptive `Proxy-Authorization` header is sent with each request.                                                                                                             |
 | opensearch.connection.proxy.password               |                                                                   | null            | Optional password for HTTP Basic proxy authentication.                                                                                                                                                                                                                         |
 
+</ExpandableTable>
+
 #### OpenSearch index settings
+
+<ExpandableTable title="OpenSearch index">
 
 | YAML path                                        | Environment variable                                              | Default value | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------------------------------ | ----------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -242,9 +282,13 @@ You can define a number of connection points in a cluster. Therefore, everything
 | opensearch.settings.index.refresh_interval       |                                                                   | 2s            | How long OpenSearch waits until the documents are available for search. A positive value defines the duration in seconds. A value of -1 means a refresh needs to be done manually.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | opensearch.settings.index.nested_documents_limit | CAMUNDA_OPTIMIZE_OPENSEARCH_SETTINGS_INDEX_NESTED_DOCUMENTS_LIMIT | 10000         | Optimize uses nested documents to store list information such as activities or variables belonging to a process instance. This setting defines the maximum number of activities, variables, or incidents that a single process instance can contain. This limit helps to prevent out of memory errors and should be used with care. See [troubleshooting](#troubleshooting) if you hit this limit, and refer to the OpenSearch documentation on this topic for more information.                                                                                                                                                                                                                                                                                             |
 
+</ExpandableTable>
+
 #### OpenSearch security
 
 Define a secured connection to be able to communicate with a secured OpenSearch instance.
+
+<ExpandableTable title="OpenSearch security">
 
 | YAML path                                       | Environment variable                                             | Default value | Description                                                                                                                                                                                                                                                  |
 | ----------------------------------------------- | ---------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -255,6 +299,8 @@ Define a secured connection to be able to communicate with a secured OpenSearch 
 | opensearch.security.ssl.certificate_authorities | CAMUNDA_OPTIMIZE_OPENSEARCH_SECURITY_SSL_CERTIFICATE_AUTHORITIES | [ ]           | A list of paths to PEM encoded CA certificate files that should be trusted, for example ['/path/to/ca.crt']. <br /><br />NOTE: if you are using a public CA that is already trusted by the Java runtime, you do not need to set the certificate_authorities. |
 | opensearch.security.ssl.selfSigned              | CAMUNDA_OPTIMIZE_OPENSEARCH_SECURITY_SSL_SELF_SIGNED             | false         | Used to specify that the certificate was self-signed.                                                                                                                                                                                                        |
 
+</ExpandableTable>
+
 #### OpenSearch backup settings
 
 | YAML path                        | Environment variable                    | Default value | Description                                                              |
@@ -264,6 +310,8 @@ Define a secured connection to be able to communicate with a secured OpenSearch 
 ### Email
 
 Settings for the email server to send email notifications, e.g. when an alert is triggered.
+
+<ExpandableTable title="Email">
 
 | YAML path                             | Environment variable                                    | Default value | Description                                                                                                     |
 | ------------------------------------- | ------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -276,6 +324,8 @@ Settings for the email server to send email notifications, e.g. when an alert is
 | email.authentication.username         | CAMUNDA_OPTIMIZE_EMAIL_AUTHENTICATION_USERNAME          |               | Username of your smtp server.                                                                                   |
 | email.authentication.password         | CAMUNDA_OPTIMIZE_EMAIL_AUTHENTICATION_PASSWORD          |               | Corresponding password to the given user of your smtp server.                                                   |
 | email.authentication.securityProtocol | CAMUNDA_OPTIMIZE_EMAIL_AUTHENTICATION_SECURITY_PROTOCOL |               | States how the connection to the server should be secured. Possible values are 'NONE', 'STARTTLS' or 'SSL/TLS'. |
+
+</ExpandableTable>
 
 ### Digest
 
@@ -293,6 +343,8 @@ Settings for automatic cleanup of historic process instances based on their end 
 Two types of history cleanup are available for Camunda 8 users at this time - process data cleanup and external variable cleanup. For more information, see [History cleanup](/self-managed/components/optimize/configuration/history-cleanup.md).
 :::
 
+<ExpandableTable title="History cleanup">
+
 | YAML path                                                                        | Environment variable                                                       | Default value | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | historyCleanup.cronTrigger                                                       | CAMUNDA_OPTIMIZE_HISTORY_CLEANUP_CRON_TRIGGER                              | `'0 1 * * *'` | Cron expression to schedule when the cleanup should be executed, defaults to 01:00 A.M. As the cleanup can cause considerable load on the underlying database, it is recommended to schedule it outside of office hours. You can either use the default Cron (5 fields) or the Spring Cron (6 fields) expression format here.                                                                                                                                                                                                                                            |
@@ -305,9 +357,13 @@ Two types of history cleanup are available for Camunda 8 users at this time - pr
 | historyCleanup.processDataCleanup.perProcessDefinitionConfig.$\{key}.ttl         |                                                                            |               | TTL to use for process instances of the process definition with the $\{key}.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | historyCleanup.processDataCleanup.perProcessDefinitionConfig.$\{key}.cleanupMode |                                                                            |               | Cleanup mode to use for process instances of the process definition with the $\{key}.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
+</ExpandableTable>
+
 ### Job registry dispatcher
 
 Settings for the background dispatcher that processes queued asynchronous jobs. See [Process definition data deletion](./process-definition-deletion.md) for details.
+
+<ExpandableTable title="Job registry dispatcher">
 
 | YAML path                              | Environment variable                                      | Default value | Description                                                                                                |
 | -------------------------------------- | --------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -316,14 +372,20 @@ Settings for the background dispatcher that processes queued asynchronous jobs. 
 | jobRegistry.dispatcher.batchSize       | CAMUNDA_OPTIMIZE_JOB_REGISTRY_DISPATCHER_BATCH_SIZE       | 4             | The maximum number of queued job registry entries dispatched per poll cycle.                               |
 | jobRegistry.dispatcher.threadCount     | CAMUNDA_OPTIMIZE_JOB_REGISTRY_DISPATCHER_THREAD_COUNT     | 2             | The number of threads used to dispatch queued jobs concurrently.                                           |
 
+</ExpandableTable>
+
 ### Deleted process definition cache
 
 Settings for the cache that suppresses reimporting data for a process definitions with deletion job record. See [Process definition data deletion](./process-definition-deletion.md) for details.
+
+<ExpandableTable title="Deleted process definition cache">
 
 | YAML path                                         | Environment variable                                                 | Default value | Description                                                                                                  |
 | ------------------------------------------------- | -------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------ |
 | caches.deletedProcessDefinitions.maxSize          | CAMUNDA_OPTIMIZE_DELETED_PROCESS_DEFINITION_CACHE_MAX_SIZE           | 10000         | The maximum number of deleted process definition IDs kept in the import-suppression cache.                   |
 | caches.deletedProcessDefinitions.defaultTtlMillis | CAMUNDA_OPTIMIZE_DELETED_PROCESS_DEFINITION_CACHE_DEFAULT_TTL_MILLIS | 300000        | The time, in milliseconds, the import-suppression cache is kept before it's refreshed from the job registry. |
+
+</ExpandableTable>
 
 ### Localization
 
@@ -336,12 +398,16 @@ Define the languages that can be used by Optimize.
 
 ### UI configuration
 
-Customize the Optimize UI e.g. by adjusting the logo, head background color etc.
+Customize the Optimize UI.
+
+<ExpandableTable title="UI">
 
 | YAML path                     | Environment variable                            | Default value | Description                                                                                                                                                              |
 | ----------------------------- | ----------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ui.logoutHidden               | CAMUNDA_OPTIMIZE_UI_LOGOUT_HIDDEN               | false         | Setting this property to true will hide the logout option from the user menu. This is useful if you are using single sign-on and it is not possible for users to logout. |
 | ui.maxNumDataSourcesForReport | CAMUNDA_OPTIMIZE_UI_MAX_NUM_REPORT_DATA_SOURCES | 100           | The maximum number of data sources available for a report. The minimum value is two, the maximum is 1024.                                                                |
+
+</ExpandableTable>
 
 ### External variable ingestion REST API configuration
 
