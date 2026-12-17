@@ -151,6 +151,8 @@ For vector stores:
 | OpenSearch                                                                                                     | HTTP or HTTPS    |
 | Azure AI Search Microsoft Entra ID token requests with client credentials authentication (Connectors 8.10.12+) | HTTP             |
 
+Not all providers within each connector support proxy configuration. Refer to the individual connector documentation for details on unsupported providers.
+
 ## How proxy configuration works
 
 The process consists of two main steps: configuration and request handling.
