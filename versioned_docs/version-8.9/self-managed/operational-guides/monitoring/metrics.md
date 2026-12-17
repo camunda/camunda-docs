@@ -185,6 +185,64 @@ management:
 Filtering applies not only to direct name matches (for example, `zeebe.foo`), but as a prefix. This means any metric starting with the prefix `zeebe.foo` in the example would also be filtered out, and would not be exported.
 :::
 
+## Alerting rules with the Helm chart (experimental)
+
+The Camunda Helm chart can create a Prometheus Operator `PrometheusRule` resource with baseline alerts for the Orchestration Cluster brokers. Install the Prometheus Operator custom resource definitions (CRDs) in your cluster before you set `prometheusRule.enabled` to `true`.
+
+:::warning Experimental
+The alerting rules are experimental. Their queries haven't been checked against a live Prometheus yet, so metric names, labels, and thresholds may change in a later release.
+:::
+
+The chart creates one `PrometheusRule` resource if the release deploys the Orchestration Cluster. The alerts select the broker pods of the release, and each alert carries a `camunda_release` label with the Helm release name.
+
+| Value                    | Default            | Description                                                                                                                                                                                             |
+| :----------------------- | :----------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `prometheusRule.enabled` | `false`            | If `true`, the chart creates a `PrometheusRule` resource with the alerts listed in [Alerts in the `PrometheusRule` resource](#alerts-in-the-prometheusrule-resource).                                   |
+| `prometheusRule.labels`  | `release: metrics` | Labels the chart adds to the `PrometheusRule` resource. The Prometheus Operator selects `PrometheusRule` resources by label, so set labels that match the `ruleSelector` of your `Prometheus` resource. |
+| `prometheusRule.alerts`  | See below          | The settings of each alert.                                                                                                                                                                             |
+
+The following example enables the alerting rules with their default settings and replaces the default `release` label:
+
+```yaml
+prometheusRule:
+  enabled: true
+  labels:
+    release: my-prometheus
+```
+
+### Alerts in the `PrometheusRule` resource
+
+The following table lists the alerts and their default settings. The values key is the key under `prometheusRule.alerts`.
+
+| Alert                         | Values key         | Metric                                   | Default condition                                                                                                    | Default `for` | Default severity | Enabled by default |
+| :---------------------------- | :----------------- | :--------------------------------------- | :------------------------------------------------------------------------------------------------------------------- | :------------ | :--------------- | :----------------- |
+| `CamundaPartitionUnhealthy`   | `partitionHealth`  | `zeebe_health`                           | The value is below `1`: the partition is unhealthy (`0`) or dead (`-1`). A recovering partition (`2`) doesn't alert. | `5m`          | `critical`       | Yes                |
+| `CamundaExporterNotExporting` | `exporterState`    | `zeebe_exporter_state`                   | The value isn't `0`, that is, an exporter isn't in the exporting state.                                              | `15m`         | `warning`        | Yes                |
+| `CamundaExporterLagHigh`      | `exporterLag`      | `zeebe_exporting_latency_seconds_bucket` | The P99 exporting latency of a partition is above `thresholdSeconds` (default `5`).                                  | `10m`         | `warning`        | Yes                |
+| `CamundaPendingIncidents`     | `pendingIncidents` | `zeebe_pending_incidents`                | The sum of pending incidents is above `threshold` (default `0`).                                                     | `30m`         | `warning`        | No                 |
+
+`CamundaPendingIncidents` is off by default, because incidents are an application-level signal and are normal in many workloads. The default buckets of the exporting latency histogram end at 10 seconds, and a quantile never exceeds the highest finite bucket. A `thresholdSeconds` of `10` or more can't fire unless you configure larger buckets.
+
+### Tune or turn off an alert
+
+Each alert has its own settings under `prometheusRule.alerts.<values key>`: `enabled`, `for`, and `severity`. The `exporterLag` alert also has `thresholdSeconds`, and the `pendingIncidents` alert has `threshold`.
+
+The following example makes the partition health alert fire after 10 minutes with severity `warning`, turns off the exporter lag alert, and turns on the pending incidents alert with a threshold of 10:
+
+```yaml
+prometheusRule:
+  enabled: true
+  alerts:
+    partitionHealth:
+      for: 10m
+      severity: warning
+    exporterLag:
+      enabled: false
+    pendingIncidents:
+      enabled: true
+      threshold: 10
+```
+
 ## Available metrics
 
 [Spring already exposes various metrics](https://docs.spring.io/spring-boot/reference/actuator/metrics.html#actuator.metrics.supported), some of which will be made available
@@ -235,6 +293,8 @@ Monitor backpressure and processing latency of the commands using the following 
 ### Health metrics
 
 The health of partitions in a broker can be monitored using the metric `zeebe_health`.
+
+The Helm chart can alert on `zeebe_health`, exporter state, exporting latency, and `zeebe_pending_incidents`. See [alerting rules with the Helm chart](#alerting-rules-with-the-helm-chart-experimental).
 
 ## Execution latency metrics
 
