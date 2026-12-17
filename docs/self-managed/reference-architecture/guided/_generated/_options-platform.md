@@ -2,11 +2,11 @@
 
 Options for "Which cloud provider do you use?", with the link key `provider`.
 
-| Value   | Option                              | Description | When it's available                                       |
-| ------- | ----------------------------------- | ----------- | --------------------------------------------------------- |
-| `aws`   | Amazon Web Services (AWS) (default) |             | Always                                                    |
-| `azure` | Microsoft Azure                     |             | On Microsoft Azure, Camunda runs on Kubernetes (AKS) only |
-| `gcp`   | Google Cloud                        |             | On Google Cloud, Camunda runs on Kubernetes (GKE) only    |
+| Value   | Option                              | Description | When it's available                                                                                                                                                              |
+| ------- | ----------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aws`   | Amazon Web Services (AWS) (default) |             | Always                                                                                                                                                                           |
+| `azure` | Microsoft Azure                     |             | On Microsoft Azure, Camunda runs on Kubernetes (AKS) only. The Microsoft Azure reference architecture runs in one region only, so it can't recover from a region loss in minutes |
+| `gcp`   | Google Cloud                        |             | On Google Cloud, Camunda runs on Kubernetes (GKE) only. The Google Cloud reference architecture runs in one region only, so it can't recover from a region loss in minutes       |
 
 Options for "Where does Camunda run?", with the link key `platform`.
 

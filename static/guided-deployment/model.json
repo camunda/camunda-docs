@@ -702,7 +702,8 @@
           "label": "Microsoft Azure",
           "default": false,
           "rules": [
-            "provider.azure.requires.operations"
+            "provider.azure.requires.operations",
+            "provider.azure.requires.availability"
           ],
           "disabledBy": []
         },
@@ -711,7 +712,8 @@
           "label": "Google Cloud",
           "default": false,
           "rules": [
-            "provider.gcp.requires.operations"
+            "provider.gcp.requires.operations",
+            "provider.gcp.requires.availability"
           ],
           "disabledBy": []
         }
@@ -1507,6 +1509,18 @@
       "reason": "On Microsoft Azure, Camunda runs on Kubernetes (AKS) only"
     },
     {
+      "id": "provider.azure.requires.availability",
+      "kind": "requires",
+      "question": "provider",
+      "option": "azure",
+      "needs": {
+        "availability": [
+          "standard"
+        ]
+      },
+      "reason": "The Microsoft Azure reference architecture runs in one region only, so it can't recover from a region loss in minutes"
+    },
+    {
       "id": "provider.gcp.requires.operations",
       "kind": "requires",
       "question": "provider",
@@ -1517,6 +1531,18 @@
         ]
       },
       "reason": "On Google Cloud, Camunda runs on Kubernetes (GKE) only"
+    },
+    {
+      "id": "provider.gcp.requires.availability",
+      "kind": "requires",
+      "question": "provider",
+      "option": "gcp",
+      "needs": {
+        "availability": [
+          "standard"
+        ]
+      },
+      "reason": "The Google Cloud reference architecture runs in one region only, so it can't recover from a region loss in minutes"
     },
     {
       "id": "platform.eks.requires.provider",
@@ -5725,7 +5751,7 @@
               "label": "Which cloud provider do you use?",
               "value": "aws",
               "answer": "Amazon Web Services (AWS)",
-              "source": "default"
+              "source": "only"
             },
             {
               "question": "platform",

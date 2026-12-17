@@ -743,6 +743,11 @@ const questions = [
             needs: { operations: ["kubernetes"] },
             reason: "On Microsoft Azure, Camunda runs on Kubernetes (AKS) only",
           },
+          {
+            needs: { availability: ["standard"] },
+            reason:
+              "The Microsoft Azure reference architecture runs in one region only, so it can't recover from a region loss in minutes",
+          },
         ],
         diagram: { groups: [{ id: "cloud", label: "Microsoft Azure" }] },
       },
@@ -753,6 +758,11 @@ const questions = [
           {
             needs: { operations: ["kubernetes"] },
             reason: "On Google Cloud, Camunda runs on Kubernetes (GKE) only",
+          },
+          {
+            needs: { availability: ["standard"] },
+            reason:
+              "The Google Cloud reference architecture runs in one region only, so it can't recover from a region loss in minutes",
           },
         ],
         diagram: { groups: [{ id: "cloud", label: "Google Cloud" }] },

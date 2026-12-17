@@ -219,7 +219,7 @@ describe("golden recommendations", () => {
       { availability: "critical", operations: "containers" },
     ],
     [
-      "business critical on AKS, single region with a warning",
+      "business critical asked on Azure, on Amazon EKS dual-region",
       { availability: "critical", provider: "azure" },
     ],
     ["continuous processing on Amazon EKS", { availability: "continuous" }],
@@ -232,8 +232,8 @@ describe("golden recommendations", () => {
       { provider: "azure", storage: "rdbms", retention: "years" },
     ],
     [
-      "business critical on Azure, single region with a warning",
-      { provider: "azure", availability: "critical" },
+      "continuous processing asked on Google Cloud, on Amazon EKS multi-region",
+      { provider: "gcp", availability: "continuous" },
     ],
     ["Google Cloud", { provider: "gcp", analyze: "yes", users: "external" }],
   ])("%s", (_, choices) => {
@@ -349,7 +349,6 @@ describe("operating preferences", () => {
   it("meet the availability with the platform of the preference", () => {
     for (const choices of combinations()) {
       const { values } = engine.resolve({ ...choices, regions: undefined });
-      if (values.provider !== "aws") continue;
       const regions = { standard: "1", critical: "2", continuous: "3" }[
         values.availability
       ];
@@ -491,7 +490,7 @@ describe("cross-provider paths", () => {
 
   it("warn when business-critical availability runs in one region", () => {
     const warnings = graph
-      .derive({ availability: "critical", provider: "azure" })
+      .derive({ availability: "critical", platform: "eks", regions: "1" })
       .warnings.map((w) => w.id);
     expect(warnings).toContain("availability.critical.single-region");
   });

@@ -17,7 +17,9 @@ Ask: "Which cloud provider do you use?" Applies always.
 Rules:
 
 - `provider.azure.requires.operations`: `azure` is unavailable unless `operations` is `kubernetes`. Reason: On Microsoft Azure, Camunda runs on Kubernetes (AKS) only.
+- `provider.azure.requires.availability`: `azure` is unavailable unless `availability` is `standard`. Reason: The Microsoft Azure reference architecture runs in one region only, so it can't recover from a region loss in minutes.
 - `provider.gcp.requires.operations`: `gcp` is unavailable unless `operations` is `kubernetes`. Reason: On Google Cloud, Camunda runs on Kubernetes (GKE) only.
+- `provider.gcp.requires.availability`: `gcp` is unavailable unless `availability` is `standard`. Reason: The Google Cloud reference architecture runs in one region only, so it can't recover from a region loss in minutes.
 
 Without a choice: the only available option, or else the first available option in the table that is recommended, or else `aws`, the default, if it's available.
 

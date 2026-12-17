@@ -187,6 +187,40 @@ describe("option filtering", () => {
     ).toMatchObject({ provider: "aws", platform: "ecs" });
   });
 
+  it("offers Microsoft Azure and Google Cloud for standard availability only", () => {
+    for (const availability of ["critical", "continuous"]) {
+      const provider = optionStates({ availability }, "provider");
+      expect([
+        availability,
+        provider.azure.enabled,
+        provider.gcp.enabled,
+      ]).toEqual([availability, false, false]);
+      // One reason each, the first the page shows.
+      expect(provider.azure.reasons).toEqual([
+        "The Microsoft Azure reference architecture runs in one region only, so it can't recover from a region loss in minutes",
+      ]);
+      expect(provider.gcp.reasons).toEqual([
+        "The Google Cloud reference architecture runs in one region only, so it can't recover from a region loss in minutes",
+      ]);
+      const platform = optionStates({ availability }, "platform");
+      expect([
+        availability,
+        platform.aks.enabled,
+        platform.gke.enabled,
+      ]).toEqual([availability, false, false]);
+    }
+    const standard = optionStates({ availability: "standard" }, "provider");
+    expect([standard.azure.enabled, standard.gcp.enabled]).toEqual([
+      true,
+      true,
+    ]);
+    const platform = optionStates(
+      { availability: "standard", provider: "gcp" },
+      "platform"
+    );
+    expect(platform.gke.enabled).toBe(true);
+  });
+
   it("disables basic sign-in when Optimize or Camunda Hub need Management Identity", () => {
     for (const capability of ["analyze", "design"]) {
       const signIn = optionStates({ [capability]: "yes" }, "signIn");
@@ -488,14 +522,31 @@ describe("recommendations", () => {
     expect(values({ availability: "continuous" }).zones).toBe("2-2-1");
   });
 
-  it("fall back to one region when the platform has no dual-region reference", () => {
-    const resolution = engine.resolve({
-      availability: "critical",
-      provider: "azure",
-    });
-    expect(resolution.values.platform).toBe("aks");
-    expect(resolution.values.regions).toBe("1");
-    expect(resolution.dropped).toEqual([]);
+  it("replace a cloud provider without a multi-region reference, and say why", () => {
+    for (const [availability, regions] of [
+      ["critical", "2"],
+      ["continuous", "3"],
+    ]) {
+      for (const [provider, platform] of [
+        ["azure", "aks"],
+        ["gcp", "gke"],
+      ]) {
+        const resolution = engine.resolve({ availability, provider, platform });
+        expect([availability, provider, resolution.values]).toMatchObject([
+          availability,
+          provider,
+          { provider: "aws", platform: "eks", regions },
+        ]);
+        expect(resolution.dropped.map((d) => d.question)).toEqual([
+          "provider",
+          "platform",
+        ]);
+        expect(resolution.dropped[0].reason).toMatch(/runs in one region only/);
+      }
+    }
+    expect(
+      engine.resolve({ availability: "standard", provider: "azure" }).values
+    ).toMatchObject({ provider: "azure", platform: "aks", regions: "1" });
   });
 
   it("recommend the management plane from the capabilities", () => {
@@ -744,6 +795,24 @@ describe("URL encoding", () => {
         platform: "eks",
       }
     );
+    // No Microsoft Azure or Google Cloud reference spans several regions.
+    expect(
+      engine.decodeChoices("?availability=critical&provider=azure&platform=aks")
+    ).toEqual({
+      availability: "critical",
+      operations: "kubernetes",
+      platform: "eks",
+    });
+    expect(
+      engine.decodeChoices("?availability=continuous&platform=gke")
+    ).toEqual({
+      availability: "continuous",
+      operations: "kubernetes",
+      platform: "eks",
+    });
+    expect(
+      engine.decodeChoices("?availability=critical&provider=gcp&regions=1")
+    ).toEqual({ availability: "critical", regions: "1" });
   });
 
   it("translates the keys of the infrastructure-first guided deployment", () => {

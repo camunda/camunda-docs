@@ -479,6 +479,30 @@
       }
     },
     {
+      "$comment": "provider.azure.requires.availability",
+      "description": "The Microsoft Azure reference architecture runs in one region only, so it can't recover from a region loss in minutes",
+      "if": {
+        "required": [
+          "provider"
+        ],
+        "properties": {
+          "provider": {
+            "const": "azure"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.availability.standard"
+          },
+          {
+            "$ref": "#/definitions/answer.availability.unset"
+          }
+        ]
+      }
+    },
+    {
       "$comment": "provider.gcp.requires.operations",
       "description": "On Google Cloud, Camunda runs on Kubernetes (GKE) only",
       "if": {
@@ -498,6 +522,30 @@
           },
           {
             "$ref": "#/definitions/answer.operations.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "provider.gcp.requires.availability",
+      "description": "The Google Cloud reference architecture runs in one region only, so it can't recover from a region loss in minutes",
+      "if": {
+        "required": [
+          "provider"
+        ],
+        "properties": {
+          "provider": {
+            "const": "gcp"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.availability.standard"
+          },
+          {
+            "$ref": "#/definitions/answer.availability.unset"
           }
         ]
       }
