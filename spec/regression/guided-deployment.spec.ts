@@ -333,10 +333,24 @@ for (const viewport of [
   });
 }
 
-test("shows the default answers selected, and Next records them as a click would", async ({
-  page,
-}) => {
-  await start(page, "capabilities/");
+// The plain defaults, and earlier answers that disable a plain default so
+// that another option applies: Keycloak and Management Identity for
+// Optimize, OIDC and HTTPS for human tasks, a backup bucket for two regions.
+for (const from of [
+  "capabilities/",
+  "users/?analyze=yes",
+  "users/?tasks=yes",
+  "users/?connect=yes&availability=critical",
+]) {
+  test(`shows the default answers selected, and Next records them as a click would (${from})`, async ({
+    page,
+  }) => {
+    await walkWithNext(page, from);
+  });
+}
+
+async function walkWithNext(page: Page, from: string) {
+  await start(page, from);
   const progress = page.locator("[data-guided-progress]");
   for (;;) {
     const url = new URL(page.url());
@@ -352,6 +366,7 @@ test("shows the default answers selected, and Next records them as a click would
       const checked = question.locator("input:checked");
       await expect(checked).toHaveCount(1);
       await expect(checked).toHaveValue(value!);
+      await expect(checked).toBeEnabled();
       await expect(
         question.locator("label", { has: page.locator("input:checked") })
       ).toHaveClass(/checked/);
@@ -376,7 +391,7 @@ test("shows the default answers selected, and Next records them as a click would
   await page.reload();
   await expect(page).toHaveURL(address);
   await expect(progress).toContainText("8 of 8 steps decided");
-});
+}
 
 test("progress links land on the step, and back returns to the same place", async ({
   page,

@@ -636,6 +636,32 @@ describe("defaults on every page", () => {
     }
   });
 
+  it("shows another option selected when earlier answers disable the plain default", () => {
+    /** @type {Set<string>} */
+    const replaced = new Set();
+    for (const start of starts) {
+      const { questions } = engine.resolve(engine.withImplied(start));
+      for (const question of model.questions) {
+        const state = questions[question.id];
+        const plain = state.options.find((o) => o.option.default);
+        if (!state.applicable || !plain || plain.enabled) continue;
+        const selected = state.options.find((o) => o.option.id === state.value);
+        expect([question.id, selected?.enabled]).toEqual([question.id, true]);
+        replaced.add(question.id);
+      }
+    }
+    // The cases the walk above covers, among others.
+    expect([...replaced]).toEqual(
+      expect.arrayContaining([
+        "signIn",
+        "managementPlane",
+        "backup",
+        "platform",
+        "zones",
+      ])
+    );
+  });
+
   it("records the selected answers when the reader clicks Next, as a click would", () => {
     for (const start of starts) {
       let choices = engine.resolve(start).chosen;

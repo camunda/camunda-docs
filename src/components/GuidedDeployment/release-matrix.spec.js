@@ -307,6 +307,50 @@ maybe("the docs manifest of the pinned reference release", () => {
     );
   });
 
+  // Every path that keeps the defaults ends in a download: no answer changed,
+  // then the defaults after each platform and each region count it offers,
+  // as the reader leaves them by clicking Next on every page.
+  // Skipped until the follow-up in camunda-deployment-references adds the
+  // missing bundles and a release with them is pinned (Marcel's decision):
+  // signIn=builtin with managementPlane=none on single-region Kubernetes
+  // (EKS, AKS, GKE, ROSA), connect=no on EKS and ROSA dual-region and EKS
+  // three regions, Amazon EC2, and Amazon ECS dual-region.
+  test.skip("gives every path that keeps the defaults a bundle", () => {
+    const paths = [
+      {},
+      { provider: "aws", platform: "eks" },
+      { provider: "azure", platform: "aks" },
+      { provider: "gcp", platform: "gke" },
+      { provider: "aws", platform: "rosa" },
+      { provider: "aws", platform: "ecs" },
+      { provider: "aws", platform: "ec2" },
+    ];
+    /** @type {string[]} */
+    const refused = [];
+    let checked = 0;
+    for (const path of paths) {
+      const base = engine.withImplied(path);
+      const offered = engine
+        .resolve(base)
+        .questions.regions.options.filter((o) => o.enabled)
+        .map((o) => o.option.id);
+      for (const regions of [undefined, ...offered]) {
+        const choices = regions ? { ...base, regions } : base;
+        const { values } = engine.resolve(choices);
+        const got = download.resolveRequest(
+          manifest,
+          download.request(manifest, values)
+        );
+        checked += 1;
+        if ("refused" in got) {
+          refused.push(`${JSON.stringify(choices)}: ${got.refused.join(" ")}`);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(paths.length);
+    expect(refused).toEqual([]);
+  });
+
   test("gives the golden choice sets the bundle and zip sha256 of the reference generators", () => {
     for (const golden of GOLDEN) {
       const { values } = engine.resolve(golden.answers);
