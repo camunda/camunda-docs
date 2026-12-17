@@ -54,6 +54,7 @@ The following key changes were also released as part of an 8.7.x patch release.
 | :------------------------------------------------------------------------ | :---------- | :-------------- | :--------------------------------------------------------------------------------------------------------------- |
 | [8.7.48](https://github.com/camunda/camunda/releases/tag/8.7.48)          | Core        | Known issue     | [Process definition draining deletion requires an 8.8.39+ upgrade target](#draining-deletion-upgrade-constraint) |
 | [8.7.48](https://github.com/camunda/camunda/releases/tag/8.7.48)          | Core        | Breaking change | [Operate and Tasklist V1 OpenAPI documents corrected](#v1-openapi-documents-corrected)                           |
+| [8.7.48](https://github.com/camunda/camunda/releases/tag/8.7.48)          | Core        | Breaking change | [Operate needs a `state` field mapping when `createSchema` is `false`](#operate-state-field-mapping)             |
 | [8.7.47](https://github.com/camunda/camunda/releases/tag/8.7.47)          | Core        | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                       |
 | [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core        | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)  |
 | [8.7.36](https://github.com/camunda/camunda/releases/tag/8.7.36)          | Core        | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                   |
@@ -85,7 +86,6 @@ older 8.8 patches cannot replay.
 
 - When upgrading a Self-Managed cluster from 8.7 to 8.8, target **8.8.39+**. We recommend the latest 8.8 patch, which includes later draining fixes.
 - Don't delete process definitions during a [rolling update](/self-managed/zeebe-deployment/operations/update-zeebe.md#rolling-update) to 8.7.48. Brokers on an older patch can't process the draining records.
-- If Operate runs with `createSchema=false`, add the `state` field mapping before you upgrade Operate to 8.7.48. See the [mapping steps](/self-managed/operate-deployment/schema-and-migration.md#process-definition-state-field).
 
 ### Operate and Tasklist V1 OpenAPI documents corrected {#v1-openapi-documents-corrected}
 
@@ -107,6 +107,18 @@ You're affected if you use these documents to generate API clients, validate req
 
 - If you generated clients from the documents published by 8.7.24 to 8.7.47, regenerate them from the corrected documents. Then adjust your code: pass keys as numbers (for example `Long`), and build search requests with the generated query classes.
 - If you validate requests or responses, run contract tests, or import the APIs into an API gateway, replace the documents you saved from 8.7.24 to 8.7.47 with the corrected ones.
+
+### Operate needs a `state` field mapping when `createSchema` is `false` {#operate-state-field-mapping}
+
+Operate 8.7.48+ stores the state of each process definition (`ACTIVE`, `DRAINING`, or `DELETED`) in a new `state` field
+of the `operate-process-8.3.0_` index. The index schema version doesn't change.
+
+If Operate creates the schema (`createSchema` is `true`, the default), Operate adds the field on startup and no action
+is needed.
+
+**Action:** If you set `createSchema` to `false`, add the `state` field mapping before you upgrade Operate to 8.7.48+.
+Otherwise, the process import stalls. See [add the process definition `state` field
+mapping](/self-managed/operate-deployment/schema-and-migration.md#process-definition-state-field).
 
 ### Schema location hints in BPMN and DMN models are ignored {#schema-location-hints-ignored}
 

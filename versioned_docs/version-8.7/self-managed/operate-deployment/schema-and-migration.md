@@ -39,7 +39,8 @@ PUT operate-process-8.3.0_/_mapping
 }
 ```
 
-The field type must be exactly `keyword`. With a different type, Operate fails to start on 8.7.48+.
+The field type must be exactly `keyword`. With a different type, Operate fails to start on 8.7.48+ and logs
+`Not supported index changes are introduced. Data migration is required.`
 
 ## Data migration
 
