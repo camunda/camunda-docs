@@ -24,7 +24,7 @@ Job worker types are subject to backend-dependent length limits: up to **32,768 
 - **Variables**: The contextual/business data of the process instance required by the worker to do its work.
 - **Tags**: Immutable labels copied from the process instance at job creation. This is great for providing additional metadata (e.g., `reference:1234`, `team:accounting`, `trace-id:3004`). See [tags](#tags) and [process instance creation tags](/components/concepts/process-instance-creation.md#tags).
 
-## Requesting jobs
+## Request jobs
 
 Job workers request jobs of a certain type on a regular interval (i.e. polling). This interval and the number of jobs requested are configurable in the [Zeebe client](/apis-tools/working-with-apis-tools.md).
 
@@ -49,7 +49,9 @@ On requesting jobs, the following properties can be set:
 - **Worker**: The identifier of the worker used for auditing purposes.
 - **Timeout**: The time a job is assigned to the worker. If a job is not completed within this time, it can be reassigned by Zeebe to another worker.
 - **MaxJobsToActivate**: The maximum number of jobs which should be activated by this request.
-- **FetchVariables**: A list of required variable names. If the list is empty, all variables of the process instance are requested.
+- **FetchVariables**: A list of required variable names. If the list is empty, all variables visible from the job's element are requested: the element's own local variables and the variables of every enclosing scope up to the process instance. A local variable hides a variable with the same name in an outer scope. Variables that live in a sibling scope, such as a parallel subprocess, are not included. To keep job payloads small, set `fetchVariables` to the variables your worker needs instead of leaving it empty.
+
+Camunda doesn't guarantee the order in which jobs from different partitions reach a worker. Jobs from the same partition with the same priority arrive in the order they were created. Don't assume the job of the instance you created first arrives first.
 
 ### Long polling
 
@@ -61,7 +63,33 @@ This is expensive in terms of resource usage, because both the worker and the se
 
 With **long polling**, a request is kept open while no jobs are available. The request is completed when at least one job becomes available.
 
-**Long polling** is set during [job activation with the parameter `request-timeout`](../../apis-tools/zeebe-api/gateway-service.md#activatejobs-rpc).
+You set how long the long poll lasts with the [request timeout of the job activation](../../apis-tools/zeebe-api/gateway-service.md#activatejobs-rpc). If no job becomes available in that time, the gateway returns an empty response. If the request timeout is `0`, the gateway uses its configured long polling timeout (`camunda.api.long-polling.timeout`, default 10 seconds).
+
+If the request timeout is set to a value less than `0`, long polling is disabled for this request. The request completes immediately, even when no job is activated.
+
+#### Set a client timeout longer than the long poll
+
+Most users don't need to act on this. The Camunda Java Client already handles it: it adds 10 seconds to the request timeout over gRPC, and 1 second over REST. This section is for client maintainers, and for anyone who calls the API directly and sets their own timeout.
+
+The job worker's own timeout for the request must be longer than the long poll. Over gRPC, this is the request deadline. Over REST, it is the HTTP request timeout. If the client timeout is too short, the client gives up before the gateway responds. Every poll that finds no jobs then fails with a timeout error, such as gRPC `DEADLINE_EXCEEDED`, instead of returning an empty response successfully.
+
+Leave a few seconds of room. The gateway starts the long poll only after it checks all partitions once. When the long poll ends, the response still needs a few milliseconds plus the network round trip.
+
+If polls still never return with a correct timeout, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
+
+#### Understand the cost of idle job workers
+
+Workers that poll a job type with no available jobs still send requests. Each idle worker sends about one request per long-polling timeout, and the gateway tries every partition for each new request. One request therefore becomes one activation command per partition on the brokers, and each command writes two records to the log.
+
+On a cluster with spare capacity, idle workers had no measurable effect on throughput in our tests, but they still cost CPU and log records, and each activation command is processed in sequence with the other commands on its partition. The cost grows with more idle workers, more partitions, and shorter long-polling timeouts. Workers that share a job type still each send their own requests, so sharing a type doesn't reduce the request cost. gRPC long polling is cheaper than REST, and [job streaming](#job-streaming) removes most of the overhead.
+
+The gateway also re-probes the partitions for each waiting job type at most once per probe interval (`camunda.api.long-polling.probe-timeout`, default 10 seconds). Raising the long-polling timeout above the probe interval therefore saves little when few workers poll a job type.
+
+In [a Camunda 8.7 load test](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load), REST long polling also added latency and dropped requests, and a small gateway ran out of memory with many idle REST long pollers. Other versions weren't measured.
+
+Streaming workers still poll to backfill, since polling is the only way to serve jobs created before the stream existed and jobs returned to the broker. While these polls return no jobs, the Java client backs them off, up to about one minute by default, so idle streaming workers send few requests.
+
+See [how job streaming and polling deliver jobs](#how-job-streaming-and-polling-deliver-jobs) for the delivery paths, the [job activation path](/components/best-practices/architecture/data-flow.md#job-activation-path) for diagrams, and [idle job workers and job polling load](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load) for measurements.
 
 ### Job queuing
 
@@ -163,6 +191,8 @@ Job timeout can be updated [using the `UpdateJobTimeout` command](../../apis-too
 ## Job streaming
 
 It's also possible to use job workers in a streaming fashion, such that jobs are automatically activated and pushed downstream to workers without requiring an extra round of polling, which greatly cuts down on overall latency.
+
+Job streaming is available over the Zeebe API (gRPC) only. To decide between streaming and polling, see [choose REST or gRPC](/apis-tools/choose-between-rest-and-grpc.md#streaming-or-polling).
 
 ### How it works
 
@@ -270,6 +300,8 @@ On the server side (e.g. if you're running a self-managed cluster), you can meas
 If you're using a reverse proxy or a load balancer between your worker and your gateway, you may need to configure additional parameters to ensure the job stream is not closed unexpectedly with an error. If you observe regular 504 timeouts, read our guide on [job streaming](../../../self-managed/components/orchestration-cluster/zeebe/zeebe-gateway/job-streaming).
 
 ### Troubleshooting
+
+If workers stop activating jobs without errors and you don't use job streaming, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
 
 Since this feature requires a good amount of coordination between various components over the network, we've built in some tools to help monitor the health of the job streams.
 

@@ -223,6 +223,70 @@ The following table lists the default metrics endpoint of each component that ex
 
 The chart creates the Management Identity `ServiceMonitor` resource only if `global.identity.auth.enabled` is `true`. The chart configures no metrics port for Camunda Hub WebSockets, so no `ServiceMonitor` resource covers it.
 
+## Alerting rules with the Helm chart (experimental)
+
+The Camunda Helm chart can create a Prometheus Operator `PrometheusRule` resource with baseline alerts for the Orchestration Cluster brokers. Install the Prometheus Operator custom resource definitions (CRDs) in your cluster before you set `prometheusRule.enabled` to `true`.
+
+:::warning Experimental
+The alerting rules are experimental. Their queries haven't been checked against a live Prometheus yet, so metric names, labels, and thresholds may change in a later release.
+:::
+
+The chart creates one `PrometheusRule` resource if the release deploys the Orchestration Cluster. The alerts select the broker pods of the release, and each alert carries a `camunda_release` label with the Helm release name.
+
+The alerts select broker series by their `namespace` and `pod` labels. The Prometheus Operator adds these labels when it scrapes the brokers through the chart's `ServiceMonitor` resources, so also set `prometheusServiceMonitor.enabled` to `true`. If you scrape the brokers another way, for example with a static scrape configuration, add `namespace` and `pod` labels with the broker's namespace and pod name, or the alerts match no series.
+
+| Value                    | Default            | Description                                                                                                                                                                                             |
+| :----------------------- | :----------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `prometheusRule.enabled` | `false`            | If `true`, the chart creates a `PrometheusRule` resource with the alerts listed in [Alerts in the `PrometheusRule` resource](#alerts-in-the-prometheusrule-resource).                                   |
+| `prometheusRule.labels`  | `release: metrics` | Labels the chart adds to the `PrometheusRule` resource. The Prometheus Operator selects `PrometheusRule` resources by label, so set labels that match the `ruleSelector` of your `Prometheus` resource. |
+| `prometheusRule.alerts`  | See below          | The settings of each alert.                                                                                                                                                                             |
+
+The following example scrapes the brokers through the `ServiceMonitor` resources and enables the alerting rules with their default settings. It replaces the default `release` label of both, so that your `Prometheus` resource selects them:
+
+```yaml
+prometheusServiceMonitor:
+  enabled: true
+  labels:
+    release: my-prometheus
+prometheusRule:
+  enabled: true
+  labels:
+    release: my-prometheus
+```
+
+### Alerts in the `PrometheusRule` resource
+
+The following table lists the alerts and their default settings. The values key is the key under `prometheusRule.alerts`.
+
+| Alert                         | Values key         | Metric                                   | Default condition                                                                                                    | Default `for` | Default severity | Enabled by default |
+| :---------------------------- | :----------------- | :--------------------------------------- | :------------------------------------------------------------------------------------------------------------------- | :------------ | :--------------- | :----------------- |
+| `CamundaPartitionUnhealthy`   | `partitionHealth`  | `zeebe_health`                           | The value is below `1`: the partition is unhealthy (`0`) or dead (`-1`). A recovering partition (`2`) doesn't alert. | `5m`          | `critical`       | Yes                |
+| `CamundaExporterNotExporting` | `exporterState`    | `zeebe_exporter_state`                   | The value isn't `0`, that is, an exporter isn't in the exporting state.                                              | `15m`         | `warning`        | Yes                |
+| `CamundaExporterLagHigh`      | `exporterLag`      | `zeebe_exporting_latency_seconds_bucket` | The P99 exporting latency of a partition is above `thresholdSeconds` (default `5`).                                  | `10m`         | `warning`        | Yes                |
+| `CamundaPendingIncidents`     | `pendingIncidents` | `zeebe_pending_incidents`                | The sum of pending incidents is above `threshold` (default `0`).                                                     | `30m`         | `warning`        | No                 |
+
+`CamundaPendingIncidents` is off by default, because incidents are an application-level signal and are normal in many workloads. The default buckets of the exporting latency histogram end at 10 seconds, and a quantile never exceeds the highest finite bucket. A `thresholdSeconds` of `10` or more can't fire unless you configure larger buckets.
+
+### Tune or turn off an alert
+
+Each alert has its own settings under `prometheusRule.alerts.<values key>`: `enabled`, `for`, and `severity`. The `exporterLag` alert also has `thresholdSeconds`, and the `pendingIncidents` alert has `threshold`.
+
+The following example makes the partition health alert fire after 10 minutes with severity `warning`, turns off the exporter lag alert, and turns on the pending incidents alert with a threshold of 10:
+
+```yaml
+prometheusRule:
+  enabled: true
+  alerts:
+    partitionHealth:
+      for: 10m
+      severity: warning
+    exporterLag:
+      enabled: false
+    pendingIncidents:
+      enabled: true
+      threshold: 10
+```
+
 ## Available metrics
 
 [Spring already exposes various metrics](https://docs.spring.io/spring-boot/reference/actuator/metrics.html#actuator.metrics.supported), some of which will be made available
@@ -256,8 +320,57 @@ The following metrics are related to process processing:
 | `zeebe_element_instance_events_total`      | The number of occurred process element instance events. The `action` label separates the number of activated, completed, and terminated elements. The `type` label separates different BPMN element types.                         |
 | `zeebe_job_events_total`                   | The number of job events. The `action` label separates the number of created, activated, timed out, completed, failed, and canceled jobs.                                                                                          |
 | `zeebe_incident_events_total`              | The number of incident events. The `action` label separates the number of created and resolved incident events.                                                                                                                    |
-| `zeebe_pending_incidents_total`            | The number of currently pending incidents, that is, not resolved.                                                                                                                                                                  |
+| `zeebe_pending_incidents`                  | The number of currently pending incidents, that is, not resolved.                                                                                                                                                                  |
 | `zeebe_process_definitions_draining_count` | The number of process definitions currently draining, that is, deleted but retained until their running process instances finish. Metric type: gauge, reported on the partition leader.<br/>Labels: `physicalTenant`, `partition`. |
+
+### Baseline metrics
+
+Start with four rates to see whether a cluster is making progress. They use two counters and work in Prometheus and Grafana without extra configuration.
+
+| Baseline metric             | Counter                               | Label filter                           |
+| :-------------------------- | :------------------------------------ | :------------------------------------- |
+| Process instances created   | `zeebe_element_instance_events_total` | `type="PROCESS"`, `action="activated"` |
+| Process instances completed | `zeebe_element_instance_events_total` | `type="PROCESS"`, `action="completed"` |
+| Jobs created                | `zeebe_job_events_total`              | `action="created"`                     |
+| Jobs completed              | `zeebe_job_events_total`              | `action="completed"`                   |
+
+The `PROCESS` element type is the process instance itself. An activated `PROCESS` element is a created process instance. The counters also carry a `partition` label, and `zeebe_job_events_total` carries a `type` label with the job type, which differs for each application.
+
+The following example queries sum across partitions and job types, so the result is one rate for each metric. They sum every matching series, so if Prometheus collects more than one cluster, a healthy cluster can hide a stalled one. In that case, add selectors for the labels that distinguish your clusters, such as the ones you configure under [common tags](#common-tags), for example `{cluster="my-cluster", type="PROCESS", action="activated"}`. Use the label names from your own setup.
+
+```promql
+# Process instances created per second
+sum(rate(zeebe_element_instance_events_total{type="PROCESS", action="activated"}[5m]))
+
+# Process instances completed per second
+sum(rate(zeebe_element_instance_events_total{type="PROCESS", action="completed"}[5m]))
+
+# Jobs created per second
+sum(rate(zeebe_job_events_total{action="created"}[5m]))
+
+# Jobs completed per second
+sum(rate(zeebe_job_events_total{action="completed"}[5m]))
+```
+
+To break a rate down, use `sum by (type)` on the job queries or `sum by (partition)` on any query.
+
+#### Read the baseline metrics together
+
+- **Created and completed process instances are close to each other.** In steady state, the completion rate follows the creation rate. Long-running processes, such as those that wait for timers or messages, legitimately keep the completion rate below the creation rate.
+- **Jobs created and jobs completed are close to each other.** If created stays above completed, workers can be slow, missing, or failing jobs. Jobs that are canceled, for example when a process instance is canceled or a job's element is terminated, are never completed, so first compare with the `canceled` action of `zeebe_job_events_total`. Then compare `created` with `activated` and `pushed` to find out which.
+- **Rates drop to zero while load continues.** Check [health metrics](#health-metrics) and [backpressure](#performance-metrics) next.
+
+The rates depend on your processes. Jobs come from job-producing elements such as service tasks, send tasks, and script tasks with a job worker. A process without such elements creates no jobs, and a process with several of them creates several jobs per process instance. Compare against your own normal load rather than a fixed number. In a load test that started 10 process instances per second with one service task each, the rate of created process instances stayed within 50% of the start rate, and the other three rates were above zero.
+
+:::note
+The `terminated` action of `zeebe_element_instance_events_total` doesn't appear in this baseline, because it only occurs when element instances are canceled.
+:::
+
+#### Map the baseline to other monitoring systems
+
+Other monitoring systems receive the same counters through [OpenTelemetry export](#opentelemetry-protocol) or by scraping the Prometheus endpoint. Metric names can change depending on the integration, so look up the name in your tool first. For example, Datadog may rename or prefix imported metrics.
+
+In any tool, keep the same structure: filter the counter by the `type` and `action` labels listed above, sum across `partition` and job `type`, and display the result as a per-second rate (in Datadog, counters imported through the OpenMetrics integration are normally COUNT metrics, so sum them and apply `.as_rate()`; don't apply `per_second()` on top. If you ingest raw cumulative counters instead, convert them with a reset-aware rate function before you sum).
 
 ### Performance metrics
 
@@ -274,6 +387,8 @@ Monitor backpressure and processing latency of the commands using the following 
 ### Health metrics
 
 The health of partitions in a broker can be monitored using the metric `zeebe_health`.
+
+The Helm chart can alert on `zeebe_health`, exporter state, exporting latency, and `zeebe_pending_incidents`. See [alerting rules with the Helm chart](#alerting-rules-with-the-helm-chart-experimental).
 
 ### Schema initialization metrics
 
@@ -447,6 +562,18 @@ camunda_secret_cache_result_total{result="HIT"} / ignoring(result) sum without (
 
 For how the broker resolves secret references before job activation, see
 [Secret resolution and job activation](/components/concepts/secret-resolution-and-job-activation.md).
+
+## Job worker metrics
+
+The broker counts job events, and the Java client reports what each worker does. Use both to find workers that stopped activating jobs.
+
+| Metric                                                                               | Exposed by                                                        | Meaning                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zeebe_job_events_total`                                                             | Broker                                                            | Counts job events, labeled by `action` (for example `created`, `activated`, `pushed`) and job `type`. If `created` keeps rising while `activated` and `pushed` stay flat for a job type, no worker is taking that type's jobs. All `action` values are listed in [Process processing metrics](#process-processing-metrics). |
+| `camunda.client.worker.poll.in.flight`                                               | Your application, with the Java client or the Spring Boot starter | Age of the oldest job activation poll that has no response yet. A value far above the request timeout means a worker is stuck waiting.                                                                                                                                                                                      |
+| `executor_active_threads`, `executor_queued_tasks`, `executor_completed_tasks_total` | Your application, with the Spring Boot starter                    | Thread pool of the Camunda client, labeled `name="zeebe_client_thread_pool"`. All threads busy, a growing queue, and no completed tasks mean your job handlers are blocked or too slow.                                                                                                                                     |
+
+For alert rules and how to respond, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
 
 ## Grafana
 

@@ -12,7 +12,7 @@ Understand what an AI agent tool is, how tools are defined, and how their names,
 
 ## What is a tool
 
-A tool is a single BPMN element, or a flow of BPMN elements, inside an [ad-hoc sub-process](/components/modeler/bpmn/ad-hoc-subprocesses/ad-hoc-subprocesses.md) that an [LLM](/reference/glossary.md#large-language-model-llm) can choose to invoke to complete a goal. Each tool has:
+An [AI agent tool](/reference/glossary.md#ai-agent-tool) is a single BPMN element, or a flow of BPMN elements, inside an [ad-hoc sub-process](/components/modeler/bpmn/ad-hoc-subprocesses/ad-hoc-subprocesses.md) that an [LLM](/reference/glossary.md#large-language-model-llm) can choose to invoke to complete a goal. Each tool has:
 
 - A **name**: the element ID, used by the LLM to identify the tool.
 - A **description**: the element's **Documentation** field, used by the LLM to decide when to call the tool.
@@ -165,6 +165,12 @@ fromAi(
 )
 ```
 
+To let the LLM pass a document to the tool, use the type `document`. The tool receives the Camunda document. See [pass documents to tools](./agentic-ai-aiagent-documents.md#pass-documents-to-tools) for details and limitations.
+
+```feel
+fromAi(toolCall.report, "The report to upload.", "document")
+```
+
 To mark a parameter as optional, you can use the `options` parameter:
 
 ```feel
@@ -235,11 +241,9 @@ You can [autofill the `toolCallResult` output](#autofill-a-toolcallresult-output
 
 ### Document support
 
-Tool call responses can contain [Camunda document references](/self-managed/concepts/document-handling/overview.md)
-nested anywhere within the result structure. The agent extracts these documents and passes them to the LLM as native
-content blocks.
+Tool call responses can contain [Camunda documents](/self-managed/concepts/document-handling/overview.md) nested anywhere within the result structure. By default, the agent extracts these documents and gives the model a document handle for each one. The model loads the content when it needs it.
 
-For supported file types and details on how documents are resolved, see [document support](./agentic-ai-aiagent-documents.md).
+For details, see [documents in tool call results](./agentic-ai-aiagent-documents.md#documents-in-tool-call-results).
 
 <a id="assisted-tool-configuration-in-camunda-hub"></a>
 

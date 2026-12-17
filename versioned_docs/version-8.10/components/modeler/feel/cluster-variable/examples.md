@@ -91,7 +91,7 @@ Condition for old flow: camunda.vars.env.ENABLE_NEW_APPROVAL_FLOW = false
 
 ## Multi-tenant SLA configuration
 
-Different tenants have different Service Level Agreements (SLAs) with varying approval thresholds and escalation timeouts.
+Different tenants have different service level agreements (SLAs) with varying approval thresholds and escalation timeouts.
 
 **Setup:**
 

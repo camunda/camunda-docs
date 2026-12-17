@@ -20,6 +20,8 @@ paths:
         is not authorized for Console's `cluster:read` permission is rejected with `403`. Self-Managed
         has no such requirement — it does not call Console — so this `cluster:read` `403` never applies
         there.
+      x-cli:
+        command: [environments, list]
       x-added-in-version: "8.10"
       tags:
         - Environment
@@ -42,6 +44,8 @@ paths:
       operationId: getWorkspaceEnvironments
       summary: Get a workspace's assigned environments
       description: Returns the environments assigned to the given workspace.
+      x-cli:
+        command: [workspace-environments, list]
       x-added-in-version: "8.10"
       x-semantic-requires:
         kind: Workspace
@@ -118,6 +122,8 @@ paths:
       description: >-
         Returns the environments available to the given project, which is the full set assigned to its
         parent workspace.
+      x-cli:
+        command: [project-environments, list]
       x-added-in-version: "8.10"
       x-semantic-requires:
         kind: Project

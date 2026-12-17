@@ -86,7 +86,7 @@ module.exports = {
       label: "Agentic orchestration",
       link: {
         type: "doc",
-        id: "guides/build-with-ai/overview",
+        id: "components/agentic-orchestration/overview",
       },
       items: [
         {
@@ -248,7 +248,7 @@ module.exports = {
             require("./docs/components/modeler/forms/sidebar-schema"),
             require("./docs/components/modeler/element-templates/sidebar-schema"),
             "components/modeler/data-handling",
-            "components/modeler/task-testing",
+            "components/modeler/element-validation",
             require("./docs/components/modeler/reference/sidebar-schema"),
           ],
         },
@@ -413,6 +413,7 @@ module.exports = {
           items: [
             "components/hub/workspace/modeler/idp/idp-configuration",
             "components/hub/workspace/modeler/idp/idp-projects",
+            "components/hub/workspace/modeler/idp/idp-templates-in-projects",
             "components/hub/workspace/modeler/idp/idp-document-classification",
             {
               type: "category",
@@ -1008,7 +1009,7 @@ module.exports = {
                     "components/hub/workspace/modeler/validation/test-your-process",
                     "components/hub/workspace/modeler/validation/test-files",
                     "components/hub/workspace/modeler/validation/token-simulation",
-                    "components/hub/workspace/modeler/validation/task-testing",
+                    "components/hub/workspace/modeler/validation/element-validation",
                   ],
                 },
                 "components/hub/workspace/modeler/modeler-settings",
@@ -1056,7 +1057,7 @@ module.exports = {
           ],
         },
         "components/modeler/desktop-modeler/settings/settings",
-        "components/modeler/desktop-modeler/task-testing",
+        "components/modeler/desktop-modeler/element-validation",
         "components/modeler/desktop-modeler/troubleshooting",
       ],
     },
@@ -1224,13 +1225,19 @@ module.exports = {
               ],
             },
             "components/connectors/out-of-the-box-connectors/easy-post",
+            "components/connectors/out-of-the-box-connectors/elevenlabs",
             {
               Email: [
                 "components/connectors/out-of-the-box-connectors/email-inbound",
                 "components/connectors/out-of-the-box-connectors/email-outbound",
               ],
             },
-            "components/connectors/out-of-the-box-connectors/github",
+            {
+              GitHub: [
+                "components/connectors/out-of-the-box-connectors/github-inbound",
+                "components/connectors/out-of-the-box-connectors/github-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/gitlab",
             {
               Google: [
@@ -1257,6 +1264,8 @@ module.exports = {
                 "components/connectors/out-of-the-box-connectors/microsoft-o365-mail-inbound",
               ],
             },
+            "components/connectors/out-of-the-box-connectors/mixpanel",
+            "components/connectors/out-of-the-box-connectors/notion",
             "components/connectors/out-of-the-box-connectors/openai",
             "components/connectors/out-of-the-box-connectors/orchestration-cluster-api",
             "components/connectors/out-of-the-box-connectors/rabbitmq",
@@ -1264,6 +1273,7 @@ module.exports = {
             "components/connectors/out-of-the-box-connectors/salesforce",
             "components/connectors/out-of-the-box-connectors/sendgrid",
             "components/connectors/out-of-the-box-connectors/slack",
+            "components/connectors/out-of-the-box-connectors/snowflake",
             "components/connectors/protocol/soap",
             "components/connectors/out-of-the-box-connectors/sql",
             "components/connectors/out-of-the-box-connectors/twilio",
@@ -1626,6 +1636,7 @@ module.exports = {
             },
           ],
         },
+        "apis-tools/choose-between-rest-and-grpc",
       ],
     },
     {
@@ -1860,6 +1871,7 @@ module.exports = {
       ],
     },
     "reference/announcements-release-notes/release-policy",
+    "reference/release-versions",
     "reference/notices",
     "reference/licenses",
     "reference/public-api",
@@ -2855,6 +2867,7 @@ module.exports = {
             id: "self-managed/upgrade/helm/index",
           },
           items: [
+            "self-managed/upgrade/helm/8100-to-8110",
             "self-managed/upgrade/helm/890-to-8100",
             "self-managed/upgrade/helm/combined-to-split-topology",
             "self-managed/upgrade/helm/connect-existing-clusters",
@@ -2867,7 +2880,10 @@ module.exports = {
             type: "doc",
             id: "self-managed/upgrade/components/index",
           },
-          items: ["self-managed/upgrade/components/890-to-8100"],
+          items: [
+            "self-managed/upgrade/components/8100-to-8110",
+            "self-managed/upgrade/components/890-to-8100",
+          ],
         },
       ],
     },

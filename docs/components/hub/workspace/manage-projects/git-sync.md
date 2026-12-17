@@ -136,11 +136,11 @@ Once connected successfully, your project will display a **Sync with GitLab** bu
 
 <h3> Register an App in Microsoft Entra </h3>
 
-:::note
-Camunda Hub SaaS supports authenticating against `Microsoft Entra ID (global service)`. Other [national clouds](https://learn.microsoft.com/en-us/entra/identity-platform/authentication-national-cloud#microsoft-entra-authentication-endpoints) can be used in Self-Managed by setting the environment variable `CAMUNDA_HUB_GITSYNC_AZURE_AUTHORITY_BASE_PATH`.
-:::
+Git Sync supports Azure DevOps Services. It does not support Azure DevOps Server (on-premises) or personal access token (PAT) authentication for Azure.
 
-Camunda Hub requires an application to be registered with Microsoft Entra ID to sync changes with your Azure repository.
+Camunda Hub requires a Microsoft Entra ID application with a client certificate. Camunda Hub SaaS uses the global Microsoft Entra ID service.
+In Self-Managed, set `CAMUNDA_HUB_GITSYNC_AZURE_AUTHORITYBASEPATH` to use a [Microsoft Entra ID national cloud endpoint](https://learn.microsoft.com/en-us/entra/identity-platform/authentication-national-cloud#microsoft-entra-authentication-endpoints).
+This setting changes the authentication endpoint, not the authentication method.
 
 1. Follow the [Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) documentation to register an application. Be sure to save your `Application (client) ID` and `Directory (tenant) ID`.
 
@@ -161,7 +161,7 @@ Ensure the following:
 <h3> Configure Azure in Camunda Hub </h3>
 
 :::note
-If you're using a self-hosted Azure DevOps Server instance, see [Self-Managed Git sync](/self-managed/components/hub/configuration/properties.md#git-sync) for configuration details.
+See the [Self-Managed Git Sync configuration](/self-managed/components/hub/configuration/properties.md#git-sync) for available settings.
 :::
 
 1. Within Camunda Hub, navigate to the project you would like to connect to Azure, and select **Connect repository**.
@@ -195,7 +195,7 @@ openssl genrsa -out private_key.pem 2048
 ```
 
 <h4>2. Create a certificate signing request</h4>
-Generate a Certificate Signing Request (CSR) using the key created in step 1.
+Generate a certificate signing request (CSR) using the key created in step 1.
 
 ```sh
 openssl req -new -key private_key.pem -out cert.csr
@@ -311,6 +311,8 @@ Organization owners/administrators, workspace administrators, and editors can sy
 In the case of a merge conflict, select between your local Camunda Hub changes and the changes in the remote repository to continue.
 
 Once the pull is complete and any merge conflicts are resolved, Camunda Hub will push its changes. The newly created snapshot is now accessible via the **View snapshot** button in the success notification.
+
+On push, Camunda Hub writes its project ID to `hub.projectId` in `camunda.json` at the Git sync root (the repository root or the configured **Repository path**). Desktop Modeler and the [Camunda 8 CLI (`c8ctl`)](/apis-tools/c8ctl/getting-started.md) use this descriptor to recognize the local folder as a Camunda project linked to Hub. Hub does not overwrite a link to another project.
 
 ## Manage existing configurations
 

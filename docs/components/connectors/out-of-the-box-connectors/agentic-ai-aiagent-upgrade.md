@@ -65,7 +65,7 @@ The migration does not deploy workers or process definitions, migrate running in
 
 #### Upgrade with the Camunda 8 CLI {#upgrade-with-c8ctl}
 
-The current CLI migration uses the `metadata.migratesFrom` recipe, not the Modeler migration path. Its [shared-engine support](https://github.com/camunda/c8ctl/issues/775) is in progress. Version 4.6.1 or later is required for the existing recipe only; this is not a minimum-version claim for shared migration support. Set the BPMN execution platform version (`modeler:executionPlatformVersion`) to Camunda 8.10 or later; the CLI does not change this version.
+The current CLI migration uses the `metadata.migratesFrom` recipe, not the Modeler migration path. Its [shared-engine support](https://github.com/camunda/c8ctl/issues/775) is in progress. [Camunda 8 CLI](/apis-tools/c8ctl/getting-started.md#install) version 4.6.1 or later is required for the existing recipe only; this is not a minimum-version claim for shared migration support. Set the BPMN execution platform version (`modeler:executionPlatformVersion`) to Camunda 8.10 or later; the CLI does not change this version.
 
 1. Refresh the local template cache:
 
@@ -90,12 +90,12 @@ The current CLI migration uses the `metadata.migratesFrom` recipe, not the Model
 
 - One command handles one legacy template ID. If the file also has AI Agent Task elements, run it again with `io.camunda.connectors.agenticai.aiagent.v1` and `--to io.camunda.connectors.agenticai.ai-agent-task.v2`.
 - To migrate a single element, add its ID before the file: `update <legacy-id> <element-id> process.bpmn --to <new-id>`.
-- The current c8ctl recipe accepts legacy version 12 or later. Elements below version 12 are first updated to version 12.
-- The report marks moved values with `>` and recipe-set values with `set by recipe`. If it shows neither, c8ctl did not use the recipe. The report gives the reason, which is usually an outdated cache. Run `sync` and try again.
-- c8ctl writes only if no values are lost. If the report lists dropped values, review them and use `--allow-lossy` to accept the loss, then restore any needed values after the upgrade.
+- The current CLI recipe accepts legacy version 12 or later. Elements below version 12 are first updated to version 12.
+- The report marks moved values with `>` and recipe-set values with `set by recipe`. If it shows neither, the CLI did not use the recipe. The report gives the reason, which is usually an outdated cache. Run `sync` and try again.
+- The CLI writes only if no values are lost. If the report lists dropped values, review them and use `--allow-lossy` to accept the loss, then restore any needed values after the upgrade.
 - Add `--json` for machine-readable output. Run `c8 element-template update --help` for all options.
 
-If c8ctl cannot use the recipe for an element, it copies only values with the same key. The report gives the reason, and writing the result requires `--allow-lossy`.
+If the CLI cannot use the recipe for an element, it copies only values with the same key. The report gives the reason, and writing the result requires `--allow-lossy`.
 
 <!-- This is a historical report, not a current c8ctl output example. Its target version and result are outdated. -->
 

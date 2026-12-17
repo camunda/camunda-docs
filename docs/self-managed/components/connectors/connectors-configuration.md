@@ -4,6 +4,7 @@ title: Configuration
 description: "Configure the connector runtime environment based on the Zeebe instance, the connector functions to run, and available secrets."
 ---
 
+import ExpandableTable from "@site/src/components/ExpandableTable";
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
@@ -297,6 +298,31 @@ Spring parses `multipart/form-data` requests before the Connector Runtime applie
 
 The Connector Runtime fails to start if the request-body limit is negative or an enabled rate limit has an invalid permits-per-second value.
 
+## Secure the management API
+
+By default, the Connector Runtime management API doesn't require authentication. The API lists active connectors, including the properties of inbound connector elements such as webhook paths, authentication types, and activation and correlation expressions. It can also reset inbound connector executables.
+
+To require an OIDC bearer token on the management API, set the following Spring properties or equivalent environment variables:
+
+| Spring property                                             | Environment variable                                        | Default | Description                                                                                   |
+| ----------------------------------------------------------- | ----------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------- |
+| `camunda.connector.auth.self-managed.secure-management-api` | `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_SECURE_MANAGEMENT_API` | `false` | Requires a bearer token on the management API.                                                |
+| `camunda.connector.auth.self-managed.issuer`                | `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_ISSUER`                | -       | OIDC issuer URL. The runtime must be able to reach its discovery and JWKS endpoints.          |
+| `camunda.connector.auth.self-managed.audience`              | `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_AUDIENCE`              | -       | Required `aud` claim. Set it to the audience of the tokens Camunda Hub sends to this runtime. |
+
+With `secure-management-api` enabled, the runtime accepts requests only with an `Authorization: Bearer <token>` header carrying a token that is signed by the issuer, unexpired, and issued for the configured audience. The runtime fails to start if `secure-management-api` is enabled without both `issuer` and `audience`.
+
+The following routes require a token:
+
+- `/inbound` (exact path only)
+- `/tenants/**`
+- `/inbound-instances/**`
+- `/outbound/**`
+
+Webhook endpoints under `/inbound/<path>` and `/actuator/**` stay unauthenticated, so webhook calls and health probes keep working.
+
+Camunda Hub only sends a token to the Connector Runtime when the cluster is registered with `BEARER_TOKEN` authentication. With `NONE` authentication, the connector management views in Hub stop working once you enable this property. Any other client of these routes, such as a monitoring script, must send a token from the configured issuer.
+
 ## Secrets
 
 Providing values for [legacy secret references](/reference/glossary.md#secret-reference-legacy) to the runtime environment can be achieved in different ways, depending on your setup. To move to the recommended `camunda.secrets.<name>` syntax, resolved by the Orchestration Cluster from a configured secret store, see [Migrate to `camunda.secrets.<name>`](/components/connectors/use-connectors/migrate-secrets.md).
@@ -589,6 +615,113 @@ If a secret that previously resolved now comes back unresolved, or the connector
 
 If you need to keep jobs processing while you investigate, switch to `LAX` temporarily. It falls back to allowing all secrets when the process definition lookup fails.
 
+## Enable credential validation
+
+Credential validation checks the values of a [credential](/components/hub/organization/credentials/index.md) against the system that credential authenticates against, through the `POST /configurations/validate` endpoint of the connector runtime. Camunda Hub calls this endpoint when it validates a credential.
+
+Validation resolves stored secrets to run a validator, so the endpoint is closed by default. Until you configure one of the two modes below, the connector runtime answers `404` to every request. Camunda Hub reads that `404` as a runtime without credential validation support, and hides the feature instead of reporting an error.
+
+Configure credential validation with the following properties:
+
+<ExpandableTable title="Credential validation">
+
+| Property                                               | Environment variable                                   | Description                                                                                                                                                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `camunda.connector.auth.self-managed.issuer`           | `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_ISSUER`           | The OIDC issuer URL of the identity provider that authenticates your Camunda Hub users. Its discovery endpoint must be reachable from the runtime at startup, and its JWKS endpoint must be reachable whenever a token is validated. |
+| `camunda.connector.auth.self-managed.audience`         | `CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_AUDIENCE`         | The `aud` claim carried by the tokens Camunda Hub forwards to this connector runtime. Required whenever `issuer` is set.                                                                                                             |
+| `camunda.connector.configuration.validation.unsecured` | `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED` | Set to `true` to open the endpoint without authentication. Defaults to `false`. Cannot be combined with `issuer` or `audience`.                                                                                                      |
+
+</ExpandableTable>
+
+The two modes are mutually exclusive:
+
+- **Authenticated**: set `issuer` and `audience`. The runtime then accepts only requests that carry a valid token from that identity provider. Use this mode whenever the cluster is registered in Camunda Hub with bearer token authentication.
+- **Unauthenticated**: set `unsecured` to `true`. The runtime then accepts any request that reaches the endpoint, so only use this mode when network controls keep the runtime unreachable from untrusted networks. This is the only mode available to a cluster registered with `NONE` or `BASIC` authentication, because such a cluster has no token to forward.
+
+The runtime fails to start if `unsecured` is `true` and either `issuer` or `audience` is also set.
+
+### Enable authenticated credential validation
+
+To accept authenticated requests, point the connector runtime at the identity provider whose tokens Camunda Hub forwards, and set both properties together:
+
+- An `issuer` without an `audience` fails startup, because the runtime would otherwise accept every token that identity provider signs for any of its clients.
+- An `audience` without an `issuer` leaves credential validation off, so the endpoint keeps answering `404`.
+
+<Tabs groupId="configType" defaultValue="env" queryString values={[
+{label: 'Environment variables', value: 'env' },
+{label: 'Application properties', value: 'application.yaml' },
+]}>
+<TabItem value="env">
+
+```bash
+CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_ISSUER=https://keycloak.example.com/auth/realms/camunda
+CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_AUDIENCE=connectors
+```
+
+</TabItem>
+<TabItem value="application.yaml">
+
+```yaml
+camunda:
+  connector:
+    auth:
+      self-managed:
+        issuer: https://keycloak.example.com/auth/realms/camunda
+        audience: connectors
+```
+
+</TabItem>
+</Tabs>
+
+The connector runtime then accepts a request to `POST /configurations/validate` only if the request carries an `Authorization: Bearer <token>` header with a token that the configured issuer issued, that verifies against the issuer's keys, that has not expired, and that carries the configured audience. The runtime performs no role or claim check beyond that, so still keep the endpoint off untrusted networks.
+
+Only a cluster registered in Camunda Hub with bearer token authentication can supply such a token. For a cluster registered with `NONE` or `BASIC` authentication, use the unauthenticated mode instead.
+
+### Enable credential validation without authentication
+
+To open the endpoint without authentication, for example for a cluster registered with `NONE` or `BASIC` authentication, set `unsecured` to `true` and leave `issuer` and `audience` unset:
+
+<Tabs groupId="configType" defaultValue="env" queryString values={[
+{label: 'Environment variables', value: 'env' },
+{label: 'Application properties', value: 'application.yaml' },
+]}>
+<TabItem value="env">
+
+```bash
+CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED=true
+```
+
+</TabItem>
+<TabItem value="application.yaml">
+
+```yaml
+camunda:
+  connector:
+    configuration:
+      validation:
+        unsecured: true
+```
+
+</TabItem>
+</Tabs>
+
+In this mode the runtime verifies nothing about the caller, so anyone who can reach the connector runtime can trigger a validation that resolves stored secrets. Only use it when network controls, such as a private network, a service mesh policy, or an Ingress restriction, prevent untrusted clients from reaching the runtime.
+
+### Configure credential validation in the Helm chart
+
+Set the properties through the generic `connectors.env` value. For the authenticated mode:
+
+```yaml
+connectors:
+  env:
+    - name: CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_ISSUER
+      value: https://keycloak.example.com/auth/realms/camunda
+    - name: CAMUNDA_CONNECTOR_AUTH_SELF_MANAGED_AUDIENCE
+      value: connectors
+```
+
+For the unauthenticated mode, set `CAMUNDA_CONNECTOR_CONFIGURATION_VALIDATION_UNSECURED` to `true` the same way, and leave the two authentication variables unset.
+
 ## Intrinsic function allow-list {#intrinsic-function-allow-list}
 
 The intrinsic function allow-list restricts outbound connectors to running only the [intrinsic function](/components/connectors/advanced-topics/intrinsic-functions.md) calls that the deployed BPMN process declares. Starting with Connectors 8.10.0, the runtime enforces it by default.
@@ -665,6 +798,95 @@ The allow-list caches the declared calls of each process definition to avoid rep
 
 If an intrinsic function call that previously ran now fails the job, see [troubleshoot intrinsic function errors](/components/connectors/advanced-topics/intrinsic-functions.md#troubleshoot-intrinsic-function-errors).
 
+## External document host validation {#external-document-host-validation}
+
+The connector runtime validates the host of every external document URL before it downloads the document. A connector input can reference an [external document](/components/document-handling/send-document-to-external-system.md#external-documents) by URL, and the runtime downloads it when it binds the input. In Connectors 8.11.0-alpha3 and later, the runtime checks the URL as follows:
+
+- Only `http` and `https` URLs are downloaded.
+- The runtime resolves the host name and checks every address it resolves to. If any address is a loopback, link-local, private, or other reserved or special-use address, the download is refused. This includes addresses such as `127.0.0.1`, `169.254.169.254`, `10.0.0.0/8`, `192.168.0.0/16`, and `fc00::/7`.
+- Redirects aren't followed.
+
+When the download is refused, the connector fails with the error `The external document URL is not allowed`. The error doesn't say whether the host couldn't be resolved or resolved to a non-public address.
+
+The check is enabled by default. Disable it if your connectors download external documents from hosts in your internal network, or if the connector runtime can't resolve external host names itself, for example because all outbound traffic goes through a forward proxy. To disable it, set the following property:
+
+<ExpandableTable title="Host validation">
+
+| Property                                                      | Environment variable                                         | Description                                                                         | Default |
+| ------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------- |
+| `camunda.connector.document.external.host-validation.enabled` | `CAMUNDA_CONNECTOR_DOCUMENT_EXTERNAL_HOSTVALIDATION_ENABLED` | Whether the runtime checks the host of an external document URL before downloading. | `true`  |
+
+</ExpandableTable>
+
+<Tabs groupId="configType" defaultValue="env" queryString values={[
+{label: 'Environment variables', value: 'env' },
+{label: 'Application properties', value: 'application.yaml' },
+]}>
+<TabItem value="env">
+
+```bash
+CAMUNDA_CONNECTOR_DOCUMENT_EXTERNAL_HOSTVALIDATION_ENABLED=false
+```
+
+</TabItem>
+<TabItem value="application.yaml">
+
+```yaml
+camunda:
+  connector:
+    document:
+      external:
+        host-validation:
+          enabled: false
+```
+
+</TabItem>
+</Tabs>
+
+In the Helm chart, set the environment variable through the generic `connectors.env` value:
+
+```yaml
+connectors:
+  env:
+    - name: CAMUNDA_CONNECTOR_DOCUMENT_EXTERNAL_HOSTVALIDATION_ENABLED
+      value: "false"
+```
+
+:::warning
+With the check disabled, any process variable or message payload that sets an external document URL can make the connector runtime send requests to hosts in your internal network. Restrict the runtime's outbound traffic, for example with a network policy or an egress proxy that denies internal addresses.
+:::
+
+## AWS custom endpoint override {#aws-custom-endpoint-override}
+
+The AWS connectors can send requests to a custom endpoint instead of AWS, for example to a [LocalStack](https://www.localstack.cloud/) instance in a test environment. A process requests this with the hidden `configuration.endpoint` property, which the Modeler doesn't show. This applies to the AWS connectors, including Amazon S3, Lambda, SQS, SNS, EventBridge, DynamoDB, SageMaker, Textract, Comprehend, Bedrock, Bedrock AgentCore, Bedrock Knowledge Base, and Bedrock Code Interpreter.
+
+By default, the runtime doesn't allow a custom endpoint. If a process sets a non-blank `configuration.endpoint`, the job fails with an incident that names the `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED` environment variable. A blank endpoint is ignored.
+
+To allow processes to use a custom endpoint, set the following environment variable on the connector runtime:
+
+| Environment variable                              | Description                                                                            | Default |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- | ------- |
+| `CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED` | Whether processes can send AWS connector requests to a custom endpoint they configure. | `false` |
+
+```bash
+CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED=true
+```
+
+In the Helm chart, set the environment variable through the generic `connectors.env` value:
+
+```yaml
+connectors:
+  env:
+    - name: CAMUNDA_CONNECTOR_AWS_ENDPOINT_OVERRIDE_ENABLED
+      value: "true"
+```
+
+:::warning
+With the override enabled, any process can route AWS connector requests, including the credentials the connector uses, to an endpoint of its choice. Enable it only in environments where you trust the authors of the process models.
+:::
+
+To use a custom endpoint for all processes without allowing processes to set one, configure the endpoint on the runtime instead, using the AWS SDK's `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_<SERVICE>` environment variables, or the `aws.endpointUrl` Java system property.
+
 ## HTTP proxy configuration
 
 You can configure connectors to route HTTP requests through a proxy server. See [HTTP proxy configuration](./http-proxy-configuration.md) for details.
@@ -703,6 +925,8 @@ The runtime authenticates with either OAuth 2.0 client credentials or an API key
 1. Otherwise, if an API key is set, the runtime uses API key authentication.
 1. Otherwise the connector is not configured, and every job fails.
 
+<ExpandableTable title="Authentication">
+
 | Environment variable                           | Helm value                                              | Required    | Description                                                                            |
 | :--------------------------------------------- | :------------------------------------------------------ | :---------- | :------------------------------------------------------------------------------------- |
 | `APP_INTEGRATIONS_API_KEY`                     | `connectors.appIntegrations.apiKey.secret`              | For API key | Sent in the `X-API-KEY` header.                                                        |
@@ -712,6 +936,8 @@ The runtime authenticates with either OAuth 2.0 client credentials or an API key
 | `APP_INTEGRATIONS_OAUTH_AUDIENCE`              | `connectors.appIntegrations.oauth.audience`             | No          | Identifier of the API the token is requested for.                                      |
 | `APP_INTEGRATIONS_OAUTH_SCOPES`                | `connectors.appIntegrations.oauth.scopes`               | No          | Requested token scopes.                                                                |
 | `APP_INTEGRATIONS_OAUTH_CLIENT_AUTHENTICATION` | `connectors.appIntegrations.oauth.clientAuthentication` | No          | How the credentials are transmitted: `credentialsBody` (default) or `basicAuthHeader`. |
+
+</ExpandableTable>
 
 ### Configure App Integrations with the Helm chart
 
@@ -748,13 +974,13 @@ The chart rejects a partially configured OAuth block, and OAuth without a cluste
 
 ## Multi-tenancy
 
-The Connector Runtime supports multiple tenants for inbound and outbound connectors. These are configurable in [Orchestration Cluster Admin](/components/admin/tenant.md).
+The Connector Runtime supports multiple [logical tenants](/self-managed/concepts/multi-tenancy/logical-tenants.md) for inbound and outbound connectors. You can configure logical tenants in [Orchestration Cluster Admin](/components/admin/tenant.md).
 
-A single Connector Runtime can serve a single tenant or can be configured to serve
-multiple tenants. By default, the runtime uses the tenant ID `<default>` for all
-Zeebe-related operations like handling jobs and publishing messages.
+A single Connector Runtime can serve one or more logical tenants. By default, it uses the tenant ID `<default>` for all Zeebe-related operations, such as handling jobs and publishing messages.
 
-The tenants described on this page are logical tenants. Camunda 8 Self-Managed also supports [Physical Tenants](/self-managed/concepts/multi-tenancy/physical-tenants.md), which are strongly isolated execution units within a single Orchestration Cluster and are configured separately. One Connector Runtime can serve several Physical Tenants, each with its own client, job workers, and secrets. See [Connectors runtime: Physical Tenant support](/self-managed/concepts/physical-tenants/connectors-runtime.md).
+:::note Logical vs. physical tenants
+This section covers only logical tenants. [Physical tenants](/self-managed/concepts/multi-tenancy/physical-tenants.md) are a separate concept: strongly isolated execution units within a single Orchestration Cluster that are configured differently. One Connector Runtime can serve multiple physical tenants, each with its own client, job workers, and secrets. See [connectors runtime: Physical Tenant support](/self-managed/concepts/physical-tenants/connectors-runtime.md).
+:::
 
 :::info
 Support for **outbound connectors** with multiple tenants requires a dedicated

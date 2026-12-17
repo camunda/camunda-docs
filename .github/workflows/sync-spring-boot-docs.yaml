@@ -28,7 +28,7 @@ jobs:
           VERSION="${{ github.event.inputs.docs_version }}"
           echo "docs_version=${VERSION}" >> "$GITHUB_OUTPUT"
           if [ -n "$VERSION" ]; then
-            echo "pr_branch=update-spring-boot-docs/${VERSION}" >> "$GITHUB_OUTPUT"
+            echo "pr_branch=update-spring-boot-docs-${VERSION}" >> "$GITHUB_OUTPUT"
             echo "version_label=${VERSION}" >> "$GITHUB_OUTPUT"
           else
             echo "pr_branch=update-spring-boot-docs" >> "$GITHUB_OUTPUT"
@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
 
@@ -60,8 +60,16 @@ jobs:
 
       - name: Check for changes
         id: check_changes
-        working-directory: docs
         run: |
+          # lint-staged runs Prettier in a pre-commit hook. If the synced changes are only
+          # formatting changes, Prettier reverts them at commit time, and lint-staged fails the
+          # commit with "Prevented an empty git commit!". To avoid this, stage the changes and run
+          # lint-staged before checking for changes, so formatting-only changes are dropped here.
+          # Run from the repository root: lint-staged only formats staged files under its working
+          # directory, and this workflow also changes files outside docs/ (config-reference/).
+          git add -A
+          npx lint-staged --allow-empty
+
           if git diff-index --quiet HEAD; then
             echo "No changes to commit."
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
@@ -87,7 +95,7 @@ jobs:
       - name: Generate token
         if: steps.check_changes.outputs.has_changes == 'true' && github.event.inputs.dry_run != 'true'
         id: generate_token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ steps.secrets.outputs.APP_ID }}
           private-key: ${{ steps.secrets.outputs.APP_PRIVATE_KEY }}
