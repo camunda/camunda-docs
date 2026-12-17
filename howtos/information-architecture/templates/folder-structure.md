@@ -6,11 +6,11 @@
 
 - **One folder per feature.** The folder name is the feature name in kebab-case.
 - **One landing page per feature**, named after the folder, as the sidebar category link.
-- **About is a folder** with its own landing page. It holds the concept pages. A concept that groups several sub-concepts and pages can live in a subfolder within About.
+- **About is a folder** with its own landing page, and it is mandatory for every feature. The About page holds the definition of the feature, which is the minimum a new feature must document. Concept pages are optional and are added only when the feature has concepts to explain. A concept that groups several sub-concepts and pages can live in a subfolder within About.
 - **How-tos are not a folder.** How-to pages sit in the feature folder and are grouped as "How-tos" in the sidebar.
 - **Reference is a folder** for reference pages. There is no reference page template.
 - **Optional Get started page** at the root of the feature folder. Write it with the how-to guide template.
-- Omit a folder if it would be empty. Do not create folders with a single page unless more are planned. The About folder is never a single-page folder: its landing page introduces the feature, and concept pages are added as the feature needs them.
+- Omit a folder if it would be empty. Do not create folders with a single page unless more are planned. The About folder is the exception: it exists for every feature, even if it holds only the About page.
 - **One page, one type**, named by the title pattern for its content type in the framework proposal ([#568](https://github.com/camunda/documentation-team/issues/568)).
 - **Co-located assets**: images and diagrams live in `img/` beside the pages that use them (see the [repo instructions](../../../.github/instructions/repo.instructions.md)). See [Components and assets](#components-and-assets).
 - **Kebab-case file names** that match the page title. See [Page naming](#page-naming).
@@ -44,8 +44,8 @@ docs/<area>/<feature>/
 ├── <feature>.md                         # Landing page (landing-page.md template)
 ├── get-started-with-<feature>.md        # Get started, optional (how-to-guide.md template)
 ├── about/                               # About: a folder with its own landing page
-│   ├── about-<feature>.md               # About landing page
-│   ├── <concept-name>.md                # Concept (concept.md template)
+│   ├── about-<feature>.md               # About landing page: the definition of the feature (required)
+│   ├── <concept-name>.md                # Concept, optional (concept.md template)
 │   ├── <concept-name>.md                # One page per concept
 │   └── <concept-group>/                 # Optional subfolder for a concept with sub-concepts
 │       ├── <concept-name>.md            # The concept that groups the others
@@ -62,15 +62,15 @@ docs/<area>/<feature>/
 
 ## Page inventory (minimum viable feature docs)
 
-| Page                       | Type         | Template     | Required?                                         | Notes                                                    |
-| -------------------------- | ------------ | ------------ | ------------------------------------------------- | -------------------------------------------------------- |
-| `<feature>.md`             | Landing page | landing-page | Yes                                               | Entry point and sidebar category link                    |
-| `about/about-<feature>.md` | Landing page | landing-page | Yes                                               | Introduces the feature. Landing page of the About folder |
-| `about/<concept-name>.md`  | Concept      | concept      | If the feature has concepts to explain            | Shared definition. Link from everywhere                  |
-| `about/<concept-group>/*`  | Concept      | concept      | Optional                                          | Subfolder for a concept with sub-concepts                |
-| `get-started-with-*.md`    | How-to       | how-to-guide | Optional                                          | Skip if trivial. Sidebar label: "Get started"            |
-| `<verb>-<object>.md`       | How-to       | how-to-guide | Yes                                               | At least one per primary user goal                       |
-| `reference/<name>.md`      | Reference    | None         | If the feature has options, limits, or properties | Follows the reference rules in the proposal              |
+| Page                       | Type         | Template     | Required?                                             | Notes                                                 |
+| -------------------------- | ------------ | ------------ | ----------------------------------------------------- | ----------------------------------------------------- |
+| `<feature>.md`             | Landing page | landing-page | Yes                                                   | Entry point and sidebar category link                 |
+| `about/about-<feature>.md` | Landing page | landing-page | Yes                                                   | Defines the feature. Landing page of the About folder |
+| `about/<concept-name>.md`  | Concept      | concept      | Optional. Only if the feature has concepts to explain | Shared explanation. Link from everywhere              |
+| `about/<concept-group>/*`  | Concept      | concept      | Optional                                              | Subfolder for a concept with sub-concepts             |
+| `get-started-with-*.md`    | How-to       | how-to-guide | Optional                                              | Skip if trivial. Sidebar label: "Get started"         |
+| `<verb>-<object>.md`       | How-to       | how-to-guide | Yes                                                   | At least one per primary user goal                    |
+| `reference/<name>.md`      | Reference    | None         | If the feature has options, limits, or properties     | Follows the reference rules in the proposal           |
 
 ## Sidebar mapping
 

@@ -24,7 +24,7 @@ import AoGrid from '<relative path>/react-components/\_ao-card';
 
 ## About <feature>
 
-<!-- TEMPLATE: 2–4 sentences. What it is, who it is for, and the main benefit. Link to the concept page for depth. No steps. -->
+<!-- TEMPLATE: 2–4 sentences. What it is, who it is for, and the main benefit. Link to the About page for the full definition, and to concept pages if they exist. No steps. -->
 
 <Feature> lets you <do what> so you can <benefit>. Use it when <situation>.
 
