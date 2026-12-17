@@ -105,12 +105,16 @@ A `completionCondition` defines whether the multi-instance body can be completed
 
 The BPMN 2.0 specification defines the following properties of a multi-instance body:
 
-- `numberOfInstances`: The number of instances created.
+- `numberOfInstances`: The number of instances created. In a sequential multi-instance activity, the instances are created one at a time, so this is the number of the current instance, not the size of the `inputCollection`.
 - `numberOfActiveInstances`: The number of instances currently active.
 - `numberOfCompletedInstances`: The number of instances already completed.
 - `numberOfTerminatedInstances`: The number of instances already terminated.
 
-These properties are available for use in the `completionCondition` expression. For example, using these properties you can express "complete the multi-instance body when 50% or more of the instances already completed" as `= numberOfCompletedInstances / numberOfInstances >= 0.5`. Although these properties are available in this expression, they do not exist as process variables. These properties take precedence over process variables with the same name.
+These properties are available for use in the `completionCondition` expression. For example, in a parallel multi-instance activity you can express "complete the multi-instance body when 50% or more of the instances already completed" as `= numberOfCompletedInstances / numberOfInstances >= 0.5`. Although these properties are available in this expression, they do not exist as process variables. These properties take precedence over process variables with the same name.
+
+In a sequential multi-instance activity, `= numberOfCompletedInstances / numberOfInstances >= 0.5` completes the activity after the first instance. Only that one instance exists at that point, and it has completed (1 of 1), so the condition is already true. The remaining items are never processed.
+
+To complete a sequential multi-instance activity after half of its items, compare against the size of the collection instead: `= numberOfCompletedInstances >= count(inputCollection) / 2`, where `inputCollection` is the name of your collection variable.
 
 Multiple boolean values or comparisons can be combined as disjunction (`and`) or conjunction (`or`).
 
