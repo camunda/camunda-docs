@@ -604,6 +604,89 @@ describe("no restart", () => {
   });
 });
 
+describe("defaults on every page", () => {
+  // Earlier answers that change what later pages show by default.
+  const starts = [
+    {},
+    { tasks: "yes", users: "organization" },
+    { analyze: "yes" },
+    { design: "yes", provider: "azure" },
+    { availability: "critical" },
+    { availability: "continuous" },
+    { operations: "openshift" },
+    { operations: "containers" },
+    { operations: "vms" },
+    { provider: "gcp" },
+  ];
+
+  it("shows an answer as selected for every question that applies", () => {
+    for (const start of starts) {
+      const { questions } = engine.resolve(start);
+      for (const step of model.steps) {
+        for (const id of step.questions) {
+          const state = questions[id];
+          if (!state.applicable) continue;
+          const selected = state.options.filter(
+            (o) => o.option.id === state.value
+          );
+          expect([start, id, selected.length]).toEqual([start, id, 1]);
+          expect(selected[0].enabled).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("records the selected answers when the reader clicks Next, as a click would", () => {
+    for (const start of starts) {
+      let choices = engine.resolve(start).chosen;
+      let page = model.pagesById.overview;
+      const visited = [];
+      while (page) {
+        visited.push(page.id);
+        const before = engine.resolve(choices);
+        const confirmed = engine.confirmPage(choices, page.id);
+        const after = engine.resolve(confirmed);
+        // Nothing changes but who picked the answers.
+        expect(after.values).toEqual(before.values);
+        expect(after.dropped).toEqual([]);
+        if (page.step) {
+          const step = model.stepsById[page.step];
+          for (const id of step.questions) {
+            const clicked = before.questions[id].applicable
+              ? engine.resolve(
+                  engine.choose(choices, id, before.values[id]).choices
+                ).values
+              : before.values;
+            expect(clicked).toEqual(after.values);
+            if (before.questions[id].applicable) {
+              expect([id, after.questions[id].source]).toEqual([id, "chosen"]);
+            }
+          }
+          const status = engine
+            .progress(after)
+            .find((s) => s.step.id === step.id)?.status;
+          expect([page.id, status]).toEqual([
+            page.id,
+            step.questions.length ? "done" : "info",
+          ]);
+        }
+        choices = confirmed;
+        page = engine.nextPage(page.id, choices);
+      }
+      expect(visited).toContain("your-architecture");
+      // Every decision is recorded at the end, as clicks on every page.
+      expect(
+        engine
+          .progress(engine.resolve(choices))
+          .filter((s) => s.status === "open")
+      ).toEqual([]);
+      expect(engine.resolve(choices).values).toEqual(
+        engine.resolve(start).values
+      );
+    }
+  });
+});
+
 describe("URL encoding", () => {
   it("encodes choices in the order of the flow", () => {
     expect(

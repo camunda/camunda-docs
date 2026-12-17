@@ -312,7 +312,10 @@ for (const viewport of [
     await start(page, "capabilities/");
     await page.locator("#guided-tasks").check();
     await page.locator('[data-guided-nav="next"]').click();
-    await expect(page).toHaveURL(/\/users\/\?tasks=yes$/);
+    // Next records the boxes left unchecked too.
+    await expect(page).toHaveURL(
+      /\/users\/\?tasks=yes&monitor=no&analyze=no&design=no&connect=no$/
+    );
     await expectLanded(page, "article h1");
     await expect(page.locator("article h1")).toHaveText("Identify your users");
     await expect(page.locator("article h1")).toBeFocused();
@@ -324,11 +327,56 @@ for (const viewport of [
     }
 
     await page.locator('[data-guided-nav="previous"]').click();
-    await expect(page).toHaveURL(/\/capabilities\/\?tasks=yes$/);
+    await expect(page).toHaveURL(/\/capabilities\/\?tasks=yes&monitor=no/);
     await expectLanded(page, "article h1");
     await expect(page.locator("article h1")).toBeFocused();
   });
 }
+
+test("shows the default answers selected, and Next records them as a click would", async ({
+  page,
+}) => {
+  await start(page, "capabilities/");
+  const progress = page.locator("[data-guided-progress]");
+  for (;;) {
+    const url = new URL(page.url());
+    const stepLink = progress.locator('a[aria-current="step"]');
+    const questions = page.locator(
+      'fieldset[data-guided-question][data-guided-applicable="true"]'
+    );
+    // Every question that applies shows one answer selected, without a
+    // click, and the option looks selected.
+    for (const question of await questions.all()) {
+      const value = await question.getAttribute("data-guided-value");
+      expect(value, url.pathname).not.toBe("");
+      const checked = question.locator("input:checked");
+      await expect(checked).toHaveCount(1);
+      await expect(checked).toHaveValue(value!);
+      await expect(
+        question.locator("label", { has: page.locator("input:checked") })
+      ).toHaveClass(/checked/);
+    }
+    const next = page.locator('[data-guided-nav="next"]');
+    if ((await next.count()) === 0) break;
+    await expect(next).not.toContainText("isn't decided yet");
+    const target = await next.getAttribute("data-guided-page");
+    const step = await stepLink
+      .locator("xpath=..")
+      .getAttribute("data-guided-step-link");
+    await next.click();
+    await expect(page).toHaveURL(new RegExp(`/${target}/`));
+    if (step) {
+      const status = progress.locator(`[data-guided-step-link="${step}"]`);
+      await expect(status).not.toHaveAttribute("data-guided-status", "open");
+    }
+  }
+  // Every step is decided, and a reload keeps the answers.
+  await expect(progress).toContainText("8 of 8 steps decided");
+  const address = page.url();
+  await page.reload();
+  await expect(page).toHaveURL(address);
+  await expect(progress).toContainText("8 of 8 steps decided");
+});
 
 test("progress links land on the step, and back returns to the same place", async ({
   page,

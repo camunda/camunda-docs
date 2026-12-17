@@ -896,14 +896,19 @@ export function GuidedNext() {
   const { base, pageId } = useGuidedLocation();
   const { resolution, choices } = useGuided();
   if (!pageId) return null;
-  const next = engine.nextPage(pageId, resolution.chosen);
+  // "Next" records the answers that the page shows selected, defaults
+  // included, as if the reader had clicked them.
+  const confirmed = engine.confirmPage(choices, pageId);
+  const next = engine.nextPage(pageId, confirmed);
   const previous = engine.previousPage(pageId, resolution.chosen);
   const stepId = model.pagesById[pageId].step;
   const open = stepId
-    ? engine.progress(resolution).find((s) => s.step.id === stepId)?.status ===
-      "open"
+    ? engine
+        .progress(engine.resolve(confirmed))
+        .find((s) => s.step.id === stepId)?.status === "open"
     : false;
   const search = engine.searchWithChoices("", choices);
+  const nextSearch = engine.searchWithChoices("", confirmed);
   return (
     <nav className={styles.next} aria-label="Guided deployment steps">
       {previous ? (
@@ -924,7 +929,7 @@ export function GuidedNext() {
       {next && (
         <StepLink
           className="pagination-nav__link pagination-nav__link--next"
-          to={`${pageUrl(base, next.id)}${search}`}
+          to={`${pageUrl(base, next.id)}${nextSearch}`}
           rel="next"
           aria-label={`Next step: ${next.title}${
             open ? " (this one isn't decided yet)" : ""

@@ -448,6 +448,29 @@ function nextPage(pageId, chosen) {
 }
 
 /**
+ * The choices after the reader moves on from a page with "Next": every
+ * answer that applies on the page's step, picked, recommended, default, or
+ * the only one left, is recorded as the reader's, as a click on it would.
+ *
+ * @param {Choices} choices
+ * @param {string} pageId
+ * @returns {Choices}
+ */
+function confirmPage(choices, pageId) {
+  const { questions, chosen } = resolve(choices);
+  const stepId = model.pagesById[pageId]?.step;
+  if (!stepId) return chosen;
+  const next = { ...chosen };
+  for (const questionId of model.stepsById[stepId].questions) {
+    const state = questions[questionId];
+    if (state.applicable && state.value !== undefined) {
+      next[questionId] = state.value;
+    }
+  }
+  return resolve(next).chosen;
+}
+
+/**
  * The previous page of the flow before a page.
  *
  * @param {string} pageId
@@ -580,6 +603,7 @@ module.exports = {
   searchWithChoices,
   withoutChoices,
   nextPage,
+  confirmPage,
   previousPage,
   pageInFlow,
   progress,
