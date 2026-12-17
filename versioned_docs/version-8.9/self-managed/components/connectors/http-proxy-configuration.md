@@ -65,7 +65,7 @@ As an alternative to using JVM properties, the proxy settings can also be set wi
 | `CONNECTOR_HTTP_PROXY_PASSWORD` | `CONNECTOR_HTTPS_PROXY_PASSWORD` | _(optional)_ The password to log in to the proxy.                                                                                      |
 | `CONNECTOR_HTTP_PROXY_SCHEME`   | `CONNECTOR_HTTPS_PROXY_SCHEME`   | _(optional)_ The scheme of the proxy server. This allows you to use the `https` protocol to contact your proxy. The default is `http`. |
 
-The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to both HTTP and HTTPS target URLs:
+The proxy is used only if you set both the host and the port variable. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to both HTTP and HTTPS target URLs:
 
 | Variable                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | :------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,9 +73,12 @@ The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to both HTTP and HTTPS tar
 
 ### Plain proxy variables
 
-The standard proxy variables support configuring a TLS-based proxy (running under `https://`) via the `SCHEME` variable. However, some connector integrations use HTTP clients (such as the JDK HttpClient) that do not support TLS-based proxy connections. For these connectors, an alternative set of **plain proxy variables** is available.
+The standard proxy variables support configuring a TLS-based proxy (running under `https://`) with the `SCHEME` variable. However, some connections use HTTP clients, such as the JDK HttpClient, that can't connect to a TLS-based proxy. For these connections, an alternative set of **plain proxy variables** is available. Use them to point to a proxy endpoint that accepts plain HTTP connections. See [connections that use the proxy settings](#connections-that-use-the-proxy-settings) for the connections that need them.
 
-When both plain and standard variables are configured, the **plain variables take priority**. If the plain variables are not set, the connector falls back to the standard variables.
+The connectors that support plain proxy variables resolve the proxy separately for HTTP and HTTPS target URLs:
+
+1. If both the plain host and the plain port variable are set, all settings, including user, password, and scheme, come from the plain variables. The standard variables are not mixed in.
+1. Otherwise, the connector falls back to the standard variables.
 
 | Variable (HTTP target URL)            | Variable (HTTPS target URL)            | Description                                                         |
 | :------------------------------------ | :------------------------------------- | :------------------------------------------------------------------ |
@@ -89,16 +92,63 @@ When both plain and standard variables are configured, the **plain variables tak
 There is no plain variant of `NON_PROXY_HOSTS`. The standard `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to both standard and plain proxy configurations.
 :::
 
-The following connectors support plain proxy variables:
-
-- [AI Agent connector](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent.md)
-- [MCP Client connector](/components/connectors/out-of-the-box-connectors/agentic-ai-mcp-client.md)
-- [A2A Client connector](/components/early-access/alpha/a2a-client/a2a-client.md)
-- [Vector database connector](/components/connectors/out-of-the-box-connectors/embeddings-vector-db.md)
-
-Not all providers within each connector support proxy configuration. Refer to the individual connector documentation for details on unsupported providers.
-
 The [REST connector](/components/connectors/protocol/rest.md) and the core SDK HTTP client use only the standard proxy variables.
+
+## Connections that use the proxy settings
+
+The AI Agent, MCP Client, A2A Client, and Vector database connectors route the connections in this section through the connector proxy settings. These connectors read the [plain proxy variables](#plain-proxy-variables) first and fall back to the standard variables. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all connections.
+
+The **Proxy connection** column shows how a connection reaches the proxy:
+
+- HTTP: The connection always reaches the proxy over plain HTTP and ignores the `SCHEME` variable. If your proxy requires TLS, set the plain variables to a proxy endpoint that accepts plain HTTP connections.
+- HTTP or HTTPS: The connection honors the `SCHEME` variable, so it can reach a TLS-based proxy with either set of variables.
+
+OAuth 2.0 client credentials token requests read the standard variables only.
+
+### AI Agent connector
+
+| Connection                                                                       | Proxy connection |
+| :------------------------------------------------------------------------------- | :--------------- |
+| LLM calls to Anthropic, OpenAI, OpenAI-compatible endpoints, and Azure OpenAI    | HTTP             |
+| LLM calls to AWS Bedrock                                                         | HTTP or HTTPS    |
+| LLM calls to Google Vertex AI (8.9.8+)                                           | HTTP             |
+| Azure OpenAI Microsoft Entra ID token requests with client secret authentication | HTTP             |
+| Google Vertex AI service account token requests                                  | HTTP             |
+
+### MCP Client connector
+
+| Connection                                                            | Proxy connection |
+| :-------------------------------------------------------------------- | :--------------- |
+| Streamable HTTP and SSE transports                                    | HTTP             |
+| OAuth 2.0 client credentials token requests (standard variables only) | HTTP or HTTPS    |
+
+### A2A Client connector
+
+| Connection                                                                                                  | Proxy connection |
+| :---------------------------------------------------------------------------------------------------------- | :--------------- |
+| HTTP requests, such as retrieving the agent card and sending messages with the JSON-RPC and REST transports | HTTP             |
+| gRPC connections                                                                                            | HTTP             |
+
+### Vector database connector
+
+For embedding models:
+
+| Embedding model                                                                       | Proxy connection |
+| :------------------------------------------------------------------------------------ | :--------------- |
+| Amazon Bedrock                                                                        | HTTP or HTTPS    |
+| OpenAI                                                                                | HTTP             |
+| Azure OpenAI                                                                          | HTTP             |
+| Azure OpenAI Microsoft Entra ID token requests with client credentials authentication | HTTP             |
+| Google Vertex AI service account token requests                                       | HTTP             |
+
+For vector stores:
+
+| Vector store                                                                             | Proxy connection |
+| :--------------------------------------------------------------------------------------- | :--------------- |
+| Amazon Managed OpenSearch                                                                | HTTP or HTTPS    |
+| Elasticsearch                                                                            | HTTP or HTTPS    |
+| OpenSearch                                                                               | HTTP or HTTPS    |
+| Azure AI Search Microsoft Entra ID token requests with client credentials authentication | HTTP             |
 
 ## How proxy configuration works
 
