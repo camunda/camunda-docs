@@ -94,6 +94,8 @@ These operations belong to the category `DEPLOYED_RESOURCES`. The following oper
 | Complete       | Job              | –                               |
 | Create         | Resource         | –                               |
 | Delete         | Resource         | –                               |
+| Suspend        | Resource         | INVALID_STATE                   |
+| Resume         | Resource         | INVALID_STATE                   |
 | Create         | Batch            | –                               |
 | Suspend        | Batch            | INVALID_STATE                   |
 | Resume         | Batch            | INVALID_STATE                   |

@@ -60,6 +60,25 @@ The new Notion connector creates, updates, finds, and reads Notion pages and dat
 Authenticate with a reusable Notion credential or with an access token on the task. The connector accepts a Notion personal access token or an internal connection token.
 
 <p class="link-arrow">[Notion connector](/components/connectors/out-of-the-box-connectors/notion.md)</p>
+
+### Orchestration Cluster
+
+#### Suspend and resume process definitions
+
+<!-- https://github.com/camunda/camunda/issues/65668 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
+
+You can now suspend a process definition version to stop it from receiving new process instances, and resume it later. Select a single version by key, or all versions of a process definition ID. Optionally, also suspend or resume the running instances of the affected versions in the same request.
+
+Running instances of a suspended version continue to run unless you include them. Start events that create instances, such as timer and message start events, move to the latest active version while a version is suspended, and you can't migrate instances to a suspended version.
+
+The new `SUSPEND_PROCESS_DEFINITION` permission on the `PROCESS_DEFINITION` resource controls access, and suspend and resume operations appear in the audit log.
+
+<ul>
+  <li><span class="link-arrow">[Process definition suspension](/components/concepts/process-definition-suspension.md)</span></li>
+  <li><span class="link-arrow">[Suspend process definitions API](/apis-tools/orchestration-cluster-api-rest/specifications/suspend-process-definitions.api.mdx)</span></li>
+</ul>
 -->
 
 ## 8.11.0-alpha2
