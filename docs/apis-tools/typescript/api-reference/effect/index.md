@@ -24,6 +24,9 @@ The Effect API is an **opt-in subpath** (`@camunda8/orchestration-cluster-api/ef
 ## Interfaces
 
 - [ActivateJobsStreamOptions](interfaces/ActivateJobsStreamOptions.md)
+- [BackpressureStateLike](interfaces/BackpressureStateLike.md)
+- [CamundaEffectObservabilityOptions](interfaces/CamundaEffectObservabilityOptions.md)
+- [CamundaEffectOptions](interfaces/CamundaEffectOptions.md)
 - [CamundaEffectWorkerHandle](interfaces/CamundaEffectWorkerHandle.md)
 - [EffectPaginateOptions](interfaces/EffectPaginateOptions.md)
 - [EffectPaginator](interfaces/EffectPaginator.md)
@@ -31,6 +34,8 @@ The Effect API is an **opt-in subpath** (`@camunda8/orchestration-cluster-api/ef
 
 ## Type Aliases
 
+- [CamundaConfig](type-aliases/CamundaConfig.md)
+- [CamundaConfigLayerOptions](type-aliases/CamundaConfigLayerOptions.md)
 - [CamundaEffectClient](type-aliases/CamundaEffectClient.md)
 - [CompleteVars](type-aliases/CompleteVars.md)
 - [DomainError](type-aliases/DomainError.md)
@@ -41,6 +46,11 @@ The Effect API is an **opt-in subpath** (`@camunda8/orchestration-cluster-api/ef
 - [JobError](type-aliases/JobError.md)
 - [JobHandler](type-aliases/JobHandler.md)
 
+## Variables
+
+- [camundaConfig](variables/camundaConfig.md)
+- [CamundaMetrics](variables/CamundaMetrics.md)
+
 ## Functions
 
 - [activateJobsStream](functions/activateJobsStream.md)
@@ -48,7 +58,11 @@ The Effect API is an **opt-in subpath** (`@camunda8/orchestration-cluster-api/ef
 - [createCamundaEffectWorker](functions/createCamundaEffectWorker.md)
 - [eventually](functions/eventually.md)
 - [layer](functions/layer.md)
+- [layerFromConfig](functions/layerFromConfig.md)
+- [recordBackpressureState](functions/recordBackpressureState.md)
 - [retryWithBackoff](functions/retryWithBackoff.md)
 - [runWorkerLoop](functions/runWorkerLoop.md)
+- [sampleBackpressure](functions/sampleBackpressure.md)
+- [toTraceparent](functions/toTraceparent.md)
 - [withTimeout](functions/withTimeout.md)
 - [workerLayer](functions/workerLayer.md)

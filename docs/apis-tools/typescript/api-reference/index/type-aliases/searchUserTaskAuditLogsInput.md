@@ -8,7 +8,11 @@ mdx:
 # Type Alias: searchUserTaskAuditLogsInput
 
 ```ts
-type searchUserTaskAuditLogsInput = searchUserTaskAuditLogsBody & object;
+type searchUserTaskAuditLogsInput = (
+  | searchUserTaskAuditLogsBody
+  | { [K in keyof searchUserTaskAuditLogsBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

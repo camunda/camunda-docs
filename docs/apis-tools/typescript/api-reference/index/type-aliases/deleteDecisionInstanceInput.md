@@ -8,7 +8,11 @@ mdx:
 # Type Alias: deleteDecisionInstanceInput
 
 ```ts
-type deleteDecisionInstanceInput = deleteDecisionInstanceBody & object;
+type deleteDecisionInstanceInput = (
+  | deleteDecisionInstanceBody
+  | { [K in keyof deleteDecisionInstanceBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

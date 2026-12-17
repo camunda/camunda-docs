@@ -66,3 +66,13 @@ import {
   workerLayer,
 } from '@camunda8/orchestration-cluster-api/effect';
 //#endregion ReadmeEffectWorkerServicesImport
+
+//#region ReadmeEffectObservabilityImport
+import { Effect, Metric, Schedule } from 'effect';
+import {
+  CamundaEffect,
+  CamundaMetrics,
+  layer,
+  sampleBackpressure,
+} from '@camunda8/orchestration-cluster-api/effect';
+//#endregion ReadmeEffectObservabilityImport

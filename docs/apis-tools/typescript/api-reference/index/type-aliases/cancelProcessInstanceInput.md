@@ -8,7 +8,10 @@ mdx:
 # Type Alias: cancelProcessInstanceInput
 
 ```ts
-type cancelProcessInstanceInput = cancelProcessInstanceBody & object;
+type cancelProcessInstanceInput = (
+  cancelProcessInstanceBody | { [K in keyof cancelProcessInstanceBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

@@ -10,6 +10,10 @@ mdx:
 Configuration for a threaded job worker.
 Same as JobWorkerConfig but replaces `jobHandler` with `handlerModule`.
 
+## Extends
+
+- `AuthFailureBackoffWorkerConfig`
+
 ## Type Parameters
 
 ### In
@@ -25,6 +29,62 @@ Same as JobWorkerConfig but replaces `jobHandler` with `handlerModule`.
 `Headers` _extends_ `z.ZodTypeAny` = `any`
 
 ## Properties
+
+### authFailureBackoffJitter?
+
+```ts
+authFailureBackoffJitter?: AuthBackoffJitter;
+```
+
+Jitter applied to the auth-failure backoff window. Default `'equal'`.
+
+#### Inherited from
+
+`AuthFailureBackoffWorkerConfig.authFailureBackoffJitter`
+
+---
+
+### authFailureBackoffMaxMs?
+
+```ts
+authFailureBackoffMaxMs?: number;
+```
+
+Ceiling (ms) of the client-shared auth-failure backoff. Default `300000` (5 minutes).
+
+#### Inherited from
+
+`AuthFailureBackoffWorkerConfig.authFailureBackoffMaxMs`
+
+---
+
+### authFailureBackoffMinMs?
+
+```ts
+authFailureBackoffMinMs?: number;
+```
+
+Floor (ms) of the client-shared backoff after activation is rejected with 401/403. Default `5000`.
+
+#### Inherited from
+
+`AuthFailureBackoffWorkerConfig.authFailureBackoffMinMs`
+
+---
+
+### authFailureReminderMs?
+
+```ts
+authFailureReminderMs?: number;
+```
+
+Minimum interval (ms) between "credentials still rejected" reminder logs. Default `300000`.
+
+#### Inherited from
+
+`AuthFailureBackoffWorkerConfig.authFailureReminderMs`
+
+---
 
 ### autoStart?
 
@@ -158,7 +218,7 @@ zero on the first successful poll. Default `1000`. Set to `0` to disable backoff
 pollIntervalMs?: number;
 ```
 
-Backoff between polls - default 1ms
+Delay (ms) before re-polling after an empty activation (Ada `activate.empty-pacing`). Re-polls immediately after a batch with jobs. Default `100`.
 
 ---
 
@@ -184,6 +244,26 @@ Maximum random delay (in seconds) before the worker starts polling.
 When multiple application instances restart simultaneously, this spreads out
 initial activation requests to avoid saturating the server.
 `0` (the default) means no delay.
+
+---
+
+### tenantFilter?
+
+```ts
+tenantFilter?: TenantFilterEnum;
+```
+
+Tenant filtering strategy for activation. See [JobWorkerConfig.tenantFilter](JobWorkerConfig.md#tenantfilter).
+
+---
+
+### tenantIds?
+
+```ts
+tenantIds?: (string | TenantId)[];
+```
+
+Tenants to activate jobs for. See [JobWorkerConfig.tenantIds](JobWorkerConfig.md#tenantids).
 
 ---
 

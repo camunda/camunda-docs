@@ -8,7 +8,10 @@ mdx:
 # Type Alias: searchProcessInstanceIncidentsInput
 
 ```ts
-type searchProcessInstanceIncidentsInput = searchProcessInstanceIncidentsBody &
+type searchProcessInstanceIncidentsInput = (
+  | searchProcessInstanceIncidentsBody
+  | { [K in keyof searchProcessInstanceIncidentsBody]?: never }
+) &
   object;
 ```
 

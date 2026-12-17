@@ -88,6 +88,28 @@ for its configured default; a negative value returns immediately when idle.
 
 ---
 
+### tenantFilter?
+
+```ts
+readonly tenantFilter?: TenantFilterEnum;
+```
+
+Tenant filtering strategy for activation. `ASSIGNED` activates for the tenants
+assigned to the authenticated principal, and no `tenantIds` are sent.
+
+---
+
+### tenantIds?
+
+```ts
+readonly tenantIds?: readonly (string | TenantId)[];
+```
+
+Tenants to activate jobs for. Precedence: this field (when non-empty) →
+`CAMUNDA_TENANT_IDS` (comma-separated) → `[CAMUNDA_DEFAULT_TENANT_ID]`.
+
+---
+
 ### withLease?
 
 ```ts

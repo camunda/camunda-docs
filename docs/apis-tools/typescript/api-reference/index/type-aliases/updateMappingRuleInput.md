@@ -8,7 +8,10 @@ mdx:
 # Type Alias: updateMappingRuleInput
 
 ```ts
-type updateMappingRuleInput = updateMappingRuleBody & object;
+type updateMappingRuleInput = (
+  updateMappingRuleBody | { [K in keyof updateMappingRuleBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

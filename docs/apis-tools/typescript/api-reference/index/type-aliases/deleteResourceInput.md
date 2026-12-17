@@ -8,7 +8,10 @@ mdx:
 # Type Alias: deleteResourceInput
 
 ```ts
-type deleteResourceInput = deleteResourceBody & object;
+type deleteResourceInput = (
+  deleteResourceBody | { [K in keyof deleteResourceBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

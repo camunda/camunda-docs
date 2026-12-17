@@ -8,7 +8,10 @@ mdx:
 # Type Alias: resumeProcessInstanceInput
 
 ```ts
-type resumeProcessInstanceInput = resumeProcessInstanceBody & object;
+type resumeProcessInstanceInput = (
+  resumeProcessInstanceBody | { [K in keyof resumeProcessInstanceBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

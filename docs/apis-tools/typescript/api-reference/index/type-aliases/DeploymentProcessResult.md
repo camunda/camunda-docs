@@ -46,6 +46,16 @@ The assigned process version.
 
 ---
 
+### processName
+
+```ts
+processName: string | null;
+```
+
+The name of the process.
+
+---
+
 ### resourceName
 
 ```ts

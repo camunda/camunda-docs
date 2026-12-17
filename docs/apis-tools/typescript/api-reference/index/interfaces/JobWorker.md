@@ -23,6 +23,23 @@ get activeJobs(): number;
 
 ---
 
+### completedJobs
+
+#### Get Signature
+
+```ts
+get completedJobs(): number;
+```
+
+Number of jobs whose terminal command (complete, fail, error) this worker sent and the
+broker confirmed. A command with an unknown outcome or a rejection is not counted.
+
+##### Returns
+
+`number`
+
+---
+
 ### name
 
 #### Get Signature
@@ -49,7 +66,42 @@ get stopped(): boolean;
 
 `boolean`
 
+---
+
+### transport
+
+#### Get Signature
+
+```ts
+get transport(): WorkerTransportKind;
+```
+
+The transport this worker uses to receive jobs: `'rest'` (activateJobs long
+polling) or `'falcon'` (jobs pushed over Nano's Falcon WebSocket protocol).
+`'pending'` while `CAMUNDA_WORKER_TRANSPORT=auto|falcon` selection is in flight.
+
+##### Returns
+
+[`WorkerTransportKind`](../type-aliases/WorkerTransportKind.md)
+
 ## Methods
+
+### \_onClientReconfigured()
+
+```ts
+_onClientReconfigured(): void;
+```
+
+**`Internal`**
+
+Called by the client after configure(): re-check an active Falcon subscription
+at once, so an idle worker never stays on a stale subscription waiting for a pushed job.
+
+#### Returns
+
+`void`
+
+---
 
 ### start()
 
