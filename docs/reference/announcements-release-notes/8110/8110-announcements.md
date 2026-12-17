@@ -120,33 +120,36 @@ Then remove the property.
 </div>
 <div className="release-announcement-content">
 
-#### New `CALL_ACTIVITY_STUB` job kind {#call-activity-stub-job-kind}
+#### New enum values for stubbed call activities {#stubbed-call-activity-enum-values}
 
-Starting with 8.11, the job kind enums contain the new value `CALL_ACTIVITY_STUB`. A job of this kind stands in for the called process of a stubbed call activity, so the call activity can complete without starting a child process instance.
+Starting with 8.11, the job kind enums contain the new value `CALL_ACTIVITY_STUB`, and the runtime instruction type enum contains the new value `STUB_CALL_ACTIVITIES`. A job of kind `CALL_ACTIVITY_STUB` stands in for the called process of a stubbed call activity, so the call activity can complete without starting a child process instance.
 
-Adding a value to a public enum can break typed or exhaustive enum handling. For example, an exhaustive `switch` over the job kind without a `default` branch fails to compile, or throws an exception at runtime.
+Jobs of this kind exist only in process instances created with the `STUB_CALL_ACTIVITIES` runtime instruction. Their type is `io.camunda.zeebe:callActivityStub:<calledProcessId>`, and their element is the stubbed call activity.
 
-The new value is added to the following enums:
+Adding a value to a public enum can break typed or exhaustive enum handling. For example, in Java, an exhaustive `switch` over the job kind without a `default` branch fails to compile when you rebuild against 8.11. Code compiled against an earlier version throws an exception at runtime when it meets the new value, a `MatchException` on Java 21 and later. A `switch` statement without a `default` branch skips the new value without an error.
 
-| API or library             | Enum                                                |
-| :------------------------- | :-------------------------------------------------- |
-| Orchestration Cluster API  | `JobKindEnum`, also used by `JobKindFilterProperty` |
-| Zeebe gRPC API             | `JobKind` (value `4`)                               |
-| Camunda Java client        | `io.camunda.client.api.search.enums.JobKind`        |
-| Zeebe protocol (exporters) | `io.camunda.zeebe.protocol.record.value.JobKind`    |
+The new values are added to the following enums:
 
-Custom exporters receive job records of this kind in addition to the other job kinds.
+| API or library             | Enum                                                            | New value                  |
+| :------------------------- | :-------------------------------------------------------------- | :------------------------- |
+| Orchestration Cluster API  | `JobKindEnum`, also used by `JobKindFilterProperty`             | `CALL_ACTIVITY_STUB`       |
+| Zeebe gRPC API             | `JobKind`                                                       | `CALL_ACTIVITY_STUB` (`4`) |
+| Camunda Java client        | `io.camunda.client.api.search.enums.JobKind`                    | `CALL_ACTIVITY_STUB`       |
+| Zeebe protocol (exporters) | `io.camunda.zeebe.protocol.record.value.JobKind`                | `CALL_ACTIVITY_STUB`       |
+| Zeebe protocol (exporters) | `io.camunda.zeebe.protocol.record.value.RuntimeInstructionType` | `STUB_CALL_ACTIVITIES`     |
+
+Custom exporters receive job records of kind `CALL_ACTIVITY_STUB`, and process instance creation records with `STUB_CALL_ACTIVITIES` runtime instructions.
 
 The items of `runtimeInstructions` in the create process instance request are now the `ProcessInstanceCreationRuntimeInstruction` union (terminate and stub call activities) instead of `ProcessInstanceCreationTerminateInstruction`. Code that builds these requests with generated REST clients, or with the Java client's `io.camunda.client.protocol.rest` model, may need to adapt to the new item type.
 
 **Action:** Take the following action for your integration type:
 
-| Integration type       | Action required                                                                                                       |
-| :--------------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| Official SDK users     | Update to the 8.11 SDK version.                                                                                       |
-| Generated-client users | Regenerate your client and add fallback or `default` handling for enum parsing and matching.                          |
-| Custom integrations    | Review exhaustive enum handling (for example, a `switch` over the job kind) and add a `default` branch or a new case. |
-| Custom exporters       | Review exhaustive handling of `JobRecordValue#getJobKind()` and add a `default` branch or a case for the new value.   |
+| Integration type       | Action required                                                                                                                                   |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Official SDK users     | Update to the 8.11 SDK version, and add a case or a `default` branch to exhaustive switches over `JobKind`.                                       |
+| Generated-client users | Regenerate your client and add fallback or `default` handling for enum parsing and matching.                                                      |
+| Custom integrations    | Review exhaustive enum handling (for example, a `switch` over the job kind) and add a `default` branch or a new case.                             |
+| Custom exporters       | Review exhaustive handling of `JobRecordValue#getJobKind()` and `RuntimeInstructionType`, and add a `default` branch or cases for the new values. |
 
 <p className="link-arrow">[camunda/camunda#71968](https://github.com/camunda/camunda/issues/71968)</p>
 
