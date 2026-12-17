@@ -115,4 +115,16 @@ describe("guided pages", () => {
     expect(components).not.toContain("{children}");
     expect(components).not.toContain("AllOptions");
   });
+
+  it("link to supporting docs one way: the links of the questions", () => {
+    for (const page of model.pages.filter((p) => p.step)) {
+      const step = model.stepsById[/** @type {string} */ (page.step)];
+      if (step.questions.length === 0) continue;
+      const body = read(page.path).split("\n---\n").slice(1).join("\n---\n");
+      expect([page.id, body]).not.toEqual([
+        page.id,
+        expect.stringMatching(/Learn more|\]\(\/(self-managed|components)\//),
+      ]);
+    }
+  });
 });

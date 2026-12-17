@@ -21,8 +21,6 @@ Choose how long you keep the history of finished processes. Retention decides th
 
 </ChoicePanel>
 
-Learn more about [data retention](/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md) and [secondary storage](/self-managed/concepts/secondary-storage/index.md).
-
 <ForAgents>
 
 <AgentRetention />

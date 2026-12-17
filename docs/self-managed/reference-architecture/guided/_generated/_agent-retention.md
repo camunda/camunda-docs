@@ -6,7 +6,7 @@ This step asks one question. Apply the rules to the choices that you hold, and o
 
 #### Question `retention`
 
-Ask: "How long do you keep the history of finished processes?" Learn more: [Data retention](/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md). Applies always.
+Ask: "How long do you keep the history of finished processes?" Learn more: [Data retention](/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md), [Secondary storage](/self-managed/concepts/secondary-storage/index.md). Applies always.
 
 | Option ID | Option                  | Description                              |
 | --------- | ----------------------- | ---------------------------------------- |

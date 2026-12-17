@@ -119,7 +119,7 @@
  * @property {string} page The page that holds the choice panel of the question.
  * @property {Condition=} appliesWhen
  * @property {string=} notApplicableReason
- * @property {ConceptLink[]=} concepts Links to concept pages, shown with the question.
+ * @property {ConceptLink[]=} concepts Links to concept pages, shown at the end of the question, or of the step of a toggle. The guided pages link to supporting docs this way only.
  * @property {Option[]} options
  * @typedef {object} Step
  * @property {string} id
@@ -481,7 +481,7 @@ const questions = [
     page: "sign-in",
     short: "Sign-in",
     label: "How do people and applications sign in?",
-    concepts: [concepts.identity],
+    concepts: [concepts.identity, concepts.managementIdentity],
     options: [
       {
         id: "builtin",
@@ -563,7 +563,7 @@ const questions = [
     page: "retention",
     short: "Retention",
     label: "How long do you keep the history of finished processes?",
-    concepts: [concepts.retention],
+    concepts: [concepts.retention, concepts.secondaryStorage],
     options: [
       {
         id: "weeks",

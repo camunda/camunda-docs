@@ -23,7 +23,7 @@ Refine the technical options of your architecture. Each option starts from the r
 
 <ChoiceSummary step="sign-in" />
 
-Sign-in comes from your answer on [Sign-in](./sign-in.md). Learn more about [secondary storage](/self-managed/reference-architecture/reference-architecture.md#secondary-storage-architecture), [backup and restore](/self-managed/operational-guides/backup-restore/backup-and-restore.md), and the [management plane](/self-managed/reference-architecture/reference-architecture.md#camunda-hub).
+Sign-in comes from your answer on [Sign-in](./sign-in.md).
 
 <ForAgents>
 

@@ -21,8 +21,6 @@ Choose what Camunda does for your business. Your capabilities decide which Camun
 
 </ChoicePanel>
 
-Learn more about the [Orchestration Cluster](/self-managed/reference-architecture/reference-architecture.md#orchestration-cluster), [Optimize](/components/optimize/what-is-optimize.md), [Camunda Hub](/components/hub/index.md), and [Connectors](/components/connectors/introduction.md).
-
 <ForAgents>
 
 <AgentCapabilities />

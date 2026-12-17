@@ -639,12 +639,16 @@ function Question({ questionId }: { questionId: string }) {
  * The yes or no questions of a step, as one group of checkboxes, such as the
  * capabilities. What every architecture includes is shown checked and
  * disabled. Each checkbox keeps the id and data attributes of its question.
+ * The concept links of the questions follow the checkboxes.
  */
 function ToggleGroup({ stepId }: { stepId: string }) {
   const step = model.stepsById[stepId];
   const { resolution } = useGuided();
-  const docUrl = useDocUrl();
   const brokenLinks = useBrokenLinks();
+  // One line of links for the step, like every question.
+  const concepts = step.questions.flatMap(
+    (questionId) => model.questionsById[questionId].concepts ?? []
+  );
   // The bill of materials links to each capability.
   step.questions.forEach((questionId) =>
     brokenLinks.collectAnchor(`guided-${questionId}`)
@@ -704,21 +708,16 @@ function ToggleGroup({ stepId }: { stepId: string }) {
               />
               <span className={styles.optionText}>
                 <span className={styles.optionLabel}>{question.label}</span>
-                {question.concepts && (
-                  <span className={styles.optionDescription}>
-                    {question.concepts.map((link, index) => (
-                      <React.Fragment key={link.href}>
-                        {index > 0 && ", "}
-                        <Link to={docUrl(link.href)}>{link.label}</Link>
-                      </React.Fragment>
-                    ))}
-                  </span>
-                )}
               </span>
             </label>
           );
         })}
       </div>
+      {concepts.length > 0 && (
+        <p className={styles.concepts}>
+          <DocLinks links={concepts} />
+        </p>
+      )}
     </fieldset>
   );
 }

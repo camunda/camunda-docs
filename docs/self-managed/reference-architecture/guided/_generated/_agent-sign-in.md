@@ -6,7 +6,7 @@ This step asks one question. Apply the rules to the choices that you hold, and o
 
 #### Question `signIn`
 
-Ask: "How do people and applications sign in?" Learn more: [How identity works in Camunda](/self-managed/components/identity/how-identity-works.md). Applies always.
+Ask: "How do people and applications sign in?" Learn more: [How identity works in Camunda](/self-managed/components/identity/how-identity-works.md), [Management Identity](/self-managed/components/management-identity/overview.md). Applies always.
 
 | Option ID  | Option                                | Description                                                              |
 | ---------- | ------------------------------------- | ------------------------------------------------------------------------ |

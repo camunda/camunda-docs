@@ -21,8 +21,6 @@ Choose how people and applications sign in. Sign-in decides between Basic authen
 
 </ChoicePanel>
 
-Learn more about [how identity works in Camunda](/self-managed/components/identity/how-identity-works.md) and [Management Identity](/self-managed/components/management-identity/overview.md).
-
 <ForAgents>
 
 <AgentSignIn />

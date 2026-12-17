@@ -21,8 +21,6 @@ Tell Find your architecture who uses Camunda. Your users decide how people reach
 
 </ChoicePanel>
 
-Learn more about [Tasklist](/components/tasklist/introduction-to-tasklist.md) and [Operate](/components/operate/operate-introduction.md).
-
 <ForAgents>
 
 <AgentUsers />

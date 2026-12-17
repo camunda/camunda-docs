@@ -21,8 +21,6 @@ Choose what must happen when a whole cloud region fails. Availability decides ho
 
 </ChoicePanel>
 
-Learn more about [multi-region resilience](/self-managed/concepts/multi-region/resilience-tiers.md#get-started-choose-your-strategy).
-
 <ForAgents>
 
 <AgentAvailability />
