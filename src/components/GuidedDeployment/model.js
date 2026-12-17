@@ -820,7 +820,7 @@ const questions = [
         id: "2",
         label: "Two regions",
         description:
-          "Dual-region: recovery in about 15 minutes after a region loss, with a manual failover. Camunda Hub stays in one region.",
+          "Dual-region: recovery in about 15 minutes after a region loss, with a manual failover. On Kubernetes, Camunda Hub stays in one region.",
         defaultWhen: [{ availability: ["critical"] }],
         nearest: ["1"],
         requires: [
@@ -842,7 +842,7 @@ const questions = [
         id: "3",
         label: "Three regions",
         description:
-          "Multi-region RDBMS: processing continues through the loss of a region. Camunda Hub stays in one region.",
+          "Multi-region RDBMS: processing continues through the loss of a region. On Kubernetes, Camunda Hub stays in one region.",
         defaultWhen: [{ availability: ["continuous"] }],
         nearest: ["2", "1"],
         requires: [

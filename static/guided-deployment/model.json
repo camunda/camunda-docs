@@ -932,7 +932,7 @@
         {
           "id": "2",
           "label": "Two regions",
-          "description": "Dual-region: recovery in about 15 minutes after a region loss, with a manual failover. Camunda Hub stays in one region.",
+          "description": "Dual-region: recovery in about 15 minutes after a region loss, with a manual failover. On Kubernetes, Camunda Hub stays in one region.",
           "default": false,
           "recommendedWhen": [
             {
@@ -955,7 +955,7 @@
         {
           "id": "3",
           "label": "Three regions",
-          "description": "Multi-region RDBMS: processing continues through the loss of a region. Camunda Hub stays in one region.",
+          "description": "Multi-region RDBMS: processing continues through the loss of a region. On Kubernetes, Camunda Hub stays in one region.",
           "default": false,
           "recommendedWhen": [
             {

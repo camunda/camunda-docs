@@ -410,7 +410,7 @@ describe("operating preferences", () => {
       )?.text
     ).toMatch(/Camunda Hub runs in a single region/);
     expect(engine.findOption("regions", "2")?.description).toMatch(
-      /Camunda Hub stays in one region/
+      /On Kubernetes, Camunda Hub stays in one region/
     );
   });
 });
