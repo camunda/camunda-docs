@@ -56,11 +56,13 @@ December 17, 2026
 
 ### Impact
 
-The Java runtime in the affected container images is vulnerable to [CVE-2026-114940](https://www.cve.org/CVERecord?id=CVE-2026-114940), a flaw in the TLS implementation (JSSE) of Oracle Java SE and OpenJDK (JDK-8393456). A TLS 1.2 client can complete a handshake with a server that sent no certificate, and then skips the checks of the server certificate and host name. The vulnerability is in the Java runtime, not in Camunda code.
+The Java runtime in the affected container images is vulnerable to [CVE-2026-114940](https://www.cve.org/CVERecord?id=CVE-2026-114940), a flaw in the TLS implementation, the Java Secure Socket Extension (JSSE), of Oracle Java SE and OpenJDK (JDK-8393456). A TLS 1.2 client can complete a handshake with a server that sent no certificate, and then skips the checks of the server certificate and host name. The vulnerability is in the Java runtime, not in Camunda code.
 
-An attacker must be able to control the network path between a Camunda component and a server it connects to over HTTPS, for example through DNS or ARP spoofing inside your cluster or VPC, or through a malicious egress proxy. The attacker needs no Camunda account, and the installation doesn't need to be misconfigured.
+An attacker must be able to control the network path between a Camunda component and a server it connects to over HTTPS, for example through Domain Name System (DNS) or Address Resolution Protocol (ARP) spoofing inside your cluster or virtual private cloud (VPC), or through a malicious egress proxy. The attacker needs no Camunda account, and the installation doesn't need to be misconfigured.
 
-Camunda reproduced the attack on `camunda/zeebe:8.6.45`. When the Zeebe gateway uses Identity authentication, it fetches the signing keys of your identity provider over HTTPS. An attacker who answers that request gets their own key trusted, and the gateway then accepts a token that the attacker signed. With such a token, the attacker can call the gateway API as an authenticated client. A cached key set doesn't protect. A server that offers only TLS 1.3 doesn't protect either, because the attack uses TLS 1.2.
+Camunda reproduced the attack on `camunda/zeebe:8.6.45`. When the Zeebe gateway uses Identity authentication, it fetches the signing keys of your identity provider over HTTPS. An attacker who answers that request gets their own key trusted, and the gateway then accepts a token that the attacker signed. With such a token, the attacker can call the gateway API as an authenticated client.
+
+Cached signing keys don't prevent the attack. A server that offers only TLS 1.3 doesn't prevent it either, because the attack uses TLS 1.2.
 
 Other outgoing HTTPS connections of the affected images use the same Java classes and can be exposed in the same way. Camunda tested these at the library level only, not end to end:
 
@@ -71,7 +73,7 @@ Other outgoing HTTPS connections of the affected images use the same Java classe
 
 The gRPC and cluster traffic of Zeebe, the connections to Amazon S3, Azure storage, and Elasticsearch, and inbound TLS connections aren't affected. The standalone `camunda/operate` and `camunda/tasklist` 8.6 images, Optimize, and Identity aren't affected, and neither are Camunda 8.7 and later.
 
-Camunda is not aware of any exploitation of this vulnerability.
+Camunda isn't aware of any exploitation of this vulnerability.
 
 ### How to determine if the installation is affected
 
@@ -97,9 +99,15 @@ If you run a distribution archive, update the Java runtime that you supply to Op
 
 **Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
 
-- Make sure that no untrusted party can control the network path between Camunda components and the servers they connect to over HTTPS, such as your identity provider or OpenSearch.
+- Restrict your network so that no untrusted party can control the path between Camunda components and the servers they connect to over HTTPS, such as your identity provider or OpenSearch.
 - After you confirm that every TLS endpoint the component connects to supports TLS 1.3, add `-Djdk.tls.client.protocols=TLSv1.3` to the `JDK_JAVA_OPTIONS` environment variable of each Camunda container, and restart the container. This prevents the vulnerable TLS 1.2 handshake. Connections to endpoints that support only TLS 1.2 fail.
-- Keep any value that is already set. If you applied the manual mitigation from [Notice 83](#notice-83-solution), `JDK_JAVA_OPTIONS` contains `-XX:-UseBASE64Intrinsics`, and replacing it removes that mitigation. The result is then `JDK_JAVA_OPTIONS=-XX:-UseBASE64Intrinsics -Djdk.tls.client.protocols=TLSv1.3`. In the Helm chart, merge the variable into the `env` entries that you already set, as Notice 83 describes.
+- Keep any value that is already set. If you applied the manual mitigation from [Notice 83](#notice-83-solution), `JDK_JAVA_OPTIONS` contains `-XX:-UseBASE64Intrinsics`, and replacing it removes that mitigation. In that case, set the combined value:
+
+  ```
+  JDK_JAVA_OPTIONS=-XX:-UseBASE64Intrinsics -Djdk.tls.client.protocols=TLSv1.3
+  ```
+
+- In the Helm chart, merge the variable into the `env` entries that you already set, as Notice 83 describes.
 
 ## Notice 109
 
