@@ -10,7 +10,7 @@ Use a different result variable for every agent in your process, so that agents 
 
 #### Result variable fields
 
-The fields of the result depend on how the [Response](#response) is configured.
+The fields of the result depend on how the [response](#response) is configured.
 
 | Field             | Description                                                                                                                                | Set when                                                                                             |
 | :---------------- | :----------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |

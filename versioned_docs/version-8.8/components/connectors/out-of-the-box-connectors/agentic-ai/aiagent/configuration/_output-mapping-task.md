@@ -9,7 +9,7 @@ Specify the process variables that you want to map and export the AI Agent conne
 
 #### Result variable fields
 
-The fields of the result depend on how the [Response](#response) is configured.
+The fields of the result depend on how the [response](#response) is configured.
 
 | Field             | Description                                                                                                                                                     | Set when                                                                                             |
 | :---------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
