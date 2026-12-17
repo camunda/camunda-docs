@@ -843,6 +843,23 @@ Because Kafka treats a changed group ID as a brand-new consumer group, affected 
 </div>
 </div>
 
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### More connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings {#connector-proxy-settings-connections}
+
+Starting with the first Connectors 8.9 patch release after 8.9.25, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes Microsoft Entra ID and Google service account token requests and A2A gRPC connections.
+
+**Action:** If you use a proxy, make sure it allows these connections, or add their hosts to `CONNECTOR_HTTP_NON_PROXY_HOSTS`.
+
+<p className="link-arrow">[Connections that use the proxy settings](/self-managed/components/connectors/http-proxy-configuration.md#connections-that-use-the-proxy-settings)</p>
+
+</div>
+</div>
+
 ## Data
 
 <div className="release-announcement-row">
