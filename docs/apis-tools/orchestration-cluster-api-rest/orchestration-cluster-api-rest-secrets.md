@@ -88,6 +88,8 @@ Keep the following in mind when filtering:
 
 The status filter is available from Camunda 8.11. An older cluster rejects a request with a filter with `400 Bad Request`.
 
+The client libraries expose the same filter: the [Java client](../java-client/secrets.md#filter-by-status), the [TypeScript SDK](/apis-tools/typescript/api-reference/index/classes/CamundaClientBase.md#listsecrets), the [C# SDK](/apis-tools/csharp-sdk/api-reference/models.md#secretlistfilter), and the [Go SDK](/apis-tools/go-sdk/api-reference/camunda-client.md#listsecrets).
+
 ## Grant required permissions
 
 Resolving a reference requires `SECRET:REVEAL`. Listing requires `SECRET:READ`. Neither permission grants the other.

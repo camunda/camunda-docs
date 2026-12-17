@@ -300,9 +300,16 @@ In container-secret mode, the named secret's value must be a flat JSON object ma
 
 ### Azure Key Vault store
 
-The Azure Key Vault store resolves `camunda.secrets.<name>` references from secrets in one Azure Key Vault. It's available only in Self-Managed.
+The Azure Key Vault store resolves `camunda.secrets.<name>` references from secrets in one Azure Key Vault, so you can keep secret values in Azure instead of copying them into Camunda. It's available only in Self-Managed.
 
-The store has no setting for a credential. It signs in with an Azure identity instead: a managed identity, AKS workload identity, or a service principal supplied through the standard `AZURE_*` environment variables. See [sign in to Azure Key Vault](#sign-in-to-azure-key-vault). Secrets are always read at their latest version, and pinning to a specific version isn't supported.
+Choose how references map to Azure Key Vault secrets:
+
+| Mode                                           | Use when                                                                                               |
+| :--------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| [One-by-one](#azure-one-by-one-mode) (default) | Each reference is its own Azure Key Vault secret, and the names use only letters, digits, and hyphens. |
+| [Container](#azure-container-mode)             | You want fewer Azure Key Vault calls, or names such as `API_KEY` that Azure Key Vault doesn't accept.  |
+
+The store has no setting for a credential. It signs in with an Azure identity instead: a managed identity, AKS workload identity, or a service principal supplied through the standard `AZURE_*` environment variables. Choose a [sign-in method](#sign-in-to-azure-key-vault) before you configure the store. On AKS, use [workload identity](#set-up-azure-workload-identity-on-aks). Secrets are always read at their latest version, and pinning to a specific version isn't supported.
 
 <Tabs>
   <TabItem value="secrets-azure-yaml" label="Application properties">
@@ -373,6 +380,52 @@ The store doesn't use the `DefaultAzureCredential` developer logins: Azure CLI, 
 
 A service principal is read from the process environment, so every Physical Tenant in the process shares it. To give each tenant its own identity, use workload identity or managed identity and set `managed-identity-client-id` per tenant.
 
+The following examples show what each sign-in method needs. For workload identity, follow [set up Azure workload identity on AKS](#set-up-azure-workload-identity-on-aks).
+
+<Tabs>
+  <TabItem value="secrets-azure-signin-sp" label="Service principal">
+
+Set the service principal's credentials as environment variables of the Orchestration Cluster process. To sign in with a certificate instead of a client secret, set `AZURE_CLIENT_CERTIFICATE_PATH` instead of `AZURE_CLIENT_SECRET`.
+
+```bash
+AZURE_TENANT_ID=<tenant-id>
+AZURE_CLIENT_ID=<application-client-id>
+AZURE_CLIENT_SECRET=<client-secret>
+CAMUNDA_SECRETS_STORES_AZURE_DEFAULT_VAULTURL=https://camunda-secrets.vault.azure.net
+```
+
+  </TabItem>
+  <TabItem value="secrets-azure-signin-system-mi" label="System-assigned managed identity">
+
+Enable the system-assigned identity of the Azure resource that runs Camunda, such as a VM or VM scale set, and grant it a [role on the vault](#sign-in-to-azure-key-vault). Configure only the vault, and leave the service principal and workload identity variables unset:
+
+```yaml
+camunda:
+  secrets:
+    stores:
+      azure:
+        default:
+          vault-url: https://camunda-secrets.vault.azure.net
+```
+
+  </TabItem>
+  <TabItem value="secrets-azure-signin-user-mi" label="User-assigned managed identity">
+
+Assign the user-assigned identity to the Azure resource that runs Camunda, such as a VM or VM scale set, grant it a [role on the vault](#sign-in-to-azure-key-vault), and set its client ID:
+
+```yaml
+camunda:
+  secrets:
+    stores:
+      azure:
+        default:
+          vault-url: https://camunda-secrets.vault.azure.net
+          managed-identity-client-id: 00000000-0000-0000-0000-000000000000
+```
+
+  </TabItem>
+</Tabs>
+
 The identity needs to read the vault's secrets:
 
 | Mode                              | Azure RBAC role                                                  | Access policy secret permissions |
@@ -432,6 +485,8 @@ Use container mode to:
 
 Listing reads the container secret once and returns its top-level field names. A disabled or empty container secret lists no fields. Error messages name the container secret, never its content.
 
+Azure Key Vault limits a secret value to [25 KB](https://learn.microsoft.com/en-us/azure/key-vault/secrets/about-secrets), so the whole JSON object, with every field, must fit in 25 KB. Azure Key Vault rejects a larger value when you write it, so an oversized container secret never reaches Camunda. If your values don't fit, use one-by-one mode, where the limit applies to each secret separately.
+
 #### Azure secret state
 
 Key Vault itself refuses to return a disabled secret. It treats a secret's expiry and activation dates as informational, and still returns an expired or not-yet-active secret, so the store enforces those dates. The store refuses to resolve a secret that is:
@@ -446,6 +501,14 @@ You can filter references by status with the [status filter](/apis-tools/orchest
 
 - `ACTIVE` means the store doesn't report the secret as disabled, expired, or not yet active. It doesn't guarantee that the value resolves: an empty value, or a container field that isn't a string, is listed as `ACTIVE` and still fails to resolve.
 - In container mode, Key Vault refuses to return a disabled secret's value, so a disabled container secret lists no fields at all, and a `DISABLED` filter returns an empty list. An empty result there doesn't mean that nothing is disabled.
+
+#### Rotate Azure Key Vault secrets
+
+To rotate a secret, add a new version of it in Azure Key Vault. The store always reads the latest version, so you don't need to restart Camunda or change its configuration. In container mode, the new version of the container secret must contain the whole JSON object, including the fields you don't change.
+
+Each node caches resolved values in its own memory, so nodes pick up the new version independently of each other. A node keeps serving the previous value until its cache entry expires, at the latest [`camunda.secrets.cache.ttl`](#secret-cache) after the value was cached. Keep the previous credential valid in the system it grants access to for at least that long before you revoke it.
+
+Disabling an earlier version has no effect on resolution, as the store never reads it. Disabling the latest version makes the whole secret resolve as not found, with no fallback to an earlier version.
 
 #### Azure errors and retries
 
@@ -580,7 +643,7 @@ One cache is created per configured store. The [environment variable store](#env
 
 ### Concurrency
 
-Applies only to a store whose cost scales with the number of names requested (for example, AWS Secrets Manager without `batch-enabled`, which issues one `GetSecretValue` call per name). A store that resolves a whole request in a single call, such as the file store, the environment variable store, or a store using `container-secret-id`, is unaffected.
+Applies only to a store whose cost scales with the number of names requested (for example, AWS Secrets Manager without `batch-enabled`, which issues one `GetSecretValue` call per name, or the Azure Key Vault store in one-by-one mode, which reads one secret per name). A store that resolves a whole request in a single call, such as the file store, the environment variable store, or a store using `container-secret-id`, takes no permit and isn't limited by it.
 
 <Tabs>
   <TabItem value="secrets-concurrency-yaml" label="Application properties">
