@@ -137,6 +137,8 @@ The new value is added to the following enums:
 
 Custom exporters receive job records of this kind in addition to the other job kinds.
 
+The items of `runtimeInstructions` in the create process instance request are now the `ProcessInstanceCreationRuntimeInstruction` union (terminate and stub call activities) instead of `ProcessInstanceCreationTerminateInstruction`. Code that builds these requests with generated REST clients, or with the Java client's `io.camunda.client.protocol.rest` model, may need to adapt to the new item type.
+
 **Action:** Take the following action for your integration type:
 
 | Integration type       | Action required                                                                                                       |
