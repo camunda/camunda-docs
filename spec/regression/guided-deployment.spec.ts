@@ -49,10 +49,36 @@ test("walks from the discovery questions to the final architecture", async ({
   await page.locator('[data-guided-nav="next"]').click();
   await page.locator("#guided-retention-years").check();
   await page.locator('[data-guided-nav="next"]').click();
+  // Optimize doesn't run on Amazon ECS or EC2: the preferences that lead
+  // there stay visible, with the reason.
+  await expect(page.locator("#guided-operations-containers")).toBeDisabled();
+  await expect(page.locator("#guided-operations-vms")).toBeDisabled();
+  await expect(page.locator("#guided-operations")).toContainText(
+    "Amazon ECS doesn't run Optimize"
+  );
   await page.locator("#guided-operations-kubernetes").check();
   await page.locator('[data-guided-nav="next"]').click();
 
-  // The recommendation, before the platform.
+  // The platform comes next, then the technical options, then the
+  // recommendation.
+  await expect(page).toHaveURL(/\/platform\/\?/);
+  // Kubernetes on AWS: Amazon ECS and EC2 stay visible, with the reason.
+  await expect(page.locator("#guided-platform-ecs")).toBeDisabled();
+  await expect(page.locator("#guided-platform-ec2")).toBeDisabled();
+  await expect(page.locator('[data-guided-support="gke"]')).toContainText(
+    "no Terraform"
+  );
+  await page.locator("#guided-provider-aws").check();
+  await page.locator("#guided-platform-eks").check();
+
+  await page.locator('[data-guided-nav="next"]').click();
+  await expect(page).toHaveURL(/\/technical-options\/\?/);
+  await expect(page.locator("#guided-regions-2")).toBeChecked();
+  await expect(page.locator("#guided-regions-3")).toBeDisabled();
+  await expect(page.locator("#guided-storage-rdbms")).toBeDisabled();
+  await page.locator("#guided-regions-1").check();
+
+  await page.locator('[data-guided-nav="next"]').click();
   await expect(page).toHaveURL(/\/recommendation\/\?/);
   const recommendation = page.locator("[data-guided-recommendation]");
   await expect(
@@ -68,29 +94,12 @@ test("walks from the discovery questions to the final architecture", async ({
     recommendation.locator('[data-guided-component="hub"]')
   ).toHaveCount(0);
   await expect(recommendation.locator("[data-guided-topology]")).toContainText(
-    "2 regions"
+    "One region"
   );
-  await expect(
-    recommendation.locator("[data-guided-recommended-platform]")
-  ).toHaveAttribute("data-guided-recommended-platform", "eks");
-
-  await page.locator('[data-guided-nav="next"]').click();
-  await expect(page).toHaveURL(/\/platform\/\?/);
-  // Optimize doesn't run on Amazon ECS or EC2: both stay visible, with the reason.
-  await expect(page.locator("#guided-platform-ecs")).toBeDisabled();
-  await expect(page.locator("#guided-platform-ec2")).toBeDisabled();
-  await expect(page.locator('[data-guided-support="gke"]')).toContainText(
-    "no Terraform"
+  await expect(page.locator('[data-guided-nav="previous"]')).toHaveAttribute(
+    "data-guided-page",
+    "technical-options"
   );
-  await page.locator("#guided-provider-aws").check();
-  await page.locator("#guided-platform-eks").check();
-
-  await page.locator('[data-guided-nav="next"]').click();
-  await expect(page).toHaveURL(/\/technical-options\/\?/);
-  await expect(page.locator("#guided-regions-2")).toBeChecked();
-  await expect(page.locator("#guided-regions-3")).toBeDisabled();
-  await expect(page.locator("#guided-storage-rdbms")).toBeDisabled();
-  await page.locator("#guided-regions-1").check();
 
   await page.locator('[data-guided-nav="next"]').click();
   await expect(page).toHaveURL(/\/your-architecture\/\?/);
@@ -114,13 +123,36 @@ test("replaces a platform that a later capability rules out, and says why", asyn
   await expect(page.locator("#guided-platform-ec2")).toBeChecked();
   await page.goto(`${BASE}capabilities/`);
   await page.locator("#guided-design").check();
-  await expect(page.locator('[data-guided-cleared~="design"]')).toContainText(
-    'Platform: "Amazon EC2" was replaced by the nearest alternative, "Amazon ECS with Fargate".'
+  const cleared = page.locator('[data-guided-cleared~="design"]');
+  await expect(cleared).toContainText(
+    'Operations: "On virtual machines" was cleared. Amazon EC2 doesn\'t run Optimize or Camunda Hub.'
   );
-  await expect(page).toHaveURL(/design=yes&operations=vms&platform=ecs/);
+  await expect(cleared).toContainText(
+    'Platform: "Amazon EC2" was replaced by the nearest alternative, "Amazon EKS".'
+  );
+  await expect(page).toHaveURL(/design=yes&platform=eks/);
   await page.goto(`${BASE}platform/`);
   await expect(page.locator("#guided-platform-ec2")).toBeDisabled();
-  await expect(page.locator("#guided-platform-ecs")).toBeChecked();
+  await expect(page.locator("#guided-platform-eks")).toBeChecked();
+});
+
+test("Camunda Hub with business-critical availability rules out managed containers up front", async ({
+  page,
+}) => {
+  await start(page, "operations/?design=yes&availability=critical");
+  await expect(page.locator("#guided-operations-containers")).toBeDisabled();
+  await expect(page.locator("#guided-operations")).toContainText(
+    "With Camunda Hub, Amazon ECS runs in one region only"
+  );
+  await start(
+    page,
+    "your-architecture/?design=yes&signIn=oidc&operations=containers"
+  );
+  await expect(page.locator("[data-guided-reference]").first()).toHaveAttribute(
+    "data-guided-reference",
+    "aws-ecs-single-region"
+  );
+  await expect(page.locator("article")).not.toContainText("dual-region when");
 });
 
 test("next and previous links name their step", async ({ page }) => {
@@ -193,19 +225,22 @@ test("opens a link of the infrastructure-first guided deployment", async ({
   page,
 }) => {
   await start(page, "your-architecture/?compute=ecs&storage=aurora");
-  await expect(page).toHaveURL(/\?platform=ecs&storage=rdbms$/);
+  await expect(page).toHaveURL(
+    /\?operations=containers&platform=ecs&storage=rdbms$/
+  );
   await expect(
     page.locator('[data-guided-reference="aws-ecs-single-region"]')
   ).toBeVisible();
 });
 
-test("the options and rules are on the page as text, and concept links work", async ({
+test("the options and rules are in the Markdown export only, and concept links work", async ({
   page,
 }) => {
   await start(page, "platform/");
-  const rules = page.locator("[data-guided-rules]");
-  await rules.locator("summary").click();
-  await expect(rules).toContainText(
+  await expect(page.locator("[data-guided-rules]")).toHaveCount(0);
+  await expect(page.locator("article")).not.toContainText("Options and rules");
+  const markdown = await page.request.get(`${BASE}platform.md`);
+  expect(await markdown.text()).toContain(
     "The manual installation on virtual machines doesn't support Optimize"
   );
   await start(page, "availability/");
@@ -220,23 +255,25 @@ test("the options and rules are on the page as text, and concept links work", as
   expect(response.status()).toBe(200);
 });
 
-test("every page has its instructions for AI agents, collapsed, and its Markdown export", async ({
+test("every page has its instructions for AI agents in its Markdown export, not on the page", async ({
   page,
 }) => {
   for (const [path, next] of [
     ["users/", "sign-in.md"],
-    ["technical-options/", "your-architecture.md"],
+    ["technical-options/", "recommendation.md"],
   ]) {
     await start(page, path);
-    const agents = page.locator("[data-guided-agents]");
-    await expect(agents).not.toHaveAttribute("open", "");
-    await agents.locator("summary").click();
-    await expect(agents).toContainText("Next: read");
+    await expect(page.locator("[data-guided-agents]")).toHaveCount(0);
+    await expect(page.locator("article")).not.toContainText(
+      "Instructions for AI agents"
+    );
     const markdown = await page.request.get(
       `${BASE}${path.replace(/\/$/, ".md")}`
     );
     expect(markdown.status()).toBe(200);
-    expect(await markdown.text()).toContain(
+    const text = await markdown.text();
+    expect(text).toContain("**Next:** read");
+    expect(text).toContain(
       `self-managed/reference-architecture/guided/${next})`
     );
   }
@@ -326,7 +363,8 @@ test("a link of the bill of materials lands on its question", async ({
     .getByRole("link", { name: /^How many regions/ });
   await regions.click();
   await expect(page).toHaveURL(
-    /\/technical-options\/\?provider=aws&platform=eks#guided-regions$/
+    // A platform in a link implies its operations preference.
+    /\/technical-options\/\?operations=kubernetes&provider=aws&platform=eks#guided-regions$/
   );
   await expectLanded(page, "#guided-regions");
   await expect(page.locator("#guided-regions input:focus")).toHaveCount(1);
@@ -412,9 +450,9 @@ test("only the decisions are numbered", async ({ page }) => {
     "4",
     "5",
     "6",
-    "i",
     "7",
     "8",
+    "i",
     "★",
   ]);
   await progress.locator("[data-guided-choices] summary").click();

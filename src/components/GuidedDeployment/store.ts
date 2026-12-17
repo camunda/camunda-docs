@@ -122,8 +122,11 @@ export function dismissCleared() {
 export function applySearch(search: string) {
   const fromUrl = engine.decodeChoices(search);
   if (!fromUrl) return;
-  if (engine.encodeChoices(fromUrl) === engine.encodeChoices(snapshot.choices))
-    return;
+  // The address of the current choices decodes to more than them when an
+  // option implies other choices: it's still the same architecture.
+  const own =
+    engine.decodeChoices(`?${engine.encodeChoices(snapshot.choices)}`) ?? {};
+  if (engine.encodeChoices(fromUrl) === engine.encodeChoices(own)) return;
   update({ choices: fromUrl, cleared: [], loaded: true });
 }
 
