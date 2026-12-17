@@ -881,6 +881,38 @@ public static async Task GetAgentInstanceExample(AgentInstanceKey agentInstanceK
 }
 ```
 
+#### GetCaseAsync(CaseKey, ConsistencyOptions\<CaseResult\>?, CancellationToken)
+
+```csharp
+public Task<CaseResult> GetCaseAsync(CaseKey caseKey, ConsistencyOptions<CaseResult>? consistency = null, CancellationToken ct = default)
+```
+
+Get case
+
+Returns the case with its stages and stage graph.
+
+| Parameter     | Type                             | Description |
+| ------------- | -------------------------------- | ----------- |
+| `caseKey`     | `CaseKey`                        |             |
+| `consistency` | `ConsistencyOptions<CaseResult>` |             |
+| `ct`          | `CancellationToken`              |             |
+
+**Returns:** `Task<CaseResult>`
+
+**Example**
+
+```csharp
+public static async Task GetCaseExample(CaseKey caseKey)
+{
+    using var client = CamundaClient.Create();
+
+    var caseResult = await client.GetCaseAsync(caseKey);
+
+    Console.WriteLine(
+        $"Case: {caseResult.CaseKey}, title: {caseResult.Title}, state: {caseResult.State}");
+}
+```
+
 #### GetClusterExportingStatusAsync(CancellationToken)
 
 ```csharp
@@ -2402,6 +2434,27 @@ public static void GetBackpressureStateExample()
 }
 ```
 
+#### OverrideInitiationBackpressureRetry(bool)
+
+```csharp
+public static IDisposable OverrideInitiationBackpressureRetry(bool retryBackpressure)
+```
+
+Overrides `HttpRetryConfig.RetryInitiationBackpressure` (and
+
+`CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE`) for the initiating calls (createProcessInstance, createDeployment, publishMessage, broadcastSignal) made in the current async flow until the returned handle is disposed. The override takes precedence over configuration in both directions (contract decision `initiate.retry-backpressure`).
+
+```csharp
+using (CamundaClient.OverrideInitiationBackpressureRetry(true))
+    await client.PublishMessageAsync(msg);
+```
+
+| Parameter           | Type      | Description |
+| ------------------- | --------- | ----------- |
+| `retryBackpressure` | `Boolean` |             |
+
+**Returns:** `IDisposable`
+
 #### AddClockAsync(ClockAddRequest, CancellationToken)
 
 ```csharp
@@ -2655,196 +2708,42 @@ public static async Task ResetClockExample()
 }
 ```
 
-### Resources
-
-#### DeployResourcesFromFilesAsync(string[], string?, CancellationToken)
-
-```csharp
-public Task<ExtendedDeploymentResponse> DeployResourcesFromFilesAsync(string[] resourceFilePaths, string? tenantId = null, CancellationToken ct = default)
-```
-
-Deploy resources from local filesystem paths.
-
-Reads the specified files, infers MIME types from their extensions, and calls `CamundaClient.CreateDeploymentAsync` with the loaded content.
-
-| Parameter           | Type                | Description                                                            |
-| ------------------- | ------------------- | ---------------------------------------------------------------------- |
-| `resourceFilePaths` | `String[]`          | Absolute or relative file paths to BPMN, DMN, form, or resource files. |
-| `tenantId`          | `String`            | Optional tenant ID for multi-tenant deployments.                       |
-| `ct`                | `CancellationToken` | Cancellation token.                                                    |
-
-**Returns:** `Task<ExtendedDeploymentResponse>` — An `ExtendedDeploymentResponse` with typed access to deployed artifacts.
-
-**Example**
-
-```csharp
-public static async Task DeployResourcesFromFilesExample()
-{
-    using var client = CamundaClient.Create();
-
-    var result = await client.DeployResourcesFromFilesAsync(
-        ["process.bpmn", "decision.dmn"]);
-    Console.WriteLine($"Deployment key: {result.DeploymentKey}");
-}
-```
-
-#### DeleteResourceAsync(ResourceKey, DeleteResourceRequest?, CancellationToken)
-
-```csharp
-public Task<DeleteResourceResponse> DeleteResourceAsync(ResourceKey resourceKey, DeleteResourceRequest? body = null, CancellationToken ct = default)
-```
-
-Delete resource
-
-Deletes a deployed resource. This can be a process definition, decision requirements definition, or form definition deployed using the deploy resources endpoint. Specify the resource you want to delete in the `resourceKey` parameter.
-
-Once a resource has been deleted it cannot be recovered. If the resource needs to be available again, a new deployment of the resource is required.
-
-By default, only the resource itself is deleted from the runtime state. To also delete the historic data associated with a resource, set the `deleteHistory` flag in the request body to `true`. History deletion is supported for process definitions and decision requirements definitions; for other resource types (forms, generic resources) the flag is ignored and no history is deleted.
-
-Deleting a process definition that is already draining is accepted again and changes nothing: the definition stays `DRAINING` until its running instances finish. The one repeated deletion that is rejected is one with `deleteHistory` set to `true`, because the history cannot be deleted before the drain finishes.
-
-The two supported types differ in how the history is removed. For a decision requirements definition the history is deleted asynchronously via a batch operation whose details are returned in the `batchOperation` field of the response. For a process definition that still exists in the runtime state, the definition first drains its running instances and its history is deleted asynchronously once the definition is fully removed cluster-wide; no batch operation is returned in the response. If the process definition has already been removed from the runtime state and the deletion is later re-triggered with `deleteHistory` set to `true`, a batch operation is created immediately and returned in the `batchOperation` field.
-
-| Parameter     | Type                    | Description |
-| ------------- | ----------------------- | ----------- |
-| `resourceKey` | `ResourceKey`           |             |
-| `body`        | `DeleteResourceRequest` |             |
-| `ct`          | `CancellationToken`     |             |
-
-**Returns:** `Task<DeleteResourceResponse>`
-
-**Example**
-
-```csharp
-public static async Task DeleteResourceExample(ResourceKey resourceKey)
-{
-    using var client = CamundaClient.Create();
-
-    await client.DeleteResourceAsync(
-        resourceKey,
-        new DeleteResourceRequest());
-}
-```
-
-#### GetResourceAsync(ResourceKey, ConsistencyOptions\<ResourceResult\>?, CancellationToken)
-
-```csharp
-public Task<ResourceResult> GetResourceAsync(ResourceKey resourceKey, ConsistencyOptions<ResourceResult>? consistency = null, CancellationToken ct = default)
-```
-
-Get resource
-
-Returns a deployed resource.
-
-:::info
-This endpoint does not return BPMN process definitions, DMN decision definitions, or form resources. To query BPMN process definitions or DMN decision definitions, use their respective APIs.
-:::
-
-| Parameter     | Type                                 | Description |
-| ------------- | ------------------------------------ | ----------- |
-| `resourceKey` | `ResourceKey`                        |             |
-| `consistency` | `ConsistencyOptions<ResourceResult>` |             |
-| `ct`          | `CancellationToken`                  |             |
-
-**Returns:** `Task<ResourceResult>`
-
-#### GetResourceContentAsync(ResourceKey, ConsistencyOptions\<object\>?, CancellationToken)
-
-```csharp
-public Task<object> GetResourceContentAsync(ResourceKey resourceKey, ConsistencyOptions<object>? consistency = null, CancellationToken ct = default)
-```
-
-Get RPA resource content (deprecated)
-
-**Deprecated** — use `/resources/{resourceKey}/content/binary` instead, which supports all resource types and returns content as binary (octet-stream).
-
-Returns the content of a deployed RPA resource as JSON.
-
-:::info
-This endpoint only supports RPA resources. For generic resource content in binary format, use the `/resources/{resourceKey}/content/binary` endpoint.
-:::
-
-| Parameter     | Type                         | Description |
-| ------------- | ---------------------------- | ----------- |
-| `resourceKey` | `ResourceKey`                |             |
-| `consistency` | `ConsistencyOptions<Object>` |             |
-| `ct`          | `CancellationToken`          |             |
-
-**Returns:** `Task<Object>`
-
-#### GetResourceContentBinaryAsync(ResourceKey, ConsistencyOptions\<byte[]\>?, CancellationToken)
-
-```csharp
-public Task<byte[]> GetResourceContentBinaryAsync(ResourceKey resourceKey, ConsistencyOptions<byte[]>? consistency = null, CancellationToken ct = default)
-```
-
-Get resource content as binary
-
-Returns the content of a deployed resource in binary format (octet-stream).
-
-:::info
-This endpoint does not return BPMN process definitions, DMN decision definitions, or form resources. To query BPMN process definitions or DMN decision definitions, use their respective APIs.
-:::
-
-| Parameter     | Type                         | Description |
-| ------------- | ---------------------------- | ----------- |
-| `resourceKey` | `ResourceKey`                |             |
-| `consistency` | `ConsistencyOptions<Byte[]>` |             |
-| `ct`          | `CancellationToken`          |             |
-
-**Returns:** `Task<Byte[]>`
-
-**Example**
-
-```csharp
-public static async Task GetResourceContentBinaryExample(ResourceKey resourceKey)
-{
-    using var client = CamundaClient.Create();
-
-    byte[] content = await client.GetResourceContentBinaryAsync(resourceKey);
-    Console.WriteLine($"Binary content length: {content.Length} bytes");
-}
-```
-
-#### SearchResourcesAsync(ResourceSearchQuery?, ConsistencyOptions\<ResourceSearchQueryResult\>?, CancellationToken)
-
-```csharp
-public Task<ResourceSearchQueryResult> SearchResourcesAsync(ResourceSearchQuery? body = null, ConsistencyOptions<ResourceSearchQueryResult>? consistency = null, CancellationToken ct = default)
-```
-
-Search resources
-
-Search for deployed resources based on given criteria.
-
-:::info
-This endpoint does not return BPMN process definitions, DMN decision definitions, or form resources. To query BPMN process definitions or DMN decision definitions, use their respective search APIs.
-:::
-
-| Parameter     | Type                                            | Description |
-| ------------- | ----------------------------------------------- | ----------- |
-| `body`        | `ResourceSearchQuery`                           |             |
-| `consistency` | `ConsistencyOptions<ResourceSearchQueryResult>` |             |
-| `ct`          | `CancellationToken`                             |             |
-
-**Returns:** `Task<ResourceSearchQueryResult>`
-
-**Example**
-
-```csharp
-public static async Task SearchResourcesExample()
-{
-    using var client = CamundaClient.Create();
-
-    var result = await client.SearchResourcesAsync(new ResourceSearchQuery());
-    foreach (var resource in result.Items!)
-    {
-        Console.WriteLine($"Resource: {resource.ResourceName}");
-    }
-}
-```
-
 ### Process Instances
+
+#### CreateProcessInstanceWithUnknownOutcomeRetryAsync(ProcessInstanceCreationInstruction, bool, CancellationToken)
+
+```csharp
+public Task<CreateProcessInstanceResult> CreateProcessInstanceWithUnknownOutcomeRetryAsync(ProcessInstanceCreationInstruction body, bool retryUnknownOutcome, CancellationToken ct = default)
+```
+
+Create a process instance, overriding `HttpRetryConfig.RetryUnknownOutcome` (and `CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME`) for this call. With retryUnknownOutcome false, a 500/502/504 or a timeout/reset after the request was sent fails at once with `OutcomeUnknownException`; with true, the call is resent within the retry budget (it may then create a duplicate instance).
+
+| Parameter             | Type                                 | Description |
+| --------------------- | ------------------------------------ | ----------- |
+| `body`                | `ProcessInstanceCreationInstruction` |             |
+| `retryUnknownOutcome` | `Boolean`                            |             |
+| `ct`                  | `CancellationToken`                  |             |
+
+**Returns:** `Task<CreateProcessInstanceResult>`
+
+**Example**
+
+```csharp
+public static async Task CreateProcessInstanceWithUnknownOutcomeRetryExample(ProcessDefinitionId processDefinitionId)
+{
+    using var client = CamundaClient.Create();
+
+    // Opt in to resending this call if its outcome is unknown (it may create a duplicate).
+    var result = await client.CreateProcessInstanceWithUnknownOutcomeRetryAsync(
+        new ProcessInstanceCreationInstructionById
+        {
+            ProcessDefinitionId = processDefinitionId,
+        },
+        retryUnknownOutcome: true);
+
+    Console.WriteLine($"Process instance key: {result.ProcessInstanceKey}");
+}
+```
 
 #### SearchVariablesAsDtoAsync\<T\>(ProcessInstanceKey, ScopeKey?, TenantId?, int, CancellationToken)
 
@@ -3750,6 +3649,195 @@ public static async Task SuspendProcessInstancesBatchOperationExample()
         });
 
     Console.WriteLine($"Batch operation key: {result.BatchOperationKey}");
+}
+```
+
+### Resources
+
+#### DeployResourcesFromFilesAsync(string[], string?, CancellationToken)
+
+```csharp
+public Task<ExtendedDeploymentResponse> DeployResourcesFromFilesAsync(string[] resourceFilePaths, string? tenantId = null, CancellationToken ct = default)
+```
+
+Deploy resources from local filesystem paths.
+
+Reads the specified files, infers MIME types from their extensions, and calls `CamundaClient.CreateDeploymentAsync` with the loaded content.
+
+| Parameter           | Type                | Description                                                            |
+| ------------------- | ------------------- | ---------------------------------------------------------------------- |
+| `resourceFilePaths` | `String[]`          | Absolute or relative file paths to BPMN, DMN, form, or resource files. |
+| `tenantId`          | `String`            | Optional tenant ID for multi-tenant deployments.                       |
+| `ct`                | `CancellationToken` | Cancellation token.                                                    |
+
+**Returns:** `Task<ExtendedDeploymentResponse>` — An `ExtendedDeploymentResponse` with typed access to deployed artifacts.
+
+**Example**
+
+```csharp
+public static async Task DeployResourcesFromFilesExample()
+{
+    using var client = CamundaClient.Create();
+
+    var result = await client.DeployResourcesFromFilesAsync(
+        ["process.bpmn", "decision.dmn"]);
+    Console.WriteLine($"Deployment key: {result.DeploymentKey}");
+}
+```
+
+#### DeleteResourceAsync(ResourceKey, DeleteResourceRequest?, CancellationToken)
+
+```csharp
+public Task<DeleteResourceResponse> DeleteResourceAsync(ResourceKey resourceKey, DeleteResourceRequest? body = null, CancellationToken ct = default)
+```
+
+Delete resource
+
+Deletes a deployed resource. This can be a process definition, decision requirements definition, or form definition deployed using the deploy resources endpoint. Specify the resource you want to delete in the `resourceKey` parameter.
+
+Once a resource has been deleted it cannot be recovered. If the resource needs to be available again, a new deployment of the resource is required.
+
+By default, only the resource itself is deleted from the runtime state. To also delete the historic data associated with a resource, set the `deleteHistory` flag in the request body to `true`. History deletion is supported for process definitions and decision requirements definitions; for other resource types (forms, generic resources) the flag is ignored and no history is deleted.
+
+Deleting a process definition that is already draining is accepted again and changes nothing: the definition stays `DRAINING` until its running instances finish. The one repeated deletion that is rejected is one with `deleteHistory` set to `true`, because the history cannot be deleted before the drain finishes.
+
+The two supported types differ in how the history is removed. For a decision requirements definition the history is deleted asynchronously via a batch operation whose details are returned in the `batchOperation` field of the response. For a process definition that still exists in the runtime state, the definition first drains its running instances and its history is deleted asynchronously once the definition is fully removed cluster-wide; no batch operation is returned in the response. If the process definition has already been removed from the runtime state and the deletion is later re-triggered with `deleteHistory` set to `true`, a batch operation is created immediately and returned in the `batchOperation` field.
+
+| Parameter     | Type                    | Description |
+| ------------- | ----------------------- | ----------- |
+| `resourceKey` | `ResourceKey`           |             |
+| `body`        | `DeleteResourceRequest` |             |
+| `ct`          | `CancellationToken`     |             |
+
+**Returns:** `Task<DeleteResourceResponse>`
+
+**Example**
+
+```csharp
+public static async Task DeleteResourceExample(ResourceKey resourceKey)
+{
+    using var client = CamundaClient.Create();
+
+    await client.DeleteResourceAsync(
+        resourceKey,
+        new DeleteResourceRequest());
+}
+```
+
+#### GetResourceAsync(ResourceKey, ConsistencyOptions\<ResourceResult\>?, CancellationToken)
+
+```csharp
+public Task<ResourceResult> GetResourceAsync(ResourceKey resourceKey, ConsistencyOptions<ResourceResult>? consistency = null, CancellationToken ct = default)
+```
+
+Get resource
+
+Returns a deployed resource.
+
+:::info
+This endpoint does not return BPMN process definitions, DMN decision definitions, or form resources. To query BPMN process definitions or DMN decision definitions, use their respective APIs.
+:::
+
+| Parameter     | Type                                 | Description |
+| ------------- | ------------------------------------ | ----------- |
+| `resourceKey` | `ResourceKey`                        |             |
+| `consistency` | `ConsistencyOptions<ResourceResult>` |             |
+| `ct`          | `CancellationToken`                  |             |
+
+**Returns:** `Task<ResourceResult>`
+
+#### GetResourceContentAsync(ResourceKey, ConsistencyOptions\<object\>?, CancellationToken)
+
+```csharp
+public Task<object> GetResourceContentAsync(ResourceKey resourceKey, ConsistencyOptions<object>? consistency = null, CancellationToken ct = default)
+```
+
+Get RPA resource content (deprecated)
+
+**Deprecated** — use `/resources/{resourceKey}/content/binary` instead, which supports all resource types and returns content as binary (octet-stream).
+
+Returns the content of a deployed RPA resource as JSON.
+
+:::info
+This endpoint only supports RPA resources. For generic resource content in binary format, use the `/resources/{resourceKey}/content/binary` endpoint.
+:::
+
+| Parameter     | Type                         | Description |
+| ------------- | ---------------------------- | ----------- |
+| `resourceKey` | `ResourceKey`                |             |
+| `consistency` | `ConsistencyOptions<Object>` |             |
+| `ct`          | `CancellationToken`          |             |
+
+**Returns:** `Task<Object>`
+
+#### GetResourceContentBinaryAsync(ResourceKey, ConsistencyOptions\<byte[]\>?, CancellationToken)
+
+```csharp
+public Task<byte[]> GetResourceContentBinaryAsync(ResourceKey resourceKey, ConsistencyOptions<byte[]>? consistency = null, CancellationToken ct = default)
+```
+
+Get resource content as binary
+
+Returns the content of a deployed resource in binary format (octet-stream).
+
+:::info
+This endpoint does not return BPMN process definitions, DMN decision definitions, or form resources. To query BPMN process definitions or DMN decision definitions, use their respective APIs.
+:::
+
+| Parameter     | Type                         | Description |
+| ------------- | ---------------------------- | ----------- |
+| `resourceKey` | `ResourceKey`                |             |
+| `consistency` | `ConsistencyOptions<Byte[]>` |             |
+| `ct`          | `CancellationToken`          |             |
+
+**Returns:** `Task<Byte[]>`
+
+**Example**
+
+```csharp
+public static async Task GetResourceContentBinaryExample(ResourceKey resourceKey)
+{
+    using var client = CamundaClient.Create();
+
+    byte[] content = await client.GetResourceContentBinaryAsync(resourceKey);
+    Console.WriteLine($"Binary content length: {content.Length} bytes");
+}
+```
+
+#### SearchResourcesAsync(ResourceSearchQuery?, ConsistencyOptions\<ResourceSearchQueryResult\>?, CancellationToken)
+
+```csharp
+public Task<ResourceSearchQueryResult> SearchResourcesAsync(ResourceSearchQuery? body = null, ConsistencyOptions<ResourceSearchQueryResult>? consistency = null, CancellationToken ct = default)
+```
+
+Search resources
+
+Search for deployed resources based on given criteria.
+
+:::info
+This endpoint does not return BPMN process definitions, DMN decision definitions, or form resources. To query BPMN process definitions or DMN decision definitions, use their respective search APIs.
+:::
+
+| Parameter     | Type                                            | Description |
+| ------------- | ----------------------------------------------- | ----------- |
+| `body`        | `ResourceSearchQuery`                           |             |
+| `consistency` | `ConsistencyOptions<ResourceSearchQueryResult>` |             |
+| `ct`          | `CancellationToken`                             |             |
+
+**Returns:** `Task<ResourceSearchQueryResult>`
+
+**Example**
+
+```csharp
+public static async Task SearchResourcesExample()
+{
+    using var client = CamundaClient.Create();
+
+    var result = await client.SearchResourcesAsync(new ResourceSearchQuery());
+    foreach (var resource in result.Items!)
+    {
+        Console.WriteLine($"Resource: {resource.ResourceName}");
+    }
 }
 ```
 

@@ -149,11 +149,13 @@ public sealed class HttpRetryConfig
 
 ### Properties
 
-| Property      | Type    | Description |
-| ------------- | ------- | ----------- |
-| `MaxAttempts` | `Int32` |             |
-| `BaseDelayMs` | `Int32` |             |
-| `MaxDelayMs`  | `Int32` |             |
+| Property                      | Type      | Description                                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MaxAttempts`                 | `Int32`   |                                                                                                                                                                                                                                                                                                                |
+| `BaseDelayMs`                 | `Int32`   |                                                                                                                                                                                                                                                                                                                |
+| `MaxDelayMs`                  | `Int32`   |                                                                                                                                                                                                                                                                                                                |
+| `RetryUnknownOutcome`         | `Boolean` | Whether a non-idempotent call (createProcessInstance) is resent after an unknown outcome (500/502/504, or a timeout or reset after the request was sent). Off by default: the call then fails with `OutcomeUnknownException` after one attempt.                                                                |
+| `RetryInitiationBackpressure` | `Boolean` | Whether an initiating call (createProcessInstance, createDeployment, publishMessage, broadcastSignal) answered 429/503 is retried with this backoff and budget. Off by default: the call is sent once and fails with `BackpressureException`. With it on, a spent budget still raises `BackpressureException`. |
 
 ## BackpressureConfig
 
