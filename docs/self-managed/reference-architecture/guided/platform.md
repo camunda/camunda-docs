@@ -11,7 +11,7 @@ import { ChoicePanel, ForAgents, GuidedNext, GuidedProgress } from "@site/src/co
 import OptionsPlatform from "./_generated/_options-platform.md";
 import AgentPlatform from "./_generated/_agent-platform.md";
 
-Choose the cloud provider and the platform that Camunda runs on. Each platform lists its reference architectures. An option that your capabilities rule out stays visible, with the reason.
+Choose the cloud provider and the platform that Camunda runs on. Each platform lists its reference architectures. An option that your earlier answers rule out stays visible, with the reason.
 
 <GuidedProgress />
 

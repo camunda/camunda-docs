@@ -607,8 +607,10 @@ function Question({ questionId }: { questionId: string }) {
                   </span>
                 )}
                 {reasons.length > 0 && (
+                  // One reason is enough to read; the Markdown export lists
+                  // every rule.
                   <span id={reasonId} className={styles.reason}>
-                    {reasons.join(". ")}
+                    {reasons[0]}
                   </span>
                 )}
               </span>
