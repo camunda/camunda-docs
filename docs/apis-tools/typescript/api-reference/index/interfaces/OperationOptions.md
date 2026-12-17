@@ -11,10 +11,22 @@ Per-call options for individual SDK method invocations.
 
 ## Properties
 
+### jobCommandRetry?
+
+```ts
+jobCommandRetry?: JobCommandRetryOptions;
+```
+
+Job commands only (`completeJob`, `failJob`, `throwJobError`): override the job-command
+retry switch for this call and supply the job's lease `deadline`, which `within-lease`
+needs. Job workers and enriched job actions set this for you.
+
+---
+
 ### retry?
 
 ```ts
-optional retry?: false | Partial<HttpRetryPolicy>;
+retry?: false | Partial<HttpRetryPolicy>;
 ```
 
 Override retry behaviour for this call.

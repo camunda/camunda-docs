@@ -1074,6 +1074,30 @@ camunda:
         retry-backoff: PT10S
 ```
 
+## Keep the default Camunda JSON mapper
+
+8.10.12 fixes a regression: the starter ignored a Jackson 2 `ObjectMapper` that Spring Boot or a library
+auto-configured, and used the default Camunda JSON mapper instead
+([camunda/camunda#70033](https://github.com/camunda/camunda/issues/70033)).
+The fix can be a breaking change for affected applications, because it changes the JSON your job workers write.
+For example, `java.util.Date` values become ISO strings instead of epoch milliseconds.
+See the [release announcement](/reference/announcements-release-notes/8100/8100-announcements.md#spring-boot-starter-jackson2-object-mapper) for details.
+
+To keep the default Camunda JSON mapper, set:
+
+```yaml
+camunda:
+  client:
+    use-bare-object-mapper: true
+```
+
+You can also use the environment variable `CAMUNDA_CLIENT_USEBAREOBJECTMAPPER=true`. The property is available from 8.10.12
+and defaults to `false`.
+Your own `JsonMapper` or `ObjectMapper` bean is still used when the property is set.
+
+The `camunda.client.use-bare-object-mapper` property is deprecated. It's supported in 8.9 and 8.10, and removed in 8.11.
+The starter logs a deprecation warning when the property takes effect.
+
 ## Deploy resources on start-up
 
 To deploy process models at application startup, use the `@Deployment` annotation:
@@ -1303,6 +1327,8 @@ For all of those metrics, the following actions are recorded:
 - `completed`: The processing was completed successfully.
 - `failed`: The processing failed with some exception.
 - `bpmn-error`: The processing completed by throwing a BPMN error (which means there was no technical problem).
+
+To alert on job workers that stop activating jobs, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
 
 In a default setup, you can enable metrics to be served via http:
 

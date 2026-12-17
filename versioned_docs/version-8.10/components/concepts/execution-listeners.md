@@ -112,6 +112,7 @@ End listeners are invoked after applying the variable output mappings and before
   variables of the output mappings.
 - If an end listener completes the job with variables, those variables are propagated to the element's parent scope, like
   variables from the output mappings. Subsequent listeners can access these variables.
+- However, if the element is inside a subprocess, the end listener doesn't propagate its variables to the process instance. It sets them as local variables of the subprocess. They are available to later elements inside the subprocess and are discarded when it completes, unless an output mapping on the subprocess propagates them. A local variable also hides an outer variable with the same name, so the outer variable keeps its value.
 
 ### `cancel` listeners
 

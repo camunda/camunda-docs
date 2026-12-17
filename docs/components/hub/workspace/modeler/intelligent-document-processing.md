@@ -41,7 +41,7 @@ For example, use IDP to extract and use data from invoices and other document ty
 
 Once initial [configuration](idp/idp-configuration.md#configure-idp) is complete, get started with IDP.
 
-<IdpGrid idp={gettingStartedCards} columns={2}/>
+<IdpGrid idp={gettingStartedCards} />
 
 ## IDP concepts
 
@@ -50,7 +50,7 @@ Learn about key [IDP concepts](idp/idp-key-concepts.md) and terms, such as the d
 - [Structured and unstructured documents](idp/idp-key-concepts.md#documents)
 - [Document classification](idp/idp-key-concepts.md#classification)
 - [Preconfigured document types](idp/idp-key-concepts.md#preconfigured-types)
-- [Extraction model/Large Language Models (LLM)](idp/idp-key-concepts.md#llms)
+- [Extraction model/large language models (LLM)](idp/idp-key-concepts.md#llms)
 - [Extraction fields](idp/idp-key-concepts.md#fields)
 
 ## IDP reference

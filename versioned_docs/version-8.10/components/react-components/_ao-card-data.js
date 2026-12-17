@@ -132,7 +132,7 @@ export const bestPracticeCards = [
     link: "../choose-right-model-agentic/",
     title: "Choose the right LLM",
     image: IconAoLlmImg,
-    description: "Choose the right Large Language Model (LLM) for AI agents.",
+    description: "Choose the right large language model (LLM) for AI agents.",
   },
   {
     link: "../model-recommendations-agentic/",

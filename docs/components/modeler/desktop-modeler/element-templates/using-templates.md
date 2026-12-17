@@ -55,16 +55,19 @@ Templates are updated according to the following rules:
 - If the property is not defined in the new template, it will unset.
 - Sub-properties of complex properties (for example, `zeebe:input`, `zeebe:output`) are handled
   according to these rules if they can be identified.
+- Values are moved to new bindings, as the template's update paths declare.
+
+To learn what changes before you update, select **Review changes**, if available.
+
+### Migrating templates
+
+If another template declares a migration path from the applied template, the properties panel shows **Migration available**. Select **Migrate** to change the element to the new template, moving its values as the template declares. To learn what changes before you migrate, select **Review changes**, if available.
+
+After migrating, review the configuration. The properties panel shows errors for values that don't meet the template's constraints.
 
 ### Replacing templates
 
-If a template is deprecated with a new element template and you want to keep the same input values as in the
-deprecated template, you can:
-
-1. **Unlink**: Remove the current template that is deprecated from the `modelerTemplate` property, but keep the properties
-   which
-   were set.
-2. **Select** and apply the new element template.
+If a template is deprecated in favor of a different template, replace it: select the element, open the **Change element** menu, and select the new template. Values of compatible properties are kept. Review the remaining configuration, and follow the hints in the deprecation message.
 
 ## Missing templates
 

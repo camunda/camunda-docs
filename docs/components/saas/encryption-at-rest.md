@@ -19,7 +19,7 @@ Encryption at rest protects stored data by making it unreadable without the appr
 By default, Camunda 8 SaaS uses a provider-managed encryption key with [Google Cloud Platform (GCP) encryption](https://cloud.google.com/docs/security/encryption/default-encryption). Enterprise customers can choose:
 
 - Camunda-managed software or hardware keys (Google KMS)
-- Bring Your Own Key (BYOK) on AWS for full control
+- Bring your own key (BYOK) on AWS for full control
 
 Key points:
 
@@ -65,7 +65,7 @@ Learn more about [Google default encryption](https://cloud.google.com/docs/secur
 - Operations in HSM
 - Zero downtime rotation
 
-## Bring Your Own Key (BYOK)
+## Bring your own key (BYOK)
 
 Enterprise customers on AWS can use their own AWS KMS key.
 

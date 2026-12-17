@@ -56,7 +56,7 @@ def remove_root_references():
 def fix_image_references():
     with open("../../docusaurus.config.js") as f:
         content = f.read()
-        content = re.sub(r'img src="/8\.\d+/img/twitter\.svg"', 'img src="/img/twitter.svg"', content)
+        content = re.sub(r'img src="/8\.\d+/img/youtube\.svg"', 'img src="/img/youtube.svg"', content)
         content = re.sub(r'img src="/8\.\d+/img/github-mark-white\.svg"', 'img src="/img/github-mark-white.svg"', content)
 
     with open("../../docusaurus.config.js", "w") as f:

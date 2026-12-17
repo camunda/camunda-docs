@@ -12,6 +12,8 @@ paths:
       operationId: getClusterRegistrations
       summary: Get all cluster registrations
       description: Returns all cluster registrations.
+      x-cli:
+        command: [cluster-registrations, list]
       x-availability: "sm"
       x-added-in-version: "8.10"
       tags:

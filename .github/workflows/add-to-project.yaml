@@ -1,12 +1,18 @@
 name: add-to-project
 
 on:
-  pull_request_target:
+  # GitHub blocks pull_request_target in public repositories since 2 December 2026.
+  pull_request:
     types: [review_requested]
 
 jobs:
   sync-board:
-    if: github.event.requested_reviewer.login == 'christinaausley' || github.event.requested_reviewer.login == 'mesellings' || github.event.requested_team.name == 'Tech Writers'
+    # Pull requests from forks get no secrets, so the Vault login would fail for them.
+    # Runs when the Tech Writers team or any individual writer is requested. Keep the list in sync with camunda/tech-writers.
+    if: >-
+      github.event.pull_request.head.repo.fork != true &&
+      (contains(fromJSON('["christinaausley", "mesellings", "afgambin", "alexronquillo", "ooretola"]'), github.event.requested_reviewer.login) ||
+       github.event.requested_team.name == 'Tech Writers')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -26,7 +32,7 @@ jobs:
             secret/data/products/camunda-docs/github/apps/camunda-docs-pr-automation APP_ID;
             secret/data/products/camunda-docs/github/apps/camunda-docs-pr-automation APP_PRIVATE_KEY;
 
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         with:
           client-id: ${{ steps.secrets.outputs.APP_ID }}

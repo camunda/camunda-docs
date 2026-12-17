@@ -17,27 +17,9 @@ Most symptoms in a multi-tenant cluster fall into one of two categories: the who
 
 ## Determine the scope of the problem
 
-```mermaid
-graph TD
-    start["Symptom reported"]
-    cluster{"Is /cluster/v2/status healthy?"}
-    allTenants{"Do all tenants fail\nthe same way?"}
-    oneTenant["Single degraded tenant\nCheck that tenant's storage,\nconfiguration, and authorization"]
-    clusterWide["Cluster-wide fault\nTroubleshoot as a normal\nsingle-tenant cluster"]
-    infra["Shared infrastructure\nCheck gateways, brokers,\nand network"]
+<!-- Editable source: ./img/troubleshooting-scope-decision.excalidraw -->
 
-    start --> cluster
-    cluster -->|No| clusterWide
-    cluster -->|Yes| allTenants
-    allTenants -->|Yes| infra
-    allTenants -->|No| oneTenant
-
-    classDef decision fill:#e4eef8,stroke:#2272c9,color:#14082c
-    classDef outcome fill:#fde8da,stroke:#fc5d0d,color:#14082c
-
-    class cluster,allTenants decision
-    class oneTenant,clusterWide,infra outcome
-```
+![Decision flow for a reported symptom. If /cluster/v2/status is not healthy, it is a cluster-wide fault: troubleshoot it as a normal single-tenant cluster. If it is healthy and all tenants fail the same way, check shared infrastructure: gateways, brokers, and network. If it is healthy and only some tenants fail, a single tenant is degraded: check that tenant's storage, configuration, and authorization.](./img/troubleshooting-scope-decision.svg)
 
 Use these endpoints to answer the questions above:
 

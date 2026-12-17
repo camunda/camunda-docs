@@ -260,7 +260,7 @@ To create the VPN Endpoint in your cluster’s VPC, you need to retrieve the VPC
 
 From the parent directory containing your cluster module, go to the `vpn` directory which holds the VPN endpoint configuration.
 
-This setup creates a Certificate Authority (CA) for AWS VPN to perform encryption and mutual client authentication. For simplicity, the CA and generated certificates are stored in the project’s Terraform state (`tfstate`). You may customize this as needed.
+This setup creates a certificate authority (CA) for AWS VPN to perform encryption and mutual client authentication. For simplicity, the CA and generated certificates are stored in the project’s Terraform state (`tfstate`). You may customize this as needed.
 
 Start by reviewing the `config.tf` file that configures the S3 backend for Terraform state management:
 

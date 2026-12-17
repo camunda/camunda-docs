@@ -45,6 +45,23 @@ fn programmatic_overrides() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+fn remote_nano_bearer() -> Result<(), Box<dyn std::error::Error>> {
+    // region RemoteNano
+    use camunda_orchestration_sdk::{CamundaClient, CamundaOptions};
+
+    // The same value the server was started with as NANOBPM_API_TOKEN.
+    let token = std::env::var("CAMUNDA_BEARER_TOKEN")?;
+    let client = CamundaClient::new(
+        CamundaOptions::new()
+            .with("CAMUNDA_REST_ADDRESS", "http://nano.internal:8080")
+            .with("CAMUNDA_AUTH_STRATEGY", "BEARER")
+            .with("CAMUNDA_BEARER_TOKEN", token),
+    )?;
+    // endregion RemoteNano
+    let _ = client;
+    Ok(())
+}
+
 async fn job_worker() -> Result<(), Box<dyn std::error::Error>> {
     use camunda_orchestration_sdk::CamundaClient;
     let client = CamundaClient::from_env()?;
@@ -67,6 +84,39 @@ async fn job_worker() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+async fn job_action_options() -> Result<(), Box<dyn std::error::Error>> {
+    use camunda_orchestration_sdk::CamundaClient;
+    let client = CamundaClient::from_env()?;
+    // region JobActionOptions
+    use camunda_orchestration_sdk::{JobBpmnError, JobCompletion, JobFailure, JobWorkerConfig};
+
+    let worker = client.create_job_worker(JobWorkerConfig::new("payment-service"));
+    worker
+        .run(|job| async move {
+            match job.variables().get("amount").and_then(|a| a.as_i64()) {
+                // Throw a BPMN error carrying variables for the catching scope.
+                Some(amount) if amount > 10_000 => JobBpmnError::new("LIMIT_EXCEEDED")
+                    .error_message("amount over limit")
+                    .variables(serde_json::json!({ "limit": 10_000 }))
+                    .into(),
+                // Complete with output variables and a business id.
+                Some(_) => JobCompletion::new()
+                    .variables(serde_json::json!({ "paid": true }))
+                    .business_id("order-4711")
+                    .into(),
+                // Fail with explicit retries, a retry back-off and variables.
+                None => JobFailure::new("missing amount")
+                    .retries(2)
+                    .retry_backoff_ms(30_000)
+                    .variables(serde_json::json!({ "lastError": "missing amount" }))
+                    .into(),
+            }
+        })
+        .await?;
+    // endregion JobActionOptions
+    Ok(())
+}
+
 async fn graceful_shutdown() -> Result<(), Box<dyn std::error::Error>> {
     use camunda_orchestration_sdk::{CamundaClient, JobAction};
     let client = CamundaClient::from_env()?;
@@ -79,6 +129,80 @@ async fn graceful_shutdown() -> Result<(), Box<dyn std::error::Error>> {
     // ... later, on shutdown: drain in-flight jobs and stop every worker gracefully.
     client.stop_all_workers().await?;
     // endregion GracefulShutdown
+    Ok(())
+}
+
+async fn job_corrections() -> Result<(), Box<dyn std::error::Error>> {
+    use camunda_orchestration_sdk::CamundaClient;
+    let client = CamundaClient::from_env()?;
+    // region JobCorrections
+    use camunda_orchestration_sdk::{
+        JobAction, JobWorkerConfig, UserTaskCorrections, UserTaskResult,
+    };
+
+    client
+        .create_job_worker(JobWorkerConfig::new("io.camunda:userTaskListener"))
+        .run(|_job| async move {
+            JobAction::complete_with_variables_and_result(
+                serde_json::json!({ "reviewed": true }),
+                UserTaskResult::new().corrections(
+                    UserTaskCorrections::new()
+                        .assignee("corrected-user")
+                        .candidate_groups(["managers"])
+                        .clear_follow_up_date()
+                        .priority(80),
+                ),
+            )
+        })
+        .await?;
+    // endregion JobCorrections
+    Ok(())
+}
+
+fn job_corrections_denied() -> camunda_orchestration_sdk::JobAction {
+    // region JobCorrectionsDenied
+    use camunda_orchestration_sdk::{JobAction, UserTaskResult};
+
+    JobAction::complete_with_result(UserTaskResult::deny("Insufficient documentation"))
+    // endregion JobCorrectionsDenied
+}
+
+fn ad_hoc_sub_process_result() -> camunda_orchestration_sdk::JobAction {
+    // region AdHocSubProcessResult
+    use camunda_orchestration_sdk::{AdHocSubProcessResult, JobAction};
+
+    JobAction::complete_with_result(
+        AdHocSubProcessResult::new()
+            .activate_element("collect-documents")
+            .activate_element_with("review", serde_json::json!({ "reviewer": "alice" }))
+            .completion_condition_fulfilled(false)
+            .cancel_remaining_instances(false),
+    )
+    // endregion AdHocSubProcessResult
+}
+
+async fn update_user_task_dates() -> Result<(), Box<dyn std::error::Error>> {
+    use camunda_orchestration_sdk::CamundaClient;
+    let client = CamundaClient::from_env()?;
+    let user_task_key = String::from("2251799813685249");
+    // region UpdateUserTaskDates
+    use camunda_orchestration_sdk::apis::user_task_api::UpdateUserTaskParams;
+    use camunda_orchestration_sdk::models::{Changeset, UserTaskUpdateRequest};
+
+    let mut changeset = Changeset::new();
+    changeset.clear_due_date(); // sent as "dueDate": ""
+    changeset.follow_up_date = Some(Some("2026-12-01T09:00:00+01:00".parse()?));
+
+    client
+        .update_user_task(UpdateUserTaskParams {
+            user_task_key,
+            user_task_update_request: Some(UserTaskUpdateRequest {
+                changeset: Some(Some(changeset)),
+                ..UserTaskUpdateRequest::new()
+            }),
+        })
+        .await?;
+    // endregion UpdateUserTaskDates
     Ok(())
 }
 

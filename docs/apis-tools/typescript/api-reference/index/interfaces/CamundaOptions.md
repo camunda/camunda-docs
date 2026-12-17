@@ -12,7 +12,7 @@ mdx:
 ### \_\_camundaComponent?
 
 ```ts
-optional __camundaComponent?: "CamundaCore" | "CamundaClient";
+__camundaComponent?: "CamundaCore" | "CamundaClient";
 ```
 
 **`Internal`**
@@ -27,7 +27,7 @@ the real component even when a consumer subclasses the public `CamundaCore` (whe
 ### clock?
 
 ```ts
-optional clock?: Clock;
+clock?: Clock;
 ```
 
 ---
@@ -35,19 +35,21 @@ optional clock?: Clock;
 ### config?
 
 ```ts
-optional config?: Partial<{
+config?: Partial<{
   CAMUNDA_AUTH_STRATEGY: "OAUTH" | "NONE" | "BASIC";
-  CAMUNDA_BASIC_AUTH_PASSWORD: string;
+  CAMUNDA_BASIC_AUTH_PASSWORD: string | SecretLike;
   CAMUNDA_BASIC_AUTH_USERNAME: string;
   CAMUNDA_CLIENT_ID: string;
-  CAMUNDA_CLIENT_SECRET: string;
+  CAMUNDA_CLIENT_SECRET: string | SecretLike;
   CAMUNDA_DEFAULT_TENANT_ID: string;
+  CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS: number;
+  CAMUNDA_JOB_COMMAND_RETRY_UNFENCED: "off" | "within-lease";
   CAMUNDA_MTLS_CA: string;
   CAMUNDA_MTLS_CA_PATH: string;
   CAMUNDA_MTLS_CERT: string;
   CAMUNDA_MTLS_CERT_PATH: string;
-  CAMUNDA_MTLS_KEY: string;
-  CAMUNDA_MTLS_KEY_PASSPHRASE: string;
+  CAMUNDA_MTLS_KEY: string | SecretLike;
+  CAMUNDA_MTLS_KEY_PASSPHRASE: string | SecretLike;
   CAMUNDA_MTLS_KEY_PATH: string;
   CAMUNDA_OAUTH_CACHE_DIR: string;
   CAMUNDA_OAUTH_GRANT_TYPE: string;
@@ -82,6 +84,7 @@ optional config?: Partial<{
   CAMUNDA_SUPPORT_LOG_FILE_PATH: string;
   CAMUNDA_SUPPORT_LOGGER: boolean;
   CAMUNDA_TOKEN_AUDIENCE: string;
+  CAMUNDA_USER_AGENT: string;
   CAMUNDA_WORKER_MAX_CONCURRENT_JOBS: number;
   CAMUNDA_WORKER_NAME: string;
   CAMUNDA_WORKER_REQUEST_TIMEOUT: number;
@@ -95,7 +98,7 @@ optional config?: Partial<{
 ### env?
 
 ```ts
-optional env?: Record<string, string | undefined>;
+env?: Record<string, string | undefined>;
 ```
 
 ---
@@ -103,7 +106,7 @@ optional env?: Record<string, string | undefined>;
 ### fetch?
 
 ```ts
-optional fetch?: (input, init?) => Promise<Response>;
+fetch?: (input, init?) => Promise<Response>;
 ```
 
 #### Parameters
@@ -122,22 +125,38 @@ optional fetch?: (input, init?) => Promise<Response>;
 
 ---
 
+### jobCommandRetry?
+
+```ts
+jobCommandRetry?: Partial<JobCommandRetryConfig>;
+```
+
+Job-command retry rule (explicit client config; wins over `config` and the environment):
+
+- `unfencedFailAndError`: `'off'` (default) or `'within-lease'` — retry of failJob /
+  throwJobError without a lease token after an unknown outcome
+  (`CAMUNDA_JOB_COMMAND_RETRY_UNFENCED`).
+- `leaseMarginMs`: stop `within-lease` retries this long before the job deadline
+  (default 2000; `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS`).
+
+---
+
 ### log?
 
 ```ts
-optional log?: object;
+log?: object;
 ```
 
 #### level?
 
 ```ts
-optional level?: LogLevel;
+level?: LogLevel;
 ```
 
 #### transport?
 
 ```ts
-optional transport?: LogTransport;
+transport?: LogTransport;
 ```
 
 ---
@@ -145,7 +164,7 @@ optional transport?: LogTransport;
 ### random?
 
 ```ts
-optional random?: RandomSource;
+random?: RandomSource;
 ```
 
 ---
@@ -153,7 +172,7 @@ optional random?: RandomSource;
 ### supportLogger?
 
 ```ts
-optional supportLogger?: SupportLogger;
+supportLogger?: SupportLogger;
 ```
 
 ---
@@ -161,25 +180,25 @@ optional supportLogger?: SupportLogger;
 ### telemetry?
 
 ```ts
-optional telemetry?: object;
+telemetry?: object;
 ```
 
 #### correlation?
 
 ```ts
-optional correlation?: boolean;
+correlation?: boolean;
 ```
 
 #### hooks?
 
 ```ts
-optional hooks?: TelemetryHooks;
+hooks?: TelemetryHooks;
 ```
 
 #### mirrorToLog?
 
 ```ts
-optional mirrorToLog?: boolean;
+mirrorToLog?: boolean;
 ```
 
 ---
@@ -187,5 +206,5 @@ optional mirrorToLog?: boolean;
 ### throwOnError?
 
 ```ts
-optional throwOnError?: boolean;
+throwOnError?: boolean;
 ```

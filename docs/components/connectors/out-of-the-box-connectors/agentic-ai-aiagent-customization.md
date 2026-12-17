@@ -66,7 +66,7 @@ This guide assumes you are starting from a fresh Spring Boot project and intend 
    ```
 
 3. Configure the SDK to connect to your cluster according
-   to [the Camunda SDK documentation](../../../apis-tools/camunda-spring-boot-starter/getting-started.md#configuring-the-camunda-8-connection).
+   to [the Camunda SDK documentation](../../../apis-tools/camunda-spring-boot-starter/getting-started.md).
 4. To only run the AI Agent Client connector, disable the other agentic AI connectors provided by the `connector-agentic-ai` dependency in your `application.yml`:
 
    ```yaml
@@ -105,7 +105,7 @@ Each component of the AI Agent connector is registered as a default Spring bean.
 The following sections show how to add a custom chat model provider and a custom conversation store.
 
 :::tip
-You can also use other Spring mechanisms to customize the AI Agent connector, such as using Aspect Oriented Programming (AOP) to intercept and modify method calls.
+You can also use other Spring mechanisms to customize the AI Agent connector, such as using aspect-oriented programming (AOP) to intercept and modify method calls.
 :::
 
 ### Custom chat model provider
@@ -164,6 +164,8 @@ public class MyChatModel implements ChatModel {
 ```
 
 Return `ChatResult.Continuation` instead of `ChatResult.Completed` if the provider pauses mid-turn and must be called again to continue the same turn.
+
+With [document references](./agentic-ai-aiagent-documents.md#document-handles), a tool call result in the snapshot holds no document content: each document appears as its document handle, as text or as an object. The content of a document arrives as `DocumentContent` in a user message, either right after its handle in the user prompt, or in a separate user message after the tool call results. Convert `DocumentContent` to the file or image format of your provider.
 
 :::note
 The connector throws an error if no factory, or more than one factory, supports a configuration. Make sure `supports(...)` only matches your own provider type.
@@ -287,10 +289,10 @@ If your store serializes messages to JSON, use the connector runtime's `ObjectMa
 
 Never mutate or overwrite the data the previous context points at. If job completion fails, Zeebe retries with the old `AgentContext` (and therefore the old cursor); the old pointer must still resolve to the old data. The newly written record becomes an orphan, which the `onJobCompletionFailed` hook can clean up.
 
-See the [storage contract reference](https://github.com/camunda/connectors/blob/main/connectors/agentic-ai/docs/reference/ai-agent.md#storage-contract) for the full rules every implementation must follow.
+See the [storage contract reference](https://github.com/camunda/connectors/blob/main/connectors/agentic-ai/aiagent-api/docs/conversation-store-spi.md#storage-contract) for the full rules every implementation must follow.
 :::
 
-After implementing the custom store, you can reference the store type in your AI Agent connector configuration (see [memory configuration](./agentic-ai-aiagent.md#memory)):
+After implementing the custom store, you can reference the store type in your AI Agent connector configuration (see the memory configuration for the [AI Agent Sub-process](./agentic-ai-aiagent-subprocess.md#memory) or the [AI Agent Task](./agentic-ai-aiagent-task.md#memory)):
 
 1. In the **Memory** group of the AI Agent connector properties, set the **Memory storage type** to **Custom implementation**.
 2. In the **Implementation type** field, enter the type value of your custom store implementation (`my-conversation` in the example above).

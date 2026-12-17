@@ -2,10 +2,20 @@
 id: microsoft-teams
 title: Microsoft Teams connector
 sidebar_label: Microsoft Teams
-description: Work with Microsoft Teams from your BPMN process using the Microsoft Teams connector. Learn about authentication, conversation type and method, and more.
+description: Create chats and channels, send messages, and read conversations in Microsoft Teams from your BPMN process using the Microsoft Teams connector.
 ---
 
-The **Microsoft Teams connector** is an outbound connector that allows you to connect your BPMN process with [Microsoft Teams](https://www.microsoft.com/microsoft-teams/) to manage interactions.
+import OutboundConnectorBasics from '../../../components/react-components/\_connector-outbound-basics.md'
+import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
+import MicrosoftGraphAuth from './\_partials/\_microsoft-graph-auth.md'
+
+Use the Microsoft Teams connector to create chats and channels, send messages, and read conversations in Microsoft Teams from your BPMN process.
+
+## About this connector
+
+The **Microsoft Teams connector** is an outbound connector that connects your BPMN process with [Microsoft Teams](https://www.microsoft.com/microsoft-teams/) through the [Microsoft Graph API](https://learn.microsoft.com/en-us/graph/overview). It works with two conversation types, **Chat** and **Channel**, and supports operations such as creating a chat or channel, sending a message, and listing messages or members.
+
+For example, use this connector to send a message to a Microsoft Teams channel when a process instance reaches a specific step.
 
 :::note
 If your organization uses [Camunda app integrations](/components/camunda-integrations/app-integrations/app-integrations.md), the [App Integrations connector](/components/connectors/out-of-the-box-connectors/app-integrations.md) sends through the app your users already have connected, and carries no credentials in the process model.
@@ -13,83 +23,90 @@ If your organization uses [Camunda app integrations](/components/camunda-integra
 
 ## Prerequisites
 
-To use the **Microsoft Teams connector**, you need to have a [Microsoft Teams](https://www.microsoft.com/microsoft-teams/) account and
-relevant [permissions](https://support.microsoft.com/en-us/office/manage-team-settings-92d238e6-0ae2-447e-af90-40b1052c4547)
-or the registered application in the [Azure Active Directory](https://aad.portal.azure.com/) (visit [how to register the app](https://learn.microsoft.com/en-us/graph/auth-register-app-v2) for more information) alongside
-the relevant [Microsoft Graph API permissions](https://learn.microsoft.com/en-us/graph/permissions-reference).
+To use the **Microsoft Teams connector**, you need one of the following:
+
+- A [Microsoft Teams](https://www.microsoft.com/microsoft-teams/) account with the relevant [permissions](https://support.microsoft.com/en-us/office/manage-team-settings-92d238e6-0ae2-447e-af90-40b1052c4547).
+- An application registered in the [Azure Active Directory](https://aad.portal.azure.com/), with the relevant [Microsoft Graph API permissions](https://learn.microsoft.com/en-us/graph/permissions-reference). See [how to register the app](https://learn.microsoft.com/en-us/graph/auth-register-app-v2).
 
 :::note
 Use secrets to store credentials so you don't expose sensitive information directly from the process. See [managing secrets](/components/saas/clusters/manage-secrets.md) to learn more.
 :::
 
-## Create a Microsoft Teams connector task
+<OutboundConnectorBasics />
 
-import ConnectorTask from '../../../components/react-components/connector-task.md'
-import MicrosoftGraphAuth from './\_partials/\_microsoft-graph-auth.md'
+## Configuration
 
-<ConnectorTask/>
+### Authentication
 
-## Make your Microsoft Teams connector executable
-
-To work with Microsoft Teams, choose the required connection type in the **Authentication** section and complete the
-mandatory fields highlighted in red in the connector properties panel on the right side of the screen.
-
-:::note
-All the mandatory and non-mandatory fields depending on the authentication selection you choose are covered in the
-upcoming sections.
-:::
-
-## Authentication
-
-Choose an authentication type according to your requirements.
+Select a reusable Microsoft Entra ID credential, or choose an authentication type and enter the authentication details on the element.
 The Microsoft Teams connector uses the [Microsoft Graph API](https://learn.microsoft.com/en-us/graph/overview). Visit the [Microsoft Graph auth overview](https://learn.microsoft.com/en-us/graph/auth/) for more information on the Microsoft Graph API authentication.
 
-You must have a user account with Microsoft Teams with the necessary permissions. See more at
-[Microsoft Teams overview](https://learn.microsoft.com/microsoftteams/teams-overview). If you don't have administration roles and permissions, ask your Microsoft Teams administrator to add required permissions to work with the **Microsoft Teams connector**.
+You must have a user account with Microsoft Teams with the necessary permissions. See the [Microsoft Teams overview](https://learn.microsoft.com/microsoftteams/teams-overview) for more information. If you don't have administration roles and permissions, ask your Microsoft Teams administrator to add the required permissions to work with the **Microsoft Teams connector**.
+
+| Property                      | Type          | Required                                                                              | Description                                                                                                                                                                                                                                                                                                                                                    | Example |
+| :---------------------------- | :------------ | :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Microsoft Entra ID credential | Configuration | No                                                                                    | A reusable Microsoft Entra ID credential. Available from Camunda 8.11. If you select a credential, it supplies the authentication details and the **Type** property and the properties below are hidden. Leave it empty to configure authentication on the element. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |         |
+| Type                          | Dropdown      | Conditional                                                                           | The authentication type: **Bearer token**, **Client credentials**, or **Refresh token**. The default is **Client credentials**. Required if you don't select a **Microsoft Entra ID credential**.                                                                                                                                                              |         |
+| Bearer token                  | String        | Yes, if **Type** is **Bearer token**                                                  | A valid access token for the Microsoft Graph API. See [Bearer token](#bearer-token).                                                                                                                                                                                                                                                                           |         |
+| Tenant ID                     | String        | Yes, if **Type** is **Client credentials** or **Refresh token**                       | Your Microsoft Entra tenant ID, also called directory ID.                                                                                                                                                                                                                                                                                                      |         |
+| Client ID                     | String        | Yes, if **Type** is **Client credentials** or **Refresh token**                       | The application ID that the Azure app registration portal assigned to your app.                                                                                                                                                                                                                                                                                |         |
+| Client secret                 | String        | Yes, if **Type** is **Client credentials**. Optional if **Type** is **Refresh token** | The secret value of the Microsoft Entra ID application. For **Refresh token**, it is required only for confidential clients, not for public clients.                                                                                                                                                                                                           |         |
+| Refresh token                 | String        | Yes, if **Type** is **Refresh token**                                                 | The refresh token of your app. See [how to get a refresh token](https://learn.microsoft.com/en-us/graph/auth-v2-user).                                                                                                                                                                                                                                         |         |
 
 <MicrosoftGraphAuth />
 
 :::note
-With **Client credentials** type authentication, some methods of the **Microsoft Teams connector** may not be available. Find more details in the [chat methods table](#chat-methods) and [channel methods table](#channel-methods).
+With **Client credentials** type authentication, some methods of the **Microsoft Teams connector** may not be available. Find more details in the [method availability table](#method-availability).
 :::
 
-## Conversation type and method
+## Operations
 
-In the **Operation** section, choose a conversation type of either **Chat** or **Channel**. Then, choose one of the suggested methods.
+Choose a conversation type and a method in the **Operation** section. For example, to send a message to a Microsoft Teams channel, select the conversation type **Channel** and the method **Send message to channel**.
 
-For example, if you want to send a message in a Microsoft Teams channel, choose the conversation type **Channel** and method **Send message in channel**.
+| Property          | Type     | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Example |
+| :---------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Conversation type | Dropdown | Yes      | The type of conversation: **Chat** or **Channel**. The default is **Chat**.                                                                                                                                                                                                                                                                                                                                                                                                                |         |
+| Method            | Dropdown | Yes      | The operation to run. The available methods depend on the conversation type. For **Chat**: **Create a new chat**, **Get chat by ID**, **List chats**, **List chat members**, **Send message in chat** (default), **List messages in chat**, or **Get message in chat**. For **Channel**: **Create channel**, **Get channel**, **List channels**, **Send message to channel** (default), **Get channel message**, **List channel messages**, **List message replies**, or **List members**. |         |
 
-## Data section
+Every operation returns the Microsoft Graph API response. See the [chat resource type](https://learn.microsoft.com/graph/api/resources/chat?view=graph-rest-1.0) and the [channel resource type](https://learn.microsoft.com/graph/api/resources/channel?view=graph-rest-1.0) for the response structure.
 
-### Chat conversation type
+### Method availability
 
-#### Properties
+Some methods use [protected APIs](https://learn.microsoft.com/en-us/graph/api/resources/teams-api-overview#teams-apis-that-require-rscs-permissions), and some are not available with [client credentials](#client-credentials) authentication.
 
-|    Property     |                                                                     Methods                                                                     | Required |      Type       |                                                                                      Description                                                                                      |
-| :-------------: | :---------------------------------------------------------------------------------------------------------------------------------------------: | :------: | :-------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-|     Chat ID     | Get chat by ID <br/> List chat members <br/> Send message in chat <br/> List messages in chat <br/> Get message in chat <br/> List chat members |   Yes    |     string      |                                                                                Microsoft Teams chat ID                                                                                |
-|     Content     |                                                              Send message in chat                                                               |   Yes    |      text       |                                                                           Content that will be sent to chat                                                                           |
-|  Content Type   |                                                              Send message in chat                                                               |   Yes    |    dropdown     |                                                                             Content type of body message                                                                              |
-|    Chat type    |                                                                Create a new chat                                                                |   Yes    |    dropdown     |                                                 Click **one on one** to create a one-on-one chat or **group** to create a group chat.                                                 |
-|      Topic      |                                                                Create a new chat                                                                |    No    |     string      |                                                                                     Topic of chat                                                                                     |
-|     Members     |                                                                Create a new chat                                                                |   Yes    | FEEL expression |                                                               See [members property](#members-property) to learn more.                                                                |
-|       Top       |                                                              List messages in chat                                                              |    No    |     numbers     |                                                      Controls the number of items per response; maximum allowed top value is 50.                                                      |
-|    Order by     |                                                              List messages in chat                                                              |   Yes    |    dropdown     |                                                              Can order by 'lastModifiedDateTime' and 'createdDateTime'.                                                               |
-| Expand response |                                                                 Get chat by ID                                                                  |   Yes    |    dropdown     |                                                                                        Choose                                                                                         |
-|     Filter      |                                                              List messages in chat                                                              |    No    |     string      | Sets the date range filter for the lastModifiedDateTime and createdDateTime properties. [Learn more about filtering](https://learn.microsoft.com/en-us/graph/filter-query-parameter). |
-|   Message ID    |                                                               Get message in chat                                                               |   Yes    |     string      |                                                                            Microsoft Teams chat message ID                                                                            |
+| Conversation type | Method                  | Uses protected APIs | Available with client credentials |
+| :---------------- | :---------------------- | :------------------ | :-------------------------------- |
+| Chat              | Create a new chat       | No                  | Yes                               |
+| Chat              | Get chat by ID          | No                  | Yes                               |
+| Chat              | List chats              | No                  | Yes                               |
+| Chat              | List chat members       | No                  | No                                |
+| Chat              | Send message in chat    | No                  | No                                |
+| Chat              | Get message in chat     | No                  | Yes                               |
+| Chat              | List messages in chat   | Yes                 | Yes                               |
+| Channel           | Create channel          | No                  | Yes                               |
+| Channel           | Get channel             | No                  | Yes                               |
+| Channel           | List channels           | No                  | Yes                               |
+| Channel           | Send message to channel | No                  | No                                |
+| Channel           | Get channel message     | Yes                 | Yes                               |
+| Channel           | List channel messages   | Yes                 | Yes                               |
+| Channel           | List message replies    | Yes                 | Yes                               |
+| Channel           | List members            | No                  | Yes                               |
 
-##### Expand response
+### Create a new chat
 
-For method **Get chat by ID**, you can get more information in the response by using the dropdown property **Expand response**. You can choose one of the following values:
+Creates a one-on-one or group chat with the members you specify.
 
-- select **With chat members**, to get information about chat members.
-- select **With last message preview**, to get last message in chat. **Note:** This function doesn't work with [client credentials type authentication](#client-credentials-type-authentication), make sure that you use another authentication type.
-- select **Without expand**, to get main information about chat.
+#### Input parameters
+
+| Property  | Type            | Required | Description                                                                                                                                                     | Example |
+| :-------- | :-------------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Chat type | Dropdown        | Yes      | Select **One on one** for a private conversation between two people, or **Group** for a conversation among three or more people. The default is **One on one**. |         |
+| Topic     | String          | No       | The topic of the chat. Shown only if **Chat type** is **Group**.                                                                                                |         |
+| Members   | FEEL expression | Yes      | A list of members. See [Members property](#members-property).                                                                                                   |         |
 
 ##### Members property
 
-The **members** property must contain a list of members:
+The **Members** property must contain a list of members. Set either `userId` or `userPrincipalName` for each member. If you set both, the connector uses `userId`.
 
 |     Property      |     Type     | Required                               |
 | :---------------: | :----------: | -------------------------------------- |
@@ -100,72 +117,319 @@ The **members** property must contain a list of members:
 ```json
 [
   {
-    "userId": "abc01234-0c7f-012c-9876-&812dsfw2",
+    "userId": "abc01234-0c7f-412c-9876-812d5f1a2b3c",
     "roles": ["owner"]
   },
   {
-    "principalName": "john.dou@mail.com",
+    "userPrincipalName": "john.doe@example.com",
     "roles": ["owner"]
   }
 ]
 ```
 
-#### Chat methods
+#### Output
 
-|        Method         | Use [protected APIs](https://learn.microsoft.com/en-us/graph/api/resources/teams-api-overview#teams-apis-that-require-rscs-permissions) | Available for [client credentials type authentication](#client-credentials-type-authentication) |                                            Link to method documentation with required permissions and return value                                             |
-| :-------------------: | :-------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-|   Create a new chat   |                                                                  false                                                                  |                                              true                                               |          [https://learn.microsoft.com/en-us/graph/api/chat-post](https://learn.microsoft.com/en-us/graph/api/chat-post?view=graph-rest-1.0&tabs=http)          |
-|    Get chat by ID     |                                                                  false                                                                  |                                              true                                               |           [https://learn.microsoft.com/en-us/graph/api/chat-get](https://learn.microsoft.com/en-us/graph/api/chat-get?view=graph-rest-1.0&tabs=http)           |
-|      List chats       |                                                                  false                                                                  |                                              true                                               |          [https://learn.microsoft.com/en-us/graph/api/chat-list](https://learn.microsoft.com/en-us/graph/api/chat-list?view=graph-rest-1.0&tabs=http)          |
-|   List chat members   |                                                                  false                                                                  |                                              false                                              |  [https://learn.microsoft.com/en-us/graph/api/chat-list-members](https://learn.microsoft.com/en-us/graph/api/chat-list-members?view=graph-rest-1.0&tabs=http)  |
-| Send message in chat  |                                                                  false                                                                  |                                              false                                              | [https://learn.microsoft.com/en-us/graph/api/chat-post-messages](https://learn.microsoft.com/en-us/graph/api/chat-post-messages?view=graph-rest-1.0&tabs=http) |
-|  Get message in chat  |                                                                  false                                                                  |                                              true                                               |    [https://learn.microsoft.com/en-us/graph/api/chatmessage-get](https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0&tabs=http)    |
-| List messages in chat |                                                                  true                                                                   |                                              true                                               | [https://learn.microsoft.com/en-us/graph/api/chat-list-messages](https://learn.microsoft.com/en-us/graph/api/chat-list-messages?view=graph-rest-1.0&tabs=http) |
+The connector returns the Microsoft Graph API response. See [Create chat](https://learn.microsoft.com/en-us/graph/api/chat-post?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
 
-### Channel conversation type
+For example, the response for a chat looks like this:
 
-#### Properties
+```json
+{
+  "chatType": "ONE_ON_ONE",
+  "createdDateTime": {
+    "dateTime": {
+      "date": {
+        "year": 2022,
+        "month": 11,
+        "day": 29
+      },
+      "time": {
+        "hour": 18,
+        "minute": 10,
+        "second": 33,
+        "nano": 361000000
+      }
+    },
+    "offset": {
+      "totalSeconds": 0
+    }
+  },
+  "lastUpdatedDateTime": {
+    "dateTime": {
+      "date": {
+        "year": 2022,
+        "month": 11,
+        "day": 29
+      },
+      "time": {
+        "hour": 18,
+        "minute": 10,
+        "second": 33,
+        "nano": 361000000
+      }
+    },
+    "offset": {
+      "totalSeconds": 0
+    }
+  },
+  "tenantId": "0000000-0000-0000-0000-000000000",
+  "webUrl": "https://teams.microsoft.com/l/chat/19%3Aefb08ac3-0000f-0000-0000-example-chat-id_fe35bf61-0000-0000-0000-ddc97d8903d4%40unq.gbl.spaces/0?tenantId=00000-0000-0000-0000-00000000",
+  "id": "19%3Aefb08ac3-0000f-0000-0000-example-chat-id_fe35bf61-0000-0000-0000-ddc97d8903d4%40unq.gbl.spaces"
+}
+```
 
-|        Property         |                                                                                        Methods                                                                                         | Required |       Type        |                                                      Description                                                       |
-| :---------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :------: | :---------------: | :--------------------------------------------------------------------------------------------------------------------: |
-|        Group ID         | Create channel <br/> Get channel <br/> List channels <br/> Send message to channel <br/> Get channel message <br/> List channel messages <br/> List message replies <br/> List members |   Yes    |      string       |                                                Microsoft Teams group ID                                                |
-|       Channel ID        |           Get channel <br/> List channels <br/> Send message to channel <br/> Get channel message <br/> List channel messages <br/> List message replies <br/> List members            |   Yes    |      string       |                                               Microsoft Teams channel ID                                               |
-|      Display name       |                                                                                     Create channel                                                                                     |    No    |      string       |                                     Displayed name of new Microsoft Teams channel                                      |
-|       Description       |                                                                                     Create channel                                                                                     |    No    |       text        |                                       Description of new Microsoft Teams channel                                       |
-| Channel membership type |                                                                                     Create channel                                                                                     |   Yes    |     dropdown      | See [teams-channels-overview](https://learn.microsoft.com/microsoftteams/teams-channels-overview) for more information |
-|          Owner          |                                                                Create channel (if Channel membership type != STANDARD)                                                                 |   Yes    |      string       |                        Channel owner; Microsoft Teams user ID or Microsoft Teams principal name                        |
-|         Filter          |                                                                                     List channels                                                                                      |    No    |      string       |    The search filter. [Learn more about filtering](https://learn.microsoft.com/en-us/graph/filter-query-parameter)     |
-|         Content         |                                                                                Send message to channel                                                                                 |   Yes    |       text        |                                           Content that will be sent to chat                                            |
-|      Content Type       |                                                                                Send message to channel                                                                                 |   Yes    |     dropdown      |                                              Content type of body message                                              |
-|       Message ID        |                                                                                  Get channel message                                                                                   |   Yes    |      string       |                                        Message ID of Microsoft Teams in channel                                        |
-|           Top           |                                                                                 List channel messages                                                                                  |    No    |      numbers      |                                       Controls the number of items per response                                        |
-|      With replies       |                                                                                 List channel messages                                                                                  |   Yes    |      boolean      |        Choose **FALSE** for get messages without replies<br/>Choose **FALSE** for get messages without replies         |
-|       Message ID        |                                                                                  List message replies                                                                                  |   Yes    |      string       |                                           Microsoft Teams channel message ID                                           |
-|        Documents        |                                                                        List of documents to attach to a message                                                                        |    No    | List of documents |                                           Microsoft Teams channel message ID                                           |
+To map fields from the response into process variables, use a **Result expression**. For example:
 
-:::note
-Each document in the **Documents** field uses a [document source](/components/document-handling/send-document-to-external-system.md#document-sources): a **Camunda document** reference, **inline content** built from process data, or an **external document** URL. Use the **Single/Multiple** toggle to provide one document or a FEEL array of documents.
-:::
+```feel
+= {
+  "chatId": response.id,
+  "tenantId": response.tenantId
+}
+```
 
-#### Channel methods
+### Get chat by ID
 
-|         Method          | Use [protected APIs](https://learn.microsoft.com/en-us/graph/api/resources/teams-api-overview#teams-apis-that-require-rscs-permissions) | Available for [client credentials type authentication](#client-credentials-type-authentication) | Link to method documentation with required permissions and return value                                                                                                    |
-| :---------------------: | :-------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|     Create channel      |                                                                  false                                                                  |                                              true                                               | [https://learn.microsoft.com/en-us/graph/api/channel-post](https://learn.microsoft.com/en-us/graph/api/channel-post?view=graph-rest-1.0&tabs=http)                         |
-|       Get channel       |                                                                  false                                                                  |                                              true                                               | [https://learn.microsoft.com/en-us/graph/api/channel-get](https://learn.microsoft.com/en-us/graph/api/channel-get?view=graph-rest-1.0&tabs=http)                           |
-|      List channels      |                                                                  false                                                                  |                                              true                                               | [https://learn.microsoft.com/en-us/graph/api/channel-list](https://learn.microsoft.com/en-us/graph/api/channel-list?view=graph-rest-1.0&tabs=http)                         |
-| Send message to channel |                                                                  false                                                                  |                                              false                                              | [https://learn.microsoft.com/en-us/graph/api/channel-post-messages](https://learn.microsoft.com/en-us/graph/api/channel-post-messages?view=graph-rest-1.0&tabs=http)       |
-|   Get channel message   |                                                                  true                                                                   |                                              true                                               | [https://learn.microsoft.com/en-us/graph/api/chatmessage-get](https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0&tabs=http)                   |
-|  List channel messages  |                                                                  true                                                                   |                                              true                                               | [https://learn.microsoft.com/en-us/graph/api/channel-list-messages](https://learn.microsoft.com/en-us/graph/api/channel-list-messages?view=graph-rest-1.0&tabs=http)       |
-|  List message replies   |                                                                  true                                                                   |                                              true                                               | [https://learn.microsoft.com/en-us/graph/api/chatmessage-list-replies](https://learn.microsoft.com/en-us/graph/api/chatmessage-list-replies?view=graph-rest-1.0&tabs=http) |
-|      List members       |                                                                  false                                                                  |                                              true                                               | [https://learn.microsoft.com/en-us/graph/api/channel-list-members](https://learn.microsoft.com/en-us/graph/api/channel-list-members?view=graph-rest-1.0&tabs=http)         |
+Returns a chat by its ID.
+
+#### Input parameters
+
+| Property        | Type     | Required | Description                                                                                                                                                              | Example |
+| :-------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Chat ID         | String   | Yes      | The ID of the Microsoft Teams chat.                                                                                                                                      |         |
+| Expand response | Dropdown | Yes      | Select what to return with the chat: **Without expand** (default), **With the last message preview**, or **With chat members**. See [Expand response](#expand-response). |         |
+
+##### Expand response
+
+Use the **Expand response** property to get more information in the response. You can choose one of the following values:
+
+- **With chat members**: Returns information about the chat members.
+- **With the last message preview**: Returns the last message in the chat. This option doesn't work with [client credentials type authentication](#client-credentials). Use another authentication type.
+- **Without expand**: Returns the main information about the chat.
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [Get chat](https://learn.microsoft.com/en-us/graph/api/chat-get?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### List chats
+
+Returns the chats of the authenticated user.
+
+This operation has no input parameters.
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [List chats](https://learn.microsoft.com/en-us/graph/api/chat-list?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### List chat members
+
+Returns the members of a chat.
+
+#### Input parameters
+
+| Property | Type   | Required | Description                         | Example |
+| :------- | :----- | :------- | :---------------------------------- | :------ |
+| Chat ID  | String | Yes      | The ID of the Microsoft Teams chat. |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [List members of a chat](https://learn.microsoft.com/en-us/graph/api/chat-list-members?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### Send message in chat
+
+Sends a message to a chat.
+
+#### Input parameters
+
+| Property     | Type     | Required | Description                                                                                                                                                                    | Example |
+| :----------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Chat ID      | String   | Yes      | The ID of the Microsoft Teams chat.                                                                                                                                            |         |
+| Content type | Dropdown | Yes      | The content type of the message body: **Text** (default) or **HTML**. **Text** sends the body as plain text, and **HTML** renders it as HTML markup.                           |         |
+| Content      | Text     | Yes      | The content of the message.                                                                                                                                                    |         |
+| Attachments  | String   | No       | A [FEEL](/components/modeler/feel/what-is-feel.md) expression that returns a list of attachments. Shown only if **Content type** is **HTML**. See [Attachments](#attachments). |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [Send message in a chat](https://learn.microsoft.com/en-us/graph/api/chat-post-messages?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### List messages in chat
+
+Returns the messages of a chat.
+
+#### Input parameters
+
+| Property | Type     | Required | Description                                                                                                                                                                               | Example |
+| :------- | :------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Chat ID  | String   | Yes      | The ID of the Microsoft Teams chat.                                                                                                                                                       |         |
+| Top      | String   | No       | Controls the number of items per response. The maximum allowed value is 50.                                                                                                               |         |
+| Order by | Dropdown | Yes      | The order of the messages: **Without ordering** (default), **Last modified data time**, or **Created data time**.                                                                         |         |
+| Filter   | String   | No       | Sets the date range filter for the `lastModifiedDateTime` and `createdDateTime` properties. [Learn more about filtering](https://learn.microsoft.com/en-us/graph/filter-query-parameter). |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [List messages in a chat](https://learn.microsoft.com/en-us/graph/api/chat-list-messages?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### Get message in chat
+
+Returns a single message from a chat.
+
+#### Input parameters
+
+| Property   | Type   | Required | Description                                 | Example |
+| :--------- | :----- | :------- | :------------------------------------------ | :------ |
+| Chat ID    | String | Yes      | The ID of the Microsoft Teams chat.         |         |
+| Message ID | String | Yes      | The ID of the Microsoft Teams chat message. |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [Get chat message](https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### Create channel
+
+Creates a channel in a team.
+
+#### Input parameters
+
+| Property                | Type     | Required                                                         | Description                                                                                                                                                                                | Example |
+| :---------------------- | :------- | :--------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Group ID                | String   | Yes                                                              | The ID of the Microsoft Teams group.                                                                                                                                                       |         |
+| Display name            | String   | Yes                                                              | The display name of the new channel.                                                                                                                                                       |         |
+| Description             | Text     | No                                                               | The description of the new channel.                                                                                                                                                        |         |
+| Channel membership type | Dropdown | Yes                                                              | The membership type of the channel: **Standard** (default), **Private**, or **Shared**. See [Teams channels overview](https://learn.microsoft.com/microsoftteams/teams-channels-overview). |         |
+| Owner                   | String   | Yes, if **Channel membership type** is **Private** or **Shared** | The owner of the channel, as a Microsoft Teams user ID or principal name.                                                                                                                  |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [Create channel](https://learn.microsoft.com/en-us/graph/api/channel-post?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### Get channel
+
+Returns a channel of a team.
+
+#### Input parameters
+
+| Property   | Type   | Required | Description                            | Example |
+| :--------- | :----- | :------- | :------------------------------------- | :------ |
+| Group ID   | String | Yes      | The ID of the Microsoft Teams group.   |         |
+| Channel ID | String | Yes      | The ID of the Microsoft Teams channel. |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [Get channel](https://learn.microsoft.com/en-us/graph/api/channel-get?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### List channels
+
+Returns the channels of a team.
+
+#### Input parameters
+
+| Property | Type   | Required | Description                                                                                                           | Example |
+| :------- | :----- | :------- | :-------------------------------------------------------------------------------------------------------------------- | :------ |
+| Group ID | String | Yes      | The ID of the Microsoft Teams group.                                                                                  |         |
+| Filter   | String | No       | Sets the search filter. [Learn more about filtering](https://learn.microsoft.com/en-us/graph/filter-query-parameter). |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [List channels](https://learn.microsoft.com/en-us/graph/api/channel-list?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### Send message to channel
+
+Sends a message to a channel.
+
+#### Input parameters
+
+| Property            | Type     | Required    | Description                                                                                                                                                                    | Example |
+| :------------------ | :------- | :---------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Group ID            | String   | Yes         | The ID of the Microsoft Teams group.                                                                                                                                           |         |
+| Channel ID          | String   | Yes         | The ID of the Microsoft Teams channel.                                                                                                                                         |         |
+| Content type        | Dropdown | Yes         | The content type of the message body: **Text** (default) or **HTML**. **Text** sends the body as plain text, and **HTML** renders it as HTML markup.                           |         |
+| Content             | Text     | Yes         | The content of the message.                                                                                                                                                    |         |
+| Number of documents | Dropdown | Yes         | How many documents to attach: **None** (default), **Single document**, or **Multiple documents**.                                                                              |         |
+| Document source     | Dropdown | Conditional | The source of the document: **Camunda Document** (default), **Inline Content**, or **From URL**. Shown if **Number of documents** is **Single document**.                      |         |
+| Camunda document    | String   | Conditional | A reference to a Camunda document, as a FEEL expression. Required if **Document source** is **Camunda Document**.                                                              |         |
+| Content             | String   | Conditional | The content of the inline document. Required if **Document source** is **Inline Content**.                                                                                     |         |
+| File name           | String   | No          | The name of the inline document. Shown if **Document source** is **Inline Content**.                                                                                           |         |
+| Content type        | String   | No          | The MIME type of the inline document. Shown if **Document source** is **Inline Content**.                                                                                      |         |
+| URL                 | String   | Conditional | The URL the document is downloaded from. Required if **Document source** is **From URL**.                                                                                      |         |
+| File name           | String   | No          | The name of the external document. Shown if **Document source** is **From URL**.                                                                                               |         |
+| Documents           | String   | Conditional | A FEEL expression that returns a list of documents. Required if **Number of documents** is **Multiple documents**.                                                             |         |
+| Attachments         | String   | No          | A [FEEL](/components/modeler/feel/what-is-feel.md) expression that returns a list of attachments. Shown only if **Content type** is **HTML**. See [Attachments](#attachments). |         |
+
+Each document uses a [document source](/components/document-handling/send-document-to-external-system.md#document-sources): a **Camunda document** reference, **inline content** built from process data, or an **external document** URL.
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [Send message in a channel](https://learn.microsoft.com/en-us/graph/api/channel-post-messages?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### Get channel message
+
+Returns a single message from a channel.
+
+#### Input parameters
+
+| Property   | Type   | Required | Description                                           | Example |
+| :--------- | :----- | :------- | :---------------------------------------------------- | :------ |
+| Group ID   | String | Yes      | The ID of the Microsoft Teams group.                  |         |
+| Channel ID | String | Yes      | The ID of the Microsoft Teams channel.                |         |
+| Message ID | String | Yes      | The ID of the Microsoft Teams message in the channel. |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [Get channel message](https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### List channel messages
+
+Returns the messages of a channel.
+
+#### Input parameters
+
+| Property     | Type     | Required | Description                                                                                                           | Example |
+| :----------- | :------- | :------- | :-------------------------------------------------------------------------------------------------------------------- | :------ |
+| Group ID     | String   | Yes      | The ID of the Microsoft Teams group.                                                                                  |         |
+| Channel ID   | String   | Yes      | The ID of the Microsoft Teams channel.                                                                                |         |
+| Top          | String   | No       | Controls the number of items per response.                                                                            |         |
+| With replies | Dropdown | Yes      | Select **True** to return message replies, or **False** to return messages without replies. The default is **False**. |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [List channel messages](https://learn.microsoft.com/en-us/graph/api/channel-list-messages?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### List message replies
+
+Returns the replies to a channel message.
+
+#### Input parameters
+
+| Property   | Type   | Required | Description                                    | Example |
+| :--------- | :----- | :------- | :--------------------------------------------- | :------ |
+| Group ID   | String | Yes      | The ID of the Microsoft Teams group.           |         |
+| Channel ID | String | Yes      | The ID of the Microsoft Teams channel.         |         |
+| Message ID | String | Yes      | The ID of the Microsoft Teams channel message. |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [List replies](https://learn.microsoft.com/en-us/graph/api/chatmessage-list-replies?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
+
+### List members
+
+Returns the members of a channel.
+
+#### Input parameters
+
+| Property   | Type   | Required | Description                            | Example |
+| :--------- | :----- | :------- | :------------------------------------- | :------ |
+| Group ID   | String | Yes      | The ID of the Microsoft Teams group.   |         |
+| Channel ID | String | Yes      | The ID of the Microsoft Teams channel. |         |
+
+#### Output
+
+The connector returns the Microsoft Graph API response. See [List channel members](https://learn.microsoft.com/en-us/graph/api/channel-list-members?view=graph-rest-1.0&tabs=http) for the required permissions and the return value.
 
 ## Attachments
 
 The Microsoft Teams connector supports sending attachments, such as Adaptive Cards, when sending messages to channels or chats. With this feature, you can create rich, interactive messages with structured content.
 
 :::note
-Attachments are only available when the **Content Type** is set to **HTML**. They are not supported with the **Text** body type because Microsoft Teams cannot render attachment tags in plain text messages. When the body type is set to **Text**, the attachments field is hidden and unavailable.
+Attachments are only available when the **Content type** is set to **HTML**. They are not supported with the **Text** body type because Microsoft Teams cannot render attachment tags in plain text messages. When the body type is set to **Text**, the attachments field is hidden and unavailable.
 :::
 
 ### Attachment fields
@@ -219,67 +483,9 @@ Hello! Here is an important update:
 To create an Adaptive Card, use the [Adaptive Cards Designer](https://adaptivecards.microsoft.com/designer) to visually build your card. Once complete, copy the JSON from the **Card Payload Editor** panel, then stringify it by escaping quotes and removing newlines before using it in the `content` field.
 :::
 
-## Microsoft Teams connector response
+<ErrorHandling />
 
-The **Microsoft Teams connector** returns the Microsoft Graph API response in `result` wrapper:
+## Further resources
 
-```json
-{
-  "result": {
-    "chatType": "ONE_ON_ONE",
-    "createdDateTime": {
-      "dateTime": {
-        "date": {
-          "year": 2022,
-          "month": 11,
-          "day": 29
-        },
-        "time": {
-          "hour": 18,
-          "minute": 10,
-          "second": 33,
-          "nano": 361000000
-        }
-      },
-      "offset": {
-        "totalSeconds": 0
-      }
-    },
-    "lastUpdatedDateTime": {
-      "dateTime": {
-        "date": {
-          "year": 2022,
-          "month": 11,
-          "day": 29
-        },
-        "time": {
-          "hour": 18,
-          "minute": 10,
-          "second": 33,
-          "nano": 361000000
-        }
-      },
-      "offset": {
-        "totalSeconds": 0
-      }
-    },
-    "tenantId": "0000000-0000-0000-0000-000000000",
-    "webUrl": "https://teams.microsoft.com/l/chat/19%3Aefb08ac3-0000f-0000-0000-example-chat-id_fe35bf61-0000-0000-0000-ddc97d8903d4%40unq.gbl.spaces/0?tenantId=00000-0000-0000-0000-00000000",
-    "id": "19%3Aefb08ac3-0000f-0000-0000-example-chat-id_fe35bf61-0000-0000-0000-ddc97d8903d4%40unq.gbl.spaces"
-  }
-}
-```
-
-See [channel resource type](https://learn.microsoft.com/graph/api/resources/channel?view=graph-rest-1.0) to find the response for the required method for a channel conversation type, or see [chat resource type](https://learn.microsoft.com/graph/api/resources/chat?view=graph-rest-1.0) to find the response for the required method for a chat conversation type.
-
-You can use an output mapping to map the response:
-
-1. Use **Result Variable** to store the response in a process variable. For example, `myResultVariable`.
-2. Use **Result Expression** to map fields from the response into process variables. For example:
-
-```
-= {
-  "chatId": result.id,
-  "tenantId": result.tenantId
-}
-```
+- [Microsoft Graph API overview](https://learn.microsoft.com/en-us/graph/overview)
+- [Microsoft Graph authentication and authorization](https://learn.microsoft.com/en-us/graph/auth/)
