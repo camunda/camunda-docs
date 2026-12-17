@@ -10,7 +10,7 @@ Use a different result variable for every agent in your process, so that agents 
 
 #### Result variable fields
 
-The fields of the result depend on how the [response](#response) is configured.
+The agent sets the result variable once it exits the [agent loop](/components/agentic-orchestration/ai-agents.md#how-the-agent-loop-works) with its final response. The fields of the result depend on how the [response](#response) is configured.
 
 | Field             | Description                                                                                                                                | Set when                                                                                             |
 | :---------------- | :----------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
