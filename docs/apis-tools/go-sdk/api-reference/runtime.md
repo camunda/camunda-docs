@@ -33,6 +33,55 @@ It carries the status code and the (often RFC 7807 problem-detail) response body
 func (e *APIError) Error() string
 ```
 
+## BackpressureError
+
+BackpressureError is returned by an initiating call (CreateProcessInstance,
+CreateDeployment, PublishMessage, BroadcastSignal) that the server answered
+429 (too many requests) or 503 (unavailable). The server did not apply it.
+
+By default the SDK sends an initiating call once and does not retry it on
+backpressure, so no hidden queue builds up on the producer path: slow down
+or retry in the application. Opt in to SDK retries with
+Config.RetryInitiationBackpressure (CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE,
+WithRetryInitiationBackpressure) or per call with
+ContextWithRetryInitiationBackpressure; a spent retry budget still returns
+a *BackpressureError.
+
+It is distinct from *OutcomeUnknownError and from a terminal *APIError, but
+unwraps to the *APIError, so errors.As and StatusCode keep working. Its
+Kind is "backpressure".
+
+### Fields
+
+| Field    | Type    | Description                                                                                        |
+| -------- | ------- | -------------------------------------------------------------------------------------------------- |
+| `Status` | `int`   | Status is the HTTP status received (429 or 503).                                                   |
+| `Err`    | `error` | Err is the underlying *APIError, or a *ResponseBodyError when the response body could not be read. |
+
+### Methods
+
+#### Error
+
+```go
+func (e *BackpressureError) Error() string
+```
+
+#### Kind
+
+```go
+func (e *BackpressureError) Kind() string
+```
+
+Kind returns "backpressure".
+
+#### Unwrap
+
+```go
+func (e *BackpressureError) Unwrap() []error
+```
+
+Unwrap returns the underlying error and ErrBackpressure.
+
 ## BpmnError
 
 BpmnError is an error that, when returned by a JobHandler, makes the worker throw
@@ -176,6 +225,41 @@ func (c *EngineClock) Sleep(ctx context.Context, d time.Duration) error
 
 Sleep advances the engine clock by d rather than waiting for it to pass.
 
+## JobFailure
+
+JobFailure is an error that, when returned by a JobHandler, fails the job with
+the given retries, retry back-off and variables, mirroring JobFailRequest. Any
+other non-BPMN error fails the job with its message and the job's retries
+decremented by one.
+
+The SDK injects only what it owns (the job's lease token).
+
+### Fields
+
+| Field          | Type             | Description                                                                                                                                                                       |
+| -------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Message`      | `string`         | Message is the failure message. Empty uses Cause's message, if any.                                                                                                               |
+| `Retries`      | `*int32`         | Retries is the number of retries the job has left. Nil decrements the job's current retries by one (never below 0), as for any other error. A negative value is sent as 0.        |
+| `RetryBackOff` | `time.Duration`  | RetryBackOff delays the next retry; zero retries immediately. It is sent in whole milliseconds.                                                                                   |
+| `Variables`    | `map[string]any` | Variables are set in the local scope of the job's task. The FALCON command stream cannot carry them, so a JobWorker on a FALCON gateway sends a failure with Variables over REST. |
+| `Cause`        | `error`          | Cause is the underlying error, returned by Unwrap.                                                                                                                                |
+
+### Methods
+
+#### Error
+
+```go
+func (e *JobFailure) Error() string
+```
+
+#### Unwrap
+
+```go
+func (e *JobFailure) Unwrap() error
+```
+
+Unwrap returns the underlying cause.
+
 ## LiveClock
 
 LiveClock is real time, backed by the time package. It is the clock used when none
@@ -221,6 +305,51 @@ func (LiveRandom) Float64() float64
 ```
 
 Float64 implements `Random`.
+
+## OutcomeUnknownError
+
+OutcomeUnknownError is returned by a non-idempotent call (CreateProcessInstance)
+whose outcome is unknown: the server answered 500, 502, 504 (the gateway's
+DEADLINE_EXCEEDED) or another 5xx except 503, or the request timed out or
+the connection was reset after it was sent. The operation may have been
+applied (the process instance may exist), so the SDK does not resend it
+unless retryUnknownOutcome is on. Reconcile, e.g. by searching for the
+instance, before trying again.
+
+It is distinct from *APIError, but still unwraps to the *APIError for Status
+(when a response arrived) and to the transport error, so errors.As and
+StatusCode keep working. Its Kind is "outcome-unknown".
+
+### Fields
+
+| Field    | Type    | Description                                                                        |
+| -------- | ------- | ---------------------------------------------------------------------------------- |
+| `Status` | `int`   | Status is the HTTP status received, 0 when no response arrived.                    |
+| `Err`    | `error` | Err is the underlying error (an *APIError, *ResponseBodyError or transport error). |
+
+### Methods
+
+#### Error
+
+```go
+func (e *OutcomeUnknownError) Error() string
+```
+
+#### Kind
+
+```go
+func (e *OutcomeUnknownError) Kind() string
+```
+
+Kind returns "outcome-unknown".
+
+#### Unwrap
+
+```go
+func (e *OutcomeUnknownError) Unwrap() []error
+```
+
+Unwrap returns the underlying error and ErrOutcomeUnknown.
 
 ## PollOption
 
@@ -375,6 +504,26 @@ on failure says how to reproduce the run.
 
 ## Package functions
 
+### ContextWithRetryInitiationBackpressure
+
+```go
+func ContextWithRetryInitiationBackpressure(ctx context.Context, on bool) context.Context
+```
+
+ContextWithRetryInitiationBackpressure returns a context that overrides the
+client's retryInitiationBackpressure setting (and
+CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE) for calls made with it.
+
+### ContextWithRetryUnknownOutcome
+
+```go
+func ContextWithRetryUnknownOutcome(ctx context.Context, on bool) context.Context
+```
+
+ContextWithRetryUnknownOutcome returns a context that overrides the client's
+retryUnknownOutcome setting (and CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME) for calls
+made with it.
+
 ### IsEventuallyConsistent
 
 ```go
@@ -461,3 +610,19 @@ failure reported.
 ## ErrConfig, ErrAuth, ErrBackpressureQueueFull, ErrEventualConsistencyTimeout, ErrHandlerPanic, ErrLeaseNotHonored, ErrTerminalCommandRefused
 
 Sentinel errors. Use errors.Is to test for them.
+
+## ErrBackpressure
+
+```go
+var ErrBackpressure = errors.New("camunda: backpressure")
+```
+
+ErrBackpressure matches (errors.Is) every *BackpressureError.
+
+## ErrOutcomeUnknown
+
+```go
+var ErrOutcomeUnknown = errors.New("camunda: outcome unknown")
+```
+
+ErrOutcomeUnknown matches (errors.Is) every *OutcomeUnknownError.

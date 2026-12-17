@@ -213,12 +213,16 @@ listens to (see CorrectUserTask and DenyUserTask), and how the job of an
 ad-hoc sub-process tells the engine which elements to activate next (see
 AdHocSubProcessJobResult). Leave Result nil for an ordinary job.
 
+BusinessID, when set, assigns a business id to the job's root process
+instance as part of completing it (see JobCompletionRequest.businessId).
+
 ### Fields
 
-| Field       | Type             | Description |
-| ----------- | ---------------- | ----------- |
-| `Variables` | `map[string]any` |             |
-| `Result`    | `*JobResult`     |             |
+| Field        | Type             | Description |
+| ------------ | ---------------- | ----------- |
+| `Variables`  | `map[string]any` |             |
+| `Result`     | `*JobResult`     |             |
+| `BusinessID` | `*BusinessId`    |             |
 
 ## JobCompletionHandler
 
@@ -241,6 +245,12 @@ JobHandler processes an activated job:
 
 - returning (variables, nil) completes the job with those variables;
 - returning a *BpmnError throws a BPMN error;
+- returning a *JobFailure fails the job with its retries, retry back-off and
+
+```go
+variables;
+```
+
 - returning any other error fails the job (decrementing its retries).
 
 To also complete the job with a job result (user task listener corrections or
@@ -326,7 +336,8 @@ Max, then jittered by ±Jitter (a fraction of the delay) and clamped to Max
 again. Backoff applies only while the gRPC stream is open; while it is
 disconnected the poll runs at the poll interval. A poll that activates
 at least one job resets the delay to the poll interval (WithStreamPollInterval).
-A failed poll keeps the current delay.
+A failed poll waits the kernel retry delay (doubling from 100 ms, capped at
+2 s, jittered), never less than the current delay.
 
 A Multiplier <= 1 disables the backoff: the poll then runs at the fixed poll
 interval regardless of the result.

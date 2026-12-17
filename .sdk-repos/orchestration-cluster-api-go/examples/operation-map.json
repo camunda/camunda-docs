@@ -153,6 +153,13 @@
       "label": "Suspend Batch operation"
     }
   ],
+  "searchCases": [
+    {
+      "file": "case.go",
+      "region": "SearchCases",
+      "label": "Search cases"
+    }
+  ],
   "pinClock": [
     {
       "file": "clock.go",

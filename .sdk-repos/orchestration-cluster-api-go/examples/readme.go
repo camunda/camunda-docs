@@ -285,10 +285,16 @@ func authentication() error {
 		camunda.WithBasicAuth("demo", "demo"),
 	)
 
+	// Static bearer token — e.g. a remote Nano >= 0.16.0 started with
+	// NANOBPM_API_TOKEN. Sent as "Authorization: Bearer <token>"; never refreshed.
+	bearerClient, err := camunda.New(
+		camunda.WithBearerToken(os.Getenv("NANOBPM_API_TOKEN")),
+	)
+
 	// No authentication — a local development cluster with auth disabled.
 	openClient, err := camunda.New(camunda.WithNoAuth())
 	// endregion Authentication
-	_, _, _, _ = oauthClient, basicClient, openClient, err
+	_, _, _, _, _ = oauthClient, basicClient, bearerClient, openClient, err
 	return nil
 }
 
@@ -422,4 +428,17 @@ func engineClock(addr string) error {
 	// endregion EngineClock
 	_ = client
 	return nil
+}
+
+func jobFailure(err error) (map[string]any, error) {
+	// region JobFailure
+	retries := int32(0)
+	return nil, &camunda.JobFailure{
+		Message:      "payment service rejected the card",
+		Retries:      &retries,         // nil: decrement the job's retries
+		RetryBackOff: 30 * time.Second, // sent in milliseconds
+		Variables:    map[string]any{"declined": true},
+		Cause:        err, // returned by Unwrap
+	}
+	// endregion JobFailure
 }
