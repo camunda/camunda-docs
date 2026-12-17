@@ -223,70 +223,6 @@ The following table lists the default metrics endpoint of each component that ex
 
 The chart creates the Management Identity `ServiceMonitor` resource only if `global.identity.auth.enabled` is `true`. The chart configures no metrics port for Camunda Hub WebSockets, so no `ServiceMonitor` resource covers it.
 
-## Alerting rules with the Helm chart (experimental)
-
-The Camunda Helm chart can create a Prometheus Operator `PrometheusRule` resource with baseline alerts for the Orchestration Cluster brokers. Install the Prometheus Operator custom resource definitions (CRDs) in your cluster before you set `prometheusRule.enabled` to `true`.
-
-:::warning Experimental
-The alerting rules are experimental. Their queries haven't been checked against a live Prometheus yet, so metric names, labels, and thresholds may change in a later release.
-:::
-
-The chart creates one `PrometheusRule` resource if the release deploys the Orchestration Cluster. The alerts select the broker pods of the release, and each alert carries a `camunda_release` label with the Helm release name.
-
-The alerts select broker series by their `namespace` and `pod` labels. The Prometheus Operator adds these labels when it scrapes the brokers through the chart's `ServiceMonitor` resources, so also set `prometheusServiceMonitor.enabled` to `true`. If you scrape the brokers another way, for example with a static scrape configuration, add `namespace` and `pod` labels with the broker's namespace and pod name, or the alerts match no series.
-
-| Value                    | Default            | Description                                                                                                                                                                                             |
-| :----------------------- | :----------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `prometheusRule.enabled` | `false`            | If `true`, the chart creates a `PrometheusRule` resource with the alerts listed in [Alerts in the `PrometheusRule` resource](#alerts-in-the-prometheusrule-resource).                                   |
-| `prometheusRule.labels`  | `release: metrics` | Labels the chart adds to the `PrometheusRule` resource. The Prometheus Operator selects `PrometheusRule` resources by label, so set labels that match the `ruleSelector` of your `Prometheus` resource. |
-| `prometheusRule.alerts`  | See below          | The settings of each alert.                                                                                                                                                                             |
-
-The following example scrapes the brokers through the `ServiceMonitor` resources and enables the alerting rules with their default settings. It replaces the default `release` label of both, so that your `Prometheus` resource selects them:
-
-```yaml
-prometheusServiceMonitor:
-  enabled: true
-  labels:
-    release: my-prometheus
-prometheusRule:
-  enabled: true
-  labels:
-    release: my-prometheus
-```
-
-### Alerts in the `PrometheusRule` resource
-
-The following table lists the alerts and their default settings. The values key is the key under `prometheusRule.alerts`.
-
-| Alert                         | Values key         | Metric                                   | Default condition                                                                                                    | Default `for` | Default severity | Enabled by default |
-| :---------------------------- | :----------------- | :--------------------------------------- | :------------------------------------------------------------------------------------------------------------------- | :------------ | :--------------- | :----------------- |
-| `CamundaPartitionUnhealthy`   | `partitionHealth`  | `zeebe_health`                           | The value is below `1`: the partition is unhealthy (`0`) or dead (`-1`). A recovering partition (`2`) doesn't alert. | `5m`          | `critical`       | Yes                |
-| `CamundaExporterNotExporting` | `exporterState`    | `zeebe_exporter_state`                   | The value isn't `0`, that is, an exporter isn't in the exporting state.                                              | `15m`         | `warning`        | Yes                |
-| `CamundaExporterLagHigh`      | `exporterLag`      | `zeebe_exporting_latency_seconds_bucket` | The P99 exporting latency of a partition is above `thresholdSeconds` (default `5`).                                  | `10m`         | `warning`        | Yes                |
-| `CamundaPendingIncidents`     | `pendingIncidents` | `zeebe_pending_incidents`                | The sum of pending incidents is above `threshold` (default `0`).                                                     | `30m`         | `warning`        | No                 |
-
-`CamundaPendingIncidents` is off by default, because incidents are an application-level signal and are normal in many workloads. The default buckets of the exporting latency histogram end at 10 seconds, and a quantile never exceeds the highest finite bucket. A `thresholdSeconds` of `10` or more can't fire unless you configure larger buckets.
-
-### Tune or turn off an alert
-
-Each alert has its own settings under `prometheusRule.alerts.<values key>`: `enabled`, `for`, and `severity`. The `exporterLag` alert also has `thresholdSeconds`, and the `pendingIncidents` alert has `threshold`.
-
-The following example makes the partition health alert fire after 10 minutes with severity `warning`, turns off the exporter lag alert, and turns on the pending incidents alert with a threshold of 10:
-
-```yaml
-prometheusRule:
-  enabled: true
-  alerts:
-    partitionHealth:
-      for: 10m
-      severity: warning
-    exporterLag:
-      enabled: false
-    pendingIncidents:
-      enabled: true
-      threshold: 10
-```
-
 ## Available metrics
 
 [Spring already exposes various metrics](https://docs.spring.io/spring-boot/reference/actuator/metrics.html#actuator.metrics.supported), some of which will be made available
@@ -320,7 +256,7 @@ The following metrics are related to process processing:
 | `zeebe_element_instance_events_total`      | The number of occurred process element instance events. The `action` label separates the number of activated, completed, and terminated elements. The `type` label separates different BPMN element types.                         |
 | `zeebe_job_events_total`                   | The number of job events. The `action` label separates the number of created, activated, timed out, completed, failed, and canceled jobs.                                                                                          |
 | `zeebe_incident_events_total`              | The number of incident events. The `action` label separates the number of created and resolved incident events.                                                                                                                    |
-| `zeebe_pending_incidents`                  | The number of currently pending incidents, that is, not resolved.                                                                                                                                                                  |
+| `zeebe_pending_incidents_total`            | The number of currently pending incidents, that is, not resolved.                                                                                                                                                                  |
 | `zeebe_process_definitions_draining_count` | The number of process definitions currently draining, that is, deleted but retained until their running process instances finish. Metric type: gauge, reported on the partition leader.<br/>Labels: `physicalTenant`, `partition`. |
 
 ### Baseline metrics
@@ -387,8 +323,6 @@ Monitor backpressure and processing latency of the commands using the following 
 ### Health metrics
 
 The health of partitions in a broker can be monitored using the metric `zeebe_health`.
-
-The Helm chart can alert on `zeebe_health`, exporter state, exporting latency, and `zeebe_pending_incidents`. See [alerting rules with the Helm chart](#alerting-rules-with-the-helm-chart-experimental).
 
 ### Schema initialization metrics
 
