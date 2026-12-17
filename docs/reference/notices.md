@@ -2638,7 +2638,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Optimize 8.9.10, 8.8.29, 8.7.23
 - Camunda Web Modeler 8.9.5, 8.8.16, 8.7.23
 
-## Notice 48: PostgreSQL driver MITM {#notice-48}
+## Notice 48: PostgreSQL driver SCRAM CPU exhaustion {#notice-48}
 
 ### Publication date
 
@@ -3331,7 +3331,7 @@ Camunda has provided the following releases which contain the fix:
 
 - Optimize 8.7.8, 8.6.15
 
-## Notice 25: Tomcat MadeYouReset in Zeebe, Optimize {#notice-25}
+## Notice 25: Tomcat MadeYouReset in Zeebe, Operate, Tasklist, and Optimize {#notice-25}
 
 ### Publication date
 
@@ -3861,7 +3861,7 @@ Camunda has provided the following releases which contain a fix
 - [Zeebe, Operate and Tasklist 1.2.9](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.9)
 - [Zeebe, Operate and Tasklist 1.1.10](https://github.com/camunda-cloud/zeebe/releases/tag/1.1.10)
 
-## Notice 7: Log4j JDBC Appender RCE in IAM {#notice-7}
+## Notice 7: Log4j JDBC Appender RCE, IAM not affected {#notice-7}
 
 ### Publication date
 
@@ -3912,7 +3912,7 @@ Camunda has provided the following releases which contain a fix
 - [Zeebe, Operate and Tasklist 1.2.8](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.8)
 - [Zeebe, Operate and Tasklist 1.1.9](https://github.com/camunda-cloud/zeebe/releases/tag/1.1.9)
 
-## Notice 5: Log4j recursion DoS in IAM {#notice-5}
+## Notice 5: Log4j and Logback security updates in IAM {#notice-5}
 
 ### Publication date
 
@@ -3966,7 +3966,7 @@ Camunda has provided the following releases which contain a fix
 - [Zeebe, Operate and Tasklist 1.2.7](https://github.com/camunda-cloud/zeebe/releases/tag/1.2.7)
 - [Zeebe, Operate and Tasklist 1.1.8](https://github.com/camunda-cloud/zeebe/releases/tag/1.1.8)
 
-## Notice 3: Log4j incomplete fix in IAM {#notice-3}
+## Notice 3: Log4j and Logback security updates in IAM {#notice-3}
 
 ### Publication date
 
@@ -4022,7 +4022,7 @@ Camunda has provided the following releases which contain a fix
 
 Apply the patches mentioned above or set the JVM option `-Dlog4j2.formatMsgNoLookups=true`
 
-## Notice 1: Log4Shell in IAM {#notice-1}
+## Notice 1: Log4Shell, IAM not affected {#notice-1}
 
 ### Publication date
 
