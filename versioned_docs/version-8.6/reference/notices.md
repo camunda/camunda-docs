@@ -33,6 +33,63 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 110
+
+### Publication date
+
+December 17, 2026
+
+### Products affected
+
+- Camunda 8 Self-Managed: Zeebe, Operate, and Tasklist 8.6, when run in the `camunda/zeebe` or `camunda/camunda` container image (the Operate and Tasklist applications are bundled in these images)
+
+### Impact
+
+The Java runtime in the affected container images is vulnerable to [CVE-2026-114940](https://www.cve.org/CVERecord?id=CVE-2026-114940), a flaw in the TLS implementation (JSSE) of Oracle Java SE and OpenJDK (JDK-8393456). A TLS 1.2 client can complete a handshake with a server that sent no certificate, and then skips the checks of the server certificate and host name. The vulnerability is in the Java runtime, not in Camunda code.
+
+An attacker must be able to control the network path between a Camunda component and a server it connects to over HTTPS, for example through DNS or ARP spoofing inside your cluster or VPC, or through a malicious egress proxy. The attacker needs no Camunda account, and the installation doesn't need to be misconfigured.
+
+Camunda reproduced the attack on `camunda/zeebe:8.6.45`. When the Zeebe gateway uses Identity authentication, it fetches the signing keys of your identity provider over HTTPS. An attacker who answers that request gets their own key trusted, and the gateway then accepts a token that the attacker signed. With such a token, the attacker can call the gateway API as an authenticated client. A cached key set doesn't protect. A server that offers only TLS 1.3 doesn't protect either, because the attack uses TLS 1.2.
+
+Other outgoing HTTPS connections of the affected images use the same Java classes and can be exposed in the same way. Camunda tested these at the library level only, not end to end:
+
+- Connections to an identity provider from Operate and Tasklist
+- Connections from Operate and Tasklist to OpenSearch, except OpenSearch on AWS with IAM authentication
+- Backups to Google Cloud Storage
+- Incident notification webhooks
+
+The gRPC and cluster traffic of Zeebe, the connections to Amazon S3, Azure storage, and Elasticsearch, and inbound TLS connections aren't affected. The standalone `camunda/operate` and `camunda/tasklist` 8.6 images, Optimize, and Identity aren't affected, and neither are Camunda 8.7 and later.
+
+Camunda is not aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Zeebe, Operate, and Tasklist ≤ 8.6.45, run in the `camunda/zeebe` or `camunda/camunda` container image
+
+To check the Java runtime of a running installation, run `kubectl exec <pod-name> -c <container-name> -- java -version` (or `docker run --rm --entrypoint java camunda/zeebe:<tag> -version`). The installation is affected if the output shows a version older than `21.0.13.1`, and fixed if it shows `21.0.13.1+2` or later.
+
+If you run a distribution archive instead of a container image, the Java runtime is the one you supply. It is affected if it doesn't include the fix for JDK-8393456, which is in OpenJDK 21.0.13.1 and later. Check the release notes of your Java vendor, for example the [Eclipse Temurin releases](https://adoptium.net/temurin/releases/) and the [Oracle Critical Security Patch Update Advisory of November 2026](https://www.oracle.com/security-alerts/cspunov2026.html), which lists CVE-2026-114940.
+
+### Solution
+
+Camunda has provided the following release which contains the fix:
+
+- Camunda Zeebe, Operate, and Tasklist 8.6.46
+
+The container images of this release ship Eclipse Temurin 21.0.13.1+2, which contains the fix.
+
+If you run a distribution archive, update the Java runtime that you supply to OpenJDK 21.0.13.1 or later, or to the equivalent release of your Java vendor that lists JDK-8393456 as fixed.
+
+**Recommendation**: Update to the latest available patch version of 8.6.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- Make sure that no untrusted party can control the network path between Camunda components and the servers they connect to over HTTPS, such as your identity provider or OpenSearch.
+- After you confirm that every TLS endpoint the component connects to supports TLS 1.3, add `-Djdk.tls.client.protocols=TLSv1.3` to the `JDK_JAVA_OPTIONS` environment variable of each Camunda container, and restart the container. This prevents the vulnerable TLS 1.2 handshake. Connections to endpoints that support only TLS 1.2 fail.
+- Keep any value that is already set. If you applied the manual mitigation from [Notice 83](#notice-83-solution), `JDK_JAVA_OPTIONS` contains `-XX:-UseBASE64Intrinsics`, and replacing it removes that mitigation. The result is then `JDK_JAVA_OPTIONS=-XX:-UseBASE64Intrinsics -Djdk.tls.client.protocols=TLSv1.3`. In the Helm chart, merge the variable into the `env` entries that you already set, as Notice 83 describes.
+
 ## Notice 109
 
 ### Publication date
