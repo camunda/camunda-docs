@@ -132,13 +132,19 @@ function optionRules(question, option) {
       `\`${prefix}.unavailable\`: ${id} is always unavailable. Reason: ${option.unavailable}.`
     );
   }
+  /** @type {Map<string, number>} */
+  const seen = new Map();
   for (const requirement of option.requires ?? []) {
-    const ruleId = [
+    const base = [
       `${prefix}.requires.${Object.keys(requirement.needs).join("+")}`,
       ...(requirement.when
         ? [`when.${Object.keys(requirement.when).join("+")}`]
         : []),
     ].join(".");
+    // Numbered from the second, as `artifacts.rules()` numbers them.
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    const ruleId = count > 1 ? `${base}.${count}` : base;
     const scope = requirement.when
       ? ` when ${condition(requirement.when)},`
       : "";

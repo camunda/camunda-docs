@@ -41,10 +41,10 @@ Options for "Which secondary storage does the Orchestration Cluster use?", with 
 
 Options for "Do you create a backup bucket?", with the link key `backup`.
 
-| Value    | Option                           | Description                                                           | When it's available |
-| -------- | -------------------------------- | --------------------------------------------------------------------- | ------------------- |
-| `create` | Create a backup bucket (default) | Camunda writes its backups to object storage and restores from there. | Always              |
-| `none`   | No backup bucket                 | You can't restore after losing data or a region.                      | Always              |
+| Value    | Option                           | Description                                                           | When it's available                                                                                                                           |
+| -------- | -------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create` | Create a backup bucket (default) | Camunda writes its backups to object storage and restores from there. | The reference creates no backup bucket. The multi-region reference creates no backup bucket; the Aurora Global Database keeps its own backups |
+| `none`   | No backup bucket                 | You can't restore after losing data or a region.                      | The dual-region reference always creates the Elasticsearch snapshot bucket                                                                    |
 
 Options for "How do users reach the web applications and APIs?", with the link key `tls`.
 

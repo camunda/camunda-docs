@@ -1183,7 +1183,10 @@
           "label": "Create a backup bucket",
           "description": "Camunda writes its backups to object storage and restores from there.",
           "default": true,
-          "rules": [],
+          "rules": [
+            "backup.create.requires.platform.when.regions+storage",
+            "backup.create.requires.platform.when.regions+storage.2"
+          ],
           "disabledBy": []
         },
         {
@@ -1191,7 +1194,9 @@
           "label": "No backup bucket",
           "description": "You can't restore after losing data or a region.",
           "default": false,
-          "rules": [],
+          "rules": [
+            "backup.none.requires.platform.when.regions+storage"
+          ],
           "disabledBy": []
         }
       ]
@@ -2108,6 +2113,75 @@
         "search"
       ],
       "reason": "If a change rules it out, replaced by the first available of Elasticsearch or OpenSearch"
+    },
+    {
+      "id": "backup.create.requires.platform.when.regions+storage",
+      "kind": "requires",
+      "question": "backup",
+      "option": "create",
+      "when": {
+        "regions": [
+          "1"
+        ],
+        "storage": [
+          "rdbms",
+          "search"
+        ]
+      },
+      "needs": {
+        "platform": [
+          "ecs",
+          "ec2"
+        ]
+      },
+      "reason": "The reference creates no backup bucket"
+    },
+    {
+      "id": "backup.create.requires.platform.when.regions+storage.2",
+      "kind": "requires",
+      "question": "backup",
+      "option": "create",
+      "when": {
+        "regions": [
+          "3"
+        ],
+        "storage": [
+          "rdbms"
+        ]
+      },
+      "needs": {
+        "platform": [
+          "rosa",
+          "ecs",
+          "ec2",
+          "aks",
+          "gke"
+        ]
+      },
+      "reason": "The multi-region reference creates no backup bucket; the Aurora Global Database keeps its own backups"
+    },
+    {
+      "id": "backup.none.requires.platform.when.regions+storage",
+      "kind": "requires",
+      "question": "backup",
+      "option": "none",
+      "when": {
+        "regions": [
+          "2"
+        ],
+        "storage": [
+          "search"
+        ]
+      },
+      "needs": {
+        "platform": [
+          "ecs",
+          "ec2",
+          "aks",
+          "gke"
+        ]
+      },
+      "reason": "The dual-region reference always creates the Elasticsearch snapshot bucket"
     },
     {
       "id": "tls.https.recommends.0",
@@ -3472,7 +3546,7 @@
       "zones": "1-zone",
       "network": "create",
       "storage": "search",
-      "backup": "create",
+      "backup": "none",
       "tls": "http",
       "managementPlane": "none"
     },
@@ -3507,18 +3581,6 @@
             "text": "The Orchestration Cluster needs secondary storage"
           }
         ]
-      },
-      {
-        "id": "backup",
-        "label": "Backup bucket",
-        "role": "Object storage that Camunda writes its backups to and restores from.",
-        "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md",
-        "because": [
-          {
-            "rule": "component.backup.create",
-            "text": "You create a backup bucket"
-          }
-        ]
       }
     ],
     "dependencies": [
@@ -3526,11 +3588,6 @@
         "from": "orchestration-cluster",
         "to": "secondary-storage",
         "label": "Exports to, and queries, secondary storage"
-      },
-      {
-        "from": "orchestration-cluster",
-        "to": "backup",
-        "label": "Writes backups"
       }
     ],
     "topology": {
@@ -3566,16 +3623,6 @@
             {
               "label": "Data retention",
               "href": "/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md"
-            }
-          ]
-        },
-        {
-          "id": "storage.backup",
-          "text": "Back up the Orchestration Cluster and its secondary storage together, so that a restore is consistent.",
-          "links": [
-            {
-              "label": "Backup and restore",
-              "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
             }
           ]
         }
@@ -3618,13 +3665,27 @@
         ],
         "repo": "aws/kubernetes/eks-single-region",
         "gaps": [
-          "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak.",
-          "It doesn't create a backup bucket."
+          "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak."
         ],
         "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/kubernetes/eks-single-region"
       }
     ],
-    "warnings": [],
+    "warnings": [
+      {
+        "id": "availability.standard.backup",
+        "text": "Without a backup bucket, you can't restore after losing data or a region.",
+        "links": [
+          {
+            "label": "Backup and restore",
+            "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
+          },
+          {
+            "label": "Cold Recovery",
+            "href": "/self-managed/concepts/multi-region/cold-recovery.md"
+          }
+        ]
+      }
+    ],
     "assumptions": [
       {
         "text": "Every region spreads the brokers over three availability zones.",
@@ -3832,9 +3893,9 @@
           {
             "question": "backup",
             "label": "Do you create a backup bucket?",
-            "value": "create",
-            "answer": "Create a backup bucket",
-            "source": "default"
+            "value": "none",
+            "answer": "No backup bucket",
+            "source": "only"
           },
           {
             "question": "tls",
@@ -3860,7 +3921,7 @@
         "notes": []
       }
     ],
-    "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  subgraph cloud[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"Backup bucket\")]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Amazon OpenSearch Service\")]\n        subgraph cluster_a[\"Amazon EKS cluster\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n          end\n        end\n      end\n    end\n  end\n  users -->|\"HTTP\"| web_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  oc_a -.->|\"Backups\"| backup_a\n  oc_a --> storage_a"
+    "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  subgraph cloud[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Amazon OpenSearch Service\")]\n        subgraph cluster_a[\"Amazon EKS cluster\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n          end\n        end\n      end\n    end\n  end\n  users -->|\"HTTP\"| web_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  oc_a --> storage_a"
   },
   "examples": [
     {
@@ -4315,7 +4376,7 @@
         "zones": "1-zone",
         "network": "create",
         "storage": "search",
-        "backup": "create",
+        "backup": "none",
         "tls": "https",
         "managementPlane": "identity"
       },
@@ -4414,18 +4475,6 @@
               "text": "Management Identity needs its own database with a generic OIDC provider"
             }
           ]
-        },
-        {
-          "id": "backup",
-          "label": "Backup bucket",
-          "role": "Object storage that Camunda writes its backups to and restores from.",
-          "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md",
-          "because": [
-            {
-              "rule": "component.backup.create",
-              "text": "You create a backup bucket"
-            }
-          ]
         }
       ],
       "dependencies": [
@@ -4463,11 +4512,6 @@
           "from": "management-identity",
           "to": "management-database",
           "label": "Persists users, roles, and permissions"
-        },
-        {
-          "from": "orchestration-cluster",
-          "to": "backup",
-          "label": "Writes backups"
         }
       ],
       "topology": {
@@ -4503,16 +4547,6 @@
               {
                 "label": "Data retention",
                 "href": "/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md"
-              }
-            ]
-          },
-          {
-            "id": "storage.backup",
-            "text": "Back up the Orchestration Cluster and its secondary storage together, so that a restore is consistent.",
-            "links": [
-              {
-                "label": "Backup and restore",
-                "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
               }
             ]
           }
@@ -4554,13 +4588,26 @@
             }
           ],
           "repo": "aws/kubernetes/eks-single-region",
-          "gaps": [
-            "It doesn't create a backup bucket."
-          ],
+          "gaps": [],
           "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/aws/kubernetes/eks-single-region"
         }
       ],
-      "warnings": [],
+      "warnings": [
+        {
+          "id": "availability.standard.backup",
+          "text": "Without a backup bucket, you can't restore after losing data or a region.",
+          "links": [
+            {
+              "label": "Backup and restore",
+              "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
+            },
+            {
+              "label": "Cold Recovery",
+              "href": "/self-managed/concepts/multi-region/cold-recovery.md"
+            }
+          ]
+        }
+      ],
       "assumptions": [
         {
           "text": "Every region spreads the brokers over three availability zones.",
@@ -4768,9 +4815,9 @@
             {
               "question": "backup",
               "label": "Do you create a backup bucket?",
-              "value": "create",
-              "answer": "Create a backup bucket",
-              "source": "default"
+              "value": "none",
+              "answer": "No backup bucket",
+              "source": "only"
             },
             {
               "question": "tls",
@@ -4796,7 +4843,7 @@
           "notes": []
         }
       ],
-      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  dns([\"Your domain\"]):::external\n  idp([\"Your OIDC provider\"]):::external\n  subgraph cloud[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"Backup bucket\")]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Amazon OpenSearch Service\")]\n        subgraph cluster_a[\"Amazon EKS cluster\"]\n          optimize_a[\"Optimize\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n            connectors_a[\"Connectors\"]\n          end\n          subgraph mp_a[\"Management plane\"]\n            mi_a[\"Management Identity\"]\n            mpdb_a[(\"Relational database of the management plane\")]\n          end\n        end\n      end\n    end\n  end\n  users -->|\"Resolves\"| dns\n  users -->|\"HTTPS\"| web_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  oc_a -.->|\"Backups\"| backup_a\n  oc_a --> storage_a\n  connectors_a --> oc_a\n  oc_a -.->|\"Sign-in\"| idp\n  optimize_a --> storage_a\n  optimize_a --> mi_a\n  mi_a -.->|\"Sign-in\"| idp\n  mi_a --> mpdb_a"
+      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  dns([\"Your domain\"]):::external\n  idp([\"Your OIDC provider\"]):::external\n  subgraph cloud[\"AWS\"]\n    subgraph region_a[\"Region A\"]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Amazon OpenSearch Service\")]\n        subgraph cluster_a[\"Amazon EKS cluster\"]\n          optimize_a[\"Optimize\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n            connectors_a[\"Connectors\"]\n          end\n          subgraph mp_a[\"Management plane\"]\n            mi_a[\"Management Identity\"]\n            mpdb_a[(\"Relational database of the management plane\")]\n          end\n        end\n      end\n    end\n  end\n  users -->|\"Resolves\"| dns\n  users -->|\"HTTPS\"| web_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  oc_a --> storage_a\n  connectors_a --> oc_a\n  oc_a -.->|\"Sign-in\"| idp\n  optimize_a --> storage_a\n  optimize_a --> mi_a\n  mi_a -.->|\"Sign-in\"| idp\n  mi_a --> mpdb_a"
     },
     {
       "id": "azure-aks-hub",
@@ -4824,7 +4871,7 @@
         "zones": "1-zone",
         "network": "create",
         "storage": "search",
-        "backup": "create",
+        "backup": "none",
         "tls": "http",
         "managementPlane": "hub"
       },
@@ -4919,18 +4966,6 @@
               "text": "Camunda Hub persists its data in a relational database"
             }
           ]
-        },
-        {
-          "id": "backup",
-          "label": "Backup bucket",
-          "role": "Object storage that Camunda writes its backups to and restores from.",
-          "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md",
-          "because": [
-            {
-              "rule": "component.backup.create",
-              "text": "You create a backup bucket"
-            }
-          ]
         }
       ],
       "dependencies": [
@@ -4973,11 +5008,6 @@
           "from": "management-identity",
           "to": "management-database",
           "label": "Persists users, roles, and permissions"
-        },
-        {
-          "from": "orchestration-cluster",
-          "to": "backup",
-          "label": "Writes backups"
         }
       ],
       "topology": {
@@ -5013,16 +5043,6 @@
               {
                 "label": "Data retention",
                 "href": "/self-managed/components/orchestration-cluster/core-settings/concepts/data-retention.md"
-              }
-            ]
-          },
-          {
-            "id": "storage.backup",
-            "text": "Back up the Orchestration Cluster and its secondary storage together, so that a restore is consistent.",
-            "links": [
-              {
-                "label": "Backup and restore",
-                "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
               }
             ]
           }
@@ -5065,13 +5085,27 @@
           ],
           "repo": "azure/kubernetes/aks-single-region",
           "gaps": [
-            "It doesn't deploy Camunda Hub: add the management plane as a separate release.",
-            "It doesn't create a backup bucket."
+            "It doesn't deploy Camunda Hub: add the management plane as a separate release."
           ],
           "repoUrl": "https://github.com/camunda/camunda-deployment-references/tree/main/azure/kubernetes/aks-single-region"
         }
       ],
-      "warnings": [],
+      "warnings": [
+        {
+          "id": "availability.standard.backup",
+          "text": "Without a backup bucket, you can't restore after losing data or a region.",
+          "links": [
+            {
+              "label": "Backup and restore",
+              "href": "/self-managed/operational-guides/backup-restore/backup-and-restore.md"
+            },
+            {
+              "label": "Cold Recovery",
+              "href": "/self-managed/concepts/multi-region/cold-recovery.md"
+            }
+          ]
+        }
+      ],
       "assumptions": [
         {
           "text": "Every region spreads the brokers over three availability zones.",
@@ -5279,9 +5313,9 @@
             {
               "question": "backup",
               "label": "Do you create a backup bucket?",
-              "value": "create",
-              "answer": "Create a backup bucket",
-              "source": "default"
+              "value": "none",
+              "answer": "No backup bucket",
+              "source": "only"
             },
             {
               "question": "tls",
@@ -5307,7 +5341,7 @@
           "notes": []
         }
       ],
-      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  subgraph cloud[\"Microsoft Azure\"]\n    subgraph region_a[\"Region A\"]\n      backup_a[(\"Backup bucket\")]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Elasticsearch, deployed with ECK\")]\n        subgraph cluster_a[\"AKS cluster\"]\n          idp_a[\"Keycloak\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n            connectors_a[\"Connectors\"]\n          end\n          subgraph mp_a[\"Management plane\"]\n            hub_a[\"Camunda Hub\"]\n            mi_a[\"Management Identity\"]\n            mpdb_a[(\"Relational database of the management plane\")]\n          end\n        end\n      end\n    end\n  end\n  users -->|\"HTTP\"| web_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  users -->|\"Design and manage\"| hub_a\n  oc_a -.->|\"Backups\"| backup_a\n  oc_a --> storage_a\n  connectors_a --> oc_a\n  oc_a -.->|\"Sign-in\"| idp_a\n  hub_a --> mi_a\n  hub_a --> mpdb_a\n  hub_a --> oc_a\n  mi_a -.->|\"Sign-in\"| idp_a\n  mi_a --> mpdb_a"
+      "mermaid": "flowchart TB\n  classDef external stroke-dasharray: 5 5\n  users([\"Users and applications\"]):::external\n  subgraph cloud[\"Microsoft Azure\"]\n    subgraph region_a[\"Region A\"]\n      subgraph network_a[\"New network\"]\n        web_a[\"Load balancer or ingress\"]\n        storage_a[(\"Elasticsearch, deployed with ECK\")]\n        subgraph cluster_a[\"AKS cluster\"]\n          idp_a[\"Keycloak\"]\n          subgraph oc_a[\"Orchestration Cluster, zone-a\"]\n            brokers_a[\"Zeebe brokers zone-a_0 to zone-a_2\"]\n            webapps_a[\"Operate, Tasklist, and Admin\"]\n            connectors_a[\"Connectors\"]\n          end\n          subgraph mp_a[\"Management plane\"]\n            hub_a[\"Camunda Hub\"]\n            mi_a[\"Management Identity\"]\n            mpdb_a[(\"Relational database of the management plane\")]\n          end\n        end\n      end\n    end\n  end\n  users -->|\"HTTP\"| web_a\n  web_a -->|\"REST, gRPC, web applications\"| oc_a\n  users -->|\"Design and manage\"| hub_a\n  oc_a --> storage_a\n  connectors_a --> oc_a\n  oc_a -.->|\"Sign-in\"| idp_a\n  hub_a --> mi_a\n  hub_a --> mpdb_a\n  hub_a --> oc_a\n  mi_a -.->|\"Sign-in\"| idp_a\n  mi_a --> mpdb_a"
     },
     {
       "id": "aws-eks-dual-region",
@@ -5747,7 +5781,7 @@
               "label": "Do you create a backup bucket?",
               "value": "create",
               "answer": "Create a backup bucket",
-              "source": "default"
+              "source": "only"
             },
             {
               "question": "tls",

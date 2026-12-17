@@ -105,7 +105,11 @@ Ask: "Do you create a backup bucket?" Learn more: [Backup and restore](/self-man
 | `create`  | Create a backup bucket (default) | Camunda writes its backups to object storage and restores from there. |
 | `none`    | No backup bucket                 | You can't restore after losing data or a region.                      |
 
-Rules: none. Every option is always available.
+Rules:
+
+- `backup.create.requires.platform.when.regions+storage`: `create` is unavailable when `regions` is `1` and `storage` is `rdbms` or `search`, unless `platform` is `ecs` or `ec2`. Reason: The reference creates no backup bucket.
+- `backup.create.requires.platform.when.regions+storage.2`: `create` is unavailable when `regions` is `3` and `storage` is `rdbms`, unless `platform` is `rosa`, `ecs`, `ec2`, `aks`, or `gke`. Reason: The multi-region reference creates no backup bucket; the Aurora Global Database keeps its own backups.
+- `backup.none.requires.platform.when.regions+storage`: `none` is unavailable when `regions` is `2` and `storage` is `search`, unless `platform` is `ecs`, `ec2`, `aks`, or `gke`. Reason: The dual-region reference always creates the Elasticsearch snapshot bucket.
 
 Without a choice: the only available option, or else the first available option in the table that is recommended, or else `create`, the default, if it's available.
 

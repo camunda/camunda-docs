@@ -5,11 +5,9 @@ exports[`golden recommendations Azure with a relational database 1`] = `
   "components": [
     "orchestration-cluster",
     "secondary-storage",
-    "backup",
   ],
   "gaps": [
     "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak.",
-    "It doesn't create a backup bucket.",
   ],
   "platform": "aks",
   "references": [
@@ -18,7 +16,9 @@ exports[`golden recommendations Azure with a relational database 1`] = `
   "regions": "1",
   "signIn": "builtin",
   "storage": "Azure Database for PostgreSQL",
-  "warnings": [],
+  "warnings": [
+    "availability.standard.backup",
+  ],
 }
 `;
 
@@ -54,11 +54,9 @@ exports[`golden recommendations Camunda Hub on Azure with Keycloak 1`] = `
     "keycloak",
     "secondary-storage",
     "management-database",
-    "backup",
   ],
   "gaps": [
     "It doesn't deploy Camunda Hub: add the management plane as a separate release.",
-    "It doesn't create a backup bucket.",
   ],
   "platform": "aks",
   "references": [
@@ -67,7 +65,9 @@ exports[`golden recommendations Camunda Hub on Azure with Keycloak 1`] = `
   "regions": "1",
   "signIn": "keycloak",
   "storage": "Elasticsearch, deployed with ECK",
-  "warnings": [],
+  "warnings": [
+    "availability.standard.backup",
+  ],
 }
 `;
 
@@ -80,7 +80,6 @@ exports[`golden recommendations Google Cloud 1`] = `
     "oidc-provider",
     "secondary-storage",
     "management-database",
-    "backup",
   ],
   "gaps": [],
   "platform": "gke",
@@ -90,7 +89,9 @@ exports[`golden recommendations Google Cloud 1`] = `
   "regions": "1",
   "signIn": "oidc",
   "storage": "Elasticsearch, OpenSearch, or a relational database that you provide",
-  "warnings": [],
+  "warnings": [
+    "availability.standard.backup",
+  ],
 }
 `;
 
@@ -102,11 +103,8 @@ exports[`golden recommendations OpenShift on AWS 1`] = `
     "management-identity",
     "keycloak",
     "secondary-storage",
-    "backup",
   ],
-  "gaps": [
-    "It doesn't create a backup bucket.",
-  ],
+  "gaps": [],
   "platform": "rosa",
   "references": [
     "aws-rosa-single-region (exact)",
@@ -114,7 +112,9 @@ exports[`golden recommendations OpenShift on AWS 1`] = `
   "regions": "1",
   "signIn": "keycloak",
   "storage": "Elasticsearch, deployed with ECK",
-  "warnings": [],
+  "warnings": [
+    "availability.standard.backup",
+  ],
 }
 `;
 
@@ -127,11 +127,8 @@ exports[`golden recommendations Optimize for the organization on Amazon EKS 1`] 
     "oidc-provider",
     "secondary-storage",
     "management-database",
-    "backup",
   ],
-  "gaps": [
-    "It doesn't create a backup bucket.",
-  ],
+  "gaps": [],
   "platform": "eks",
   "references": [
     "aws-eks-single-region (exact)",
@@ -139,7 +136,9 @@ exports[`golden recommendations Optimize for the organization on Amazon EKS 1`] 
   "regions": "1",
   "signIn": "oidc",
   "storage": "Amazon OpenSearch Service",
-  "warnings": [],
+  "warnings": [
+    "availability.standard.backup",
+  ],
 }
 `;
 
@@ -152,11 +151,9 @@ exports[`golden recommendations Optimize on a relational database on Amazon EKS 
     "keycloak",
     "secondary-storage",
     "optimize-storage",
-    "backup",
   ],
   "gaps": [
     "It doesn't deploy Optimize: add it as a separate release, with Management Identity and Elasticsearch or OpenSearch.",
-    "It doesn't create a backup bucket.",
   ],
   "platform": "eks",
   "references": [
@@ -166,6 +163,7 @@ exports[`golden recommendations Optimize on a relational database on Amazon EKS 
   "signIn": "keycloak",
   "storage": "Aurora PostgreSQL",
   "warnings": [
+    "availability.standard.backup",
     "storage.rdbms.optimize",
   ],
 }
@@ -176,11 +174,9 @@ exports[`golden recommendations business critical on AKS, single region with a w
   "components": [
     "orchestration-cluster",
     "secondary-storage",
-    "backup",
   ],
   "gaps": [
     "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak.",
-    "It doesn't create a backup bucket.",
   ],
   "platform": "aks",
   "references": [
@@ -191,6 +187,7 @@ exports[`golden recommendations business critical on AKS, single region with a w
   "storage": "Elasticsearch, deployed with ECK",
   "warnings": [
     "availability.critical.single-region",
+    "availability.standard.backup",
   ],
 }
 `;
@@ -245,11 +242,9 @@ exports[`golden recommendations business critical on Azure, single region with a
   "components": [
     "orchestration-cluster",
     "secondary-storage",
-    "backup",
   ],
   "gaps": [
     "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak.",
-    "It doesn't create a backup bucket.",
   ],
   "platform": "aks",
   "references": [
@@ -260,6 +255,7 @@ exports[`golden recommendations business critical on Azure, single region with a
   "storage": "Elasticsearch, deployed with ECK",
   "warnings": [
     "availability.critical.single-region",
+    "availability.standard.backup",
   ],
 }
 `;
@@ -289,11 +285,8 @@ exports[`golden recommendations continuous processing on Amazon EKS 1`] = `
   "components": [
     "orchestration-cluster",
     "secondary-storage",
-    "backup",
   ],
-  "gaps": [
-    "It doesn't create a backup bucket.",
-  ],
+  "gaps": [],
   "platform": "eks",
   "references": [
     "aws-eks-multi-region-rdbms (exact)",
@@ -312,11 +305,9 @@ exports[`golden recommendations defaults 1`] = `
   "components": [
     "orchestration-cluster",
     "secondary-storage",
-    "backup",
   ],
   "gaps": [
     "It doesn't configure sign-in through Basic authentication with users that Camunda manages: it uses your organization's identity provider or Keycloak.",
-    "It doesn't create a backup bucket.",
   ],
   "platform": "eks",
   "references": [
@@ -325,7 +316,9 @@ exports[`golden recommendations defaults 1`] = `
   "regions": "1",
   "signIn": "builtin",
   "storage": "Amazon OpenSearch Service",
-  "warnings": [],
+  "warnings": [
+    "availability.standard.backup",
+  ],
 }
 `;
 

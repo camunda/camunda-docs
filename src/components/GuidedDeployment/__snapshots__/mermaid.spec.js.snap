@@ -6,7 +6,6 @@ exports[`architecture diagram draws Amazon EKS in a single region by default 1`]
   users(["Users and applications"]):::external
   subgraph cloud["AWS"]
     subgraph region_a["Region A"]
-      backup_a[("Backup bucket")]
       subgraph network_a["New network"]
         web_a["Load balancer or ingress"]
         storage_a[("Amazon OpenSearch Service")]
@@ -21,7 +20,6 @@ exports[`architecture diagram draws Amazon EKS in a single region by default 1`]
   end
   users -->|"HTTP"| web_a
   web_a -->|"REST, gRPC, web applications"| oc_a
-  oc_a -.->|"Backups"| backup_a
   oc_a --> storage_a"
 `;
 

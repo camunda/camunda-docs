@@ -50,7 +50,6 @@ describe("component mappings", () => {
     expect(componentsOf({})).toEqual([
       "orchestration-cluster",
       "secondary-storage",
-      "backup",
     ]);
   });
 
@@ -107,7 +106,7 @@ describe("component mappings", () => {
       graph
         .derive({ tasks: "yes", signIn: "builtin", tls: "http" })
         .warnings.map((w) => w.id)
-    ).toEqual(["tasks.http", "tasks.builtin"]);
+    ).toEqual(["availability.standard.backup", "tasks.http", "tasks.builtin"]);
   });
 
   it("select Optimize with Management Identity and Elasticsearch or OpenSearch, even with a relational database", () => {
@@ -117,7 +116,6 @@ describe("component mappings", () => {
       "management-identity",
       "keycloak",
       "secondary-storage",
-      "backup",
     ]);
     const rdbms = graph.derive({ analyze: "yes", storage: "rdbms" });
     expect(rdbms.components.map((c) => c.id)).toContain("optimize-storage");
@@ -142,7 +140,6 @@ describe("component mappings", () => {
       "keycloak",
       "secondary-storage",
       "management-database",
-      "backup",
     ]);
     expect(architecture.components.map((c) => c.label)).not.toContain(
       "Web Modeler"
@@ -452,8 +449,11 @@ describe("cross-provider paths", () => {
     expect(aks.id).toBe("azure-aks-single-region");
     expect(aks.gaps).toEqual([
       "It doesn't deploy Camunda Hub: add the management plane as a separate release.",
-      "It doesn't create a backup bucket.",
     ]);
+    // The bundles of Amazon EC2 don't rule the bucket out.
+    const [ec2] = graph.derive({ operations: "vms" }).references;
+    expect(ec2.id).toBe("aws-ec2-single-region");
+    expect(ec2.gaps).toEqual(["It doesn't create a backup bucket."]);
   });
 
   it("enable Camunda Hub in the same release on single-region ROSA only", () => {

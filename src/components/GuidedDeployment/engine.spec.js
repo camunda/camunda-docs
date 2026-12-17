@@ -376,6 +376,88 @@ describe("option filtering", () => {
       ).tgw.enabled
     ).toBe(true);
   });
+
+  it("offers only the backup answers that the pinned bundles of the platform accept", () => {
+    const pin = require("./release.pin.json");
+    const family = pin.families["kubernetes-production-bundles"];
+    const platforms = model.questionsById.platform.options.map((o) => o.id);
+    /** @type {Record<string, string>} */
+    const provider = { aks: "azure", gke: "gcp" };
+    let checked = 0;
+    for (const { key, target } of family.selector) {
+      if (!target) continue;
+      const [platform, regions, storage] = JSON.parse(key);
+      const refused = family.targets[target].refusals
+        .filter((r) => Object.keys(r.when).join() === "backup")
+        .map((r) => r.when.backup);
+      const resolution = engine.resolve(
+        engine.withImplied({
+          provider: provider[platform] ?? "aws",
+          platform,
+          regions,
+          storage,
+        })
+      );
+      expect(resolution.values).toMatchObject({ platform, regions, storage });
+      const states = resolution.questions.backup.options;
+      for (const { option, enabled, reasons } of states) {
+        expect([target, option.id, enabled]).toEqual([
+          target,
+          option.id,
+          !refused.includes(option.id),
+        ]);
+        if (!enabled) {
+          expect(reasons).toHaveLength(1);
+          expect(reasons[0]).not.toMatch(/=| on /);
+        }
+      }
+      expect(refused).not.toContain(resolution.values.backup);
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(0);
+    // Every platform the bundles don't refuse keeps its answers.
+    for (const option of model.questionsById.backup.options) {
+      for (const r of option.requires ?? []) {
+        for (const p of r.needs.platform) expect(platforms).toContain(p);
+      }
+    }
+  });
+
+  it("makes the bucket the only backup answer on dual-region EKS and ROSA, and no bucket the only one on single-region Kubernetes", () => {
+    for (const platform of ["eks", "rosa"]) {
+      const states = optionStates(
+        engine.withImplied({ platform, regions: "2" }),
+        "backup"
+      );
+      expect(states.create.enabled).toBe(true);
+      expect(states.none.enabled).toBe(false);
+      expect(states.none.reasons).toEqual([
+        "The dual-region reference always creates the Elasticsearch snapshot bucket",
+      ]);
+    }
+    for (const [provider, platform] of [
+      ["aws", "eks"],
+      ["aws", "rosa"],
+      ["azure", "aks"],
+      ["gcp", "gke"],
+    ]) {
+      const { values, questions } = engine.resolve(
+        engine.withImplied({ provider, platform })
+      );
+      expect([platform, values.backup, questions.backup.source]).toEqual([
+        platform,
+        "none",
+        "only",
+      ]);
+    }
+    for (const regions of ["1", "2"]) {
+      const states = optionStates(
+        engine.withImplied({ platform: "ecs", regions }),
+        "backup"
+      );
+      expect(states.create.enabled && states.none.enabled).toBe(true);
+    }
+  });
 });
 
 describe("recommendations", () => {

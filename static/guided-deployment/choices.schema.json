@@ -1208,6 +1208,151 @@
       }
     },
     {
+      "$comment": "backup.create.requires.platform.when.regions+storage",
+      "description": "The reference creates no backup bucket",
+      "if": {
+        "allOf": [
+          {
+            "required": [
+              "backup"
+            ],
+            "properties": {
+              "backup": {
+                "const": "create"
+              }
+            }
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/definitions/answer.regions.1"
+              },
+              {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/answer.storage.rdbms"
+                  },
+                  {
+                    "$ref": "#/definitions/answer.storage.search"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.platform.ecs"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.ec2"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "backup.create.requires.platform.when.regions+storage.2",
+      "description": "The multi-region reference creates no backup bucket; the Aurora Global Database keeps its own backups",
+      "if": {
+        "allOf": [
+          {
+            "required": [
+              "backup"
+            ],
+            "properties": {
+              "backup": {
+                "const": "create"
+              }
+            }
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/definitions/answer.regions.3"
+              },
+              {
+                "$ref": "#/definitions/answer.storage.rdbms"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.platform.rosa"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.ecs"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.ec2"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.aks"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.gke"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.unset"
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "backup.none.requires.platform.when.regions+storage",
+      "description": "The dual-region reference always creates the Elasticsearch snapshot bucket",
+      "if": {
+        "allOf": [
+          {
+            "required": [
+              "backup"
+            ],
+            "properties": {
+              "backup": {
+                "const": "none"
+              }
+            }
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/definitions/answer.regions.2"
+              },
+              {
+                "$ref": "#/definitions/answer.storage.search"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/answer.platform.ecs"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.ec2"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.aks"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.gke"
+          },
+          {
+            "$ref": "#/definitions/answer.platform.unset"
+          }
+        ]
+      }
+    },
+    {
       "$comment": "tls.http.requires.signIn.when.platform",
       "description": "On Amazon ECS, browser sign-in through OIDC doesn't complete over plain HTTP: the reference architecture needs an ACM certificate and a domain",
       "if": {
@@ -8800,6 +8945,344 @@
                     },
                     {
                       "$ref": "#/definitions/answer.platform.unset"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "answer.storage.rdbms": {
+      "anyOf": [
+        {
+          "required": [
+            "storage"
+          ],
+          "properties": {
+            "storage": {
+              "const": "rdbms"
+            }
+          }
+        },
+        {
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "storage"
+                ]
+              }
+            },
+            {
+              "anyOf": [
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.eks"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.3"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.rosa"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.3"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.ecs"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.1"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.ecs"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.2"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.ecs"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.3"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.ecs"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.unset"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.ec2"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.3"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.aks"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.3"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.gke"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.3"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.unset"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "answer.storage.search": {
+      "anyOf": [
+        {
+          "required": [
+            "storage"
+          ],
+          "properties": {
+            "storage": {
+              "const": "search"
+            }
+          }
+        },
+        {
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "storage"
+                ]
+              }
+            },
+            {
+              "anyOf": [
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.eks"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.1"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.eks"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.2"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.eks"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.unset"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.rosa"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.1"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.rosa"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.2"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.rosa"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.unset"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.ec2"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.1"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.ec2"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.2"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.ec2"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.unset"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.aks"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.1"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.aks"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.2"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.aks"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.unset"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.gke"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.1"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.gke"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.2"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.gke"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.unset"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.unset"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.1"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.unset"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.2"
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/answer.platform.unset"
+                    },
+                    {
+                      "$ref": "#/definitions/answer.regions.unset"
                     }
                   ]
                 }

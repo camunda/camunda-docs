@@ -143,6 +143,81 @@
  * @typedef {{ key?: string, values?: Record<string, string> }} LegacyKey
  */
 
+const pin = require("./release.pin.json");
+
+/**
+ * The requirements of the options of a question that the Kubernetes bundles
+ * of the pinned reference release refuse whatever the other answers are: a
+ * refusal of a target on that question alone (`download.refusalsOf`). The
+ * target is the platform, region count, and storage of its selector key, so
+ * the option needs one of the other platforms there. The reason is the
+ * manifest's, without its `answer on target:` prefix.
+ *
+ * @param {string} questionId
+ * @returns {Record<string, Requirement[]>} By option id.
+ */
+function bundleRequirements(questionId) {
+  const family = pin.families["kubernetes-production-bundles"];
+  /** @type {Map<string, { option: string, regions: string, storage: string[], reason: string, platforms: string[] }>} */
+  const refused = new Map();
+  for (const { key, target } of family.selector) {
+    if (!target) continue;
+    const [platform, regions, storage] = JSON.parse(key);
+    for (const { when, reasons } of family.targets[target].refusals) {
+      const keys = Object.keys(when);
+      if (keys.length !== 1 || keys[0] !== questionId) continue;
+      const option = String(when[questionId]);
+      const reason = reasons[0]
+        .replace(/^\S+=\S+ on \S+: /, "")
+        .replace(/\.$/, "");
+      const id = JSON.stringify([option, regions, storage, reason]);
+      const entry = refused.get(id) ?? {
+        option,
+        regions,
+        storage: [storage],
+        reason,
+        platforms: [],
+      };
+      entry.platforms.push(platform);
+      refused.set(id, entry);
+    }
+  }
+  // One requirement for the storages of a region count that the same
+  // platforms refuse for the same reason.
+  /** @type {Map<string, { option: string, regions: string, storage: string[], reason: string, platforms: string[] }>} */
+  const merged = new Map();
+  for (const entry of refused.values()) {
+    const id = JSON.stringify([
+      entry.option,
+      entry.regions,
+      entry.reason,
+      [...entry.platforms].sort(),
+    ]);
+    const known = merged.get(id);
+    if (known) known.storage.push(...entry.storage);
+    else merged.set(id, { ...entry, storage: [...entry.storage] });
+  }
+  /** @type {Record<string, Requirement[]>} */
+  const byOption = {};
+  for (const {
+    option,
+    regions,
+    storage,
+    reason,
+    platforms,
+  } of merged.values()) {
+    (byOption[option] ??= []).push({
+      when: { regions: [regions], storage },
+      needs: { platform: PLATFORMS.filter((p) => !platforms.includes(p)) },
+      reason,
+    });
+  }
+  return byOption;
+}
+
+/** The platform option ids. */
+const PLATFORMS = ["eks", "rosa", "ecs", "ec2", "aks", "gke"];
+
 /** Why a Kubernetes platform needs the Kubernetes preference. */
 const KUBERNETES_ONLY = "Only when your team prefers Kubernetes";
 
@@ -392,6 +467,9 @@ const concepts = {
     href: "/reference/supported-environments.md",
   },
 };
+
+/** The answers to the backup question that a target's bundles refuse. */
+const backupRequirements = bundleRequirements("backup");
 
 /** @type {Question[]} */
 const questions = [
@@ -1044,6 +1122,8 @@ const questions = [
       },
     ],
   },
+  // Where a reference creates no backup bucket, or always creates one, the
+  // other answer has no bundle: the pinned release says which.
   {
     id: "backup",
     step: "technical-options",
@@ -1058,11 +1138,13 @@ const questions = [
         description:
           "Camunda writes its backups to object storage and restores from there.",
         default: true,
+        requires: backupRequirements.create,
       },
       {
         id: "none",
         label: "No backup bucket",
         description: "You can't restore after losing data or a region.",
+        requires: backupRequirements.none,
       },
     ],
   },

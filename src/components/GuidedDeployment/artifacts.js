@@ -129,14 +129,20 @@ function rules() {
           reason: option.unavailable,
         });
       }
+      /** @type {Map<string, number>} */
+      const seen = new Map();
       for (const requirement of option.requires ?? []) {
+        const id = [
+          `${prefix}.requires.${conditionKeys(requirement.needs)}`,
+          ...(requirement.when
+            ? [`when.${conditionKeys(requirement.when)}`]
+            : []),
+        ].join(".");
+        // Requirements on the same questions are numbered from the second.
+        const count = (seen.get(id) ?? 0) + 1;
+        seen.set(id, count);
         list.push({
-          id: [
-            `${prefix}.requires.${conditionKeys(requirement.needs)}`,
-            ...(requirement.when
-              ? [`when.${conditionKeys(requirement.when)}`]
-              : []),
-          ].join("."),
+          id: count > 1 ? `${id}.${count}` : id,
           kind: "requires",
           question: question.id,
           option: option.id,

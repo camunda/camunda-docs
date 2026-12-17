@@ -88,8 +88,12 @@ describe("architecture diagram", () => {
   });
 
   it("draws the backup bucket only when the reader keeps it", () => {
-    expect(architectureDiagram({})).toMatch(/backup_a/);
-    expect(architectureDiagram({ backup: "none" })).not.toMatch(/backup/);
+    const ecs = { operations: "containers" };
+    expect(architectureDiagram(ecs)).toMatch(/backup_a/);
+    expect(architectureDiagram({ ...ecs, backup: "none" })).not.toMatch(
+      /backup/
+    );
+    expect(architectureDiagram({})).not.toMatch(/backup/);
   });
 
   it("never leaves a subgraph unbalanced", () => {
