@@ -111,7 +111,7 @@ OAuth 2.0 client credentials token requests read the standard variables only.
 | :------------------------------------------------------------------------------- | :--------------- |
 | LLM calls to Anthropic, OpenAI, OpenAI-compatible endpoints, and Azure OpenAI    | HTTP             |
 | LLM calls to AWS Bedrock                                                         | HTTP or HTTPS    |
-| LLM calls to Google Vertex AI (8.9.8+)                                           | HTTP             |
+| LLM calls to Google Vertex AI (Connectors 8.9.8+)                                | HTTP             |
 | Azure OpenAI Microsoft Entra ID token requests with client secret authentication | HTTP             |
 | Google Vertex AI service account token requests                                  | HTTP             |
 

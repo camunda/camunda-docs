@@ -67,9 +67,9 @@ As an alternative to using JVM properties, the proxy settings can also be set wi
 
 The proxy is used only if you set both the host and the port variable. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to both HTTP and HTTPS target URLs:
 
-| Variable                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| :------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECTOR_HTTP_NON_PROXY_HOSTS` | <p> _(optional)_ A list of hosts to connect to directly, bypassing the proxy.</p><p><ul><li>Specify as a list of patterns, separated by <code>\|</code>.</li><li>Patterns can start or end with a `*` for wildcards.</li><li>Patterns are matched ignoring case (8.10.12+).</li><li>Any host matching one of these patterns uses a direct connection instead of a proxy.</li></ul>Connectors will also use the exception list provided by the `http.nonProxyHosts` JVM property if existing.</p> |
+| Variable                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| :------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CONNECTOR_HTTP_NON_PROXY_HOSTS` | <p> _(optional)_ A list of hosts to connect to directly, bypassing the proxy.</p><p><ul><li>Specify as a list of patterns, separated by <code>\|</code>.</li><li>Patterns can start or end with a `*` for wildcards.</li><li>Patterns are matched ignoring case (Connectors 8.10.12+).</li><li>Any host matching one of these patterns uses a direct connection instead of a proxy.</li></ul>Connectors will also use the exception list provided by the `http.nonProxyHosts` JVM property if existing.</p> |
 
 ### Plain proxy variables
 
@@ -96,7 +96,7 @@ The [REST connector](/components/connectors/protocol/rest.md) and the core SDK H
 
 ## Connections that use the proxy settings
 
-The AI Agent, MCP Client, A2A Client, and Vector database connectors route the connections in this section through the connector proxy settings. These connectors read the [plain proxy variables](#plain-proxy-variables) first and fall back to the standard variables. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all connections. For LLM calls to Anthropic, OpenAI, and Mistral AI, this requires 8.10.12+.
+The AI Agent, MCP Client, A2A Client, and Vector database connectors route the connections in this section through the connector proxy settings. These connectors read the [plain proxy variables](#plain-proxy-variables) first and fall back to the standard variables. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all connections. For LLM calls to Anthropic, OpenAI, and Mistral AI, this requires Connectors 8.10.12+.
 
 The **Proxy connection** column shows how a connection reaches the proxy:
 
@@ -112,7 +112,7 @@ OAuth 2.0 client credentials token requests read the standard variables only.
 | LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI                                                       | HTTP             |
 | LLM calls to AWS Bedrock Converse                                                                                   | HTTP or HTTPS    |
 | Microsoft Entra ID token requests for the Microsoft Foundry (Azure) backends with client credentials authentication | HTTP             |
-| Google service account token requests for Google Gemini with service account credentials (8.10.12+)                 | HTTP             |
+| Google service account token requests for Google Gemini with service account credentials (Connectors 8.10.12+)      | HTTP             |
 | OAuth 2.0 client credentials token requests for custom or compatible endpoints (standard variables only)            | HTTP or HTTPS    |
 | AWS AgentCore memory storage                                                                                        | HTTP or HTTPS    |
 
@@ -128,28 +128,28 @@ OAuth 2.0 client credentials token requests read the standard variables only.
 | Connection                                                                                                  | Proxy connection |
 | :---------------------------------------------------------------------------------------------------------- | :--------------- |
 | HTTP requests, such as retrieving the agent card and sending messages with the JSON-RPC and REST transports | HTTP             |
-| gRPC connections (8.10.12+)                                                                                 | HTTP             |
+| gRPC connections (Connectors 8.10.12+)                                                                      | HTTP             |
 
 ### Vector database connector
 
 For embedding models:
 
-| Embedding model                                                                                  | Proxy connection |
-| :----------------------------------------------------------------------------------------------- | :--------------- |
-| Amazon Bedrock                                                                                   | HTTP or HTTPS    |
-| OpenAI                                                                                           | HTTP             |
-| Azure OpenAI                                                                                     | HTTP             |
-| Azure OpenAI Microsoft Entra ID token requests with client credentials authentication (8.10.12+) | HTTP             |
-| Google Vertex AI service account token requests (8.10.12+)                                       | HTTP             |
+| Embedding model                                                                                             | Proxy connection |
+| :---------------------------------------------------------------------------------------------------------- | :--------------- |
+| Amazon Bedrock                                                                                              | HTTP or HTTPS    |
+| OpenAI                                                                                                      | HTTP             |
+| Azure OpenAI                                                                                                | HTTP             |
+| Azure OpenAI Microsoft Entra ID token requests with client credentials authentication (Connectors 8.10.12+) | HTTP             |
+| Google Vertex AI service account token requests (Connectors 8.10.12+)                                       | HTTP             |
 
 For vector stores:
 
-| Vector store                                                                                        | Proxy connection |
-| :-------------------------------------------------------------------------------------------------- | :--------------- |
-| Amazon Managed OpenSearch                                                                           | HTTP or HTTPS    |
-| Elasticsearch                                                                                       | HTTP or HTTPS    |
-| OpenSearch                                                                                          | HTTP or HTTPS    |
-| Azure AI Search Microsoft Entra ID token requests with client credentials authentication (8.10.12+) | HTTP             |
+| Vector store                                                                                                   | Proxy connection |
+| :------------------------------------------------------------------------------------------------------------- | :--------------- |
+| Amazon Managed OpenSearch                                                                                      | HTTP or HTTPS    |
+| Elasticsearch                                                                                                  | HTTP or HTTPS    |
+| OpenSearch                                                                                                     | HTTP or HTTPS    |
+| Azure AI Search Microsoft Entra ID token requests with client credentials authentication (Connectors 8.10.12+) | HTTP             |
 
 ## How proxy configuration works
 
