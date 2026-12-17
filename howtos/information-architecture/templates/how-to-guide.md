@@ -13,6 +13,7 @@ Assume basic knowledge. Do not teach concepts and do not list every option.
 Be opinionated: give the recommended path. Put alternatives in a separate how-to.
 File location: docs/<area>/<feature>/<verb>-<object>.md (how-tos sit in the feature folder and are grouped as "How-tos" in the sidebar).
 Also use this template for the optional Get started page: docs/<area>/<feature>/get-started-with-<feature>.md
+  Keep "Get started with <feature>" as the title and id, and set sidebar_label to "Get started".
 Delete every "TEMPLATE:" comment before committing.
 -->
 

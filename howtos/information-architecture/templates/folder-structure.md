@@ -10,7 +10,7 @@
 - **How-tos are not a folder.** How-to pages sit in the feature folder and are grouped as "How-tos" in the sidebar.
 - **Reference is a folder** for reference pages. There is no reference page template.
 - **Optional Get started page** at the root of the feature folder. Write it with the how-to guide template.
-- Omit a folder if it would be empty. Do not create folders with a single page unless more are planned.
+- Omit a folder if it would be empty. Do not create folders with a single page unless more are planned. The About folder is never a single-page folder: its landing page introduces the feature, and concept pages are added as the feature needs them.
 - **One page, one type**, named by the title pattern for its content type in the framework proposal ([#568](https://github.com/camunda/documentation-team/issues/568)).
 - **Co-located assets**: images and diagrams live in `img/` beside the pages that use them (see the [repo instructions](../../../.github/instructions/repo.instructions.md)). See [Components and assets](#components-and-assets).
 - **Kebab-case file names** that match the page title. See [Page naming](#page-naming).
@@ -21,7 +21,8 @@ These rules keep the page title, the `id`, and the URL in sync ([#486](https://g
 
 - **File name, `id`, and last URL segment are identical**, in kebab-case, and derived from the full page title. For example, the title "Install Modeler" gives `install-modeler.md`, `id: install-modeler`, and a URL ending in `/install-modeler`.
 - **Always set `id` in front matter**, equal to the file name. If a file is renamed later, the `id` keeps the URL stable.
-- **`title` is the full, descriptive page title.** Use `sidebar_label` only when the title is too long for the sidebar. The short label never drives the URL.
+- **`title` is the full, descriptive page title.** Use `sidebar_label` only when the title is too long for the sidebar. The short label never drives the URL, and it must still follow the title pattern for its content type. For example, a how-to keeps its leading action verb: shorten "Deploy Camunda 8 to Amazon EKS" to "Deploy to Amazon EKS", not "EKS deployment".
+- **Get started page**: keep `get-started-with-<feature>` as the file name, `id`, and title, because the full name helps search and gives AI agents context. Set `sidebar_label: Get started` so the sidebar stays short.
 - **No numeric prefixes** (such as `01-`) in file names or ids. The sidebar defines the order.
 - **Use `slug` only for exceptions**, such as preserving a legacy URL.
 - **Enforcement**: this convention is documented here and in the agent instructions ([#571](https://github.com/camunda/documentation-team/issues/571)) so agents follow it. A lint check may be added later.
@@ -61,15 +62,15 @@ docs/<area>/<feature>/
 
 ## Page inventory (minimum viable feature docs)
 
-| Page                       | Type         | Template     | Required?                                         | Notes                                       |
-| -------------------------- | ------------ | ------------ | ------------------------------------------------- | ------------------------------------------- |
-| `<feature>.md`             | Landing page | landing-page | Yes                                               | Entry point and sidebar category link       |
-| `about/about-<feature>.md` | Landing page | landing-page | Yes, if the feature has concept pages             | Landing page of the About folder            |
-| `about/<concept-name>.md`  | Concept      | concept      | At least one                                      | Shared definition. Link from everywhere     |
-| `about/<concept-group>/*`  | Concept      | concept      | Optional                                          | Subfolder for a concept with sub-concepts   |
-| `get-started-with-*.md`    | How-to       | how-to-guide | Optional                                          | Skip if the feature is trivial              |
-| `<verb>-<object>.md`       | How-to       | how-to-guide | Yes                                               | At least one per primary user goal          |
-| `reference/<name>.md`      | Reference    | None         | If the feature has options, limits, or properties | Follows the reference rules in the proposal |
+| Page                       | Type         | Template     | Required?                                         | Notes                                                    |
+| -------------------------- | ------------ | ------------ | ------------------------------------------------- | -------------------------------------------------------- |
+| `<feature>.md`             | Landing page | landing-page | Yes                                               | Entry point and sidebar category link                    |
+| `about/about-<feature>.md` | Landing page | landing-page | Yes                                               | Introduces the feature. Landing page of the About folder |
+| `about/<concept-name>.md`  | Concept      | concept      | If the feature has concepts to explain            | Shared definition. Link from everywhere                  |
+| `about/<concept-group>/*`  | Concept      | concept      | Optional                                          | Subfolder for a concept with sub-concepts                |
+| `get-started-with-*.md`    | How-to       | how-to-guide | Optional                                          | Skip if trivial. Sidebar label: "Get started"            |
+| `<verb>-<object>.md`       | How-to       | how-to-guide | Yes                                               | At least one per primary user goal                       |
+| `reference/<name>.md`      | Reference    | None         | If the feature has options, limits, or properties | Follows the reference rules in the proposal              |
 
 ## Sidebar mapping
 

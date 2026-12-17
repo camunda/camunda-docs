@@ -34,7 +34,7 @@ import PageDescription from '@site/src/components/PageDescription';
 
 <!-- TEMPLATE: Optional. How this concept differs from adjacent ones the reader may confuse it with. -->
 
-## Next steps
+## Learn more
 
 <!-- TEMPLATE: 2–4 links, most likely first. Say why to follow each. -->
 
@@ -47,5 +47,5 @@ TEMPLATE checklist
 - [ ] Explains what and why, not how-to steps.
 - [ ] No tables of properties or options (move to reference).
 - [ ] Title is a noun phrase.
-- [ ] Ends with Next steps linking to a how-to and a reference.
+- [ ] Ends with Learn more linking to a how-to and a reference.
 -->
