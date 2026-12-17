@@ -581,6 +581,19 @@ describe("guideOnly()", () => {
     }
   });
 
+  test("leaves the multi-region Amazon EC2 rows of the selector to the manifest", () => {
+    // The engine never reaches them, but the download tables list them.
+    for (const regions of ["2", "3"]) {
+      expect([
+        regions,
+        download.guideOnly({ platform: "ec2", regions }),
+      ]).toEqual([regions, undefined]);
+    }
+    expect(download.guideOnly({ platform: "ec2", regions: "1" })).toMatchObject(
+      { label: "Amazon EC2" }
+    );
+  });
+
   test("names references of the graph whose first guide it links", () => {
     for (const { when, reference } of download.GUIDE_ONLY) {
       const found = graph.references.find(

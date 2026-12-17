@@ -101,7 +101,10 @@ function familyFor(platform) {
  * @type {{ when: Record<string, string[]>, reference: string }[]}
  */
 const GUIDE_ONLY = [
-  { when: { platform: ["ec2"] }, reference: "aws-ec2-single-region" },
+  {
+    when: { platform: ["ec2"], regions: ["1"] },
+    reference: "aws-ec2-single-region",
+  },
   {
     when: { platform: ["ecs"], regions: ["2"] },
     reference: "aws-ecs-dual-region",
