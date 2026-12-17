@@ -257,7 +257,7 @@ The following table lists the alerts and their default settings. The values key 
 | `CamundaPartitionUnhealthy`   | `partitionHealth`  | `zeebe_health`                           | The value is below `1`: the partition is unhealthy (`0`) or dead (`-1`). A recovering partition (`2`) doesn't alert. | `5m`          | `critical`       | Yes                |
 | `CamundaExporterNotExporting` | `exporterState`    | `zeebe_exporter_state`                   | The value isn't `0`, that is, an exporter isn't in the exporting state.                                              | `15m`         | `warning`        | Yes                |
 | `CamundaExporterLagHigh`      | `exporterLag`      | `zeebe_exporting_latency_seconds_bucket` | The P99 exporting latency of a partition is above `thresholdSeconds` (default `5`).                                  | `10m`         | `warning`        | Yes                |
-| `CamundaPendingIncidents`     | `pendingIncidents` | `zeebe_pending_incidents_total`          | The sum of pending incidents is above `threshold` (default `0`).                                                     | `30m`         | `warning`        | No                 |
+| `CamundaPendingIncidents`     | `pendingIncidents` | `zeebe_pending_incidents`                | The sum of pending incidents is above `threshold` (default `0`).                                                     | `30m`         | `warning`        | No                 |
 
 `CamundaPendingIncidents` is off by default, because incidents are an application-level signal and are normal in many workloads. The default buckets of the exporting latency histogram end at 10 seconds, and a quantile never exceeds the highest finite bucket. A `thresholdSeconds` of `10` or more can't fire unless you configure larger buckets.
 
@@ -314,7 +314,7 @@ The following metrics are related to process processing:
 | `zeebe_element_instance_events_total`      | The number of occurred process element instance events. The `action` label separates the number of activated, completed, and terminated elements. The `type` label separates different BPMN element types.                         |
 | `zeebe_job_events_total`                   | The number of job events. The `action` label separates the number of created, activated, timed out, completed, failed, and canceled jobs.                                                                                          |
 | `zeebe_incident_events_total`              | The number of incident events. The `action` label separates the number of created and resolved incident events.                                                                                                                    |
-| `zeebe_pending_incidents_total`            | The number of currently pending incidents, that is, not resolved.                                                                                                                                                                  |
+| `zeebe_pending_incidents`                  | The number of currently pending incidents, that is, not resolved.                                                                                                                                                                  |
 | `zeebe_process_definitions_draining_count` | The number of process definitions currently draining, that is, deleted but retained until their running process instances finish. Metric type: gauge, reported on the partition leader.<br/>Labels: `physicalTenant`, `partition`. |
 
 ### Baseline metrics
@@ -382,7 +382,7 @@ Monitor backpressure and processing latency of the commands using the following 
 
 The health of partitions in a broker can be monitored using the metric `zeebe_health`.
 
-The Helm chart can alert on `zeebe_health`, exporter state, exporting latency, and `zeebe_pending_incidents_total`. See [alerting rules with the Helm chart](#alerting-rules-with-the-helm-chart-experimental).
+The Helm chart can alert on `zeebe_health`, exporter state, exporting latency, and `zeebe_pending_incidents`. See [alerting rules with the Helm chart](#alerting-rules-with-the-helm-chart-experimental).
 
 ### Schema initialization metrics
 
