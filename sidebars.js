@@ -1818,6 +1818,7 @@ module.exports = {
   ],
   Reference: [
     "reference/overview",
+    "reference/use-the-camunda-docs",
     {
       type: "category",
       label: "Release information",
