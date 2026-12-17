@@ -20,17 +20,9 @@ In this context:
 
 For a deeper conceptual comparison, see [understanding primary vs secondary storage](/self-managed/concepts/secondary-storage/index.md#about-secondary-storage).
 
-```mermaid
-graph LR
-    exporter["RDBMS Exporter"]
-    api["Orchestration Cluster API"]
-    rdbms["RDBMS\n(secondary storage)"]
-    exporter -->|"Write"| rdbms
-    api -->|"Query"| rdbms
-    style exporter fill:#e4eef8,stroke:#2272c9,color:#14082c
-    style api fill:#e4eef8,stroke:#2272c9,color:#14082c
-    style rdbms fill:#fde8da,stroke:#fc5d0d,color:#14082c
-```
+<!-- Editable source: ./img/rdbms-secondary-storage.excalidraw -->
+
+![Inside the Orchestration Cluster, the RDBMS exporter writes to the RDBMS used as secondary storage, and the Orchestration Cluster API queries it.](./img/rdbms-secondary-storage.svg)
 
 <DocCardList />
 

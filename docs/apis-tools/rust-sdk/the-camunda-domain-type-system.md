@@ -2,7 +2,7 @@
 id: the-camunda-domain-type-system
 title: "The Camunda Domain Type System"
 sidebar_label: "The Camunda Domain Type System"
-sidebar_position: 14
+sidebar_position: 15
 mdx:
   format: md
 ---
