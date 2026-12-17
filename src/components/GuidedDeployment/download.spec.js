@@ -546,6 +546,55 @@ describe("offerOf()", () => {
   });
 });
 
+describe("guideOnly()", () => {
+  const values = (/** @type {import("./engine").Choices} */ choices) =>
+    engine.resolve(engine.withImplied(choices)).values;
+
+  test("links the guide of Amazon EC2 and Amazon ECS dual-region instead of a bundle", () => {
+    expect(download.guideOnly(values({ platform: "ec2" }))).toEqual({
+      label: "Amazon EC2",
+      href: "/self-managed/deployment/manual/cloud-providers/amazon/aws-ec2.md",
+    });
+    expect(
+      download.guideOnly(values({ platform: "ecs", regions: "2" }))
+    ).toEqual({
+      label: "Amazon ECS: dual-region",
+      href: "/self-managed/deployment/containers/cloud-providers/amazon/aws-ecs-dual-region.md",
+    });
+  });
+
+  test("leaves every other architecture to the manifest", () => {
+    for (const choices of [
+      {},
+      { platform: "ecs" },
+      { platform: "ecs", regions: "1" },
+      { platform: "eks", regions: "2" },
+      { platform: "rosa", regions: "2" },
+      { platform: "eks", regions: "3" },
+      { provider: "azure", platform: "aks" },
+      { provider: "gcp", platform: "gke" },
+    ]) {
+      expect([choices, download.guideOnly(values(choices))]).toEqual([
+        choices,
+        undefined,
+      ]);
+    }
+  });
+
+  test("names references of the graph whose first guide it links", () => {
+    for (const { when, reference } of download.GUIDE_ONLY) {
+      const found = graph.references.find(
+        (/** @type {{ id: string }} */ r) => r.id === reference
+      );
+      expect([reference, found?.platform]).toEqual([
+        reference,
+        when.platform[0],
+      ]);
+      expect(found?.docs.length).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe("the mapping of graph answers", () => {
   test("Kubernetes reads the graph answers as they are", async () => {
     const { manifest } = await fixture();

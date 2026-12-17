@@ -1144,13 +1144,19 @@ function downloadsMarkdown(pin) {
         coverage(kubernetes, entry.target),
       ];
     }
+    const [platform, regions] = JSON.parse(entry.key);
+    const guide = download.guideOnly({ platform, regions });
     return [
       ...labels,
-      `No bundle: ${(entry.refused ?? []).join(" ")}`,
+      guide
+        ? `No bundle yet: follow the guide, [${guide.label}](${guide.href}).`
+        : `No bundle: ${(entry.refused ?? []).join(" ")}`,
       "-",
       "-",
     ];
   });
+  const ecsDual = download.guideOnly({ platform: "ecs", regions: "2" });
+  if (!ecsDual) throw new Error("Amazon ECS dual-region has no guide");
   const ecsTargets = Object.keys(ecs.targets).map((id) => {
     const target = ecs.targets[id];
     return [
@@ -1185,6 +1191,8 @@ function downloadsMarkdown(pin) {
       ],
       ecsTargets
     ),
+    "",
+    `Amazon ECS dual-region has no bundle yet: follow the guide, [${ecsDual.label}](${ecsDual.href}).`,
     "",
     "Kubernetes bundles hold the reference Terraform and procedure, the merged Helm values of each release, and the component configuration (`extraConfiguration`). A choice set that the table counts as unsupported gets the reasons instead of a download.",
     "",

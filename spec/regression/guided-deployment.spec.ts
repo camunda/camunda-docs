@@ -692,16 +692,63 @@ test("a choice set without a bundle gets the reasons and no download", async ({
   await expect(section.locator('[data-guided-action="download"]')).toHaveCount(
     0
   );
+});
+
+test("Amazon EC2 and Amazon ECS dual-region link their guide instead of a download", async ({
+  page,
+}) => {
+  const section = page.locator("[data-guided-download]");
+  for (const [path, label, href] of [
+    [
+      "your-architecture/?operations=vms&provider=aws&platform=ec2",
+      "Amazon EC2",
+      /\/self-managed\/deployment\/manual\/cloud-providers\/amazon\/aws-ec2\/$/,
+    ],
+    [
+      "your-architecture/?operations=containers&provider=aws&platform=ecs&regions=2",
+      "Amazon ECS: dual-region",
+      /\/self-managed\/deployment\/containers\/cloud-providers\/amazon\/aws-ecs-dual-region\/$/,
+    ],
+  ] as const) {
+    await start(page, path);
+    const guide = section.locator('[data-guided-download-state="guide"]');
+    await expect(guide).toContainText(
+      "There is no download for this architecture yet. Follow its guide:"
+    );
+    await expect(guide.getByRole("link", { name: label })).toHaveAttribute(
+      "href",
+      href
+    );
+    await expect(section.locator("[data-guided-download-reasons]")).toHaveCount(
+      0
+    );
+    await expect(
+      section.locator('[data-guided-action="download"]')
+    ).toHaveCount(0);
+  }
+});
+
+test("Microsoft Azure and Google Cloud need standard availability", async ({
+  page,
+}) => {
+  for (const availability of ["critical", "continuous"]) {
+    await start(page, `platform/?availability=${availability}`);
+    for (const id of ["azure", "gcp"]) {
+      await expect(page.locator(`#guided-provider-${id}`)).toBeDisabled();
+    }
+    await expect(page.locator("#guided-platform-aks")).toBeDisabled();
+    await expect(page.locator("#guided-platform-gke")).toBeDisabled();
+  }
+  await start(page, "platform/?availability=standard");
+  await expect(page.locator("#guided-provider-azure")).toBeEnabled();
+  await expect(page.locator("#guided-provider-gcp")).toBeEnabled();
+  // A link with a contradictory combination lands on Amazon EKS.
   await start(
     page,
-    "your-architecture/?operations=vms&provider=aws&platform=ec2"
+    "platform/?availability=critical&provider=azure&platform=aks"
   );
-  await expect(section.locator("[data-guided-download-reasons]")).toContainText(
-    "Amazon EC2 is not Kubernetes"
-  );
-  await expect(section.locator('[data-guided-action="download"]')).toHaveCount(
-    0
-  );
+  await expect(page.locator("#guided-provider-aws")).toBeChecked();
+  await expect(page.locator("#guided-platform-eks")).toBeChecked();
 });
 
 test("the result contract for AI agents offers a download only where the page does", async ({
@@ -720,13 +767,13 @@ test("the result contract for AI agents offers a download only where the page do
     /^\| `eks` +\| `1` +\| `search` +\| `eks-single-region` /m
   );
   expect(downloads).toMatch(
-    /^\| `ec2` +\| `1` +\| `search` +\| None +\| aws-ec2-single-region: Amazon EC2 is not Kubernetes\./m
+    /^\| `ec2` +\| `1` +\| `search` +\| None +\| No download for this architecture yet: follow the guide, \[Amazon EC2\]\(/m
   );
   expect(downloads).toMatch(
     /^\| `ecs` +\| `1` +\| Any +\| `ecs-single-region` /m
   );
   expect(downloads).toMatch(
-    /^\| `ecs` +\| `2` +\| Any +\| None +\| Two or more regions are a runbook/m
+    /^\| `ecs` +\| `2` +\| Any +\| None +\| No download for this architecture yet: follow the guide, \[Amazon ECS: dual-region\]\(/m
   );
   expect(downloads).toMatch(
     /^- `eks-single-region` refuses `signIn` is `builtin`: management-plane-needs-oidc: /m

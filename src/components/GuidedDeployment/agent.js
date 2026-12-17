@@ -662,10 +662,25 @@ const regionsOnly = (r) =>
   Object.keys(r.answers).length === 1 && "regions" in r.answers;
 
 /**
+ * The text of a row without a download because its architecture has a guide
+ * and no bundle yet (`download.guideOnly`), or `undefined`.
+ *
+ * @param {string} platform
+ * @param {string} regions
+ */
+function guideText(platform, regions) {
+  const guide = download.guideOnly({ platform, regions });
+  return guide
+    ? `No download for this architecture yet: follow the guide, [${guide.label}](${guide.href}).`
+    : undefined;
+}
+
+/**
  * The rows of the download table: the bundle of each platform, region count,
  * and secondary storage of the pin's selector, or the reasons there is none.
  * Amazon ECS has one bundle family whatever the storage, and a row for each
- * region count.
+ * region count. An architecture with a guide and no bundle yet links the
+ * guide instead of the reasons.
  */
 function downloadRows() {
   const kubernetes = pin.families[download.KUBERNETES];
@@ -682,6 +697,8 @@ function downloadRows() {
     ...artifacts.downloadSelector(pin).map((entry) => {
       const [platform, regions, storage] = JSON.parse(entry.key);
       const answers = [`\`${platform}\``, `\`${regions}\``, `\`${storage}\``];
+      const guide = guideText(platform, regions);
+      if (guide) return [...answers, "None", guide, "-"];
       return entry.target
         ? [...answers, ...bundle(kubernetes, entry.target)]
         : [...answers, "None", (entry.refused ?? []).join(" "), "-"];
@@ -692,6 +709,8 @@ function downloadRows() {
           (r) => regionsOnly(r) && r.answers.regions === o.id
         );
         const answers = ["`ecs`", `\`${o.id}\``, "Any"];
+        const guide = guideText("ecs", o.id);
+        if (guide) return [...answers, "None", guide, "-"];
         return refusal
           ? [...answers, "None", refusal.reasons.join(" "), "-"]
           : [...answers, ...bundle(ecs, id)];
@@ -723,7 +742,7 @@ function downloadsParts() {
   return [
     `A bundle is the deployment of the architecture as files: a zip that the reference release of [camunda-deployment-references](${manifestLib.REPOSITORY_URL}) builds, attests, and publishes as a release asset. The docs host no bundle and assemble none. ${DOWNLOAD_SECTION} on the Your architecture page links the zip of the user's choices among the assets of the pinned release, with its SHA-256 and the commands that check its provenance. Don't write a bundle or describe its files yourself, and never link a branch, \`/releases/latest\`, or another release than the one that the section names.`,
     [
-      "- When the row says **None**, or the platform has no row, there is no download. Say so, with the reasons of the row, and don't offer one.",
+      "- When the row says **None**, or the platform has no row, there is no download. Say so, with the reasons of the row, and don't offer one. When the row links a guide instead of reasons, the architecture has no download yet: send the user to that guide.",
       "- When the row names a bundle, and the list of refusals after the table has a line for that bundle whose condition holds, there is no download either. Say so, with the reasons of every such line, and don't offer one.",
       `- Otherwise, give the name of the bundle and the support status of its bundles, and send the user to ${DOWNLOAD_SECTION} on the page that the link opens. The section looks the choices up in the docs manifest of the release again, and gives the exact download URL of the zip and its SHA-256. Tell the user to check the SHA-256 and the attestation, as the section says, before they deploy. If the section lists reasons instead, the page is right.`,
       pin.release

@@ -312,9 +312,11 @@ function Regenerate({
 export function BundleDownload({
   platformUrl,
   architectureUrl,
+  docUrl,
 }: {
   platformUrl: string;
   architectureUrl: string;
+  docUrl: (href: string) => string;
 }) {
   const url = useBaseUrl(`/${download.RELEASE_PATH}/${pin.name}/manifest.json`);
   const state = useManifest(url);
@@ -334,9 +336,18 @@ export function BundleDownload({
     ? manifest.families[entry.family].targets[entry.target]
     : undefined;
   const family = entry ? manifest.families[entry.family] : undefined;
+  // An architecture with a guide and no bundle yet: no lookup, no refusal.
+  const guide = loaded ? download.guideOnly(values) : undefined;
 
   let body: React.ReactNode;
-  if (!loaded || state.status === "loading") {
+  if (guide) {
+    body = (
+      <p data-guided-download-state="guide">
+        There is no download for this architecture yet. Follow its guide:{" "}
+        <Link to={docUrl(guide.href)}>{guide.label}</Link>.
+      </p>
+    );
+  } else if (!loaded || state.status === "loading") {
     body = (
       <p role="status" data-guided-download-state="loading">
         Checking the reference release…

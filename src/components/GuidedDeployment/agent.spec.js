@@ -497,6 +497,13 @@ function derive(reader, values) {
  * @param {Record<string, string>} values
  */
 function expectedDownload(values) {
+  // An architecture with a guide and no bundle yet links the guide.
+  const guide = download.guideOnly(values);
+  if (guide) {
+    return {
+      none: `No download for this architecture yet: follow the guide, [${guide.label}](${guide.href}).`,
+    };
+  }
   const familyId = download.familyFor(values.platform);
   const family = pin.families[familyId];
   const key =
@@ -735,10 +742,19 @@ describe("the Markdown interview", () => {
     }
     expect(reader.downloads.rows.some((r) => r.bundle)).toBe(true);
     expect(reader.downloads.rows.some((r) => !r.bundle)).toBe(true);
-    // Amazon ECS bundles are for one region.
+    // Amazon ECS bundles are for one region; dual-region and Amazon EC2
+    // link their guide.
     expect(reader.downloads.of({ platform: "ecs", regions: "2" })).toEqual({
-      none: expect.stringContaining("Two or more regions are a runbook"),
+      none: "No download for this architecture yet: follow the guide, [Amazon ECS: dual-region](/self-managed/deployment/containers/cloud-providers/amazon/aws-ecs-dual-region.md).",
     });
+    expect(
+      reader.downloads.of({ platform: "ec2", regions: "1", storage: "search" })
+    ).toEqual({
+      none: "No download for this architecture yet: follow the guide, [Amazon EC2](/self-managed/deployment/manual/cloud-providers/amazon/aws-ec2.md).",
+    });
+    expect(reader.result).toContain(
+      "When the row links a guide instead of reasons, the architecture has no download yet: send the user to that guide."
+    );
     expect(
       reader.downloads.of({
         platform: "eks",

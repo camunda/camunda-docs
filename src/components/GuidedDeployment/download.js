@@ -92,6 +92,42 @@ function familyFor(platform) {
 }
 
 /**
+ * The architectures that have a reference guide and no bundle yet: Amazon
+ * EC2 and Amazon ECS dual-region. Their bundle families come later; until
+ * then, Your architecture links the guide of the reference instead of
+ * looking up a bundle, whose refusal would only say why the release has
+ * none. This is a docs exception, not a bundle.
+ *
+ * @type {{ when: Record<string, string[]>, reference: string }[]}
+ */
+const GUIDE_ONLY = [
+  { when: { platform: ["ec2"] }, reference: "aws-ec2-single-region" },
+  {
+    when: { platform: ["ecs"], regions: ["2"] },
+    reference: "aws-ecs-dual-region",
+  },
+];
+
+/**
+ * The guide to follow for answers that have no download yet (`GUIDE_ONLY`),
+ * or `undefined` when the manifest decides.
+ *
+ * @param {Record<string, string>} values
+ * @returns {{ label: string, href: string } | undefined}
+ */
+function guideOnly(values) {
+  const exception = GUIDE_ONLY.find(({ when }) =>
+    Object.entries(when).every(([key, allowed]) =>
+      allowed.includes(values[key])
+    )
+  );
+  if (!exception) return undefined;
+  const reference = graph.references.find((r) => r.id === exception.reference);
+  if (!reference) throw new Error(`no reference ${exception.reference}`);
+  return reference.docs[0];
+}
+
+/**
  * The ECS contract choices that a question of the graph answers, and the
  * contract value of each option. The contract names the same decisions
  * differently; this table only renames, in both directions. Its other
@@ -625,6 +661,8 @@ module.exports = {
   PIN_SCHEMA,
   RELEASE_PATH,
   familyFor,
+  GUIDE_ONLY,
+  guideOnly,
   ECS_CHOICES,
   request,
   ecsAnswers,

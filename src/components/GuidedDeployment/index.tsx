@@ -1272,10 +1272,12 @@ export function YourArchitecture(_: { children?: React.ReactNode }) {
  */
 export function Downloads(_: { children?: React.ReactNode }) {
   const { base } = useGuidedLocation();
+  const docUrl = useDocUrl();
   return (
     <BundleDownload
       platformUrl={pageUrl(base, "platform")}
       architectureUrl={pageUrl(base, "your-architecture")}
+      docUrl={docUrl}
     />
   );
 }

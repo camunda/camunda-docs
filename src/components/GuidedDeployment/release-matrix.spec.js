@@ -313,8 +313,10 @@ maybe("the docs manifest of the pinned reference release", () => {
   // Skipped until the follow-up in camunda-deployment-references adds the
   // missing bundles and a release with them is pinned (Marcel's decision):
   // signIn=builtin with managementPlane=none on single-region Kubernetes
-  // (EKS, AKS, GKE, ROSA), connect=no on EKS and ROSA dual-region and EKS
-  // three regions, Amazon EC2, and Amazon ECS dual-region.
+  // (EKS, AKS, GKE, ROSA), and connect=no on EKS and ROSA dual-region and
+  // EKS three regions. Amazon EC2 and Amazon ECS dual-region are expected
+  // exceptions: they link their guide (`download.guideOnly`) until their
+  // bundle families exist.
   test.skip("gives every path that keeps the defaults a bundle", () => {
     const paths = [
       {},
@@ -327,6 +329,8 @@ maybe("the docs manifest of the pinned reference release", () => {
     ];
     /** @type {string[]} */
     const refused = [];
+    /** @type {string[]} */
+    const guides = [];
     let checked = 0;
     for (const path of paths) {
       const base = engine.withImplied(path);
@@ -337,11 +341,15 @@ maybe("the docs manifest of the pinned reference release", () => {
       for (const regions of [undefined, ...offered]) {
         const choices = regions ? { ...base, regions } : base;
         const { values } = engine.resolve(choices);
+        checked += 1;
+        if (download.guideOnly(values)) {
+          guides.push(`${values.platform} ${values.regions}`);
+          continue;
+        }
         const got = download.resolveRequest(
           manifest,
           download.request(manifest, values)
         );
-        checked += 1;
         if ("refused" in got) {
           refused.push(`${JSON.stringify(choices)}: ${got.refused.join(" ")}`);
         }
@@ -349,6 +357,7 @@ maybe("the docs manifest of the pinned reference release", () => {
     }
     expect(checked).toBeGreaterThan(paths.length);
     expect(refused).toEqual([]);
+    expect([...new Set(guides)].sort()).toEqual(["ec2 1", "ecs 2"]);
   });
 
   test("gives the golden choice sets the bundle and zip sha256 of the reference generators", () => {
