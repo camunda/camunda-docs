@@ -1,7 +1,7 @@
 ---
 id: getting-started
-title: "c8ctl CLI"
-description: "Use the c8ctl CLI to inspect your Camunda 8 clusters, deploy resources, and manage process automation from the terminal."
+title: "Camunda 8 CLI"
+description: "Use the Camunda 8 CLI (c8ctl) to inspect your Camunda 8 clusters, deploy resources, and manage process automation from the terminal."
 ---
 
 import Tabs from "@theme/Tabs";
@@ -16,11 +16,11 @@ import PageDescription from '@site/src/components/PageDescription';
 
 ## About
 
-`c8ctl` is a minimal-dependency CLI for Camunda 8. It is built on top of the [`@camunda8/orchestration-cluster-api`](https://www.npmjs.com/package/@camunda8/orchestration-cluster-api) TypeScript SDK and provides two equivalent bin aliases: `c8ctl` and `c8`.
+The Camunda 8 CLI (`c8ctl`) is a minimal-dependency command-line tool for Camunda 8. It is built on top of the [`@camunda8/orchestration-cluster-api`](https://www.npmjs.com/package/@camunda8/orchestration-cluster-api) TypeScript SDK and provides two equivalent bin aliases: `c8ctl` and `c8`.
 
-`c8ctl` is designed for developers who need fast, scriptable access to a Camunda 8 cluster during development and testing. It supports both Camunda 8 SaaS and Self-Managed environments.
+The CLI is designed for developers who need fast, scriptable access to a Camunda 8 cluster during development and testing. It supports both Camunda 8 SaaS and Self-Managed environments.
 
-Use `c8ctl` to:
+Use the CLI to:
 
 - Inspect running clusters — list process instances, user tasks, incidents, and jobs.
 - Deploy BPMN, DMN, and form resources, optionally watching for file changes.
@@ -33,55 +33,68 @@ Use `c8ctl` to:
 
 ## Install
 
-Install `c8ctl` globally from npm:
+Install the CLI globally from npm:
 
 ```bash
 npm install @camunda8/cli -g
 ```
 
-After installation, both `c8ctl` and `c8` are available as commands in your terminal.
+After installation, both `c8ctl` and `c8` are available as commands in your terminal. The two commands are equivalent, and the examples in these docs use `c8`. If another `c8` command takes precedence in your `PATH`, such as the `c8` code coverage tool, use `c8ctl` instead.
 
 ## Guided setup
 
-`c8ctl setup` runs a wizard that sets up a complete local development environment in one pass: it starts a local [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md) cluster (downloading it on first run), installs [Camunda Desktop Modeler](/components/modeler/desktop-modeler/install-the-modeler.md), scaffolds the Rocket Launch example, deploys and runs it, and configures AI assistant tooling (MCP connections and Camunda skills). Nothing is installed without your say.
+`c8 setup` runs a wizard that sets up a complete local development environment in one pass: it starts a local [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md) cluster (downloading it on first run), installs [Camunda Desktop Modeler](/components/modeler/desktop-modeler/install-the-modeler.md), scaffolds the Rocket Launch example, deploys and runs it, and configures AI assistant tooling (MCP connections and Camunda skills). Nothing is installed without your say.
 
 ```bash
-c8ctl setup          # interactive wizard
-c8ctl setup --yes    # set up the defaults, without prompting
+c8 setup          # interactive wizard
+c8 setup --yes    # set up the defaults, without prompting
 ```
 
-Each step announces its title and ends in `[SUCCESS]`, `[WARNING]`, `[ERROR]`, or `[SKIPPED]`. Skipped steps include a reason and a command to complete them later; for example, setup reports `c8ctl skills install` when no supported AI coding harness is detected, and `c8ctl mcp install --profile local` or `c8ctl mcp install --docs` when no MCP client is detected. Warnings and skips are non-fatal; only errors make setup exit nonzero. The final summary reports completed, skipped, warning, and failed steps, and “What’s next” includes skipped work. The blueprint project and the cluster MCP connection need the local cluster — deselect the cluster and both options are disabled. A browser window opens when the local cluster reports healthy; the docs MCP connection asks you to sign in in a browser on first use.
+Before it asks what to set up, the wizard lists what is already on the machine: downloaded Camunda 8 Run versions, whether a local cluster is running, a c8ctl-installed Desktop Modeler, and detected AI tools. A healthy cluster on the default ports (also one c8ctl did not start) and an installed Modeler are reused, not installed again, and their steps end in `[REUSED]`.
+
+Each step announces its title and ends in `[SUCCESS]`, `[REUSED]`, `[WARNING]`, `[ERROR]`, or `[SKIPPED]`. Skipped steps include a reason and a command to complete them later; for example, setup reports `c8ctl skills install` when no supported AI coding harness is detected, and `c8ctl mcp install --profile local` or `c8ctl mcp install --docs` when no MCP client is detected. Warnings and skips are non-fatal; only errors make setup exit nonzero. The final summary reports completed, skipped, warning, and failed steps, and “What’s next” includes skipped work. The blueprint project and the cluster MCP connection need the local cluster — deselect the cluster and both options are disabled. A browser window opens when the local cluster reports healthy; the docs MCP connection asks you to sign in in a browser on first use.
+
+Before the first step, setup checks what the selected components need: writable directories (the c8ctl data directory, the Camunda 8 Run cache, the blueprint project, and the MCP and skills configuration directories), the download and GitHub hosts, and GitHub CLI 2.95.0 or later for the skills. Each problem is printed with a fix, such as `C8RUN_CACHE_DIR`, `HTTPS_PROXY` with `NODE_USE_ENV_PROXY=1`, or `NODE_EXTRA_CA_CERTS`. The wizard asks whether to continue; `--yes` continues. Without a suitable GitHub CLI, only the skills step is skipped. The checks work the same on Windows, where they create a test directory to detect ACL restrictions.
 
 A run without a selection (piped output, CI) installs nothing unless you pass `--yes`. Setup always uses the Rocket Launch example; it does not ask you to choose a blueprint. `--json` prints the plan without executing it, and `--dry-run` previews it. A re-run reuses finished work where possible; the deploy, process start, and skills install repeat by design. The exit code is `0` when selected steps succeed, are skipped with follow-up instructions, or complete with warnings (or nothing was installed for lack of a go-ahead). It is `1` when arguments fail validation or a step fails — unrelated steps still run, while their dependents and the deploy finale are skipped. Ctrl+C ends the wizard by signal (`130` on POSIX shells).
+
+### Re-running and recovery
+
+Re-run `c8ctl setup` after a failure or an interruption: finished work is reused. A failed step prints the command that retries it alone, and Ctrl+C during a step prints the same for the interrupted step:
+
+- `c8ctl cluster start` — the local cluster
+- `c8ctl modeler install` — Desktop Modeler
+- `c8ctl skills install` — AI assistant skills
+- `c8ctl mcp install --profile local` or `c8ctl mcp install --docs` — MCP servers
 
 Use `--modeler` / `--no-modeler` to force or skip the Desktop Modeler step regardless of the selection, and `--docs-mcp` to include the docs MCP connection (off unless selected or flagged).
 
 ### Remove what setup installed
 
-`--remove` shows the setup-managed MCP entries, Camunda skills, a c8ctl-managed Desktop Modeler installation, the marker-listed blueprint files, and the local cluster before removing them:
+`--remove` shows the setup-managed MCP entries, Camunda skills, a CLI-managed Desktop Modeler installation, the marker-listed blueprint files, and the local cluster before removing them:
 
 ```bash
-c8ctl setup --remove                        # preview what would be removed
-c8ctl setup --remove --yes                  # remove without prompting
+c8 setup --remove                        # preview what would be removed
+c8 setup --remove --yes                  # remove without prompting
 ```
 
 Confirm in the interactive prompt or pass `--yes` in non-interactive use; `--json` and `--dry-run` print only the removal preview. `--remove` cannot be combined with `--modeler`, `--no-modeler`, or `--docs-mcp`. Removal delegates to the owning commands — `c8ctl cluster stop --purge` followed by `c8ctl cluster purge`/`delete` per installed version (the cluster is stopped, and its runtime data and downloaded binaries are deleted — setup-deployed process state goes with the runtime data), `c8ctl mcp uninstall`, `c8ctl skills uninstall`, and `c8ctl modeler uninstall`. Local edits in skill folders and listed blueprint files are removed; untracked blueprint files are kept. The cluster step removes every cached Camunda 8 Run installation — including versions downloaded before or outside setup — together with their runtime data. Removal exits `0` when every requested action succeeds and `1` if any action fails; the other removal actions still run.
 
 ## Manage Camunda Desktop Modeler
 
-`c8ctl modeler` installs, updates, and removes [Camunda Desktop Modeler](/components/modeler/desktop-modeler/install-the-modeler.md) on macOS, Windows, and Linux:
+`c8 modeler` installs, updates, and removes [Camunda Desktop Modeler](/components/modeler/desktop-modeler/install-the-modeler.md) on macOS, Windows, and Linux:
 
 ```bash
-c8ctl modeler install             # install the latest stable release
-c8ctl modeler update              # update to the latest stable release
-c8ctl modeler uninstall --dry-run # preview removal
+c8 modeler install             # install the latest stable release
+c8 modeler update              # update to the latest stable release
+c8 modeler uninstall --dry-run # preview removal
 ```
 
 On macOS, the installer uses Homebrew when available and otherwise downloads the Camunda-signed release into `/Applications` (or `~/Applications` when `/Applications` is not writable). On Windows, it uses winget and registers file types and a Start Menu shortcut. On Linux (x64), it installs into `/usr/bin` as root and registers file types with Modeler's bundled support scripts. `update` reuses the same installation method, and `uninstall` removes a c8ctl-managed installation (`modeler remove` remains a compatibility alias).
 
 ## Quick start with a local cluster
 
-`c8ctl` includes a built-in `cluster` command that downloads and manages a local [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md) instance. This is the fastest way to get a cluster running for development.
+The CLI includes a built-in `cluster` command that downloads and manages a local [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md) instance. This is the fastest way to get a cluster running for development.
 
 ### Start a cluster
 
@@ -100,7 +113,7 @@ c8 cluster start alpha
 c8 cluster start 8.8
 ```
 
-`c8ctl` automatically downloads the correct binary for your platform, caches it locally, launches the cluster in the background, and waits for it to become healthy.
+The CLI automatically downloads the correct binary for your platform, caches it locally, launches the cluster in the background, and waits for it to become healthy.
 
 ### Stop the cluster
 
@@ -126,9 +139,13 @@ This includes readiness timeouts after c8run itself exits successfully, which
 make `cluster start` exit 1. A retry while processes survive without an active
 marker also exits 1; stop those processes before starting again.
 
-**`running (untracked)`** means processes are alive without an active c8ctl
+**`running (untracked)`** means processes are alive without an active CLI
 marker and the startup outcome is unknown. Use `c8 cluster stop` to recover,
 including when an installation directory was replaced or deleted while running.
+For an untracked cluster, `c8 cluster stop` runs Camunda 8 Run's own stop.
+c8ctl does not signal processes that it cannot prove it started. If any
+survive, the command exits 1 and prints their PIDs with a `kill` (or `taskkill`
+on Windows) command to stop them manually.
 JSON status (`c8 cluster status --json`) includes the same `status` and `recovery`
 guidance.
 
@@ -164,7 +181,7 @@ c8 cluster stop --purge
 
 ### Manage secrets
 
-`c8 cluster secrets` forwards to the `secrets` command of the c8run binary c8ctl already downloads and manages. c8ctl adds no storage of its own and never sees a secret value: `set` prompts for the value without echoing it (or reads exactly one value from stdin with `--stdin`), and the store is c8run's, shared across versions and projects for the current OS user.
+`c8 cluster secrets` forwards to the `secrets` command of the c8run binary that the CLI already downloads and manages. The CLI adds no storage of its own and never sees a secret value: `set` prompts for the value without echoing it (or reads exactly one value from stdin with `--stdin`), and the store is c8run's, shared across versions and projects for the current OS user.
 
 ```bash
 # Store a secret — prompts, no-echo
@@ -183,7 +200,7 @@ c8 cluster secrets delete OPENAI_API_KEY --yes
 c8 cluster secrets --c8-version 8.10 list
 ```
 
-Everything after `secrets` is passed to c8run unchanged, so any verb or flag c8run supports works here too, including ones added after this was written — run `c8 cluster secrets help` for c8run's own help (`--help` on the `c8ctl` command itself belongs to c8ctl). This requires a c8run build that includes the `secrets` command; older cached versions print a hint if it is missing. Until then, or as an ephemeral alternative for a single run, pass secrets as environment variables when starting instead:
+Everything after `secrets` is passed to c8run unchanged, so any verb or flag c8run supports works here too, including ones added after this was written. Run `c8 cluster secrets help` for c8run's own help. The CLI handles `--help` itself, so `--help` does not show c8run's help. This requires a c8run build that includes the `secrets` command; older cached versions print a hint if it is missing. Until then, or as an ephemeral alternative for a single run, pass secrets as environment variables when starting instead:
 
 ```bash
 SECRET_OPENAI_API_KEY=sk-... c8 cluster start
@@ -228,9 +245,9 @@ Selecting saved physical tenants preserves their dedicated credentials and `--no
 
 `c8 cluster physical-tenants list` shows effective startup settings for active physical tenants and saved settings for stopped or pending physical tenants. Active IDs absent from the saved configuration appear as `active (not saved)`. Login and Connectors settings are `unknown` if legacy startup metadata doesn't record them.
 
-Management commands select an explicit leading `--c8-version`, otherwise the running cluster's version, otherwise the highest locally installed version. They never download a distribution automatically. Keep the same version selected when configuring and starting a cluster. Both secrets and physical-tenant commands preserve c8run's output and exit status; `--json` does not convert that output to JSON. Use the `help` subcommand for c8run help, because `--help` belongs to c8ctl. `--dry-run` previews these delegated calls and cluster starts without launching c8run or reading stdin.
+Management commands select an explicit leading `--c8-version`, otherwise the running cluster's version, otherwise the highest locally installed version. They never download a distribution automatically. Keep the same version selected when configuring and starting a cluster. Both secrets and physical-tenant commands preserve c8run's output and exit status; `--json` does not convert that output to JSON. Use the `help` subcommand for c8run help, because `--help` belongs to the CLI. `--dry-run` previews these delegated calls and cluster starts without launching c8run or reading stdin.
 
-`C8RUN_TENANTS_FILE` selects the saved physical tenants file; `C8RUN_SECRETS_DIR` selects the default secrets directory. Relative values and secret import filenames are resolved against the caller's working directory, including on startup. Without overrides, c8run's per-OS-user defaults apply. Each physical tenant's secret directory is a sibling under `tenant-secrets/<id>`. Both `--physical-tenant <id>` and `--physical-tenant=<id>` are supported. c8ctl adds no physical tenant or secret store of its own.
+`C8RUN_TENANTS_FILE` selects the saved physical tenants file; `C8RUN_SECRETS_DIR` selects the default secrets directory. Relative values and secret import filenames are resolved against the caller's working directory, including on startup. Without overrides, c8run's per-OS-user defaults apply. Each physical tenant's secret directory is a sibling under `tenant-secrets/<id>`. Both `--physical-tenant <id>` and `--physical-tenant=<id>` are supported. The CLI adds no physical tenant or secret store of its own.
 
 Physical tenant IDs contain lowercase letters and digits. With the bundled H2 or other RDBMS storage, IDs are limited to eight characters. Removing and re-adding an ID restores its data, including its existing users. Each enabled physical tenant's Connectors runtime uses another JVM and port. See the [physical-tenant documentation](/self-managed/concepts/physical-tenants/index.md) for prerequisites and limitations.
 
@@ -283,14 +300,14 @@ c8 cluster start --port 9091
 
 `--port` moves only the main Camunda HTTP port (Operate, Tasklist and the REST API). The gRPC port (26500) and the health port (9600) stay fixed, so you still cannot run two local clusters side by side. The bundled Connectors runtime is pointed at the custom port automatically. `cluster status` reports the URLs for the port the cluster was started with.
 
-The built-in `local` profile keeps targeting port 8080, so point c8ctl at the cluster yourself — the start output prints the commands:
+The built-in `local` profile keeps targeting port 8080, so point the CLI at the cluster yourself — the start output prints the commands:
 
 ```bash
 c8 add profile local-9091 --baseUrl=http://localhost:9091/v2 --username=demo --password=demo
 c8 use profile local-9091
 ```
 
-Set the port with `--port`, not the `SERVER_PORT` environment variable: c8run would pass `SERVER_PORT` to Connectors too, so c8ctl removes it before launching c8run.
+Set the port with `--port`, not the `SERVER_PORT` environment variable: c8run would pass `SERVER_PORT` to Connectors too, so the CLI removes it before launching c8run.
 
 ### Supported platforms
 
@@ -320,14 +337,14 @@ The c8run archive is several hundred MB. If the connection drops, `c8 cluster st
 
 ## Credential resolution
 
-`c8ctl` resolves credentials in the following order:
+The CLI resolves credentials in the following order:
 
 1. **`--profile` flag** — one-off override for a single command.
 2. **Active profile** — set with `c8 use profile <name>`.
 3. **Environment variables** — standard `CAMUNDA_*` variables (take precedence over the default profile).
 4. **Default `local` profile** — `http://localhost:8080/v2`.
 
-When no profile has been explicitly set, `c8ctl` defaults to a built-in `local` profile that points to `http://localhost:8080/v2`. This means you can start a local cluster with `c8 cluster start` and immediately run commands without any configuration. If the connection fails, `c8ctl` shows a hint with the URL it tried to connect to.
+When no profile has been explicitly set, the CLI defaults to a built-in `local` profile that points to `http://localhost:8080/v2`. This means you can start a local cluster with `c8 cluster start` and immediately run commands without any configuration. If the connection fails, the CLI shows a hint with the URL it tried to connect to.
 
 ### Use environment variables
 
@@ -346,7 +363,7 @@ export CAMUNDA_AUTH_STRATEGY=NONE
 c8 get topology
 ```
 
-When credential variables are set without a cluster address variable, `c8ctl` falls back to the default `local` profile and warns which variables are being ignored.
+When credential variables are set without a cluster address variable, the CLI falls back to the default `local` profile and warns which variables are being ignored.
 
 ### Use a profile
 
@@ -370,7 +387,7 @@ c8 deploy ./process.bpmn --profile=prod
 c8 search ut --assignee=jane --profile=dev
 ```
 
-The `--profile` flag works with both `c8ctl` profiles and Camunda Modeler profiles (prefixed with `modeler:`):
+The `--profile` flag works with both CLI profiles and Camunda Modeler profiles (prefixed with `modeler:`):
 
 ```bash
 c8 list pi --profile=modeler:Cloud Cluster
@@ -393,10 +410,10 @@ c8 list pi   # uses my-tenant-id
 
 ## Profile management
 
-`c8ctl` supports two types of profiles:
+The CLI supports two types of profiles:
 
-1. `c8ctl` profiles — managed directly with `c8ctl` commands.
-2. Camunda Modeler profiles — automatically imported from Camunda Modeler (read-only, prefixed with `modeler:`).
+1. CLI profiles, managed directly with CLI commands.
+2. Camunda Modeler profiles, automatically imported from Camunda Modeler (read-only, prefixed with `modeler:`).
 
 ### Add a profile
 
@@ -436,7 +453,7 @@ c8 add profile prod --from-env
 
 ### Gateway-fronted clusters
 
-For a cluster reached through an API gateway or reverse proxy, a profile can attach a custom header to every request and target `--baseUrl` exactly, without `c8ctl`'s automatic `/v2` suffixing:
+For a cluster reached through an API gateway or reverse proxy, a profile can attach a custom header to every request and target `--baseUrl` exactly, without the CLI's automatic `/v2` suffixing:
 
 ```bash
 # Attach a header (e.g. an API key) to every REST request made under this profile.
@@ -461,7 +478,7 @@ Both flags are optional and independent of each other. A profile that sets neith
 c8 list profiles
 ```
 
-Lists both `c8ctl` and Modeler profiles. Modeler profiles appear with a `modeler:` prefix.
+Lists both CLI and Modeler profiles. Modeler profiles appear with a `modeler:` prefix.
 
 ### Switch the active profile
 
@@ -486,16 +503,16 @@ c8 rm profile prod   # alias
 ```
 
 :::note
-Modeler profiles are read-only. They cannot be modified or removed through `c8ctl` — manage them in Camunda Modeler.
+Modeler profiles are read-only. They cannot be modified or removed through the CLI. Manage them in Camunda Modeler.
 :::
 
 ### Camunda Modeler integration
 
-`c8ctl` automatically reads profiles from Camunda Modeler's `profiles.json` file. These profiles are:
+The CLI automatically reads profiles from Camunda Modeler's `profiles.json` file. These profiles are:
 
-- **Read-only** — cannot be modified or deleted via `c8ctl`.
-- **Prefixed** — always displayed with a `modeler:` prefix (for example, `modeler:Local Dev`).
-- **Dynamic** — loaded fresh on each command execution.
+- **Read-only**: cannot be modified or deleted via the CLI.
+- **Prefixed**: always displayed with a `modeler:` prefix (for example, `modeler:Local Dev`).
+- **Dynamic**: loaded fresh on each command execution.
 
 Platform-specific locations:
 
@@ -516,11 +533,11 @@ c8 list pi --profile=modeler:Cloud Cluster
 ## Get help
 
 ```bash
-c8ctl help                # general help
-c8ctl help list           # help for the list command
-c8ctl help deploy         # help for the deploy command
-c8ctl help profiles       # help for profile management
-c8ctl --version           # print version
+c8 help                   # general help
+c8 help list              # help for the list command
+c8 help deploy            # help for the deploy command
+c8 help profiles          # help for profile management
+c8 --version              # print version
 ```
 
 Run any verb without a resource to see what resources are available:
@@ -540,7 +557,7 @@ Opens the GitHub issues page in your browser to report bugs or request features.
 
 ## Update notifications
 
-`c8ctl` checks for newer versions at most once an hour, in a detached background process, so an unreachable or blocked npm registry never delays a command. When that check finds an update, the next command displays a one-time notification. The check is suppressed in CI environments and development versions; the notification is also suppressed in JSON output mode.
+The CLI checks for newer versions at most once an hour, in a detached background process, so an unreachable or blocked npm registry never delays a command. When that check finds an update, the next command displays a one-time notification. The check is suppressed in CI environments and development versions; the notification is also suppressed in JSON output mode.
 
 ## Shell completion
 
@@ -564,7 +581,7 @@ Alternatively, generate the completion script manually:
   <TabItem value="bash" label="Bash">
 
 ```bash
-c8ctl completion bash > ~/.c8ctl-completion.bash
+c8 completion bash > ~/.c8ctl-completion.bash
 echo 'source ~/.c8ctl-completion.bash' >> ~/.bashrc
 source ~/.bashrc
 ```
@@ -574,7 +591,7 @@ source ~/.bashrc
 <TabItem value="zsh" label="Zsh">
 
 ```bash
-c8ctl completion zsh > ~/.c8ctl-completion.zsh
+c8 completion zsh > ~/.c8ctl-completion.zsh
 echo 'source ~/.c8ctl-completion.zsh' >> ~/.zshrc
 source ~/.zshrc
 ```
@@ -584,10 +601,11 @@ source ~/.zshrc
 <TabItem value="fish" label="Fish">
 
 ```bash
-c8ctl completion fish > ~/.config/fish/completions/c8ctl.fish
+c8 completion fish > ~/.config/fish/completions/c8ctl.fish
+c8 completion fish > ~/.config/fish/completions/c8.fish
 ```
 
-Fish loads the completion automatically on the next shell start.
+Fish loads completions by command name, so save the script under both names to complete `c8ctl` and `c8`. Fish loads them automatically on the next shell start.
 
 </TabItem>
 </Tabs>
@@ -607,7 +625,7 @@ For scripts that invoke multiple commands, set `C8CTL_OUTPUT_MODE=json` in their
 
 ### Version output
 
-`c8ctl --version` (or `c8ctl -v`) always writes its result to stdout and exits `0`:
+`c8 --version` (or `c8 -v`) always writes its result to stdout and exits `0`:
 
 | Effective output mode | stdout                                           |
 | :-------------------- | :----------------------------------------------- |
@@ -648,7 +666,7 @@ Debug output is written to stderr and does not interfere with normal command out
 
 ## Next steps
 
-- [Cluster inspection and process management](cluster-inspection.md) — list, search, and manage process instances, user tasks, incidents, and jobs.
-- [Development workflows](development-workflows.md) — deploy, run, watch, and configure profiles and MCP proxy.
-- [Generated API commands](cluster-api-and-hub.md) — call any Orchestration Cluster API or Camunda Hub API operation with `cluster-api` and `hub`.
-- [Extend `c8ctl` with plugins](plugins.md) — scaffold, install, and manage custom CLI plugins.
+- [Cluster inspection and process management](cluster-inspection.md): list, search, and manage process instances, user tasks, incidents, and jobs.
+- [Development workflows](development-workflows.md): deploy, run, watch, and configure profiles and MCP proxy.
+- [Generated API commands](cluster-api-and-hub.md): call any Orchestration Cluster API or Camunda Hub API operation with `cluster-api` and `hub`.
+- [Extend the CLI with plugins](plugins.md): scaffold, install, and manage custom CLI plugins.
