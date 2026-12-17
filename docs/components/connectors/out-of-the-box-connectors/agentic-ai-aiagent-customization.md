@@ -165,6 +165,8 @@ public class MyChatModel implements ChatModel {
 
 Return `ChatResult.Continuation` instead of `ChatResult.Completed` if the provider pauses mid-turn and must be called again to continue the same turn.
 
+With [document references](./agentic-ai-aiagent-documents.md#document-handles), a tool call result in the snapshot holds no document content: each document appears as its document handle, as text or as an object. The content of a document arrives as `DocumentContent` in a user message, either right after its handle in the user prompt, or in a separate user message after the tool call results. Convert `DocumentContent` to the file or image format of your provider.
+
 :::note
 The connector throws an error if no factory, or more than one factory, supports a configuration. Make sure `supports(...)` only matches your own provider type.
 :::
