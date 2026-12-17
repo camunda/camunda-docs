@@ -2,7 +2,7 @@
 id: resource-api
 title: "Resource Api"
 sidebar_label: "Resource Api"
-sidebar_position: 32
+sidebar_position: 34
 mdx:
   format: md
 ---

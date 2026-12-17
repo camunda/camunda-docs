@@ -2,7 +2,7 @@
 id: decision-requirements-api
 title: "Decision Requirements Api"
 sidebar_label: "Decision Requirements Api"
-sidebar_position: 15
+sidebar_position: 16
 mdx:
   format: md
 ---
