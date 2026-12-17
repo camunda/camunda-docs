@@ -36,7 +36,7 @@ You can't [migrate](./process-instance-migration.md) a process instance to a sus
 
 If the latest version is suspended, creating an instance by process ID without a version uses the latest active version instead. If all versions are suspended, the creation request is rejected.
 
-Versions that are being deleted (`DRAINING`) can't be suspended.
+A version in `DRAINING` can't be suspended or resumed. Selecting it by `processDefinitionKey`, or by `processDefinitionId` and `processDefinitionVersion`, returns `409` while the deployment partition still holds one of its instances, then `404` after that partition finishes its part of the deletion. Selecting by `processDefinitionId` alone includes the version with outcome `DRAINING` until then, and omits it afterward. The suspension state doesn't change.
 
 ### Timer start events
 
@@ -85,8 +85,8 @@ For more information, see [authorizations](./access-control/authorizations.md).
 
 ## Limits
 
-Suspending or resuming a definition can fail or affect performance in the following cases:
+Suspending or resuming definitions can fail or affect performance in the following cases:
 
-- **Many versions:** At roughly 5,000 to 10,000 versions of one definition, a request that suspends or resumes all versions is rejected due to the maximum message size limit being reached, and nothing changes.
-- **Many start events:** Above roughly 1,000 start events per type, suspending or resuming a version can be rejected due to the maximum message size limit being reached.
-- **Many suspended versions:** If the newest versions of a definition are suspended, Camunda must skip all of them to find the latest active version. Many suspended versions in a row can noticeably slow down process instance creation. Delete versions you no longer need instead of keeping them suspended.
+- **All versions:** Each version outside the process cache takes about 1 ms to process, during which its partition can't process other commands. Processing 1,000 versions takes about 0.6 seconds; 5,000 takes about 4–5 seconds on each partition, one after another. Select a single version where possible. At roughly 5,000 to 10,000 versions, the request can fail with `INVALID_ARGUMENT` because it exceeds the maximum message size. Nothing changes, but the rejected command can block the partition for several seconds.
+- **Start-event handover:** If suspension or resumption hands start events between two large versions that weren't paired during deployment, the request can fail at about 1,290 events of one type, although deployment supports about 1,380. Resuming versions one at a time doesn't avoid this limit.
+- **Many suspended versions:** When the newest versions are suspended, Camunda must skip them one at a time when creating an instance by process ID without specifying a version, executing a call activity, ending an instance of a process with a message start event, or rejecting a creation request when all versions are suspended. This can noticeably slow processing once the suspended versions no longer fit in the process cache (1,000 entries per partition, shared across all definitions). Delete versions you no longer need instead of keeping them suspended.
