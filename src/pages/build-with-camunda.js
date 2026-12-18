@@ -9,8 +9,6 @@ import DockerSvgIcon from "../components/CamundaSelfManaged/icons/docker.svg";
 import AwsSvgIcon from "../components/CamundaSelfManaged/icons/aws.svg";
 import GcpSvgIcon from "../components/CamundaSelfManaged/icons/gcp.svg";
 import IconAgenticImg from "../../docs/components/assets/icon-agentic.png";
-import IconRunLocally from "../../docs/components/assets/icon-run-locally.svg";
-import IconSaasTrial from "../../docs/components/assets/icon-saas-trial.svg";
 import downloads from "../data/downloads.json";
 import LocalOnboarding, {
   ExternalLink,
@@ -532,123 +530,50 @@ function BuildWithCamunda() {
             id="get-started"
             style={{ scrollMarginTop: "5rem" }}
           >
-            <div className={styles.terminalHeroIntro}>
-              <h1 className={styles.terminalHeroTitle}>
-                Start building with Camunda
-              </h1>
-              <p className={styles.terminalHeroSub}>
-                Get started with a running workflow in minutes.
-              </p>
-            </div>
-
-            {/* ─── Hero: 2-card choice ─── */}
-            <div className={styles.heroLayoutTwo}>
-              {/* Self-Managed (left, priority) */}
-              <div className={clsx(styles.heroCard, styles.heroCardPriority)}>
-                <span className={styles.recommendedBadge}>
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                    style={{ marginRight: 4 }}
-                  >
-                    <path
-                      d="M12 2.5l1.7 4.8 4.8 1.7-4.8 1.7-1.7 4.8-1.7-4.8-4.8-1.7 4.8-1.7L12 2.5z"
-                      fill="currentColor"
-                    />
-                    <path
-                      d="M19 13l.9 2.6L22.5 16.5l-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13z"
-                      fill="currentColor"
-                    />
-                    <path
-                      d="M5.5 15l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                  Recommended for AI builders
-                </span>
-                <span className={clsx(styles.cardTag, styles.cardTagLocal)}>
-                  Self-Managed
-                </span>
-                <span className={styles.heroCardIcon}>
-                  <IconRunLocally
-                    role="img"
-                    aria-hidden="true"
-                    width="64"
-                    height="64"
-                  />
-                </span>
-                <h2 className={styles.heroCardTitle}>Run Camunda locally</h2>
-                <p className={styles.heroCardMeta}>
-                  Camunda {CAMUNDA_RUN_STABLE_MINOR}+ · macOS, Linux, Windows
+            <div className={styles.heroSplit}>
+              <div className={styles.heroCopy}>
+                <h1 className={styles.terminalHeroTitle}>
+                  Run Camunda locally in minutes
+                </h1>
+                <p className={styles.terminalHeroSub}>
+                  Install with one command, deploy your first process, and see
+                  it running from your terminal.
                 </p>
-                <p className={styles.heroCardDesc}>
-                  Install and start Camunda locally, deploy your first process,
-                  and see it running. All from your terminal.
-                </p>
-                <ul className={styles.heroCardChecks}>
+                <ul className={styles.heroBullets}>
                   <li>
-                    <CheckIcon color="#22a06b" /> One command to install Camunda
+                    <CheckIcon color="#ffffff" /> One command to install Camunda
                   </li>
                   <li>
-                    <CheckIcon color="#22a06b" /> Skills for your AI coding
+                    <CheckIcon color="#ffffff" /> Skills for your AI coding
                     assistant
                   </li>
                   <li>
-                    <CheckIcon color="#22a06b" /> Data stays on your machine
+                    <CheckIcon color="#ffffff" /> Data stays on your machine
                   </li>
                 </ul>
-                <Link
-                  className={clsx(styles.heroCardCta, styles.heroCardLink)}
-                  to="#self-managed"
-                >
-                  Start building <ArrowDown />
-                </Link>
+                <div className={styles.heroCtaRow}>
+                  <Link className={styles.heroCardCta} to="#self-managed">
+                    Start building <ArrowDown />
+                  </Link>
+                  <span className={styles.heroSupport}>
+                    Camunda {CAMUNDA_RUN_STABLE_MINOR}+ · macOS, Linux, Windows
+                  </span>
+                </div>
+                <p className={styles.heroSaasLine}>
+                  Looking for Camunda SaaS?{" "}
+                  <ExternalLink to="https://camunda.com/request-trial-cluster/">
+                    Request a trial
+                  </ExternalLink>
+                  <span className={styles.heroSaasNote}>
+                    Self-service SaaS signup isn't open right now.
+                  </span>
+                </p>
               </div>
-
-              {/* SaaS (right) */}
-              <div className={clsx(styles.heroCard, styles.heroCardSaas)}>
-                <span className={clsx(styles.cardTag, styles.cardTagCloud)}>
-                  Cloud
-                </span>
-                <span className={styles.heroCardIcon}>
-                  <IconSaasTrial
-                    role="img"
-                    aria-hidden="true"
-                    width="64"
-                    height="64"
-                  />
-                </span>
-                <h2 className={styles.heroCardTitle}>Free SaaS trial</h2>
-                <p className={styles.heroCardMeta}>Fully managed cloud</p>
-                <p className={styles.heroCardDesc}>
-                  Get your own fully managed Camunda cluster. No install, sign
-                  up and start modeling today.
-                </p>
-                <ul className={styles.heroCardChecks}>
-                  <li>
-                    <CheckIcon color="#22a06b" /> Zero setup
-                  </li>
-                  <li>
-                    <CheckIcon color="#22a06b" /> Modeler included
-                  </li>
-                  <li>
-                    <CheckIcon color="#22a06b" /> Skills for your AI coding
-                    assistant
-                  </li>
-                  <li>
-                    <CheckIcon color="#22a06b" /> Free LLM tokens to run your
-                    first AI agent
-                  </li>
-                </ul>
-                <ExternalLink
-                  className={clsx(styles.heroCardCtaAlt, styles.heroCardLink)}
-                  to="https://accounts.cloud.camunda.io/signup?utm_source=camunda_docs&utm_medium=cta&utm_campaign=cli_landing_page"
-                >
-                  Create free account
-                </ExternalLink>
+              <div className={styles.heroTerminal}>
+                <TerminalWindow title="Terminal" trackingTitle="hero_setup">
+                  {`$ npm install -g @camunda8/cli
+$ c8ctl setup`}
+                </TerminalWindow>
               </div>
             </div>
           </section>
