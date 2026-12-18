@@ -96,7 +96,7 @@ The [REST connector](/components/connectors/protocol/rest.md) and the core SDK H
 
 ## Connections that use the proxy settings
 
-The AI Agent, MCP Client, A2A Client, and Vector database connectors route the connections in this section through the connector proxy settings. These connectors read the [plain proxy variables](#plain-proxy-variables) first and fall back to the standard variables. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all connections. For LLM calls to Anthropic, OpenAI, and Mistral AI, this requires Connectors 8.10.12+.
+The AI Agent, MCP Client, A2A Client, and Vector database connectors route the connections in this section through the connector proxy settings. These connectors read the [plain proxy variables](#plain-proxy-variables) first and fall back to the standard variables. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all connections. For LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, this requires Connectors 8.10.12+.
 
 The **Proxy connection** column shows how a connection reaches the proxy:
 
@@ -107,14 +107,13 @@ OAuth 2.0 client credentials token requests read the standard variables only.
 
 ### AI Agent connector
 
-| Connection                                                                                                          | Proxy connection |
-| :------------------------------------------------------------------------------------------------------------------ | :--------------- |
-| LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI                                                       | HTTP             |
-| LLM calls to AWS Bedrock Converse                                                                                   | HTTP or HTTPS    |
-| Microsoft Entra ID token requests for the Microsoft Foundry (Azure) backends with client credentials authentication | HTTP             |
-| Google service account token requests for Google Gemini with service account credentials (Connectors 8.10.12+)      | HTTP             |
-| OAuth 2.0 client credentials token requests for custom or compatible endpoints (standard variables only)            | HTTP or HTTPS    |
-| AWS AgentCore memory storage                                                                                        | HTTP or HTTPS    |
+| Connection                                                                                               | Proxy connection |
+| :------------------------------------------------------------------------------------------------------- | :--------------- |
+| LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI                                            | HTTP             |
+| LLM calls to AWS Bedrock Converse                                                                        | HTTP or HTTPS    |
+| LLM calls to Microsoft Foundry (Azure)                                                                   | HTTP             |
+| OAuth 2.0 client credentials token requests for custom or compatible endpoints (standard variables only) | HTTP or HTTPS    |
+| AWS AgentCore memory storage                                                                             | HTTP or HTTPS    |
 
 ### MCP Client connector
 
@@ -134,22 +133,21 @@ OAuth 2.0 client credentials token requests read the standard variables only.
 
 For embedding models:
 
-| Embedding model                                                                                             | Proxy connection |
-| :---------------------------------------------------------------------------------------------------------- | :--------------- |
-| Amazon Bedrock                                                                                              | HTTP or HTTPS    |
-| OpenAI                                                                                                      | HTTP             |
-| Azure OpenAI                                                                                                | HTTP             |
-| Azure OpenAI Microsoft Entra ID token requests with client credentials authentication (Connectors 8.10.12+) | HTTP             |
-| Google Vertex AI service account token requests (Connectors 8.10.12+)                                       | HTTP             |
+| Embedding model  | Proxy connection |
+| :--------------- | :--------------- |
+| Amazon Bedrock   | HTTP or HTTPS    |
+| OpenAI           | HTTP             |
+| Azure OpenAI     | HTTP             |
+| Google Vertex AI | HTTP             |
 
 For vector stores:
 
-| Vector store                                                                                                   | Proxy connection |
-| :------------------------------------------------------------------------------------------------------------- | :--------------- |
-| Amazon Managed OpenSearch                                                                                      | HTTP or HTTPS    |
-| Elasticsearch                                                                                                  | HTTP or HTTPS    |
-| OpenSearch                                                                                                     | HTTP or HTTPS    |
-| Azure AI Search Microsoft Entra ID token requests with client credentials authentication (Connectors 8.10.12+) | HTTP             |
+| Vector store              | Proxy connection |
+| :------------------------ | :--------------- |
+| Amazon Managed OpenSearch | HTTP or HTTPS    |
+| Elasticsearch             | HTTP or HTTPS    |
+| OpenSearch                | HTTP or HTTPS    |
+| Azure AI Search           | HTTP             |
 
 Not all providers within each connector support proxy configuration. Refer to the individual connector documentation for details on unsupported providers.
 

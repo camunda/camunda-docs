@@ -107,13 +107,11 @@ OAuth 2.0 client credentials token requests read the standard variables only.
 
 ### AI Agent connector
 
-| Connection                                                                       | Proxy connection |
-| :------------------------------------------------------------------------------- | :--------------- |
-| LLM calls to Anthropic, OpenAI, OpenAI-compatible endpoints, and Azure OpenAI    | HTTP             |
-| LLM calls to AWS Bedrock                                                         | HTTP or HTTPS    |
-| LLM calls to Google Vertex AI (Connectors 8.9.8+)                                | HTTP             |
-| Azure OpenAI Microsoft Entra ID token requests with client secret authentication | HTTP             |
-| Google Vertex AI service account token requests                                  | HTTP             |
+| Connection                                                                    | Proxy connection |
+| :---------------------------------------------------------------------------- | :--------------- |
+| LLM calls to Anthropic, OpenAI, OpenAI-compatible endpoints, and Azure OpenAI | HTTP             |
+| LLM calls to AWS Bedrock                                                      | HTTP or HTTPS    |
+| LLM calls to Google Vertex AI (Connectors 8.9.8+)                             | HTTP             |
 
 ### MCP Client connector
 
@@ -133,22 +131,21 @@ OAuth 2.0 client credentials token requests read the standard variables only.
 
 For embedding models:
 
-| Embedding model                                                                       | Proxy connection |
-| :------------------------------------------------------------------------------------ | :--------------- |
-| Amazon Bedrock                                                                        | HTTP or HTTPS    |
-| OpenAI                                                                                | HTTP             |
-| Azure OpenAI                                                                          | HTTP             |
-| Azure OpenAI Microsoft Entra ID token requests with client credentials authentication | HTTP             |
-| Google Vertex AI service account token requests                                       | HTTP             |
+| Embedding model  | Proxy connection |
+| :--------------- | :--------------- |
+| Amazon Bedrock   | HTTP or HTTPS    |
+| OpenAI           | HTTP             |
+| Azure OpenAI     | HTTP             |
+| Google Vertex AI | HTTP             |
 
 For vector stores:
 
-| Vector store                                                                             | Proxy connection |
-| :--------------------------------------------------------------------------------------- | :--------------- |
-| Amazon Managed OpenSearch                                                                | HTTP or HTTPS    |
-| Elasticsearch                                                                            | HTTP or HTTPS    |
-| OpenSearch                                                                               | HTTP or HTTPS    |
-| Azure AI Search Microsoft Entra ID token requests with client credentials authentication | HTTP             |
+| Vector store              | Proxy connection |
+| :------------------------ | :--------------- |
+| Amazon Managed OpenSearch | HTTP or HTTPS    |
+| Elasticsearch             | HTTP or HTTPS    |
+| OpenSearch                | HTTP or HTTPS    |
+| Azure AI Search           | HTTP             |
 
 Not all providers within each connector support proxy configuration. Refer to the individual connector documentation for details on unsupported providers.
 
