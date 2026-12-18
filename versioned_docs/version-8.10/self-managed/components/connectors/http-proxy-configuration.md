@@ -103,24 +103,24 @@ The **Proxy connection** column shows how a connection reaches the proxy:
 - HTTP: The connection always reaches the proxy over plain HTTP and ignores the `SCHEME` variable. If your proxy requires TLS, set the plain variables to a proxy endpoint that accepts plain HTTP connections.
 - HTTP or HTTPS: The connection honors the `SCHEME` variable, so it can reach a TLS-based proxy with either set of variables.
 
-OAuth 2.0 client credentials token requests read the standard variables only.
+OAuth 2.0 client credentials token requests use only the standard [environment variables](#environment-variables), `CONNECTOR_HTTP_PROXY_*` and `CONNECTOR_HTTPS_PROXY_*`, and ignore the [plain proxy variables](#plain-proxy-variables).
 
 ### AI Agent connector
 
-| Connection                                                                                               | Proxy connection |
-| :------------------------------------------------------------------------------------------------------- | :--------------- |
-| LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI                                            | HTTP             |
-| LLM calls to AWS Bedrock Converse                                                                        | HTTP or HTTPS    |
-| LLM calls to Microsoft Foundry (Azure)                                                                   | HTTP             |
-| OAuth 2.0 client credentials token requests for custom or compatible endpoints (standard variables only) | HTTP or HTTPS    |
-| AWS AgentCore memory storage                                                                             | HTTP or HTTPS    |
+| Connection                                                                                                                                                    | Proxy connection |
+| :------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------- |
+| LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI                                                                                                 | HTTP             |
+| LLM calls to AWS Bedrock Converse                                                                                                                             | HTTP or HTTPS    |
+| LLM calls to Microsoft Foundry (Azure)                                                                                                                        | HTTP             |
+| OAuth 2.0 client credentials token requests for custom or compatible endpoints (standard variables only, see [environment variables](#environment-variables)) | HTTP or HTTPS    |
+| AWS AgentCore memory storage                                                                                                                                  | HTTP or HTTPS    |
 
 ### MCP Client connector
 
-| Connection                                                            | Proxy connection |
-| :-------------------------------------------------------------------- | :--------------- |
-| Streamable HTTP and SSE transports                                    | HTTP             |
-| OAuth 2.0 client credentials token requests (standard variables only) | HTTP or HTTPS    |
+| Connection                                                                                                                 | Proxy connection |
+| :------------------------------------------------------------------------------------------------------------------------- | :--------------- |
+| Streamable HTTP and SSE transports                                                                                         | HTTP             |
+| OAuth 2.0 client credentials token requests (standard variables only, see [environment variables](#environment-variables)) | HTTP or HTTPS    |
 
 ### A2A Client connector
 
