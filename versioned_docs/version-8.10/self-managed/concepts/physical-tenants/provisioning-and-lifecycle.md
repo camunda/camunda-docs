@@ -23,7 +23,7 @@ Dynamic runtime tenant creation and runtime tenant updates are not available.
 
 To add a tenant:
 
-1. Add a new `camunda.physical-tenants.<tenant-key>` section in configuration.
+1. Add a new `camunda.physical-tenants.<physical-tenant-id>` section in configuration.
 2. Define the tenant-specific initialization and required assignments.
 3. Ensure required storage and identity configuration is valid.
 4. Apply the change through a rolling restart.

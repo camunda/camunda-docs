@@ -101,7 +101,9 @@ Deploy Optimize separately for each Physical Tenant, as its own release, and poi
 ## What is not isolated
 
 - Tenants with partitions on the same broker share its primary-storage volume. In Kubernetes, the broker's persistent volume claim (PVC) is per broker, not per tenant.
-- Tenants share broker CPU, memory (including the JVM heap), and gateways. A busy tenant can affect other tenants' response times.
+- RocksDB doesn't provide authentication or authorization. Anyone with access to a broker's RocksDB directories can read the tenant data stored there. Restrict access to broker pods and PVCs using Kubernetes or OpenShift role-based access control. The internal directory layout isn't a supported or stable interface.
+- Tenants share broker CPU, memory (including the JVM heap), and gateways. A busy tenant can affect other tenants' response times, and a process-wide failure such as an out-of-memory error can affect multiple tenants.
+- There is no protection against runaway process instances.
 - Separate schemas or prefixes on one database instance still share its capacity, including its connection limit. Use separate database instances if you need independent capacity.
 
 ## Storage validation

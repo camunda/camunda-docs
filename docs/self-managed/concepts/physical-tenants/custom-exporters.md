@@ -17,9 +17,9 @@ For the base exporter configuration properties (`camunda.data.exporters.*`), see
 
 ## Two ways to use a custom exporter with Physical Tenants
 
-- **Global exporter, assigned to specific tenants**: Define the exporter once under the root `camunda.data.exporters.<exporter-id>.*` catalog, then list its ID under `camunda.physical-tenants.<tenant-key>.data.exporters-assigned` for every tenant that should run it. A tenant can only adjust the exporter's `args`; the `class-name` and `jar-path` always come from the root definition.
+- **Global exporter, assigned to specific tenants**: Define the exporter once under the root `camunda.data.exporters.<exporter-id>.*` catalog, then list its ID under `camunda.physical-tenants.<physical-tenant-id>.data.exporters-assigned` for every tenant that should run it. A tenant can only adjust the exporter's `args`; the `class-name` and `jar-path` always come from the root definition.
 
-- **Tenant-private exporter**: Declare the exporter entirely under `camunda.physical-tenants.<tenant-key>.data.exporters.<exporter-id>.*`, using an ID that does not exist in the root catalog. The exporter is not shared with, or visible to, other tenants.
+- **Tenant-private exporter**: Declare the exporter entirely under `camunda.physical-tenants.<physical-tenant-id>.data.exporters.<exporter-id>.*`, using an ID that does not exist in the root catalog. The exporter is not shared with, or visible to, other tenants.
 
 ## Assigning a root-level exporter to specific tenants
 

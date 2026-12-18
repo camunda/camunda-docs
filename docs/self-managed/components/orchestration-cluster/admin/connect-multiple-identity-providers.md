@@ -112,7 +112,7 @@ You can repeat these variables for any number of OIDC IdPs by using a unique `<p
 
 ### Configure global OIDC claims
 
-The following OIDC-related properties are shared by all configured providers. Except for `groups-claim`, which each provider can override, they must be the same for every IdP:
+The following OIDC-related properties provide defaults for configured providers:
 
 <Tabs groupId="optionsType" defaultValue="env" queryString values={[{label: 'Application.yaml', value: 'yaml' }, {label: 'Environment variables', value: 'env' }]}>
 <TabItem value="yaml">
@@ -121,6 +121,7 @@ The following OIDC-related properties are shared by all configured providers. Ex
 camunda.security.authentication.oidc.client-id-claim:
 camunda.security.authentication.oidc.groups-claim:
 camunda.security.authentication.oidc.username-claim:
+camunda.security.authentication.oidc.prefer-username-claim:
 camunda.security.authentication.oidc.organization-id:
 ```
 
@@ -130,6 +131,7 @@ camunda.security.authentication.oidc.organization-id:
 CAMUNDA_SECURITY_AUTHENTICATION_OIDC_CLIENTIDCLAIM=
 CAMUNDA_SECURITY_AUTHENTICATION_OIDC_GROUPSCLAIM=
 CAMUNDA_SECURITY_AUTHENTICATION_OIDC_USERNAMECLAIM=
+CAMUNDA_SECURITY_AUTHENTICATION_OIDC_PREFERUSERNAMECLAIM=
 CAMUNDA_SECURITY_AUTHENTICATION_OIDC_ORGANIZATIONID=
 ```
 </TabItem>
@@ -141,7 +143,16 @@ These define:
 - The claim containing group information (if applicable)
 - The claim for organization or tenant assignment
 
-All IdPs must use the same client ID, username, and organization claims. Each IdP can use its own groups claim. See [Set the groups claim for each provider](#set-the-groups-claim-for-each-provider).
+Each provider can override `username-claim`, `client-id-claim`, `prefer-username-claim`, and `groups-claim`. If a provider doesn't set one of these properties, it uses the global value for that property. With Physical Tenants, a tenant's `security.authentication.oidc.*` override provides the default for its assigned providers instead of the root value.
+
+For example, two providers can use different username claims:
+
+```yaml
+camunda.security.authentication.providers.oidc.keycloak.username-claim: preferred_username
+camunda.security.authentication.providers.oidc.entraid.username-claim: email
+```
+
+For group-specific behavior, see [set the groups claim for each provider](#set-the-groups-claim-for-each-provider).
 
 ### Set the groups claim for each provider
 
@@ -193,13 +204,13 @@ If an access token’s issuer is not configured, the request is denied.
 
 - Each IdP should use a unique and meaningful `<provider-id>`.
 - Ensure the `issuer URI` is present and correct for each provider.
-- Configure claims consistently across all IdPs (for example, client ID and username). You can set a different groups claim for each IdP.
+- Configure claim names to match the tokens issued by each IdP.
 
 ### Overall workflow
 
 1. Prepare and register applications/clients in each IdP. Obtain the client ID, client secret, and issuer URI.
 2. Configure each IdP using environment variables or `application.yaml` (or Helm values).
-3. Configure global OIDC claims that work across all providers.
+3. Configure global OIDC claim defaults and any provider-specific overrides.
 4. Restart Camunda 8 Orchestration Cluster to apply the changes.
 5. Test login with accounts from each IdP.
 6. Assign roles and authorizations as needed. For details, see [Authorizations](../../../../components/concepts/access-control/authorizations.md).
