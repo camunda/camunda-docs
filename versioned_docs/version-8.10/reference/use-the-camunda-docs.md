@@ -14,12 +14,12 @@ import PageDescription from '@site/src/components/PageDescription';
 
 Each Camunda minor version has its own copy of the docs, and the version dropdown at the top left of every page switches between them. Always check that the version matches the Camunda version you run.
 
-| Version                       | How to open it                                                                                                                                                                        | URL pattern                                              |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Latest release                | Opens by default.                                                                                                                                                                     | `/docs/...`                                              |
-| Other maintained versions     | Select the version in the version dropdown.                                                                                                                                           | `/docs/<version>/...`                                    |
-| Unreleased (Next)             | Select **8.11 (unreleased)** in the version dropdown. A banner links to the same page in the latest release if it exists there, and otherwise to the main page of the latest release. | `/docs/next/...`                                         |
-| Versions no longer maintained | Expand **Older versions** in the version dropdown and select a version. This opens a separate archive site.                                                                           | `https://unsupported.docs.camunda.io/<version>/docs/...` |
+| Version                       | How to open it                                                                                                                                                                                               | URL pattern                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| Latest release                | Opens by default.                                                                                                                                                                                            | `/docs/...`                                              |
+| Other maintained versions     | Select the version in the version dropdown.                                                                                                                                                                  | `/docs/<version>/...`                                    |
+| Unreleased (Next)             | Select the version with the **(unreleased)** suffix in the version dropdown. A banner links to the same page in the latest release if it exists there, and otherwise to the main page of the latest release. | `/docs/next/...`                                         |
+| Versions no longer maintained | Select a version listed under **Unmaintained versions** in the version dropdown. For earlier versions, expand **Older versions** and select one there. This opens a separate archive site.                   | `https://unsupported.docs.camunda.io/<version>/docs/...` |
 
 Camunda maintains the docs for a version while it supports that version. After that, the version moves to the archive site and no longer receives updates. Plan to upgrade before your version reaches the end of its support period. To learn how long each minor version is supported, see the [release policy](/reference/announcements-release-notes/release-policy.md).
 
@@ -45,11 +45,12 @@ On very narrow screens (400 pixels wide or less), the search box is hidden. Use 
 | Misspell a word, for example `incidnet`  | Search still finds the page about incidents.                                        |
 | Type part of a word, for example `incid` | Search matches the beginning of the last word you typed.                            |
 | Put a phrase in quotation marks          | Search matches the words in that exact order. A reversed phrase returns no results. |
+| Put `-` directly before a word           | Search excludes results that contain that word.                                     |
 
 To search for an error message, paste the fixed part of the message and leave out IDs, paths, and timestamps.
 
 :::note
-Search doesn't support `*` as a wildcard or `-` to exclude a word. It doesn't treat these characters as operators.
+Search doesn't support `*` as a wildcard. It doesn't treat this character as an operator.
 :::
 
 If search doesn't find what you need, describe your question in plain language to [Ask AI](#ask-ai).
