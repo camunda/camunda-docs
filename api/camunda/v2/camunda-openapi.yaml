@@ -138,6 +138,8 @@ paths:
     $ref: "batch-operations.yaml#/paths/~1batch-operations~1{batchOperationKey}~1suspension"
   /cases/search:
     $ref: "cases.yaml#/paths/~1cases~1search"
+  /cases/{caseKey}:
+    $ref: "cases.yaml#/paths/~1cases~1{caseKey}"
   /clock:
     $ref: "clock.yaml#/paths/~1clock"
   /clock/add:
