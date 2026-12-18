@@ -282,7 +282,7 @@ In Self-Managed environments, the Vector Database connector supports routing HTT
 
 The Vector Database connector supports [plain proxy variables](/self-managed/components/connectors/http-proxy-configuration.md#plain-proxy-variables) in addition to the standard connector proxy variables. Refer to the [HTTP proxy configuration](/self-managed/components/connectors/http-proxy-configuration.md) page for the full list of environment variables and configuration options.
 
-The Vector Database connector sends the following connections through the proxy. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all of them.
+The Vector Database connector sends the following connections through the proxy.
 
 <!-- TODO: Replace 8.9.X with the Connectors patch release that contains camunda/connectors#11433 and #11437. Remove this comment. -->
 

@@ -13,7 +13,7 @@ In Self-Managed environments, the AI Agent connector supports routing HTTP reque
 
 These connectors support [plain proxy variables](/self-managed/components/connectors/http-proxy-configuration.md#plain-proxy-variables) in addition to the standard connector proxy variables. Refer to the [HTTP proxy configuration](/self-managed/components/connectors/http-proxy-configuration.md) page for the full list of environment variables and configuration options.
 
-The AI Agent connector sends the following connections through the proxy. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all of them. For LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, this requires Connectors 8.10.12+.
+The AI Agent connector sends the following connections through the proxy. For LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, this requires Connectors 8.10.12+.
 
 - LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI
 - LLM calls to AWS Bedrock Converse
