@@ -214,6 +214,35 @@ Pin your provider to one issuer. For Keycloak, set `KC_HOSTNAME`.
 A pinned issuer is optional for a single-tenant cluster but required as soon as you declare Physical Tenants. The Orchestration Cluster rejects a provider without `issuerUri` once tenants exist, and the chart fails the render rather than deploying a cluster that can't validate tokens.
 :::
 
+## Accept tokens that Camunda Hub forwards
+
+Camunda Hub calls the Orchestration Cluster with the signed-in user's access token. The cluster accepts the token only if its `aud` claim matches an audience in `camunda.security.authentication.oidc.audiences`. The chart builds that list from the cluster's client ID and audience. In a combined release, it also adds the Camunda Hub audience. An orchestration release doesn't run Hub, so the chart doesn't add the Hub audience on its own.
+
+| Identity provider                                           | What you do                                                                                                                                                                               |
+| :---------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keycloak with Management Identity from the Hub release      | Nothing. Management Identity's audience resolve mapper adds the cluster's audience to the user's token when the user holds the cluster's role. The cluster already accepts that audience. |
+| Microsoft Entra ID, or another provider without that mapper | The token carries only the audience it was requested for, which is Hub's. Make the cluster accept it, as shown below.                                                                     |
+
+On the 8.10 chart and later, set the Hub API audience in the orchestration release to the same value as in the Hub release:
+
+```yaml
+global:
+  identity:
+    auth:
+      camundaHub:
+        clientApiAudience: <Hub API audience>
+```
+
+With `global.topology.mode: orchestration`, the chart adds this audience to the default audiences. It doesn't replace them. The chart adds nothing if the value is empty, and it doesn't use the `webModeler.clientApiAudience` fallback in this mode.
+
+:::note
+Accepting the Hub audience means the cluster accepts every token issued for Hub. Authorization is still checked separately, so the user needs the right roles or authorizations in the cluster.
+:::
+
+On the 8.8 and 8.9 charts, use `orchestration.security.authentication.oidc.backwardsCompatibleAudiences` instead. It is not deprecated there.
+
+If Hub deployments fail with `UNAUTHENTICATED: Invalid bearer token`, decode the user's access token and compare its `aud` claim with the audiences in the cluster's rendered `application.yaml`. See [backwards-compatible audiences replace the audience list](/self-managed/upgrade/helm/890-to-8100.md#backwards-compatible-audiences-replace-the-audience-list).
+
 ## Install the release
 
 ```sh
