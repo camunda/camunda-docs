@@ -221,7 +221,7 @@ Camunda Hub calls the Orchestration Cluster with the signed-in user's access tok
 | Identity provider                                           | What you do                                                                                                                                                                               |
 | :---------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Keycloak with Management Identity from the Hub release      | Nothing. Management Identity's audience resolve mapper adds the cluster's audience to the user's token when the user holds the cluster's role. The cluster already accepts that audience. |
-| Microsoft Entra ID, or another provider without that mapper | The token carries only the audience it was requested for, which is Hub's. Make the cluster accept it, as shown below.                                                                     |
+| Microsoft Entra ID, or another provider without that mapper | The token carries only Hub's audience. With Entra v2 access tokens, that is the Application (client) ID GUID of the Hub API app registration. Make the cluster accept it, as shown below. |
 
 On the 8.10 chart and later, set the Hub API audience in the orchestration release to the same value as in the Hub release:
 
@@ -232,6 +232,16 @@ global:
       camundaHub:
         clientApiAudience: <Hub API audience>
 ```
+
+Use the same value the Hub release sets as `camundaHub.clientApiAudience` (or `webModeler.clientApiAudience`). For Microsoft Entra ID with v2 access tokens, this is the Application (client) ID GUID of the Hub API app registration, not the `api://` App ID URI. v1 tokens carry the URI instead.
+
+:::tip
+Decode a token that Hub forwards, for example with [jwt.ms](https://jwt.ms), and copy its `aud` claim exactly. The Orchestration Cluster matches the audience as an exact string.
+:::
+
+:::caution Not yet confirmed for a split installation
+The Entra-specific value isn't confirmed for a split Hub and Orchestration installation. The Helm repository's CI test Entra tenant has no split Hub scenario, and it's unconfirmed whether the forwarded token is issued for the Hub API app or for the Hub UI client. Verify the value by decoding a token that Hub forwards and checking its `aud` claim.
+:::
 
 With `global.topology.mode: orchestration`, the chart adds this audience to the default audiences. It doesn't replace them. The chart adds nothing if the value is empty, and it doesn't use the `webModeler.clientApiAudience` fallback in this mode.
 
