@@ -666,6 +666,10 @@ An isolated execution unit within an [Orchestration Cluster](#orchestration-clus
 - [Environment](#environment)
 - [Multi-tenancy](#multi-tenancy)
 
+### Physical Tenant ID
+
+The identifier used to configure and route requests to a [Physical Tenant](#physical-tenant).
+
 ### Polling connector
 
 An inbound polling [connector](#connector) that periodically polls an external system or service for new data using HTTP polling.
