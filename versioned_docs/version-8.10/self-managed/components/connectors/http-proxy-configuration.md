@@ -111,7 +111,7 @@ OAuth 2.0 client credentials token requests use only the standard [environment v
 | :------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------- |
 | LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI                                                                                                 | HTTP             |
 | LLM calls to AWS Bedrock Converse                                                                                                                             | HTTP or HTTPS    |
-| LLM calls to Microsoft Foundry (Azure)                                                                                                                        | HTTP             |
+| LLM calls to Azure OpenAI and Microsoft Foundry                                                                                                               | HTTP             |
 | OAuth 2.0 client credentials token requests for custom or compatible endpoints (standard variables only, see [environment variables](#environment-variables)) | HTTP or HTTPS    |
 | AWS AgentCore memory storage                                                                                                                                  | HTTP or HTTPS    |
 
