@@ -10,6 +10,27 @@ import PageDescription from '@site/src/components/PageDescription';
 
 <PageDescription />
 
+## Agentic orchestration
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### More connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings {#connector-proxy-settings-connections}
+
+Starting with 8.11, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, A2A gRPC connections, and the Google Vertex AI and Azure AI Search calls of the Vector database connector. The same change is available in the Connectors 8.10.12 patch release.
+
+<!-- TODO: Add the Connectors 8.10.X and 8.9.X patch releases that contain the Google Vertex AI and Azure AI Search backports (camunda/connectors#11433, #11437) once they are released. Remove this comment. -->
+
+**Action:** If you use a proxy, make sure it allows these connections, or add their hosts to `CONNECTOR_HTTP_NON_PROXY_HOSTS`.
+
+<p className="link-arrow">[HTTP proxy configuration](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-customization.md#http-proxy-configuration)</p>
+
+</div>
+</div>
+
 ## APIs & tools
 
 <div className="release-announcement-row">
@@ -229,25 +250,6 @@ Processes you deployed earlier keep their current behavior until you update the 
 The 8.11 alpha releases share a known issue with Camunda 8.10: some outbound connector element templates, including Slack, Amazon S3, Email, and Microsoft Teams, drop the document set in a nested document field. The connector runs without the document, or Amazon S3 raises an incident with the error `action.document: must not be null`.
 
 **Action:** Update each affected task to the fixed template version in Modeler, and redeploy the process. See the [8.10 announcement](/reference/announcements-release-notes/8100/8100-announcements.md#connector-templates-drop-document) for the affected and fixed template versions.
-
-</div>
-</div>
-
-<div className="release-announcement-row">
-<div className="release-announcement-badge">
-<span className="badge badge--change">Change</span>
-</div>
-<div className="release-announcement-content">
-
-#### More connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings {#connector-proxy-settings-connections}
-
-Starting with 8.11, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, A2A gRPC connections, and the Google Vertex AI and Azure AI Search calls of the Vector database connector. The patterns in `CONNECTOR_HTTP_NON_PROXY_HOSTS` are now matched ignoring case. The same change is available in the Connectors 8.10.12 patch release.
-
-<!-- TODO: Add the Connectors 8.10.X and 8.9.X patch releases that contain the Google Vertex AI and Azure AI Search backports (camunda/connectors#11433, #11437) once they are released. Remove this comment. -->
-
-**Action:** If you use a proxy, make sure it allows these connections, or add their hosts to `CONNECTOR_HTTP_NON_PROXY_HOSTS`.
-
-<p className="link-arrow">[Connections that use the proxy settings](/self-managed/components/connectors/http-proxy-configuration.md#connections-that-use-the-proxy-settings)</p>
 
 </div>
 </div>

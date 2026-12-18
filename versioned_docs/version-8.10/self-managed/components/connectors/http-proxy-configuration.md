@@ -67,18 +67,15 @@ As an alternative to using JVM properties, the proxy settings can also be set wi
 
 The proxy is used only if you set both the host and the port variable. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to both HTTP and HTTPS target URLs:
 
-| Variable                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| :------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECTOR_HTTP_NON_PROXY_HOSTS` | <p> _(optional)_ A list of hosts to connect to directly, bypassing the proxy.</p><p><ul><li>Specify as a list of patterns, separated by <code>\|</code>.</li><li>Patterns can start or end with a `*` for wildcards.</li><li>Patterns are matched ignoring case (Connectors 8.10.12+).</li><li>Any host matching one of these patterns uses a direct connection instead of a proxy.</li></ul>Connectors will also use the exception list provided by the `http.nonProxyHosts` JVM property if existing.</p> |
+| Variable                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| :------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CONNECTOR_HTTP_NON_PROXY_HOSTS` | <p> _(optional)_ A list of hosts to connect to directly, bypassing the proxy.</p><p><ul><li>Specify as a list of patterns, separated by <code>\|</code>.</li><li>Patterns can start or end with a `*` for wildcards.</li><li>Any host matching one of these patterns uses a direct connection instead of a proxy.</li></ul>Connectors will also use the exception list provided by the `http.nonProxyHosts` JVM property if existing.</p> |
 
 ### Plain proxy variables
 
-The standard proxy variables support configuring a TLS-based proxy (running under `https://`) with the `SCHEME` variable. However, some connections use HTTP clients, such as the JDK HttpClient, that can't connect to a TLS-based proxy. For these connections, an alternative set of **plain proxy variables** is available. Use them to point to a proxy endpoint that accepts plain HTTP connections. See [connections that use the proxy settings](#connections-that-use-the-proxy-settings) for the connections that need them.
+The standard proxy variables support configuring a TLS-based proxy (running under `https://`) via the `SCHEME` variable. However, some connector integrations use HTTP clients (such as the JDK HttpClient) that do not support TLS-based proxy connections. For these connectors, an alternative set of **plain proxy variables** is available.
 
-The connectors that support plain proxy variables resolve the proxy separately for HTTP and HTTPS target URLs:
-
-1. If both the plain host and the plain port variable are set, all settings, including user, password, and scheme, come from the plain variables. The standard variables are not mixed in.
-1. Otherwise, the connector falls back to the standard variables.
+When both plain and standard variables are configured, the **plain variables take priority**. If the plain variables are not set, the connector falls back to the standard variables.
 
 | Variable (HTTP target URL)            | Variable (HTTPS target URL)            | Description                                                         |
 | :------------------------------------ | :------------------------------------- | :------------------------------------------------------------------ |
@@ -92,66 +89,16 @@ The connectors that support plain proxy variables resolve the proxy separately f
 There is no plain variant of `NON_PROXY_HOSTS`. The standard `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to both standard and plain proxy configurations.
 :::
 
-The [REST connector](/components/connectors/protocol/rest.md) and the core SDK HTTP client use only the standard proxy variables.
+The following connectors support plain proxy variables:
 
-## Connections that use the proxy settings
-
-The AI Agent, MCP Client, A2A Client, and Vector database connectors route the connections in this section through the connector proxy settings. These connectors read the [plain proxy variables](#plain-proxy-variables) first and fall back to the standard variables. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all connections. For LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, this requires Connectors 8.10.12+.
-
-The **Proxy connection** column shows how a connection reaches the proxy:
-
-- HTTP: The connection always reaches the proxy over plain HTTP and ignores the `SCHEME` variable. If your proxy requires TLS, set the plain variables to a proxy endpoint that accepts plain HTTP connections.
-- HTTP or HTTPS: The connection honors the `SCHEME` variable, so it can reach a TLS-based proxy with either set of variables.
-
-OAuth 2.0 client credentials token requests use only the standard [environment variables](#environment-variables), `CONNECTOR_HTTP_PROXY_*` and `CONNECTOR_HTTPS_PROXY_*`, and ignore the [plain proxy variables](#plain-proxy-variables).
-
-### AI Agent connector
-
-| Connection                                                                                                                                                    | Proxy connection |
-| :------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------- |
-| LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI                                                                                                 | HTTP             |
-| LLM calls to AWS Bedrock Converse                                                                                                                             | HTTP or HTTPS    |
-| LLM calls to Azure OpenAI and Microsoft Foundry                                                                                                               | HTTP             |
-| OAuth 2.0 client credentials token requests for custom or compatible endpoints (standard variables only, see [environment variables](#environment-variables)) | HTTP or HTTPS    |
-| AWS AgentCore memory storage                                                                                                                                  | HTTP or HTTPS    |
-
-### MCP Client connector
-
-| Connection                                                                                                                 | Proxy connection |
-| :------------------------------------------------------------------------------------------------------------------------- | :--------------- |
-| Streamable HTTP and SSE transports                                                                                         | HTTP             |
-| OAuth 2.0 client credentials token requests (standard variables only, see [environment variables](#environment-variables)) | HTTP or HTTPS    |
-
-### A2A Client connector
-
-| Connection                                                                                                  | Proxy connection |
-| :---------------------------------------------------------------------------------------------------------- | :--------------- |
-| HTTP requests, such as retrieving the agent card and sending messages with the JSON-RPC and REST transports | HTTP             |
-| gRPC connections (Connectors 8.10.12+)                                                                      | HTTP             |
-
-### Vector database connector
-
-<!-- TODO: Replace 8.10.X with the Connectors patch release that contains camunda/connectors#11433 and #11437. Remove this comment. -->
-
-For embedding models:
-
-| Embedding model                       | Proxy connection |
-| :------------------------------------ | :--------------- |
-| Amazon Bedrock                        | HTTP or HTTPS    |
-| OpenAI                                | HTTP             |
-| Azure OpenAI                          | HTTP             |
-| Google Vertex AI (Connectors 8.10.X+) | HTTP             |
-
-For vector stores:
-
-| Vector store                         | Proxy connection |
-| :----------------------------------- | :--------------- |
-| Amazon Managed OpenSearch            | HTTP or HTTPS    |
-| Elasticsearch                        | HTTP or HTTPS    |
-| OpenSearch                           | HTTP or HTTPS    |
-| Azure AI Search (Connectors 8.10.X+) | HTTP             |
+- [AI Agent connector](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent.md)
+- [MCP Client connector](/components/connectors/out-of-the-box-connectors/agentic-ai-mcp-client.md)
+- [A2A Client connector](/components/early-access/alpha/a2a-client/a2a-client.md)
+- [Vector database connector](/components/connectors/out-of-the-box-connectors/embeddings-vector-db.md)
 
 Not all providers within each connector support proxy configuration. Refer to the individual connector documentation for details on unsupported providers.
+
+The [REST connector](/components/connectors/protocol/rest.md) and the core SDK HTTP client use only the standard proxy variables.
 
 ## How proxy configuration works
 

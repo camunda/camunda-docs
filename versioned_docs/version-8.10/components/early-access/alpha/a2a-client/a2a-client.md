@@ -42,3 +42,12 @@ Together, these connectors enable seamless integration with A2A-compliant agents
 ## HTTP proxy support
 
 In Self-Managed environments, the A2A Client connector supports HTTP proxy configuration, including [plain proxy variables](/self-managed/components/connectors/http-proxy-configuration.md#plain-proxy-variables). See the [AI Agent connector proxy configuration](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-customization.md#http-proxy-configuration) for details, including how to disable proxy support.
+
+The A2A Client connector sends the following connections through the proxy:
+
+In the **Proxy connection** column, `HTTP` means the connection always reaches the proxy over plain HTTP and ignores the `SCHEME` variable. `HTTP or HTTPS` means it honors the `SCHEME` variable, so it can reach a TLS-based proxy.
+
+| Connection                                                                                                  | Proxy connection |
+| :---------------------------------------------------------------------------------------------------------- | :--------------- |
+| HTTP requests, such as retrieving the agent card and sending messages with the JSON-RPC and REST transports | HTTP             |
+| gRPC connections (Connectors 8.10.12+)                                                                      | HTTP             |
