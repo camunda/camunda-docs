@@ -211,8 +211,11 @@ Camunda 8.10 adds support for MySQL 9.7 LTS. Supported versions are now 8.4 and 
 
 The following key changes were also released as part of an 8.10.x patch release or a Camunda 8 SaaS generation update.
 
+<!-- TODO: Replace both 8.10.X placeholders in the first row of this table with the Connectors patch release that contains camunda/connectors#11433 and #11437, and replace 8.10.X in the "More connections" entry. Remove this comment. -->
+
 | Patch release                                                         | Artifact   | Type            | Key change                                                                                                                                |
 | :-------------------------------------------------------------------- | :--------- | :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| [8.10.X](https://github.com/camunda/connectors/releases/tag/8.10.X)   | Connectors | Change          | [More connections use the connector proxy settings](#connector-proxy-settings-connections)                                                |
 | [8.10.13](https://github.com/camunda/camunda/releases/tag/8.10.13)    | Core       | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                                                |
 | [8.10.12](https://github.com/camunda/camunda/releases/tag/8.10.12)    | Core       | Regression      | [Camunda Spring Boot Starter now uses the application's Jackson 2 `ObjectMapper` by default](#spring-boot-starter-jackson2-object-mapper) |
 | [8.10.12](https://github.com/camunda/connectors/releases/tag/8.10.12) | Connectors | Change          | [More connections use the connector proxy settings](#connector-proxy-settings-connections)                                                |
@@ -282,8 +285,6 @@ Only custom implementations are affected. The built-in providers and stores need
 #### More connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings {#connector-proxy-settings-connections}
 
 Starting with Connectors 8.10.12, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, and A2A gRPC connections. Starting with Connectors 8.10.X, this also includes the Google Vertex AI and Azure AI Search calls of the Vector database connector.
-
-<!-- TODO: Replace 8.10.X with the Connectors patch release that contains camunda/connectors#11433 and #11437, and add a Connectors row for it to the 8.10.x patch releases table. Remove this comment. -->
 
 **Action:** If you use a proxy, make sure it allows these connections, or add their hosts to `CONNECTOR_HTTP_NON_PROXY_HOSTS`.
 

@@ -46,4 +46,4 @@ In Self-Managed environments, the A2A Client connector supports HTTP proxy confi
 The A2A Client connector sends the following connections through the proxy:
 
 - HTTP requests, such as retrieving the agent card and sending messages with the JSON-RPC and REST transports
-- gRPC connections (Connectors 8.10.12+)
+- gRPC connections

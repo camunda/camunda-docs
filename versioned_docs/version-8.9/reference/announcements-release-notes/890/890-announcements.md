@@ -133,8 +133,11 @@ Camunda 8.9 now supports Elasticsearch 9.2+ and OpenSearch 3.4+, allowing you to
 
 The following key changes were also released as part of an 8.9.x patch release or a Camunda 8 SaaS generation update.
 
+<!-- TODO: Replace both 8.9.X placeholders in the first row of this table with the first Connectors 8.9 patch release after 8.9.25 that contains these fixes and camunda/connectors#11433 and #11437, and replace 8.9.X in the "More connections" entry. Remove this comment. -->
+
 | Patch release                                                       | Artifact   | Type            | Key change                                                                                                                                                                            |
 | :------------------------------------------------------------------ | :--------- | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [8.9.X](https://github.com/camunda/connectors/releases/tag/8.9.X)   | Connectors | Change          | [More connections use the connector proxy settings](#connector-proxy-settings-connections)                                                                                            |
 | [8.9.31](https://github.com/camunda/camunda/releases/tag/8.9.31)    | Core       | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                                                                                            |
 | [8.9.31](https://github.com/camunda/camunda/releases/tag/8.9.31)    | Core       | Regression      | [Camunda Spring Boot Starter now uses the application's Jackson 2 `ObjectMapper` by default](#spring-boot-starter-jackson2-object-mapper)                                             |
 | [8.9.30](https://github.com/camunda/camunda/releases/tag/8.9.30)    | Core       | Breaking change | [Rejections and engine commands contain only the actor in the authorization data](#event-authorization-actor-only)                                                                    |
@@ -178,8 +181,6 @@ The following key changes were also released as part of an 8.9.x patch release o
 #### More connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings {#connector-proxy-settings-connections}
 
 Starting with Connectors 8.9.X, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes connections to Azure OpenAI, Google Vertex AI, and Azure AI Search, and A2A gRPC connections.
-
-<!-- TODO: Replace 8.9.X with the first Connectors 8.9 patch release after 8.9.25 that contains these fixes and camunda/connectors#11433 and #11437, and add a Connectors row for it to the 8.9.x patch releases table. Remove this comment. -->
 
 **Action:** If you use a proxy, make sure it allows these connections, or add their hosts to `CONNECTOR_HTTP_NON_PROXY_HOSTS`.
 

@@ -284,21 +284,19 @@ The Vector Database connector supports [plain proxy variables](/self-managed/com
 
 The Vector Database connector sends the following connections through the proxy.
 
-<!-- TODO: Replace 8.10.X with the Connectors patch release that contains camunda/connectors#11433 and #11437. Remove this comment. -->
-
 For embedding models:
 
 - Amazon Bedrock
 - OpenAI
 - Azure OpenAI
-- Google Vertex AI (Connectors 8.10.X+)
+- Google Vertex AI
 
 For vector stores:
 
 - Amazon Managed OpenSearch
 - Elasticsearch
 - OpenSearch
-- Azure AI Search (Connectors 8.10.X+)
+- Azure AI Search
 
 The following providers do not support proxy configuration:
 

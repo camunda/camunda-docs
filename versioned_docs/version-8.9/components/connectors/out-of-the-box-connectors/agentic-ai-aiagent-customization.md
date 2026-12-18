@@ -23,7 +23,7 @@ The AI Agent connector sends the following connections through the proxy.
 
 - LLM calls to Anthropic, OpenAI, OpenAI-compatible endpoints, and Azure OpenAI
 - LLM calls to AWS Bedrock
-- LLM calls to Google Vertex AI (Connectors 8.9.8+)
+- LLM calls to Google Vertex AI
 
 To disable proxy support entirely (for example, if only an HTTPS-based proxy is available):
 
