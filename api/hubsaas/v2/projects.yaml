@@ -353,6 +353,16 @@ components:
           description: The key of the workspace this project belongs to.
           allOf:
             - $ref: "keys.yaml#/components/schemas/WorkspaceKey"
+        environmentId:
+          description: >-
+            The id of the environment to set as the project's default. It must be assigned to the
+            workspace. When omitted or `null`, the project has no default environment. Setting it here needs
+            only the permission to create projects, not the permission to update them that
+            `PUT /projects/{projectKey}/default-environment` requires.
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 255
 
     ProjectUpdateRequest:
       type: object
