@@ -12,7 +12,9 @@ import IconAgenticImg from "../../docs/components/assets/icon-agentic.png";
 import downloads from "../data/downloads.json";
 import LocalOnboarding, {
   ExternalLink,
+  INSTALL_COMMAND,
   ManualSetup,
+  SETUP_COMMAND,
   SetupHero,
 } from "../components/BuildWithCamundaOnboarding";
 import TerminalWindow from "../components/BuildWithCamundaOnboarding/TerminalWindow";
@@ -571,8 +573,8 @@ function BuildWithCamunda() {
               </div>
               <div className={styles.heroTerminal}>
                 <TerminalWindow title="Terminal" trackingTitle="hero_setup">
-                  {`$ npm install -g @camunda8/cli
-$ c8ctl setup`}
+                  {`${INSTALL_COMMAND}
+${SETUP_COMMAND}`}
                 </TerminalWindow>
               </div>
             </div>
