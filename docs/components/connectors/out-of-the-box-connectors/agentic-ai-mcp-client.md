@@ -53,12 +53,8 @@ In Self-Managed environments, the MCP Client connector supports HTTP proxy confi
 
 The MCP Client connector sends the following connections through the proxy:
 
-In the **Proxy connection** column, `HTTP` means the connection always reaches the proxy over plain HTTP and ignores the `SCHEME` variable. `HTTP or HTTPS` means it honors the `SCHEME` variable, so it can reach a TLS-based proxy.
-
-| Connection                                                                                                                                                                                | Proxy connection |
-| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------- |
-| Streamable HTTP and SSE transports                                                                                                                                                        | HTTP             |
-| OAuth 2.0 client credentials token requests (standard variables only, see [environment variables](/self-managed/components/connectors/http-proxy-configuration.md#environment-variables)) | HTTP or HTTPS    |
+- Streamable HTTP and SSE transports
+- OAuth 2.0 client credentials token requests (standard variables only, see [environment variables](/self-managed/components/connectors/http-proxy-configuration.md#environment-variables))
 
 ## Learn the fundamentals
 

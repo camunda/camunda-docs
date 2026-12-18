@@ -21,13 +21,9 @@ These connectors support [plain proxy variables](/self-managed/components/connec
 
 The AI Agent connector sends the following connections through the proxy. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all of them.
 
-In the **Proxy connection** column, `HTTP` means the connection always reaches the proxy over plain HTTP and ignores the `SCHEME` variable. `HTTP or HTTPS` means it honors the `SCHEME` variable, so it can reach a TLS-based proxy.
-
-| Connection                                                                    | Proxy connection |
-| :---------------------------------------------------------------------------- | :--------------- |
-| LLM calls to Anthropic, OpenAI, OpenAI-compatible endpoints, and Azure OpenAI | HTTP             |
-| LLM calls to AWS Bedrock                                                      | HTTP or HTTPS    |
-| LLM calls to Google Vertex AI (Connectors 8.9.8+)                             | HTTP             |
+- LLM calls to Anthropic, OpenAI, OpenAI-compatible endpoints, and Azure OpenAI
+- LLM calls to AWS Bedrock
+- LLM calls to Google Vertex AI (Connectors 8.9.8+)
 
 To disable proxy support entirely (for example, if only an HTTPS-based proxy is available):
 

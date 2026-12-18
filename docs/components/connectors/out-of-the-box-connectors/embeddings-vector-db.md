@@ -344,27 +344,21 @@ The Vector Database connector supports [plain proxy variables](/self-managed/com
 
 The Vector Database connector sends the following connections through the proxy. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all of them.
 
-In the **Proxy connection** column, `HTTP` means the connection always reaches the proxy over plain HTTP and ignores the `SCHEME` variable. `HTTP or HTTPS` means it honors the `SCHEME` variable, so it can reach a TLS-based proxy.
-
 For embedding models:
 
-| Embedding model  | Proxy connection |
-| :--------------- | :--------------- |
-| Amazon Bedrock   | HTTP or HTTPS    |
-| OpenAI           | HTTP             |
-| Azure OpenAI     | HTTP             |
-| Google Vertex AI | HTTP             |
+- Amazon Bedrock
+- OpenAI
+- Azure OpenAI
+- Google Vertex AI
 
 For vector stores:
 
-| Vector store              | Proxy connection |
-| :------------------------ | :--------------- |
-| Amazon DynamoDB           | HTTP or HTTPS    |
-| Amazon Managed OpenSearch | HTTP or HTTPS    |
-| Amazon S3 Vectors         | HTTP or HTTPS    |
-| Elasticsearch             | HTTP or HTTPS    |
-| OpenSearch                | HTTP or HTTPS    |
-| Azure AI Search           | HTTP             |
+- Amazon DynamoDB
+- Amazon Managed OpenSearch
+- Amazon S3 Vectors
+- Elasticsearch
+- OpenSearch
+- Azure AI Search
 
 The following providers do not support proxy configuration:
 

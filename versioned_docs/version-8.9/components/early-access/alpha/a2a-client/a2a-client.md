@@ -45,9 +45,5 @@ In Self-Managed environments, the A2A Client connector supports HTTP proxy confi
 
 The A2A Client connector sends the following connections through the proxy:
 
-In the **Proxy connection** column, `HTTP` means the connection always reaches the proxy over plain HTTP and ignores the `SCHEME` variable. `HTTP or HTTPS` means it honors the `SCHEME` variable, so it can reach a TLS-based proxy.
-
-| Connection                                                                                                  | Proxy connection |
-| :---------------------------------------------------------------------------------------------------------- | :--------------- |
-| HTTP requests, such as retrieving the agent card and sending messages with the JSON-RPC and REST transports | HTTP             |
-| gRPC connections                                                                                            | HTTP             |
+- HTTP requests, such as retrieving the agent card and sending messages with the JSON-RPC and REST transports
+- gRPC connections

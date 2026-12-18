@@ -15,15 +15,11 @@ These connectors support [plain proxy variables](/self-managed/components/connec
 
 The AI Agent connector sends the following connections through the proxy. The `CONNECTOR_HTTP_NON_PROXY_HOSTS` variable applies to all of them. For LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, this requires Connectors 8.10.12+.
 
-In the **Proxy connection** column, `HTTP` means the connection always reaches the proxy over plain HTTP and ignores the `SCHEME` variable. `HTTP or HTTPS` means it honors the `SCHEME` variable, so it can reach a TLS-based proxy.
-
-| Connection                                                                                                                                                                                                                   | Proxy connection |
-| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------- |
-| LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI                                                                                                                                                                | HTTP             |
-| LLM calls to AWS Bedrock Converse                                                                                                                                                                                            | HTTP or HTTPS    |
-| LLM calls to Azure OpenAI and Microsoft Foundry                                                                                                                                                                              | HTTP             |
-| OAuth 2.0 client credentials token requests for custom or compatible endpoints (standard variables only, see [environment variables](/self-managed/components/connectors/http-proxy-configuration.md#environment-variables)) | HTTP or HTTPS    |
-| AWS AgentCore memory storage                                                                                                                                                                                                 | HTTP or HTTPS    |
+- LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI
+- LLM calls to AWS Bedrock Converse
+- LLM calls to Azure OpenAI and Microsoft Foundry
+- OAuth 2.0 client credentials token requests for custom or compatible endpoints (standard variables only, see [environment variables](/self-managed/components/connectors/http-proxy-configuration.md#environment-variables))
+- AWS AgentCore memory storage
 
 To disable proxy support entirely (for example, if only an HTTPS-based proxy is available):
 
