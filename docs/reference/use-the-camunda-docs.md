@@ -10,33 +10,18 @@ import PageDescription from '@site/src/components/PageDescription';
 
 <PageDescription />
 
-## Find the right section
-
-The top navigation groups the docs by what you want to do. Choose the section that matches your goal:
-
-| I want to...                                                     | Start here                                                             |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Try Camunda and follow a first guide                             | [Get started](/guides/introduction-to-camunda-8.md)                    |
-| Build AI agents and orchestrate them with people and systems     | [Agentic orchestration](/components/agentic-orchestration/overview.md) |
-| Model, run, and monitor processes                                | [Using Camunda](/components/components-overview.md)                    |
-| Install, configure, and operate Camunda myself                   | [Self-Managed](/self-managed/about-self-managed.md)                    |
-| Call an API or use a client, SDK, or command line tool           | [APIs & tools](/apis-tools/working-with-apis-tools.md)                 |
-| Check release notes, security notices, or supported environments | [Reference](/reference/overview.md)                                    |
-
-If you don't recognize a term, look it up in the [glossary](/reference/glossary.md).
-
 ## Choose the documentation version
 
 Each Camunda minor version has its own copy of the docs, and the version dropdown at the top left of every page switches between them. Always check that the version matches the Camunda version you run.
 
-| Version                       | Where you find it                                                                       | URL pattern                                         |
-| ----------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Latest release                | Opens by default.                                                                       | `/docs/...`                                         |
-| Other maintained versions     | Version dropdown.                                                                       | `/docs/<version>/...`                               |
-| Unreleased (Next)             | Version dropdown. A warning banner links to the same page in the latest release.        | `/docs/next/...`                                    |
-| Versions no longer maintained | **Unmaintained versions** in the version dropdown, which opens a separate archive site. | `https://unsupported.docs.camunda.io/<version>/...` |
+| Version                       | How to open it                                                                                          | URL pattern                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Latest release                | Opens by default.                                                                                       | `/docs/...`                                         |
+| Other maintained versions     | Select the version in the version dropdown.                                                             | `/docs/<version>/...`                               |
+| Unreleased (Next)             | Select **Next** in the version dropdown. A warning banner links to the same page in the latest release. | `/docs/next/...`                                    |
+| Versions no longer maintained | Select **Unmaintained versions** in the version dropdown, which opens a separate archive site.          | `https://unsupported.docs.camunda.io/<version>/...` |
 
-Camunda maintains each minor version for 18 months. To learn more, see the [release policy](/reference/announcements-release-notes/release-policy.md).
+Camunda maintains the docs for a version while it supports that version. After that, the version moves to the archive site and no longer receives updates. Plan to upgrade before your version reaches the end of its support period. To learn how long each minor version is supported, see the [release policy](/reference/announcements-release-notes/release-policy.md).
 
 ### Share a link that doesn't change
 
@@ -51,13 +36,17 @@ Search engines usually rank the latest release first, so check the version when 
 
 Select the search box, or press `Ctrl+K` (`Cmd+K` on macOS), to search the version you're viewing. Results come only from that version, so switch versions first if you need another one.
 
-| Search tip                                     | What happens                                                                        |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Misspell a word, for example `incidnet`        | Search still finds the page about incidents.                                        |
-| Type part of a word, for example `incid`       | Search matches the beginning of the last word you typed.                            |
-| Put a phrase in quotation marks                | Search matches the words in that exact order. A reversed phrase returns no results. |
-| Use `*` as a wildcard or `-` to exclude a word | Not supported. Search doesn't treat these characters as operators.                  |
-| Paste an error message                         | Use the fixed part of the message and leave out IDs, paths, and timestamps.         |
+| What you do                              | What happens                                                                        |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| Misspell a word, for example `incidnet`  | Search still finds the page about incidents.                                        |
+| Type part of a word, for example `incid` | Search matches the beginning of the last word you typed.                            |
+| Put a phrase in quotation marks          | Search matches the words in that exact order. A reversed phrase returns no results. |
+
+To search for an error message, paste the fixed part of the message and leave out IDs, paths, and timestamps.
+
+:::note
+Search doesn't support `*` as a wildcard or `-` to exclude a word. It doesn't treat these characters as operators.
+:::
 
 If search doesn't find what you need, describe your question in plain language to [Ask AI](#ask-ai).
 
@@ -76,7 +65,7 @@ To help improve answers, rate each response with the thumbs up or thumbs down.
 
 ## Use the docs with your own AI tools
 
-You can bring Camunda documentation into your own AI assistant, IDE, or scripts in four ways.
+You can bring Camunda documentation into your own AI assistant, IDE, or scripts in several ways. The **Copy page** button, at the top of every page, has a menu arrow next to it that offers the page actions below.
 
 | You want to...                              | Use                                                                                                                                     |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -86,33 +75,20 @@ You can bring Camunda documentation into your own AI assistant, IDE, or scripts 
 | Give an AI tool an index or the full docs   | Use `/llms.txt` for an index of links and `/llms-full.txt` for the content in one large file.                                           |
 | Query the docs from your IDE or AI tool     | Connect the [Camunda Docs MCP server](/reference/mcp-docs/mcp-docs.md). It uses the same assistant as Ask AI, so the same limits apply. |
 
-## Read admonitions
+## Find the right section
 
-Admonitions are highlighted boxes that call out information outside the main text. The docs use three types.
+The top navigation groups the docs by what you want to do. Choose the section that matches your goal:
 
-| Type    | Meaning                                                                                    |
-| ------- | ------------------------------------------------------------------------------------------ |
-| Warning | An action that can cause serious or irreversible harm, such as data loss or security risk. |
-| Note    | Optional context that helps but isn't required for success.                                |
-| Tip     | Optional guidance that helps you work more effectively.                                    |
+| I want to...                                                     | Start here                                                             |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Try Camunda and follow a first guide                             | [Get started](/guides/introduction-to-camunda-8.md)                    |
+| Build AI agents and orchestrate them with people and systems     | [Agentic orchestration](/components/agentic-orchestration/overview.md) |
+| Model, run, and monitor processes                                | [Using Camunda](/components/components-overview.md)                    |
+| Install, configure, and operate Camunda myself                   | [Self-Managed](/self-managed/about-self-managed.md)                    |
+| Call an API or use a client, SDK, or command line tool           | [APIs & tools](/apis-tools/working-with-apis-tools.md)                 |
+| Check release notes, security notices, or supported environments | [Reference](/reference/overview.md)                                    |
 
-The three types look like this:
-
-:::warning
-Deleting a cluster permanently removes its data and can't be undone.
-:::
-
-Notes add context that isn't required.
-
-:::note
-This setting applies only to newly created clusters.
-:::
-
-Tips suggest a better way to work.
-
-:::tip
-Use the version dropdown to compare a feature between releases.
-:::
+If you don't recognize a term, look it up in the [glossary](/reference/glossary.md).
 
 ## Follow release and security updates
 
@@ -126,9 +102,17 @@ Three pages cover each Camunda release. Read them in this order when you plan an
 
 Find them under [Release information](/reference/announcements-release-notes/overview.md). To get notified, subscribe to the [security notices RSS feed](pathname:///rss/security/notices.xml) or the [release versions RSS feed](pathname:///rss/releases/versions.xml). The [security notices](/reference/notices.md) and [release versions](/reference/release-versions.md) pages list the same entries.
 
+## Read admonitions
+
+Admonitions are highlighted boxes that call out information outside the main text. The docs use three types:
+
+- **Warning:** An action that can cause serious or irreversible harm, such as data loss or security risk.
+- **Note:** Optional context that helps but isn't required for success.
+- **Tip:** Optional guidance that helps you work more effectively.
+
 ## Get help and give feedback
 
-- **Help** in the top navigation links to support, downloads, Academy, community, the forum, the blog, and the roadmap.
+- Select **Help** in the top navigation for support, downloads, Academy, community, the forum, the blog, and the roadmap.
 - Answer **Was this helpful?** at the bottom of a page to send feedback to the docs team.
 - Select **Edit this page** to suggest a change on GitHub.
 - For product support, bug reports, and feature requests, see [support and feedback](/reference/contact.md).
