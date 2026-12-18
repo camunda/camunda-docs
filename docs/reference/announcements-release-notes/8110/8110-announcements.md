@@ -243,6 +243,8 @@ The 8.11 alpha releases share a known issue with Camunda 8.10: some outbound con
 
 Starting with 8.11, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, A2A gRPC connections, and the Google Vertex AI and Azure AI Search calls of the Vector database connector. The patterns in `CONNECTOR_HTTP_NON_PROXY_HOSTS` are now matched ignoring case. The same change is available in the Connectors 8.10.12 patch release.
 
+<!-- TODO: Add the Connectors 8.10.X and 8.9.X patch releases that contain the Google Vertex AI and Azure AI Search backports (camunda/connectors#11433, #11437) once they are released. Remove this comment. -->
+
 **Action:** If you use a proxy, make sure it allows these connections, or add their hosts to `CONNECTOR_HTTP_NON_PROXY_HOSTS`.
 
 <p className="link-arrow">[Connections that use the proxy settings](/self-managed/components/connectors/http-proxy-configuration.md#connections-that-use-the-proxy-settings)</p>

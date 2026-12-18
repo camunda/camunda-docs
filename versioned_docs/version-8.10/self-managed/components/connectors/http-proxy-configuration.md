@@ -131,23 +131,25 @@ OAuth 2.0 client credentials token requests use only the standard [environment v
 
 ### Vector database connector
 
+<!-- TODO: Replace 8.10.X with the Connectors patch release that contains camunda/connectors#11433 and #11437. Remove this comment. -->
+
 For embedding models:
 
-| Embedding model  | Proxy connection |
-| :--------------- | :--------------- |
-| Amazon Bedrock   | HTTP or HTTPS    |
-| OpenAI           | HTTP             |
-| Azure OpenAI     | HTTP             |
-| Google Vertex AI | HTTP             |
+| Embedding model                       | Proxy connection |
+| :------------------------------------ | :--------------- |
+| Amazon Bedrock                        | HTTP or HTTPS    |
+| OpenAI                                | HTTP             |
+| Azure OpenAI                          | HTTP             |
+| Google Vertex AI (Connectors 8.10.X+) | HTTP             |
 
 For vector stores:
 
-| Vector store              | Proxy connection |
-| :------------------------ | :--------------- |
-| Amazon Managed OpenSearch | HTTP or HTTPS    |
-| Elasticsearch             | HTTP or HTTPS    |
-| OpenSearch                | HTTP or HTTPS    |
-| Azure AI Search           | HTTP             |
+| Vector store                         | Proxy connection |
+| :----------------------------------- | :--------------- |
+| Amazon Managed OpenSearch            | HTTP or HTTPS    |
+| Elasticsearch                        | HTTP or HTTPS    |
+| OpenSearch                           | HTTP or HTTPS    |
+| Azure AI Search (Connectors 8.10.X+) | HTTP             |
 
 Not all providers within each connector support proxy configuration. Refer to the individual connector documentation for details on unsupported providers.
 
