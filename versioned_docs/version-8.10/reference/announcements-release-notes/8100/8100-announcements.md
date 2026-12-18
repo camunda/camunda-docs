@@ -729,7 +729,7 @@ Inbound connectors are not renamed. For Kafka and RabbitMQ, only the outbound co
 
 #### More connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings {#connector-proxy-settings-connections}
 
-Starting with Connectors 8.10.12, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes LLM calls to Anthropic, OpenAI, and Mistral AI, Microsoft Entra ID and Google service account token requests, and A2A gRPC connections. The patterns in `CONNECTOR_HTTP_NON_PROXY_HOSTS` are now matched ignoring case.
+Starting with Connectors 8.10.12, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, and A2A gRPC connections. The patterns in `CONNECTOR_HTTP_NON_PROXY_HOSTS` are now matched ignoring case.
 
 **Action:** If you use a proxy, make sure it allows these connections, or add their hosts to `CONNECTOR_HTTP_NON_PROXY_HOSTS`.
 

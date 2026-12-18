@@ -855,7 +855,7 @@ Because Kafka treats a changed group ID as a brand-new consumer group, affected 
 
 #### More connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings {#connector-proxy-settings-connections}
 
-Starting with the first Connectors 8.9 patch release after 8.9.25, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes Microsoft Entra ID and Google service account token requests and A2A gRPC connections.
+Starting with the first Connectors 8.9 patch release after 8.9.25, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes connections to Azure OpenAI, Google Vertex AI, and Azure AI Search, and A2A gRPC connections.
 
 **Action:** If you use a proxy, make sure it allows these connections, or add their hosts to `CONNECTOR_HTTP_NON_PROXY_HOSTS`.
 
