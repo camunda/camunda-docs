@@ -352,25 +352,30 @@
   outline-offset: 3px;
 }
 
+/* Solid brand chip so the text keeps its contrast where the hero fades */
 .heroSupport {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--camunda-brand-purple);
   font-size: 0.88rem;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 3px rgba(16, 12, 64, 0.45);
+  color: #ffffff;
 }
 
 .heroSaasLine {
+  width: fit-content;
+  max-width: 100%;
   margin: 1.5rem 0 0;
-  padding-top: 1rem;
-  max-width: 28rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--page-bg);
   font-size: 0.9rem;
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(16, 12, 64, 0.45);
+  color: var(--page-color);
 }
 
-/* .page p a sets the link colour, so raise specificity to stay white on purple */
+/* .page p a sets the link colour and removes underlines, so raise specificity */
 .page .heroSaasLine a {
-  color: #ffffff;
+  color: var(--heading-color);
   text-decoration: underline !important;
   text-underline-offset: 3px;
 }
@@ -379,7 +384,7 @@
   display: block;
   margin-top: 0.25rem;
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--muted-color);
 }
 
 .heroTerminal .terminalWindow {
@@ -870,6 +875,40 @@
 
 [data-theme="dark"] .cliPrimaryCard {
   background: var(--card-bg);
+}
+
+.recommendedBadge {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  /* Outline style. White fill keeps the label readable where the badge
+     straddles the purple hero and the card edge. */
+  background: #ffffff;
+  border: 1px solid var(--camunda-brand-purple);
+  color: var(--camunda-brand-purple);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.downloadHighlight .recommendedBadge {
+  background: #ffffff;
+  color: #888888;
+  border: 1.5px solid #cccccc;
+  box-shadow: none;
+}
+
+[data-theme="dark"] .downloadHighlight .recommendedBadge {
+  background: var(--ifm-background-color);
+  color: rgba(255, 255, 255, 0.7);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 .cliPrimaryHeader {
