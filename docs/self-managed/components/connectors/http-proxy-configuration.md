@@ -140,18 +140,18 @@ For embedding models:
 | OpenAI                                                                                | HTTP             |
 | Azure OpenAI                                                                          | HTTP             |
 | Azure OpenAI Microsoft Entra ID token requests with client credentials authentication | HTTP             |
-| Google Vertex AI service account token requests                                       | HTTP             |
+| Google Vertex AI, including service account token requests                            | HTTP             |
 
 For vector stores:
 
-| Vector store                                                                             | Proxy connection |
-| :--------------------------------------------------------------------------------------- | :--------------- |
-| Amazon DynamoDB                                                                          | HTTP or HTTPS    |
-| Amazon Managed OpenSearch                                                                | HTTP or HTTPS    |
-| Amazon S3 Vectors                                                                        | HTTP or HTTPS    |
-| Elasticsearch                                                                            | HTTP or HTTPS    |
-| OpenSearch                                                                               | HTTP or HTTPS    |
-| Azure AI Search Microsoft Entra ID token requests with client credentials authentication | HTTP             |
+| Vector store                                                                                        | Proxy connection |
+| :-------------------------------------------------------------------------------------------------- | :--------------- |
+| Amazon DynamoDB                                                                                     | HTTP or HTTPS    |
+| Amazon Managed OpenSearch                                                                           | HTTP or HTTPS    |
+| Amazon S3 Vectors                                                                                   | HTTP or HTTPS    |
+| Elasticsearch                                                                                       | HTTP or HTTPS    |
+| OpenSearch                                                                                          | HTTP or HTTPS    |
+| Azure AI Search, including Microsoft Entra ID token requests with client credentials authentication | HTTP             |
 
 Not all providers within each connector support proxy configuration. Refer to the individual connector documentation for details on unsupported providers.
 
