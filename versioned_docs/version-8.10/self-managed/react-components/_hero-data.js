@@ -4,7 +4,6 @@ export const selfManagedHero = {
   kind: "code",
   title: "Kubernetes with Helm",
   icon: "kubernetes",
-  meta: "Kubernetes",
   code: `helm install camunda \\
   camunda/camunda-platform \\
   --values values-quick-install.yaml`,

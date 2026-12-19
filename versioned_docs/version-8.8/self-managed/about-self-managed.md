@@ -27,7 +27,7 @@ import { selfManagedHero, selfManagedPodsOverlay } from './react-components/_her
 
 <h3 class="subheading">Get started with our self-hosted alternative to Camunda 8 SaaS.</h3>
 
-<LandingHero card={selfManagedHero} overlay={selfManagedPodsOverlay} href="/self-managed/deployment/helm/install/quick-install/" ariaLabel="Helm quick install">
+<LandingHero card={selfManagedHero} overlay={selfManagedPodsOverlay} badge="local" badgeCorner="top-right" href="/self-managed/deployment/helm/install/quick-install/" ariaLabel="Helm quick install">
 
 Deploy and manage Camunda in your own infrastructure. Quickstart guides and infrastructure and deployment options help you build a robust process automation platform for your organization.
 
