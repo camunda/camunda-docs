@@ -1185,6 +1185,13 @@
       "label": "Resume a batch operation"
     }
   ],
+  "getCase": [
+    {
+      "file": "Case.cs",
+      "region": "GetCase",
+      "label": "Get a case"
+    }
+  ],
   "searchCases": [
     {
       "file": "Case.cs",

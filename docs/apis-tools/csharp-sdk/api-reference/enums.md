@@ -7,7 +7,7 @@ mdx:
 
 # Enums
 
-Enumeration types (122 enums).
+Enumeration types (123 enums).
 
 ## AgentDefinitionSearchQuerySortRequestField
 
@@ -960,6 +960,7 @@ The job kind.
 | `EXECUTIONLISTENER` |             |
 | `TASKLISTENER`      |             |
 | `ADHOCSUBPROCESS`   |             |
+| `CALLACTIVITYSTUB`  |             |
 
 ## JobListenerEventTypeEnum
 
@@ -1193,6 +1194,19 @@ Specifies the type of permissions.
 | `UPDATEUSERTASK`                               |             |
 | `UPDATETASKLISTENER`                           |             |
 
+## ProcessDefinitionFilterFieldsState
+
+Filter by the process definition's state.
+
+When not set, process definitions in any state are returned. Set to `ACTIVE` to exclude draining, deleted, and suspended definitions (recommended for most use cases). Set to `DRAINING` to return only definitions that are being deleted but still have active process instances draining. Set to `DELETED` to return only definitions that have been deleted but are still retained in secondary storage. Set to `SUSPENDED` to return only definitions that are suspended: no new process instances can be created from them.
+
+| Value       | Description |
+| ----------- | ----------- |
+| `ACTIVE`    |             |
+| `DRAINING`  |             |
+| `DELETED`   |             |
+| `SUSPENDED` |             |
+
 ## ProcessDefinitionFilterState
 
 Filter by the process definition's state.
@@ -1244,7 +1258,7 @@ The state of this process definition.
 
 ## ProcessDefinitionResumptionVersionResultOutcome
 
-`RESUMED` if the version was suspended and is now active again. The resumption applies to all partitions shortly after the response. `ALREADY_RESUMED` if the version was already active, so its state is unchanged. With `includeProcessInstances`, its suspended process instances are still resumed by the batch operation. `DRAINING` if it is being deleted and is left unchanged. This only occurs when the request selects by ID without a version; selecting a single draining version is rejected with 409.
+`RESUMED` if the version was suspended and is now active again. The resumption applies to all partitions shortly after the response. `ALREADY_RESUMED` if the version was already active, so its state is unchanged. With `includeProcessInstances`, its suspended process instances are still resumed by the batch operation. `DRAINING` if it is being deleted and is left unchanged. With `includeProcessInstances`, its suspended process instances are still resumed by the batch operation. This only occurs when the request selects by ID without a version; selecting a single draining version is rejected with 409.
 
 | Value            | Description |
 | ---------------- | ----------- |
@@ -1268,7 +1282,7 @@ The field to sort by.
 
 ## ProcessDefinitionSuspensionVersionResultOutcome
 
-`SUSPENDED` if the version was active and is now suspended. The suspension applies to all partitions shortly after the response. `ALREADY_SUSPENDED` if the version was already suspended, so its state is unchanged. With `includeProcessInstances`, its process instances are still suspended by the batch operation. `DRAINING` if it is being deleted and is left unchanged. This only occurs when the request selects by ID without a version; selecting a single draining version is rejected with 409.
+`SUSPENDED` if the version was active and is now suspended. The suspension applies to all partitions shortly after the response. `ALREADY_SUSPENDED` if the version was already suspended, so its state is unchanged. With `includeProcessInstances`, its process instances are still suspended by the batch operation. `DRAINING` if it is being deleted and is left unchanged. With `includeProcessInstances`, its process instances are still suspended by the batch operation. This only occurs when the request selects by ID without a version; selecting a single draining version is rejected with 409.
 
 | Value              | Description |
 | ------------------ | ----------- |

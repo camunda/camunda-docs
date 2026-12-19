@@ -31,4 +31,19 @@ public static class CaseExamples
     }
     // </SearchCases>
     #endregion SearchCases
+
+    #region GetCase
+
+    // <GetCase>
+    public static async Task GetCaseExample(CaseKey caseKey)
+    {
+        using var client = CamundaClient.Create();
+
+        var caseResult = await client.GetCaseAsync(caseKey);
+
+        Console.WriteLine(
+            $"Case: {caseResult.CaseKey}, title: {caseResult.Title}, state: {caseResult.State}");
+    }
+    // </GetCase>
+    #endregion GetCase
 }
