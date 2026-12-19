@@ -253,7 +253,7 @@ c8 list jobs
 c8 list jobs --type=email-service
 
 # Filter by state
-c8 list jobs --state=ACTIVATABLE
+c8 list jobs --state=FAILED
 ```
 
 ### Activate jobs
