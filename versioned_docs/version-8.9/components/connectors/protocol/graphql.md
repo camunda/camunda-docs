@@ -5,132 +5,121 @@ sidebar_label: GraphQL
 description: Execute a GraphQL query or mutation from your BPMN process.
 ---
 
-The **GraphQL connector** is an outbound protocol connector that allows you to execute a GraphQL query or mutation from your BPMN process.
+import OutboundConnectorBasics from '../../../components/react-components/\_connector-outbound-basics.md'
+import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
+
+Use the GraphQL connector to execute a GraphQL query or mutation against a GraphQL API endpoint from your BPMN process.
+
+## About this connector
+
+The **GraphQL connector** is an outbound protocol connector. It sends a query or mutation, with optional variables, to a GraphQL endpoint over HTTP and returns the response to your process.
+
+For example, use this connector to fetch records from a GraphQL API in a service task, or to trigger a mutation in an external system.
 
 ## Prerequisites
 
-The GraphQL connector allows you to connect to a GraphQL API endpoint. To use the GraphQL connector, you need to know the GraphQL endpoint URL, authentication, and available API methods.
+To use the GraphQL connector, you need the GraphQL endpoint URL, the authentication details for the API, and the query or mutation you want to run.
 
-## Create a GraphQL connector task
+Store sensitive values, such as passwords, tokens, and client secrets, as [secrets](/components/connectors/use-connectors/index.md#using-secrets) and reference them with `{{secrets.MY_SECRET}}`. To create a secret, see [manage secrets](/components/console/manage-clusters/manage-secrets.md).
 
-import ConnectorTask from '../../../components/react-components/connector-task.md'
+<OutboundConnectorBasics />
 
-<ConnectorTask/>
+## Configuration
 
-## Make your GraphQL connector executable
-
-To make the **GraphQL connector** executable, fill out the mandatory fields highlighted in red in the properties panel on the right side of the screen.
-
-:::note
-All the mandatory and non-mandatory fields are covered in the upcoming sections. Depending on the authentication selection you make, more fields might be required; this is covered in the next section.
-:::
+Configure the connector in the properties panel. Fill out the mandatory fields highlighted in red to make the connector executable.
 
 ### Authentication
 
-You can choose among the available authentication types according to your authentication requirements using the **Authentication** section.
+Choose how the connector authenticates against the GraphQL endpoint.
 
-### None
+| Property | Type     | Required | Description                                                                                                                                                                       | Example |
+| :------- | :------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Type     | Dropdown | Yes      | The authentication type. Options: **API key**, **Basic**, **Bearer token**, **None**, **OAuth 2.0**, **OAuth 2.0 Refresh Token**. The fields below depend on the type you choose. |         |
 
-Click **None** in the **Authentication** section. No extra authentication configuration is required.
+#### API key
 
-### API key
+Use **API key** for services that expect an API key in a header or query parameter.
 
-Use **API key** for services that expect an API key in a header or query parameter. We advise you to store the API key as a [secret](/components/connectors/use-connectors/index.md#using-secrets).
+| Property         | Type     | Required | Description                                                                                                        | Example                       |
+| :--------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------- | :---------------------------- |
+| Api key location | Dropdown | Yes      | Where to include the API key. **Headers** adds it to the request headers, **Query parameters** adds it to the URL. |                               |
+| API key name     | String   | Yes      | The name of the header or query parameter the API expects.                                                         |                               |
+| API key value    | String   | Yes      | The API key.                                                                                                       | `{{secrets.GRAPHQL_API_KEY}}` |
 
-1. Click **API key** in the **Authentication** section.
-2. In **Api key location**, choose where to include the API key:
-   - **Headers**: The API key is included in the request headers.
-   - **Query parameters**: The API key is added to the URL as a query parameter.
-3. Set **API key name** to the parameter name expected by the API.
-4. Set **API key value** to the API key (for example, `{{secrets.GRAPHQL_API_KEY}}`).
+#### Basic
 
-### Basic
+| Property | Type   | Required | Description                            | Example                        |
+| :------- | :----- | :------- | :------------------------------------- | :----------------------------- |
+| Username | String | Yes      | The username for basic authentication. | `{{secrets.GRAPHQL_USERNAME}}` |
+| Password | String | Yes      | The password for basic authentication. | `{{secrets.GRAPHQL_PASSWORD}}` |
 
-#### Create a new connector secret
+#### Bearer token
 
-We advise you to keep your **Password** safe and avoid exposing it in the BPMN `xml` file by creating a secret:
+| Property     | Type   | Required | Description                   | Example                            |
+| :----------- | :----- | :------- | :---------------------------- | :--------------------------------- |
+| Bearer token | String | Yes      | The bearer token for the API. | `{{secrets.GRAPHQL_BEARER_TOKEN}}` |
 
-1. Follow our [guide for creating secrets](/components/console/manage-clusters/manage-secrets.md).
-2. Name your secret (i.e `GRAPHQL_PASSWORD`) so you can reference it later in the connector.
+#### OAuth 2.0
 
-### Configure Basic Authentication
+Use the OAuth 2.0 client credentials flow. Find more information in the [OAuth 2.0 RFC](https://www.rfc-editor.org/rfc/rfc6749#section-4.4).
 
-Select the **GraphQL connector** and fill out the following properties under the **Authentication** section:
+| Property                 | Type     | Required | Description                                                                                                      | Example                            |
+| :----------------------- | :------- | :------- | :--------------------------------------------------------------------------------------------------------------- | :--------------------------------- |
+| OAuth 2.0 token endpoint | String   | Yes      | The token endpoint of the authorization server.                                                                  | `{{secrets.OAUTH_TOKEN_ENDPOINT}}` |
+| Client ID                | String   | Yes      | The client ID of your OAuth client.                                                                              | `{{secrets.CLIENT_ID}}`            |
+| Client secret            | String   | Yes      | The client secret of your OAuth client.                                                                          | `{{secrets.CLIENT_SECRET}}`        |
+| Audience                 | String   | No       | The audience for the token. Whether you need it depends on your OAuth provider.                                  | `{{secrets.AUDIENCE}}`             |
+| Client authentication    | Dropdown | Yes      | How to send the client credentials. Options: **Send client credentials in body**, **Send as Basic Auth header**. |                                    |
+| Scopes                   | String   | No       | The scopes to request. Whether you need them depends on your OAuth provider.                                     | `read:clients`                     |
 
-1. Click **Basic** in the **Authentication** section.
-2. Set **Username** (i.e. `{{secrets.GRAPHQL_USERNAME}}`).
-3. Set **Password** to the secret you created (i.e. `{{secrets.GRAPHQL_PASSWORD}}`).
+#### OAuth 2.0 Refresh Token
 
-### Bearer Token
+Use a refresh token to obtain a new access token. Find more information in the [OAuth 2.0 RFC](https://www.rfc-editor.org/rfc/rfc6749#section-6).
 
-#### Create a new connector secret
+| Property                 | Type   | Required | Description                                          | Example                            |
+| :----------------------- | :----- | :------- | :--------------------------------------------------- | :--------------------------------- |
+| OAuth 2.0 token endpoint | String | Yes      | The token endpoint of the authorization server.      | `{{secrets.OAUTH_TOKEN_ENDPOINT}}` |
+| Client ID                | String | Yes      | The client ID of your OAuth client.                  | `{{secrets.CLIENT_ID}}`            |
+| Client secret            | String | No       | The client secret of your OAuth client.              | `{{secrets.CLIENT_SECRET}}`        |
+| Refresh token            | String | Yes      | The refresh token used to obtain a new access token. | `{{secrets.REFRESH_TOKEN}}`        |
+| Scopes                   | String | No       | The scopes to request, separated by spaces.          | `read:clients`                     |
 
-We advise you to keep your **Bearer token** safe and avoid exposing it in the BPMN `xml` file by creating a secret:
+### HTTP endpoint
 
-1. Follow our [guide for creating secrets](/components/console/manage-clusters/manage-secrets.md).
-2. Name your secret (i.e `GRAPHQL_BEARER_TOKEN`) so you can reference it later in the connector.
+| Property       | Type     | Required | Description                                                                                                                                                                          | Example                           |
+| :------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------- |
+| Method         | Dropdown | Yes      | The HTTP method. Options: **GET**, **POST**. With **GET**, the query and variables are sent as query parameters. With **POST**, they are sent in the request body. Default: **GET**. |                                   |
+| Headers        | String   | No       | A [FEEL map](/components/modeler/feel/language-guide/feel-data-types.md#context) of HTTP headers to add to the request.                                                              | `={"Accept": "application/json"}` |
+| URL            | String   | Yes      | The GraphQL endpoint URL.                                                                                                                                                            | `https://example.com/graphql`     |
+| Store response | Boolean  | Yes      | Stores the response as a document in the document store. Default: off.                                                                                                               |                                   |
 
-#### Configure the Bearer Token
+### GraphQL query
 
-Select the **GraphQL connector** and fill out the following properties under the **Authentication** section:
+| Property       | Type   | Required | Description                                                                                                                                                                                           | Example                                  |
+| :------------- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------- |
+| Query/Mutation | Text   | Yes      | The GraphQL query or mutation to execute. See [Query/Mutation](#querymutation).                                                                                                                       | `query { allFilms { films { title } } }` |
+| Variables      | String | No       | A [FEEL map](/components/modeler/feel/language-guide/feel-data-types.md#context) of [variables](https://graphql.org/learn/queries/#variables) for the query or mutation. See [Variables](#variables). | `={"id": "cGVvcGxlOjE="}`                |
 
-1. Click **Bearer token** in the **Authentication** section.
-2. Set **Bearer token** to the secret you created (for example, `{{secrets.GRAPHQL_BEARER_TOKEN}}`).
+#### Query/Mutation
 
-### OAuth token
+Enter the query or mutation to execute. It must be a syntactically valid GraphQL operation. For more details, see the [GraphQL documentation](https://graphql.org/learn/queries/).
 
-#### Create a new connector secret
-
-We advise you to keep your **OAUTH_TOKEN_ENDPOINT** safe and avoid exposing it in the BPMN `xml` file by creating a secret:
-
-1. Follow our [guide for creating secrets](/components/console/manage-clusters/manage-secrets.md).
-2. Name your secret (i.e `OAUTH_TOKEN_ENDPOINT`) so you can reference it later in the connector.
-
-#### Configure the OAuth Token
-
-Select the **GraphQL connector** and fill out the following properties under the **Authentication** section:
-
-1. Click **OAuth 2.0** in the **Authentication** section.
-2. Set **OAuth 2.0 token endpoint** to the secret you created (for example, `{{secrets.OAUTH_TOKEN_ENDPOINT}}`).
-3. Set **Client ID** to the secret you created (i.e. `{{secrets.CLIENT_ID}}`).
-4. Set **Client secret** to the secret you created (i.e. `{{secrets.CLIENT_SECRET}}`).
-5. (Optional) Set **Scopes** (i.e. `read:clients`). Depending on the OAuth provider you're using, this may or may not be required.
-6. Set **Audience** to the secret you created (i.e. `{{secrets.AUDIENCE}}`). This is an optional field depending on the OAuth provider you're using.
-7. Choose **Client authentication** from the dropdown menu (for example, `Send client credentials in body`).
-
-Find more information about the OAuth client credentials flow in the [RFC reference](https://www.rfc-editor.org/rfc/rfc6749#section-4.4).
-
-## HTTP endpoint
-
-Under the **HTTP Endpoint** section, fill in the **URL** with your desired endpoint and select the desired **Method**.
-
-## GraphQL query
-
-### Query/Mutation
-
-Insert your query or mutation you wish to execute here. This must be a syntactically valid instruction. For more details, see [the official documentation](https://graphql.org/learn/queries/).
-
-You can use [arguments](https://graphql.org/learn/queries/#arguments), [aliases](https://graphql.org/learn/queries/#aliases), [directives](https://graphql.org/learn/queries/#directives), and [fragments](https://graphql.org/learn/queries/#fragments) as well.
-For example:
+You can use [arguments](https://graphql.org/learn/queries/#arguments), [aliases](https://graphql.org/learn/queries/#aliases), [directives](https://graphql.org/learn/queries/#directives), and [fragments](https://graphql.org/learn/queries/#fragments). For example:
 
 ```text
 query Root($id: ID) {
- person (id: $id) {
-  id
-  name
- }
+  person (id: $id) {
+    id
+    name
+  }
 }
 ```
 
 :::note
-Secrets are currently not supported in the **Query/Mutation** of a GraphQL connector.
+You can reference connector secrets in both **Query/Mutation** and **Variables**. Use **POST** if the request contains sensitive values so they aren't included in the URL.
 :::
 
-:::note
-You can test your queries on publicly available GraphQL API [here](https://studio.apollographql.com/public/star-wars-swapi/home?variant=current).
-:::
-
-#### Example
+To test queries, you can use the publicly available [Star Wars GraphQL API](https://studio.apollographql.com/public/star-wars-swapi/home?variant=current). For example:
 
 ```text
 query Query {
@@ -150,16 +139,14 @@ query Query {
 }
 ```
 
-### Variables
+#### Variables
 
-You can specify [variables](https://graphql.org/learn/queries/#variables) to your queries/mutations.
-
-The **Variables** field can be configured using the [FEEL Map](/components/modeler/feel/language-guide/feel-data-types.md#context) data type.
+Configure **Variables** with a [FEEL map](/components/modeler/feel/language-guide/feel-data-types.md#context):
 
 ```text
 = {
     "id": "{{secrets.GRAPHQL_ENTITY_ID}}",
-    "includeDroids": false,
+    "includeGender": false
 }
 ```
 
@@ -167,9 +154,7 @@ The **Variables** field can be configured using the [FEEL Map](/components/model
 Secrets are not like regular variables and must be wrapped in double quotes (`"`) when used in an expression.
 :::
 
-#### Example
-
-Query:
+For example, with this query:
 
 ```text
 query Root($id: ID, $includeGender: Boolean!) {
@@ -181,32 +166,54 @@ query Root($id: ID, $includeGender: Boolean!) {
 }
 ```
 
-Variables:
+Use these variables:
 
 ```text
 {
-  "id": "cGVvcGxlOjI=",
+  "id": "cGVvcGxlOjE=",
   "includeGender": false
 }
 ```
 
-### Network communication timeouts
+### Connection timeout
 
-- **Connection timeout in seconds** determines the time frame in which the client will try to establish a connection with the server. If you do not specify a value, the system uses the default of 20 seconds. For cases where you need to wait indefinitely, set this value to 0.
+| Property                      | Type   | Required | Description                                                                                                            | Example |
+| :---------------------------- | :----- | :------- | :--------------------------------------------------------------------------------------------------------------------- | :------ |
+| Connection timeout in seconds | Number | No       | The time the client waits to establish a connection with the server. Use `0` for an infinite timeout. Default: 20.     | `20`    |
+| Read timeout in seconds       | Number | No       | The time the client waits to read data from the server after connecting. Use `0` for an infinite timeout. Default: 20. | `20`    |
 
-- **Read timeout in seconds** is the amount of time the client will wait to read data from the server after the connection has been made. The default is also set to 20 seconds. To allow an unlimited wait time for slow responses, set this to 0.
+## Operations
 
-## Response mapping
+### Execute a GraphQL query or mutation
 
-The HTTP response will be available in a temporary local `response` variable. This variable can be mapped to the process by specifying the **Result Variable**.
+The connector sends the configured query or mutation to the endpoint. The input parameters are the [configuration](#configuration) properties above.
 
-The following fields are available in the `response` variable:
+#### Output
 
-- **status**: Response status
-- **body**: Response body of your request
-- **headers**: Response headers
+The HTTP response is available in a temporary local `response` variable. Map it to the process with **Result variable** or **Result expression**. The `response` variable contains these fields:
 
-Additionally, you can choose to unpack the content of your `response` into multiple process variables using the **Result Expression**, which is a [FEEL Context Expression](/components/modeler/feel/language-guide/feel-context-expressions.md).
+| Field      | Description                                                                                 |
+| :--------- | :------------------------------------------------------------------------------------------ |
+| `status`   | The HTTP response status.                                                                   |
+| `headers`  | The HTTP response headers.                                                                  |
+| `body`     | The response body. Empty when **Store response** is on.                                     |
+| `document` | A reference to the response in the document store. Populated when **Store response** is on. |
+
+For example, a successful query returns:
+
+```json
+{
+  "status": 200,
+  "headers": { "Content-Type": "application/json" },
+  "body": {
+    "data": {
+      "person": { "name": "Luke Skywalker", "height": 172 }
+    }
+  }
+}
+```
+
+Use a FEEL context expression in **Result expression** to extract the data you need:
 
 ```text
 = {
@@ -214,4 +221,6 @@ Additionally, you can choose to unpack the content of your `response` into multi
 }
 ```
 
-The next steps in your process will have access to the `graphqlQueryResponse` variable that contain the full response and the mapped variable from the result expression: `person`.
+The next steps in your process can then access the `person` process variable.
+
+<ErrorHandling />
