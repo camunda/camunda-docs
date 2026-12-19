@@ -3,6 +3,10 @@ id: docker-compose
 title: "Developer quickstart with Docker Compose"
 sidebar_label: "Docker Compose"
 description: "A quickstart guide for developers to deploy and run Camunda 8 Self-Managed locally with Docker Compose, including setup, configuration, secondary storage, connectors, and modeling."
+prior-knowledge:
+  - linux-shell
+  - docker
+  - docker-compose
 ---
 
 Get started with Docker Compose to run Camunda 8 Self-Managed locally. The default lightweight configuration includes the Orchestration Cluster and Connectors, and uses file-based H2 secondary storage. The full configuration additionally includes Optimize, Camunda Hub, Management Identity, Keycloak, PostgreSQL, and Elasticsearch.
@@ -18,6 +22,8 @@ Camunda 8 with Docker Compose includes the following:
 - Orchestration Cluster
 - Connectors
 - File-based H2 as the default secondary storage in the lightweight configuration
+
+<PriorKnowledge />
 
 ## Pages in this section
 

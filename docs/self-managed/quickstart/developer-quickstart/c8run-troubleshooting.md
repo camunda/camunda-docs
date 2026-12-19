@@ -3,6 +3,9 @@ id: c8run-troubleshooting
 title: Troubleshoot Camunda 8 Run
 sidebar_label: "Troubleshooting"
 description: Identify and resolve common issues when starting, configuring, or using Camunda 8 Run.
+prior-knowledge:
+  - linux-shell
+  - java-jvm
 ---
 
 Camunda 8 Run provides log files in the `c8run/log` directory that can help diagnose most issues. Check these logs first when troubleshooting:
@@ -11,6 +14,8 @@ Camunda 8 Run provides log files in the `c8run/log` directory that can help diag
 - `connectors.log` – Connectors component
 
 If you configured external Elasticsearch, inspect that deployment's logs separately.
+
+<PriorKnowledge />
 
 ## Startup failures
 

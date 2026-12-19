@@ -2,6 +2,12 @@
 title: Configure secondary storage with Docker Compose
 sidebar_label: Secondary storage
 description: Configure RDBMS, Elasticsearch, or OpenSearch as secondary storage for the Orchestration Cluster in Docker Compose.
+prior-knowledge:
+  - linux-shell
+  - docker
+  - docker-compose
+  - relational-databases
+  - elasticsearch-opensearch
 ---
 
 import Tabs from "@theme/Tabs";
@@ -10,6 +16,8 @@ import TabItem from "@theme/TabItem";
 <!-- markdownlint-disable MD033 -->
 
 Use this page to configure secondary storage for the Orchestration Cluster in the Docker Compose quickstart.
+
+<PriorKnowledge />
 
 ## Choose a database configuration path
 

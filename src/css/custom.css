@@ -3420,3 +3420,32 @@ h3 + .release-announcement-row {
     transparent 65%
   ) !important;
 }
+
+/* "Who this page is for" box (<PriorKnowledge /> component).
+   Sits right before the first h2, with the topics laid out in a row. */
+.prior-knowledge-box {
+  margin: 1.5rem 0;
+}
+
+.prior-knowledge-box p,
+.prior-knowledge-box ul {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.prior-knowledge-box ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.5rem 1.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prior-knowledge-box li {
+  margin: 0;
+}
+
+.prior-knowledge-box li strong {
+  display: block;
+}

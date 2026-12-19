@@ -4,9 +4,14 @@ sidebar_label: Docker
 title: Camunda Docker images
 keywords: ["camunda docker"]
 description: Learn about Camunda Docker images, their supported platforms, and recommended production alternatives.
+prior-knowledge:
+  - linux-shell
+  - docker
 ---
 
 Camunda provides [official Docker images](https://hub.docker.com/u/camunda) for all major components.
+
+<PriorKnowledge />
 
 ## Docker images vs. Docker Compose
 

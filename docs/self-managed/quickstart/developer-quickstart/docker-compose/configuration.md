@@ -2,9 +2,16 @@
 title: Configure Docker Compose environments
 sidebar_label: Configuration
 description: Choose the Docker Compose file that matches your local setup, access components, and review authentication defaults.
+prior-knowledge:
+  - linux-shell
+  - docker
+  - docker-compose
+  - identity-oidc
 ---
 
 Use this page to choose the Docker Compose file that matches your local setup, find component URLs, and review authentication defaults.
+
+<PriorKnowledge />
 
 ## Choose a Docker Compose configuration
 

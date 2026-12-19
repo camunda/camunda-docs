@@ -2,6 +2,14 @@
 id: aws-ecs
 title: "Deploy to Amazon ECS"
 description: "Learn how to install Camunda 8 on AWS ECS."
+prior-knowledge:
+  - linux-shell
+  - docker
+  - terraform
+  - aws-core
+  - aws-ecs
+  - aws-aurora-rds
+  - camunda-architecture
 ---
 
 import Tabs from "@theme/Tabs";
@@ -13,6 +21,8 @@ This guide walks you through deploying the [Camunda 8 Orchestration Cluster](/re
 :::tip New to AWS ECS?
 If you are new to AWS ECS or Terraform, consider reviewing the [AWS ECS documentation](https://docs.aws.amazon.com/ecs/) and [Terraform documentation](https://developer.hashicorp.com/terraform/docs) before proceeding with this guide.
 :::
+
+<PriorKnowledge />
 
 ## Prerequisites
 
