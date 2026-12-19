@@ -8,73 +8,116 @@ description: Connect your BPMN service to email using IMAP, and trigger process 
 import InboundConnectorBasics from '../../../components/react-components/\_connector-inbound-basics.md'
 import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
 
-The Email inbound connector allows your BPMN service to receive emails via IMAP. You can start a new process instance when an email arrives or catch email events in an ongoing process. The message start event inbound connector triggers a new process for each incoming email.
+Use the Email inbound connector to receive emails through IMAP and start or continue a process when an email arrives.
+
+## About this connector
+
+The **Email inbound connector** polls a folder on your IMAP server and correlates each email it finds to a process. You can use it with the following elements:
+
+- Message start event: Starts a new process instance for each incoming email.
+- Intermediate message catch event
+- Boundary event
+- Receive task
+
+To send, read, search, move, or delete emails from a process, use the [Email outbound connector](./email-outbound.md).
 
 ## Prerequisites
 
-To use the **Email Inbound connector**, you must have an IMAP server available to connect to.
+To use the **Email inbound connector**, you must have an IMAP server available to connect to.
 
 :::note
-Use Camunda secrets to avoid exposing your sensitive data as plain text.
+Use secrets to avoid exposing your sensitive data as plain text.
 See [managing secrets](/components/console/manage-clusters/manage-secrets.md).
 :::
 
 <InboundConnectorBasics />
 
-## Authentication
+## Configuration
 
-You can authenticate to a mail server as follows.
+### Authentication
 
-### Simple Authentication
+The connector authenticates to the mail server with an email address and password (simple authentication).
 
-This method allows the user to connect to any IMAP server using an email address and password.
+| Property       | Type     | Required | Description                                                                                     | Example                  |
+| :------------- | :------- | :------- | :---------------------------------------------------------------------------------------------- | :----------------------- |
+| Authentication | Dropdown | Yes      | The authentication strategy. The only option is **Simple**.                                     |                          |
+| Username       | String   | Yes      | Your full email address or the username provided by your email service.                         | `user@example.com`       |
+| Email password | String   | Yes      | The password for your email account. Keep your password secure and do not share it with others. | `{{secrets.EMAIL_PASS}}` |
 
-#### Parameters
+### IMAP details
 
-| Parameter  | Description                                                                                                                                                                |
-| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `username` | Enter your full email address (for example, user@example.com) or the username provided by your email service. This is used to authenticate your access to the mail server. |
-| `password` | Enter the password for your email account. Keep your password secure and do not share it with others.                                                                      |
+Configure the connection to your IMAP server in the **Imap Details** section.
 
-## IMAP details
+| Property            | Type     | Required | Description                                                                                                                                                     | Example            |
+| :------------------ | :------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------- |
+| IMAP Host           | String   | Yes      | The address of the IMAP server used to retrieve your emails.                                                                                                    | `imap.example.com` |
+| IMAP Port           | String   | Yes      | The port for connecting to the IMAP server. The default is `993`. Common ports are 993 for secure connections using SSL/TLS, or 143 for non-secure connections. | `993`              |
+| Encryption protocol | Dropdown | Yes      | The encryption protocol for email security: **TLS**, **SSL**, or **None**. The default is **TLS**.                                                              |                    |
 
-In the **Imap Details** section, configure the connection to your IMAP server.
+### Listener information
 
-| Parameter             | Description                                                                                                                                                        |
-| :-------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `IMAP Host`           | The address of the IMAP server used to retrieve your emails, for example, `imap.example.com`.                                                                      |
-| `IMAP Port`           | The port number for connecting to the IMAP server. Default is `993`. Common ports are 993 for secure connections using SSL/TLS, or 143 for non-secure connections. |
-| `Encryption protocol` | The encryption protocol for email security: `TLS`, `SSL`, or `None`. Default is `TLS`.                                                                             |
+The connector creates a process instance or correlates a message each time it receives a new email. Define in the **Listener information** section which folder to monitor and how to handle processed emails.
 
-## Listener information
+| Property              | Type     | Required | Description                                                                                                                                                                                                                                     | Example         |
+| :-------------------- | :------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------- |
+| Folder to listen      | String   | No       | The folder the connector monitors. If you leave it empty, the connector monitors `INBOX`. For subfolders, use a `.` or `/` separated path.                                                                                                      | `inside/folder` |
+| Polling wait time     | String   | Yes      | The interval between polling operations, as an ISO 8601 duration. The default is `PT20S`. See [timer events](/components/modeler/bpmn/timer-events/timer-events.md#time-duration) for more information on time duration and the correct format. | `PT20S`         |
+| Polling configuration | Dropdown | Yes      | Which emails the connector polls: **Poll unseen emails** (the default) polls only emails not marked as read. **Poll all emails** polls every email in the folder.                                                                               |                 |
 
-This inbound connector creates a new process each time a new email is received.
+#### Polling configuration
 
-| Parameter               | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Folder`                | <p>(Optional) Define the folder the inbound connector will monitor.</p><p><ul><li>If not specified, the default folder is set to `INBOX`.</li><li>For subfolders, use `.` or `/` separated path (for example, `inside/folder` or `inside.folder`)</li></ul></p>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `Polling Wait Time`     | Set the interval between each polling operation. See [timer events](/components/modeler/bpmn/timer-events/timer-events.md#time-duration) for more information on time duration and correct format.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `Polling Configuration` | <p>This section contains settings related to the polling behavior of the connector.</p><p><ul><li><code>Poll All Emails</code>: Poll every email found in the specified folder.<ul><li><p><code>Move to Another Folder After Processing</code>: Move processed emails to a specific folder.</p><ul><li><p><code>Folder</code>: Specify the target folder to move processed emails to. To specify a new folder or a nested hierarchy, use a `.` or `/` separated path (for example, <code>Archive/test</code> or <code>Projects.2023.January</code>). Non-existent folders in the path are automatically created.</p></li></ul></li><li><p><code>Delete After Processing</code>: Permanently delete each email after processing.</p></li></ul></li></ul><ul><li>`Poll Unseen Emails`: Poll only emails not marked as read in the specified folder.<ul><li><p>`Move to Another Folder After Processing`: Move processed unseen emails to a specific folder.</p><ul><li>`Folder`: Specify the target folder to move processed unseen emails to. To specify a new folder or a nested hierarchy, use a `.` or `/` separated path (for example, <code>Archive/test</code> or <code>Projects.2023.January</code>). Non-existent folders in the path are automatically created.</li></ul></li><li><p>`Delete After Processing`: Permanently delete unseen emails from the folder after processing.</p></li><li><p>`Mark as Read After Processing`: Mark each unseen email as read after it is processed.</p></li></ul></li></ul></p> |
+The available handling strategies depend on the **Polling configuration**.
 
-## Response Structure
+| Property                 | Type     | Required                                                                     | Description                                                                                                                                                                                                                                                                                                                             | Example        |
+| :----------------------- | :------- | :--------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- |
+| Handling strategy        | Dropdown | Yes                                                                          | What happens to an email after the connector processes it. For **Poll unseen emails**: **Mark as read after processing** (the default), **Delete after processing**, or **Move to another folder after processing**. For **Poll all emails**: **Delete after processing** (the default) or **Move to another folder after processing**. |                |
+| Choose the target folder | String   | Yes, if **Handling strategy** is **Move to another folder after processing** | The destination folder for processed emails. To specify a new folder or a nested hierarchy, use a `.` or `/` separated path. The connector creates non-existent folders in the path automatically.                                                                                                                                      | `Archive/test` |
 
-The task returns a JSON object containing detailed information about the email:
+:::warning
+**Poll all emails** with **Delete after processing** permanently deletes each email after the connector processes it.
+:::
+
+### Activation and correlation
+
+| Property                        | Type     | Required                                                       | Description                                                                                                                                                                                                                                                          | Example                      |
+| :------------------------------ | :------- | :------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------- |
+| Activation condition            | String   | No                                                             | A FEEL expression evaluated against the email. The connector only triggers when it evaluates to `true`. Leave it empty to trigger for every email. Learn more about the [activation condition](/components/connectors/use-connectors/index.md#activation-condition). | `=(subject = "Urgent Test")` |
+| Consume unmatched events        | Boolean  | No                                                             | Whether to consume emails that do not match the activation condition. It is selected by default. Learn more about [consuming unmatched events](/components/connectors/use-connectors/inbound.md#consume-unmatched-events).                                           |                              |
+| Subprocess correlation required | Dropdown | Yes, for message start events                                  | Whether correlation is required: **Correlation not required** or **Correlation required**. Select **Correlation required** for message start events in an event-based sub-process. The default is **Correlation not required**.                                      |                              |
+| Correlation key (process)       | String   | Yes. For message start events, only if correlation is required | A FEEL expression that defines the correlation key for the subscription. Learn more about the [correlation key (process)](/components/connectors/use-connectors/index.md#correlation-key-process).                                                                   | `=orderId`                   |
+| Correlation key (payload)       | String   | Yes. For message start events, only if correlation is required | A FEEL expression that extracts the correlation key from the incoming email. Learn more about the [correlation key (payload)](/components/connectors/use-connectors/index.md#correlation-key-payload).                                                               | `=subject`                   |
+| Message ID expression           | String   | No                                                             | A FEEL expression that extracts a unique identifier from the incoming email. Learn more about the [message ID expression](/components/connectors/use-connectors/index.md#message-id-expression).                                                                     | `=messageId`                 |
+| Message TTL                     | String   | No                                                             | The time-to-live of the correlated message in the broker, as an ISO 8601 duration. Learn more about [message buffering](/components/concepts/messages.md#message-buffering).                                                                                         | `PT1H`                       |
+| Message name                    | String   | No                                                             | The name of the message. By default, the connector generates a random UUID. Use a unique message name for each connector element in the diagram. Learn more about [message subscriptions](/components/concepts/messages.md#message-subscriptions).                   |                              |
+
+The **Subprocess correlation required** property is available only on the message start event.
+
+### Deduplication
+
+| Property         | Type    | Required                       | Description                                                                                                                                                                                                                                                                       | Example |
+| :--------------- | :------ | :----------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Manual mode      | Boolean | No                             | Customize the deduplication ID instead of using automatic deduplication. By default, similar connectors receive the same deduplication ID. Learn more about [inbound connector deduplication](/components/connectors/advanced-topics/deduplication.md). It is cleared by default. |         |
+| Deduplication ID | String  | Yes, if **Manual mode** is set | The custom deduplication ID. It can only contain alphanumeric characters, dashes, and underscores.                                                                                                                                                                                |         |
+
+## Output
+
+The connector returns a JSON object containing detailed information about the email:
 
 - `messageId`: The unique identifier of the email message.
-- `fromAddress`: The email addresses of the sender.
-- `headers` : A list of the email headers.
+- `fromAddress`: The email address of the sender.
+- `headers`: A list of the email headers.
 - `subject`: The subject line of the email.
-- `size`: The size of the email (in bytes).
+- `size`: The size of the email in bytes.
 - `plainTextBody`: The plain text version of the email content.
 - `htmlBody`: The HTML version of the email content, if it exists.
-- `attachments` A list of document reference
+- `attachments`: A list of document references.
 - `receivedDateTime`: The date and time the email was received.
 
 :::note
 As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
 :::
 
-#### Example Response
+### Example response
 
 The following example JSON response shows the data structure produced when an email triggers the creation of a process
 instance:
@@ -113,8 +156,17 @@ instance:
 }
 ```
 
-This response includes essential email details such as the `messageId`, sender addresses, subject, size, and the content
-of the email both in plain text and HTML format. This information can be used by the process for various workflows, such
-as prioritizing tasks, content analysis, and automated responses.
+This response includes essential email details such as the `messageId`, sender address, subject, size, and the content
+of the email both in plain text and HTML format. Use this information in your process, for example to prioritize tasks, analyze content, or send automated responses.
+
+To store the entire email in a process variable, set the **Result variable**, for example `email`. To map individual fields into process variables, set the **Result expression**:
+
+```feel
+= {
+  "emailSubject": response.subject,
+  "sender": response.fromAddress,
+  "receivedAt": response.receivedDateTime
+}
+```
 
 <ErrorHandling />
