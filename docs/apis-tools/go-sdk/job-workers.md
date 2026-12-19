@@ -231,6 +231,38 @@ example, approve a task the listener denied. To use job results against such a
 gateway, set `CAMUNDA_FORCE_REST=true` (or `camunda.WithForceREST(true)`) so the
 worker polls over REST.
 
+## Failing a job with retries, back-off and variables
+
+Any error a handler returns fails the job with its message and the job's retries
+decremented by one. To control the failure, return a `*camunda.JobFailure`
+(it may also be wrapped). It carries every field of `JobFailRequest` except the
+lease token, which the SDK sends. The FALCON command stream's failJob frame has
+no variables field (https://github.com/nanobpm/nano-bpm/issues/2614), so on
+FALCON a failure with `Variables` is sent over REST instead, with every field:
+
+```go
+retries := int32(0)
+return nil, &camunda.JobFailure{
+	Message:      "payment service rejected the card",
+	Retries:      &retries,         // nil: decrement the job's retries
+	RetryBackOff: 30 * time.Second, // sent in milliseconds
+	Variables:    map[string]any{"declined": true},
+	Cause:        err, // returned by Unwrap
+}
+```
+
+`FailActivatedJob` accepts a `*JobFailure` cause the same way. A `*BpmnError`
+likewise carries every `JobErrorRequest` field (`Code`, `Message`, `Variables`).
+
+## Completing a job with a business id
+
+`JobCompletion.BusinessID` assigns a business id to the job's root process
+instance as part of the completion (`JobCompletionRequest.businessId`). Return it
+from a `CompletionHandler`, or pass a whole `JobCompletion` to
+`CompleteActivatedJobWith` when you hold the `*Job`. All three transports (REST,
+gRPC streaming and FALCON) send it, as they do the `JobFailure` fields
+(on FALCON, a failure with `Variables` goes over REST, see above).
+
 ## Panicking handlers
 
 A handler runs on its own goroutine, and in Go an unrecovered panic on _any_
