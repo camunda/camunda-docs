@@ -282,10 +282,21 @@ In Self-Managed environments, the Vector Database connector supports routing HTT
 
 The Vector Database connector supports [plain proxy variables](/self-managed/components/connectors/http-proxy-configuration.md#plain-proxy-variables) in addition to the standard connector proxy variables. Refer to the [HTTP proxy configuration](/self-managed/components/connectors/http-proxy-configuration.md) page for the full list of environment variables and configuration options.
 
-The following providers do not support connector proxy variables, but respect standard [JVM proxy properties](/self-managed/components/connectors/http-proxy-configuration.md#jvm-properties):
+The Vector Database connector sends the following connections through the proxy.
 
-- Google Vertex AI (embedding model).
-- Azure AI Search (vector store).
+For embedding models:
+
+- Amazon Bedrock
+- OpenAI
+- Azure OpenAI
+- Google Vertex AI
+
+For vector stores:
+
+- Amazon Managed OpenSearch
+- Elasticsearch
+- OpenSearch
+- Azure AI Search
 
 The following providers do not support proxy configuration:
 

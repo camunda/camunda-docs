@@ -44,6 +44,15 @@ Camunda provides two MCP connectors with distinct purposes.
 The two connectors are not mutually exclusive and can be used together as long as your environment is configured accordingly.
 :::
 
+## HTTP proxy support
+
+In Self-Managed environments, the MCP Client connector supports HTTP proxy configuration, including [plain proxy variables](/self-managed/components/connectors/http-proxy-configuration.md#plain-proxy-variables). See the [AI Agent connector proxy configuration](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-customization.md#http-proxy-configuration) for details, including how to disable proxy support.
+
+The MCP Client connector sends the following connections through the proxy:
+
+- Streamable HTTP and SSE transports
+- OAuth 2.0 client credentials token requests (standard variables only, see [environment variables](/self-managed/components/connectors/http-proxy-configuration.md#environment-variables))
+
 ## Learn the fundamentals
 
 Understand the fundamental concepts of the MCP Client.

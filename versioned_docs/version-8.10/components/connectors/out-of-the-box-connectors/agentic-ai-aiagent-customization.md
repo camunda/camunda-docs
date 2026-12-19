@@ -13,9 +13,13 @@ In Self-Managed environments, the AI Agent connector supports routing HTTP reque
 
 These connectors support [plain proxy variables](/self-managed/components/connectors/http-proxy-configuration.md#plain-proxy-variables) in addition to the standard connector proxy variables. Refer to the [HTTP proxy configuration](/self-managed/components/connectors/http-proxy-configuration.md) page for the full list of environment variables and configuration options.
 
-The following LLM providers do not support connector proxy variables, but respect standard [JVM proxy properties](/self-managed/components/connectors/http-proxy-configuration.md#jvm-properties):
+The AI Agent connector sends the following connections through the proxy.
 
-- Google Vertex AI.
+- LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI
+- LLM calls to AWS Bedrock Converse
+- LLM calls to Azure OpenAI and Microsoft Foundry
+- OAuth 2.0 client credentials token requests for custom or compatible endpoints (standard variables only, see [environment variables](/self-managed/components/connectors/http-proxy-configuration.md#environment-variables))
+- AWS AgentCore memory storage
 
 To disable proxy support entirely (for example, if only an HTTPS-based proxy is available):
 
