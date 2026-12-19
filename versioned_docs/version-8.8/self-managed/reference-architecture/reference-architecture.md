@@ -101,6 +101,8 @@ Databases can be deployed as part of the Camunda clusters, but using external da
 
 While some guides explain how to deploy databases with Camunda, the recommendation is to manage databases externally for greater control and flexibility.
 
+Run Elasticsearch or OpenSearch on on-demand or reserved nodes, not spot or preemptible nodes. See [node type](/components/best-practices/architecture/sizing-self-managed.md#elasticsearch-scaling).
+
 ### High availability (HA)
 
 High availability (HA) ensures that a system remains operational even when components fail. All components can run in HA mode, but Optimize requires special consideration: the importer/archiver must run on only one replica at a time. See the [Optimize configuration](/self-managed/components/optimize/configuration/system-configuration-platform-8.md#general-settings) for details.
