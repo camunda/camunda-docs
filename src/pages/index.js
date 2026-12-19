@@ -1,220 +1,485 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import Layout from "@theme/Layout";
 import Link from "@docusaurus/Link";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import useBaseUrl from "@docusaurus/useBaseUrl";
-import styles from "./styles.module.css";
-import AlgoliaSearchBox from "@theme/SearchBar";
-import iconBuildWithAi from "../../docs/components/assets/icon-agentic.png";
+import heroStyles from "./home-hero.module.css";
+import BrowseProducts from "../components/BrowseProducts";
+import WhatsNewVersion from "../components/WhatsNewVersion";
+import ReleasesAndNotices from "../components/ReleasesAndNotices";
+import PromoBanner from "../components/PromoBanner";
+import { AGENT_PROMPT } from "../components/BuildWithCamundaOnboarding/CopyPromptButton";
+import AgentIcons from "../components/BuildWithCamundaOnboarding/AgentIcons";
+import heroBg from "../../static/img/home-hero-bg.webp";
 
-const features = [
+// Badges under the search bar. Each goes to a docs page.
+const QUICK_LINKS = [
   {
-    title: "Get started",
-    imageUrl: "img/home-get-started.png",
-    url: "/docs/guides",
-    description:
-      "New to Camunda 8? Create an account and start modeling your first process.",
+    label: "Build your first AI agent",
+    hint: "Open the getting started guide for agentic orchestration",
+    to: "/docs/guides/getting-started-agentic-orchestration/",
   },
   {
-    title: "Agentic orchestration",
-    imageUrl: iconBuildWithAi,
-    url: "/docs/components/agentic-orchestration/overview/",
-    description: "Orchestrate agents, people, and systems in one process.",
+    label: "What is agentic orchestration?",
+    hint: "Read the agentic orchestration overview",
+    to: "/docs/components/agentic-orchestration/agentic-orchestration-overview/",
   },
   {
-    title: "Using Camunda",
-    imageUrl: "img/home-components.png",
-    url: "/docs/components/",
-    description:
-      "Learn how to use Camunda 8 components, features, and integrations.",
+    label: "What is FEEL?",
+    hint: "Read what FEEL is and where to use it",
+    to: "/docs/components/modeler/feel/what-is-feel/",
   },
   {
-    title: "Self-Managed",
-    imageUrl: "img/home-self-managed.png",
-    url: "/docs/self-managed/about-self-managed/",
-    description:
-      "Set up and host Camunda 8 yourself instead of using Camunda 8 SaaS.",
+    label: "How do I migrate from Camunda 7?",
+    hint: "Open the guide to migrating from Camunda 7",
+    to: "/docs/guides/migrating-from-camunda-7/",
   },
-  {
-    title: "APIs & tools",
-    imageUrl: "img/home-apis.png",
-    url: "/docs/apis-tools/working-with-apis-tools/",
-    description:
-      "Explore Zeebe client libraries, Camunda component APIs, and SDKs.",
-  },
-  {
-    title: "Reference",
-    imageUrl: "img/home-reference.png",
-    url: "/docs/reference/",
-    description:
-      "Release notes, announcements, supported environments, licenses, and more.",
-  },
+  { label: "Downloads", hint: "Go to the downloads page", to: "/downloads" },
 ];
 
-function Feature({ imageUrl, url, title, description }) {
-  const imgUrl = useBaseUrl(imageUrl);
+// Outline sparkle for the Ask AI button: a big and a small four-point star,
+// stroked thin in the button text color.
+function AskAiIcon() {
   return (
-    <div
-      className={clsx(
-        "col component-block",
-        styles.features,
-        styles.featuresSection
-      )}
+    <svg
+      className={heroStyles.askIcon}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      aria-hidden="true"
     >
+      <path d="M10 5l1.9 5.1L17 12l-5.1 1.9L10 19l-1.9-5.1L3 12l5.1-1.9z" />
+      <path d="M18.5 3l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="9" r="6" />
+      <path d="M13.5 13.5L17 17" />
+    </svg>
+  );
+}
+
+function QuickLink({ item }) {
+  return (
+    <Link
+      className={heroStyles.chip}
+      to={useBaseUrl(item.to)}
+      title={item.hint}
+      aria-label={`${item.label}: ${item.hint}`}
+    >
+      {item.label}
+    </Link>
+  );
+}
+
+// An Ask AI button beside a search bar. Type a question, then choose: the Ask AI
+// button sends it to the AI assistant (with an empty bar it just opens the
+// assistant), while Enter or the Search button in the bar opens the docs search
+// window (Algolia) with the text.
+function HeroSearch() {
+  const [question, setQuestion] = React.useState("");
+  const inputRef = React.useRef(null);
+
+  const ask = (q) => {
+    const query = q.trim();
+    if (typeof window === "undefined" || !window.Kapa?.open) {
+      console.warn("Kapa widget is not loaded yet.");
+      return;
+    }
+    window.Kapa.open(query ? { mode: "ai", query, submit: true } : {});
+  };
+
+  const search = (q) => {
+    document.querySelector(".DocSearch-Button")?.click();
+    const text = q.trim();
+    if (!text) return;
+    // The search window opens asynchronously: fill its box once it exists.
+    let tries = 0;
+    const fill = () => {
+      const input = document.querySelector(".DocSearch-Input");
+      if (input) {
+        const setValue = Object.getOwnPropertyDescriptor(
+          window.HTMLInputElement.prototype,
+          "value"
+        ).set;
+        setValue.call(input, text);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      } else if (tries++ < 30) {
+        requestAnimationFrame(fill);
+      }
+    };
+    requestAnimationFrame(fill);
+  };
+
+  return (
+    <div className={heroStyles.searchWrap}>
+      <div className={heroStyles.searchRow}>
+        <button
+          className={clsx(heroStyles.button, heroStyles.askButton)}
+          type="button"
+          onClick={() => ask(question)}
+          title="Ask the Camunda AI assistant"
+          aria-label="Ask AI: ask the Camunda AI assistant"
+        >
+          <AskAiIcon /> Ask AI
+        </button>
+        <form
+          className={clsx(heroStyles.field, heroStyles.heroField)}
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            search(question);
+          }}
+        >
+          <span className={heroStyles.fieldIcon}>
+            <SearchIcon />
+          </span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Search documentation"
+            aria-label="Search documentation"
+            autoComplete="off"
+          />
+          {question && (
+            <button
+              type="button"
+              className={heroStyles.clearButton}
+              onClick={() => {
+                setQuestion("");
+                inputRef.current?.focus();
+              }}
+              title="Clear the search"
+              aria-label="Clear the search"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                width="18"
+                height="18"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 5l10 10M15 5L5 15"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          )}
+          {question.trim() && (
+            <button
+              className={clsx(heroStyles.button, heroStyles.ghost)}
+              type="submit"
+              title="Search the Camunda docs"
+              aria-label="Search: search the Camunda docs"
+            >
+              Search
+            </button>
+          )}
+        </form>
+      </div>
+      <div className={clsx(heroStyles.chips, heroStyles.chipsCenter)}>
+        {QUICK_LINKS.map((item) => (
+          <QuickLink key={item.to} item={item} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// The arrow used on the docs page buttons, after the text.
+function ButtonArrow() {
+  return (
+    <svg
+      className={heroStyles.buttonArrow}
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="12 5 19 12 12 19" />
+    </svg>
+  );
+}
+
+// Two buttons under the search bar.
+function TerminalIcon() {
+  return (
+    <svg
+      className={heroStyles.buttonIcon}
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="4 17 10 11 4 5" />
+      <line x1="12" y1="19" x2="20" y2="19" />
+    </svg>
+  );
+}
+
+function HeroActions() {
+  const guidesUrl = useBaseUrl("docs/guides/");
+  const buildUrl = useBaseUrl("build-with-camunda");
+  return (
+    <div className={heroStyles.heroActions}>
       <Link
-        to={useBaseUrl(url)}
-        title={title}
-        className={clsx(styles.featuresLink)}
+        className={heroStyles.button}
+        to={guidesUrl}
+        title="Open the Camunda 8 getting started guides"
+        aria-label="Get started: open the Camunda 8 getting started guides"
       >
-        {imgUrl && (
-          <div className="text--center">
-            <img className={styles.featuresImage} src={imgUrl} alt={title} />
-          </div>
-        )}
-        <h3 className={clsx("text--center", styles.featuresTitle)}>{title}</h3>
-        <p className={clsx("text--center", styles.featuresDescription)}>
-          {description}
-        </p>
+        Get started
+        <ButtonArrow />
+      </Link>
+      <Link
+        className={clsx(heroStyles.button, heroStyles.ghost)}
+        to={buildUrl}
+        title="Open the Build with Camunda page"
+        aria-label="Start building: open the Build with Camunda page"
+      >
+        <TerminalIcon />
+        Start building
       </Link>
     </div>
   );
 }
 
-const search_agentic_url =
-  "/docs/components/agentic-orchestration/agentic-orchestration-overview/";
-const search_agent_url = "/docs/guides/getting-started-agentic-orchestration/";
-const search_idp_url =
-  "/docs/components/hub/workspace/modeler/idp/idp-example/";
-const release = "/docs/reference/announcements-release-notes/overview/";
-const search_migrate_url = "/docs/guides/migrating-from-camunda-7/";
-const search_feel_url = "/docs/components/modeler/feel/what-is-feel/";
+function LegalNote({ children }) {
+  return (
+    <p className={heroStyles.legal}>
+      {children}
+      By downloading our self-managed packages, you agree to our{" "}
+      <a
+        href="https://legal.camunda.com/privacy-and-data-protection#product-privacy-policy"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Privacy Policy
+      </a>{" "}
+      and{" "}
+      <a
+        href="https://legal.camunda.com/licensing-and-other-legal-terms#self-managed-non-production-terms"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Terms of Use
+      </a>
+      .
+    </p>
+  );
+}
+
+function AgentPrompt() {
+  const [state, setState] = useState("idle");
+  const timer = useRef();
+  const dialog = useRef(null);
+  const [text, setText] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const fileUrl = useBaseUrl("build-with-camunda/prompt.md");
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Opens a dialog with the full prompt.md the assistant reads. The file is
+  // loaded when the dialog first opens, so it is always the live file.
+  const openInstructions = async () => {
+    dialog.current?.showModal();
+    if (text !== null) return;
+    try {
+      const res = await fetch(fileUrl);
+      if (!res.ok) throw new Error(res.statusText);
+      setText(await res.text());
+      setFailed(false);
+    } catch (e) {
+      setFailed(true);
+    }
+  };
+
+  const copy = () => {
+    Promise.resolve()
+      .then(() => navigator.clipboard.writeText(AGENT_PROMPT))
+      .then(
+        () => {
+          setState("copied");
+          window.dataLayer?.push({
+            event: "copy_command",
+            terminal_title: "Agent prompt",
+            command: "agent-prompt",
+          });
+        },
+        () => setState("failed")
+      )
+      .then(() => {
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setState("idle"), 2500);
+      });
+  };
+
+  return (
+    <>
+      <div className={heroStyles.agentPill}>
+        <span className={heroStyles.agentLabel}>AI agent quick start</span>
+        <span className={heroStyles.agentSep} aria-hidden="true">
+          →
+        </span>
+        <span className={heroStyles.agentCta}>
+          Run Camunda locally with this prompt
+        </span>
+        <button
+          type="button"
+          className={heroStyles.agentCode}
+          onClick={copy}
+          aria-label="Copy the setup prompt for your AI coding assistant"
+        >
+          <AgentIcons className={heroStyles.agentIcons} />
+          <span className={heroStyles.agentCodeText}>{AGENT_PROMPT}</span>
+          <span className={heroStyles.agentTip} aria-hidden="true">
+            {AGENT_PROMPT}
+          </span>
+          <span className={heroStyles.agentCopy}>
+            {state === "copied" ? "Copied!" : "Copy prompt"}
+          </span>
+        </button>
+        <dialog
+          ref={dialog}
+          className={heroStyles.dialog}
+          aria-labelledby="home-instructions-title"
+          onClick={(e) => {
+            // A click on the backdrop lands on the dialog element itself.
+            if (e.target === dialog.current) dialog.current.close();
+          }}
+        >
+          <div className={heroStyles.dialogHead}>
+            <h2 id="home-instructions-title">What your assistant reads</h2>
+            <button
+              className={heroStyles.dialogClose}
+              type="button"
+              aria-label="Close"
+              onClick={() => dialog.current?.close()}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+          <p className={heroStyles.dialogText}>
+            Copy the prompt into your AI coding assistant so it can install and
+            run Camunda for you. These are the instructions in the file the
+            prompt points to. Your assistant tells you what it is doing and asks
+            before installing anything.{" "}
+            <a href={fileUrl} target="_blank" rel="noopener noreferrer">
+              Open the file
+            </a>
+            .
+          </p>
+          <LegalNote />
+          <pre className={heroStyles.dialogBody} tabIndex={0}>
+            <code>
+              {failed
+                ? "The instructions could not be loaded. Use the Open the file link instead."
+                : (text ?? "Loading…")}
+            </code>
+          </pre>
+        </dialog>
+        <span role="status" className={heroStyles.srOnly}>
+          {state === "copied" && "Prompt copied to clipboard"}
+          {state === "failed" && "Copy failed. Copy the prompt manually."}
+        </span>
+      </div>
+      <LegalNote>
+        <button
+          type="button"
+          className={heroStyles.agentLink}
+          onClick={openInstructions}
+        >
+          View the prompt.md instructions
+        </button>
+        {". "}
+      </LegalNote>
+    </>
+  );
+}
 
 function Home() {
   const context = useDocusaurusContext();
   const { siteConfig = {} } = context;
-
-  const openKapa = () => {
-    if (typeof window !== "undefined" && window.Kapa?.open) {
-      window.Kapa.open({});
-    } else {
-      console.warn("Kapa widget is not loaded yet.");
-    }
-  };
 
   return (
     <Layout
       title={`${siteConfig.title}`}
       description="Start orchestrating your processes with Camunda 8 SaaS or Self-Managed."
     >
-      <header className={clsx("hero hero--primary", styles.heroBanner)}>
+      <header className={heroStyles.hero}>
+        <div
+          className={heroStyles.grid}
+          style={{ "--hh-bg": `url(${heroBg})` }}
+          aria-hidden="true"
+        />
         <div className="container">
-          <h1 className="hero__title">{siteConfig.title}</h1>
-          <p className="hero__subtitle">{siteConfig.tagline}</p>
-          <div className="homeSearch">
-            <AlgoliaSearchBox />
-          </div>
-          <p className="popular" style={{ color: "#ccc" }}>
-            <strong style={{ paddingRight: "20px" }}>Popular:</strong>{" "}
-            <Link to={useBaseUrl(search_agentic_url)}>
-              Agentic orchestration
-            </Link>
-            <Link to={useBaseUrl(search_agent_url)}>Build an AI agent</Link>
-            <Link to={useBaseUrl(search_idp_url)}>IDP</Link>
-            <Link to={useBaseUrl(release)}>Release notes</Link>
-            <Link to={useBaseUrl(search_migrate_url)}>Camunda 7 migration</Link>
-            <Link to={useBaseUrl(search_feel_url)}>What is FEEL</Link>
-          </p>
-          <div className={clsx("row", styles.buttonsWrapper)}>
-            <div className={clsx("", styles.buttons)}>
-              <Link
-                className={clsx(
-                  "button button--outline button--secondary button--lg button--hero get-started",
-                  styles.getStarted
-                )}
-                to={useBaseUrl("docs/guides/")}
-                title="Get started with Camunda 8"
-              >
-                Get started
-              </Link>
-            </div>
-            <div className={clsx("", styles.buttons)}>
-              <Link
-                className={clsx(
-                  "button button--outline button--secondary button--lg sign-up",
-                  styles.getStarted
-                )}
-                to={useBaseUrl("build-with-camunda")}
-                title="Try Camunda 8 for free"
-              >
-                Try free
-              </Link>
-            </div>
+          <div className={heroStyles.intro}>
+            <h1 className={heroStyles.title}>
+              Orchestrate agents, people, and systems
+            </h1>
+            <p className={heroStyles.subtitle}>
+              Explore guides, reference, and documentation to start building
+              with Camunda 8
+            </p>
+            <HeroSearch />
+            <HeroActions />
           </div>
         </div>
       </header>
       <main>
-        {features && features.length > 0 && (
-          <section className={(styles.features, styles.featuresBlock)}>
-            <div className="container">
-              <div className={styles.featuresGrid}>
-                {features.map((props, idx) => (
-                  <Feature key={idx} {...props} />
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-        <div className={clsx("hero hero--secondary", styles.heroBanner)}>
+        <section className={heroStyles.agentSection} aria-label="For AI agents">
           <div className="container">
-            <h2 className="hero__title">What's new</h2>
-            <p className="hero__subtitle">
-              Check out some of our latest features
-            </p>
-            <div className={styles.buttons}>
-              <Link
-                className={clsx(
-                  "button button--outline button--secondary button--lg button--hero get-started-use-case",
-                  styles.getStarted
-                )}
-                to={useBaseUrl(search_agentic_url)}
-              >
-                Agentic Orchestration
-              </Link>
-              <Link
-                className={clsx(
-                  "button button--outline button--secondary button--lg button--hero get-started-use-case get-started-use-case-2",
-                  styles.getStarted
-                )}
-                to={useBaseUrl(
-                  "docs/reference/announcements-release-notes/8100/whats-new-in-810/"
-                )}
-              >
-                What's new in 8.10
-              </Link>
-              <Link
-                className={clsx(
-                  "button button--outline button--secondary button--lg button--hero get-started-use-case get-started-use-case-2",
-                  styles.getStarted
-                )}
-                to={useBaseUrl(
-                  "docs/reference/announcements-release-notes/8100/8100-release-notes/"
-                )}
-              >
-                8.10 release notes
-              </Link>
-              <Link
-                className={clsx(
-                  "button button--outline button--secondary button--lg button--hero get-started-use-case get-started-use-case-2",
-                  styles.getStarted
-                )}
-                to={useBaseUrl("docs/apis-tools/java-client/getting-started/")}
-              >
-                Java client
-              </Link>
-            </div>
+            <AgentPrompt />
           </div>
-        </div>
+        </section>
+        <BrowseProducts />
+        <WhatsNewVersion />
+        <ReleasesAndNotices />
+        <PromoBanner />
       </main>
     </Layout>
   );

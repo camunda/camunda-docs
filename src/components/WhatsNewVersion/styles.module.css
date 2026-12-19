@@ -1,0 +1,251 @@
+.section {
+  --wn-surface: #ffffff;
+  --wn-panel: #f4f4f7;
+  --wn-line: #d4d4d8;
+  --wn-soft: #ececf0;
+  --wn-ink: #171717;
+  --wn-task: #d6e6fb;
+  --wn-accent: #6b69f0;
+  --wn-warm: #f58a4b;
+  --wn-green: #3fae6a;
+  --wn-grid: rgba(23, 23, 23, 0.06);
+  padding: 3.5rem 0 6rem;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+}
+
+/* The doubled selector beats the global h2 border (also in dark mode). */
+.intro {
+  margin: 0 0 1.25rem;
+  color: var(--ifm-color-emphasis-700);
+  text-align: center;
+}
+
+.title.title {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border-bottom: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.carousel {
+  --wn-gap: 1.5rem;
+  --wn-cols: 3;
+}
+
+/* A single row that scrolls sideways, snapping to whole cards. */
+.track {
+  display: flex;
+  gap: var(--wn-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Room for the card hover shadow. */
+  padding: 2px;
+  margin: -2px;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track > .card {
+  flex: 0 0 calc((100% - (var(--wn-cols) - 1) * var(--wn-gap)) / var(--wn-cols));
+  scroll-snap-align: start;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ifm-color-emphasis-400);
+  cursor: pointer;
+  transition:
+    width 0.25s ease,
+    background-color 0.25s ease;
+}
+
+/* Extra tap area around each dot. */
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.dotOn {
+  width: 36px;
+  border-radius: 7px;
+  background: var(--ifm-heading-color);
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--ifm-heading-color);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    transition: none;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-emphasis-600);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.card:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 2px;
+}
+
+/* Screenshot panel: cropped from the top left so the UI stays readable. */
+.shot {
+  box-sizing: border-box;
+  height: 190px;
+  /* Inset from the top and left only: the screenshot runs off the right and
+     bottom edges, as if the page continues. */
+  padding: 1rem 0 0 1rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--wn-panel);
+}
+
+/* The frame clips the zoomed screenshot to a rounded window. */
+.shotFrame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 8px;
+  background: var(--wn-surface);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Fade the bottom into the panel. */
+.shotFrame::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(to bottom, transparent, var(--wn-panel));
+  pointer-events: none;
+}
+
+.shotFrame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--shot-pos, top left);
+  transform: scale(var(--shot-zoom, 1.6));
+  transform-origin: var(--shot-origin, top left);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.cardText {
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-900);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ifm-font-color-base);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+@media (max-width: 966px) {
+  .carousel {
+    --wn-cols: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .carousel {
+    --wn-cols: 1;
+  }
+}
+
+:global([data-theme="dark"]) .section {
+  --wn-surface: #151517;
+  --wn-panel: #0f0f11;
+  --wn-line: #3a3a40;
+  --wn-soft: #26262b;
+  --wn-ink: #fafafa;
+  --wn-task: #23344f;
+  --wn-accent: #8785ff;
+  --wn-grid: rgba(255, 255, 255, 0.05);
+}
+
+/* Dark mode: softer borders on the cards and dividers. */
+:global([data-theme="dark"]) .section {
+  --ifm-color-emphasis-300: #2c2c31;
+  --ifm-color-emphasis-600: #52525b;
+}
