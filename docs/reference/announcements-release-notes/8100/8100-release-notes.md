@@ -1316,13 +1316,13 @@ Camunda 8.10 adds an opt-in analytics exporter for Self-Managed clusters. It is 
 
 <!-- TODO: Add a link-arrow to the analytics exporter docs page (/self-managed/components/orchestration-cluster/zeebe/exporters/analytics-exporter.md) once https://github.com/camunda/camunda-docs/pull/9697 is merged. -->
 
-### Physical tenants: strong tenant isolation in one Orchestration Cluster
+### Physical Tenants: separate secondary storage in one Orchestration Cluster {#physical-tenants-strong-tenant-isolation-in-one-orchestration-cluster}
 
 <!-- https://github.com/camunda/product-hub/issues/3430, https://github.com/camunda/product-hub/issues/3639, https://github.com/camunda/product-hub/issues/3600 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
 
-Self-Managed Orchestration Clusters can now host multiple physical tenants. Each one is an isolated execution unit with its own Raft partitions, secondary storage (separate RDBMS schema, Elasticsearch/OpenSearch cluster, or prefixed indices), document store, exporters, and identity provider. Teams and business units get strong isolation without running a separate cluster for each.
+Self-Managed Orchestration Clusters can now host multiple Physical Tenants. Each tenant has its own Raft partitions, secondary-storage location, document store location, exporters, and identity provider assignments. Tenants share brokers and gateways. Separate partition groups do not provide dedicated broker volumes or compute resources.
 
 - **Operations:** Back up and restore each tenant on its own, manage its partitions, exporters, and scaling separately, and monitor it with its own metrics and logs.
 - **APIs and clients:** Clients pick a tenant through `/physical-tenants/{physicalTenantId}/v2/...` on REST or the `Camunda-Physical-Tenant` header on gRPC. `CamundaClient` supports tenant selection, and a single Java/Spring client or Connectors runtime can serve multiple tenants.
@@ -2709,7 +2709,7 @@ New supported versions include Amazon Aurora PostgreSQL 18, MariaDB 12.3, Micros
 
 <div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
 
-Camunda 8.10 introduces Physical Tenant support for RDBMS, enabling strong isolation across tenants.
+Camunda 8.10 introduces Physical Tenant support for RDBMS, so tenants can use separate secondary-storage schemas or databases.
 
 - The REST API and gRPC API are exposed per Physical Tenant. `CamundaClient` supports tenant selection over both REST and gRPC.
 - Web apps (Operate, Tasklist, and Admin) are accessible per Physical Tenant at `<baseurl>/physical-tenants/<physicalTenantId>/<webapp>`.

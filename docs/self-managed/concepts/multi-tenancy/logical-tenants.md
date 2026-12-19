@@ -44,7 +44,7 @@ Tenant ownership in Camunda 8 is hierarchical. A user can only deploy resources 
 
 ## Isolation of data and processes
 
-Each tenant's data and processes are logically isolated from others. This ensures that one tenant's workflows, data models, and configurations do not interfere with or affect other tenants. Each tenant operates in a secure, independent space within the same Camunda 8 instance.
+Each tenant's data and processes are logically isolated from others. Tenant IDs scope access to data; they don't reserve storage or compute resources for a tenant.
 
 ## Resource sharing
 

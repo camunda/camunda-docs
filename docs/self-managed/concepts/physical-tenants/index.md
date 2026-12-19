@@ -2,7 +2,7 @@
 id: index
 title: "Physical Tenant isolation model"
 sidebar_label: "Isolation model"
-description: "Learn how Physical Tenants isolate execution, storage, and API routing within a single Orchestration Cluster."
+description: "Learn which storage and access settings are tenant-specific and which broker resources Physical Tenants share."
 ---
 
 import DocCardList from '@theme/DocCardList';
@@ -12,7 +12,7 @@ import PageDescription from '@site/src/components/PageDescription';
 
 ## About
 
-A Physical Tenant is an isolated execution unit inside one Orchestration Cluster, with its own storage, identity, and backups.
+Within one Orchestration Cluster, each Physical Tenant has its own partition group, secondary-storage location, identity provider assignment, and backups.
 
 This page covers one Orchestration Cluster with multiple Physical Tenants. Multi-region and multi-cluster topologies are separate topics.
 
@@ -24,13 +24,13 @@ New to Physical Tenants? Start with the [Physical Tenants overview](/self-manage
 
 Isolation applies differently at each layer of the stack:
 
-| Layer             | Isolation model                                                                                          | Shared or isolated    |
-| :---------------- | :------------------------------------------------------------------------------------------------------- | :-------------------- |
-| Primary storage   | Dedicated Raft groups per Physical Tenant. A single tenant can span multiple brokers.                    | Isolated              |
-| Brokers           | Brokers are co-located and can host more than one Physical Tenant.                                       | Shared infrastructure |
-| Gateways          | Gateways route requests to the targeted tenant.                                                          | Shared                |
-| Secondary storage | Use a tenant-specific schema, index prefix, or separate backend, depending on the storage type.          | Isolated              |
-| Document store    | Use a tenant-specific bucket, container, or subpath. The exact convention depends on the cloud provider. | Isolated              |
+| Layer             | Isolation model                                                                                                            | Shared or isolated                             |
+| :---------------- | :------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------- |
+| Primary storage   | Each tenant has its own Raft partition group. Its partitions have separate logstreams, RocksDB directories, and snapshots. | Separate directories on a shared broker volume |
+| Brokers           | Brokers are co-located and can host more than one Physical Tenant.                                                         | Shared infrastructure                          |
+| Gateways          | Gateways route requests to the targeted tenant.                                                                            | Shared                                         |
+| Secondary storage | Use a tenant-specific schema, index prefix, or separate backend, depending on the storage type.                            | Isolated                                       |
+| Document store    | Use a tenant-specific bucket, container, or subpath. The exact convention depends on the cloud provider.                   | Isolated                                       |
 
 ## Architecture
 
@@ -38,9 +38,9 @@ Isolation applies differently at each layer of the stack:
 
 ![One Orchestration Cluster contains a shared cluster control plane and shared gateways. The control plane manages the gateways and both tenants. The gateways route requests to the primary storage of Physical Tenant A and Physical Tenant B, and each tenant has its own primary storage Raft group, secondary storage, and document store.](./img/physical-tenant-isolation-model.svg)
 
-The diagram shows one Orchestration Cluster boundary with shared control-plane components and tenant-specific execution and storage boundaries.
+The diagram shows one Orchestration Cluster boundary with shared control-plane components and tenant-specific partition groups and secondary storage. The Raft groups are not separate broker volumes.
 
-The same isolation extends to authentication and authorization, and web apps. Each Physical Tenant authenticates through its own identity provider, gets its own Operate, Tasklist, and Admin, and its own backup and restore, while Logical Tenants remain available for lightweight subdivision inside each one:
+The same isolation extends to authentication and authorization, and web apps. Each Physical Tenant authenticates through its assigned identity providers, gets its own Operate, Tasklist, and Admin, and its own backup and restore, while Logical Tenants remain available for lightweight subdivision inside each one:
 
 <!-- Editable source: ./img/physical-tenant-architecture.excalidraw -->
 
@@ -80,10 +80,9 @@ Deploy Optimize separately for each Physical Tenant, as its own release, and poi
 
 ## What is not isolated
 
-- Gateways are shared between tenants, so a saturated gateway can still affect multiple tenants.
-- Brokers are co-located and shared infrastructure remains part of the deployment.
-- Full performance isolation is out of scope for the first version.
-- Future versions may reduce sharing further, for example through more isolated actor-thread or runtime placement, but that is not part of 8.10.
+- Tenants with partitions on the same broker share its primary-storage volume. In Kubernetes, the broker's persistent volume claim (PVC) is per broker, not per tenant.
+- Tenants share broker CPU, memory (including the JVM heap), and gateways. A busy tenant can affect other tenants' response times.
+- Separate schemas or prefixes on one database instance still share its capacity, including its connection limit. Use separate database instances if you need independent capacity.
 
 ## Storage validation
 
