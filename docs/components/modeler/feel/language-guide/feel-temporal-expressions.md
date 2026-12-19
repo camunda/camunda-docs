@@ -200,6 +200,18 @@ duration("P1Y") - duration("P3M")
 // duration("P9M")
 ```
 
+### Negate a duration
+
+Place `-` before a duration to multiply it by `-1`.
+
+```feel
+-@"P1D"
+// duration("-P1D")
+
+-duration("-P1Y")
+// duration("P1Y")
+```
+
 ### Multiplication
 
 Multiplies a value by another value. The operator is defined for the following types.
