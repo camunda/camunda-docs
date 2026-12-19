@@ -10,6 +10,8 @@ mdx:
 ```ts
 type SdkError =
   | HttpSdkError
+  | BackpressureSdkError
+  | OutcomeUnknownSdkError
   | ValidationSdkError
   | AuthSdkError
   | NetworkSdkError

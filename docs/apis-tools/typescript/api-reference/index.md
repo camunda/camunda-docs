@@ -28,7 +28,7 @@ Type‑safe, promise‑based client for the Camunda 8 Orchestration Cluster REST
 - Eventual consistency helper for polling endpoints
 - Immutable, deep‑frozen configuration accessible through a factory‑created client instance
 - Automatic body-level tenantId defaulting: if a request body supports an optional tenantId and you omit it, the SDK fills it from CAMUNDA_DEFAULT_TENANT_ID (path params are never auto-filled)
-- Automatic transient HTTP retry (429, 503, network) with exponential backoff + full jitter (configurable via CAMUNDA_SDK_HTTP_RETRY\*). Non-retryable 500s fail fast. Job commands are retried only when not applied (see [Job Command Retries](#job-command-retries-complete--fail--error)).
+- Automatic transient HTTP retry (429, 503, network) with exponential backoff + full jitter (configurable via CAMUNDA_SDK_HTTP_RETRY\*). Non-retryable 500s fail fast. Initiating calls (create process instance, deploy, publish message, broadcast signal) fail fast on 429/503 with a typed `BackpressureSdkError` unless you opt in (see [Initiating Calls Under Backpressure](#initiating-calls-under-backpressure-429--503)), and are not retried after an unknown outcome such as a 504 (see [Creates With an Unknown Outcome](#creates-with-an-unknown-outcome-504--502--500)). Job commands are retried only when not applied (see [Job Command Retries](#job-command-retries-complete--fail--error)).
 - Per-method retry override: disable or customize retry policy on any individual API call without changing global settings
 
 ## Install
@@ -39,7 +39,7 @@ npm install @camunda8/orchestration-cluster-api
 
 Runtime support:
 
-- Node 20+ (native fetch & File; Node 18 needs global File polyfill)
+- Node 22+ (`engines.node` is `>=22`). Post-quantum TLS needs a Node build with OpenSSL 3.5+ (official Node 22.20.0+ or 24.5.0+) — see [Post-quantum TLS](#post-quantum-tls).
 - Modern browsers (Chromium, Firefox, Safari) – global `fetch` & `File` available
 
 For older Node versions supply a fetch ponyfill AND a `File` shim (or upgrade). For legacy browsers, add a fetch polyfill (e.g. `whatwg-fetch`).
@@ -249,7 +249,15 @@ const camunda = createCamundaClient({
 
 ### Advanced: Custom Fetch Implementation
 
-Inject a custom `fetch` to add tracing, mock responses, instrumentation, circuit breakers, etc.
+Inject a custom `fetch` to add tracing, mock responses, instrumentation, circuit breakers, or to redirect the SDK to an in-process transport (for example a test kit that serves the REST API from an embedded engine).
+
+`fetch` is a public, stable transport-injection seam:
+
+- **Signature:** `(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>` — the standard WHATWG `fetch` shape.
+- **Fully replaces the network.** Every outbound HTTP request the client makes goes through it: generated operations, job-worker activation and job commands, and the OAuth token exchange performed by the auth interceptor. The global `fetch` is not called. This covers HTTP traffic only: with `CAMUNDA_WORKER_TRANSPORT=auto` (when the cluster advertises it) or `falcon`, job workers open a WebSocket that does not go through `fetch`. Set `CAMUNDA_WORKER_TRANSPORT=rest` to keep all worker traffic on the injected transport.
+- **Composes with the SDK's own layers.** User-Agent, mTLS dispatcher and telemetry wrappers are applied _over_ your function; your function is always the innermost call.
+- **Survives reconfiguration.** `client.configure({...})` keeps the injected `fetch` unless you pass a new `fetch`, which then replaces it.
+- Omitting it uses the global `fetch`, as before.
 
 <!-- snippet-source: examples/readme.ts | regions: ReadmeCustomFetch -->
 
@@ -346,6 +354,74 @@ The `HttpRetryPolicy` fields available for override:
 | `baseDelayMs` | `number` | Base delay for exponential backoff (ms) |
 | `maxDelayMs`  | `number` | Maximum delay cap (ms)                  |
 
+## Initiating Calls Under Backpressure (429 / 503)
+
+Initiating calls start new work on the cluster: `createProcessInstance`, `createDeployment` (including `deployResourcesFromFiles`), `publishMessage` and `broadcastSignal`. When the cluster answers one of them with HTTP `429` or `503`, the SDK **does not retry it by default**. The call is sent once and rejects with a typed `BackpressureSdkError`, so no hidden queue builds up inside the SDK on the producer path. The request was not applied, so your code can decide to wait, shed load or retry.
+
+`BackpressureSdkError` is distinct from `HttpSdkError` (terminal and other statuses) and from errors marked `outcomeUnknown: true` (the request may have been applied, for example after a 504). It carries `status`, `operationId`, `attempts` and, when the opt-in budget was spent, `exhausted: true`.
+
+To have the SDK retry initiating calls on 429/503, opt in. Retries then use the normal HTTP retry backoff and budget (`CAMUNDA_SDK_HTTP_RETRY_*`, or a per-call `retry` override); a spent budget still raises `BackpressureSdkError`.
+
+| Setting                                             | Client option                       | Environment variable                             |
+| --------------------------------------------------- | ----------------------------------- | ------------------------------------------------ |
+| Retry initiating calls on 429/503 (default `false`) | `retryInitiationBackpressure: true` | `CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE=true` |
+
+<!-- snippet-exempt: short configuration and error-handling illustration -->
+
+```ts
+import {
+  createCamundaClient,
+  isBackpressureSdkError,
+} from "@camunda8/orchestration-cluster-api";
+
+const client = createCamundaClient(); // default: fail fast on 429/503
+try {
+  await client.createProcessInstance({ processDefinitionId: "order" as any });
+} catch (e) {
+  if (isBackpressureSdkError(e)) {
+    // Not applied: back off and try again later, or shed load.
+  }
+}
+
+// Opt in to SDK retries for initiating calls:
+const retrying = createCamundaClient({ retryInitiationBackpressure: true });
+```
+
+Job commands and all other calls keep their own retry rules. This follows the Camunda SDK contract rows `initiate.fail-fast` and `initiate.retry-backpressure` (https://github.com/camunda/orchestration-cluster-api-ada/issues/99).
+
+## Creates With an Unknown Outcome (504 / 502 / 500)
+
+The same initiating calls are not idempotent. A `504` is the gateway's `DEADLINE_EXCEEDED`: the broker may already have applied the call, so resending `createProcessInstance` can start a second instance. When one of these calls ends with an **unknown outcome** (any 5xx other than `503`, or a connection reset / read timeout after the request was sent), the SDK **does not retry it by default** and rejects with a typed `OutcomeUnknownSdkError` (`outcomeUnknown: true`, plus `status`, `operationId` and `attempts`). Catch it to reconcile, for example by searching for the instance by business key. A transport error _before_ the request was sent (connection refused, DNS failure) was not applied and is still retried. Searches and other idempotent reads are unaffected.
+
+To accept possible duplicates and retry anyway, opt in. A `502`, a `504` or a transport error after send is then retried with the normal HTTP retry backoff and budget; a spent budget still raises `OutcomeUnknownSdkError`, and so does a later rejection after an unknown attempt.
+
+| Setting                                                  | Client option               | Environment variable                     |
+| -------------------------------------------------------- | --------------------------- | ---------------------------------------- |
+| Retry creates after an unknown outcome (default `false`) | `retryUnknownOutcome: true` | `CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME=true` |
+
+<!-- snippet-exempt: short configuration and error-handling illustration -->
+
+```ts
+import {
+  createCamundaClient,
+  isOutcomeUnknownSdkError,
+} from "@camunda8/orchestration-cluster-api";
+
+const client = createCamundaClient(); // default: no retry after an unknown outcome
+try {
+  await client.createProcessInstance({ processDefinitionId: "order" as any });
+} catch (e) {
+  if (isOutcomeUnknownSdkError(e)) {
+    // May have been applied: look the instance up before creating it again.
+  }
+}
+
+// Opt in to retries (may create duplicates):
+const retrying = createCamundaClient({ retryUnknownOutcome: true });
+```
+
+This follows the Camunda SDK retry contract for non-idempotent calls (https://github.com/camunda/orchestration-cluster-api-ada/issues/87).
+
 ## Job Command Retries (complete / fail / error)
 
 Job commands (`completeJob`, `failJob`, `throwJobError`, and the `job.complete()` / `job.fail()` / `job.error()` helpers) are not idempotent: if a command was applied but its response was lost, a retry gets `404 Job not found`. Whether a job command is retried depends on whether it carries a **job lease token** (`jobLeaseToken`). A job activated with a lease (`withLease: true` on the worker or on `activateJobs`, Camunda 8.10+) gets a token. Job workers and the activated job's helpers (`job.complete()`, `job.fail()`, `job.error()`, `job.modifyJobTimeout()`) send it automatically; direct client calls (`client.completeJob(...)`, `client.failJob(...)`, `client.throwJobError(...)`, `client.updateJob(...)`) send only the body you pass, so include the activated job's `jobLeaseToken` yourself. The engine rejects a command with a stale token with `409 INVALID_STATE`, so a fenced command cannot act on a newer activation of the same job.
@@ -369,7 +445,7 @@ Retries use the HTTP retry policy (`CAMUNDA_SDK_HTTP_RETRY_*`, or the per-call `
 **Switch for unfenced `failJob` / `throwJobError`.** A repeated unfenced failure can decrement the job's retries twice or act on a newer activation, so an unknown outcome is not retried by default:
 
 - `off` (default) — never retry them on an unknown outcome.
-- `within-lease` — retry until the job deadline minus a margin (`leaseMarginMs`, default `2000`). If the job deadline is unknown, no retry. The cutoff is checked again right before each retry is sent. A negative or non-finite margin disables these retries. After `job.modifyJobTimeout()` the activation deadline is stale, so that job's commands are no longer retried within the lease.
+- `within-lease` — retry until the job deadline minus a margin (`leaseMarginMs`, default `2000`). If the job deadline is unknown, no retry. The cutoff is checked again right before each retry is sent. A negative or non-finite margin disables these retries. After `job.modifyJobTimeout()` the activation deadline is stale, so that job's commands are no longer retried within the lease. The bound is the activation's original deadline: a timeout changed through `updateJob` (or `updateJobsBatchOperation`) is not tracked, so do not shorten a job's timeout that way while relying on `within-lease` retries (full lease tracking: https://github.com/camunda/orchestration-cluster-api-js/issues/940). In the Effect worker, once a newer activation of the same job key arrives, the older activation's commands are no longer retried.
 
 Precedence: per-worker option > client config > environment > default.
 
@@ -800,11 +876,37 @@ client.createJobWorker({
 
 Your `jobHandler` must ultimately invoke exactly one of:
 
-- `job.complete(variables?, result?)` OR `job.complete()`
-- `job.fail({ errorMessage, retries?, retryBackoff? })`
+- `job.complete(variables?, result?, options?)` OR `job.complete()` (`options` takes the other `JobCompletionRequest` fields, such as `businessId`)
+- `job.fail({ errorMessage, retries?, retryBackOff?, variables? })`
 - `job.cancelWorkflow({})` (cancels the process instance)
-- `job.error({ errorCode, errorMessage? })` (throws a business error)
+- `job.error({ errorCode, errorMessage?, variables? })` (throws a business error)
 - `job.ignore()` (marks as done locally without reporting to broker – can be used for decoupled flows)
+
+If the handler throws, the worker fails the job with the error message and `retries - 1`. To choose the failure options, throw a `JobFailureError`; its options (`retries`, `retryBackOff`, `variables`) are sent with the automatic `failJob`. This works in `JobWorker` and `ThreadedJobWorker` handlers.
+
+<!-- snippet-source: examples/readme.ts | regions: ReadmeJobFailureOptions -->
+
+```ts
+const worker = client.createJobWorker({
+  jobType: "charge-card",
+  jobTimeoutMs: 30_000,
+  maxParallelJobs: 5,
+  jobHandler: async (job) => {
+    const paid = await chargeCard();
+    if (!paid) {
+      // Thrown: the worker fails the job with these options (retries default to retries - 1).
+      throw new JobFailureError("Payment provider unavailable", {
+        retryBackOff: 10_000,
+        variables: { paymentStatus: "unavailable" },
+      });
+    }
+    // Remaining JobCompletionRequest fields, such as businessId, go in the third argument.
+    return job.complete({ paid }, undefined, {
+      businessId: BusinessId.assumeExists("order-42"),
+    });
+  },
+});
+```
 
 Each action returns an opaque unique symbol receipt (`JobActionReceipt`). The handler's declared return type (`Promise<JobActionReceipt>`) is intentional:
 
@@ -1098,6 +1200,27 @@ client.createJobWorker({
 
 A value of `0` (the default) means no delay.
 
+### Multi-tenant Workers
+
+A worker activates jobs for a tenant set resolved in this order:
+
+1. `tenantIds` on the worker config (when non-empty);
+2. `CAMUNDA_TENANT_IDS` — a comma-separated list, e.g. `CAMUNDA_TENANT_IDS=tenant-a,tenant-b`;
+3. `[CAMUNDA_DEFAULT_TENANT_ID]`.
+
+Set `tenantFilter: 'ASSIGNED'` to activate for the tenants assigned to the authenticated principal instead; no `tenantIds` are sent then. The same `tenantIds` / `tenantFilter` options exist on `createThreadedJobWorker` and the Effect worker.
+
+<!-- snippet-source: examples/readme.ts | regions: ReadmeJobWorkerTenants -->
+
+```ts
+client.createJobWorker({
+  jobType: "process-order",
+  // Activate jobs for these tenants. Overrides CAMUNDA_TENANT_IDS / CAMUNDA_DEFAULT_TENANT_ID.
+  tenantIds: ["tenant-a", "tenant-b"],
+  jobHandler: async (job) => job.complete(),
+});
+```
+
 ### Heritable Worker Defaults
 
 When running many workers with the same base configuration, you can set global defaults via environment variables (or equivalent keys in `CamundaOptions.config`). These apply to every worker created by the client (both `createJobWorker` and `createThreadedJobWorker`) unless the individual worker config explicitly overrides them.
@@ -1154,6 +1277,94 @@ const client = createCamundaClient({
   },
 });
 ```
+
+### Worker Transport: REST or Falcon (Nano)
+
+Job workers created with `createJobWorker` receive jobs over one of two transports:
+
+- **REST** (default): long-polling `activateJobs`, available on every Camunda 8 server.
+- **Falcon**: jobs pushed over a single WebSocket per client, offered by [Nano](https://github.com/jwulf/nano-sdk-js) servers. Completions, failures and errors travel over the same socket (requests the Falcon frame cannot carry, such as a completion with a `result`, still go over REST). A job command settles when Nano's correlated `commandResult` arrives, not when it is sent, so the worker's slot is held until the engine has acknowledged it, as on REST. A 429/503 reply re-sends the command over REST (with the REST retry policy); any other non-2xx rejects with that `status`; a dropped link or no reply within 30 seconds rejects with `outcomeUnknown: true`, and no automatic `failJob` follows. The handler API, `maxParallelJobs` capacity, `stop()` / `stopGracefully()` behaviour are the same on both transports. On Falcon, a client streams one subscription per job type, so create one worker per job type per client.
+
+Select the transport with `CAMUNDA_WORKER_TRANSPORT`:
+
+| Value    | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rest`   | Default. Always long-poll over REST. No probe request.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `auto`   | Probe the server once per client (`GET /v2/topology`). If it advertises a Falcon endpoint, all job workers of the client stream over Falcon; otherwise (Camunda 8) they use REST. Workers created while the probe is in flight wait for its result. If the WebSocket cannot be opened, or the handshake does not finish within `CAMUNDA_FALCON_CONNECT_TIMEOUT_MS` (default 30 seconds; for example a proxy that blocks WebSocket upgrades, or a busy gateway), workers fall back to REST. The fallback is not permanent: the client keeps re-probing Falcon in the background with jittered, capped exponential backoff (up to 30 seconds between attempts) and moves its REST workers to Falcon once it connects. |
+| `falcon` | Always use Falcon at `/falcon`; never falls back to REST. A failed connect or a handshake that misses `CAMUNDA_FALCON_CONNECT_TIMEOUT_MS` is logged and retried with jittered, capped exponential backoff until it connects or `stopAllWorkers()` is called; the worker reports `'pending'` meanwhile. Failures that a retry cannot fix (obtaining credentials fails, the gateway rejects the upgrade with 401/403, no WebSocket implementation) stop the worker from starting. The 401/403 is only visible with the `ws` package; browsers and Node.js's built-in WebSocket hide the upgrade status, so there an authentication rejection is retried like any other connect failure.                               |
+
+Workers created with `withLease: true` use Falcon only when the server advertises leased activation over Falcon (it lists the `falconLease` capability in `nano.capabilities` of `GET /v2/topology`; the version string is never used to infer it. Under `falcon` the client makes that one request for its leased workers, and never after `stopAllWorkers()`). The subscription then asks for leases (`withLease: true`), each pushed job carries its `jobLeaseToken`, and `job.complete()` / `job.fail()` / `job.error()` echo it on the Falcon frame, so a superseded activation cannot settle the job. A 429/503 reply re-sends the command over REST with the token. Against a server that does not advertise lease support, a leased worker uses REST in `auto` and fails to start with `falcon`, so the fence is never dropped and an older server is never sent `withLease`. A leased job pushed without a token is not handled; it becomes available again after its job timeout.
+
+Some workers cannot use Falcon and always use REST in `auto`, even when the probe succeeds. With `falcon` they fail to start instead of silently losing these settings:
+
+- workers whose resolved tenant set (`tenantIds`, `CAMUNDA_TENANT_IDS` or `CAMUNDA_DEFAULT_TENANT_ID`) is anything other than `<default>`, or that set `tenantFilter: 'ASSIGNED'` (Falcon serves the default tenant only);
+- clients with custom TLS settings (mTLS certificates or a custom CA) when the optional `ws` package is not installed, or in a browser (the client logs why once);
+- clients with response validation enabled (`CAMUNDA_SDK_VALIDATION` with `res:` other than `none`), because pushed jobs do not pass through the REST response validation.
+
+With custom TLS settings on Node.js, install `ws` (`npm install ws`): the Falcon socket then uses it with the same CA, client certificate, key and passphrase as the REST requests, instead of the built-in WebSocket, which cannot carry them.
+
+<!-- snippet-source: examples/readme.ts | regions: ReadmeWorkerTransport -->
+
+```ts
+const client = createCamundaClient({
+  config: { CAMUNDA_WORKER_TRANSPORT: "auto" },
+});
+const worker = client.createJobWorker({
+  jobType: "payment",
+  jobHandler: async (job) => job.complete(),
+});
+// 'pending' until the server has been probed, then 'rest' or 'falcon'
+console.log(worker.transport);
+```
+
+`worker.transport` reports the transport a worker actually uses (`'pending'`, `'rest'` or `'falcon'`), so a test harness can detect a run that silently fell back to REST. `stopAllWorkers()` closes the client's Falcon connection. Stopping a single worker removes its subscription on the client but leaves the shared socket open: the server can still push up to the worker's outstanding job credits (no new credits are granted after `stop()`), and those jobs are not handled and become available again after their job timeout. Threaded job workers always use REST.
+
+The Falcon connection reuses the client's authentication: the upgrade request carries the same headers as REST calls (in Node.js; browsers cannot set headers on a WebSocket).
+
+**WebSocket runtime.** Falcon uses the global `WebSocket` of browsers, Deno, Bun and Node.js 22+. On runtimes without one, install the optional peer dependency [`ws`](https://www.npmjs.com/package/ws) (`npm install ws`); without it, selecting Falcon fails with a `FalconUnavailableError` (`auto` falls back to REST). The SDK has no hard dependency on `ws`, and the Falcon code is loaded with a lazy `import()` only when a worker selects it, so REST-only applications do not ship or load it.
+
+Falcon errors are exported for `instanceof` checks: `ConnectTimeoutError` (handshake did not finish in time), `MalformedFrameError` (the server sent a frame missing a required field), `SubmissionTimeoutError` (no submission credit granted in time) and `FalconUnavailableError`.
+
+#### Low-level job stream (custom schedulers)
+
+`createJobWorker` runs one self-scheduling worker per job type. A host that schedules one capacity across several job types itself can use the transport underneath: `client.openJobStream()` opens one Falcon socket on which it subscribes to any number of job types and grants credits itself.
+
+<!-- snippet-source: examples/readme.ts | regions: ReadmeJobStream -->
+
+```ts
+const stream = await client.openJobStream();
+if (stream.transport === "unavailable") {
+  // No Falcon on this server: keep your own activateJobs loop.
+  console.log(stream.unavailableReason);
+} else {
+  // One socket, several job types, one capacity the host schedules itself.
+  const payment = stream.subscribe({
+    type: "payment",
+    timeout: 30_000,
+    withLease: stream.leaseSupported,
+    onJob: async (job) => {
+      await job.complete({ paid: true });
+      payment.grant(1); // the freed slot goes back to 'payment'
+    },
+  });
+  const shipping = stream.subscribe({ type: "shipping", timeout: 30_000 });
+  payment.grant(2); // the server may push at most 2 'payment' jobs
+  shipping.grant(1);
+  for await (const job of shipping) {
+    await job.complete();
+    shipping.revoke(); // pause 'shipping' without closing the socket
+    break;
+  }
+  stream.close();
+}
+```
+
+- **Availability.** `openJobStream()` never rejects for a server without Falcon: `stream.transport` is `'falcon'`, or `'unavailable'` with `stream.unavailableReason` (no Falcon endpoint on `GET /v2/topology`, the connection failed, or custom TLS without `ws`). Fall back to your own `activateJobs` loop then. It is independent of `CAMUNDA_WORKER_TRANSPORT`, which governs job workers.
+- **Caller-owned credits.** A subscription starts with `credits` (default 0), so nothing is pushed until `sub.grant(n)`. Credits are never replenished automatically: grant one per free slot. `sub.credits` is the number of jobs the server may still push. A push without an outstanding credit (a duplicate, or one the server dispatched before it saw a revoke) is not delivered and becomes available again after its job timeout, so the granted budget is never exceeded.
+- **Revoke.** `sub.revoke()` resets the subscription's credits to 0 on the server (the socket stays open); `sub.unsubscribe()` also removes it and ends its async iterator. One subscription per job type per stream.
+- **Jobs.** Receive them with `onJob`, or with `for await (const job of sub)`. They are the same objects a job worker's handler gets: `job.complete()` / `job.fail()` / `job.error()` go over the socket with the same rules (429/503 re-sent over REST, any other 5xx, a dropped link or no reply in 30 seconds rejects with `outcomeUnknown: true`), and `job.modifyJobTimeout()` / `job.modifyRetries()` go over REST.
+- **Leases.** `withLease: true` needs a server that advertises it (`stream.leaseSupported`; `subscribe` throws otherwise). Every command of a leased job carries its `jobLeaseToken`, and a leased job pushed without a token is never delivered.
+- **Reconnects.** A dropped socket reconnects with backoff and re-subscribes every type with exactly its outstanding credits. `stream.close()` or `stopAllWorkers()` closes it.
 
 ### Receipt Type (Unique Symbol)
 
@@ -1331,7 +1542,7 @@ worker.activeJobs; // total jobs dispatched but not yet completed
 
 ## Authentication
 
-Set `CAMUNDA_AUTH_STRATEGY` to `NONE` (default), `BASIC`, or `OAUTH`.
+Set `CAMUNDA_AUTH_STRATEGY` to `NONE` (default), `BASIC`, `OAUTH`, or `BEARER`.
 
 Basic:
 
@@ -1339,6 +1550,49 @@ Basic:
 CAMUNDA_AUTH_STRATEGY=BASIC
 CAMUNDA_BASIC_AUTH_USERNAME=alice
 CAMUNDA_BASIC_AUTH_PASSWORD=supersecret
+```
+
+Static bearer token:
+
+```
+CAMUNDA_AUTH_STRATEGY=BEARER        # optional: inferred when only CAMUNDA_BEARER_TOKEN is set
+CAMUNDA_BEARER_TOKEN=yourToken
+```
+
+Every request (all REST operations, including the `/v2/topology` probe) carries `Authorization: Bearer <token>`. The token is static (never refreshed) and is treated as a secret (redacted in config dumps and error messages). `BEARER` without a token is a configuration error at client construction. Wrapping transports can obtain the header via `await client.getAuthHeaders()`.
+
+Connecting to a remote Nano (>= 0.16.0): Nano binds to loopback only unless the server is started with `NANOBPM_API_TOKEN`, and then requires that token from every non-loopback client:
+
+```
+# server (Nano rejects short tokens at startup; generate a long random one)
+export NANOBPM_API_TOKEN="$(openssl rand -hex 32)"
+nano-server ...
+# client (the same token value)
+CAMUNDA_REST_ADDRESS=http://nano.example:8080
+CAMUNDA_BEARER_TOKEN=<the NANOBPM_API_TOKEN value>
+```
+
+Bring your own auth: pass an `authProvider` to plug in any scheme (custom token source, signed headers, etc.). Its `getAuthHeaders()` is called before every request, and each returned header the request does not already set is added. While a provider is set, `CAMUNDA_AUTH_STRATEGY` is not used for request headers (mTLS settings still apply). Caching and refreshing credentials is up to the provider.
+
+Behaviour to be aware of while a provider is set:
+
+- **Redirects are refused.** Every request is sent with `redirect: 'error'`, including same-origin redirects, because fetch strips only `Authorization` on a cross-origin redirect and would forward custom headers such as `X-Access-Token`. A gateway that redirects (for example a trailing-slash or HTTP→HTTPS redirect) makes the request fail, not return a 3xx response: client methods throw a `NetworkSdkError` whose `cause` is the fetch `TypeError`. Point `CAMUNDA_REST_ADDRESS` at the final URL. The Falcon worker transport's topology probe does the same when the provider returns headers other than `Authorization`, so a redirecting gateway means the worker falls back to REST.
+- **`configure()` cannot remove a provider.** `configure()` keeps the current provider unless a new one is passed, so an existing client cannot go back to `CAMUNDA_AUTH_STRATEGY`. Create a new client without `authProvider` instead.
+- **The configured strategy is reported as `NONE`.** The hydrated config (`getConfig()`, support logs) shows `CAMUNDA_AUTH_STRATEGY` as `NONE`; the provider supplies the auth.
+- **Invalid header values reject the request.** If `getAuthHeaders()` returns a header name or value that fetch would reject, client methods throw a `ValidationSdkError` with the message "authProvider returned an invalid header name or value; request refused". Its `cause` is a sanitized `TypeError` that itself has no `cause`, so the value is not leaked.
+- **Error bodies are rewritten.** In the body of a non-2xx response, values returned by the provider are redacted, and the body may be reduced to its Problem Details fields.
+
+<!-- snippet-source: examples/readme.ts | regions: ReadmeCustomAuth -->
+
+```ts
+const camunda = createCamundaClient({
+  authProvider: {
+    // Called before every request; cache and refresh tokens here as needed.
+    async getAuthHeaders() {
+      return { Authorization: `Bearer ${await getMyToken()}` };
+    },
+  },
+});
 ```
 
 OAuth (client credentials):
@@ -1449,6 +1703,36 @@ CAMUNDA_MTLS_KEY_PATH=/path/to/client.key
 ```
 
 Inline PEM values (`CAMUNDA_MTLS_CERT`, `CAMUNDA_MTLS_KEY`, `CAMUNDA_MTLS_CA`) take precedence over their `_PATH` counterparts. An `https.Agent` is attached to all outbound calls (including token fetches).
+
+### Key strength (CNSA 1.0)
+
+For client keys and private CAs, use **ECDSA P-384** or **RSA-3072 or larger** (the CNSA 1.0 recommendations). Google Chrome stops trusting TLS chains with an ECDSA **P-256** CA key from **2027-03-15**, and P-256 should be treated as nearing the end of its safe life.
+
+The SDK does not enforce this. When the configured mTLS material (client key, client certificate or CA certificates) contains an EC P-256 key or an RSA key under 3072 bits, the SDK logs one warning naming the key type and then uses the material unchanged. Connections to servers whose chain uses P-256 keep working.
+
+The SDK also deliberately does not pin TLS versions, groups, curves, ciphers or signature algorithms, so hybrid post-quantum key exchange (X25519MLKEM768) is negotiated whenever the runtime and server support it — see [Post-quantum TLS](#post-quantum-tls).
+
+## Post-quantum TLS
+
+The SDK does not pin TLS versions, key-exchange groups, curves or cipher suites. The TLS handshake uses the defaults of the JavaScript runtime, so post-quantum protection depends on the runtime:
+
+- **Node.js 22.20.0+ or 24.5.0+** (official builds bundle OpenSSL 3.5) offer the hybrid key exchange **X25519MLKEM768** by default. When the server supports it (for example a Camunda or Nano server configured for hybrid ML-KEM), the connection negotiates it automatically.
+- **Earlier Node.js releases** (Node 22 before 22.20.0, Node 24 before 24.5.0; OpenSSL 3.0–3.4) cannot negotiate X25519MLKEM768. The SDK still works, but connections use classical key exchange only. Custom or distro Node builds may link a different OpenSSL — check `process.versions.openssl` at runtime.
+- **Browsers** negotiate X25519MLKEM768 in current Chromium, Firefox and Safari releases; the SDK has no influence there.
+
+Check your runtime:
+
+```bash
+node -p "process.versions.openssl"   # needs 3.5.0 or later
+node -e "require('https').get('https://pq.cloudflareresearch.com/cdn-cgi/trace', r => { let d=''; r.on('data', c => d+=c); r.on('end', () => console.log(d.match(/kex=.*/)[0])); })"
+# kex=X25519MLKEM768 means the hybrid was negotiated
+```
+
+Against your own server, `openssl s_client -connect host:443 -groups X25519MLKEM768` (OpenSSL 3.5+) shows whether the server accepts the hybrid group.
+
+**Custom TLS configuration can disable it.** You can still supply your own `fetch`, `https.Agent`, undici dispatcher or `NODE_OPTIONS` TLS flags. If that configuration sets `ecdhCurve`, `groups`, `ciphers`, `minVersion`/`maxVersion` or similar (or `--tls-cipher-list`, `tls.DEFAULT_ECDH_CURVE`), it can remove X25519MLKEM768 from the handshake and silently fall back to classical key exchange. Leave those options unset unless you need them. The mTLS environment variables above only add certificates and keys; they do not change the key exchange.
+
+A unit test (`tests/tls-pq-readiness.guard.test.ts`) fails if SDK code ever pins these TLS parameters.
 
 ## Branded Keys
 
@@ -1673,6 +1957,70 @@ const activeKeys = await Effect.runPromise(
 Options: `maxPages` (safety cap), `mode` (`auto` | `cursor` | `offset`), and `consistency`
 (forwarded to the first page only — once paging is under way an empty page is
 end-of-results, not a stale read).
+
+### Effect Metrics, Tracing and Logging
+
+The Effect client and worker report into Effect's own observability services, so a single
+exporter (e.g. `@effect/opentelemetry`) sees SDK and application telemetry together. The
+Promise runtime stays Effect-free: the `/effect` adapters consume the SDK's framework-neutral
+instrumentation (telemetry hooks, `getBackpressureState()`, the log transport).
+
+- **Tracing** — every operation runs in `Effect.withSpan('camunda.<operationId>')` (kind
+  `client`), a child of the caller's current span. HTTP attempts (`http.start` / `http.end` /
+  `http.error`) are recorded as span events, so retries show up as repeated attempts. The span's context is
+  sent as a W3C `traceparent` header, so server-side traces join yours. Each worker job runs in
+  a `camunda.job <type>` span (kind `consumer`) that parents the handler and its
+  acknowledgement call.
+- **Metrics** — `CamundaMetrics` holds the `Metric`s the SDK updates:
+  `camunda_http_requests_total` (by `method`, `status_class`), `camunda_http_retries_total`
+  (by `operation`, `reason`), `camunda_http_request_duration_ms`,
+  `camunda_operation_duration_ms` (by `operation`, `outcome`), the backpressure gauges
+  `camunda_backpressure_{permits_max,permits_current,waiters,severity,backoff_ms}`, and the
+  worker's `camunda_jobs_{activated,completed,failed,terminal,defect}_total` and
+  `camunda_job_handler_duration_ms` (by `job_type`). Backpressure gauges are sampled after each
+  operation; `sampleBackpressure(client)` samples on demand.
+- **Logging** — SDK log events go to the Effect `Logger` (level mapped, `scope` and data as
+  log annotations), so the worker's own `Effect.log*` calls and the SDK's logs share one
+  pipeline. Passing your own `log.transport` keeps it in charge instead.
+
+Use `layer(options)` (rather than `createCamundaEffectClient`) so events raised outside a
+fiber — logs, retry timers — use the services of the program that provides the layer. Switch
+parts off with `observability: { metrics, tracing, propagateTraceContext, logs: 'sdk' }`.
+
+<!-- snippet-source: examples/effect.ts,examples/readme-imports.txt | regions: ReadmeEffectObservabilityImport+ReadmeEffectObservability -->
+
+```ts
+import { Effect, Metric, Schedule } from "effect";
+import {
+  CamundaEffect,
+  CamundaMetrics,
+  layer,
+  sampleBackpressure,
+} from "@camunda8/orchestration-cluster-api/effect";
+
+const program = Effect.gen(function* () {
+  const camunda = yield* CamundaEffect;
+  // Runs in a `camunda.getTopology` client span (child of `startup` below); the span's
+  // context goes out as a W3C `traceparent` header. SDK logs go to the Effect Logger.
+  yield* camunda.getTopology();
+
+  // Keep the backpressure gauges current while the client is otherwise idle.
+  yield* Effect.forkChild(
+    Effect.repeat(sampleBackpressure(camunda), Schedule.spaced("5 seconds"))
+  );
+
+  // Every SDK metric is a plain Effect `Metric`: read it, or export the registry.
+  const attempts = yield* Metric.value(
+    Metric.withAttributes(CamundaMetrics.httpRequests, {
+      method: "GET",
+      status_class: "2xx",
+    })
+  );
+  yield* Effect.logInfo(`successful GETs: ${attempts.count}`);
+}).pipe(Effect.withSpan("startup"), Effect.provide(layer()));
+
+await Effect.runPromise(program);
+```
 
 ### Effect Job Workers
 

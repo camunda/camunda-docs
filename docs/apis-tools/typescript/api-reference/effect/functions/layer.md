@@ -23,7 +23,7 @@ A `Layer` that constructs a [CamundaEffectClient](../type-aliases/CamundaEffectC
 
 ### options?
 
-[`CamundaOptions`](../../index/interfaces/CamundaOptions.md)
+[`CamundaEffectOptions`](../interfaces/CamundaEffectOptions.md)
 
 ## Returns
 

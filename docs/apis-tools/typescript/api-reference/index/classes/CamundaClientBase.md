@@ -1544,7 +1544,7 @@ Cancels a running process instance. As a cancellation includes more than just th
 
 ##### input
 
-`object` & `object`
+[`cancelProcessInstanceInput`](../type-aliases/cancelProcessInstanceInput.md)
 
 ##### options?
 
@@ -1915,6 +1915,9 @@ User task
 configure(next): void;
 ```
 
+Merge new overrides and re-hydrate, then let registered job workers re-check a
+transport selection that the new configuration may invalidate (e.g. Falcon → REST).
+
 #### Parameters
 
 ##### next
@@ -1925,7 +1928,7 @@ configure(next): void;
 
 `void`
 
-#### Inherited from
+#### Overrides
 
 `CamundaCore.configure`
 
@@ -2580,7 +2583,7 @@ Global listener
 ### createGroup()
 
 ```ts
-createGroup(input, options?): CancelablePromise<GroupCreateResult>;
+createGroup(input?, options?): CancelablePromise<GroupCreateResult>;
 ```
 
 Create group
@@ -2606,7 +2609,7 @@ externally-minted IdP group IDs there.
 
 #### Parameters
 
-##### input
+##### input?
 
 [`GroupCreateRequest`](../type-aliases/GroupCreateRequest.md)
 
@@ -2740,7 +2743,7 @@ async function jobWorkerWithErrorHandlingExample() {
 ### createMappingRule()
 
 ```ts
-createMappingRule(input, options?): CancelablePromise<MappingRuleCreateUpdateResult>;
+createMappingRule(input?, options?): CancelablePromise<MappingRuleCreateUpdateResult>;
 ```
 
 Create mapping rule
@@ -2751,7 +2754,7 @@ Create a new mapping rule
 
 #### Parameters
 
-##### input
+##### input?
 
 [`MappingRuleCreateRequest`](../type-aliases/MappingRuleCreateRequest.md)
 
@@ -2973,7 +2976,7 @@ Process instance
 ### createRole()
 
 ```ts
-createRole(input, options?): CancelablePromise<RoleCreateResult>;
+createRole(input?, options?): CancelablePromise<RoleCreateResult>;
 ```
 
 Create role
@@ -2982,7 +2985,7 @@ Create a new role. *
 
 #### Parameters
 
-##### input
+##### input?
 
 [`RoleCreateRequest`](../type-aliases/RoleCreateRequest.md)
 
@@ -3299,7 +3302,7 @@ Delete all associated decision evaluations based on provided key. *
 
 ##### input
 
-`object` & `object`
+[`deleteDecisionInstanceInput`](../type-aliases/deleteDecisionInstanceInput.md)
 
 ##### options?
 
@@ -3741,7 +3744,7 @@ Deletes a process instance. Only instances that are completed or terminated can 
 
 ##### input
 
-`object` & `object`
+[`deleteProcessInstanceInput`](../type-aliases/deleteProcessInstanceInput.md)
 
 ##### options?
 
@@ -3872,7 +3875,7 @@ from the runtime state and the deletion is later re-triggered with `deleteHistor
 
 ##### input
 
-`object` & `object`
+[`deleteResourceInput`](../type-aliases/deleteResourceInput.md)
 
 ##### options?
 
@@ -5038,6 +5041,74 @@ eventual - this endpoint is backed by data that is eventually consistent with th
 
 ---
 
+### getCase()
+
+```ts
+getCase(
+   input,
+   consistencyManagement,
+   options?
+): CancelablePromise<CaseResult>;
+```
+
+Get case
+
+Returns the case with its stages and stage graph. *
+
+#### Parameters
+
+##### input
+
+[`getCaseInput`](../type-aliases/getCaseInput.md)
+
+##### consistencyManagement
+
+[`getCaseConsistency`](../type-aliases/getCaseConsistency.md)
+
+##### options?
+
+[`OperationOptions`](../interfaces/OperationOptions.md)
+
+#### Returns
+
+[`CancelablePromise`](../interfaces/CancelablePromise.md)\<[`CaseResult`](../type-aliases/CaseResult.md)\>
+
+#### Example
+
+**Get a case**
+
+```ts
+async function getCaseExample(caseKey: CaseKey) {
+  const camunda = createCamundaClient();
+
+  const caseResult = await camunda.getCase(
+    { caseKey },
+    { consistency: { waitUpToMs: 0 } }
+  );
+
+  console.log(
+    `Case ${caseResult.caseKey}: ${caseResult.state} (${caseResult.processDefinitionId})`
+  );
+  for (const stage of caseResult.stages) {
+    console.log(`Stage ${stage.name || stage.elementId}: ${stage.state}`);
+  }
+}
+```
+
+#### Operation Id
+
+getCase
+
+#### Tags
+
+Case
+
+#### Consistency
+
+eventual - this endpoint is backed by data that is eventually consistent with the system state.
+
+---
+
 ### getClock()
 
 ```ts
@@ -5807,14 +5878,14 @@ eventual - this endpoint is backed by data that is eventually consistent with th
 ### getErrorMode()
 
 ```ts
-getErrorMode(): "throw" | "result";
+getErrorMode(): "result" | "throw";
 ```
 
 Internal accessor (read-only) for eventual consistency error mode.
 
 #### Returns
 
-`"throw"` \| `"result"`
+`"result"` \| `"throw"`
 
 #### Inherited from
 
@@ -6864,7 +6935,8 @@ Get statistics about process instances, grouped by process definition and tenant
 
 ##### input
 
-[`ProcessDefinitionInstanceStatisticsQuery`](../type-aliases/ProcessDefinitionInstanceStatisticsQuery.md)
+\| [`ProcessDefinitionInstanceStatisticsQuery`](../type-aliases/ProcessDefinitionInstanceStatisticsQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -7009,7 +7081,8 @@ Get message subscription statistics, grouped by process definition.
 
 ##### input
 
-[`ProcessDefinitionMessageSubscriptionStatisticsQuery`](../type-aliases/ProcessDefinitionMessageSubscriptionStatisticsQuery.md)
+\| [`ProcessDefinitionMessageSubscriptionStatisticsQuery`](../type-aliases/ProcessDefinitionMessageSubscriptionStatisticsQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -7552,7 +7625,8 @@ grouped by incident error hash code.
 
 ##### input
 
-[`IncidentProcessInstanceStatisticsByErrorQuery`](../type-aliases/IncidentProcessInstanceStatisticsByErrorQuery.md)
+\| [`IncidentProcessInstanceStatisticsByErrorQuery`](../type-aliases/IncidentProcessInstanceStatisticsByErrorQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -9226,7 +9300,7 @@ Backup
 ### listSecrets()
 
 ```ts
-listSecrets(input, options?): CancelablePromise<SecretListResult>;
+listSecrets(input?, options?): CancelablePromise<SecretListResult>;
 ```
 
 List secrets
@@ -9257,7 +9331,7 @@ never returned, with or without a filter.
 
 #### Parameters
 
-##### input
+##### input?
 
 [`SecretListRequest`](../type-aliases/SecretListRequest.md)
 
@@ -9329,7 +9403,7 @@ Access a scoped logger (internal & future user emission).
 lookupUserTask(input, options?): CancelablePromise<UserTaskLookupResult>;
 ```
 
-Look up an active user task (alpha)
+Look up an active user task
 
 Returns an active user task together with the variables visible to it, read from the
 engine's state instead of secondary storage. The task and its variables are read at the
@@ -9349,9 +9423,6 @@ belongs to a tenant the caller isn't assigned to. It returns 409 when the task's
 instance is banned: an instance that hit an unrecoverable error and can only be canceled.
 
 Each lookup is processed by the engine. Use it when a task is opened, not for polling.
-
-This endpoint is an alpha feature and may be subject to change
-in future releases.
 
 -
 
@@ -9686,6 +9757,32 @@ onAuthHeaders(h): void;
 #### Inherited from
 
 `CamundaCore.onAuthHeaders`
+
+---
+
+### openJobStream()
+
+```ts
+openJobStream(options?): Promise<JobStream<EnrichedActivatedJob>>;
+```
+
+Open a low-level Falcon job stream (Nano): one WebSocket carrying several job-type
+subscriptions whose credits the caller grants and revokes itself. For hosts that schedule
+one capacity across many job types; most applications want [createJobWorker](#createjobworker).
+
+Independent of `CAMUNDA_WORKER_TRANSPORT` (which governs job workers). Never rejects for a
+server without Falcon: check `stream.transport` and fall back to your own `activateJobs`
+loop when it is `'unavailable'`. Closed by [stopAllWorkers](#stopallworkers) or `stream.close()`.
+
+#### Parameters
+
+##### options?
+
+[`OpenJobStreamOptions`](../interfaces/OpenJobStreamOptions.md)
+
+#### Returns
+
+`Promise`\<[`JobStream`](../interfaces/JobStream.md)\<[`EnrichedActivatedJob`](../interfaces/EnrichedActivatedJob.md)\>\>
 
 ---
 
@@ -10552,7 +10649,7 @@ instance; resumption does not cascade to or from related instances.
 
 ##### input
 
-`object` & `object`
+[`resumeProcessInstanceInput`](../type-aliases/resumeProcessInstanceInput.md)
 
 ##### options?
 
@@ -10665,7 +10762,8 @@ Search for agent definitions based on given criteria. *
 
 ##### input
 
-[`AgentDefinitionSearchQuery`](../type-aliases/AgentDefinitionSearchQuery.md)
+\| [`AgentDefinitionSearchQuery`](../type-aliases/AgentDefinitionSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -10813,7 +10911,8 @@ Search for agent instances based on given criteria. *
 
 ##### input
 
-[`AgentInstanceSearchQuery`](../type-aliases/AgentInstanceSearchQuery.md)
+\| [`AgentInstanceSearchQuery`](../type-aliases/AgentInstanceSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -10883,7 +10982,8 @@ Search for audit logs based on given criteria. *
 
 ##### input
 
-[`AuditLogSearchQueryRequest`](../type-aliases/AuditLogSearchQueryRequest.md)
+\| [`AuditLogSearchQueryRequest`](../type-aliases/AuditLogSearchQueryRequest.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -10950,7 +11050,8 @@ Search for authorizations based on given criteria. *
 
 ##### input
 
-[`AuthorizationSearchQuery`](../type-aliases/AuthorizationSearchQuery.md)
+\| [`AuthorizationSearchQuery`](../type-aliases/AuthorizationSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -11020,7 +11121,8 @@ Search for batch operation items based on given criteria. *
 
 ##### input
 
-[`BatchOperationItemSearchQuery`](../type-aliases/BatchOperationItemSearchQuery.md)
+\| [`BatchOperationItemSearchQuery`](../type-aliases/BatchOperationItemSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -11087,7 +11189,8 @@ Search for batch operations based on given criteria. *
 
 ##### input
 
-[`BatchOperationSearchQuery`](../type-aliases/BatchOperationSearchQuery.md)
+\| [`BatchOperationSearchQuery`](../type-aliases/BatchOperationSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -11131,6 +11234,79 @@ searchBatchOperations
 #### Tags
 
 Batch operation
+
+#### Consistency
+
+eventual - this endpoint is backed by data that is eventually consistent with the system state.
+
+---
+
+### searchCases()
+
+```ts
+searchCases(
+   input,
+   consistencyManagement,
+   options?
+): CancelablePromise<CaseSearchQueryResult>;
+```
+
+Search cases
+
+Search for cases based on given criteria. Each case is returned with its stages.
+
+-
+
+#### Parameters
+
+##### input
+
+[`CaseSearchQuery`](../type-aliases/CaseSearchQuery.md) \| `undefined`
+
+##### consistencyManagement
+
+[`searchCasesConsistency`](../type-aliases/searchCasesConsistency.md)
+
+##### options?
+
+[`OperationOptions`](../interfaces/OperationOptions.md)
+
+#### Returns
+
+[`CancelablePromise`](../interfaces/CancelablePromise.md)\<[`CaseSearchQueryResult`](../type-aliases/CaseSearchQueryResult.md)\>
+
+#### Example
+
+**Search cases**
+
+```ts
+async function searchCasesExample(processDefinitionId: ProcessDefinitionId) {
+  const camunda = createCamundaClient();
+
+  const result = await camunda.searchCases(
+    {
+      filter: { processDefinitionId },
+      sort: [{ field: "state", order: "ASC" }],
+      page: { limit: 10 },
+    },
+    { consistency: { waitUpToMs: 0 } }
+  );
+
+  for (const caseResult of result.items ?? []) {
+    console.log(
+      `${caseResult.caseKey}: ${caseResult.state} (${caseResult.processDefinitionId})`
+    );
+  }
+}
+```
+
+#### Operation Id
+
+searchCases
+
+#### Tags
+
+Case
 
 #### Consistency
 
@@ -11349,7 +11525,8 @@ Search for cluster variables based on given criteria. By default, long variable 
 
 ##### input
 
-[`searchClusterVariablesInput`](../type-aliases/searchClusterVariablesInput.md)
+\| [`searchClusterVariablesInput`](../type-aliases/searchClusterVariablesInput.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -11416,7 +11593,8 @@ Search correlated message subscriptions based on given criteria. *
 
 ##### input
 
-[`CorrelatedMessageSubscriptionSearchQuery`](../type-aliases/CorrelatedMessageSubscriptionSearchQuery.md)
+\| [`CorrelatedMessageSubscriptionSearchQuery`](../type-aliases/CorrelatedMessageSubscriptionSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -11483,7 +11661,8 @@ Search for decision definitions based on given criteria. *
 
 ##### input
 
-[`DecisionDefinitionSearchQuery`](../type-aliases/DecisionDefinitionSearchQuery.md)
+\| [`DecisionDefinitionSearchQuery`](../type-aliases/DecisionDefinitionSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -11552,7 +11731,8 @@ Search for decision instances based on given criteria. *
 
 ##### input
 
-[`DecisionInstanceSearchQuery`](../type-aliases/DecisionInstanceSearchQuery.md)
+\| [`DecisionInstanceSearchQuery`](../type-aliases/DecisionInstanceSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -11621,7 +11801,8 @@ Search for decision requirements based on given criteria. *
 
 ##### input
 
-[`DecisionRequirementsSearchQuery`](../type-aliases/DecisionRequirementsSearchQuery.md)
+\| [`DecisionRequirementsSearchQuery`](../type-aliases/DecisionRequirementsSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -11765,7 +11946,8 @@ Search for element instances based on given criteria. *
 
 ##### input
 
-[`ElementInstanceSearchQuery`](../type-aliases/ElementInstanceSearchQuery.md)
+\| [`ElementInstanceSearchQuery`](../type-aliases/ElementInstanceSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -11839,7 +12021,8 @@ Returns the wait states for element instances matching the given filter.
 
 ##### input
 
-[`ElementInstanceWaitStateQuery`](../type-aliases/ElementInstanceWaitStateQuery.md)
+\| [`ElementInstanceWaitStateQuery`](../type-aliases/ElementInstanceWaitStateQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -11920,7 +12103,8 @@ Search for global user task listeners based on given criteria. *
 
 ##### input
 
-[`GlobalTaskListenerSearchQueryRequest`](../type-aliases/GlobalTaskListenerSearchQueryRequest.md)
+\| [`GlobalTaskListenerSearchQueryRequest`](../type-aliases/GlobalTaskListenerSearchQueryRequest.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -12052,7 +12236,8 @@ Search for groups based on given criteria. *
 
 ##### input
 
-[`GroupSearchQueryRequest`](../type-aliases/GroupSearchQueryRequest.md)
+\| [`GroupSearchQueryRequest`](../type-aliases/GroupSearchQueryRequest.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -12186,7 +12371,8 @@ Search for incidents based on given criteria.
 
 ##### input
 
-[`IncidentSearchQuery`](../type-aliases/IncidentSearchQuery.md)
+\| [`IncidentSearchQuery`](../type-aliases/IncidentSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -12258,7 +12444,7 @@ Search for jobs based on given criteria. *
 
 ##### input
 
-[`JobSearchQuery`](../type-aliases/JobSearchQuery.md)
+[`JobSearchQuery`](../type-aliases/JobSearchQuery.md) \| `undefined`
 
 ##### consistencyManagement
 
@@ -12328,7 +12514,8 @@ Search for mapping rules based on given criteria.
 
 ##### input
 
-[`MappingRuleSearchQueryRequest`](../type-aliases/MappingRuleSearchQueryRequest.md)
+\| [`MappingRuleSearchQueryRequest`](../type-aliases/MappingRuleSearchQueryRequest.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -12605,7 +12792,8 @@ By default, both start and intermediate event subscriptions are returned. Use th
 
 ##### input
 
-[`MessageSubscriptionSearchQuery`](../type-aliases/MessageSubscriptionSearchQuery.md)
+\| [`MessageSubscriptionSearchQuery`](../type-aliases/MessageSubscriptionSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -12672,7 +12860,8 @@ Search for the current authenticated principal's own authorization records — i
 
 ##### input
 
-[`AuthorizationSearchQuery`](../type-aliases/AuthorizationSearchQuery.md)
+\| [`AuthorizationSearchQuery`](../type-aliases/AuthorizationSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -12740,7 +12929,8 @@ Search for process definitions based on given criteria. *
 
 ##### input
 
-[`ProcessDefinitionSearchQuery`](../type-aliases/ProcessDefinitionSearchQuery.md)
+\| [`ProcessDefinitionSearchQuery`](../type-aliases/ProcessDefinitionSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -12952,7 +13142,8 @@ Search for process instances based on given criteria. *
 
 ##### input
 
-[`ProcessInstanceSearchQuery`](../type-aliases/ProcessInstanceSearchQuery.md)
+\| [`ProcessInstanceSearchQuery`](../type-aliases/ProcessInstanceSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -13031,7 +13222,8 @@ respective search APIs.
 
 ##### input
 
-[`ResourceSearchQuery`](../type-aliases/ResourceSearchQuery.md)
+\| [`ResourceSearchQuery`](../type-aliases/ResourceSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -13096,7 +13288,8 @@ Search for roles based on given criteria. *
 
 ##### input
 
-[`RoleSearchQueryRequest`](../type-aliases/RoleSearchQueryRequest.md)
+\| [`RoleSearchQueryRequest`](../type-aliases/RoleSearchQueryRequest.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -13293,7 +13486,8 @@ Retrieves a filtered and sorted list of tenants. *
 
 ##### input
 
-[`TenantSearchQueryRequest`](../type-aliases/TenantSearchQueryRequest.md)
+\| [`TenantSearchQueryRequest`](../type-aliases/TenantSearchQueryRequest.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -13360,7 +13554,8 @@ Search for users based on given criteria. *
 
 ##### input
 
-[`UserSearchQueryRequest`](../type-aliases/UserSearchQueryRequest.md)
+\| [`UserSearchQueryRequest`](../type-aliases/UserSearchQueryRequest.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -13762,7 +13957,8 @@ Search for user tasks based on given criteria. *
 
 ##### input
 
-[`UserTaskSearchQuery`](../type-aliases/UserTaskSearchQuery.md)
+\| [`UserTaskSearchQuery`](../type-aliases/UserTaskSearchQuery.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -13916,7 +14112,8 @@ size limit is configurable. *
 
 ##### input
 
-[`searchVariableHistoryInput`](../type-aliases/searchVariableHistoryInput.md)
+\| [`searchVariableHistoryInput`](../type-aliases/searchVariableHistoryInput.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -13997,7 +14194,8 @@ By default, long variable values in the response are truncated. *
 
 ##### input
 
-[`searchVariablesInput`](../type-aliases/searchVariablesInput.md)
+\| [`searchVariablesInput`](../type-aliases/searchVariablesInput.md)
+\| `undefined`
 
 ##### consistencyManagement
 
@@ -14156,7 +14354,7 @@ const order = map.validate(); // { orderId: string; amount?: number }
 stopAllWorkers(): void;
 ```
 
-Stop all registered job workers (best-effort) and terminate the shared thread pool.
+Stop all registered job workers (best-effort), terminate the shared thread pool and close any Falcon connection.
 
 #### Returns
 
@@ -14299,7 +14497,7 @@ instance; suspension does not cascade to or from related instances.
 
 ##### input
 
-`object` & `object`
+[`suspendProcessInstanceInput`](../type-aliases/suspendProcessInstanceInput.md)
 
 ##### options?
 
@@ -14626,7 +14824,7 @@ Backup
 ### takeRuntimeBackup()
 
 ```ts
-takeRuntimeBackup(input, options?): CancelablePromise<TakeRuntimeBackupResponse>;
+takeRuntimeBackup(input?, options?): CancelablePromise<TakeRuntimeBackupResponse>;
 ```
 
 Take a runtime backup
@@ -14635,13 +14833,14 @@ Triggers a backup of runtime data on all partitions of the physical tenant.
 
 The `backupId` must be omitted if continuous backups and/or a backup or checkpoint
 schedule is enabled for the physical tenant, as the id is generated automatically.
-Otherwise, `backupId` is required.
+Otherwise, `backupId` is required. Physical tenants with an Elasticsearch or OpenSearch
+secondary storage always require a `backupId`, even with continuous backups enabled.
 
 -
 
 #### Parameters
 
-##### input
+##### input?
 
 [`TakeRuntimeBackupRequest`](../type-aliases/TakeRuntimeBackupRequest.md)
 
@@ -14683,14 +14882,14 @@ Backup
 ### takeRuntimeBackupAsClusterAdmin()
 
 ```ts
-takeRuntimeBackupAsClusterAdmin(input, options?): CancelablePromise<ClusterTakeRuntimeBackupResponse>;
+takeRuntimeBackupAsClusterAdmin(input?, options?): CancelablePromise<ClusterTakeRuntimeBackupResponse>;
 ```
 
 Take a runtime backup on one or every physical tenant
 
 Triggers a runtime backup on every physical tenant of the cluster, or on the one named by `physicalTenantId`. A cluster-wide backup is a set of independent per-tenant backups, not an atomic snapshot of the cluster: they are neither coordinated nor rolled back together, and each tenant stores its own, so the same `backupId` can be used for all of them.
 
-Every targeted physical tenant must be in the same backup-id mode. `backupId` must be omitted when every targeted tenant generates its own ids (because continuous backups and/or a backup or checkpoint schedule is enabled for it), and is required when none of them does. A cluster whose targeted tenants mix the two modes is rejected with 400 and has to be driven one tenant at a time through `POST /v2/backups/runtime`. In generated-id mode each tenant generates its own id, so the response reports an id per physical tenant rather than one for the cluster.
+Every targeted physical tenant must be in the same backup-id mode. `backupId` must be omitted when every targeted tenant generates its own ids (because continuous backups and/or a backup or checkpoint schedule is enabled for it), and is required when none of them does. Tenants with an Elasticsearch or OpenSearch secondary storage never generate their own ids, even with continuous backups enabled. A cluster whose targeted tenants mix the two modes is rejected with 400 and has to be driven one tenant at a time through `POST /v2/backups/runtime`. In generated-id mode each tenant generates its own id, so the response reports an id per physical tenant rather than one for the cluster.
 
 The trigger is all-or-error, and never silent about a partial trigger: if any targeted tenant cannot be triggered the response carries an error status, but its body still lists every targeted tenant — which ones were triggered, under which `backupId` to monitor or delete them, and why the others failed. Nothing is rolled back, so the backups that were triggered keep running and have to be deleted explicitly. A request rejected before any tenant was triggered answers with a problem detail instead, and nothing is running.
 
@@ -14698,7 +14897,7 @@ Requires the cluster-admin security chain. Although this operation lists `bearer
 
 #### Parameters
 
-##### input
+##### input?
 
 [`takeRuntimeBackupAsClusterAdminInput`](../type-aliases/takeRuntimeBackupAsClusterAdminInput.md)
 
@@ -14802,7 +15001,7 @@ Job
 ### triggerClusterRebalance()
 
 ```ts
-triggerClusterRebalance(input, options?): CancelablePromise<ClusterBalanceResponse>;
+triggerClusterRebalance(input?, options?): CancelablePromise<ClusterBalanceResponse>;
 ```
 
 Trigger a cluster-wide leadership rebalance
@@ -14815,7 +15014,7 @@ Requires the cluster-admin security chain. Although this operation lists `bearer
 
 #### Parameters
 
-##### input
+##### input?
 
 [`triggerClusterRebalanceInput`](../type-aliases/triggerClusterRebalanceInput.md)
 

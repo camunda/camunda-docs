@@ -8,7 +8,11 @@ mdx:
 # Function: nextPageRequest()
 
 ```ts
-function nextPageRequest<TItem, TBody>(body, response, mode?): TBody | null;
+function nextPageRequest<TItem, TBody>(
+  requestBody,
+  response,
+  mode?
+): TBody | null;
 ```
 
 Compute the next request body from the previous body + response, or `null`
@@ -26,9 +30,9 @@ when no further page exists. Pure — the async generator is built on top of it.
 
 ## Parameters
 
-### body
+### requestBody
 
-`TBody`
+`TBody` \| `undefined`
 
 ### response
 

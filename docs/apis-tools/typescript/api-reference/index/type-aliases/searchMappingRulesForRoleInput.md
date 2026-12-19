@@ -8,7 +8,11 @@ mdx:
 # Type Alias: searchMappingRulesForRoleInput
 
 ```ts
-type searchMappingRulesForRoleInput = searchMappingRulesForRoleBody & object;
+type searchMappingRulesForRoleInput = (
+  | searchMappingRulesForRoleBody
+  | { [K in keyof searchMappingRulesForRoleBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration
