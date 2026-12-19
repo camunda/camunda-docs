@@ -120,6 +120,22 @@ def readme_basic_auth() -> None:
     # endregion ReadmeBasicAuth
 
 
+def readme_bearer_auth() -> None:
+    # region ReadmeBearerAuth
+    import os
+
+    from camunda_orchestration_sdk import CamundaClient
+
+    client = CamundaClient(
+        configuration={
+            "CAMUNDA_REST_ADDRESS": "http://nano.example:8080/v2",
+            "CAMUNDA_AUTH_STRATEGY": "BEARER",
+            "CAMUNDA_BEARER_TOKEN": os.environ["NANOBPM_API_TOKEN"],
+        }
+    )
+    # endregion ReadmeBearerAuth
+
+
 # ---------- Deploying Resources ----------
 
 
@@ -154,6 +170,28 @@ def readme_create_process_instance() -> None:
         )
         print(f"Process instance key: {result.process_instance_key}")
     # endregion ReadmeCreateProcessInstance
+
+
+def readme_initiation_backpressure() -> None:
+    # region ReadmeInitiationBackpressure
+    from camunda_orchestration_sdk import (
+        BackpressureError,
+        CamundaClient,
+        ProcessCreationById,
+    )
+    from camunda_orchestration_sdk.semantic_types import ProcessDefinitionId
+
+    with CamundaClient() as client:
+        try:
+            client.create_process_instance(
+                data=ProcessCreationById(
+                    process_definition_id=ProcessDefinitionId("order-process")
+                )
+            )
+        except BackpressureError as exc:
+            # Not applied: safe to send again later, or shed the load.
+            print(f"Backpressure (HTTP {exc.status_code}) after {exc.attempts} attempt(s)")
+    # endregion ReadmeInitiationBackpressure
 
 
 def readme_create_from_storage() -> None:
@@ -439,6 +477,23 @@ async def readme_job_corrections_denied() -> None:
             ),
         )
     # endregion ReadmeJobCorrectionsDenied
+
+
+async def readme_job_completion_business_id() -> None:
+    # region ReadmeJobCompletionRequest
+    from camunda_orchestration_sdk import BusinessId, ConnectedJobContext
+    from camunda_orchestration_sdk.models import (
+        JobCompletionRequest,
+        JobCompletionRequestVariables,
+    )
+
+    async def create_order(job: ConnectedJobContext) -> JobCompletionRequest:
+        order_id = "order-42"
+        return JobCompletionRequest(
+            variables=JobCompletionRequestVariables.from_dict({"orderId": order_id}),
+            business_id=BusinessId(order_id),
+        )
+    # endregion ReadmeJobCompletionRequest
 
 
 # ---------- Job Logger ----------
