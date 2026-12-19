@@ -49,7 +49,7 @@ The [reference architecture overview](/self-managed/reference-architecture/refer
 
 _Infrastructure diagram for a single-region setup (click the image to open the PDF version)_
 
-[![Architecture Overview](./img/k8s-single.jpg)](./img/k8s-single.pdf)
+[![Single-region Kubernetes deployment across three availability zones, with public and private subnets, a network load balancer and ingress controller for HTTPS and gRPC traffic, worker nodes in each zone, and an Elasticsearch backup bucket](./img/k8s-single.svg)](./img/k8s-single.pdf)
 
 This Kubernetes architecture illustrates a high-availability setup across multiple availability zones (A, B, and C), with key networking components to ensure scalability, security, and reliability. We recommend using multiple availability zones to improve fault tolerance and eliminate single points of failure.
 
@@ -67,7 +67,7 @@ The following visuals provide a simplified view of the deployed namespaces using
 
 #### Management plane
 
-![Camunda Hub and Management Identity](./img/management-cluster.jpg)
+![Camunda Hub and Management Identity](./img/management-cluster.svg)
 
 Camunda Hub and Management Identity form the management plane, which serves all Orchestration Clusters in the deployment. Both are stateless and deployed as **Deployments**, with data stored in an external SQL database. This makes it easy to scale each horizontally by running multiple replica pods behind a load balancer, improving availability and request throughput.
 
@@ -75,7 +75,7 @@ Each namespace uses its own Ingress, as Ingress resources are namespace-scoped (
 
 #### Orchestration Cluster
 
-![Orchestration Cluster](./img/k8s-cluster-view-orchestration.jpg)
+![Orchestration Cluster](./img/k8s-cluster-view-orchestration.svg)
 
 The Helm chart uses a single Ingress by default, enabling a unified domain with each application accessible via a dedicated path.
 
