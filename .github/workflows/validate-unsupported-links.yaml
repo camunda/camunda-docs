@@ -1,0 +1,74 @@
+name: validate-unsupported-links
+
+# The build-docs workflow doesn't check the links that redirect to unsupported.docs.camunda.io, because they depend on
+# that site's availability. This workflow checks them on a schedule instead, so it never blocks a pull request.
+# (issue #10127)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/validate-unsupported-links.yaml"
+      - ".github/actions/muffet/**"
+      - "hacks/findUnsupportedLinks.sh"
+  schedule:
+    # Every Monday at 04:00 UTC.
+    - cron: "0 4 * * 1"
+
+jobs:
+  validate-unsupported-links:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # Use the IPv4 address instead of localhost. Muffet also tries the IPv6 address of localhost, which can refuse
+      # the connection.
+      domain_to_test: http://127.0.0.1:8888
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The redirects don't need a docs build, because the web server applies them before it looks for a page.
+      - name: Prepare redirects without the https redirect
+        run: |
+          mkdir "${RUNNER_TEMP}/redirects"
+          sed '/SERVER_PORT/d;/SERVER_NAME/d' static/.htaccess > "${RUNNER_TEMP}/redirects/.htaccess"
+      - name: Run a web server for the redirects
+        run: |
+          docker run -d --name webserver -v "${RUNNER_TEMP}/redirects":/app -p 8888:8080 bitnamilegacy/apache:2.4.54
+          curl --silent --show-error --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors "${domain_to_test}"
+      - name: Download sitemap from production
+        run: curl -sL https://docs.camunda.io/sitemap.xml | grep -oP '<loc>\K.*?(?=</loc>)' > sitemap.prod.txt
+      - name: Find links that redirect to the unsupported site
+        run: |
+          hacks/findUnsupportedLinks.sh "${domain_to_test}" \
+            sitemap.prod.txt product-links.txt connectors-element-template-links.txt \
+            > "${RUNNER_TEMP}/unsupported-links.txt"
+          echo "Checking $(wc -l < "${RUNNER_TEMP}/unsupported-links.txt") link(s) that redirect to the unsupported site:"
+          cat "${RUNNER_TEMP}/unsupported-links.txt"
+      - name: Prepare link collection
+        # Turn the list of URLs into an HTML file with anchor tags, because Muffet only works against web pages.
+        # The web server for the redirects also serves this file.
+        run: |
+          sed "s!https://docs\.camunda\.io\(.*\)!<a href=\"${domain_to_test}\1\">link</a>!g" \
+            "${RUNNER_TEMP}/unsupported-links.txt" \
+            > "${RUNNER_TEMP}/redirects/unsupported-links.html"
+      - name: Validate unsupported links
+        uses: ./.github/actions/muffet
+        with:
+          url_to_validate: ${{ env.domain_to_test }}/unsupported-links.html
+
+  notify-failure:
+    needs:
+      - validate-unsupported-links
+    # A pull request already shows the failure, so only notify for scheduled and manual runs.
+    if: github.event_name != 'pull_request' && (failure() || (success() && fromJSON(github.run_attempt) > 1))
+    permissions:
+      id-token: write # OIDC for the Vault JWT login
+    uses: ./.github/workflows/notify-failure.yml
+    with:
+      # If any dependent job fails, set the dependency_status to 'failure',
+      # otherwise set it to 'success'.
+      dependency_status: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
+    secrets:
+      VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+      VAULT_JWT_PATH: ${{ secrets.VAULT_JWT_PATH }}
+      VAULT_JWT_ROLE: ${{ secrets.VAULT_JWT_ROLE }}
+      VAULT_JWT_AUDIENCE: ${{ secrets.VAULT_JWT_AUDIENCE }}
