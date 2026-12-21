@@ -149,11 +149,11 @@
   },
   "additionalReleases": {
     "orchestrationCluster": {
-      "version": "8.10.13",
-      "date": "Dec 1, 2026",
+      "version": "8.10.14",
+      "date": "Dec 18, 2026",
       "primaryLink": {
         "label": "View release on GitHub",
-        "url": "https://github.com/camunda/camunda/releases/tag/8.10.13"
+        "url": "https://github.com/camunda/camunda/releases/tag/8.10.14"
       },
       "previousVersions": "https://github.com/camunda/camunda/releases"
     },

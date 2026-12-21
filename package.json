@@ -47,7 +47,7 @@
     "check-downloads": "node hacks/update-downloads.js --check"
   },
   "dependencies": {
-    "@apidevtools/json-schema-ref-parser": "16.1.1",
+    "@apidevtools/json-schema-ref-parser": "16.1.8",
     "@auth0/auth0-react": "^2.3.0",
     "@bpmn-io/form-js": "^2.0.0",
     "@camunda8/docusaurus-plugin-openapi-docs": "4.6.9",
@@ -92,7 +92,7 @@
     "jest": "^30.0.0",
     "lint-staged": "^17.0.0",
     "playwright": "^1.52.0",
-    "prettier": "3.10.2"
+    "prettier": "3.10.3"
   },
   "lint-staged": {
     "*.{css,js,json,MD,md,mdx,yaml,yml}": "prettier --write"
