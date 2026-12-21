@@ -135,6 +135,8 @@ paths:
     $ref: environments.yaml#/paths/~1workspaces~1{workspaceKey}~1environments
   /projects/{projectKey}/environments:
     $ref: environments.yaml#/paths/~1projects~1{projectKey}~1environments
+  /projects/{projectKey}/default-environment:
+    $ref: environments.yaml#/paths/~1projects~1{projectKey}~1default-environment
   /catalog/assets/ingestion:
     $ref: catalog.yaml#/paths/~1catalog~1assets~1ingestion
   /catalog/assets/{assetKey}:

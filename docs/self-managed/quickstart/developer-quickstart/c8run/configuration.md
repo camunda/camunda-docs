@@ -208,9 +208,9 @@ Configure local secret management with the following environment variables. Set 
 | Variable                   | Default                     | Valid values                                                              | Behavior                                                                                                                                                                                                                                                                                        |
 | -------------------------- | --------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `C8RUN_SECRETS_MODE`       | `local`                     | `local`, `env`, or `external`                                             | In `local` mode, `c8run` configures its file store. Set `env` to read secrets from prefixed environment variables. Set `external` whenever you configure another store. In `external` mode, local `c8run secrets` commands are disabled. In `env` mode, only `c8run secrets list` is available. |
-| `C8RUN_SECRETS_ENV_PREFIX` | `-`                         | A prefix matching `[A-Za-z][A-Za-z0-9_]*_`, such as `C8_`                 | Required in `env` mode. Sets the prefix that every secret variable carries. `c8run` checks the format before any process starts and stops with a message naming the setting when it is missing or invalid.                                                                                      |
+| `C8RUN_SECRETS_ENV_PREFIX` | `-`                         | A prefix matching `[A-Za-z][A-Za-z0-9_]*_`, such as `C8_`                 | Required in `env` mode. Sets the prefix that every secret variable carries. `c8run` checks the format before any process starts and stops with a message naming the setting when it's missing or invalid.                                                                                       |
 | `C8RUN_SECRETS_DIR`        | Platform-specific directory | An absolute or relative directory path                                    | Sets the file-store path for local secret commands and startup. Relative paths resolve from the current working directory.                                                                                                                                                                      |
-| `C8RUN_SECRETS_CACHE_TTL`  | `20m`                       | A duration expressed as a whole number of minutes, with a minimum of `1m` | Sets how long Camunda caches resolved secret values. Has no effect in `env` mode, because the environment variable store isn't cached, but an invalid value still refuses startup.                                                                                                              |
+| `C8RUN_SECRETS_CACHE_TTL`  | `20m`                       | A duration expressed as a whole number of minutes, with a minimum of `1m` | Sets how long Camunda caches resolved secret values. Has no effect in `env` mode, because the environment variable store isn't cached, but Camunda still refuses to start if the value is invalid.                                                                                              |
 
 For example, set the cache duration to one minute:
 
@@ -231,7 +231,7 @@ After rotating, importing, or deleting a value, existing cached resolutions can 
 
 On Windows, use PowerShell or Command Prompt for hidden interactive entry. In Git Bash, prefix the command with `winpty`, or use `--stdin`.
 
-Local secret commands manage only the `c8run` file store. Set `C8RUN_SECRETS_MODE=external` whenever you configure another file path, an environment variable store, AWS Secrets Manager, or Google Secret Manager through `--config`, `application.yaml`, or Spring environment settings such as `CAMUNDA_SECRETS_STORES_ENV_DEFAULT_PREFIX`. `c8run` doesn't detect explicit store configuration and otherwise configures its local default store, so the physical tenant ends up with two stores and Camunda refuses to start. Use the external store's management tools instead of `c8run secrets`. To read secrets from environment variables, prefer [`C8RUN_SECRETS_MODE=env`](#use-secrets-from-environment-variables), which configures the store for you.
+Local secret commands manage only the `c8run` file store. Set `C8RUN_SECRETS_MODE=external` whenever you configure another file path, an environment variable store, AWS Secrets Manager, Google Secret Manager, or Azure Key Vault through `--config`, `application.yaml`, or Spring environment settings such as `CAMUNDA_SECRETS_STORES_ENV_DEFAULT_PREFIX`. `c8run` doesn't detect explicit store configuration and otherwise configures its local default store, so the Physical Tenant ends up with two stores and Camunda refuses to start. Use the external store's management tools instead of `c8run secrets`. To read secrets from environment variables, prefer [`C8RUN_SECRETS_MODE=env`](#use-secrets-from-environment-variables), which configures the store for you.
 
 The local secrets directory is for development only. For production, configure a supported managed secret store instead of reusing Camunda 8 Run secrets.
 
@@ -239,7 +239,13 @@ The local secrets directory is for development only. For production, configure a
 
 Set `C8RUN_SECRETS_MODE=env` with a prefix to read secrets from your shell environment instead of the local file store, so you can run processes with real credentials without setting up a vault. This mode configures the [environment variable store](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#environment-variable-store) and no file store.
 
-Export the mode and prefix so `./c8run start` and every later `./c8run secrets` command use the same settings, then export each secret with the prefix and start Camunda 8 Run:
+Export the mode and prefix so `c8run start` and every later `c8run secrets` command use the same settings, then export each secret with the prefix and start Camunda 8 Run:
+
+<Tabs groupId="os-auth" defaultValue="maclinux" values={[
+{ label: 'Mac OS + Linux', value: 'maclinux' },
+{ label: 'Windows', value: 'windows' },
+]}>
+<TabItem value="maclinux">
 
 ```bash
 export C8RUN_SECRETS_MODE=env
@@ -247,6 +253,21 @@ export C8RUN_SECRETS_ENV_PREFIX=C8_
 export C8_DEFAULT_OPENAI_API_KEY="<your-api-key>"
 ./c8run start
 ```
+
+</TabItem>
+<TabItem value="windows">
+
+In PowerShell:
+
+```powershell
+$env:C8RUN_SECRETS_MODE = "env"
+$env:C8RUN_SECRETS_ENV_PREFIX = "C8_"
+$env:C8_DEFAULT_OPENAI_API_KEY = "<your-api-key>"
+.\c8run.exe start
+```
+
+</TabItem>
+</Tabs>
 
 You can also set `C8RUN_SECRETS_MODE` and `C8RUN_SECRETS_ENV_PREFIX` in the `c8run` `.env` file. If you set them only for a single command, such as `C8RUN_SECRETS_MODE=env ./c8run start`, later `./c8run secrets` commands run in the default `local` mode and show the file store instead.
 
@@ -270,9 +291,9 @@ Environment mode has the following behavior:
 - Before starting any processes, `c8run` validates `C8RUN_SECRETS_ENV_PREFIX` against the format `[A-Za-z][A-Za-z0-9_]*_`. If the setting is missing or invalid, `c8run` stops and reports its name. The server rejects reserved prefixes, such as `CAMUNDA_` or `ZEEBE_`, at startup.
 - Each tenant's connector runtime sees only that tenant's secret variables. `c8run` removes variables prefixed for other tenants from its environment.
 - The environment is the source of truth. `./c8run secrets list` reads the current shell environment and displays the default tenant's secret names without their values. Add `--physical-tenant <id>` to list a Physical Tenant's secret names.
-- Like the secrets API, `./c8run secrets list` omits empty variables and names that don't match the reference character set. The list matches the secrets Camunda resolves only if you run the command in the same environment you used to start c8run.
+- Like the secrets API, `./c8run secrets list` omits empty variables and names that don't match the reference character set. The list matches the secrets Camunda resolves only if you run the command in the same environment you used to start Camunda 8 Run.
 - On Linux systems where `sh` is `dash`, such as Debian and Ubuntu, secret variables with a dash in their name don't reach Camunda. `c8run` starts Camunda using its `bin/camunda` launch script, and `dash` silently drops these variables, so references to them resolve as not found. The `./c8run secrets list` command still shows these names because it reads `c8run`'s own environment, not Camunda's. Use only letters, digits, and underscores in secret names, or use the default `local` mode. For details, see the [environment variable store](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#environment-variable-store).
-- `./c8run secrets set`, `delete`, `import`, and `path` aren't available in environment mode. To change a value, update the corresponding environment variable, for example `C8_DEFAULT_OPENAI_API_KEY`, and restart c8run.
+- `./c8run secrets set`, `delete`, `import`, and `path` aren't available in environment mode. To change a value, update the corresponding environment variable, for example `C8_DEFAULT_OPENAI_API_KEY`, and restart Camunda 8 Run.
 - [Physical Tenants](#configure-physical-tenants) managed by Camunda 8 Run require `C8RUN_SECRETS_MODE` to be set to `local` or `env`. In `env` mode, `c8run` refuses to start if Physical Tenants are declared outside `c8run` because it can't assign them a prefix.
 
 ## Configure Physical Tenants
