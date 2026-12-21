@@ -8,9 +8,11 @@
 - **One landing page per feature**, named after the folder, as the sidebar category link.
 - **About is a folder** with its own landing page, and it is mandatory for every feature. The About page holds the definition of the feature, which is the minimum a new feature must document. Concept pages are optional and are added only when the feature has concepts to explain. A concept that groups several sub-concepts and pages can live in a subfolder within About.
 - **How-tos are not a folder.** How-to pages sit in the feature folder and are grouped as "How-tos" in the sidebar.
+- **Troubleshooting is a page, or a folder when there is more than one page.** A single troubleshoot page sits in the feature folder as a how-to. With more than one, the pages move into a `troubleshooting/` folder with its own landing page, like About. See the troubleshoot template.
 - **Reference is a folder** for reference pages. There is no reference page template.
 - **Optional Get started page** at the root of the feature folder. Write it with the how-to guide template.
 - Omit a folder if it would be empty. Do not create folders with a single page unless more are planned. The About folder is the exception: it exists for every feature, even if it holds only the About page.
+- **Install and Troubleshoot have their own templates** (`install.md`, `troubleshoot.md`), which are how-to variants. Install applies to installation guides, which today exist for Self-Managed. Get started pages are not changed.
 - **One page, one type**, named by the title pattern for its content type in the framework proposal ([#568](https://github.com/camunda/documentation-team/issues/568)).
 - **Co-located assets**: images and diagrams live in `img/` beside the pages that use them (see the [repo instructions](../../../.github/instructions/repo.instructions.md)). See [Components and assets](#components-and-assets).
 - **Kebab-case file names** that match the page title. See [Page naming](#page-naming).
@@ -50,10 +52,13 @@ docs/<area>/<feature>/
 │   └── <concept-group>/                 # Optional subfolder for a concept with sub-concepts
 │       ├── <concept-name>.md            # The concept that groups the others
 │       └── <sub-concept-name>.md        # Sub-concepts and related pages
-├── install-<feature>.md                 # How-to: install or enable (if applicable)
+├── install-<feature>.md                 # How-to: install, if the feature has an install guide (install.md template)
 ├── configure-<feature>.md               # How-to: configure
 ├── <verb>-<object>.md                   # How-to: one file per user task
-├── troubleshoot-<feature>.md            # How-to: diagnose and fix common problems
+├── troubleshoot-<feature>.md            # How-to: diagnose and fix common problems (troubleshoot.md template). Use this or the folder below
+├── troubleshooting/                     # Optional: replaces the single page when there is more than one troubleshoot page
+│   ├── troubleshoot-<feature>.md        # Landing page of the folder: the "Find your symptom" table
+│   └── troubleshoot-<problem>.md        # One page per problem (troubleshoot.md template)
 ├── reference/                           # Reference pages, no template
 │   └── <name>.md                        # Properties, options, limits
 ├── img/                                 # Screenshots and diagrams
@@ -62,15 +67,17 @@ docs/<area>/<feature>/
 
 ## Page inventory (minimum viable feature docs)
 
-| Page                       | Type         | Template     | Required?                                             | Notes                                                 |
-| -------------------------- | ------------ | ------------ | ----------------------------------------------------- | ----------------------------------------------------- |
-| `<feature>.md`             | Landing page | landing-page | Yes                                                   | Entry point and sidebar category link                 |
-| `about/about-<feature>.md` | Landing page | landing-page | Yes                                                   | Defines the feature. Landing page of the About folder |
-| `about/<concept-name>.md`  | Concept      | concept      | Optional. Only if the feature has concepts to explain | Shared explanation. Link from everywhere              |
-| `about/<concept-group>/*`  | Concept      | concept      | Optional                                              | Subfolder for a concept with sub-concepts             |
-| `get-started-with-*.md`    | How-to       | how-to-guide | Optional                                              | Skip if trivial. Sidebar label: "Get started"         |
-| `<verb>-<object>.md`       | How-to       | how-to-guide | Yes                                                   | At least one per primary user goal                    |
-| `reference/<name>.md`      | Reference    | None         | If the feature has options, limits, or properties     | Follows the reference rules in the proposal           |
+| Page                                               | Type         | Template     | Required?                                             | Notes                                                 |
+| -------------------------------------------------- | ------------ | ------------ | ----------------------------------------------------- | ----------------------------------------------------- |
+| `<feature>.md`                                     | Landing page | landing-page | Yes                                                   | Entry point and sidebar category link                 |
+| `about/about-<feature>.md`                         | Landing page | landing-page | Yes                                                   | Defines the feature. Landing page of the About folder |
+| `about/<concept-name>.md`                          | Concept      | concept      | Optional. Only if the feature has concepts to explain | Shared explanation. Link from everywhere              |
+| `about/<concept-group>/*`                          | Concept      | concept      | Optional                                              | Subfolder for a concept with sub-concepts             |
+| `get-started-with-*.md`                            | How-to       | how-to-guide | Optional                                              | Skip if trivial. Sidebar label: "Get started"         |
+| `install-<feature>.md`                             | How-to       | install      | If the feature has an install guide (Self-Managed)    | Install variant of the how-to guide                   |
+| `troubleshoot-<feature>.md` or `troubleshooting/*` | How-to       | troubleshoot | Optional. Recommended once there are known problems   | Folder when there is more than one page               |
+| `<verb>-<object>.md`                               | How-to       | how-to-guide | Yes                                                   | At least one per primary user goal                    |
+| `reference/<name>.md`                              | Reference    | None         | If the feature has options, limits, or properties     | Follows the reference rules in the proposal           |
 
 ## Sidebar mapping
 
@@ -105,7 +112,18 @@ Mirror the structure in `sidebars.js` (and the versioned sidebars when releasing
       items: [
         "<area>/<feature>/install-<feature>",
         "<area>/<feature>/configure-<feature>",
+        // One troubleshoot page:
         "<area>/<feature>/troubleshoot-<feature>",
+        // Or, with more than one troubleshoot page, a category instead:
+        {
+          type: "category",
+          label: "Troubleshooting",
+          link: {
+            type: "doc",
+            id: "<area>/<feature>/troubleshooting/troubleshoot-<feature>",
+          },
+          items: ["<area>/<feature>/troubleshooting/troubleshoot-<problem>"],
+        },
       ],
     },
     {
