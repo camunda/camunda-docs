@@ -413,12 +413,12 @@ Create a custom `backup-manager.yaml` configuration file for the standalone back
 ```yaml
 camunda:
   data:
-    backup:
-      # Example assuming an existing snapshot repository 'els-test'
-      repository-name: els-test
     secondary-storage:
       type: elasticsearch
       elasticsearch:
+        backup:
+          # Example assuming an existing snapshot repository 'els-test'
+          repository-name: els-test
         # Example assuming an existing user called 'camunda-admin' who has 'snapshot_user' privileges
         username: camunda-admin
         password: camunda123

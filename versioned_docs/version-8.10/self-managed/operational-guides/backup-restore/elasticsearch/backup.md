@@ -8,6 +8,7 @@ description: "Learn how to back up your Camunda 8 Self-Managed components using 
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import BackupPropertyNames from '../\_partials/\_backup-property-names.md';
 
 Back up your Camunda 8 Self-Managed components and cluster.
 
@@ -20,6 +21,8 @@ The following prerequisites are required before you can create a backup.
 | Set up a snapshot repository in the secondary datastore. | <p>Configure a snapshot repository on the datastore itself:</p><p><ul><li>[Elasticsearch snapshot repository](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/manage-snapshot-repositories)</li><li>[OpenSearch snapshot repository](https://docs.opensearch.org/docs/latest/tuning-your-cluster/availability-and-recovery/snapshots/snapshot-restore/)</li></ul></p><p><small>Note: For Elasticsearch configuration with the Camunda Helm chart on AWS EKS using IRSA, see [configuration example](/self-managed/deployment/helm/cloud-providers/amazon/amazon-eks/irsa.md#elasticsearch-backup-with-irsa).</small></p> |
 | Configure component backup storage.                      | <p>Configure the backup storage for the following components. This is also important for restoring a backup.</p><p><ul><li>[Operate](/self-managed/components/orchestration-cluster/operate/operate-configuration.md#backups)</li><li>[Optimize Elasticsearch](/self-managed/components/optimize/configuration/system-configuration.md#elasticsearch-backup-settings) / [Optimize OpenSearch](/self-managed/components/optimize/configuration/system-configuration.md#opensearch-backup-settings)</li><li>[Tasklist](/self-managed/components/orchestration-cluster/tasklist/tasklist-configuration.md#backups)</li></ul></p>                 |
 | Configure Zeebe backup storage.                          | Configure the backup storage for Zeebe. This is required regardless of your secondary storage choice. See [Zeebe backup configuration](/self-managed/components/orchestration-cluster/zeebe/configuration/broker.md#camundadataprimary-storagebackup).                                                                                                                                                                                                                                                                                                                                                                                        |
+
+<BackupPropertyNames />
 
 :::note
 You should keep the backup storage of the components configured at all times to ease the backup and restore process and avoid unnecessary restarts.

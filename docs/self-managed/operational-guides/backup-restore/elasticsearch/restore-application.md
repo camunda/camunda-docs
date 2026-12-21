@@ -117,9 +117,10 @@ orchestration:
     - name: ZEEBE_RESTORE_FROM_BACKUP_ID
       value: "$BACKUP_ID" # Change the $BACKUP_ID to your actual value
     # all the envs related to the backup store as outlined in the prerequisites
-    - name: CAMUNDA_DATA_BACKUP_STORE
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_STORE
       value: "S3" # just as an example
-    - name: CAMUNDA_DATA_BACKUP_REPOSITORYNAME
+    # For OpenSearch, use CAMUNDA_DATA_SECONDARYSTORAGE_OPENSEARCH_BACKUP_REPOSITORYNAME
+    - name: CAMUNDA_DATA_SECONDARYSTORAGE_ELASTICSEARCH_BACKUP_REPOSITORYNAME
       value: camunda # Change to name of the repository in Elasticsearch/OpenSearch
     ...
 
@@ -241,9 +242,10 @@ orchestration:
     - name: ZEEBE_RESTORE
       value: "false"
     # all the envs related to the backup store as outlined in the prerequisites
-    - name: CAMUNDA_DATA_BACKUP_STORE
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_STORE
       value: "S3" # just as an example
-    - name: CAMUNDA_DATA_BACKUP_REPOSITORYNAME
+    # For OpenSearch, use CAMUNDA_DATA_SECONDARYSTORAGE_OPENSEARCH_BACKUP_REPOSITORYNAME
+    - name: CAMUNDA_DATA_SECONDARYSTORAGE_ELASTICSEARCH_BACKUP_REPOSITORYNAME
       value: camunda # Change to name of the repository in Elasticsearch/OpenSearch
 ```
 
