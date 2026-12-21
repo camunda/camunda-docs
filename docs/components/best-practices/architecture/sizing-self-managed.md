@@ -342,12 +342,12 @@ A large number of active process instances has the following consequences:
 - **Recovery time:** A broker that starts with an empty disk, for example after the loss of its
   volume, gets the state of each partition from the leader through snapshot replication. The time
   until the broker is ready scales about linearly with the snapshot size.
-- **Disk growth on a backlog:** Each processed command writes several events to the log. When many
+- **Disk growth during a backlog:** Each processed command writes several events to the log. When many
   active process instances continue at the same time, for example when job workers restart after an
   outage, the brokers write records faster than the exporters can export them. The brokers delete a
   log segment only after the exporters export its records, so the log grows until the exporters
   catch up.
-- **CPU usage on a backlog:** The brokers can be CPU throttled while they process the backlog, which
+- **CPU usage during a backlog:** The brokers can be CPU throttled while they process the backlog, which
   increases the latency of API requests.
 - **Query latency:** Queries to secondary storage that match many active process instances get
   slower as their number grows.

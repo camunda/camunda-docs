@@ -214,7 +214,7 @@ Consider these general rules for payload size:
   one million process instances with four KB each is about 3.9 GB, so you need at least four partitions. In practice, you’d typically use six partitions, since the number of partitions is usually a multiple of the replication factor (three by default).
 - For Self-Managed, see [state size and active process
   instances](sizing-self-managed.md#state-size-and-active-process-instances) for test results and
-  the effects of a large number of active process instances on disk usage and recovery time.
+  how a large number of active process instances affects disk usage and recovery time.
 
 ### Peak loads
 
