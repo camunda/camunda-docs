@@ -104,6 +104,7 @@ To post a message, take the following steps:
 4. Select a **Message type**.
    1. When **Plain text** is selected, set **Message** to the message string you would like to send (for example, `Hello World!`).
    2. When **Message block** is selected, set **Message block** to a formatted rich text block format. Learn more about rich text message block format in the [official Slack documentation](https://api.slack.com/reference/surfaces/formatting#stack_of_blocks).
+   3. (Optional) When **Message block** is selected, set **Notification text** to the text Slack shows in notifications and to screen readers in place of the blocks. This text isn't shown in the message itself. Learn more about the top-level `text` argument in the [Slack `chat.postMessage` documentation](https://api.slack.com/methods/chat.postMessage).
 5. (Optional) **Attachments** are the documents to include with the message. To work with attachments
    you must add `files:read` and `files:write` permissions for your **Bot Token Scopes** in your Slack app.
 
