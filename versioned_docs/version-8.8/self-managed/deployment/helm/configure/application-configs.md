@@ -123,120 +123,102 @@ To configure Zeebe backups, earlier charts required environment variables:
 
 ```yaml
 orchestration:
+  clusterSize: "1"
+  partitionCount: "1"
+  replicationFactor: "1"
   env:
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_BUCKETNAME
+    - name: CAMUNDA_DATA_BACKUP_S3_BUCKETNAME
       value: zeebebackuptest
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_REGION
+    - name: CAMUNDA_DATA_BACKUP_S3_REGION
       value: us-east-1
-    - name: ZEEBE_BROKER_DATA_BACKUP_STORE
+    - name: CAMUNDA_DATA_BACKUP_STORE
       value: S3
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_ENDPOINT
+    - name: CAMUNDA_DATA_BACKUP_S3_ENDPOINT
       value: http://loki-minio.monitoring.svc.cluster.local:9000
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_ACCESSKEY
+    - name: CAMUNDA_DATA_BACKUP_S3_ACCESSKEY
       value: supersecretaccesskey
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_SECRETKEY
+    - name: CAMUNDA_DATA_BACKUP_S3_SECRETKEY
       value: supersecretkey
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_APICALLTIMEOUT
+    - name: CAMUNDA_DATA_BACKUP_S3_APICALLTIMEOUT
       value: PT180S
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_BASEPATH
+    - name: CAMUNDA_DATA_BACKUP_S3_BASEPATH
       value: zeebebackup
 ```
 
 ### Step 2: Generate the default configuration file
 
-Run the following command to render the default configuration file and fill in Helm values:
+Replace `<your-release-name>` with your release name, then run the following command to render the default configuration file and fill in Helm values:
 
 ```bash
-helm template \
+helm template <your-release-name> \
     -f values.yaml \
     camunda/camunda-platform \
     --show-only templates/orchestration/configmap-unified.yaml
 ```
 
-The output includes an `application.yml` section similar to:
+The output includes an `application.yaml` section similar to the following excerpt:
 
 ```yaml
-zeebe:
-  broker:
-    exporters:
+camunda:
+  cluster:
+    node-id: "${VALUES_ORCHESTRATION_NODE_ID:}"
+    size: "1"
+    replication-factor: "1"
+    partition-count: "1"
+  data:
+    snapshot-period: "5m"
+    primary-storage:
+      disk:
+        free-space:
+          processing: "2GB"
+          replication: "1GB"
+    secondary-storage:
+      autoconfigure-camunda-exporter: true
+      type: "elasticsearch"
       elasticsearch:
-        className: "io.camunda.zeebe.exporter.ElasticsearchExporter"
-        args:
-          url: "http://RELEASE-elasticsearch:9200"
-          index:
-            prefix: "zeebe-record"
-    gateway:
-      enable: true
-      network:
-        port: 26500
-      security:
-        enabled: false
-        authentication:
-          mode: none
-    network:
-      host: 0.0.0.0
-      commandApi:
-        port: 26501
-      internalApi:
-        port: 26502
-      monitoringApi:
-        port: "9600"
-    cluster:
-      clusterSize: "1"
-      replicationFactor: "1"
-      partitionsCount: "1"
-      clusterName: RELEASE-zeebe
-    threads:
-      cpuThreadCount: "3"
-      ioThreadCount: "3"
+        url: "http://my-release-elasticsearch:9200"
+        cluster-name: "elasticsearch"
+        username: ""
+        password: "${VALUES_ELASTICSEARCH_PASSWORD:}"
+        index-prefix: ""
 ```
 
 ### Step 3: Map environment variables to configuration properties
 
 For each environment variable, find the corresponding property in the [Zeebe configuration](/self-managed/components/orchestration-cluster/zeebe/configuration/broker.md).
 
-For example, the environment variable `ZEEBE_BROKER_DATA_BACKUP_S3_BUCKETNAME` maps to the property `zeebe.broker.data.backup.s3.bucketName`, documented under [Zeebe S3 Backup](/self-managed/components/orchestration-cluster/zeebe/configuration/broker.md#zeebebrokerdatabackups3).
+For example, the environment variable `CAMUNDA_DATA_BACKUP_S3_BUCKETNAME` maps to the property `camunda.data.backup.s3.bucket-name`, documented under [Zeebe S3 Backup](/self-managed/components/orchestration-cluster/zeebe/configuration/broker.md#camundadatabackups3).
 
-Add the property to the configuration file. Add the `data` section under `zeebe.broker`:
+Environment variable names from 8.7 and earlier, such as `ZEEBE_BROKER_*`, are covered in [Property changes in Camunda 8.8](/self-managed/components/orchestration-cluster/core-settings/configuration/configuration-mapping.md).
+
+Add the property to the configuration file. Add the `backup` section under `camunda.data`:
 
 ```yaml
-zeebe:
-  broker:
-    data:
-      backup:
-        s3:
-          bucketName: "zeebebackuptest"
-    exporters:
+camunda:
+  cluster:
+    node-id: "${VALUES_ORCHESTRATION_NODE_ID:}"
+    size: "1"
+    replication-factor: "1"
+    partition-count: "1"
+  data:
+    backup:
+      s3:
+        bucket-name: "zeebebackuptest"
+    snapshot-period: "5m"
+    primary-storage:
+      disk:
+        free-space:
+          processing: "2GB"
+          replication: "1GB"
+    secondary-storage:
+      autoconfigure-camunda-exporter: true
+      type: "elasticsearch"
       elasticsearch:
-        className: "io.camunda.zeebe.exporter.ElasticsearchExporter"
-        args:
-          url: "http://RELEASE-elasticsearch:9200"
-          index:
-            prefix: "zeebe-record"
-    gateway:
-      enable: true
-      network:
-        port: 26500
-      security:
-        enabled: false
-        authentication:
-          mode: none
-    network:
-      host: 0.0.0.0
-      commandApi:
-        port: 26501
-      internalApi:
-        port: 26502
-      monitoringApi:
-        port: "9600"
-    cluster:
-      clusterSize: "1"
-      replicationFactor: "1"
-      partitionsCount: "1"
-      clusterName: RELEASE-zeebe
-    threads:
-      cpuThreadCount: "3"
-      ioThreadCount: "3"
+        url: "http://my-release-elasticsearch:9200"
+        cluster-name: "elasticsearch"
+        username: ""
+        password: "${VALUES_ELASTICSEARCH_PASSWORD:}"
+        index-prefix: ""
 ```
 
 ### Step 4: Repeat for all environment variables
@@ -244,105 +226,80 @@ zeebe:
 Follow the same process for each environment variable. The resulting configuration looks like this:
 
 ```yaml
-zeebe:
-  broker:
-    data:
-      backup:
-        store: "S3"
-        s3:
-          bucketName: "zeebebackuptest"
-          region: "us-east-1"
-          endpoint: "http://loki-minio.monitoring.svc.cluster.local:9000"
-          accessKey: "supersecretaccesskey"
-          secretKey: "supersecretkey"
-          apiCallTimeout: "PT180S"
-          basePath: "zeebebackup"
-
-    exporters:
+camunda:
+  cluster:
+    node-id: "${VALUES_ORCHESTRATION_NODE_ID:}"
+    size: "1"
+    replication-factor: "1"
+    partition-count: "1"
+  data:
+    backup:
+      store: "S3"
+      s3:
+        bucket-name: "zeebebackuptest"
+        region: "us-east-1"
+        endpoint: "http://loki-minio.monitoring.svc.cluster.local:9000"
+        access-key: "supersecretaccesskey"
+        secret-key: "supersecretkey"
+        api-call-timeout: "PT180S"
+        base-path: "zeebebackup"
+    snapshot-period: "5m"
+    primary-storage:
+      disk:
+        free-space:
+          processing: "2GB"
+          replication: "1GB"
+    secondary-storage:
+      autoconfigure-camunda-exporter: true
+      type: "elasticsearch"
       elasticsearch:
-        className: "io.camunda.zeebe.exporter.ElasticsearchExporter"
-        args:
-          url: "http://RELEASE-elasticsearch:9200"
-          index:
-            prefix: "zeebe-record"
-    gateway:
-      enable: true
-      network:
-        port: 26500
-      security:
-        enabled: false
-        authentication:
-          mode: none
-    network:
-      host: 0.0.0.0
-      commandApi:
-        port: 26501
-      internalApi:
-        port: 26502
-      monitoringApi:
-        port: "9600"
-    cluster:
-      clusterSize: "1"
-      replicationFactor: "1"
-      partitionsCount: "1"
-      clusterName: RELEASE-zeebe
-    threads:
-      cpuThreadCount: "3"
-      ioThreadCount: "3"
+        url: "http://my-release-elasticsearch:9200"
+        cluster-name: "elasticsearch"
+        username: ""
+        password: "${VALUES_ELASTICSEARCH_PASSWORD:}"
+        index-prefix: ""
 ```
 
 ### Step 5: Add the configuration to `values.yaml`
 
-Finally, place the updated configuration under `orchestration.configuration` in `values.yaml`:
+Finally, place the updated configuration under `orchestration.configuration` in `values.yaml`. This replaces the entire default application configuration, so keep the remaining content of the rendered file from step 2:
 
 ```yaml
 orchestration:
   configuration: |-
-    zeebe:
-      broker:
-        data:
-          backup:
-            store: "S3"
-            s3:
-              bucketName: "zeebebackuptest"
-              region: "us-east-1"
-              endpoint: "http://loki-minio.monitoring.svc.cluster.local:9000"
-              accessKey: "supersecretaccesskey"
-              secretKey: "supersecretkey"
-              apiCallTimeout: "PT180S"
-              basePath: "zeebebackup"
-
-        exporters:
+    # Keep the remaining content of the rendered application.yaml here.
+    camunda:
+      cluster:
+        node-id: "${VALUES_ORCHESTRATION_NODE_ID:}"
+        size: "1"
+        replication-factor: "1"
+        partition-count: "1"
+      data:
+        backup:
+          store: "S3"
+          s3:
+            bucket-name: "zeebebackuptest"
+            region: "us-east-1"
+            endpoint: "http://loki-minio.monitoring.svc.cluster.local:9000"
+            access-key: "supersecretaccesskey"
+            secret-key: "supersecretkey"
+            api-call-timeout: "PT180S"
+            base-path: "zeebebackup"
+        snapshot-period: "5m"
+        primary-storage:
+          disk:
+            free-space:
+              processing: "2GB"
+              replication: "1GB"
+        secondary-storage:
+          autoconfigure-camunda-exporter: true
+          type: "elasticsearch"
           elasticsearch:
-            className: "io.camunda.zeebe.exporter.ElasticsearchExporter"
-            args:
-              url: "http://RELEASE-elasticsearch:9200"
-              index:
-                prefix: "zeebe-record"
-        gateway:
-          enable: true
-          network:
-            port: 26500
-          security:
-            enabled: false
-            authentication:
-              mode: none
-        network:
-          host: 0.0.0.0
-          commandApi:
-            port: 26501
-          internalApi:
-            port: 26502
-          monitoringApi:
-            port: "9600"
-        cluster:
-          clusterSize: "1"
-          replicationFactor: "1"
-          partitionsCount: "1"
-          clusterName: RELEASE-zeebe
-        threads:
-          cpuThreadCount: "3"
-          ioThreadCount: "3"
+            url: "http://my-release-elasticsearch:9200"
+            cluster-name: "elasticsearch"
+            username: ""
+            password: "${VALUES_ELASTICSEARCH_PASSWORD:}"
+            index-prefix: ""
 ```
 
 ## Connectors configuration
@@ -383,20 +340,19 @@ Example:
 ```yaml
 orchestration:
   env:
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_BUCKETNAME
+    - name: CAMUNDA_DATA_BACKUP_S3_BUCKETNAME
       value: "zeebetest1"
 
   configuration: |
-    zeebe:
-      broker:
-        data:
-          backup:
-            s3:
-              bucketName: "zeebeOtherBucketName"
-      ...
+    camunda:
+      data:
+        backup:
+          s3:
+            bucket-name: "zeebeOtherBucketName"
+    ...
 ```
 
-Here, the bucket name is set twice. The environment variable `zeebetest1` overrides `zeebeOtherBucketName` from the configuration file. See [Spring externalized configuration](https://docs.spring.io/spring-boot/docs/1.5.6.RELEASE/reference/html/boot-features-external-config.html) for precedence details.
+Here, the bucket name is set twice. The environment variable `zeebetest1` overrides `zeebeOtherBucketName` from the configuration file. See [Spring externalized configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html) for precedence details.
 
 ### Limitations
 

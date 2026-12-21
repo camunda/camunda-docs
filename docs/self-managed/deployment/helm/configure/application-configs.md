@@ -125,7 +125,7 @@ Keep the original `values.yaml` unchanged and maintain a separate file with your
 helm template <your-release-name> \
     -f values.yaml \
     camunda/camunda-platform \
-    --show-only templates/operate/configmap.yaml
+    --show-only templates/orchestration/configmap.yaml
 ```
 
 The `--show-only` flag prints the `configmap`.
@@ -139,7 +139,7 @@ Camunda components use different runtimes and configuration mechanisms. The Helm
 
 #### Spring Boot components
 
-**Applies to:** Identity, Connectors, Orchestration, Web Modeler REST API
+**Applies to:** Identity, Connectors, Orchestration, Hub REST API (`camundaHub.restapi.extraConfiguration`)
 
 Spring Boot components support loading multiple configuration files via `spring.config.import`. Each `extraConfiguration` entry is mounted as an **individual file** in the container's config directory and imported by Spring at startup. Order is preserved by the array in the values.yaml. Spring applies files in import order, with later files overriding earlier ones.
 
@@ -185,40 +185,13 @@ In this example, `log4j2.xml` is mounted in the config directory but not importe
 
 #### Node.js Components
 
-**Applies to:** Console
+**Applies to:** Hub WebSockets
 
-Console is a Node.js application that reads only two configuration files: `application.yaml` (the main config) and `application-override.yaml` (a single override file). It does not support loading multiple override files.
+Camunda 8.10 has no Node.js component that merges `extraConfiguration` entries. Console and Web Modeler are part of Camunda Hub, which consists of the Hub REST API (a Spring Boot component, see [Spring Boot components](#spring-boot-components)) and Hub WebSockets.
 
-Because of this constraint, the Helm chart **merges all `extraConfiguration` entries at template rendering time** into a single `application-override.yaml` using deep merge. Later entries override earlier ones for duplicate keys.
+Hub WebSockets does not read Spring Boot configuration. Configure it with environment variables through `camundaHub.websockets.env`. For details, see [Camunda Hub properties](/self-managed/components/hub/configuration/properties.md#configuration-of-the-websocket-component).
 
-```yaml
-console:
-  extraConfiguration:
-    - file: feature-flags.yaml
-      content: |
-        camunda:
-          console:
-            features:
-              newDashboard: true
-    - file: logging.yaml
-      content: |
-        camunda:
-          console:
-            logging:
-              level: INFO
-```
-
-The Helm chart merges both entries and renders a single `application-override.yaml` in the ConfigMap:
-
-```yaml
-# Rendered application-override.yaml
-camunda:
-  console:
-    features:
-      newDashboard: true
-    logging:
-      level: INFO
-```
+Unlike the other components, `camundaHub.websockets.extraConfiguration` is a **map**, not a list. Each key is a file name and each value is the file content. The Helm chart mounts each file into the container's config directory without merging or importing it.
 
 #### Custom configuration loading
 
@@ -254,14 +227,14 @@ The `content` must be valid YAML. If invalid YAML is provided, Helm will fail du
 
 ### Summary
 
-| Component             | Runtime       | Config format | How `extraConfiguration` is applied                                                                                                                                                                                |
-| --------------------- | ------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Identity              | Spring Boot   | YAML          | Individual files mounted, imported via `spring.config.import` (use `springImport: false` to skip import)                                                                                                           |
-| Connectors            | Spring Boot   | YAML          | Individual files mounted, imported via `spring.config.import` (use `springImport: false` to skip import)                                                                                                           |
-| Orchestration Cluster | Spring Boot   | YAML          | Individual files mounted, imported via `spring.config.import` (use `springImport: false` to skip import)                                                                                                           |
-| Web Modeler REST API  | Spring Boot   | YAML          | Individual files mounted, imported via `spring.config.import` (use `springImport: false` to skip import)                                                                                                           |
-| Console               | Node.js       | YAML          | Merged at template time into single `application-override.yaml`                                                                                                                                                    |
-| Optimize              | Java (custom) | YAML          | Loaded at runtime from `environment-config.yaml` plus any files imported via `spring.config.import` / `spring.config.location` (rendered from `optimize.extraConfiguration`); later imports override earlier ones. |
+| Component             | Runtime       | Config format         | How `extraConfiguration` is applied                                                                                                                                                                                |
+| --------------------- | ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Identity              | Spring Boot   | YAML                  | Individual files mounted, imported via `spring.config.import` (use `springImport: false` to skip import)                                                                                                           |
+| Connectors            | Spring Boot   | YAML                  | Individual files mounted, imported via `spring.config.import` (use `springImport: false` to skip import)                                                                                                           |
+| Orchestration Cluster | Spring Boot   | YAML                  | Individual files mounted, imported via `spring.config.import` (use `springImport: false` to skip import)                                                                                                           |
+| Hub REST API          | Spring Boot   | YAML                  | Individual files mounted, imported via `spring.config.import` (use `springImport: false` to skip import)                                                                                                           |
+| Hub WebSockets        | PHP (Laravel) | Environment variables | Files from the `camundaHub.websockets.extraConfiguration` map are mounted without merging or importing; configure the server with `camundaHub.websockets.env`                                                      |
+| Optimize              | Java (custom) | YAML                  | Loaded at runtime from `environment-config.yaml` plus any files imported via `spring.config.import` / `spring.config.location` (rendered from `optimize.extraConfiguration`); later imports override earlier ones. |
 
 ## Practical example: migrating from environment variables to a configuration file
 
@@ -272,27 +245,31 @@ This example shows how to convert a Zeebe backup configuration from environment 
 To configure Zeebe backups, earlier charts required environment variables:
 
 ```yaml
-zeebe:
+orchestration:
   clusterSize: "1"
-  enabled: true
   partitionCount: "1"
   replicationFactor: "1"
+  data:
+    secondaryStorage:
+      type: elasticsearch
+      elasticsearch:
+        url: http://elasticsearch:9200
   env:
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_BUCKETNAME
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_BUCKETNAME
       value: zeebebackuptest
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_REGION
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_REGION
       value: us-east-1
-    - name: ZEEBE_BROKER_DATA_BACKUP_STORE
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_STORE
       value: S3
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_ENDPOINT
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_ENDPOINT
       value: http://loki-minio.monitoring.svc.cluster.local:9000
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_ACCESSKEY
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_ACCESSKEY
       value: supersecretaccesskey
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_SECRETKEY
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_SECRETKEY
       value: supersecretkey
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_APICALLTIMEOUT
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_APICALLTIMEOUT
       value: PT180S
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_BASEPATH
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_BASEPATH
       value: zeebebackup
 ```
 
@@ -304,93 +281,76 @@ Replace `<your-release-name>` with your release name, then run the following com
 helm template <your-release-name> \
     -f values.yaml \
     camunda/camunda-platform \
-    --show-only templates/zeebe/configmap.yaml
+    --show-only templates/orchestration/configmap.yaml
 ```
 
-The output includes an `application.yml` section similar to:
+The output includes an `application.yaml` section similar to the following excerpt:
 
 ```yaml
-zeebe:
-  broker:
-    exporters:
+camunda:
+  cluster:
+    node-id: "${VALUES_ORCHESTRATION_NODE_ID:}"
+    name: my-release-zeebe
+    size: "1"
+    replication-factor: "1"
+    partition-count: "1"
+  data:
+    snapshot-period: "5m"
+    primary-storage:
+      disk:
+        free-space:
+          processing: "2GB"
+          replication: "1GB"
+    secondary-storage:
+      autoconfigure-camunda-exporter: true
+      type: "elasticsearch"
       elasticsearch:
-        className: "io.camunda.zeebe.exporter.ElasticsearchExporter"
-        args:
-          url: "http://RELEASE-elasticsearch:9200"
-          index:
-            prefix: "zeebe-record"
-    gateway:
-      enable: true
-      network:
-        port: 26500
-      security:
-        enabled: false
-        authentication:
-          mode: none
-    network:
-      host: 0.0.0.0
-      commandApi:
-        port: 26501
-      internalApi:
-        port: 26502
-      monitoringApi:
-        port: "9600"
-    cluster:
-      clusterSize: "1"
-      replicationFactor: "1"
-      partitionsCount: "1"
-      clusterName: RELEASE-zeebe
-    threads:
-      cpuThreadCount: "3"
-      ioThreadCount: "3"
+        aws-enabled: false
+        url: "http://elasticsearch:9200"
+        username: ""
+        password: "${VALUES_ELASTICSEARCH_PASSWORD:}"
+        index-prefix: ""
+        number-of-replicas: "1"
 ```
 
 ### Step 3: Map environment variables to configuration properties
 
 For each environment variable, find the corresponding property in the [Zeebe configuration](/self-managed/components/orchestration-cluster/zeebe/configuration/broker.md).
 
-For example, the environment variable `ZEEBE_BROKER_DATA_BACKUP_S3_BUCKETNAME` maps to the legacy property `zeebe.broker.data.backup.s3.bucketName`. The current name of this property, `camunda.data.primary-storage.backup.s3.bucket-name`, is documented under [Zeebe S3 Backup](/self-managed/components/orchestration-cluster/zeebe/configuration/broker.md#camundadataprimary-storagebackups3).
+For example, the environment variable `CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_BUCKETNAME` maps to the property `camunda.data.primary-storage.backup.s3.bucket-name`, documented under [Zeebe S3 Backup](/self-managed/components/orchestration-cluster/zeebe/configuration/broker.md#camundadataprimary-storagebackups3).
 
-Add the property to the configuration file. This example keeps the legacy `zeebe.broker` tree used in the previous steps, so add the `data` section under `zeebe.broker`:
+Environment variable names from 8.7 and earlier, such as `ZEEBE_BROKER_*`, are covered in [Property changes in Camunda 8.10](/versioned_docs/version-8.10/self-managed/components/orchestration-cluster/core-settings/configuration/configuration-mapping.md).
+
+Add the property to the configuration file. Add the `backup` section under `camunda.data.primary-storage`:
 
 ```yaml
-zeebe:
-  broker:
-    data:
+camunda:
+  cluster:
+    node-id: "${VALUES_ORCHESTRATION_NODE_ID:}"
+    name: my-release-zeebe
+    size: "1"
+    replication-factor: "1"
+    partition-count: "1"
+  data:
+    snapshot-period: "5m"
+    primary-storage:
+      disk:
+        free-space:
+          processing: "2GB"
+          replication: "1GB"
       backup:
         s3:
-          bucketName: "zeebebackuptest"
-    exporters:
+          bucket-name: "zeebebackuptest"
+    secondary-storage:
+      autoconfigure-camunda-exporter: true
+      type: "elasticsearch"
       elasticsearch:
-        className: "io.camunda.zeebe.exporter.ElasticsearchExporter"
-        args:
-          url: "http://RELEASE-elasticsearch:9200"
-          index:
-            prefix: "zeebe-record"
-    gateway:
-      enable: true
-      network:
-        port: 26500
-      security:
-        enabled: false
-        authentication:
-          mode: none
-    network:
-      host: 0.0.0.0
-      commandApi:
-        port: 26501
-      internalApi:
-        port: 26502
-      monitoringApi:
-        port: "9600"
-    cluster:
-      clusterSize: "1"
-      replicationFactor: "1"
-      partitionsCount: "1"
-      clusterName: RELEASE-zeebe
-    threads:
-      cpuThreadCount: "3"
-      ioThreadCount: "3"
+        aws-enabled: false
+        url: "http://elasticsearch:9200"
+        username: ""
+        password: "${VALUES_ELASTICSEARCH_PASSWORD:}"
+        index-prefix: ""
+        number-of-replicas: "1"
 ```
 
 ### Step 4: Repeat for all environment variables
@@ -398,141 +358,115 @@ zeebe:
 Follow the same process for each environment variable. The resulting configuration looks like this:
 
 ```yaml
-zeebe:
-  broker:
-    data:
+camunda:
+  cluster:
+    node-id: "${VALUES_ORCHESTRATION_NODE_ID:}"
+    name: my-release-zeebe
+    size: "1"
+    replication-factor: "1"
+    partition-count: "1"
+  data:
+    snapshot-period: "5m"
+    primary-storage:
+      disk:
+        free-space:
+          processing: "2GB"
+          replication: "1GB"
       backup:
         store: "S3"
         s3:
-          bucketName: "zeebebackuptest"
+          bucket-name: "zeebebackuptest"
           region: "us-east-1"
           endpoint: "http://loki-minio.monitoring.svc.cluster.local:9000"
-          accessKey: "supersecretaccesskey"
-          secretKey: "supersecretkey"
-          apiCallTimeout: "PT180S"
-          basePath: "zeebebackup"
-
-    exporters:
+          access-key: "supersecretaccesskey"
+          secret-key: "supersecretkey"
+          api-call-timeout: "PT180S"
+          base-path: "zeebebackup"
+    secondary-storage:
+      autoconfigure-camunda-exporter: true
+      type: "elasticsearch"
       elasticsearch:
-        className: "io.camunda.zeebe.exporter.ElasticsearchExporter"
-        args:
-          url: "http://RELEASE-elasticsearch:9200"
-          index:
-            prefix: "zeebe-record"
-    gateway:
-      enable: true
-      network:
-        port: 26500
-      security:
-        enabled: false
-        authentication:
-          mode: none
-    network:
-      host: 0.0.0.0
-      commandApi:
-        port: 26501
-      internalApi:
-        port: 26502
-      monitoringApi:
-        port: "9600"
-    cluster:
-      clusterSize: "1"
-      replicationFactor: "1"
-      partitionsCount: "1"
-      clusterName: RELEASE-zeebe
-    threads:
-      cpuThreadCount: "3"
-      ioThreadCount: "3"
+        aws-enabled: false
+        url: "http://elasticsearch:9200"
+        username: ""
+        password: "${VALUES_ELASTICSEARCH_PASSWORD:}"
+        index-prefix: ""
+        number-of-replicas: "1"
 ```
 
 ### Step 5: Add the configuration to `values.yaml`
 
-Prefer adding the new settings via `zeebe.extraConfiguration` so you only maintain the keys you changed and keep the chart-provided defaults.
+Prefer adding the new settings via `orchestration.extraConfiguration` so you only maintain the keys you changed and keep the chart-provided defaults.
 
 For example:
 
 ```yaml
-zeebe:
+orchestration:
   extraConfiguration:
     - file: backup-s3.yaml
       content: |-
-        zeebe:
-          broker:
-            data:
+        camunda:
+          data:
+            primary-storage:
               backup:
                 store: "S3"
                 s3:
-                  bucketName: "zeebebackuptest"
+                  bucket-name: "zeebebackuptest"
                   region: "us-east-1"
                   endpoint: "http://loki-minio.monitoring.svc.cluster.local:9000"
-                  accessKey: "supersecretaccesskey"
-                  secretKey: "supersecretkey"
-                  apiCallTimeout: "PT180S"
-                  basePath: "zeebebackup"
+                  access-key: "supersecretaccesskey"
+                  secret-key: "supersecretkey"
+                  api-call-timeout: "PT180S"
+                  base-path: "zeebebackup"
 ```
 
-:::caution Advanced alternative: `zeebe.configuration` overwrites defaults
-If you intentionally want to fully control Zeebe's `application.yml`, place the full configuration under `zeebe.configuration`.
+:::caution Advanced alternative: `orchestration.configuration` overwrites defaults
+If you intentionally want to fully control the Orchestration Cluster's `application.yaml`, place the full configuration under `orchestration.configuration`.
 
 This replaces the chart's default configuration and may require updates during upgrades.
 :::
 
 ```yaml
-zeebe:
+orchestration:
   configuration: |-
-    zeebe:
-      broker:
-        data:
+    # Keep the remaining content of the rendered application.yaml here.
+    camunda:
+      cluster:
+        node-id: "${VALUES_ORCHESTRATION_NODE_ID:}"
+        name: my-release-zeebe
+        size: "1"
+        replication-factor: "1"
+        partition-count: "1"
+      data:
+        snapshot-period: "5m"
+        primary-storage:
+          disk:
+            free-space:
+              processing: "2GB"
+              replication: "1GB"
           backup:
             store: "S3"
             s3:
-              bucketName: "zeebebackuptest"
+              bucket-name: "zeebebackuptest"
               region: "us-east-1"
               endpoint: "http://loki-minio.monitoring.svc.cluster.local:9000"
-              accessKey: "supersecretaccesskey"
-              secretKey: "supersecretkey"
-              apiCallTimeout: "PT180S"
-              basePath: "zeebebackup"
-
-        exporters:
+              access-key: "supersecretaccesskey"
+              secret-key: "supersecretkey"
+              api-call-timeout: "PT180S"
+              base-path: "zeebebackup"
+        secondary-storage:
+          autoconfigure-camunda-exporter: true
+          type: "elasticsearch"
           elasticsearch:
-            className: "io.camunda.zeebe.exporter.ElasticsearchExporter"
-            args:
-              url: "http://RELEASE-elasticsearch:9200"
-              index:
-                prefix: "zeebe-record"
-                # Example: exporter-side filters for Optimize (Camunda 8.9+)
-                # bpmnProcessIdExclusion:
-                #   - technicalProcess
-                # variableNameInclusionStartWith:
-                #   - businessTotal
-        gateway:
-          enable: true
-          network:
-            port: 26500
-          security:
-            enabled: false
-            authentication:
-              mode: none
-        network:
-          host: 0.0.0.0
-          commandApi:
-            port: 26501
-          internalApi:
-            port: 26502
-          monitoringApi:
-            port: "9600"
-        cluster:
-          clusterSize: "1"
-          replicationFactor: "1"
-          partitionsCount: "1"
-          clusterName: RELEASE-zeebe
-        threads:
-          cpuThreadCount: "3"
-          ioThreadCount: "3"
+            aws-enabled: false
+            url: "http://elasticsearch:9200"
+            username: ""
+            password: "${VALUES_ELASTICSEARCH_PASSWORD:}"
+            index-prefix: ""
+            number-of-replicas: "1"
 ```
 
-The commented `variable-name` and `bpmn-process-id` sections above only illustrate where to configure exporter-side filters for Optimize in Camunda 8.9 and later. For the complete list of available options, their semantics, and upgrade behavior, see:
+To configure exporter-side filters for Optimize in Camunda 8.9 and later, see the following pages for the available options, their semantics, and upgrade behavior:
 
 - [Elasticsearch exporter](/self-managed/components/orchestration-cluster/zeebe/exporters/elasticsearch-exporter.md)
 - [OpenSearch exporter](/self-managed/components/orchestration-cluster/zeebe/exporters/opensearch-exporter.md)
@@ -573,22 +507,22 @@ If both an environment variable and a configuration file define the same option,
 Example:
 
 ```yaml
-zeebe:
+orchestration:
   env:
-    - name: ZEEBE_BROKER_DATA_BACKUP_S3_BUCKETNAME
+    - name: CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_BUCKETNAME
       value: "zeebetest1"
 
   configuration: |
-    zeebe:
-      broker:
-        data:
+    camunda:
+      data:
+        primary-storage:
           backup:
             s3:
-              bucketName: "zeebeOtherBucketName"
-      ...
+              bucket-name: "zeebeOtherBucketName"
+    ...
 ```
 
-Here, the bucket name is set twice. The environment variable `zeebetest1` overrides the configuration file `zeebeOtherBucketName`. See [Spring externalized configuration](https://docs.spring.io/spring-boot/docs/1.5.6.RELEASE/reference/html/boot-features-external-config.html) for precedence details.
+Here, the bucket name is set twice. The environment variable `zeebetest1` overrides the configuration file `zeebeOtherBucketName`. See [Spring externalized configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html) for precedence details.
 
 ### Limitations
 
