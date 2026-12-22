@@ -57,7 +57,7 @@ If Management Identity manages the client and a URL is missing, upgrade the Hub 
 
 After the Hub upgrade, verify the client's post-logout redirect URLs in Keycloak. If the client uses an explicit list of valid post-logout redirect URLs, add any missing URLs to that list. If you manage the client yourself, register the URLs directly in Keycloak.
 
-If a URL is missing, Keycloak returns `Invalid redirect uri` during logout. Until you register the URL, you can set `camunda.security.authentication.oidc.idp-logout-enabled` to `false` in the Orchestration Cluster configuration. Users then sign out of the cluster but stay signed in to Keycloak.
+If a URL is missing, Keycloak returns `Invalid redirect uri` during logout. On Camunda 8.9 only, you can temporarily set `camunda.security.authentication.oidc.idp-logout-enabled` to `false` in the Orchestration Cluster configuration. Users then sign out of the cluster but stay signed in to Keycloak. Set it back to `true` after you verify the URLs.
 
 ## Before you begin
 
