@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import clsx from "clsx";
 import Link from "@docusaurus/Link";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import Tabs from "@theme/Tabs";
@@ -6,17 +7,40 @@ import TabItem from "@theme/TabItem";
 import CodeBlock from "@theme/CodeBlock";
 import styles from "./styles.module.css";
 
-// The same task in each language: start a process instance. The snippets are
-// taken from the docs pages they link to. Check them against those pages when
-// a client API changes.
-const SNIPPETS = [
+// Each row on the left has its own code on the right. The card shows one row
+// at a time and moves down the list on a timer. The snippets are taken from
+// the docs pages they link to. Check them against those pages when a client
+// API or command changes.
+const ITEMS = [
   {
-    value: "java",
-    label: "Java",
-    language: "java",
-    to: "/docs/apis-tools/java-client/getting-started/",
-    linkLabel: "Java client",
-    code: `try (CamundaClient client = CamundaClient.newClientBuilder().build()) {
+    title: "REST API",
+    text: "Manage processes, tasks, and incidents over HTTP.",
+    to: "/docs/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview/",
+    icon: "M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12",
+    label: "Start a process instance over REST",
+    linkLabel: "Orchestration Cluster REST API",
+    snippets: [
+      {
+        language: "bash",
+        code: `curl -X POST http://localhost:8080/v2/process-instances \\
+  -H "Content-Type: application/json" \\
+  -d '{"processDefinitionId": "my-process"}'`,
+      },
+    ],
+  },
+  {
+    title: "Official SDKs",
+    text: "Build applications and job workers in Java, TypeScript, or Python.",
+    to: "/docs/apis-tools/working-with-apis-tools/",
+    icon: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
+    label: "Start a process instance with an SDK",
+    linkLabel: "APIs and tools",
+    snippets: [
+      {
+        value: "java",
+        tab: "Java",
+        language: "java",
+        code: `try (CamundaClient client = CamundaClient.newClientBuilder().build()) {
 
     final ProcessInstanceEvent processInstanceEvent = client.newCreateInstanceCommand()
         .bpmnProcessId("my-process")
@@ -24,14 +48,12 @@ const SNIPPETS = [
         .variables(Map.of("orderId", "12345", "amount", 100.0))
         .execute();
 }`,
-  },
-  {
-    value: "typescript",
-    label: "TypeScript",
-    language: "typescript",
-    to: "/docs/apis-tools/typescript/typescript-sdk/",
-    linkLabel: "TypeScript SDK",
-    code: `import { createCamundaClient } from "@camunda8/orchestration-cluster-api";
+      },
+      {
+        value: "typescript",
+        tab: "TypeScript",
+        language: "typescript",
+        code: `import { createCamundaClient } from "@camunda8/orchestration-cluster-api";
 
 const camunda = createCamundaClient();
 
@@ -44,14 +66,12 @@ const result = await camunda.createProcessInstance({
 });
 
 console.log(\`Started process instance: \${result.processInstanceKey}\`);`,
-  },
-  {
-    value: "python",
-    label: "Python",
-    language: "python",
-    to: "/docs/apis-tools/python-sdk/",
-    linkLabel: "Python SDK",
-    code: `from camunda_orchestration_sdk import CamundaClient, ProcessCreationByKey
+      },
+      {
+        value: "python",
+        tab: "Python",
+        language: "python",
+        code: `from camunda_orchestration_sdk import CamundaClient, ProcessCreationByKey
 
 with CamundaClient() as client:
     # Deploy and capture the typed key
@@ -63,49 +83,65 @@ with CamundaClient() as client:
         data=ProcessCreationByKey(process_definition_key=process_key)
     )
     print(f"Process instance key: {result.process_instance_key}")`,
-  },
-  {
-    value: "curl",
-    label: "cURL",
-    language: "bash",
-    to: "/docs/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview/",
-    linkLabel: "Orchestration Cluster REST API",
-    code: `curl -X POST http://localhost:8080/v2/process-instances \\
-  -H "Content-Type: application/json" \\
-  -d '{"processDefinitionId": "my-process"}'`,
-  },
-];
-
-const FEATURES = [
-  {
-    title: "REST API",
-    text: "Manage processes, tasks, and incidents over HTTP.",
-    to: "/docs/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview/",
-    icon: "M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12",
-  },
-  {
-    title: "Official SDKs",
-    text: "Build process applications and job workers in Java, TypeScript, or Python.",
-    to: "/docs/apis-tools/working-with-apis-tools/",
-    icon: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
+      },
+    ],
   },
   {
     title: "Spring Boot Starter",
     text: "Use Camunda from a Spring Boot application.",
     to: "/docs/apis-tools/camunda-spring-boot-starter/getting-started/",
     icon: "M12 3v9M7.5 6.5a7 7 0 1 0 9 0",
+    label: "Deploy a process and add a job worker",
+    linkLabel: "Spring Boot Starter",
+    snippets: [
+      {
+        language: "java",
+        code: `@SpringBootApplication
+@Deployment(resources = "classpath:demoProcess.bpmn")
+public class MySpringBootApplication {
+
+  @JobWorker
+  public void processOrder(@Variable String orderId, @Variable BigDecimal amount) {
+    // only 'orderId' and 'amount' are fetched; types are enforced automatically
+  }
+}`,
+      },
+    ],
   },
   {
     title: "CLI and MCP",
     text: "Deploy and manage processes from the command line, or give AI assistants tools to work with your cluster.",
     to: "/docs/apis-tools/c8ctl/getting-started/",
     icon: "M5 7l5 5-5 5M12 17h7",
+    label: "Run a local cluster from the command line",
+    linkLabel: "Camunda 8 CLI (c8ctl)",
+    snippets: [
+      {
+        language: "bash",
+        code: `npm install @camunda8/cli -g
+
+# Start a local cluster, deploy a process, and list its instances
+c8 cluster start
+c8 deploy ./process.bpmn
+c8 list pi
+
+# Connect your AI assistant to the local cluster
+c8ctl mcp install --profile local`,
+      },
+    ],
   },
 ];
 
-function Feature({ item }) {
+const ROTATE_MS = 7000;
+
+function Feature({ item, active, onSelect }) {
   return (
-    <li className={styles.feature}>
+    <li
+      className={clsx(styles.feature, active && styles.featureOn)}
+      onMouseEnter={onSelect}
+      onFocus={onSelect}
+      onClick={onSelect}
+    >
       <span className={styles.tile} aria-hidden="true">
         <svg
           viewBox="0 0 24 24"
@@ -132,57 +168,111 @@ function Feature({ item }) {
   );
 }
 
-function Snippet({ item }) {
+// One snippet shows as a plain code block, several as tabs.
+function Code({ item }) {
+  if (item.snippets.length === 1) {
+    const [only] = item.snippets;
+    return <CodeBlock language={only.language}>{only.code}</CodeBlock>;
+  }
   return (
-    <>
-      <CodeBlock language={item.language}>{item.code}</CodeBlock>
-      <p className={styles.source}>
-        <Link
-          to={useBaseUrl(item.to)}
-          title={`Open the ${item.linkLabel} documentation`}
-        >
-          {item.linkLabel} documentation <span aria-hidden="true">→</span>
-        </Link>
-      </p>
-    </>
+    <Tabs groupId="home-api-language">
+      {item.snippets.map((s) => (
+        <TabItem key={s.value} value={s.value} label={s.tab}>
+          <CodeBlock language={s.language}>{s.code}</CodeBlock>
+        </TabItem>
+      ))}
+    </Tabs>
   );
 }
 
 export default function ApiSnippets() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const rootRef = useRef(null);
+  const moreUrl = useBaseUrl("/docs/apis-tools/working-with-apis-tools/");
+  const current = ITEMS[active];
+  const currentUrl = useBaseUrl(current.to);
+
+  // Rotate only while the section is on screen.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.4 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Move down the list on a timer, wrapping back to the top. Pauses while the
+  // pointer or keyboard focus is inside, and is off for reduced-motion users.
+  // The timer restarts after any change, including a manual one.
+  useEffect(() => {
+    if (paused || !inView) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return undefined;
+    }
+    const timer = setTimeout(
+      () => setActive((active + 1) % ITEMS.length),
+      ROTATE_MS
+    );
+    return () => clearTimeout(timer);
+  }, [active, paused, inView]);
+
   return (
     <section className={styles.section} aria-labelledby="api-snippets">
       <div className="container">
-        <div className={styles.grid}>
+        <div
+          ref={rootRef}
+          className={styles.grid}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        >
           <div>
             <h2 id="api-snippets" className={styles.title}>
               Build in your language
             </h2>
             <p className={styles.intro}>
-              Start a process instance with a few lines of code, using an SDK or
-              the REST API.
+              Start a process instance with a few lines of code.
             </p>
+            <ul className={styles.features}>
+              {ITEMS.map((item, i) => (
+                <Feature
+                  key={item.title}
+                  item={item}
+                  active={i === active}
+                  onSelect={() => setActive(i)}
+                />
+              ))}
+            </ul>
             <Link
               className={styles.more}
-              to={useBaseUrl("/docs/apis-tools/working-with-apis-tools/")}
+              to={moreUrl}
               title="Open the APIs and tools overview"
             >
               Explore APIs and tools <span aria-hidden="true">→</span>
             </Link>
-            <ul className={styles.features}>
-              {FEATURES.map((f) => (
-                <Feature key={f.title} item={f} />
-              ))}
-            </ul>
           </div>
-          <div className={styles.code}>
-            <p className={styles.codeLabel}>Start a process instance</p>
-            <Tabs groupId="home-api-language">
-              {SNIPPETS.map((s) => (
-                <TabItem key={s.value} value={s.value} label={s.label}>
-                  <Snippet item={s} />
-                </TabItem>
-              ))}
-            </Tabs>
+          {/* The key restarts the fade-in each time the row changes. */}
+          <div className={styles.code} key={current.title}>
+            <p className={styles.codeLabel}>{current.label}</p>
+            <Code item={current} />
+            <p className={styles.source}>
+              <Link
+                to={currentUrl}
+                title={`Open the ${current.linkLabel} documentation`}
+              >
+                {current.linkLabel} documentation{" "}
+                <span aria-hidden="true">→</span>
+              </Link>
+            </p>
           </div>
         </div>
       </div>
