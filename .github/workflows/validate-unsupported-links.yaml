@@ -15,6 +15,9 @@ name: validate-unsupported-links
 # Lists 2 to 4 exist because the link files don't use every redirect that leads to the unsupported site.
 # A local web server applies the redirects for lists 1 and 4, because a link can reach the unsupported site after more
 # than one redirect. A search of .htaccess doesn't find those links.
+#
+# A pull request that changes this workflow or its scripts runs the local steps only. It builds the four lists, but it
+# skips the step that contacts the unsupported site. Scheduled and manual runs do the full check.
 on:
   workflow_dispatch:
   pull_request:
@@ -94,6 +97,9 @@ jobs:
               "${RUNNER_TEMP}/unsupported-redirect-pages.txt" "${RUNNER_TEMP}/unsupported-version-start-pages.txt"
           } > "${RUNNER_TEMP}/redirects/unsupported-links.html"
       - name: Validate unsupported links
+        # This is the only step that contacts the unsupported site. A pull request skips it, so that no pull request
+        # depends on that site's availability.
+        if: github.event_name != 'pull_request'
         uses: ./.github/actions/muffet
         with:
           url_to_validate: ${{ env.domain_to_test }}/unsupported-links.html
