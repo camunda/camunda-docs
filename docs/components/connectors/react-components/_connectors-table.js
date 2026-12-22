@@ -7,6 +7,7 @@ import AmazonEventbridgeImg from "../img/connector-amazon-eventbridge.png";
 import AmazonSnsImg from "../img/connector-amazon-sns.png";
 import AmazonSqsImg from "../img/connector-amazon-sqs.png";
 import AmazonLambdaImg from "../img/connector-aws-lambda.png";
+import AwsContextImg from "../img/connector-aws-context.png";
 import AmazonS3Img from "../img/connector-amazon-s3.png";
 import AppIntegrationsImg from "../img/connector-app-integrations.png";
 import AsanaImg from "../img/connector-asana.png";
@@ -110,6 +111,14 @@ const SearchableTable = () => {
       type: "Inbound",
       link: "../amazon-eventbridge-inbound/",
       image: AmazonEventbridgeImg,
+    },
+    {
+      name: "AWS Context",
+      description:
+        "Search, traverse, and ask an AWS Context agent context, and send corrections back to it.",
+      type: "Outbound",
+      link: "../aws-context/",
+      image: AwsContextImg,
     },
     {
       name: "AWS Lambda",

@@ -61,6 +61,18 @@ Authenticate with a reusable Notion credential or with an access token on the ta
 
 <p class="link-arrow">[Notion connector](/components/connectors/out-of-the-box-connectors/notion.md)</p>
 
+#### AWS Context connector
+
+Issue: https://github.com/camunda/connectors/issues/11444
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The new AWS Context connector reads from an AWS Context agent context and sends corrections back to it from your processes. Search for entities, traverse the graph, ask a question and get an answer with citations, or run a read-only SQL query over connected AWS Glue Data Catalog tables.
+
+To keep the agent context accurate, send a change set with a correction or new definition, then let a curator review, accept, or reject the curation proposal in a human-in-the-loop step. Authenticate with a saved AWS credential, an access key and secret key, or the default credentials chain in hybrid and Self-Managed setups.
+
+<p class="link-arrow">[AWS Context connector](/components/connectors/out-of-the-box-connectors/aws-context.md)</p>
+
 ### Orchestration Cluster
 
 #### Resolve secrets from Azure Key Vault
