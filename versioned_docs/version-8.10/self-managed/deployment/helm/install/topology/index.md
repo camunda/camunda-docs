@@ -49,7 +49,11 @@ Install in dependency order, and confirm each release is healthy before starting
 
 The Hub release comes first because it runs Management Identity and, for a Keycloak-administered deployment, creates the OIDC clients the other releases authenticate with.
 
-The Hub release always deploys from the 8.10 chart. Each Orchestration Cluster release can deploy from the 8.7, 8.8, 8.9, or 8.10 chart, using its own chart and values, so clusters upgrade independently of the Hub. A chart 8.7 cluster runs split Zeebe, Operate, and Tasklist workloads, so its Hub cluster record must [set `architecture: legacy`](./hub-release.md#describe-a-chart-87-cluster). A chart 8.7 release also still runs Optimize in-release, so it doesn't follow the one-Optimize-release-per-tenant model. See [requirements by chart version](./orchestration-release.md#requirements-by-chart-version).
+The Hub release always deploys from the 8.10 chart. Each Orchestration Cluster release can deploy from the 8.7, 8.8, 8.9, or 8.10 chart, using its own chart and values. A chart 8.7 cluster runs split Zeebe, Operate, and Tasklist workloads, so its Hub cluster record must [set `architecture: legacy`](./hub-release.md#describe-a-chart-87-cluster). A chart 8.7 release also still runs Optimize in-release, so it doesn't follow the one-Optimize-release-per-tenant model. See [requirements by chart version](./orchestration-release.md#requirements-by-chart-version).
+
+For Keycloak logout on Camunda 8.9 and later, check the client's post-logout redirect URLs before you upgrade the Orchestration Cluster release. The client must allow `<cluster-url>/post-logout`, where `<cluster-url>` is the public Orchestration Cluster URL including its context path. For Physical Tenants, also allow `<cluster-url>/physical-tenants/<tenant-id>/post-logout` for each tenant, including `default`.
+
+If a URL is missing, Keycloak returns `Invalid redirect uri` during logout. If Management Identity manages the client, upgrade the Hub release first to a chart that registers the missing URLs. If you manage the client yourself, register the URLs in Keycloak. Until then, you can set `camunda.security.authentication.oidc.idp-logout-enabled` to `false` in the Orchestration Cluster configuration. Users then sign out of the cluster but stay signed in to Keycloak.
 
 ## Before you begin
 
