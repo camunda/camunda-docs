@@ -114,12 +114,12 @@ To further improve fault tolerance, distribute the Orchestration Cluster and oth
 
 The Camunda Helm chart deploys these components with the following replica counts:
 
-| Component              | Replicas    | Helm value                    |
-| :--------------------- | :---------- | :---------------------------- |
-| Camunda Hub REST API   | One or more | `camundaHub.restapi.replicas` |
-| Camunda Hub WebSockets | One         | Not configurable              |
+| Component            | Replicas    | Helm value                    |
+| :------------------- | :---------- | :---------------------------- |
+| Camunda Hub REST API | One or more | `camundaHub.restapi.replicas` |
+| Hub WebSockets       | One         | Not configurable              |
 
-Camunda Hub WebSockets doesn't support horizontal scaling. While its pod is unavailable, Camunda Hub keeps working, but live collaboration, Copilot responses, and intelligent document processing (IDP) results are unavailable until Kubernetes restarts the pod. A rollout that replaces the pod also causes a short interruption.
+Hub WebSockets doesn't support horizontal scaling. While its pod is unavailable, Camunda Hub keeps working, but live collaboration, Copilot responses, and intelligent document processing (IDP) results are unavailable until Kubernetes restarts the pod. A rollout that replaces the pod also causes a short interruption.
 
 ### Components
 
