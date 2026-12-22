@@ -141,8 +141,7 @@ export const PRODUCTS = [
   },
   {
     title: "Intelligent Document Processing",
-    description:
-      "Extract data from and classify documents, then use the results in your processes.",
+    description: "Extract and classify data from documents.",
     category: "AI",
     deploy: "both",
     to: "/docs/components/hub/workspace/modeler/idp/",
