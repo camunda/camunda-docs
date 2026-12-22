@@ -1190,6 +1190,7 @@ module.exports = {
                     "components/connectors/out-of-the-box-connectors/amazon-eventbridge-outbound",
                   ],
                 },
+                "components/connectors/out-of-the-box-connectors/aws-context",
                 "components/connectors/out-of-the-box-connectors/aws-lambda",
                 "components/connectors/out-of-the-box-connectors/amazon-sagemaker",
                 {
