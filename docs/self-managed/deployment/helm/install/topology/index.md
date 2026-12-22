@@ -53,7 +53,11 @@ The Hub release always deploys from the 8.10 chart. Each Orchestration Cluster r
 
 For Keycloak logout on Camunda 8.9 and later, check the client's post-logout redirect URLs before you upgrade the Orchestration Cluster release. The client must allow `<cluster-url>/post-logout`, where `<cluster-url>` is the public Orchestration Cluster URL including its context path. For Physical Tenants, also allow `<cluster-url>/physical-tenants/<tenant-id>/post-logout` for each tenant, including `default`.
 
-If a URL is missing, Keycloak returns `Invalid redirect uri` during logout. If Management Identity manages the client, upgrade the Hub release first to a chart that registers the missing URLs. If you manage the client yourself, register the URLs in Keycloak. Until then, you can set `camunda.security.authentication.oidc.idp-logout-enabled` to `false` in the Orchestration Cluster configuration. Users then sign out of the cluster but stay signed in to Keycloak.
+If Management Identity manages the client and a URL is missing, upgrade the Hub release first to a chart that registers the logout URLs. In the Hub cluster record, include every Physical Tenant in `physicalTenants`. For a tenant without Optimize, specify its `id` and `components: {}`. The chart includes the `default` tenant's URL automatically if the list isn't empty.
+
+After the Hub upgrade, verify the client's post-logout redirect URLs in Keycloak. If the client uses an explicit list of valid post-logout redirect URLs, add any missing URLs to that list. If you manage the client yourself, register the URLs directly in Keycloak.
+
+If a URL is missing, Keycloak returns `Invalid redirect uri` during logout. Until you register the URL, you can set `camunda.security.authentication.oidc.idp-logout-enabled` to `false` in the Orchestration Cluster configuration. Users then sign out of the cluster but stay signed in to Keycloak.
 
 ## Before you begin
 
