@@ -465,7 +465,7 @@ const SearchableTable = () => {
       description:
         "Trigger a Slack bot to start a process with an event or slash command.",
       type: "Inbound",
-      link: "../slack/?slack=inbound",
+      link: "../slack-inbound/",
       image: SlackImg,
     },
     {
@@ -473,7 +473,7 @@ const SearchableTable = () => {
       description:
         "Send messages to Slack workspace channels or users from your processes.",
       type: "Outbound",
-      link: "../slack/?slack=outbound",
+      link: "../slack-outbound/",
       image: SlackImg,
     },
     {

@@ -496,7 +496,7 @@ This will create BPMN errors for HTTP requests that return with a
 status [404](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404)
 or [500](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500).
 You can extend that list to all HTTP errors you can handle as business use cases, for example by informing a website
-administrator directly via Slack using the [Slack connector](/components/connectors/out-of-the-box-connectors/slack.md).
+administrator directly via Slack using the [Slack connector](/components/connectors/out-of-the-box-connectors/slack-outbound.md).
 
 #### Response value to BPMN error
 
