@@ -3,6 +3,18 @@ name: validate-unsupported-links
 # The build-docs workflow doesn't check the links that redirect to unsupported.docs.camunda.io, because they depend on
 # that site's availability. This workflow checks them on a schedule instead, so it never blocks a pull request.
 # (issue #10127)
+#
+# The workflow checks four lists of links:
+# 1. The links in the link files that redirect to the unsupported site (hacks/findUnsupportedLinks.sh).
+# 2. The pages on the unsupported site that a redirect in .htaccess points to directly
+#    (hacks/listUnsupportedRedirectPages.sh).
+# 3. The start page of each docs version that .htaccess redirects as a whole folder
+#    (hacks/listUnsupportedVersionStartPages.sh).
+# 4. The local redirect targets in .htaccess that redirect further to the unsupported site
+#    (hacks/listLocalRedirectTargets.sh and hacks/findUnsupportedLinks.sh).
+# Lists 2 to 4 exist because the link files don't use every redirect that leads to the unsupported site.
+# A local web server applies the redirects for lists 1 and 4, because a link can reach the unsupported site after more
+# than one redirect. A search of .htaccess doesn't find those links.
 on:
   workflow_dispatch:
   pull_request:
@@ -10,6 +22,9 @@ on:
       - ".github/workflows/validate-unsupported-links.yaml"
       - ".github/actions/muffet/**"
       - "hacks/findUnsupportedLinks.sh"
+      - "hacks/listLocalRedirectTargets.sh"
+      - "hacks/listUnsupportedRedirectPages.sh"
+      - "hacks/listUnsupportedVersionStartPages.sh"
   schedule:
     # Every Monday at 04:00 UTC.
     - cron: "0 4 * * 1"
@@ -36,6 +51,7 @@ jobs:
           curl --silent --show-error --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors "${domain_to_test}"
       - name: Download sitemap from production
         run: curl -sL https://docs.camunda.io/sitemap.xml | grep -oP '<loc>\K.*?(?=</loc>)' > sitemap.prod.txt
+      # List 1
       - name: Find links that redirect to the unsupported site
         run: |
           hacks/findUnsupportedLinks.sh "${domain_to_test}" \
@@ -43,13 +59,40 @@ jobs:
             > "${RUNNER_TEMP}/unsupported-links.txt"
           echo "Checking $(wc -l < "${RUNNER_TEMP}/unsupported-links.txt") link(s) that redirect to the unsupported site:"
           cat "${RUNNER_TEMP}/unsupported-links.txt"
+      # List 2
+      - name: List the pages on the unsupported site that redirects point to
+        run: |
+          hacks/listUnsupportedRedirectPages.sh static/.htaccess > "${RUNNER_TEMP}/unsupported-redirect-pages.txt"
+          echo "Checking $(wc -l < "${RUNNER_TEMP}/unsupported-redirect-pages.txt") page(s) that redirects point to:"
+          cat "${RUNNER_TEMP}/unsupported-redirect-pages.txt"
+      # List 3
+      - name: List the start pages of the docs versions on the unsupported site
+        run: |
+          hacks/listUnsupportedVersionStartPages.sh static/.htaccess \
+            > "${RUNNER_TEMP}/unsupported-version-start-pages.txt"
+          echo "Checking $(wc -l < "${RUNNER_TEMP}/unsupported-version-start-pages.txt") start page(s):"
+          cat "${RUNNER_TEMP}/unsupported-version-start-pages.txt"
+      # List 4
+      - name: Find local redirect targets that redirect to the unsupported site
+        run: |
+          hacks/listLocalRedirectTargets.sh static/.htaccess > "${RUNNER_TEMP}/local-redirect-targets.txt"
+          hacks/findUnsupportedLinks.sh "${domain_to_test}" "${RUNNER_TEMP}/local-redirect-targets.txt" \
+            > "${RUNNER_TEMP}/unsupported-redirect-targets.txt"
+          echo "Checking $(wc -l < "${RUNNER_TEMP}/unsupported-redirect-targets.txt") local redirect target(s):"
+          cat "${RUNNER_TEMP}/unsupported-redirect-targets.txt"
       - name: Prepare link collection
-        # Turn the list of URLs into an HTML file with anchor tags, because Muffet only works against web pages.
+        # Turn the lists of URLs into an HTML file with anchor tags, because Muffet only works against web pages.
         # The web server for the redirects also serves this file.
         run: |
-          sed "s!https://docs\.camunda\.io\(.*\)!<a href=\"${domain_to_test}\1\">link</a>!g" \
-            "${RUNNER_TEMP}/unsupported-links.txt" \
-            > "${RUNNER_TEMP}/redirects/unsupported-links.html"
+          {
+            # Lists 1 and 4 hold links to the docs site. Point them at the local web server, which applies the
+            # redirects.
+            sed "s!https://docs\.camunda\.io\(.*\)!<a href=\"${domain_to_test}\1\">link</a>!g" \
+              "${RUNNER_TEMP}/unsupported-links.txt" "${RUNNER_TEMP}/unsupported-redirect-targets.txt"
+            # Lists 2 and 3 hold links to the unsupported site.
+            sed 's!.*!<a href="&">link</a>!' \
+              "${RUNNER_TEMP}/unsupported-redirect-pages.txt" "${RUNNER_TEMP}/unsupported-version-start-pages.txt"
+          } > "${RUNNER_TEMP}/redirects/unsupported-links.html"
       - name: Validate unsupported links
         uses: ./.github/actions/muffet
         with:
