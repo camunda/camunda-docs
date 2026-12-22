@@ -97,7 +97,7 @@ Get the entities connected to a node in the agent context.
 | Direction        | Dropdown | Yes      | Which edges to follow from each node: **Both**, **Outgoing**, or **Incoming**. Defaults to **Both**. |                              |
 | Max depth        | Number   | No       | How many hops to follow from the start node, from 1 to 3. Defaults to 1.                             | `2`                          |
 | Edge types       | FEEL     | No       | A list of edge types to follow. Leave empty to follow all edges.                                     | `["HAS_RULE", "DEFINED_BY"]` |
-| Max results      | Number   | No       | The maximum number of connected nodes to return, from 1 to 1000.                                     | `100`                        |
+| Max results      | Number   | No       | The maximum number of connected nodes to return, from 1 to 1,000.                                    | `100`                        |
 | Pagination token | String   | No       | The `nextToken` value from a previous response, to get the next page.                                |                              |
 
 The response contains the following fields:
@@ -151,10 +151,10 @@ The response contains the following fields:
 
 Send a correction or new definition to the agent context. If a curation policy holds the change set for review, AWS Context creates a curation proposal that a curator can accept or reject.
 
-| Property          | Type   | Required | Description                                                                                                                                       | Example |
-| :---------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------ | :------ |
-| Changes           | FEEL   | Yes      | A list of changes. See the rules for each change below.                                                                                           |         |
-| Idempotency token | String | No       | AWS Context ignores a repeated request with the same token for 8 hours, so a retried job doesn't create a second change set. Up to 64 characters. |         |
+| Property          | Type   | Required | Description                                                                                                                                           | Example |
+| :---------------- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Changes           | FEEL   | Yes      | A list of changes. See the rules for each change below.                                                                                               |         |
+| Idempotency token | String | No       | AWS Context ignores a repeated request with the same token for eight hours, so a retried job doesn't create a second change set. Up to 64 characters. |         |
 
 Each change has an `action` (`put`, `update`, or `delete`) and `properties`:
 
@@ -222,7 +222,7 @@ Approve a held curation proposal, so AWS Context applies its change set.
 | :------------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------- | :------ |
 | Curation proposal ID | String | Yes      | The ID of the proposal, from **List curation proposals**.                                                            |         |
 | Revision ID          | String | Yes      | The revision ID of the proposal the reviewer saw. AWS Context refuses the request if the proposal has changed since. |         |
-| Idempotency token    | String | No       | AWS Context ignores a repeated request with the same token for 8 hours. Up to 64 characters.                         |         |
+| Idempotency token    | String | No       | AWS Context ignores a repeated request with the same token for eight hours. Up to 64 characters.                     |         |
 
 The response is the updated [curation proposal](#curation-proposal-response).
 
@@ -234,7 +234,7 @@ Reject a held curation proposal, so AWS Context doesn't apply its change set.
 | :------------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------- | :------ |
 | Curation proposal ID | String | Yes      | The ID of the proposal, from **List curation proposals**.                                                            |         |
 | Revision ID          | String | Yes      | The revision ID of the proposal the reviewer saw. AWS Context refuses the request if the proposal has changed since. |         |
-| Idempotency token    | String | No       | AWS Context ignores a repeated request with the same token for 8 hours. Up to 64 characters.                         |         |
+| Idempotency token    | String | No       | AWS Context ignores a repeated request with the same token for eight hours. Up to 64 characters.                     |         |
 
 The response is the updated [curation proposal](#curation-proposal-response).
 
