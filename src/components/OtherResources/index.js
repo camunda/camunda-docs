@@ -47,6 +47,11 @@ const RESOURCES = [
     cardText:
       "Find out how to raise a support request and what to expect, in the enterprise support guide.",
     cta: "Read the support guide",
+    // Text link shown next to the button.
+    extra: {
+      label: "Get the diagnostics script",
+      to: "/docs/self-managed/deployment/helm/operational-tasks/diagnostics/",
+    },
     text: "Get help from Camunda support, and the enterprise support guide.",
     href: "https://camunda.com/services/enterprise-support-guide/",
     icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6",
@@ -198,6 +203,18 @@ function Resource({ item, active, onSelect }) {
   );
 }
 
+function Extra({ extra }) {
+  return (
+    <Link
+      className={styles.extraLink}
+      to={useBaseUrl(extra.to)}
+      title={`${extra.label}: open the Helm chart diagnostics page`}
+    >
+      {extra.label} <span aria-hidden="true">→</span>
+    </Link>
+  );
+}
+
 export default function OtherResources() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -273,13 +290,16 @@ export default function OtherResources() {
             <div className={styles.cardBody}>
               <h3 className={styles.cardTitle}>{current.cardTitle}</h3>
               <p className={styles.cardText}>{current.cardText}</p>
-              <Link
-                className={styles.button}
-                href={current.href}
-                title={`${current.cta}: ${current.title}`}
-              >
-                {current.cta} <span aria-hidden="true">→</span>
-              </Link>
+              <div className={styles.actions}>
+                <Link
+                  className={styles.button}
+                  href={current.href}
+                  title={`${current.cta}: ${current.title}`}
+                >
+                  {current.cta} <span aria-hidden="true">→</span>
+                </Link>
+                {current.extra && <Extra extra={current.extra} />}
+              </div>
             </div>
           </div>
         </div>

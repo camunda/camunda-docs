@@ -271,6 +271,24 @@
   line-height: 1.5;
 }
 
+/* The button, with an optional text link next to it (the diagnostics script
+   on the Support card). */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.extraLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
 /* Filled button, as in the "What's new" card. */
 .button,
 .button:hover {
@@ -293,6 +311,7 @@
 }
 
 .button:focus-visible,
+.extraLink:focus-visible,
 .featureTitle a:focus-visible {
   outline: 2px solid var(--ifm-color-emphasis-900);
   outline-offset: 2px;

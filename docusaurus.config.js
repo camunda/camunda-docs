@@ -768,6 +768,10 @@ module.exports = {
               href: "https://academy.camunda.com/",
             },
             {
+              label: "Marketplace",
+              href: "https://marketplace.camunda.com/",
+            },
+            {
               label: "Success",
               href: "https://success.camunda.com/customersuccesscenter/s/",
             },
