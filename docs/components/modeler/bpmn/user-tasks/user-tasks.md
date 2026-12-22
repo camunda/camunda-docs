@@ -135,7 +135,7 @@ The effect of an invalid display name depends on the kind of problem:
 | A FEEL function that fails when the expression is evaluated                           | The process deploys and the user task is created without a display name. No incident is raised. |
 | A literal display name (no leading `=`)                                               | Never validated. Any text deploys.                                                              |
 
-A failed evaluation doesn't stop the process instance, so check the result to spot it: the `displayName` of the user task is `null`, and the broker logs a warning that names the user task, the process, and the process instance:
+A failed evaluation doesn't stop the process instance, so you need to check the result to detect it. The user task's `displayName` is `null`, and the broker logs a warning that names the user task, the process, and the process instance:
 
 ```
 Failed to evaluate the display name of user task '<id>' in process '<process id>' ... the user task is created without a display name.

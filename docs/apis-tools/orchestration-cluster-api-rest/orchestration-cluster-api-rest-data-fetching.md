@@ -290,7 +290,7 @@ Search responses consist of two components: **`items`** and **`page`**.
 
 ### Include variables in user task results
 
-Use `includeVariables` in a [user task search](./specifications/search-user-tasks.api.mdx) to return the values of named variables with each user task, so you can build a task list without one extra request per task.
+Use `includeVariables` in a [user task search](./specifications/search-user-tasks.api.mdx) to return the values of named variables with each user task. This way, you can build a task list without making an extra request for each task.
 
 ```
 POST /v2/user-tasks/search
@@ -302,14 +302,14 @@ POST /v2/user-tasks/search
 }
 ```
 
-Each returned user task has a `variables` array with one entry per named variable the user task has.
+Each returned user task has a `variables` array with one entry for each named variable that the user task has:
 
 - `includeVariables` never filters. Every user task that matches `filter` is returned, including user tasks that have only some or none of the named variables. To filter by variable values, use the [variables filter](#variables).
-- You can name up to 10 variables, and `page.limit` can be at most 100. Otherwise, the request is rejected with a 400 `INVALID_ARGUMENT` error. An empty array returns an empty `variables` array for every user task.
-- Each variable has the value visible to the user task: when a name is set in more than one scope, the innermost scope wins.
-- Each `value` is a preview of at most 8,191 characters (4,000 on Oracle). `isTruncated` is `true` when the full value is longer. Don't parse a truncated object or array: it isn't valid JSON.
+- You can name up to 10 variables, and `page.limit` can be at most 100. If you exceed either limit, the request is rejected with a 400 `INVALID_ARGUMENT` error. An empty array returns an empty `variables` array for every user task.
+- Each variable has the value visible to the user task. When a name is set in more than one scope, the innermost scope wins.
+- Each `value` is a preview of at most 8,191 characters (4,000 on Oracle). `isTruncated` is `true` when the full value is longer. Don't parse a truncated object or array, since it isn't valid JSON.
 - To get the full value, call [search user task effective variables](./specifications/search-user-task-effective-variables.api.mdx) with `truncateValues=false` and filter on the variable `name`.
-- Only the user task search reads `includeVariables`. Get user task always returns an empty `variables` array.
+- Only the user task search reads `includeVariables`. The get user task endpoint always returns an empty `variables` array.
 
 :::note
 The `processInstanceVariables` filter matches a variable in any scope, but the returned value is the one from the innermost scope. For a name set in more than one scope, the filter can match one value while the response shows another.
@@ -317,11 +317,11 @@ The `processInstanceVariables` filter matches a variable in any scope, but the r
 
 #### Keep variables small
 
-The cost of a request grows with the size of its page: user tasks × variables × characters per value. Other users of the cluster feel how many such requests run at the same time, because all search requests share the same resources.
+The cost of a request grows with the size of its page: user tasks × variables × characters per value. Because all search requests share the same resources, the number of these requests running at the same time affects other users of the cluster.
 
-- Name short, known variables, such as ids, statuses, and amounts. Many concurrent requests for them are fine.
-- Avoid naming variables with large values. Values close to the 8,191-character preview limit can slow down every search on the cluster when many requests run at the same time.
-- Lower `page.limit` to what the screen shows, and request the full value of a large variable only when a user opens it.
+- Name short, known variables, such as IDs, statuses, and amounts. Many concurrent requests for these are fine.
+- Avoid naming variables with large values. When many requests run at the same time, values close to the 8,191-character preview limit can slow down every search on the cluster.
+- Set `page.limit` to the number of tasks the screen shows, and request the full value of a large variable only when a user opens it.
 
 ## Search example
 
