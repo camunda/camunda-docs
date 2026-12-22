@@ -1,6 +1,15 @@
 .section {
+  --rn-panel: #f4f4f7;
+  --rn-line: #c4c4cc;
   padding: 3.5rem 0 4.5rem;
-  border-top: 1px solid var(--ifm-color-emphasis-300);
+}
+
+/* The whole section sits in one card, like the "What's new" card. */
+.card {
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border: 1px solid var(--rn-line);
+  border-radius: 16px;
+  background: var(--rn-panel);
 }
 
 /* The doubled selector beats the global h2 border (also in dark mode). */
@@ -8,7 +17,8 @@
   margin: 0 0 0.5rem;
   padding: 0;
   border-bottom: 0;
-  font-size: 1.4rem;
+  font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+  letter-spacing: -0.02em;
   line-height: 1.2;
   text-align: center;
 }
@@ -39,6 +49,8 @@
 
 /* Dark mode: softer borders on the cards and dividers. */
 :global([data-theme="dark"]) .section {
+  --rn-panel: #0f0f11;
+  --rn-line: #3a3a40;
   --ifm-color-emphasis-300: #2c2c31;
   --ifm-color-emphasis-600: #52525b;
 }

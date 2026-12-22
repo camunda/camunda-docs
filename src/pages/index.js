@@ -7,8 +7,10 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import heroStyles from "./home-hero.module.css";
 import BrowseProducts from "../components/BrowseProducts";
 import WhatsNewVersion from "../components/WhatsNewVersion";
+import ApiSnippets from "../components/ApiSnippets";
+import OtherResources from "../components/OtherResources";
+import EventCard from "../components/EventCard";
 import ReleasesAndNotices from "../components/ReleasesAndNotices";
-import PromoBanner from "../components/PromoBanner";
 import { AGENT_PROMPT } from "../components/BuildWithCamundaOnboarding/CopyPromptButton";
 import AgentIcons from "../components/BuildWithCamundaOnboarding/AgentIcons";
 import heroBg from "../../static/img/home-hero-bg.webp";
@@ -478,8 +480,10 @@ function Home() {
         </section>
         <BrowseProducts />
         <WhatsNewVersion />
+        <ApiSnippets />
         <ReleasesAndNotices />
-        <PromoBanner />
+        <OtherResources />
+        <EventCard />
       </main>
     </Layout>
   );

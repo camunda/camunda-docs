@@ -1,7 +1,11 @@
 .section {
   --wn-surface: #ffffff;
-  --wn-panel: #f4f4f7;
-  --wn-line: #d4d4d8;
+  --wn-panel: #cfcdff;
+  /* Card background: a purple gradient. --wn-panel is its color under the
+     screenshot, where the picture fades out. */
+  --wn-card: linear-gradient(135deg, #f1f0ff 0%, #dedcff 55%, #c6c4ff 100%);
+  --wn-eyebrow: #4b49d1;
+  --wn-line: #aeacf2;
   --wn-soft: #ececf0;
   --wn-ink: #171717;
   --wn-task: #d6e6fb;
@@ -9,143 +13,96 @@
   --wn-warm: #f58a4b;
   --wn-green: #3fae6a;
   --wn-grid: rgba(23, 23, 23, 0.06);
-  padding: 3.5rem 0 6rem;
-  border-top: 1px solid var(--ifm-color-emphasis-300);
+  --wn-loop: 11s;
+  padding: 0 0 4.5rem;
+}
+
+/* Header card: text and buttons on the left, a large screenshot on the right
+   that runs off the right and bottom edges. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--wn-line);
+  border-radius: 16px;
+  background: var(--wn-card);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.heroShot {
+  min-height: 320px;
+  padding: 2.5rem 0 0 1rem;
+}
+
+.heroShot .shotFrame {
+  border-top-left-radius: 12px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: var(--wn-eyebrow);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.intro {
+  max-width: 34rem;
+  margin: 0 0 1.75rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 1.1rem;
+  line-height: 1.5;
 }
 
 /* The doubled selector beats the global h2 border (also in dark mode). */
-.intro {
-  margin: 0 0 1.25rem;
-  color: var(--ifm-color-emphasis-700);
-  text-align: center;
-}
-
 .title.title {
-  margin: 0 0 0.75rem;
+  margin: 0 0 1rem;
   padding: 0;
   border-bottom: 0;
-  font-size: 1.75rem;
-  line-height: 1.2;
-  text-align: center;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
 
-.carousel {
-  --wn-gap: 1.5rem;
-  --wn-cols: 3;
-}
+@media (max-width: 966px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-/* A single row that scrolls sideways, snapping to whole cards. */
-.track {
-  display: flex;
-  gap: var(--wn-gap);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  /* Room for the card hover shadow. */
-  padding: 2px;
-  margin: -2px;
-}
+  .heroShot {
+    min-height: 0;
+    height: 240px;
+    padding: 0 0 0 1.5rem;
+  }
 
-.track::-webkit-scrollbar {
-  display: none;
-}
-
-.track > .card {
-  flex: 0 0 calc((100% - (var(--wn-cols) - 1) * var(--wn-gap)) / var(--wn-cols));
-  scroll-snap-align: start;
-}
-
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: 0.65rem;
-  margin-top: 1.5rem;
-}
-
-.dot {
-  position: relative;
-  width: 14px;
-  height: 14px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--ifm-color-emphasis-400);
-  cursor: pointer;
-  transition:
-    width 0.25s ease,
-    background-color 0.25s ease;
-}
-
-/* Extra tap area around each dot. */
-.dot::after {
-  content: "";
-  position: absolute;
-  inset: -8px -4px;
-}
-
-.dotOn {
-  width: 36px;
-  border-radius: 7px;
-  background: var(--ifm-heading-color);
-}
-
-.dot:focus-visible {
-  outline: 2px solid var(--ifm-heading-color);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dot {
-    transition: none;
+  /* The frame is wide and low here: move the picture up, so the workspace
+     cards stay in view. */
+  .stage {
+    translate: 0 -20%;
   }
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 0;
-  border: 1px solid var(--ifm-color-emphasis-300);
-  border-radius: 10px;
-  background: var(--ifm-background-surface-color);
-  color: var(--ifm-font-color-base);
-  text-decoration: none;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.card:hover {
-  border-color: var(--ifm-color-emphasis-600);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-  color: var(--ifm-font-color-base);
-  text-decoration: none;
-}
-
-.card:focus-visible,
 .button:focus-visible {
   outline: 2px solid var(--ifm-color-emphasis-900);
   outline-offset: 2px;
 }
 
-/* Screenshot panel: cropped from the top left so the UI stays readable. */
-.shot {
-  box-sizing: border-box;
-  height: 190px;
-  /* Inset from the top and left only: the screenshot runs off the right and
-     bottom edges, as if the page continues. */
-  padding: 1rem 0 0 1rem;
-  border-bottom: 1px solid var(--ifm-color-emphasis-300);
-  background: var(--wn-panel);
-}
-
-/* The frame clips the zoomed screenshot to a rounded window. */
 .shotFrame {
   position: relative;
   display: block;
   width: 100%;
   height: 100%;
   overflow: hidden;
+  container-type: size;
   border: 1px solid var(--ifm-color-emphasis-300);
   border-right: 0;
   border-bottom: 0;
@@ -164,47 +121,319 @@
   pointer-events: none;
 }
 
-.shotFrame img {
+/* The screenshot, zoomed in and pinned to the top left of the frame. It always
+   covers the frame. The overlays below are placed in percent of the picture
+   (2000 x 1109), so they follow it at every size. */
+.stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: max(150cqw, 100cqh * 2000 / 1109);
+  aspect-ratio: 2000 / 1109;
+}
+
+.stage img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: var(--shot-pos, top left);
-  transform: scale(var(--shot-zoom, 1.6));
-  transform-origin: var(--shot-origin, top left);
 }
 
-.cardBody {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 1.1rem 1.2rem 1.3rem;
+/* Animation: the cursor moves to the first workspace card, the card lights up,
+   the cursor clicks its Open button, and the workspace opens. Then it clicks
+   the project, and the diagram opens in Modeler. One loop takes --wn-loop. */
+.stage span {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  animation-duration: var(--wn-loop);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 
-.cardTitle {
-  margin: 0;
-  font-size: 1.05rem;
+/* Outline around the "Front office operations" card. */
+.cardGlow {
+  left: 16.6%;
+  top: 24.3%;
+  width: 26.6%;
+  height: 24.8%;
+  border-radius: 2.8% / 5.4%;
+  box-shadow:
+    0 0 0 2px var(--wn-accent),
+    0 8px 24px -8px rgba(107, 105, 240, 0.45);
+  opacity: 0;
+  animation-name: wnGlow;
 }
 
-.cardText {
-  margin: 0;
-  color: var(--ifm-color-emphasis-700);
-  font-size: 0.9rem;
-  line-height: 1.45;
+/* Tint on the Open button while it is pressed. */
+.press {
+  left: 17.95%;
+  top: 42.3%;
+  width: 5.4%;
+  height: 3.9%;
+  border-radius: 12% / 30%;
+  background: var(--wn-accent);
+  opacity: 0;
+  animation-name: wnPress;
+}
+
+/* Ring that spreads from the click. */
+.ripple {
+  left: 20.6%;
+  top: 44.2%;
+  width: 4%;
+  aspect-ratio: 1;
+  margin: -2% 0 0 -2%;
+  border-radius: 50%;
+  background: var(--wn-accent);
+  opacity: 0;
+  animation-name: wnRipple;
+}
+
+/* The opened workspace, then the diagram in Modeler: screenshots that fade in
+   over the first one after each click. They are less tall than the first, so
+   a plain color fills the rest. */
+.next {
+  inset: 0;
+  background: #fafafa;
+  opacity: 0;
+  animation-name: wnNext;
+}
+
+.stage .next img {
+  height: auto;
+}
+
+.modeler {
+  background: #ffffff;
+  animation-name: wnModeler;
+}
+
+/* Tint on the "Example project" row of the workspace screen. */
+.rowGlow {
+  left: 15.05%;
+  top: 30%;
+  width: 83.25%;
+  height: 5.2%;
+  background: var(--wn-accent);
+  opacity: 0;
+  animation-name: wnRow;
+}
+
+.rippleRow {
+  left: 22%;
+  top: 32.6%;
+  animation-name: wnRippleRow;
+}
+
+/* The cursor sits at the top left of a layer as large as the picture, so a
+   translate in percent moves it to a point of the picture. */
+.cursor {
+  inset: 0;
+  opacity: 0;
+  animation-name: wnCursor;
+}
+
+.cursor svg {
+  display: block;
+  margin: -3px 0 0 -4px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  transform-origin: 4px 3px;
+  animation: wnTap var(--wn-loop) ease-in-out infinite;
+}
+
+/* Timeline, in percent of the loop: 26 on the workspace card, 34 click,
+   38-42 workspace opens, 56 on the project row, 62 click, 66-70 Modeler
+   opens, 93-97 fade out. */
+@keyframes wnCursor {
+  0% {
+    opacity: 0;
+    transform: translate(52%, 60%);
+  }
+  6% {
+    opacity: 1;
+    transform: translate(52%, 60%);
+  }
+  26%,
+  46% {
+    opacity: 1;
+    transform: translate(20.6%, 44.2%);
+  }
+  56%,
+  74% {
+    opacity: 1;
+    transform: translate(22%, 32.6%);
+  }
+  /* In Modeler, move to the first gateway. */
+  84%,
+  93% {
+    opacity: 1;
+    transform: translate(30.4%, 53.3%);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: translate(30.4%, 53.3%);
+  }
+}
+
+@keyframes wnTap {
+  0%,
+  31%,
+  37%,
+  59%,
+  65%,
+  100% {
+    transform: scale(1);
+  }
+  34%,
+  62% {
+    transform: scale(0.82);
+  }
+}
+
+@keyframes wnGlow {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  26%,
+  44% {
+    opacity: 1;
+  }
+  48%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes wnPress {
+  0%,
+  32%,
+  40%,
+  100% {
+    opacity: 0;
+  }
+  34%,
+  37% {
+    opacity: 0.18;
+  }
+}
+
+@keyframes wnRipple {
+  0%,
+  33% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  34% {
+    opacity: 0.45;
+    transform: scale(0.2);
+  }
+  44%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes wnNext {
+  0%,
+  38% {
+    opacity: 0;
+  }
+  42%,
+  72% {
+    opacity: 1;
+  }
+  74%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes wnRow {
+  0%,
+  52% {
+    opacity: 0;
+  }
+  56%,
+  70% {
+    opacity: 0.1;
+  }
+  74%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes wnRippleRow {
+  0%,
+  61% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  62% {
+    opacity: 0.45;
+    transform: scale(0.2);
+  }
+  72%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes wnModeler {
+  0%,
+  66% {
+    opacity: 0;
+  }
+  70%,
+  93% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: a still picture with the card outlined. */
+@media (prefers-reduced-motion: reduce) {
+  .stage span,
+  .cursor svg {
+    animation: none;
+  }
+
+  .cardGlow {
+    opacity: 1;
+  }
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-bottom: 2rem;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .links .button {
+    justify-content: center;
+  }
 }
 
 .button {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  gap: 0.5rem;
+  min-height: 44px;
   padding: 0 1.25rem;
   border: 1px solid var(--ifm-color-emphasis-900);
   border-radius: 6px;
@@ -221,22 +450,22 @@
   text-decoration: none;
 }
 
-@media (max-width: 966px) {
-  .carousel {
-    --wn-cols: 2;
-  }
+.buttonPrimary,
+.buttonPrimary:hover {
+  background: var(--ifm-color-emphasis-900);
+  color: var(--ifm-background-color);
 }
 
-@media (max-width: 600px) {
-  .carousel {
-    --wn-cols: 1;
-  }
+.buttonPrimary:hover {
+  opacity: 0.88;
 }
 
 :global([data-theme="dark"]) .section {
   --wn-surface: #151517;
-  --wn-panel: #0f0f11;
-  --wn-line: #3a3a40;
+  --wn-panel: #2b2972;
+  --wn-card: linear-gradient(135deg, #15142f 0%, #1f1d52 55%, #2e2b7a 100%);
+  --wn-eyebrow: #b3b2ff;
+  --wn-line: #4a48a8;
   --wn-soft: #26262b;
   --wn-ink: #fafafa;
   --wn-task: #23344f;

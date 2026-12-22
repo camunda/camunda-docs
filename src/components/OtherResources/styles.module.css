@@ -1,0 +1,305 @@
+.section {
+  --or-line: #aeacf2;
+  --or-art: linear-gradient(135deg, #f1f0ff 0%, #dedcff 55%, #c6c4ff 100%);
+  --or-tile: #6b69f0;
+  --or-tile-fg: #ffffff;
+  --or-bubble: #ffffff;
+  --or-bubble-line: #c9c8f5;
+  --or-on: #f3f2ff;
+  padding: 2.5rem 0 4.5rem;
+}
+
+:global([data-theme="dark"]) .section {
+  --or-line: #4a48a8;
+  --or-art: linear-gradient(135deg, #15142f 0%, #1f1d52 55%, #2e2b7a 100%);
+  --or-tile: #8785ff;
+  --or-tile-fg: #0a0a0a;
+  --or-bubble: #1c1b3d;
+  --or-bubble-line: #6260c9;
+  --or-on: #17163a;
+}
+
+/* Text on the left, card on the right, as in the APIs section. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+
+/* The doubled selector beats the global h2 border (also in dark mode). */
+.title.title {
+  margin: 0 0 1rem;
+  padding: 0;
+  border-bottom: 0;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.intro {
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+/* Wide screens: the intro stays on one line. */
+@media (min-width: 1200px) {
+  .intro {
+    white-space: nowrap;
+  }
+}
+
+.features {
+  display: grid;
+  gap: 0.5rem;
+  margin: 2rem 0 0 -0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each row is a box, so the one shown in the card can be marked. */
+.feature {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.featureOn {
+  border-color: var(--or-line);
+  background: var(--or-on);
+}
+
+.tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--or-tile);
+  color: var(--or-tile-fg);
+}
+
+.featureTitle {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.featureTitle a {
+  color: var(--ifm-font-color-base);
+}
+
+.featureText {
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  line-height: 1.5;
+}
+
+/* Card: a drawing on a purple gradient, then text and a button. */
+.card {
+  animation: orIn 0.35s ease;
+  overflow: hidden;
+  border: 1px solid var(--or-line);
+  border-radius: 16px;
+  background: var(--ifm-background-surface-color);
+}
+
+.art {
+  position: relative;
+  height: 240px;
+  background: var(--or-art);
+}
+
+/* Academy: the screenshot sits in a frame that runs off the right and bottom
+   edges. The badges overlap its bottom left corner. */
+.shot {
+  position: absolute;
+  inset: 28px 0 0 30%;
+  overflow: hidden;
+  border: 1px solid var(--or-bubble-line);
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px -14px rgba(40, 38, 140, 0.45);
+}
+
+.shot img {
+  display: block;
+  width: max(640px, 100%);
+  max-width: none;
+}
+
+.badges {
+  position: absolute;
+  bottom: 16px;
+  left: 5%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.badges img {
+  display: block;
+  height: 84px;
+  margin-left: -10px;
+  filter: drop-shadow(0 6px 10px rgba(20, 18, 80, 0.35));
+}
+
+/* The two certification badges are larger and tilted apart. */
+.badges img:nth-child(-n + 2) {
+  height: 120px;
+}
+
+.badges img:first-child {
+  margin-left: 0;
+  transform: rotate(-7deg);
+}
+
+.badges img:nth-child(2) {
+  margin-left: -22px;
+  transform: rotate(4deg);
+}
+
+/* Marketplace and Success: icons as white tiles over the bottom left corner
+   of the screenshot. The icons have a white background of their own. */
+.apps {
+  position: absolute;
+  bottom: 20px;
+  left: 5%;
+  display: flex;
+  gap: 10px;
+}
+
+.apps i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--or-bubble-line);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 8px 18px -8px rgba(20, 18, 80, 0.45);
+}
+
+.apps i:nth-child(odd) {
+  transform: translateY(-10px);
+}
+
+.apps img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+/* Support: the screenshot is as wide as its frame, so the page title shows
+   whole. Topic labels sit over the bottom left corner. */
+.shotFit img {
+  width: 100%;
+}
+
+.topics {
+  position: absolute;
+  bottom: 18px;
+  left: 5%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.topics i {
+  padding: 6px 14px;
+  border: 1px solid var(--or-bubble-line);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 8px 18px -8px rgba(20, 18, 80, 0.45);
+  color: #171717;
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.topics i:nth-child(2) {
+  margin-left: 18px;
+}
+
+@keyframes orIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+
+  .feature {
+    transition: none;
+  }
+}
+
+.cardBody {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.cardTitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.cardText {
+  /* Room for two lines, so the card keeps its height as the text changes. */
+  min-height: 3em;
+  margin: 0 0 1.25rem;
+  color: var(--ifm-color-emphasis-700);
+  line-height: 1.5;
+}
+
+/* Filled button, as in the "What's new" card. */
+.button,
+.button:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-900);
+  border-radius: 6px;
+  background: var(--ifm-color-emphasis-900);
+  color: var(--ifm-background-color);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.button:hover {
+  opacity: 0.88;
+}
+
+.button:focus-visible,
+.featureTitle a:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 2px;
+}
+
+@media (max-width: 996px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

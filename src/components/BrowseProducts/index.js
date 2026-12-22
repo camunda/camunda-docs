@@ -48,43 +48,48 @@ export default function BrowseProducts() {
       aria-labelledby="browse-heading"
     >
       <div className="container">
-        <h2 id="browse-heading" className={styles.title}>
-          Browse Camunda 8 docs
-        </h2>
-        <p className={styles.intro}>
-          Find the product, API, or deployment guide you need, or filter by
-          category.
-        </p>
-        <div className={styles.pills} role="group" aria-label="Category">
-          {["All", ...SORTED_CATEGORIES].map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={clsx(styles.pill, category === c && styles.pillActive)}
-              aria-pressed={category === c}
-              title={
-                category === c && c !== "All"
-                  ? `Clear the ${c} filter and show all ${count("All")} products`
-                  : `Show ${count(c)} ${c === "All" ? "" : c + " "}products`
-              }
-              aria-label={`${c}, ${count(c)} products`}
-              // Clicking the selected filter again clears it.
-              onClick={() => setCategory(category === c ? "All" : c)}
-            >
-              {c} <span className={styles.pillCount}>{count(c)}</span>
-            </button>
-          ))}
-        </div>
-
-        {visible.length > 0 ? (
-          <div className={styles.grid}>
-            {visible.map((p) => (
-              <ProductCard key={p.title} product={p} />
+        <div className={styles.panel}>
+          <h2 id="browse-heading" className={styles.title}>
+            Browse Camunda 8 docs
+          </h2>
+          <p className={styles.intro}>
+            Find the product, API, or deployment guide you need, or filter by
+            category.
+          </p>
+          <div className={styles.pills} role="group" aria-label="Category">
+            {["All", ...SORTED_CATEGORIES].map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={clsx(
+                  styles.pill,
+                  category === c && styles.pillActive
+                )}
+                aria-pressed={category === c}
+                title={
+                  category === c && c !== "All"
+                    ? `Clear the ${c} filter and show all ${count("All")} products`
+                    : `Show ${count(c)} ${c === "All" ? "" : c + " "}products`
+                }
+                aria-label={`${c}, ${count(c)} products`}
+                // Clicking the selected filter again clears it.
+                onClick={() => setCategory(category === c ? "All" : c)}
+              >
+                {c} <span className={styles.pillCount}>{count(c)}</span>
+              </button>
             ))}
           </div>
-        ) : (
-          <p className={styles.empty}>No products match these filters.</p>
-        )}
+
+          {visible.length > 0 ? (
+            <div className={styles.grid}>
+              {visible.map((p) => (
+                <ProductCard key={p.title} product={p} />
+              ))}
+            </div>
+          ) : (
+            <p className={styles.empty}>No products match these filters.</p>
+          )}
+        </div>
       </div>
     </section>
   );
