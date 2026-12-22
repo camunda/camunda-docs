@@ -5,7 +5,7 @@
   --as-tile-fg: #ffffff;
   --as-on: #f3f2ff;
   --as-on-line: #aeacf2;
-  padding: 3.5rem 0 4.5rem;
+  padding: 0 0 5rem;
 }
 
 :global([data-theme="dark"]) .section {

@@ -6,7 +6,7 @@
   --or-bubble: #ffffff;
   --or-bubble-line: #c9c8f5;
   --or-on: #f3f2ff;
-  padding: 2.5rem 0 4.5rem;
+  padding: 0 0 5rem;
 }
 
 :global([data-theme="dark"]) .section {

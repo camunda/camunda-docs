@@ -6,6 +6,7 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import heroStyles from "./home-hero.module.css";
 import BrowseProducts from "../components/BrowseProducts";
+import AgenticStart from "../components/AgenticStart";
 import WhatsNewVersion from "../components/WhatsNewVersion";
 import ApiSnippets from "../components/ApiSnippets";
 import OtherResources from "../components/OtherResources";
@@ -479,6 +480,7 @@ function Home() {
           </div>
         </section>
         <BrowseProducts />
+        <AgenticStart />
         <WhatsNewVersion />
         <ApiSnippets />
         <ReleasesAndNotices />

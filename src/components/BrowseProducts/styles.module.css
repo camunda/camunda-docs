@@ -1,6 +1,6 @@
 .section {
   scroll-margin-top: var(--ifm-navbar-height);
-  padding: 0 0 4.5rem;
+  padding: 0 0 5rem;
   --bp-panel: #f4f4f7;
   --bp-line: #c4c4cc;
 }

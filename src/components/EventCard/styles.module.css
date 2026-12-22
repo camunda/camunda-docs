@@ -5,7 +5,7 @@
   --ev-card: linear-gradient(90deg, #f6f5ff 0%, #ecebff 100%);
   --ev-tag: #4b49d1;
   --ev-tag-bg: #e2e0ff;
-  padding: 2rem 0 6rem;
+  padding: 0 0 5rem;
 }
 
 :global([data-theme="dark"]) .section {

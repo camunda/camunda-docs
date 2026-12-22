@@ -1,7 +1,7 @@
 .section {
   --rn-panel: #f4f4f7;
   --rn-line: #c4c4cc;
-  padding: 3.5rem 0 4.5rem;
+  padding: 0 0 5rem;
 }
 
 /* The whole section sits in one card, like the "What's new" card. */
