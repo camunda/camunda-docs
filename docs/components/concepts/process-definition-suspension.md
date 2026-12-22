@@ -36,7 +36,12 @@ You can't [migrate](./process-instance-migration.md) a process instance to a sus
 
 If the latest version is suspended, creating an instance by process ID without a version uses the latest active version instead. If all versions are suspended, the creation request is rejected.
 
-A version in `DRAINING` can't be suspended or resumed. Selecting it by `processDefinitionKey`, or by `processDefinitionId` and `processDefinitionVersion`, returns `409` while the deployment partition still holds one of its instances, then `404` after that partition finishes its part of the deletion. Selecting by `processDefinitionId` alone includes the version with outcome `DRAINING` until then, and omits it afterward. The suspension state doesn't change.
+A version that is being deleted (`DRAINING`) can't be suspended or resumed, and its suspension state doesn't change.
+
+- Selecting it by `processDefinitionKey`, or by `processDefinitionId` and `processDefinitionVersion`, returns `409` while the deployment partition still holds one of its instances, and `404` once the deployment partition has finished its part of the deletion.
+- Selecting by `processDefinitionId` alone lists the version with the outcome `DRAINING` until then, and leaves it out afterward.
+
+A version stays in `DRAINING` until its running instances finish. Suspended instances don't finish, so they block the deletion until you resume them.
 
 ### Timer start events
 
@@ -59,7 +64,7 @@ Until the distributed command is applied on a partition, that partition behaves 
 
 ## Include running instances
 
-With `includeProcessInstances`, Camunda starts a batch operation that suspends or resumes the running instances of the affected versions. The behavior of each instance is the same as for [process instance suspension](./process-instance-suspension.md).
+With `includeProcessInstances`, Camunda starts a batch operation that suspends or resumes the running instances of the affected versions. The behavior of each instance is the same as for [process instance suspension](./process-instance-suspension.md). When you resume, this includes instances that were suspended individually, not only those suspended through the definition.
 
 The batch operation has the following limitations:
 
@@ -87,6 +92,6 @@ For more information, see [authorizations](./access-control/authorizations.md).
 
 Suspending or resuming definitions can fail or affect performance in the following cases:
 
-- **All versions:** Each version outside the process cache takes about 1 ms to process, during which its partition can't process other commands. Processing 1,000 versions takes about 0.6 seconds; 5,000 takes about 4–5 seconds on each partition, one after another. Select a single version where possible. At roughly 5,000 to 10,000 versions, the request can fail with `INVALID_ARGUMENT` because it exceeds the maximum message size. Nothing changes, but the rejected command can block the partition for several seconds.
-- **Start-event handover:** If suspension or resumption hands start events between two large versions that weren't paired during deployment, the request can fail at about 1,290 events of one type, although deployment supports about 1,380. Resuming versions one at a time doesn't avoid this limit.
-- **Many suspended versions:** When the newest versions are suspended, Camunda must skip them one at a time when creating an instance by process ID without specifying a version, executing a call activity, ending an instance of a process with a message start event, or rejecting a creation request when all versions are suspended. This can noticeably slow processing once the suspended versions no longer fit in the process cache (1,000 entries per partition, shared across all definitions). Delete versions you no longer need instead of keeping them suspended.
+- **All versions:** Suspending or resuming a large number of versions in one request can hinder other processing, such as deployments, until the operation completes. At >5,000 versions, the request may be rejected with `INVALID_ARGUMENT` because the resulting records exceed the [maximum message size](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#camundaclusternetwork). Nothing changes in this case.
+- **Start-event handover:** If suspension or resumption hands start events between two large versions that weren't paired during deployment, the request can fail with >1,000 start events of one type, even though deployment of those versions succeeded. Resuming versions one at a time doesn't avoid this limit.
+- **Many suspended versions:** When the newest versions are suspended, Camunda must skip them one at a time when creating an instance by process ID without specifying a version, executing a call activity, ending an instance of a process with a message start event, or rejecting a creation request when all versions are suspended. This can noticeably slow processing once the suspended versions no longer fit in the [process cache](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#camundaprocessing), which is shared across all definitions. Delete versions you no longer need instead of keeping them suspended.
