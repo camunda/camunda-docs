@@ -6,11 +6,38 @@ NEW_DOCS_VERSION="8.10"
 PREVIOUS_DOCS_VERSION="8.9"
 NEW_NEXT_DOCS_VERSION="8.11"
 
-echo "1/4 Creating version $NEW_DOCS_VERSION of main docs..."
+# The APIs that have a sync workflow. Step 2 creates a spec folder of the new version for each one.
+# See howtos/interactive-api-explorers.md.
+SYNCED_APIS=(camunda cluster hubsm hubsaas)
+
+# Stop before anything changes if a spec folder of the new version already exists.
+for api_name in "${SYNCED_APIS[@]}"; do
+  if [ -e "api/$api_name/version-$NEW_DOCS_VERSION" ]; then
+    echo "api/$api_name/version-$NEW_DOCS_VERSION already exists. Check the versions at the top of this script."
+    echo "If they are correct, remove the folder, then run this script again."
+    exit 1
+  fi
+done
+
+echo "1/5 Creating version $NEW_DOCS_VERSION of main docs..."
 npm run docusaurus docs:version $NEW_DOCS_VERSION
 
+echo "2/5 Creating version $NEW_DOCS_VERSION of the API specs..."
+# A sync workflow only updates a released version that has a spec folder, api/<apiName>/version-<version>.
+# Copy the specs of the next version into it.
+for api_name in "${SYNCED_APIS[@]}"; do
+  spec_folder="api/$api_name/version-$NEW_DOCS_VERSION"
+  mkdir "$spec_folder"
+  if [ -d "api/$api_name/v2" ]; then
+    cp -R "api/$api_name/v2/." "$spec_folder/"
+  else
+    # The cluster management API keeps the specs of the next version at the top of its folder.
+    cp "api/$api_name"/*.yaml "$spec_folder/"
+  fi
+done
+
 # commit the big stuff first, so that we can split into two PRs -- a big one, and a reviewable one.
-git add versioned_docs versioned_sidebars
+git add versioned_docs versioned_sidebars api/*/"version-$NEW_DOCS_VERSION"
 git commit -m "release: the big commit"
 
 # now start committing the small stuff
@@ -23,20 +50,20 @@ fi
 git add versions.json
 git commit -m "release: new version number for versions.json"
 
-echo "2/4 Correcting versions.js..."
+echo "3/5 Correcting versions.js..."
 sed -i '' "s/${PREVIOUS_DOCS_VERSION}/${NEW_DOCS_VERSION}/" ./src/versions.js
 
 git add ./src/versions.js
 git commit -m "release: new version number for src/versions.js"
 
-echo "3/4 Correcting current-version redirects..."
+echo "4/5 Correcting current-version redirects..."
 sed -i '' "s/docs\/${NEW_DOCS_VERSION}\/(\.\*)/docs\/${NEW_NEXT_DOCS_VERSION}\/(\.\*)/" ./static/.htaccess
 sed -i '' "s/docs\/${PREVIOUS_DOCS_VERSION}\/(\.\*)/docs\/${NEW_DOCS_VERSION}\/(\.\*)/" ./static/.htaccess
 
 git add ./static/.htaccess
 git commit -m "release: new version numbers for content redirects"
 
-echo "4/4 Correcting check-versions workflow configuration..."
+echo "5/5 Correcting check-versions workflow configuration..."
 sed -i '' "s/${NEW_DOCS_VERSION}/${NEW_NEXT_DOCS_VERSION}/" ./.github/workflows/check-versions/version-config.json
 sed -i '' "s/${PREVIOUS_DOCS_VERSION}/${NEW_DOCS_VERSION}/" ./.github/workflows/check-versions/version-config.json
 
