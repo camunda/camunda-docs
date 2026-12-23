@@ -59,7 +59,7 @@ December 23, 2026
 
 The embedded Apache Tomcat server of Identity is vulnerable to three denial-of-service flaws in its HTTP/2 implementation:
 
-- [CVE-2026-137918](https://www.cve.org/CVERecord?id=CVE-2026-137918): A client opens HTTP/2 streams and resets them while a worker thread waits. Tomcat does not release these streams. Memory use grows until the Java virtual machine runs out of memory.
+- [CVE-2026-137918](https://www.cve.org/CVERecord?id=CVE-2026-137918): A client opens HTTP/2 streams and resets them while a worker thread waits. Tomcat doesn't release these streams. Memory use grows until the Java virtual machine runs out of memory.
 - [CVE-2026-116830](https://www.cve.org/CVERecord?id=CVE-2026-116830): A client sends an HTTP/2 frame with a payload larger than the read buffer. Tomcat then reads in an endless loop and blocks the connection thread.
 - [CVE-2026-135103](https://www.cve.org/CVERecord?id=CVE-2026-135103): A client sends an h2c upgrade request and then no connection preface. Tomcat keeps the connection open with no timeout. Many such connections use up the connection limit.
 
@@ -97,7 +97,7 @@ Camunda has provided the following releases which contain the fix:
 
 **Interim mitigation**: Use this measure only if you can't update right away, and only until you update.
 
-- Set the environment variable `SERVER_HTTP2_ENABLED=false` on the Identity container, and restart the container. Identity then accepts only HTTP/1.1. In the Helm chart, add the variable to `identity.env`.
+- Set the environment variable `SERVER_HTTP2_ENABLED=false` on the Identity container. Then restart the container. Identity then accepts only HTTP/1.1. In the Helm chart, add the variable to `identity.env`.
 
 ## Notice 110
 
