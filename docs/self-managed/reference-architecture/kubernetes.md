@@ -110,13 +110,14 @@ By default, node affinity rules prevent all Orchestration Cluster pods from bein
 
 To further improve fault tolerance, distribute the Orchestration Cluster and other components across **multiple availability zones**. The default anti-affinity rules ensure Orchestration Cluster pods run on distinct nodes, but do not ensure those nodes are in different zones — use the `orchestration.topologySpreadConstraints` Helm value to spread them across zones. For configuration details and caveats, see [topology spread constraints](/self-managed/deployment/helm/install/production/index.md#topology-spread-constraints).
 
-#### Camunda Hub replica limits {#management-plane-replica-limits}
+#### Camunda Hub and Management Identity replica limits {#management-plane-replica-limits}
 
 The Camunda Helm chart deploys these components with the following replica counts:
 
 | Component              | Replicas    | Helm value                    |
 | :--------------------- | :---------- | :---------------------------- |
 | Camunda Hub REST API   | One or more | `camundaHub.restapi.replicas` |
+| Management Identity    | One or more | `identity.replicas`           |
 | Camunda Hub WebSockets | One         | Not configurable              |
 
 Hub WebSockets doesn't support horizontal scaling. While its pod is unavailable, Camunda Hub keeps working, but live collaboration, Copilot responses, and intelligent document processing (IDP) results are unavailable until Kubernetes restarts the pod. A rollout that replaces the pod also causes a short interruption.
