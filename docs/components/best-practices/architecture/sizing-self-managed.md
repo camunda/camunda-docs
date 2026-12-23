@@ -331,7 +331,7 @@ The state of a partition grows with the number of its active process instances a
 payload. Use the following formula to estimate the snapshot size of a partition:
 
 ```
-singleSnapshotSize = payloadSize * activeProcessInstancesPerPartition
+singleSnapshotSize = average(payloadSize) * activeProcessInstancesPerPartition
 ```
 
 Each broker stores the snapshots and the log segments of every partition it hosts, as leader or
@@ -342,13 +342,13 @@ A large number of active process instances has the following consequences:
 - **Recovery time:** A broker that starts with an empty disk, for example after the loss of its
   volume, gets the state of each partition from the leader through snapshot replication. The time
   until the broker is ready scales about linearly with the snapshot size.
-- **Disk growth during a backlog:** Each processed command writes several events to the log. When many
-  active process instances continue at the same time, for example when job workers restart after an
-  outage, the brokers write records faster than the exporters can export them. The brokers delete a
-  log segment only after the exporters export its records, so the log grows until the exporters
-  catch up.
-- **CPU usage during a backlog:** The brokers can be CPU throttled while they process the backlog, which
-  increases the latency of API requests.
+- **Disk growth during a backlog:** Each processed command writes several events to the log. When
+  job workers restart after an outage, they work through the jobs of the waiting process instances
+  at their maximum rate, and the brokers can write records faster than the exporters can export
+  them. The brokers delete a log segment only after the exporters export its records, so the log
+  grows until the exporters catch up.
+- **CPU usage during a backlog:** The brokers can be CPU throttled while the job workers work
+  through this backlog, which increases the latency of API requests.
 - **Query latency:** Queries to secondary storage that match many active process instances get
   slower as their number grows.
 
@@ -360,7 +360,6 @@ three brokers, three partitions, a replication factor of three, and a payload of
   about 600 MB.
 - After the loss of its disk, a broker was ready after about two minutes with snapshots of 250 MB,
   and after more than four minutes with snapshots twice as large.
-- The brokers wrote four to six times more records to the log than they processed.
 - The latency of a search for active process instances grew from under 50 ms to over 200 ms.
 
 These results use a small payload. If your payload is larger, [run your own
