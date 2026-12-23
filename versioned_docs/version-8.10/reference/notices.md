@@ -67,7 +67,7 @@ The vulnerabilities are in Apache Tomcat, not in Camunda code.
 
 Identity enables HTTP/2 by default (`server.http2.enabled: true`). Spring Boot then also accepts cleartext HTTP/2 (h2c) on the plain HTTP port. An attacker who can reach the Identity port can make Identity unavailable. The attacker needs no Camunda account, and the installation doesn't need to be misconfigured.
 
-A reverse proxy or Ingress that forwards only HTTP/1.1 and doesn't forward the h2c upgrade blocks the attack from outside the cluster. Clients inside the cluster can still reach the Identity port directly.
+A reverse proxy or Ingress that forwards only HTTP/1.1 and doesn't forward the h2c upgrade blocks the attack, but only for connections through it. Clients that reach the Identity port directly can still attack Identity. Examples are other workloads in the cluster, or external clients when the Identity service is of type `LoadBalancer` or `NodePort`.
 
 Camunda isn't aware of any exploitation of these vulnerabilities.
 
@@ -94,6 +94,8 @@ Camunda has provided the following releases which contain the fix:
 | CVE-2026-135103 | 8.6.38, 8.7.33, 8.8.26, 8.9.18, 8.10.8 |
 
 **Recommendation**: Update to the latest available patch version of your minor version.
+
+For 8.6, no Helm chart release contains the fix. If you deploy 8.6 with the Helm chart, set `identity.image.tag` to `8.6.38` or a later 8.6 patch, and upgrade the Helm release.
 
 **Interim mitigation**: Use this measure only if you can't update right away, and only until you update.
 
