@@ -83,7 +83,7 @@ The Orchestration Cluster exposes two services:
 
 ![Web Modeler and Console](./img/k8s-cluster-view-managing.jpg)
 
-Web Modeler, Console, and Management Identity are stateless and deployed as **Deployments**, with data stored in an external SQL database. This makes them easy to scale as needed.
+Web Modeler, Console, and Management Identity are stateless and deployed as **Deployments**, with data stored in an external SQL database. This makes them easy to scale as needed. Web Modeler WebSockets is the exception and [supports only a single replica](#management-plane-replica-limits).
 
 Each namespace uses its own Ingress, as Ingress resources are namespace-scoped (not cluster-wide). This requires separate subdomains for each Ingress. For more details, see the [production deployment guide](/self-managed/deployment/helm/install/production/index.md).
 
@@ -109,6 +109,19 @@ Depending on your specific use case, you may need to scale **horizontally** (mor
 By default, node affinity rules prevent all Orchestration Cluster pods from being scheduled on the same node. This requires at least three nodes for proper operation. For details, see the [Kubernetes node affinity documentation](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/).
 
 To further improve fault tolerance, distribute the Orchestration Cluster and other components across **multiple availability zones**. The default anti-affinity rules ensure Orchestration Cluster pods run on distinct nodes, but do not ensure those nodes are in different zones — use the `orchestration.topologySpreadConstraints` Helm value to spread them across zones. For configuration details and caveats, see [topology spread constraints](/self-managed/deployment/helm/install/production/index.md#topology-spread-constraints).
+
+#### Web Modeler and Console replica limits {#management-plane-replica-limits}
+
+The Camunda Helm chart deploys these components with the following replica counts:
+
+| Component              | Replicas    | Helm value                    |
+| :--------------------- | :---------- | :---------------------------- |
+| Web Modeler REST API   | One or more | `webModeler.restapi.replicas` |
+| Web Modeler web app    | One or more | `webModeler.webapp.replicas`  |
+| Console                | One or more | `console.replicas`            |
+| Web Modeler WebSockets | One         | Not configurable              |
+
+Web Modeler WebSockets doesn't support horizontal scaling. While its pod is unavailable, Web Modeler keeps working, but live collaboration, Copilot responses, and intelligent document processing (IDP) results are unavailable until Kubernetes restarts the pod. A rollout that replaces the pod also causes a short interruption.
 
 ### Components
 
