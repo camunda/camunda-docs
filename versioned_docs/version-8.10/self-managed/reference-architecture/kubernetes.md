@@ -122,7 +122,9 @@ The Camunda Helm chart deploys these components with the following replica count
 
 Hub WebSockets doesn't support horizontal scaling. While its pod is unavailable, Camunda Hub keeps working, but live collaboration, Copilot responses, and intelligent document processing (IDP) results are unavailable until Kubernetes restarts the pod. A rollout that replaces the pod also causes a short interruption.
 
-If you set `identity.persistence.existingClaim`, all Management Identity replicas mount that claim. With a `ReadWriteOnce` claim, pods on other nodes cannot start. To give each pod its own volume, leave `identity.persistence.existingClaim` empty.
+If `identity.persistence.enabled` is `true` and you set `identity.persistence.existingClaim`, all Management Identity replicas mount that claim. With a `ReadWriteOnce` claim, pods on other nodes cannot start. To give each pod its own volume, leave `identity.persistence.existingClaim` empty.
+
+If you also set `identity.persistence.selector`, dynamic provisioning is disabled. Provide one matching pre-provisioned volume per replica, plus 25% of the replica count (rounded up) for the pods that a rollout adds.
 
 ### Components
 
