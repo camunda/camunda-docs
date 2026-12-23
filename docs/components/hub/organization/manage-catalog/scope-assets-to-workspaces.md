@@ -86,7 +86,7 @@ The catalog validates the workspace keys of every asset before it applies a subm
 Like the other [ingestion rules](./getting-started.md#version-your-element-templates), the submission is validated and applied as a single transaction.
 
 :::note Self-Managed
-Upgrade Camunda Hub before you add `workspaces` to your READMEs. A Camunda Hub version without workspace scoping rejects the unknown frontmatter field, and the sync fails with a `400 Bad Request`.
+Upgrade Camunda Hub to Camunda 8.11 or later before you add `workspaces` to your READMEs. Earlier Camunda Hub versions don't support workspace scoping. They reject the unknown frontmatter field, and the sync fails with a `400 Bad Request`.
 :::
 
 ## Where scoped assets appear
