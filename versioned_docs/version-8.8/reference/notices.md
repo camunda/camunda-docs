@@ -96,7 +96,7 @@ Camunda has provided the following releases which contain the fix:
 
 **Recommendation**: Update to the latest available patch version of your minor version.
 
-For 8.6, no Helm chart release contains the fix. If you deploy 8.6 with the Helm chart, set `identity.image.tag` to `8.6.38` or a later 8.6 patch, and upgrade the Helm release.
+For 8.6, no Helm chart release contains the fix. If you deploy 8.6 with the Helm chart, set `identity.image.tag` to `8.6.38` or a later 8.6 patch, and upgrade the Helm release. If you pin the image by digest with `identity.image.digest` or `global.image.digest`, the digest takes precedence over the tag. In that case, set `identity.image.digest` to the digest of the fixed image.
 
 **Interim mitigation**: Use this measure only if you can't update right away, and only until you update.
 
