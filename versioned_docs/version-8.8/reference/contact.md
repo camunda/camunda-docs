@@ -31,7 +31,7 @@ Get support for Camunda or send us your feedback via the following channels.
 <tr>
 <td><img src={SupportImg} title="Camunda support icon" alt="Camunda support icon" className="img-100 img-transparent"/></td>
 <td>[Support](https://camunda.com/services/enterprise-support-guide/)</td>
-<td><p><ul><li>Request support via the [Enterprise support process](https://camunda.com/services/enterprise-support-guide/).</li><li><p>Find support options in the [Help Center](/components/saas/help-center.md) or [Camunda community forum](https://forum.camunda.io/).</p></li></ul></p></td>
+<td><p><ul><li>Request support via the [Enterprise support process](https://camunda.com/services/enterprise-support-guide/).</li><li><p>Find support options in the [Help Center](/components/saas/get-help-and-share-feedback.md) or [Camunda community forum](https://forum.camunda.io/).</p></li></ul></p></td>
 </tr>
 <tr>
 <td><img src={BugImg} title="Camunda bug icon" alt="Camunda bug icon" className="img-100 img-transparent"/></td>
