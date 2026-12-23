@@ -7,6 +7,12 @@ keywords: [catalog, element templates, hub, workspaces, scope, governance]
 
 Make a catalog asset available only to the workspaces that need it. For example, keep finance connectors and templates in the finance team's workspaces instead of offering them to every workspace in your organization.
 
+## Prerequisites
+
+- Write access to your catalog repository, with a CI/CD pipeline that [syncs the catalog](./getting-started.md).
+- The workspace keys of the workspaces you want to scope assets to. See [Find a workspace key](#find-a-workspace-key).
+- To see every asset and its full scope in Camunda Hub, an **Org Admin** or **Org Owner** role.
+
 ## How workspace scoping works
 
 You set the scope of each asset in its `README.md` frontmatter, in the same place as its `category` and `tags`. The scope is applied when your CI/CD pipeline [syncs the catalog](./getting-started.md#connect-the-repository-to-hub):
@@ -17,7 +23,7 @@ You set the scope of each asset in its `README.md` frontmatter, in the same plac
 
 One asset can be available to several workspaces. You don't need to copy an asset or run a separate sync for each workspace. List all the workspaces in the same README.
 
-Scope is part of the asset's source in your repository. You can't change it in Camunda Hub. To change it, edit the README and run the sync again.
+Scope lives in your catalog repository. You can't change it in Camunda Hub. To change it, edit the README and run the sync again.
 
 ## Find a workspace key
 
@@ -25,7 +31,7 @@ Workspaces are referenced by their **workspace key**, never by name. Workspace n
 
 To find the key of a workspace, use one of these options:
 
-- Open the workspace in Camunda Hub. The key is the UUID in the URL, for example `https://hub.camunda.io/workspaces/0108f0ef-5c76-4a75-a602-45a9f04554fd/projects`.
+- Open the workspace in Camunda Hub. The key is the UUID that follows `/workspaces/` in the URL in your browser, for example `.../workspaces/0108f0ef-5c76-4a75-a602-45a9f04554fd/projects`.
 - Call the **Search workspaces** endpoint of the Camunda Hub API for [SaaS](/apis-tools/hub-api-saas/specifications/search-workspaces.api.mdx) or [Self-Managed](/apis-tools/hub-api-sm/specifications/search-workspaces.api.mdx). Each workspace in the response has a `workspaceKey`.
 
 ## Scope an asset to workspaces
@@ -63,6 +69,8 @@ Every sync replaces the scope of each submitted asset with the scope declared in
 - To **add or remove a workspace**, edit the `workspaces` list, and run the sync.
 - To **make an asset available to all workspaces again**, remove the `workspaces` field, and run the sync.
 
+If you [publish from multiple repositories](./sync-multiple-repositories.md), the scope follows the asset's README in the repository that syncs it last. When a repository adopts an asset from another source, the scope in the adopting repository's README replaces the previous scope.
+
 :::caution
 Removing the `workspaces` field doesn't keep the previous scope. It makes the asset available to every workspace in your organization. To stop offering an asset to every workspace, use an empty list (`workspaces: []`) or [unpublish the asset](./manage-asset-lifecycle.md#unpublish-an-asset).
 :::
@@ -85,12 +93,13 @@ Upgrade Camunda Hub before you add `workspaces` to your READMEs. A Camunda Hub v
 
 Scoping controls which workspaces can discover and apply an asset. It doesn't change where an asset is already used.
 
-| Where                                                                                                                                                                                              | What changes                                                                                                                                                                                       |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Catalog browsing and search in a workspace, and the modeler's [compact menu](/components/hub/workspace/modeler/element-templates/use-catalog-assets.md#find-reusable-assets-in-the-modeling-menus) | Only assets available to the current workspace are listed. Assets scoped to other workspaces don't appear at all. They aren't shown as disabled.                                                   |
-| Asset details page                                                                                                                                                                                 | The **Workspaces** card shows where the asset is available. See [Check where an asset is available](#check-where-an-asset-is-available).                                                           |
-| [**Asset usage**](./track-asset-usage.md) tab                                                                                                                                                      | No change. The **Workspaces** and **Projects** columns still count where the asset is _used_, not where it's available. Organization administrators and owners still see every asset in the table. |
-| Existing diagrams                                                                                                                                                                                  | No change to the diagram. Elements that already use the template keep their reference, even after you remove their workspace from the scope.                                                       |
+| Where                                                                                                                                                                                      | What changes                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Organization catalog** (**Catalog > Organization catalog > Browse assets**)                                                                                                              | Members see assets available to all workspaces, plus assets scoped to any workspace they're a member of. **Org Admins** and **Org Owners** see every published asset, except assets scoped to an empty list. Assets a user can't see don't appear at all. They aren't shown as disabled. |
+| The modeler's [compact menu](/components/hub/workspace/modeler/element-templates/use-catalog-assets.md#find-reusable-assets-in-the-modeling-menus), **Browse all**, and **Change element** | Only assets available to the workspace that contains the diagram are offered.                                                                                                                                                                                                            |
+| Asset details page                                                                                                                                                                         | The **Workspaces** card shows where the asset is available. See [Check where an asset is available](#check-where-an-asset-is-available). Members can only open the details page of an asset that's available to one of their workspaces.                                                 |
+| [**Asset usage**](./track-asset-usage.md) tab                                                                                                                                              | No change. The **Workspaces** and **Projects** columns still count where the asset is _used_, not where it's available. Org Admins and Org Owners still see every asset in the table, including assets scoped to an empty list.                                                          |
+| Existing diagrams                                                                                                                                                                          | No change. Elements that already use the template keep working, even after you remove their workspace from the scope.                                                                                                                                                                    |
 
 ### Check where an asset is available
 
@@ -100,7 +109,7 @@ Open an asset in the catalog to see its details page. The **Workspaces** card sh
 - **_N_ workspaces can use this asset**: The asset is scoped to a list of workspaces. Each entry links to its workspace. When the list has more than five workspaces, you can search it by workspace name.
 - **No workspaces defined yet**: The asset is scoped to an empty list, so no workspace can use it. Only organization administrators and owners see this message.
 
-The card is read-only. The list includes only the workspaces you have access to.
+The card is read-only, and the workspaces are sorted by name. The list includes only the workspaces you have access to. Workspaces in **Recently deleted** aren't listed, even though their keys stay in the asset's scope, so the card can show fewer workspaces than the README lists.
 
 The catalog asset read and search responses of the Camunda Hub API also return the scope: `workspaceScope` is `ALL` or `SELECTED`, and `workspaces` lists the assigned workspace keys. When `workspaceScope` is `ALL`, `workspaces` is empty.
 
