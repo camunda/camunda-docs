@@ -69,7 +69,7 @@ The following visuals provide a simplified view of the deployed namespaces using
 
 ![Camunda Hub and Management Identity](./img/management-cluster.jpg)
 
-Camunda Hub and Management Identity form the management plane, which serves all Orchestration Clusters in the deployment. Both are stateless and deployed as **Deployments**, with data stored in an external SQL database. This makes it easy to scale each horizontally by running multiple replica pods behind a load balancer, improving availability and request throughput.
+Camunda Hub and Management Identity form the management plane, which serves all Orchestration Clusters in the deployment. Both are stateless and deployed as **Deployments**, with data stored in an external SQL database. This makes it easy to scale each horizontally by running multiple replica pods behind a load balancer, improving availability and request throughput. Camunda Hub WebSockets is the exception and [supports only a single replica](#management-plane-replica-limits).
 
 Each namespace uses its own Ingress, as Ingress resources are namespace-scoped (not cluster-wide). This requires separate subdomains for each Ingress. For more details, see the [production deployment guide](/self-managed/deployment/helm/install/production/index.md).
 
@@ -109,6 +109,17 @@ Depending on your specific use case, you may need to scale **horizontally** (mor
 By default, node affinity rules prevent all Orchestration Cluster pods from being scheduled on the same node. This requires at least three nodes for proper operation. For details, see the [Kubernetes node affinity documentation](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/).
 
 To further improve fault tolerance, distribute the Orchestration Cluster and other components across **multiple availability zones**. The default anti-affinity rules ensure Orchestration Cluster pods run on distinct nodes, but do not ensure those nodes are in different zones — use the `orchestration.topologySpreadConstraints` Helm value to spread them across zones. For configuration details and caveats, see [topology spread constraints](/self-managed/deployment/helm/install/production/index.md#topology-spread-constraints).
+
+#### Camunda Hub replica limits {#management-plane-replica-limits}
+
+The Camunda Helm chart deploys these components with the following replica counts:
+
+| Component              | Replicas    | Helm value                    |
+| :--------------------- | :---------- | :---------------------------- |
+| Camunda Hub REST API   | One or more | `camundaHub.restapi.replicas` |
+| Camunda Hub WebSockets | One         | Not configurable              |
+
+Hub WebSockets doesn't support horizontal scaling. While its pod is unavailable, Camunda Hub keeps working, but live collaboration, Copilot responses, and intelligent document processing (IDP) results are unavailable until Kubernetes restarts the pod. A rollout that replaces the pod also causes a short interruption.
 
 ### Components
 

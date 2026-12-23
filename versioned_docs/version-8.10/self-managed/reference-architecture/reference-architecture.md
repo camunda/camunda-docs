@@ -190,7 +190,7 @@ For supported versions and configuration details, see:
 
 ### High availability (HA)
 
-High availability (HA) ensures that a system remains operational even when components fail. All components can run in HA mode, but Optimize requires special consideration: the importer/archiver must run on only one replica at a time. See the [Optimize configuration](/self-managed/components/optimize/configuration/system-configuration-platform-8.md#general-settings) for details.
+High availability (HA) ensures that a system remains operational even when components fail. Most components can run in HA mode. Camunda Hub WebSockets [supports only a single replica](./kubernetes.md#management-plane-replica-limits). Optimize also requires special consideration: the importer/archiver must run on only one replica at a time. See the [Optimize configuration](/self-managed/components/optimize/configuration/system-configuration-platform-8.md#general-settings) for details.
 
 Consider regional and zonal placement of workloads. Use at least three zones in a region to maintain availability if a zone fails. On Kubernetes, see [high availability](/self-managed/reference-architecture/kubernetes.md#high-availability-ha) for how to enforce that placement.
 
