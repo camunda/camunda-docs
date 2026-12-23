@@ -71,7 +71,7 @@ You are using one of these Identity versions, with HTTP/2 enabled (the default):
 
 Each bound applies only to its own minor version. For example, Identity 8.7.33 isn't affected, although it is lower than 8.8.25.
 
-Check the version of the Identity image that runs, not only the chart version. For example, run `kubectl get pod <identity-pod-name> -o jsonpath='{.spec.containers[*].image}'`.
+Check the version of the Identity image that runs, not only the chart version. For example, run `kubectl get pod <identity-pod-name> -o jsonpath='{.spec.containers[*].image}'`. If the output shows a digest instead of a tag, find the tag of that digest in your image registry.
 
 The installation isn't affected if you set `SERVER_HTTP2_ENABLED=false` (or `server.http2.enabled: false`) for Identity.
 
