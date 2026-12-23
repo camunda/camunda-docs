@@ -1,0 +1,123 @@
+name: validate-unsupported-links
+
+# The build-docs workflow doesn't check the links that redirect to unsupported.docs.camunda.io, because they depend on
+# that site's availability. This workflow checks them on a schedule instead, so it never blocks a pull request.
+# (issue #10127)
+#
+# The workflow checks four lists of links:
+# 1. The links in the link files that redirect to the unsupported site (hacks/findUnsupportedLinks.sh).
+# 2. The pages on the unsupported site that a redirect in .htaccess points to directly
+#    (hacks/listUnsupportedRedirectPages.sh).
+# 3. The start page of each docs version that .htaccess redirects as a whole folder
+#    (hacks/listUnsupportedVersionStartPages.sh).
+# 4. The local redirect targets in .htaccess that redirect further to the unsupported site
+#    (hacks/listLocalRedirectTargets.sh and hacks/findUnsupportedLinks.sh).
+# Lists 2 to 4 exist because the link files don't use every redirect that leads to the unsupported site.
+# A local web server applies the redirects for lists 1 and 4, because a link can reach the unsupported site after more
+# than one redirect. A search of .htaccess doesn't find those links.
+#
+# A pull request that changes this workflow or its scripts runs the local steps only. It builds the four lists, but it
+# skips the step that contacts the unsupported site. Scheduled and manual runs do the full check.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/validate-unsupported-links.yaml"
+      - ".github/actions/muffet/**"
+      - "hacks/findUnsupportedLinks.sh"
+      - "hacks/listLocalRedirectTargets.sh"
+      - "hacks/listUnsupportedRedirectPages.sh"
+      - "hacks/listUnsupportedVersionStartPages.sh"
+  schedule:
+    # Every Monday at 04:00 UTC.
+    - cron: "0 4 * * 1"
+
+jobs:
+  validate-unsupported-links:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # Use the IPv4 address instead of localhost. Muffet also tries the IPv6 address of localhost, which can refuse
+      # the connection.
+      domain_to_test: http://127.0.0.1:8888
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The redirects don't need a docs build, because the web server applies them before it looks for a page.
+      - name: Prepare redirects without the https redirect
+        run: |
+          mkdir "${RUNNER_TEMP}/redirects"
+          sed '/SERVER_PORT/d;/SERVER_NAME/d' static/.htaccess > "${RUNNER_TEMP}/redirects/.htaccess"
+      - name: Run a web server for the redirects
+        run: |
+          docker run -d --name webserver -v "${RUNNER_TEMP}/redirects":/app -p 8888:8080 bitnamilegacy/apache:2.4.54
+          curl --silent --show-error --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors "${domain_to_test}"
+      - name: Download sitemap from production
+        run: curl -sL https://docs.camunda.io/sitemap.xml | grep -oP '<loc>\K.*?(?=</loc>)' > sitemap.prod.txt
+      # List 1
+      - name: Find links that redirect to the unsupported site
+        run: |
+          hacks/findUnsupportedLinks.sh "${domain_to_test}" \
+            sitemap.prod.txt product-links.txt connectors-element-template-links.txt \
+            > "${RUNNER_TEMP}/unsupported-links.txt"
+          echo "Checking $(wc -l < "${RUNNER_TEMP}/unsupported-links.txt") link(s) that redirect to the unsupported site:"
+          cat "${RUNNER_TEMP}/unsupported-links.txt"
+      # List 2
+      - name: List the pages on the unsupported site that redirects point to
+        run: |
+          hacks/listUnsupportedRedirectPages.sh static/.htaccess > "${RUNNER_TEMP}/unsupported-redirect-pages.txt"
+          echo "Checking $(wc -l < "${RUNNER_TEMP}/unsupported-redirect-pages.txt") page(s) that redirects point to:"
+          cat "${RUNNER_TEMP}/unsupported-redirect-pages.txt"
+      # List 3
+      - name: List the start pages of the docs versions on the unsupported site
+        run: |
+          hacks/listUnsupportedVersionStartPages.sh static/.htaccess \
+            > "${RUNNER_TEMP}/unsupported-version-start-pages.txt"
+          echo "Checking $(wc -l < "${RUNNER_TEMP}/unsupported-version-start-pages.txt") start page(s):"
+          cat "${RUNNER_TEMP}/unsupported-version-start-pages.txt"
+      # List 4
+      - name: Find local redirect targets that redirect to the unsupported site
+        run: |
+          hacks/listLocalRedirectTargets.sh static/.htaccess > "${RUNNER_TEMP}/local-redirect-targets.txt"
+          hacks/findUnsupportedLinks.sh "${domain_to_test}" "${RUNNER_TEMP}/local-redirect-targets.txt" \
+            > "${RUNNER_TEMP}/unsupported-redirect-targets.txt"
+          echo "Checking $(wc -l < "${RUNNER_TEMP}/unsupported-redirect-targets.txt") local redirect target(s):"
+          cat "${RUNNER_TEMP}/unsupported-redirect-targets.txt"
+      - name: Prepare link collection
+        # Turn the lists of URLs into an HTML file with anchor tags, because Muffet only works against web pages.
+        # The web server for the redirects also serves this file.
+        run: |
+          {
+            # Lists 1 and 4 hold links to the docs site. Point them at the local web server, which applies the
+            # redirects.
+            sed "s!https://docs\.camunda\.io\(.*\)!<a href=\"${domain_to_test}\1\">link</a>!g" \
+              "${RUNNER_TEMP}/unsupported-links.txt" "${RUNNER_TEMP}/unsupported-redirect-targets.txt"
+            # Lists 2 and 3 hold links to the unsupported site.
+            sed 's!.*!<a href="&">link</a>!' \
+              "${RUNNER_TEMP}/unsupported-redirect-pages.txt" "${RUNNER_TEMP}/unsupported-version-start-pages.txt"
+          } > "${RUNNER_TEMP}/redirects/unsupported-links.html"
+      - name: Validate unsupported links
+        # This is the only step that contacts the unsupported site. A pull request skips it, so that no pull request
+        # depends on that site's availability.
+        if: github.event_name != 'pull_request'
+        uses: ./.github/actions/muffet
+        with:
+          url_to_validate: ${{ env.domain_to_test }}/unsupported-links.html
+
+  notify-failure:
+    needs:
+      - validate-unsupported-links
+    # A pull request already shows the failure, so only notify for scheduled and manual runs.
+    if: github.event_name != 'pull_request' && (failure() || (success() && fromJSON(github.run_attempt) > 1))
+    permissions:
+      id-token: write # OIDC for the Vault JWT login
+    uses: ./.github/workflows/notify-failure.yml
+    with:
+      # If any dependent job fails, set the dependency_status to 'failure',
+      # otherwise set it to 'success'.
+      dependency_status: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
+    secrets:
+      VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+      VAULT_JWT_PATH: ${{ secrets.VAULT_JWT_PATH }}
+      VAULT_JWT_ROLE: ${{ secrets.VAULT_JWT_ROLE }}
+      VAULT_JWT_AUDIENCE: ${{ secrets.VAULT_JWT_AUDIENCE }}
