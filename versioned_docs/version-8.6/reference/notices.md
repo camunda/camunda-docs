@@ -47,7 +47,7 @@ December 23, 2026
 
 The embedded Apache Tomcat server of Identity is vulnerable to three denial-of-service flaws in its HTTP/2 implementation:
 
-- [CVE-2026-137918](https://www.cve.org/CVERecord?id=CVE-2026-137918): A client opens HTTP/2 streams and resets them while a worker thread waits. Tomcat doesn't release these streams. Memory use grows until the Java virtual machine runs out of memory.
+- [CVE-2026-137918](https://www.cve.org/CVERecord?id=CVE-2026-137918): A client opens HTTP/2 streams and resets them while they wait in the queue for a worker thread. Tomcat doesn't remove these streams from the queue. Memory use grows until the Java virtual machine runs out of memory.
 - [CVE-2026-116830](https://www.cve.org/CVERecord?id=CVE-2026-116830): A client sends an HTTP/2 frame with a payload larger than the read buffer. Tomcat then reads in an endless loop and blocks the connection thread.
 - [CVE-2026-135103](https://www.cve.org/CVERecord?id=CVE-2026-135103): A client sends an h2c upgrade request and then no connection preface. Tomcat keeps the connection open with no timeout. Many such connections use up the connection limit.
 
@@ -69,6 +69,8 @@ You are using one of these Identity versions, with HTTP/2 enabled (the default):
 | CVE-2026-116830 | ≤ 8.6.37, ≤ 8.7.30, ≤ 8.8.22, ≤ 8.9.14, ≤ 8.10.4 |
 | CVE-2026-135103 | ≤ 8.6.37, ≤ 8.7.32, ≤ 8.8.25, ≤ 8.9.17, ≤ 8.10.7 |
 
+Each bound applies only to its own minor version. For example, Identity 8.7.33 isn't affected, although it is lower than 8.8.25.
+
 The installation isn't affected if you set `SERVER_HTTP2_ENABLED=false` (or `server.http2.enabled: false`) for Identity.
 
 ### Solution
@@ -87,7 +89,8 @@ For 8.6, no Helm chart release contains the fix. If you deploy 8.6 with the Helm
 
 **Interim mitigation**: Use this measure only if you can't update right away, and only until you update.
 
-- Set the environment variable `SERVER_HTTP2_ENABLED=false` on the Identity container. Then restart the container. Identity then accepts only HTTP/1.1. In the Helm chart, add the variable to `identity.env`.
+- Set the environment variable `SERVER_HTTP2_ENABLED=false` on the Identity container. Then restart the container. Identity then accepts only HTTP/1.1.
+- In the Helm chart, add the variable to `identity.env`. Keep the entries that you already set there, because a new list replaces the existing list. Then run `helm upgrade` with the changed values.
 
 ## Notice 110
 
