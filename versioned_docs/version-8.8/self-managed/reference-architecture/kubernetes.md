@@ -124,7 +124,7 @@ The Camunda Helm chart deploys these components with the following replica count
 
 Web Modeler WebSockets doesn't support horizontal scaling. While its pod is unavailable, Web Modeler keeps working, but live collaboration, Copilot responses, and intelligent document processing (IDP) results are unavailable until Kubernetes restarts the pod. A rollout that replaces the pod also causes a short interruption.
 
-If `identity.persistence.enabled` is `true`, all Management Identity replicas mount the same PersistentVolumeClaim. To run more than one replica, set `identity.persistence.accessModes` to `["ReadWriteMany"]`.
+If `identity.persistence.enabled` is `true`, all Management Identity replicas mount the same PersistentVolumeClaim. Pods on other nodes cannot mount it. To run more than one replica, keep `identity.persistence.enabled` set to `false`. Each pod then gets its own `/tmp` volume.
 
 ### Components
 
