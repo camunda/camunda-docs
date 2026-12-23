@@ -1,17 +1,17 @@
 {
   "desktopModeler": {
-    "version": "5.54.0",
-    "date": "Nov 25, 2026",
+    "version": "5.55.0",
+    "date": "Dec 22, 2026",
     "links": {
       "mac": {
         "stable": [
           {
             "label": "Apple Silicon (.dmg)",
-            "url": "https://downloads.camunda.cloud/release/camunda-modeler/5.54.0/camunda-modeler-5.54.0-mac-arm64.dmg"
+            "url": "https://downloads.camunda.cloud/release/camunda-modeler/5.55.0/camunda-modeler-5.55.0-mac-arm64.dmg"
           },
           {
             "label": "Intel (.dmg)",
-            "url": "https://downloads.camunda.cloud/release/camunda-modeler/5.54.0/camunda-modeler-5.54.0-mac-x64.dmg"
+            "url": "https://downloads.camunda.cloud/release/camunda-modeler/5.55.0/camunda-modeler-5.55.0-mac-x64.dmg"
           }
         ],
         "experimental": [
@@ -29,7 +29,7 @@
         "stable": [
           {
             "label": "Windows (x64)",
-            "url": "https://downloads.camunda.cloud/release/camunda-modeler/5.54.0/camunda-modeler-5.54.0-win-x64.zip"
+            "url": "https://downloads.camunda.cloud/release/camunda-modeler/5.55.0/camunda-modeler-5.55.0-win-x64.zip"
           }
         ],
         "experimental": [
@@ -43,7 +43,7 @@
         "stable": [
           {
             "label": "Linux (x64)",
-            "url": "https://downloads.camunda.cloud/release/camunda-modeler/5.54.0/camunda-modeler-5.54.0-linux-x64.tar.gz"
+            "url": "https://downloads.camunda.cloud/release/camunda-modeler/5.55.0/camunda-modeler-5.55.0-linux-x64.tar.gz"
           }
         ],
         "experimental": [
