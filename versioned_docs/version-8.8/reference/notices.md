@@ -96,11 +96,13 @@ Camunda has provided the following releases which contain the fix:
 
 **Recommendation**: Update to the latest available patch version of your minor version.
 
-For 8.6, no Helm chart release contains the fix. If you deploy 8.6 with the Helm chart, set `identity.image.tag` to `8.6.38` or a later 8.6 patch, and upgrade the Helm release. If you pin the image by digest with `identity.image.digest` or `global.image.digest`, the digest takes precedence over the tag. In that case, set `identity.image.digest` to the digest of the fixed image.
+For 8.6, no Helm chart release contains the fix. If you deploy 8.6 with the Helm chart, set `identity.image.tag` to `8.6.38` or a later 8.6 patch, and upgrade the Helm release.
+
+If you pin the Identity image by digest with `identity.image.digest` or `global.image.digest`, the digest takes precedence over the tag and over the chart version. In that case, set `identity.image.digest` to the digest of the fixed image.
 
 **Interim mitigation**: Use this measure only if you can't update right away, and only until you update.
 
-- Set the environment variable `SERVER_HTTP2_ENABLED=false` on the Identity container. Then restart the container. Identity then accepts only HTTP/1.1.
+- Set the environment variable `SERVER_HTTP2_ENABLED=false` on the Identity container. Then recreate the container, because a restart alone doesn't apply a changed environment. Identity then accepts only HTTP/1.1.
 - In the Helm chart, add the variable to `identity.env`. Keep the entries that you already set there, because a new list replaces the existing list. Then run `helm upgrade` with the changed values.
 
 ## Notice 110
