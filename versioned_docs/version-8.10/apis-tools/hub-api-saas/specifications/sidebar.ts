@@ -50,6 +50,42 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Credential",
+      items: [
+        {
+          type: "doc",
+          id: "version-8.10/apis-tools/hub-api-saas/specifications/create-credential",
+          label: "Create a credential",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "version-8.10/apis-tools/hub-api-saas/specifications/get-credential",
+          label: "Get a credential",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "version-8.10/apis-tools/hub-api-saas/specifications/update-credential",
+          label: "Update a credential",
+          className: "api-method patch",
+        },
+        {
+          type: "doc",
+          id: "version-8.10/apis-tools/hub-api-saas/specifications/delete-credential",
+          label: "Delete a credential",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "version-8.10/apis-tools/hub-api-saas/specifications/search-credentials",
+          label: "Search credentials",
+          className: "api-method post",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Environment",
       items: [
         {
@@ -75,6 +111,24 @@ const sidebar: SidebarsConfig = {
           id: "version-8.10/apis-tools/hub-api-saas/specifications/get-project-environments",
           label: "Get a project's available environments",
           className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "version-8.10/apis-tools/hub-api-saas/specifications/get-project-default-environment",
+          label: "Get a project's default environment",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "version-8.10/apis-tools/hub-api-saas/specifications/set-project-default-environment",
+          label: "Set a project's default environment",
+          className: "api-method put",
+        },
+        {
+          type: "doc",
+          id: "version-8.10/apis-tools/hub-api-saas/specifications/remove-project-default-environment",
+          label: "Remove a project's default environment",
+          className: "api-method delete",
         },
       ],
     },

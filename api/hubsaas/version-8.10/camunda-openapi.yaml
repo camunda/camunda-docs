@@ -11,7 +11,7 @@ info:
   description: >
     The Hub API lets you manage workspaces, projects, files, folders,
 
-    versions, and members in Camunda Hub programmatically.
+    versions, members, and credentials in Camunda Hub programmatically.
 
 
     ## Authentication
@@ -102,6 +102,8 @@ tags:
     description: Catalog asset management operations.
   - name: Cluster
     description: Cluster registration operations.
+  - name: Credential
+    description: Credential management and deployment operations.
   - name: Environment
     description: Environment management operations.
   - name: File
@@ -121,12 +123,20 @@ tags:
   - name: Member
     description: Member management operations.
 paths:
+  /credentials:
+    $ref: credentials.yaml#/paths/~1credentials
+  /credentials/{credentialKey}:
+    $ref: credentials.yaml#/paths/~1credentials~1{credentialKey}
+  /credentials/search:
+    $ref: credentials.yaml#/paths/~1credentials~1search
   /environments:
     $ref: environments.yaml#/paths/~1environments
   /workspaces/{workspaceKey}/environments:
     $ref: environments.yaml#/paths/~1workspaces~1{workspaceKey}~1environments
   /projects/{projectKey}/environments:
     $ref: environments.yaml#/paths/~1projects~1{projectKey}~1environments
+  /projects/{projectKey}/default-environment:
+    $ref: environments.yaml#/paths/~1projects~1{projectKey}~1default-environment
   /catalog/assets/ingestion:
     $ref: catalog.yaml#/paths/~1catalog~1assets~1ingestion
   /catalog/assets/{assetKey}:
@@ -229,4 +239,11 @@ components:
         A JWT access token obtained from your identity provider. For SaaS, use
         the OAuth 2.0 client-credentials flow with the client ID and secret
         created in Camunda Console. For Self-Managed, authenticate via your
-        configured OIDC provider (e.g., Keycloak, Entra ID).
+        configured OIDC provider (e.g., Keycloak, Entra ID). The
+        client-credentials flow works for service clients on all endpoints. User
+        OIDC tokens (with the internal API audience) are accepted only on
+        endpoints that say so. Access then follows the user's workspace roles;
+        organization owners and admins with elevated access bypass workspace
+        roles. All other endpoints answer 403 for user tokens. A user token is
+        also answered with 403 until the user has logged in to Hub once, because
+        Hub creates the user's account on first login.

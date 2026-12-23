@@ -1,0 +1,320 @@
+---
+id: get-project-default-environment
+title: "Get a project's default environment"
+description: "Returns the id of the project's default environment, or `null` when the project has none or the environment is no longer assigned to the project's workspace."
+sidebar_label: "Get a project's default environment"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: versioned_docs/version-8.10/apis-tools/hub-api-saas/specifications/hub-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Get a project's default environment"}
+></Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/projects/{projectKey}/default-environment"}
+  context={"endpoint"}
+></MethodEndpoint>
+
+Returns the id of the project's default environment, or `null` when the project has none or the environment is no longer assigned to the project's workspace.
+
+<Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  parameters={[
+    {
+      name: "projectKey",
+      in: "path",
+      required: true,
+      description: "The unique key identifying the project.",
+      schema: {
+        description: "System-generated key for a project.",
+        type: "string",
+        format: "ProjectKey",
+        "x-semantic-type": "ProjectKey",
+        example: "28b47b0a-364c-4dbe-9836-41ab371c15b2",
+        title: "ProjectKey",
+      },
+    },
+  ]}
+></ParamsDetails>
+
+<RequestSchema title={"Body"} body={undefined}></RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{
+    "200": {
+      description: "The default environment was retrieved successfully.",
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["environmentId"],
+            properties: {
+              environmentId: {
+                description:
+                  "The id of the project's default environment, or `null` when there is none.",
+                type: "string",
+                nullable: true,
+              },
+            },
+            title: "ProjectDefaultEnvironmentResult",
+          },
+        },
+      },
+    },
+    "401": {
+      description: "The request lacks valid authentication credentials.",
+      headers: { "WWW-Authenticate": { schema: { type: "string" } } },
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          example: {
+            type: "about:blank",
+            title: "Unauthorized",
+            status: 401,
+            detail:
+              "The supplied authentication is not authorized to access this resource.",
+            instance: "/api/v2/files",
+          },
+        },
+      },
+    },
+    "403": {
+      description: "Forbidden. The request is not allowed.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          example: {
+            type: "about:blank",
+            title: "Forbidden",
+            status: 403,
+            detail:
+              "Operation not allowed. Ensure your API credentials have the required permissions.",
+            instance: "/api/v2/files/1eadb755-662f-43bd-81d1-cf36f39a0a03",
+          },
+        },
+      },
+    },
+    "404": {
+      description: "The requested resource was not found.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          example: {
+            type: "about:blank",
+            title: "Not Found",
+            status: 404,
+            detail: "The requested resource was not found.",
+            instance: "/api/v2/files/1eadb755-662f-43bd-81d1-cf36f39a0a03",
+          },
+        },
+      },
+    },
+    "500": {
+      description: "An internal error occurred while processing the request.",
+      content: {
+        "application/problem+json": {
+          schema: {
+            description:
+              "A Problem detail object as described in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). There may be additional properties specific to the problem type.\n",
+            type: "object",
+            required: ["type", "title", "status", "detail", "instance"],
+            properties: {
+              type: {
+                type: "string",
+                format: "uri",
+                description: "A URI identifying the problem type.",
+                default: "about:blank",
+                example:
+                  "https://docs.camunda.io/api/v2.0/problem-types/bad-request",
+              },
+              title: {
+                type: "string",
+                description: "A summary of the problem type.",
+                example: "Bad Request",
+              },
+              status: {
+                type: "integer",
+                format: "int32",
+                description: "The HTTP status code for this problem.",
+                example: 400,
+                minimum: 400,
+                maximum: 600,
+              },
+              detail: {
+                type: "string",
+                description: "An explanation of the problem in more detail.",
+                example:
+                  "Request property [maxJobsToActivates] cannot be parsed",
+              },
+              instance: {
+                type: "string",
+                format: "uri-reference",
+                description:
+                  "A URI path identifying the origin of the problem.",
+                example: "/v2/jobs/activation",
+              },
+            },
+            title: "ProblemDetail",
+          },
+          example: {
+            type: "about:blank",
+            title: "Internal Server Error",
+            status: 500,
+            detail:
+              "An unexpected error occurred while processing your request. Please try again later.",
+            instance: "/api/v2/files",
+          },
+        },
+      },
+    },
+  }}
+></StatusCodes>

@@ -1,11 +1,11 @@
 ---
 id: create-project
 title: "Create a project"
-description: "Creates a new empty project in the specified workspace."
+description: "Creates a new empty project in the specified workspace. With a user token, the user needs the Editor role or higher in that workspace and is recorded as the creator; otherwise the request is rejected with `403`."
 sidebar_label: "Create a project"
 hide_title: true
 hide_table_of_contents: true
-api: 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
+api: eJztW3tv3LgR/yoD3R95VNJq1484e0VR54VzrocYjhMDjQ0sVxrtMqFIHUl5vWcs0A/RT9hPUgyp1z7spOld/yh8QA7RihoOZ37z4ww5uQ1UiZpZruRJFoyDVCOzeKrVZ0xtEAYZmlTzkt4H4+Cle2uAgcQFYFHaJZR+LHAJdo5gSkx5zjGDhdJfTMlSjOGC2zkwqAxqsOoLytCNdc8SMTPu8XXGrdKglUBQGuZ8Nkft5TLbiQMmM+AGNKZKZ5gB85871ZX+EZSdo15wg+5njb9WaKz/gjQl1UifyX6yN4kvZRAGNxHLMswiLqNr1MYv9igeJu6dwYJJy9Oo1OqaZ6iD8aegXvbPuAyuwsCymaFfG8NdhUE97wuVLYPxrXvkGrNgbHWFYZAqaVFaesXKUvDU+WDw2dDct4FJ51gw+ptdlhiMAzWtPcKyjNNQJk41+c5yNME4Z8Jg2JvlUyBZgUEYtHarVcUbVpQCSbQbMQ5O2bJAaeGNUIvND8ZBMkyO8gTz6CB9dhjts2cHETtMRtH+AXueJ/sHB/t5FqxCMkirTSP6dgM/53MEegMqd76pjRgHYbNMYzWXsyAMCi7/hnJm58F4GAYFu2meRgcHq00ld83zBZfNNB107JybFrFTFErODFhFCjAh3uXB+NOmrPdLY7GIZigpTjBzgnOlgfUQvmMBudIFs8E4uOiruoan+pONAa2Dvs30YWC5FVtyVlerMEB5zbWS5F2K7l1m4lljpd5gsAoM2iayaoM9MpBhziphYzixUFSGbAjMGD6TmNFHa9aO4WKOElTBLdlNaZjISohJ2BcKc2ZAqkZyX4sY3qO1XM6AW5ijxporlBRLLwJ1wQ2FK83tqauRa0KQyu4YVpUZDbNzLDyxTE4/nMOg+Wxw20X2alBrFfW0mkAdZGaX12mBbEru8GF+L4xXne9q4vAEe+apI1itaIhGUyppfFyNkmS3HxtzLpipLZGBqdIUjckrIZak7HdzTo8zerw3DkZH0/1n04RFe4f7abSfTTF6frR3GO0P2XTv2TAdHkxHZJTfjWfCQOkZk/y3bsdSehYVUkXPjp7TEv3SSbdkdBAloygZnidH4yQZJ0mcJMnfu0Evlj0SfMskwitFjIkF4yIYB5+ZxDhT+Nd6+XGqCmI6j6BujsNomJwP98ejUW+OetD3zbFaZ/KezcOdtL5lls4Q/dV2qvf1u9rk7r6Ld0GtkvzXyhMsz1Bani8pSPvc+p2Ees9+0NLpad8Y22S69rqj0m9E6kY4tkT6X25nDxvWN25Ym9G9y04nrxoz9UffZ6ktZ7QssUu+5QUay4oSFrR92d3keq8FKbQiktOb7MVd0URJ8GKuWtbeQFLn5k1WXpd1DBpz1CgJNarOtknAjpzQs89W4N+N8oybUrDlGtob+VvWrbltlxz3CliWaTSmLyik9IA2z87ozjA+O5AIStYJ/72G91NvbsP9jfaDQX3WGMqDruXz70CDYMbWKcV/AIm1zeEeSPSlP+Dif4uL7eTsDE0lmqxs/55EjIrEDDJmGVWdlIZeM8Gze1KwUqupwOJP26nYpjNP/UjI0JLJvNMpUfcDp5hRxfzp7M1LeL5/8Ozq8dza0owHg8ViEes8jdBV2bHSs4HOU/pD457EcO5S7IItXVLfVpnQYaEp7tMm1a/VBrK7r6Q3sdgHmXvXWDUMjGW2Mg6v1nuHS2MZmX8LgV7s7d0OrjTfgfwPZycbKcqGzu4bl+IH44BNVWXHU8Hkl7VdrbFgplITp6yoZMZirgas5IPrUZw03nPboxlMWRbpJoNvQbSt+6aypioKppe9ZGJNz06fFyyDs26C2o7dDFxanKHum4dLuzfampPg+tP5+Sl4EZCqDF2m0OylpMDa3PtJ4moaXlRF88Ru/NNhkqxaZ359vRLwphRM+t17Y9FcQqE01ihfX3699AaXS/hUsJu3amrO1XFq+TWdUF1ByiQF3hShZNqgO6Jo8fUVJEUtY96BqZLZ+RawlOYzvrmSddUH16PBZzU1A+YVJZkbREMfvfI2XK0VXrXC6yBtPuxDokOE80/jkOAjcZC3ds64wMy5ujkem6psOYZHROSPfGlfm89NFfejcxzU0B/kXKBpCXG4mxCbGQRLvxjPhMAqOyfrefqj1McZkwlXVM+RZagdpC8uLqLjbjDurFObLYbUeCDYB4J9INgHgv2dCfaDJMpSmv/mTk86hh32GJbcbSpiHdyiuDoR7KS4ZNydz3k0aDSq0r40/yrV7m0z1xulpzzLUDqi6V97uHmFUAt8SEEfGPKBIR8Y8o9gyJZ/1uhxr0eP75qb5jVGgtfSVBphqSoNx6cn/WQQ5uy6u8WlIO5d5pj7mHIwRJZNnx0cRIeHozza35tm0dEwG0ZpvneY7z1nCUv2ajo92FXKH0sgEGuiH9RaaVBpWmlSYTHnwlmXyLsxfR1uDwT7QLAPBPtAsH8AwZ40dPQe9TVqeE2s1CPbg7Vq/1hCJfGm9A0vX2MwR74NhcGpQEbdM3oJbMa4BMGsP9O9NzF1a7EoHTm7k+kv7mZ3R3dNGFwzUWHTZbMKu7Hb3Tbt4PWum9VVGBRo54puYkvlTj7IaaRbc5tP5nHW8vpUmkxz65l3NR4MbufK2NX4tlTaruoVufk0p2NiF3E0xLN0QyJCpUzM/Yzb0UYv+ufhP1VTt695RWLXK6P0hsij5OhopzQaeo+k/ibSyCIu2ynLD75T2oosajCtNLdLZ68pMo2azl+C8aer/uv3JMrbpz+ohXCtg5uRnv2gIKz/8qaJxLcX5zvi7+3FeVsbUbsYqKllnHpMcq0Kj1Yfmr4BzeEkhjdKw3vG3od0R+DW+I7UglGcQCo4Shv1k4tcqIVvBXPtY24A3S5Sf5nBVKNt7+S4hJd+U4CXSholsJ4NRR79wiSbYRb2Sz6Ea868oqmSOZ9VFHfvTl69bPWFxxjP4hB+xmUqFPsSwmtpNYOTV36jvltlujZ1HE6u42kzkjpjKK0ClFmpuLQmBrrW8NM6Qxp43C64TW8IBKzKOJHhE2Aane1L17NDrTZKdhJ9y4xhSzAqhuOmfkUJuaKEzrRXNI9M7xqbevrMj+sXtmohURtnbZYVXBrvCxR47WxeA2C6LJnZkhXDsRC+06+nHJNmgRr2kz1nnq7fkMb3HqkqZsKo+oOmI5C+q6TlYv2eSajZzGPAKhc1SqYYwhRTRjijX9K6MbK3eJamqpKWrJdzTeefasYlZVBElJQEnnUdgq//oKY8LnPlorLeQ+qY350l1Hwg0BpCLhQO153lTdhrrnK0H5LX6ag2vJQ1tZsQCiym9JtzbR+9vSiiyUqtZpoVBaOIoRalS3kpf/gBjtdOTujH4z6om1oAWH2YTGzhacV7N4Z3ji6A1d5uSeNSbrHGmORH8PQpEcfTp/Cvf/yz6SRzxYhnhY1VkJs3+IAWeykB8CadMzmrG8x824XXggjhmzgprhXqcUut2BrBuK3Z2PtJhlR6vM0w7lqVSR8/70qUJ69oIRJTG6WqKJnlU4Fwkp0+cV45kamoMs+pdQRJwGvUyyZrGF/KyWRyKY/rAy7nuzG88H75MykZuS//Ug90rnY5jKEH9zdoe91aBm+KnLYo8okT+FzOxe2lnLz0JVd0vixxDHdVXRPqKPRiJ2tp2KTeGi+lz4yRsmWZMZ1BzlFkpoHmKZtx2cLyPTKdzvv843gTGExKNsNJU7n5dmNC4QQeqzw3aJ+44JgIXnA7uZTUvqik1UqQCagPcsFlphZczmI4a43CazfsmuBSTqyyTJxYLMykUfiMkOJmcVbux3mm0J8NuqRQWrEEpPWnrmMyqpGvOwExvPT7zKU0c1WJDDiRlqMpjcwoSTkTTFn6JVJ57laokbJIY0nMjMpLq2DOZCbwkqAojZvEpacGHrtCZX/0nNB5kOw9aVbxcQgZlho7RqCFfBy6dTye+MRtOJg8IWJvRvrOcJUDpZhOmQUXgqoFjYW6dox+KY/i4SiGX/jMLdQq+DgCVgcVMi04lSGpktco3Qbp4tB4FF3KT4X7kLazWcUz7ErxzUKSngcSbywpayKrlDCD9uuoYLJi7S8YEViiBU6jQmUokGInmlfTiFb6xMPUp/rG1+Rd2/ooTuKkPoVgqe1tKTVjUfOfy4PvUJX2DcFTlGZtP9Kq1Bwt00u3gVHCXTDZF+9Zs+3i29xkbruDkf/bf0hQZ7+W/FwKxqXr9tGuVva1SVvDGDoB8bXFp+D2dsoMftBitaKff61QUwZ+1ZUiLgFvrkZ7xVWf+Xpl1VZ/b1diHTuSundsv7I6ffeeUvRp/e8YCI/BONCMshL6/zig9lPnY1cOuN9uA8HkrGIzGutl0n//BoUwdfI=
 sidebar_class_name: "post api-method"
 info_path: versioned_docs/version-8.10/apis-tools/hub-api-saas/specifications/hub-api
 custom_edit_url: null
@@ -33,7 +33,7 @@ import Translate from "@docusaurus/Translate";
   context={"endpoint"}
 ></MethodEndpoint>
 
-Creates a new empty project in the specified workspace.
+Creates a new empty project in the specified workspace. With a user token, the user needs the Editor role or higher in that workspace and is recorded as the creator; otherwise the request is rejected with `403`.
 
 <Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
   <Translate id="theme.openapi.request.title">Request</Translate>
@@ -75,6 +75,14 @@ Creates a new empty project in the specified workspace.
                 },
               ],
             },
+            environmentId: {
+              description:
+                "The id of the environment to set as the project's default. It must be assigned to the workspace. When omitted or `null`, the project has no default environment. Setting it here needs only the permission to create projects, not the permission to update them that `PUT /projects/{projectKey}/default-environment` requires.",
+              type: "string",
+              nullable: true,
+              minLength: 1,
+              maxLength: 255,
+            },
           },
           title: "ProjectCreateRequest",
         },
@@ -97,6 +105,7 @@ Creates a new empty project in the specified workspace.
               projectKey: "28b47b0a-364c-4dbe-9836-41ab371c15b2",
               name: "Payment Flow",
               workspaceKey: "0108f0ef-5c76-4a75-a602-45a9f04554fd",
+              organizationId: "org-mno-789",
               created: "2025-02-01T08:00:00.000Z",
               createdBy: { name: "Jane Doe", email: "jane.doe@example.com" },
               updated: "2025-06-10T14:22:00.000Z",
@@ -106,6 +115,7 @@ Creates a new empty project in the specified workspace.
               "projectKey",
               "name",
               "workspaceKey",
+              "organizationId",
               "created",
               "createdBy",
               "updated",
@@ -139,6 +149,11 @@ Creates a new empty project in the specified workspace.
                     title: "WorkspaceKey",
                   },
                 ],
+              },
+              organizationId: {
+                description:
+                  "The ID of the organization this project belongs to.",
+                type: "string",
               },
               created: {
                 description: "The timestamp when the project was created.",
