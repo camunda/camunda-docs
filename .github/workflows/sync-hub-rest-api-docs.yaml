@@ -416,13 +416,17 @@ jobs:
             This includes changes from the `main` branch of camunda hub, for the next version and for the SaaS docs of the released versions, and from the maintenance branches, for the Self-Managed docs of the released versions.
             This PR contains also all the generated OpenAPI files related to the changes, and the sidebar changes for the released versions.
 
+            ## Reviewer notes
+
+            - This PR can delete or rename pages of a released version in `/versioned_docs`. If it does, add a redirect for each old address to `static/.htaccess`.
+
             ## When should this change go live?
 
             - There is **no urgency** with this change and can be released at any time.
 
             ## PR Checklist
 
-            - My changes are for the **next minor** and are in `/docs` directory (aka `/next/`).
+            - My changes are for the **next minor** in the `/docs` directory (aka `/next/`), and for released versions in the `/versioned_docs` directories.
             - My changes require a [technical writer review](https://github.com/camunda/camunda-docs/blob/main/howtos/documentation-guidelines.md#review-process), and I've assigned @camunda/tech-writers as a reviewer.
 
           commit-message: "docs: update Camunda Hub REST API spec"

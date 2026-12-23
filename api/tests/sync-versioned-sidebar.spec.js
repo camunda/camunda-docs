@@ -15,6 +15,7 @@ const {
 const OUTPUT_DIR =
   "versioned_docs/version-8.10/apis-tools/hub-api-sm/specifications";
 const PREFIX = "apis-tools/hub-api-sm/specifications/";
+const SAAS_PREFIX = "apis-tools/hub-api-saas/specifications/";
 
 // A sidebar.ts as the plugin writes it for a numbered version, after Prettier.
 function generatedSidebar(operations) {
@@ -237,6 +238,16 @@ describe("findSections", () => {
     );
   });
 
+  test("looks inside a list that only holds a shorthand category", () => {
+    const sidebars = versionedSidebars([GET_PROJECT]);
+    const sections = findSections(sidebars, SAAS_PREFIX);
+
+    expect(sections).toHaveLength(1);
+    expect(sections[0]).toBe(
+      sidebars["APIs & Tools"][1].APIs[1].items[0].Specifications
+    );
+  });
+
   test("returns nothing if no list holds the generated pages", () => {
     const sidebars = versionedSidebars([GET_PROJECT]);
 
@@ -260,6 +271,19 @@ describe("replaceSection", () => {
       false
     );
     expect(sidebars).toEqual(versionedSidebars([GET_PROJECT]));
+  });
+
+  test("keeps a shorthand category that is the only item of its list", () => {
+    const sidebars = versionedSidebars([GET_PROJECT]);
+    const items = [
+      { type: "doc", id: `${SAAS_PREFIX}hub-api` },
+      { type: "doc", id: `${SAAS_PREFIX}get-project`, label: "Get a project" },
+    ];
+
+    expect(replaceSection(sidebars, SAAS_PREFIX, items)).toBe(true);
+    expect(sidebars["APIs & Tools"][1].APIs[1].items).toEqual([
+      { Specifications: items },
+    ]);
   });
 
   test("fails if no section lists the generated pages", () => {
@@ -335,6 +359,23 @@ describe("syncVersionedSidebar", () => {
     expect(
       syncVersionedSidebar("docs/apis-tools/hub-api-sm/specifications", siteDir)
     ).toBe(null);
+  });
+
+  test("fails if the generated sidebar lists a page of another folder", () => {
+    writeFiles([GET_PROJECT], [GET_PROJECT]);
+    fs.writeFileSync(
+      path.join(siteDir, OUTPUT_DIR, "sidebar.ts"),
+      generatedSidebar([GET_PROJECT]).replace(
+        `version-8.10/${PREFIX}get-project`,
+        "version-8.6/apis-tools/zeebe-api-rest/specifications/get-project"
+      )
+    );
+    const before = fs.readFileSync(sidebarsPath, "utf8");
+
+    expect(() => syncVersionedSidebar(OUTPUT_DIR, siteDir)).toThrow(
+      "isn't a page of"
+    );
+    expect(fs.readFileSync(sidebarsPath, "utf8")).toBe(before);
   });
 
   test("fails if the generated sidebar is missing", () => {

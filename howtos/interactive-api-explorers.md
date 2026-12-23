@@ -40,7 +40,7 @@ Each sync run goes through these steps:
 
 1. It selects the branch of the product repository for the next version. This is `main`. If the product repository already has a maintenance branch for the next minor version, for example `stable/8.11`, the run uses that branch instead. The run takes the next minor version from the highest release tag of this repository.
 2. It copies the spec files into the spec folder of the next version, and runs `npm run api:generate:<apiName>`.
-3. For each version in `versions.json`, it copies the spec files from the maintenance branch of that version into the spec folder of that version, and runs `npm run api:generate -- <apiName> <version>`.
+3. For each version in `versions.json`, it copies the spec files from the maintenance branch of that version into the spec folder of that version, and runs `npm run api:generate -- <apiName> <version>`. The Hub SaaS docs are an exception: they always come from `main`. See [How the Hub workflow differs](#how-the-hub-workflow-differs).
 4. It stages all changes and runs `lint-staged`, which formats the files with Prettier. If no change is left, the run ends here.
 5. It opens a pull request against `main`. The pull request has the `deploy` label and requests a review from `@camunda/tech-writers`.
 
@@ -59,12 +59,12 @@ The following table shows the spec folders and the pull request of each workflow
 
 A sync run skips a released version without an error. To find the cause, search the log of the run for these lines:
 
-| Log line                                                                                                            | Cause                                                                                                                                                         | Fix                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `No version directory for <version>, skipping...`                                                                   | The spec folder `api/<apiName>/version-<version>` doesn't exist.                                                                                              | Create the folder, and copy the spec files of that version into it.                                        |
-| `No stable branch for version <version>, skipping...` or `No maintenance branch for version <version>, skipping...` | The product repository has no maintenance branch for the version.                                                                                             | No action. The run syncs the version when the branch exists.                                               |
-| `Spec directory not found for version <version> at expected path, skipping...`                                      | The maintenance branch doesn't have the spec at the path that the workflow uses.                                                                              | Correct the path of the spec in the workflow file.                                                         |
-| `No config found for API <apiName> version <version>. Check docusaurus.config.js.`                                  | The `versions` object of the API in `docusaurus.config.js` has no entry for the version. The run updates the spec files, but it doesn't regenerate the pages. | Add the entry. For the steps, see [Create new version](./release-procedure.md#create-new-version), step 7. |
+| Log line                                                                                                                                                    | Cause                                                                                                                                                         | Fix                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `No version directory for <version>, skipping...`                                                                                                           | The spec folder `api/<apiName>/version-<version>` doesn't exist.                                                                                              | Create the folder, and copy the spec files of that version into it.                                        |
+| `No stable branch for version <version>, skipping...` or `No maintenance branch for version <version>, skipping...`                                         | The product repository has no maintenance branch for the version.                                                                                             | No action. The run syncs the version when the branch exists.                                               |
+| `Spec directory not found for version <version> at expected path, skipping...` or `Spec file not found for version <version> at expected path, skipping...` | The maintenance branch doesn't have the spec at the path that the workflow uses.                                                                              | Correct the path of the spec in the workflow file.                                                         |
+| `No config found for API <apiName> version <version>. Check docusaurus.config.js.`                                                                          | The `versions` object of the API in `docusaurus.config.js` has no entry for the version. The run updates the spec files, but it doesn't regenerate the pages. | Add the entry. For the steps, see [Create new version](./release-procedure.md#create-new-version), step 7. |
 
 #### How the Hub workflow differs
 
@@ -86,10 +86,11 @@ A released version has a static sidebar file, `versioned_sidebars/version-<versi
 
 The script stops with an error in these cases:
 
-| Error message                                                            | Cause                                                                  | Fix                                                                                        |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `No section lists pages from "<folder>". Add the section by hand first.` | The sidebar file of the version has no section for the API.            | Add a section with one page of the API to the sidebar file. Then generate the docs again.  |
-| `<number> sections list pages from "<folder>". Expected one.`            | More than one list in the sidebar file contains only pages of the API. | Move the pages of the API into one list in the sidebar file. Then generate the docs again. |
+| Error message                                                                                      | Cause                                                                                   | Fix                                                                                        |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `No section lists pages from "<folder>". Add the section by hand first.`                           | The sidebar file of the version has no section for the API.                             | Add a section with one page of the API to the sidebar file. Then generate the docs again.  |
+| `<number> sections list pages from "<folder>". Expected one.`                                      | More than one list in the sidebar file contains only pages of the API.                  | Move the pages of the API into one list in the sidebar file. Then generate the docs again. |
+| `<file> lists "<page>", which isn't a page of "<folder>". Generate the docs of this folder again.` | The `sidebar.ts` file in the output folder was generated for another folder or version. | Generate the docs of the output folder again.                                              |
 
 ### Regenerate the docs for the Next version of any API
 
@@ -102,7 +103,8 @@ The script stops with an error in these cases:
 
 1. Replace the OpenAPI spec file at `/api/[apiName]/[version]/[apiName]-openapi.yaml`.
 2. Regenerate the docs with this command:
-   `npm run api:generate:[apiName] [version]`
+   `npm run api:generate -- [apiName] [version]`
+   For the cluster management API, run the command once for each of its API names: `cluster`, `clusterexporters`, `clusterupgradereadiness`, and `clusterbackups`.
 3. Review the changes in `versioned_sidebars/version-[version]-sidebars.json`. The command updates the section of the API in this file. For details, see [How the sidebars are updated](#how-the-sidebars-are-updated).
 4. Commit the changes, and open a PR.
 
@@ -129,7 +131,7 @@ To sync the spec of another API automatically, add a workflow that follows the e
 
 4. Keep the loop over `versions.json`, the `Check for changes` step, and the `notify-failure` job.
 5. For each released version that the workflow syncs, create the spec folder `api/<apiName>/version-<version>`, and add the version to the configuration of the API in `docusaurus.config.js`.
-6. Add the API to the `SYNCED_APIS` list in `hacks/cutNewVersions.sh`. The script then creates the spec folder of each new docs version.
+6. Add the name of the API's folder in `api/` to the `SYNCED_APIS` list in `hacks/cutNewVersions.sh`. For example, the four cluster management API names share the folder `cluster`. The script then creates the spec folder of each new docs version.
 7. Add the workflow to the tables in [Automatic sync](#automatic-sync).
 
 ## Code languages

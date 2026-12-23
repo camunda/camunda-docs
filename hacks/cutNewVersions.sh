@@ -6,12 +6,16 @@ NEW_DOCS_VERSION="8.10"
 PREVIOUS_DOCS_VERSION="8.9"
 NEW_NEXT_DOCS_VERSION="8.11"
 
-# The APIs that have a sync workflow. Step 2 creates a spec folder of the new version for each one.
+# The folders in api/ of the APIs that have a sync workflow. Step 2 creates a spec folder of the new version in each one.
 # See howtos/interactive-api-explorers.md.
 SYNCED_APIS=(camunda cluster hubsm hubsaas)
 
-# Stop before anything changes if a spec folder of the new version already exists.
+# Stop before anything changes if a folder in the list doesn't exist, or if a spec folder of the new version already exists.
 for api_name in "${SYNCED_APIS[@]}"; do
+  if [ ! -d "api/$api_name" ]; then
+    echo "api/$api_name doesn't exist. SYNCED_APIS holds the names of folders in api/."
+    exit 1
+  fi
   if [ -e "api/$api_name/version-$NEW_DOCS_VERSION" ]; then
     echo "api/$api_name/version-$NEW_DOCS_VERSION already exists. Check the versions at the top of this script."
     echo "If they are correct, remove the folder, then run this script again."

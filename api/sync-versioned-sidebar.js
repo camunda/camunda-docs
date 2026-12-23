@@ -115,14 +115,31 @@ function collectDocIds(node) {
   return Object.values(node).flatMap(collectDocIds);
 }
 
+// A shorthand category: { "Label": [items] }
+function isShorthandCategory(node) {
+  return (
+    node !== null &&
+    typeof node === "object" &&
+    !Array.isArray(node) &&
+    node.type === undefined
+  );
+}
+
 // Finds the lists that only link to docs with the given ID prefix. A list inside
 // another matching list isn't returned.
+//
+// A list that only holds shorthand categories, such as
+// [{ "Specifications": [...] }], is hand-written structure around the generated
+// list. The generated list never has this form, so the search goes on inside it.
 function findSections(node, docIdPrefix) {
   if (Array.isArray(node)) {
     const docIds = collectDocIds(node);
     if (
       docIds.length > 0 &&
-      docIds.every((id) => typeof id === "string" && id.startsWith(docIdPrefix))
+      docIds.every(
+        (id) => typeof id === "string" && id.startsWith(docIdPrefix)
+      ) &&
+      !node.every(isShorthandCategory)
     ) {
       return [node];
     }
@@ -188,6 +205,17 @@ function syncVersionedSidebar(outputDir, siteDir = SITE_DIR) {
     throw new Error(`Can't read ${generatedFile}: ${error.message}`);
   }
   items = removeVersionPrefix(items, version);
+
+  // A sidebar.ts that was generated for another folder or version would put
+  // doc IDs into the sidebar file that don't exist in this version.
+  const otherIds = collectDocIds(items).filter(
+    (id) => typeof id !== "string" || !id.startsWith(docIdPrefix)
+  );
+  if (otherIds.length > 0) {
+    throw new Error(
+      `${generatedFile} lists "${otherIds[0]}", which isn't a page of "${docIdPrefix}". Generate the docs of this folder again.`
+    );
+  }
 
   const sidebars = JSON.parse(fs.readFileSync(sidebarsPath, "utf8"));
   let changed;
