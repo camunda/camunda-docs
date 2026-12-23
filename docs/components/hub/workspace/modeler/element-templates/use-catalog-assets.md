@@ -20,7 +20,7 @@ You can narrow the list to find the right asset:
 
 Assets that were recently added or updated are highlighted so you can spot new templates at a glance. Only published assets appear in the catalog — unpublished assets aren't visible to you.
 
-Your CoE can also [scope an asset to specific workspaces](/components/hub/organization/manage-catalog/scope-assets-to-workspaces.md). The catalog only shows you assets that are available to all workspaces or to a workspace you're a member of. The modeling menus only offer assets that are available to the workspace that contains your diagram. To see which workspaces can use an asset, open it and check the **Workspaces** card on its details page.
+Your CoE can also [scope an asset to specific workspaces](/components/hub/organization/manage-catalog/scope-assets-to-workspaces.md). Unless you're an **Org Admin** or **Org Owner**, the catalog only shows you assets that are available to all workspaces or to a workspace you're a member of. For everyone, the modeling menus only offer assets that are available to the workspace that contains your diagram. To see which workspaces can use an asset, open it and check the **Workspaces** card on its details page.
 
 ## Apply assets while modeling
 

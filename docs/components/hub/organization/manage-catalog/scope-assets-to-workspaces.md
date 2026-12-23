@@ -111,7 +111,7 @@ Open an asset in the catalog to see its details page. The **Workspaces** card sh
 
 The card is read-only, and the workspaces are sorted by name. The list includes only the workspaces you have access to. Workspaces in **Recently deleted** aren't listed, even though their keys stay in the asset's scope, so the card can show fewer workspaces than the README lists.
 
-The catalog asset read and search responses of the Camunda Hub API also return the scope: `workspaceScope` is `ALL` or `SELECTED`, and `workspaces` lists the assigned workspace keys. When `workspaceScope` is `ALL`, `workspaces` is empty.
+The **Search catalog assets** response of the Camunda Hub API also returns the scope of each asset for [SaaS](/apis-tools/hub-api-saas/specifications/search-catalog-assets.api.mdx) and [Self-Managed](/apis-tools/hub-api-sm/specifications/search-catalog-assets.api.mdx): `workspaceScope` is `ALL` or `SELECTED`, and `workspaces` lists the assigned workspace keys. When `workspaceScope` is `ALL`, `workspaces` is empty.
 
 ## Next steps
 
