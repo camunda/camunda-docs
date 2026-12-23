@@ -72,7 +72,8 @@ The Hub workflow generates two APIs from one spec, so it works differently in th
 
 - Two jobs run in parallel. The `sync-sm` job generates the Self-Managed docs, and the `sync-saas` job generates the SaaS docs. A third job, `create-pr`, collects their results and opens the pull request.
 - Both jobs take the spec from the same folder of the Hub repository. The generation keeps an operation if it has no `x-availability` property, or if the value of the property matches the job: `sm` or `saas`.
-- For the next version, the `sync-saas` job always uses `main` of the Hub repository. For a released version, both jobs use the maintenance branch of that version.
+- The `sync-saas` job always uses `main` of the Hub repository, for the next version and for each released version. SaaS isn't versioned like Self-Managed, so SaaS users get the changes on `main`, whichever docs version they read. For a released version, only the `sync-sm` job uses the maintenance branch of that version.
+- The `sync-sm` job skips a released version only if the maintenance branch of that version doesn't exist in the Hub repository. If the check of the branch fails, for example because of a login problem, the job stops with the error `The check of the branch <branch> in camunda/camunda-hub failed.`
 - The `create-pr` job removes the synced spec files and the generated docs of both APIs before it adds the results of the two jobs. As a result, files that were removed or renamed in the Hub repository are also removed here. The job stops if the results don't contain the generated docs.
 - The `create-pr` job updates the versioned sidebars, because a released version has one sidebar file for both APIs.
 - The Hub repository is private. The jobs read it with a token of the `camunda-docs-pr-automation` GitHub App.

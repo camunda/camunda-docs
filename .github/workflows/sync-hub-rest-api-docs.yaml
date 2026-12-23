@@ -18,6 +18,11 @@ jobs:
         with:
           repository: camunda/camunda-docs
           path: docs
+          # Don't save the token of this checkout. Git sends a saved token with every
+          # request that runs inside docs/, also with the requests to the Camunda Hub
+          # repository. That token has no access to the Camunda Hub repository, so the
+          # maintenance branch checks below fail with "Repository not found".
+          persist-credentials: false
 
       - name: Import Secrets
         id: secrets
@@ -131,10 +136,18 @@ jobs:
 
             maintenance_branch="self-managed/$version"
 
-            # Skip if no maintenance branch exists in camunda/camunda-hub
-            if ! git ls-remote --exit-code --heads "$hub_repo" "$maintenance_branch" > /dev/null 2>&1; then
+            # Skip if no maintenance branch exists in camunda/camunda-hub. Exit status 2
+            # means that the branch doesn't exist. Any other failure, for example a
+            # login problem, stops the step, so that a version is never skipped
+            # without an error.
+            ls_remote_status=0
+            git ls-remote --exit-code --heads "$hub_repo" "refs/heads/$maintenance_branch" > /dev/null || ls_remote_status=$?
+            if [ "$ls_remote_status" -eq 2 ]; then
               echo "No maintenance branch for version $version, skipping..."
               continue
+            elif [ "$ls_remote_status" -ne 0 ]; then
+              echo "::error::The check of the branch $maintenance_branch in camunda/camunda-hub failed. git ls-remote ended with exit status $ls_remote_status."
+              exit 1
             fi
 
             echo "Syncing Hub API spec from $maintenance_branch..."
@@ -224,7 +237,9 @@ jobs:
 
           # Clear previously synced specs so files removed or renamed upstream don't linger
           rm -f api/hubsaas/v2/*.yaml
-          mv ../rest-spec/restapi/public-api/src/main/resources/openapi/v2/* api/hubsaas/v2
+          # Copy the spec files and keep them in ../rest-spec. The next step generates
+          # the SaaS docs of the released versions from the same files.
+          cp -R ../rest-spec/restapi/public-api/src/main/resources/openapi/v2/* api/hubsaas/v2
 
           # Format spec files
           npm ci
@@ -237,18 +252,15 @@ jobs:
           npx prettier --write *.yaml
 
       - name: Sync SaaS documentation for released versions
-        env:
-          HUB_TOKEN: ${{ steps.generate_token.outputs.token }}
         run: |
-          # The main branch already contains operations of the next version, so the
-          # SaaS docs of a released version are generated from the maintenance branch
-          # of that version, self-managed/8.x, like the Self-Managed docs. The
-          # generation keeps only the operations that are available in SaaS. A version
-          # is synced if it is listed in versions.json and has a spec directory in the
-          # docs repo.
+          # SaaS isn't versioned like Self-Managed. SaaS users get the changes on the
+          # main branch, whichever docs version they read. So the SaaS docs of a
+          # released version are generated from main, like the SaaS docs of the next
+          # version, and not from a maintenance branch. The generation keeps only the
+          # operations that are available in SaaS. A version is synced if it is listed
+          # in versions.json and has a spec directory in the docs repo.
           cd docs
-          hub_repo="https://x-access-token:${HUB_TOKEN}@github.com/camunda/camunda-hub"
-          spec_path="restapi/public-api/src/main/resources/openapi/v2"
+          spec_source="../rest-spec/restapi/public-api/src/main/resources/openapi/v2"
 
           for version in $(jq -r '.[]' versions.json); do
             version_dir="api/hubsaas/version-$version"
@@ -259,39 +271,16 @@ jobs:
               continue
             fi
 
-            maintenance_branch="self-managed/$version"
+            echo "Syncing Hub API spec from main for version $version..."
 
-            # Skip if no maintenance branch exists in camunda/camunda-hub
-            if ! git ls-remote --exit-code --heads "$hub_repo" "$maintenance_branch" > /dev/null 2>&1; then
-              echo "No maintenance branch for version $version, skipping..."
-              continue
-            fi
+            # Clear previously synced specs so files removed or renamed upstream don't linger
+            rm -f "$version_dir"/*.yaml
+            cp "$spec_source"/*.yaml "$version_dir/"
+            mv "$version_dir/rest-api.yaml" "$version_dir/camunda-openapi.yaml"
+            npm run api:generate -- hubsaas "$version"
 
-            echo "Syncing Hub API spec from $maintenance_branch..."
-
-            # Clone only the spec from the maintenance branch using sparse checkout
-            rm -rf "../rest-spec-$version"
-            git clone --depth 1 --branch "$maintenance_branch" --no-checkout "$hub_repo" "../rest-spec-$version"
-            pushd "../rest-spec-$version"
-            git sparse-checkout set "$spec_path"
-            git checkout
-            popd
-
-            spec_source="../rest-spec-$version/$spec_path"
-            if [ -d "$spec_source" ]; then
-              # Clear previously synced specs so files removed or renamed upstream don't linger
-              rm -f "$version_dir"/*.yaml
-              cp "$spec_source"/*.yaml "$version_dir/"
-              mv "$version_dir/rest-api.yaml" "$version_dir/camunda-openapi.yaml"
-              npm run api:generate -- hubsaas "$version"
-
-              # Generate modifies the yaml files
-              npx prettier --write "$version_dir"/*.yaml
-            else
-              echo "Spec directory not found for version $version at expected path, skipping..."
-            fi
-
-            rm -rf "../rest-spec-$version"
+            # Generate modifies the yaml files
+            npx prettier --write "$version_dir"/*.yaml
           done
 
       - name: Upload SaaS changes
@@ -424,7 +413,7 @@ jobs:
             ## Description
 
             This is an autogenerated PR by the [sync-hub-rest-api-docs workflow](https://github.com/camunda/camunda-docs/tree/main/.github/workflows/sync-hub-rest-api-docs.yaml).
-            This includes changes from the next camunda hub version (`main` branch) and from the maintenance branches of the released versions.
+            This includes changes from the `main` branch of camunda hub, for the next version and for the SaaS docs of the released versions, and from the maintenance branches, for the Self-Managed docs of the released versions.
             This PR contains also all the generated OpenAPI files related to the changes, and the sidebar changes for the released versions.
 
             ## When should this change go live?
