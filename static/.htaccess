@@ -324,14 +324,14 @@ RewriteRule ^docs/self-managed/upgrade/components/880-to-890/?$ /docs/self-manag
 RewriteRule ^docs/self-managed/upgrade/manual/?$ /docs/self-managed/upgrade/ [R=301,L]
 
 # Hub API: the operation to replace a workspace's environments is named replace in the API spec, not update (8.10)
-RewriteRule ^docs/apis-tools/hub-api-saas/specifications/update-workspace-environments/?$ /docs/apis-tools/hub-api-saas/specifications/replace-workspace-environments/ [R=301,L]
-RewriteRule ^docs/apis-tools/hub-api-sm/specifications/update-workspace-environments/?$ /docs/apis-tools/hub-api-sm/specifications/replace-workspace-environments/ [R=301,L]
+RewriteRule ^docs/(next/)?apis-tools/hub-api-saas/specifications/update-workspace-environments/?$ /docs/$1apis-tools/hub-api-saas/specifications/replace-workspace-environments/ [R=301,L]
+RewriteRule ^docs/(next/)?apis-tools/hub-api-sm/specifications/update-workspace-environments/?$ /docs/$1apis-tools/hub-api-sm/specifications/replace-workspace-environments/ [R=301,L]
 
 # Hub API: the cluster operations are Self-Managed only, and their pages were renamed to cluster registrations (8.10)
-RewriteRule ^docs/apis-tools/hub-api-saas/specifications/(create-cluster-registration|get-cluster-registrations|get-cluster-usage-metrics|remove-cluster-registration)/?$ /docs/apis-tools/hub-api-sm/specifications/$1/ [R=301,L]
-RewriteRule ^docs/apis-tools/hub-api-(saas|sm)/specifications/create-cluster/?$ /docs/apis-tools/hub-api-sm/specifications/create-cluster-registration/ [R=301,L]
-RewriteRule ^docs/apis-tools/hub-api-(saas|sm)/specifications/delete-cluster/?$ /docs/apis-tools/hub-api-sm/specifications/remove-cluster-registration/ [R=301,L]
-RewriteRule ^docs/apis-tools/hub-api-(saas|sm)/specifications/get-clusters/?$ /docs/apis-tools/hub-api-sm/specifications/get-cluster-registrations/ [R=301,L]
+RewriteRule ^docs/(next/)?apis-tools/hub-api-saas/specifications/(create-cluster-registration|get-cluster-registrations|get-cluster-usage-metrics|remove-cluster-registration)/?$ /docs/$1apis-tools/hub-api-sm/specifications/$2/ [R=301,L]
+RewriteRule ^docs/(next/)?apis-tools/hub-api-(saas|sm)/specifications/create-cluster/?$ /docs/$1apis-tools/hub-api-sm/specifications/create-cluster-registration/ [R=301,L]
+RewriteRule ^docs/(next/)?apis-tools/hub-api-(saas|sm)/specifications/delete-cluster/?$ /docs/$1apis-tools/hub-api-sm/specifications/remove-cluster-registration/ [R=301,L]
+RewriteRule ^docs/(next/)?apis-tools/hub-api-(saas|sm)/specifications/get-clusters/?$ /docs/$1apis-tools/hub-api-sm/specifications/get-cluster-registrations/ [R=301,L]
 
 # The Manage users page became Manage users and roles (8.10)
 RewriteRule ^docs/components/hub/organization/manage-users/?$ /docs/components/hub/organization/users-and-roles/ [R=301,L]
