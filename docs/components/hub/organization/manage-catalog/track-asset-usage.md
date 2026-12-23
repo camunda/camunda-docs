@@ -73,14 +73,14 @@ Unpublished assets remain in the usage table even though delivery teams can no l
 
 Each row in the **Asset usage** table represents one catalog asset.
 
-| Column           | Description                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------ |
-| **Asset name**   | The name of the catalog asset.                                                                               |
-| **Status**       | The asset status described in [Asset status values](#asset-status-values).                                   |
-| **Workspaces**   | The number of distinct workspaces that use the asset.                                                        |
-| **Projects**     | The number of distinct projects that use the asset.                                                          |
-| **On latest**    | The ratio of projects using the latest version compared to projects using any version. For example, `3 / 7`. |
-| **Last updated** | When the asset was last updated in the catalog.                                                              |
+| Column           | Description                                                                                                                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Asset name**   | The name of the catalog asset.                                                                                                                                                            |
+| **Status**       | The asset status described in [Asset status values](#asset-status-values).                                                                                                                |
+| **Workspaces**   | The number of distinct workspaces that use the asset. This isn't the number of workspaces the asset is [available to](./scope-assets-to-workspaces.md#check-where-an-asset-is-available). |
+| **Projects**     | The number of distinct projects that use the asset.                                                                                                                                       |
+| **On latest**    | The ratio of projects using the latest version compared to projects using any version. For example, `3 / 7`.                                                                              |
+| **Last updated** | When the asset was last updated in the catalog.                                                                                                                                           |
 
 A project counts toward **On latest** only when _every_ usage of the asset within that project is on the latest version. A project with one outdated diagram is not counted, even if its other diagrams are current.
 
