@@ -33,6 +33,45 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 112
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe (REST API) (8.7 and earlier)
+
+### Impact
+
+The embedded Apache Tomcat is vulnerable to [CVE-2026-137115](https://www.cve.org/CVERecord?id=CVE-2026-137115), a memory and connection leak in `AsyncContext.dispatch()`. The leak is caused by incorrect processing of the request URL during an asynchronous dispatch. A remote client can make the component keep memory and connections that it never releases, until it runs out of resources (denial of service).
+
+The Zeebe REST API handles requests asynchronously, so a default installation is affected. The attack doesn't require authentication or any special configuration. The vulnerability doesn't allow data access or code execution.
+
+Camunda 8 SaaS is also affected. Update clusters without automatic patch updates in Console.
+
+Camunda isn't aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+- Camunda Zeebe ≤ 8.7.48 or ≤ 8.6.45
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Zeebe 8.7.49, 8.6.46
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
 ## Notice 111
 
 ### Publication date
