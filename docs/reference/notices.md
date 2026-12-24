@@ -113,7 +113,7 @@ The MCP server is disabled by default, except in Camunda 8 Run and Docker Compos
 
 A reverse proxy or ingress that limits the size of request bodies blocks the attack, but only for connections through it.
 
-[CONFIRM: This issue affects Camunda 8 Self-Managed, and Camunda 8 SaaS clusters with **MCP Support** enabled.]
+This issue affects Camunda 8 Self-Managed installations with the MCP server enabled and Camunda 8 SaaS clusters with **MCP Support** enabled.
 
 Camunda 8.8 and earlier don't include the MCP server and are not affected. Optimize and Identity are not affected.
 
@@ -139,7 +139,7 @@ The fix will also be part of an upcoming 8.11 alpha release.
 
 **Recommendation**: Update to the latest available patch version of your minor version.
 
-[CONFIRM: On Camunda 8 SaaS, the fix is in generations 8.9+gen32 and 8.10+gen14.]
+On Camunda 8 SaaS, the fix is in generations 8.9+gen32 and 8.10+gen14.
 
 **Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
 
