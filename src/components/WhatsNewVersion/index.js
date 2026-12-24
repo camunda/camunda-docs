@@ -6,7 +6,13 @@ import styles from "./styles.module.css";
 
 // Product screenshots from the Platform overview section on camunda.com. They
 // are in static/img/whats-new/ and fade into each other in turn.
-const SHOTS = ["operate-agents", "hub-dashboard", "hub-catalog"];
+const SHOTS = [
+  "operate-agents",
+  "hub-dashboard",
+  "hub-catalog",
+  "hub-workspaces",
+  "hub-credentials",
+];
 
 // Update VERSION, BASE, and the links when a new version ships.
 const VERSION = "8.10";

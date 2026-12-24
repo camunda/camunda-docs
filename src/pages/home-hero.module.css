@@ -590,9 +590,13 @@
 /* Robot head before the label, in the accent color. */
 .agentIcon {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   color: var(--hh-glow);
+}
+
+:global([data-theme="dark"]) .agentIcon {
+  color: #fff;
 }
 
 .agentSep {

@@ -201,12 +201,23 @@
   text-decoration: none;
 }
 
-.client img {
+.client svg {
   flex: none;
-  object-fit: contain;
+  /* Single-color glyphs in the text color: dark in light mode, white in dark mode. */
+  color: var(--ifm-color-emphasis-900);
+}
+
+:global([data-theme="dark"]) .client svg {
+  color: #fff;
 }
 
 .client:focus-visible {
   outline: 2px solid var(--ifm-color-emphasis-900);
   outline-offset: 2px;
+}
+
+/* The global dark mode `li a` rule underlines links in lists; not on cards. */
+:global([data-theme="dark"]) .client,
+:global([data-theme="dark"]) .client:hover {
+  text-decoration: none;
 }

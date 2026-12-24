@@ -13,7 +13,7 @@
   --wn-warm: #f58a4b;
   --wn-green: #3fae6a;
   --wn-grid: rgba(23, 23, 23, 0.06);
-  --wn-loop: 15s;
+  --wn-loop: 25s;
   padding: 0 0 5rem;
 }
 
@@ -115,8 +115,8 @@
   pointer-events: none;
 }
 
-/* Three screenshots, stacked in the frame and pinned to its top left. They
-   crossfade one after another, each shown for a third of --wn-loop. */
+/* Five screenshots, stacked in the frame and pinned to its top left. They
+   crossfade one after another, each shown for a fifth of --wn-loop. */
 .slide {
   position: absolute;
   top: 0;
@@ -129,23 +129,31 @@
 }
 
 .slide:nth-child(2) {
-  animation-delay: calc(var(--wn-loop) / 3);
+  animation-delay: calc(var(--wn-loop) / 5);
 }
 
 .slide:nth-child(3) {
-  animation-delay: calc(var(--wn-loop) * 2 / 3);
+  animation-delay: calc(var(--wn-loop) * 2 / 5);
 }
 
-/* In for the first third (with a short fade at each end), then out. */
+.slide:nth-child(4) {
+  animation-delay: calc(var(--wn-loop) * 3 / 5);
+}
+
+.slide:nth-child(5) {
+  animation-delay: calc(var(--wn-loop) * 4 / 5);
+}
+
+/* In for the first fifth (with a short fade at each end), then out. */
 @keyframes wnSlide {
   0% {
     opacity: 0;
   }
-  5%,
-  30% {
+  3%,
+  17% {
     opacity: 1;
   }
-  38%,
+  23%,
   100% {
     opacity: 0;
   }

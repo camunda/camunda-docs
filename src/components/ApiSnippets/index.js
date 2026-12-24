@@ -6,15 +6,15 @@ import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import CodeBlock from "@theme/CodeBlock";
 import styles from "./styles.module.css";
-import IconJava from "@site/docs/apis-tools/img/icon-java.png";
-import IconSpring from "@site/docs/apis-tools/img/icon-spring.png";
-import IconTypescript from "@site/docs/apis-tools/img/icon-typescript.png";
-import IconCli from "@site/docs/apis-tools/img/icon-cli.png";
-import IconPython from "@site/docs/apis-tools/img/icon-python.png";
-import IconCsharp from "@site/docs/apis-tools/img/icon-csharp.png";
-import IconRust from "@site/docs/apis-tools/img/icon-rust.png";
-import IconGo from "@site/docs/apis-tools/img/icon-go.png";
-import IconPhp from "@site/docs/apis-tools/img/icon-php.png";
+import IconJava from "./icons/java.svg";
+import IconSpring from "./icons/spring.svg";
+import IconTypescript from "./icons/typescript.svg";
+import IconCli from "./icons/cli.svg";
+import IconPython from "./icons/python.svg";
+import IconCsharp from "./icons/csharp.svg";
+import IconRust from "./icons/rust.svg";
+import IconGo from "./icons/go.svg";
+import IconPhp from "./icons/php.svg";
 
 // Official clients, as listed under "API clients" on the APIs and tools page.
 // Keep in step with clientCards in
@@ -51,7 +51,7 @@ function ClientLink({ client }) {
   return (
     <li>
       <Link className={styles.client} to={useBaseUrl(client.to)}>
-        <img src={client.icon} alt="" width="24" height="24" />
+        <client.icon width="24" height="24" aria-hidden="true" />
         <span>{client.name}</span>
       </Link>
     </li>

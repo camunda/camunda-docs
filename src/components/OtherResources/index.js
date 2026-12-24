@@ -22,7 +22,7 @@ const RESOURCES = [
   {
     title: "Marketplace",
     art: "marketplace",
-    cardTitle: "Reuse what others built",
+    cardTitle: "Camunda Marketplace",
     cardText:
       "Find connectors, blueprints, and other resources for your processes.",
     cta: "Browse Marketplace",
