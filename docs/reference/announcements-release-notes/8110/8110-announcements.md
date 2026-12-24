@@ -18,6 +18,45 @@ import PageDescription from '@site/src/components/PageDescription';
 </div>
 <div className="release-announcement-content">
 
+#### Zeebe REST API v1 removed, with topology and user task requests redirected to v2 {#zeebe-rest-api-v1-redirect}
+
+Starting with 8.11, the deprecated Zeebe REST API (`/v1`) is removed. Requests to its topology and user task endpoints return `308 Permanent Redirect` to the same path under `/v2` in the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md):
+
+| Method   | Removed endpoint                                          | Redirects to                                              |
+| -------- | --------------------------------------------------------- | --------------------------------------------------------- |
+| `GET`    | `/v1/topology`                                            | `/v2/topology`                                            |
+| `GET`    | `/v1/user-tasks/{userTaskKey}`                            | `/v2/user-tasks/{userTaskKey}`                            |
+| `PATCH`  | `/v1/user-tasks/{userTaskKey}`                            | `/v2/user-tasks/{userTaskKey}`                            |
+| `DELETE` | `/v1/user-tasks/{userTaskKey}/assignee`                   | `/v2/user-tasks/{userTaskKey}/assignee`                   |
+| `POST`   | `/v1/user-tasks/{userTaskKey}/assignment`                 | `/v2/user-tasks/{userTaskKey}/assignment`                 |
+| `POST`   | `/v1/user-tasks/{userTaskKey}/completion`                 | `/v2/user-tasks/{userTaskKey}/completion`                 |
+| `GET`    | `/v1/user-tasks/{userTaskKey}/form`                       | `/v2/user-tasks/{userTaskKey}/form`                       |
+| `POST`   | `/v1/user-tasks/{userTaskKey}/lookup`                     | `/v2/user-tasks/{userTaskKey}/lookup`                     |
+| `POST`   | `/v1/user-tasks/search`                                   | `/v2/user-tasks/search`                                   |
+| `POST`   | `/v1/user-tasks/{userTaskKey}/variables/search`           | `/v2/user-tasks/{userTaskKey}/variables/search`           |
+| `POST`   | `/v1/user-tasks/{userTaskKey}/effective-variables/search` | `/v2/user-tasks/{userTaskKey}/effective-variables/search` |
+| `POST`   | `/v1/user-tasks/{userTaskKey}/audit-logs/search`          | `/v2/user-tasks/{userTaskKey}/audit-logs/search`          |
+
+The redirect behaves as follows:
+
+- The `Location` header contains the `/v2` address as a relative URL and keeps the query string. The response has no body.
+- Clients must repeat the request with the same HTTP method and body. Clients that don't follow redirects receive the `308` response instead of a result.
+- The redirect is returned without checking credentials. The `/v2` endpoint checks them, so a request with invalid credentials receives `401 Unauthorized` after following the redirect.
+- All other `/v1` paths return `404 Not Found`.
+
+**Action:** Replace `/v1` with `/v2` in clients, scripts, and health checks that call these endpoints. Until you do, make sure your HTTP client follows `308` redirects. Browser applications should call `/v2` directly.
+
+<p className="link-arrow">[Migrate to the Orchestration Cluster REST API](/apis-tools/migration-manuals/migrate-to-camunda-api.md)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
 #### Engine records contain only the actor in the authorization data {#authorization-actor-only}
 
 Starting with 8.11, events, rejections, and the other commands that the engine writes itself contain only these entries in `Record#getAuthorizations()`:
