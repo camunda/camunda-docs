@@ -210,7 +210,7 @@ Add a comment to an issue. Select **Issues** as the **Operation group**. GitHub 
 
 #### Output
 
-The connector returns the GitHub API response. The connector template doesn't show a **Result expression** field for this operation. Use **Result variable** to keep the response.
+The connector returns the GitHub API response. The default **Result expression** is `={createdComment: response.body}`. To update the comment later, use `createdComment.id` as the **Comment ID** of the [Update an issue comment](#update-an-issue-comment) operation.
 
 ### Get an issue
 
@@ -261,24 +261,46 @@ The connector returns the GitHub API response. The default **Result expression**
 
 Update an existing issue. Select **Issues** as the **Operation group**. GitHub API: [Update an issue](https://docs.github.com/en/rest/issues/issues?apiVersion=2022-11-28#update-an-issue).
 
+Optional fields that you leave empty keep their current value in GitHub. To clear **Body**, enter the FEEL expression `=""`. To clear **Assignees** or **Labels**, enter `=[]`.
+
 #### Input parameters
 
-| Property     | Type     | Required | Description                                                                                                                                                                  | Example |
-| :----------- | :------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
-| Owner        | String   | Yes      | The account owner of the repository. The name isn't case-sensitive.                                                                                                          |         |
-| Repository   | String   | Yes      | The name of the repository. The name isn't case-sensitive.                                                                                                                   |         |
-| Issue number | Number   | Yes      | The number that identifies the issue.                                                                                                                                        |         |
-| Title        | String   | No       | The title of the issue.                                                                                                                                                      |         |
-| Body         | Text     | No       | The contents of the issue.                                                                                                                                                   |         |
-| Assignees    | String   | No       | A FEEL expression that returns an array of logins for the users to assign to the issue. Only users with push access can set assignees. GitHub silently drops them otherwise. |         |
-| Labels       | String   | No       | A FEEL expression that returns an array of labels to associate with the issue. Only users with push access can set labels. GitHub silently drops them otherwise.             |         |
-| Milestone    | String   | No       | The number of the milestone to associate the issue with. Only users with push access can set the milestone. GitHub silently drops milestone changes otherwise.               |         |
-| Issue state  | Dropdown | Yes      | The state of the issue: **Open** or **Closed**. The default is **Open**.                                                                                                     |         |
-| State reason | Dropdown | Yes      | The reason for the state change: **Completed**, **Not planned**, or **Reopened**. GitHub ignores it unless the state changes. The default is **Completed**.                  |         |
+| Property         | Type     | Required                              | Description                                                                                                                                                                                                                                                     | Example |
+| :--------------- | :------- | :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Owner            | String   | Yes                                   | The account owner of the repository. The name isn't case-sensitive.                                                                                                                                                                                             |         |
+| Repository       | String   | Yes                                   | The name of the repository. The name isn't case-sensitive.                                                                                                                                                                                                      |         |
+| Issue number     | Number   | Yes                                   | The number that identifies the issue.                                                                                                                                                                                                                           |         |
+| Title            | String   | No                                    | The title of the issue.                                                                                                                                                                                                                                         |         |
+| Body             | Text     | No                                    | The contents of the issue.                                                                                                                                                                                                                                      |         |
+| Assignees        | String   | No                                    | A FEEL expression that returns an array of logins for the users to assign to the issue. Only users with push access can set assignees. GitHub silently drops them otherwise.                                                                                    |         |
+| Labels           | String   | No                                    | A FEEL expression that returns an array of labels to associate with the issue. Only users with push access can set labels. GitHub silently drops them otherwise.                                                                                                |         |
+| Remove milestone | Boolean  | No                                    | Select this to remove the current milestone from the issue. It is cleared by default.                                                                                                                                                                           |         |
+| Milestone        | String   | No                                    | The number of the milestone to associate the issue with. Leave it empty to keep the current milestone. Not available if **Remove milestone** is selected. Only users with push access can set the milestone. GitHub silently drops milestone changes otherwise. |         |
+| Issue state      | Dropdown | Yes                                   | Whether to change the state of the issue: **Don't change**, **Open**, or **Closed**. The default is **Don't change**.                                                                                                                                           |         |
+| State reason     | Dropdown | Yes, if **Issue state** is **Closed** | The reason for closing the issue: **Completed** or **Not planned**. The default is **Completed**.                                                                                                                                                               |         |
+
+Element template versions earlier than 17 don't send **Issue state** and **State reason** to GitHub. When you update an existing task to version 17 or later, **Issue state** is set to **Don't change**. Select **Open** or **Closed** again if you need it.
 
 #### Output
 
 The connector returns the GitHub API response. The default **Result expression** is `={updatedIssue: response.body}`.
+
+### Update an issue comment
+
+Update the body of an existing issue comment. Select **Issues** as the **Operation group**. GitHub API: [Update an issue comment](https://docs.github.com/en/rest/issues/comments?apiVersion=2022-11-28#update-an-issue-comment).
+
+#### Input parameters
+
+| Property   | Type   | Required | Description                                                                                                                          | Example              |
+| :--------- | :----- | :------- | :----------------------------------------------------------------------------------------------------------------------------------- | :------------------- |
+| Owner      | String | Yes      | The account owner of the repository. The name isn't case-sensitive.                                                                  |                      |
+| Repository | String | Yes      | The name of the repository. The name isn't case-sensitive.                                                                           |                      |
+| Comment ID | Number | Yes      | The ID of the comment to update. The [Create an issue comment](#create-an-issue-comment) operation returns it as `response.body.id`. | `=createdComment.id` |
+| Body       | Text   | Yes      | The new contents of the comment.                                                                                                     |                      |
+
+#### Output
+
+The connector returns the GitHub API response. The default **Result expression** is `={updatedComment: response.body}`.
 
 ### Create a label
 
@@ -348,6 +370,8 @@ The connector returns the GitHub API response. The default **Result expression**
 ### Update a label
 
 Update an existing label. Select **Labels** as the **Operation group**. GitHub API: [Update a label](https://docs.github.com/en/rest/issues/labels?apiVersion=2022-11-28#update-a-label).
+
+Optional fields that you leave empty keep their current value in GitHub.
 
 #### Input parameters
 
@@ -470,6 +494,8 @@ The connector returns the GitHub API response. The default **Result expression**
 ### Update a release
 
 Update an existing release. Select **Releases** as the **Operation group**. GitHub API: [Update a release](https://docs.github.com/en/rest/releases/releases?apiVersion=2022-11-28#update-a-release).
+
+Optional fields that you leave empty keep their current value in GitHub.
 
 #### Input parameters
 
@@ -630,6 +656,8 @@ The connector returns the GitHub API response. The default **Result expression**
 ### Update a repository
 
 Update the settings of a repository. Select **Repositories** as the **Operation group**. GitHub API: [Update a repository](https://docs.github.com/en/rest/repos/repos?apiVersion=2022-11-28#update-a-repository).
+
+Optional fields that you leave empty keep their current value in GitHub.
 
 #### Input parameters
 
