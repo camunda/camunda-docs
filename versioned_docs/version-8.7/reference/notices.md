@@ -33,6 +33,54 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 117
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe (8.7 and earlier)
+
+### Impact
+
+The Zeebe gateway's gRPC API uses a version of the Netty HTTP/2 codec that is vulnerable to [CVE-2026-147423](https://www.cve.org/CVERecord?id=CVE-2026-147423). When a client sends an invalid HTTP/2 header name, Netty processes that name as a format pattern while it builds the error message. With a crafted header name of a few bytes, a client can make the gateway allocate a very large amount of memory and use a lot of CPU time. The connection stays open, so the client can repeat this until the gateway runs out of heap memory (denial of service).
+
+The default configuration is affected. The attack doesn't require authentication: it happens before any gRPC call is processed, so Camunda's authentication and authorization checks don't apply. TLS doesn't prevent it unless clients must present a certificate (mTLS). The vulnerability doesn't allow data access or code execution.
+
+The REST API, Operate, Tasklist, Optimize, and Identity are not affected.
+
+This issue affects Camunda 8 Self-Managed installations where clients can open HTTP/2 connections to the gateway's gRPC port directly, or through a load balancer that forwards the connection without terminating HTTP/2 (for example, an L4 load balancer or TLS passthrough).
+
+Camunda 8 SaaS is not affected: the ingress in front of the gateway terminates HTTP/2 and rejects invalid header names, so they don't reach the gateway.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+- Camunda Orchestration Cluster 8.11.0-alpha1 or 8.11.0-alpha2
+- Camunda Zeebe ≤ 8.7.47 or ≤ 8.6.44
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Zeebe 8.7.48, 8.6.45
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- Expose the gateway's gRPC port only through a reverse proxy or ingress that terminates HTTP/2 and rejects invalid header names, or keep it reachable only from the clients that need it.
+- Use network policies to restrict access to the gRPC port.
+- Require client certificates (mTLS) on the gRPC API.
+
 ## Notice 116
 
 ### Publication date
