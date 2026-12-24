@@ -44,6 +44,73 @@ Search or filter security notices to find those that affect your components and 
 
 </NoticesFilter>
 
+## Notice 115
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Optimize (8.8 and later)
+- Camunda Zeebe, Operate, and Tasklist (8.7 and earlier)
+
+Only installations that serve these components under a context path other than the root path are affected.
+
+### Impact
+
+The embedded Apache Tomcat server of the affected components is vulnerable to [CVE-2026-137599](https://www.cve.org/CVERecord?id=CVE-2026-137599), a flaw in how Tomcat normalizes the context path of a request. When an application runs under a context path other than the root path `/`, Tomcat computes the context path from the raw request URI each time the application reads it. For a crafted request URI, this computation takes cubic time. The vulnerability is in Apache Tomcat, not in Camunda code.
+
+An attacker who can send HTTP requests to an affected component can use a single crafted request of a few kilobytes to keep one CPU core busy for tens of seconds. A steady stream of such requests exhausts the CPU and the request threads of the component, so its REST API and web interface stop responding (denial of service). The attack doesn't require authentication, because the context path is computed before Camunda's authentication and authorization checks run. The vulnerability doesn't allow data access or code execution.
+
+Camunda reproduced the issue on the Zeebe gateway of Camunda 8.7.48 with the context path `/zeebe`. One unauthenticated request of 4 KB used 24 seconds of CPU time.
+
+The issue affects only components that run under a context path other than the root path. In the Helm chart, the `contextPath` values set this path, for example in the combined Ingress setup that serves all web applications under one domain. When a context path is set, the management port (`9600`) of the Zeebe gateway, Operate, and Tasklist uses the same path and is affected too. The Helm chart default, the root path, isn't affected.
+
+Optimize 8.7 and earlier runs on Jetty and isn't affected.
+
+On Camunda 8 SaaS, these components run under a cluster-specific context path. Clusters on generations 8.7+gen47 and earlier, 8.8+gen49 and earlier, 8.9+gen31 and earlier, and 8.10+gen13 and earlier run an affected version. The fix is in generations 8.7+gen48, 8.8+gen50, 8.9+gen32, and 8.10+gen14, and the 8.11 alpha generations get it with 8.11.0-alpha3. Clusters on 8.8 with automatic patch updates received 8.8+gen50 on [December 17, 2026: to confirm]. [Automatic update dates for 8.9+gen32 and 8.10+gen14: to confirm.] Update your other clusters in Console.
+
+Camunda isn't aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+Your installation is affected if both of these conditions apply:
+
+- You are using one of these component versions:
+  - Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+  - Camunda Optimize ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+  - Camunda Zeebe, Operate, and Tasklist ≤ 8.7.48 or ≤ 8.6.45
+- The component runs under a context path other than the root path.
+
+The context path is set by these settings:
+
+| Component                                  | Helm chart value                                                          | Application setting                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Orchestration Cluster (8.8 and later)      | `orchestration.contextPath`                                               | `server.servlet.context-path` property or `SERVER_SERVLET_CONTEXT_PATH` variable  |
+| Zeebe, Operate, Tasklist (8.7 and earlier) | `zeebeGateway.contextPath`, `operate.contextPath`, `tasklist.contextPath` | `server.servlet.context-path` property or `SERVER_SERVLET_CONTEXT_PATH` variable  |
+| Optimize (8.8 and later)                   | `optimize.contextPath`                                                    | `container.contextPath` configuration or `CAMUNDA_OPTIMIZE_CONTEXT_PATH` variable |
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Optimize 8.10.14, 8.9.32, 8.8.50
+- Camunda Zeebe, Operate, and Tasklist 8.7.49, 8.6.46
+
+The fix will also be part of 8.11.0-alpha3.
+
+These releases ship Apache Tomcat 10.1.63 or 11.0.30, which contain the fix.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- Serve the affected components under the root path, for example with host-based routing (a separate host name for each component) instead of path-based routing.
+- Restrict network access to the affected components and their management port to trusted clients.
+
 ## Notice 114
 
 ### Publication date
