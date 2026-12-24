@@ -29,10 +29,36 @@ All commands respect the active profile and tenant. Pass `--profile` to override
 
 ```bash
 c8 list pi --profile=prod
-c8 search ut --assignee=jane --profile=staging
+c8 list ut --all --assignee=jane --profile=staging
 ```
 
 :::
+
+## Find something by text
+
+`c8ctl search <text>` looks for one text in several resources at once, when you
+have an order number or a key and don't know where it lives:
+
+```bash
+c8ctl search order-4711         # process instances by Business ID, variables by value
+c8ctl search 2251799813685249   # a key: also user tasks, incidents, jobs,
+                                # process definitions and element instances by key
+c8ctl search --text=pi          # a text that equals a resource name
+c8ctl search order-4711 --json  # one object keyed by resource, plus "errors"
+```
+
+- A resource name or alias (`pi`, `vars`, `jobs`, …) always selects that
+  resource's search, as before; use `--text` to search for such a word.
+- Every filter is an exact match: a variable matches when its value is the text
+  as a JSON string (or, for a key, the number).
+- Each resource shows at most 10 matches (`--limit` changes it); when there are
+  more, c8ctl says so and names the `list`/`search` command to narrow it down.
+- When one of the searches fails (for example, no permission to read variables),
+  the others are still shown and a warning names the one that failed. Searching
+  by Business ID needs Camunda 8.9 or later; on an older cluster it is skipped
+  with a warning.
+- A text that looks like a mistyped resource name gets a hint
+  (`Did you mean 'c8ctl search incident'?`).
 
 ## Topology
 
@@ -253,7 +279,7 @@ c8 list jobs
 c8 list jobs --type=email-service
 
 # Filter by state
-c8 list jobs --state=ACTIVATABLE
+c8 list jobs --state=FAILED
 ```
 
 ### Activate jobs
@@ -300,9 +326,9 @@ c8 update job 2251799813685252 --retries=3
 c8 update job 2251799813685252 --timeout=60000
 ```
 
-## Search
+## Search and filters
 
-The `search` command provides powerful filtering across all major resource types. Unlike `list`, which shows resources with basic filters, `search` supports wildcard matching, case-insensitive search, date range filtering, and fine-grained query options.
+`list` and `search` take wildcard matching, case-insensitive matching, date range filtering and fine-grained query options. For process instances, process definitions, user tasks, incidents, jobs and users, use `list`: `search pi`, `search pd`, `search ut`, `search inc`, `search jobs` and `search users` are deprecated. They still work, print a deprecation notice on stderr, and will be removed in the next major version. `search pi` and `search ut` keep every state, so their equivalents are `list pi --all` and `list ut --all`. Use `search` for variables, element instances, wait states, message subscriptions, cluster variables and the other identity resources.
 
 ### Date range filtering
 
@@ -310,27 +336,27 @@ Use `--between` to filter results by a date range. Dates can be short (`YYYY-MM-
 
 ```bash
 # Process instances started today
-c8 search pi --between=2025-03-05..2025-03-05
+c8 list pi --all --between=2025-03-05..2025-03-05
 
 # Process instances within a date range
-c8 search pi --between=2025-01-01..2025-03-31
+c8 list pi --all --between=2025-01-01..2025-03-31
 
 # With full ISO 8601 datetimes
-c8 search pi --between=2025-01-01T00:00:00Z..2025-06-30T23:59:59Z
+c8 list pi --all --between=2025-01-01T00:00:00Z..2025-06-30T23:59:59Z
 ```
 
 You can also use open-ended ranges by omitting one side of the `..` separator:
 
 ```bash
 # Everything up to (and including) a date
-c8 search pi --between=..2025-03-05
+c8 list pi --all --between=..2025-03-05
 
 # Everything from a date onwards
-c8 search pi --between=2025-01-01..
+c8 list pi --all --between=2025-01-01..
 
 # Open-ended ranges work with all resources
-c8 search jobs --between=2025-03-01..
-c8 search inc --between=..2025-02-28
+c8 list jobs --between=2025-03-01..
+c8 list inc --between=..2025-02-28
 ```
 
 `--between` is supported on process instances, user tasks, incidents, and jobs. Use `--dateField` to specify which date field to filter on. Each resource has a different default:
@@ -344,16 +370,16 @@ c8 search inc --between=..2025-02-28
 
 ```bash
 # Process instances that ended in January
-c8 search pi --between=2025-01-01..2025-01-31 --dateField=endDate
+c8 list pi --all --between=2025-01-01..2025-01-31 --dateField=endDate
 
 # User tasks due this week
-c8 search ut --between=2025-03-03..2025-03-07 --dateField=dueDate
+c8 list ut --all --between=2025-03-03..2025-03-07 --dateField=dueDate
 
 # Incidents created today
-c8 search inc --between=2025-03-05..2025-03-05
+c8 list inc --between=2025-03-05..2025-03-05
 
 # Jobs created in a date range
-c8 search jobs --between=2025-01-01..2025-12-31
+c8 list jobs --between=2025-01-01..2025-12-31
 ```
 
 `--between` also works with the `list` command:
@@ -373,9 +399,9 @@ String filters support wildcard matching:
 - `?` — matches exactly one character.
 
 ```bash
-c8 search pd --name='*order*'
-c8 search pd --id='process-v?'
-c8 search jobs --type='*-service'
+c8 list pd --name='*order*'
+c8 list pd --id='process-v?'
+c8 list jobs --type='*-service'
 c8 search variables --name='order*'
 ```
 
@@ -395,10 +421,10 @@ Wildcard-capable fields per resource:
 Prefix a flag name with `i` to make the filter case-insensitive. Case-insensitive filtering is performed client-side after fetching results.
 
 ```bash
-c8 search pd --iname='*ORDER*'
-c8 search ut --iassignee=John
-c8 search jobs --itype='*Service*'
-c8 search inc --ierrorMessage='*timeout*'
+c8 list pd --iname='*ORDER*'
+c8 list ut --all --iassignee=John
+c8 list jobs --itype='*Service*'
+c8 list inc --ierrorMessage='*timeout*'
 c8 search variables --iname='OrderId'
 ```
 
@@ -417,74 +443,74 @@ Case-insensitive flags per resource:
 Case-insensitive filtering fetches up to 1000 results from the server and filters client-side. For large result sets, combine with case-sensitive filters to narrow results first.
 :::
 
-### Search process definitions
+### Filter process definitions
 
 ```bash
-c8 search pd --id=order-process
-c8 search pd --name=Order
-c8 search pd --key=2251799813685249
-c8 search pd --id=order-process --name=Order
+c8 list pd --id=order-process
+c8 list pd --name=Order
+c8 list pd --key=2251799813685249
+c8 list pd --id=order-process --name=Order
 
 # Using a specific profile for this search
-c8 search pd --id=order-process --profile=prod
+c8 list pd --id=order-process --profile=prod
 ```
 
-### Search process instances
+### Filter process instances
 
 ```bash
-c8 search pi --state=ACTIVE
-c8 search pi --id=order-process
-c8 search pi --businessId=order-123
-c8 search pi --processDefinitionKey=2251799813685249
-c8 search pi --parentProcessInstanceKey=2251799813685250
-c8 search pi --id=order-process --state=ACTIVE
+c8 list pi --state=ACTIVE
+c8 list pi --all --id=order-process
+c8 list pi --all --businessId=order-123
+c8 list pi --all --processDefinitionKey=2251799813685249
+c8 list pi --all --parentProcessInstanceKey=2251799813685250
+c8 list pi --id=order-process --state=ACTIVE
 
 # Filter by date range
-c8 search pi --between=2025-01-01..2025-03-31
-c8 search pi --between=2025-01-01..2025-06-30 --dateField=endDate
+c8 list pi --all --between=2025-01-01..2025-03-31
+c8 list pi --all --between=2025-01-01..2025-06-30 --dateField=endDate
 ```
 
-### Search user tasks
+### Filter user tasks
 
 ```bash
-c8 search ut --state=CREATED
-c8 search ut --assignee=john.doe
-c8 search ut --processInstanceKey=2251799813685249
-c8 search ut --elementId=UserTask_Approve
-c8 search ut --state=CREATED --assignee=john.doe
+c8 list ut --state=CREATED
+c8 list ut --all --assignee=john.doe
+c8 list ut --all --processInstanceKey=2251799813685249
+c8 list ut --all --elementId=UserTask_Approve
+c8 list ut --state=CREATED --assignee=john.doe
 
 # Filter by date range
-c8 search ut --between=2025-03-01..2025-03-31
-c8 search ut --between=2025-03-01..2025-03-31 --dateField=dueDate
+c8 list ut --all --between=2025-03-01..2025-03-31
+c8 list ut --all --between=2025-03-01..2025-03-31 --dateField=dueDate
 ```
 
-### Search incidents
+### Filter incidents
 
 ```bash
-c8 search inc --state=ACTIVE
-c8 search inc --processInstanceKey=2251799813685249
-c8 search inc --errorType=JOB_NO_RETRIES
-c8 search inc --errorMessage='*timeout*'
-c8 search inc --state=ACTIVE --errorType=JOB_NO_RETRIES
+c8 list inc --state=ACTIVE
+c8 list inc --processInstanceKey=2251799813685249
+c8 list inc --errorType=JOB_NO_RETRIES
+c8 list inc --errorMessage='*timeout*'
+c8 list inc --state=ACTIVE --errorType=JOB_NO_RETRIES
 
 # Filter by creation time
-c8 search inc --between=2025-03-01..2025-03-05
+c8 list inc --between=2025-03-01..2025-03-05
 
 # Include the incidents of the instances it called (requires --processInstanceKey)
-c8 search inc --processInstanceKey=2251799813685249 --includeCalled
+c8 list inc --processInstanceKey=2251799813685249 --includeCalled
 ```
 
-### Search jobs
+### Filter jobs
 
 ```bash
-c8 search jobs --type=email-service
-c8 search jobs --state=CREATED
-c8 search jobs --processInstanceKey=2251799813685249
-c8 search jobs --type=email-service --state=CREATED
+c8 list jobs --type=email-service
+c8 list jobs --state=CREATED
+c8 list jobs --processInstanceKey=2251799813685249
+c8 list jobs --type=email-service --state=CREATED
 
 # Filter by date range
-c8 search jobs --between=2025-01-01..2025-12-31
-c8 search jobs --between=2025-01-01..2025-12-31 --dateField=lastUpdateTime
+c8 list jobs --between=2025-01-01..2025-12-31
+c8 list jobs --between=2025-01-01..2025-12-31 --dateField=lastUpdateTime
 ```
 
 ### Search variables
@@ -572,7 +598,7 @@ Get-Content vars.json | c8 complete job 2251799813685252 --variables=@-
 
 When inline JSON arrives with all of its quotes stripped (`{a:b}` instead of `{"a":"b"}`), the CLI restores them and prints a warning showing the payload it recovered. Restoration is best-effort: it cannot tell `{"a":1}` from `{"a":"1"}`, and it fails outright when a stripped string contained a `:` or `,` of its own. Use `@file.json` or `@-` for anything non-trivial.
 
-The element instance key is the key of the process instance or the specific flow element scope you want to update. You can retrieve these keys from `c8 get pi` or `c8 search pi`.
+The element instance key is the key of the process instance or the specific flow element scope you want to update. You can retrieve these keys from `c8 get pi` or `c8 list pi --all`.
 
 ## Identity management
 
@@ -582,7 +608,7 @@ Manage users, roles, groups, tenants, authorizations, and mapping rules.
 
 ```bash
 c8 list users
-c8 search users --name=John --email='john@example.com'
+c8 list users --name=John --email='john@example.com'
 c8 get user john
 c8 create user --username=john --name='John Doe' --email=john@example.com --password=secret
 c8 delete user john
@@ -717,7 +743,7 @@ Use `--sortBy`, `--asc`, and `--desc` to control result ordering, and `--limit` 
 c8 list pi --sortBy=key --asc
 
 # Sort user tasks descending by creation time
-c8 search ut --state=CREATED --sortBy=creationDate --desc
+c8 list ut --state=CREATED --sortBy=creationDate --desc
 
 # Limit results
 c8 list pi --limit=10
@@ -738,6 +764,6 @@ Switch to JSON for scripting and automation:
 
 ```bash
 c8 output json
-c8 search pi --state=ACTIVE
+c8 list pi --state=ACTIVE
 # [{"processInstanceKey":"2251799813685260", ...}, ...]
 ```

@@ -309,6 +309,16 @@ c8 use profile local-9091
 
 Set the port with `--port`, not the `SERVER_PORT` environment variable: c8run would pass `SERVER_PORT` to Connectors too, so the CLI removes it before launching c8run.
 
+### Run without the bundled Connectors runtime
+
+To run your own Connectors runtime against the local cluster, start the cluster without the bundled one:
+
+```bash
+c8 cluster start --disable-connectors
+```
+
+`--disable-connectors` is start-only and requires Camunda 8 Run 8.10+. With an older version, `cluster start` stops before it downloads or launches anything.
+
 ### Supported platforms
 
 - macOS (x86_64, aarch64)
@@ -345,6 +355,8 @@ The CLI resolves credentials in the following order:
 4. **Default `local` profile** — `http://localhost:8080/v2`.
 
 When no profile has been explicitly set, the CLI defaults to a built-in `local` profile that points to `http://localhost:8080/v2`. This means you can start a local cluster with `c8 cluster start` and immediately run commands without any configuration. If the connection fails, the CLI shows a hint with the URL it tried to connect to.
+
+On first run, c8ctl writes the `local` profile to `profiles.json`. If you remove it with `c8 remove profile local`, the removal sticks: c8ctl records it in its own state file (`state.json` in the data directory, not in `profiles.json`) and does not recreate the profile. Commands without a profile then still fall back to the built-in `http://localhost:8080/v2` default in memory, without writing it back. Running `c8 add profile local ...` clears that record. If `state.json` cannot be read (for example it is malformed), c8ctl warns and does not recreate `local`; `c8 setup` then uses the built-in default to start its process instance and skips the MCP step, which needs a saved profile; its follow-up commands name `c8 add profile local` as their prerequisite.
 
 ### Use environment variables
 
@@ -384,7 +396,7 @@ Pass `--profile` to any command to use a different profile without changing the 
 ```bash
 c8 list pi --profile=staging
 c8 deploy ./process.bpmn --profile=prod
-c8 search ut --assignee=jane --profile=dev
+c8 list ut --all --assignee=jane --profile=dev
 ```
 
 The `--profile` flag works with both CLI profiles and Camunda Modeler profiles (prefixed with `modeler:`):
@@ -489,6 +501,8 @@ c8 use profile "modeler:Local Dev"
 
 All subsequent commands use the active profile until you switch again or pass `--profile`.
 
+The active profile is remembered by its id, so it stays active when it's renamed, for example in Desktop Modeler. The next command prints the new name once. A profile without an id, or a session saved by an older `c8ctl`, is found by name.
+
 ### Show the current profile
 
 ```bash
@@ -508,7 +522,7 @@ Modeler profiles are read-only. They cannot be modified or removed through the C
 
 ### Camunda Modeler integration
 
-The CLI automatically reads profiles from Camunda Modeler's `profiles.json` file. These profiles are:
+The CLI automatically reads the connections saved in Camunda Modeler's `settings.json` file. These profiles are:
 
 - **Read-only**: cannot be modified or deleted via the CLI.
 - **Prefixed**: always displayed with a `modeler:` prefix (for example, `modeler:Local Dev`).
@@ -518,9 +532,9 @@ Platform-specific locations:
 
 | Platform | Path                                                          |
 | :------- | :------------------------------------------------------------ |
-| Linux    | `~/.config/camunda-modeler/profiles.json`                     |
-| macOS    | `~/Library/Application Support/camunda-modeler/profiles.json` |
-| Windows  | `%APPDATA%\camunda-modeler\profiles.json`                     |
+| Linux    | `~/.config/camunda-modeler/settings.json`                     |
+| macOS    | `~/Library/Application Support/camunda-modeler/settings.json` |
+| Windows  | `%APPDATA%\camunda-modeler\settings.json`                     |
 
 ```bash
 # Use a Modeler profile as the active session profile

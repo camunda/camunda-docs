@@ -98,7 +98,7 @@ Use `--extensions` to add more types to the directory scan (merged with the defa
 c8 deploy ./my-project --extensions=.md,.txt
 ```
 
-Use `--all-extensions` to include every server-supported type (`.md`, `.txt`, `.xml`, `.rpa`, `.json`, `.config`, `.yml`, `.yaml`) without naming each one:
+Use `--all-extensions` to include every server-supported type (`.md`, `.txt`, `.xml`, `.rpa`, `.json`, `.config`, `.yml`, `.yaml`) without naming each one. `--extensions` and `--all-extensions` need Camunda 8.10 or later; on 8.8 and 8.9 the CLI prints a warning and scans the default extensions only:
 
 ```bash
 c8 deploy ./my-project --all-extensions
@@ -115,6 +115,8 @@ Use `--force` to disable extension filtering during directory discovery, deployi
 ```bash
 c8 deploy ./my-project --force
 ```
+
+A directory scan skips symlinks, files and folders alike: it deploys only what is in the folder. Name a linked file explicitly to deploy it. `c8 watch` skips them the same way.
 
 When a project's `camunda.json` defines [`deployResources`](camunda-json.md#deployresources), the descriptor selects the project's files instead, and `--extensions`, `--all-extensions`, and `--force` are rejected with an error. Files named explicitly on the command line are always deployed. See [Select resources with `deployResources`](#select-resources-with-deployresources).
 
@@ -186,7 +188,7 @@ old-process.bpmn
 
 Place the `.c8ignore` file in the root of the directory you pass to `c8 deploy` or `c8 watch`. Patterns are matched against relative file paths within that directory.
 
-`.c8ignore` keeps its `.gitignore` semantics: `node_modules/`, `target/` and `.git/` are always excluded, and because a negation can't re-include a file below an excluded folder, a pattern such as `!target/classes/x.bpmn` doesn't bring it back. To deploy files from a default-excluded folder, use [`deployResources`](#select-resources-with-deployresources), where a matching pattern overrides the defaults.
+`.c8ignore` keeps its `.gitignore` semantics: `node_modules/`, `target/` and `.git/` are always excluded, and because a negation can't re-include a file below an excluded folder, a pattern such as `!target/classes/x.bpmn` doesn't bring it back. As in `.gitignore`, the wildcards `*`, `?` and `**` also match names that start with a dot, so `keep/**/` excludes `keep/.archive/` too. A backslash escapes the next character, as in `.gitignore`: `\*.bpmn` excludes only a file named `*.bpmn`, and `[!.\-]*/` treats `\-` as a literal `-`. To deploy files from a default-excluded folder, use [`deployResources`](#select-resources-with-deployresources), where a matching pattern overrides the defaults.
 
 When the project defines [`deployResources`](#select-resources-with-deployresources), `.c8ignore` is ignored for that project. The descriptor alone selects which files deploy.
 
@@ -262,7 +264,7 @@ c8 watch --extensions=.bpmn,.dmn,.form
 c8 watch --force
 ```
 
-By default, the CLI monitors the same extensions used by `deploy`. Use `--extensions` to override. Use `--force` to continue watching after deployment errors.
+By default, the CLI monitors the same extensions used by `deploy`. Use `--extensions` to add more types (merged with the defaults) or `--all-extensions` to watch every server-supported type. Both need Camunda 8.10 or later: on 8.8 and 8.9 the CLI prints a warning and watches the default extensions. Use `--force` to continue watching after deployment errors.
 
 When watching inside a project (a folder tree containing a `camunda.json` marker file), use `--project` to watch and redeploy the entire project on each change. The legacy flags `--process-application` and `--pa` remain as deprecated aliases:
 
@@ -279,7 +281,7 @@ When the project defines [`deployResources`](#select-resources-with-deployresour
 
 ### Continue watching after deployment errors
 
-By default, the CLI stops watching when a deployment fails with an error. Use `--force` to continue watching and redeploy on subsequent file changes, even after errors:
+When the cluster rejects a resource (`INVALID_ARGUMENT`, for example invalid BPMN), the CLI reports the error and keeps watching, so you can fix the file and save it again. Any other deployment error, such as an unreachable cluster, is meant to stop watching; currently the CLI reports it and keeps watching (known defect). Use `--force` to continue watching and redeploy on subsequent file changes after those errors too:
 
 ```bash
 c8 watch --force
@@ -314,7 +316,7 @@ c8 list pi --profile=staging
 c8 deploy ./release/ --profile=prod
 
 # Use a Camunda Modeler profile for one command
-c8 search ut --state=CREATED --profile=modeler:Cloud Cluster
+c8 list ut --state=CREATED --profile=modeler:Cloud Cluster
 ```
 
 This is useful when you are working against a local development cluster but need to quickly check or interact with another environment.
@@ -533,7 +535,7 @@ The JSON output returns the process instance key, for example `2251799813685260`
 In a **separate terminal**, use `watch` (the Unix utility) to poll the process instance status every second:
 
 ```bash
-watch -n 1 c8 search pi --key=2251799813685260
+watch -n 1 c8 list pi --all --key=2251799813685260
 ```
 
 This continuously refreshes until the process instance reaches the `COMPLETED` state.
@@ -616,7 +618,7 @@ The CLI includes flags and output modes designed for AI agents and scripts. Thes
 ```bash
 # Only return the Key and State columns
 c8 list pi --fields Key,State
-c8 search pd --fields Key,processDefinitionId,name
+c8 list pd --fields Key,processDefinitionId,name
 
 # Works in both text and JSON output modes
 c8 output json
@@ -658,17 +660,26 @@ c8 deploy ./my-process.bpmn --dry-run
 c8 cancel pi 2251799813685249 --dry-run
 
 # Inspect the filter body a search would send
-c8 search pi --state ACTIVE --between 2024-01-01..2024-12-31 --dry-run
+c8 list pi --state ACTIVE --between 2024-01-01..2024-12-31 --dry-run
 ```
 
 ### Machine-readable help
 
-In JSON output mode, `c8 help` emits structured JSON describing the full command tree, flags (with types), and agent flags:
+Help comes in levels, each as text or as JSON (`--help --json` answers in JSON for that one call; the session's output mode is unchanged):
 
 ```bash
-c8 output json
-c8 help          # JSON with commands[], globalFlags[], agentFlags[], and resourceAliases
-c8 help list     # JSON for a specific command
+c8 --help --json              # root: one line per command, global and search flags
+c8 search --help --json       # verb: its resources, each with a one-line purpose
+c8 search vars --help --json  # verb + resource: only that resource's flags and examples
+c8 help vars search --json    # the same, in the other word order
+```
+
+Every level has the same shape: `level` (`root`, `verb`, `resource`, `operation` or `topic`), `command`, `usage`, `description`, optional `children`, `flags` (with `scope`: `global`, `search`, `verb` or `resource`), `examples` and `notes`, and `next`: the exact commands that show the level below (empty at a leaf). The full dump is one command, and the completion data can be queried:
+
+```bash
+c8 catalog --json                                  # every command: built-ins, plugins, cluster-api, hub, extensions
+c8 catalog --json --namespace built-in --resource pi
+c8 complete --json --line 'c8ctl list pi --st'  # what can come next
 ```
 
 ## Verbose mode
