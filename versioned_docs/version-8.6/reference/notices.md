@@ -33,6 +33,57 @@ To check whether your Helm deployment is affected:
 1. In the [Helm chart version matrix](https://helm.camunda.io/camunda-platform/version-matrix/), find the component versions that the chart deploys.
 1. Compare those component versions with the affected and fixed versions listed in the notice.
 
+## Notice 113
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later), when HTTP/2 is enabled on the embedded server
+- Camunda Zeebe, Operate, and Tasklist (8.7 and earlier), when HTTP/2 is enabled on the embedded server
+
+### Impact
+
+The embedded Apache Tomcat is vulnerable to two denial-of-service vulnerabilities in its HTTP/2 handling. Neither allows data access or code execution.
+
+- [CVE-2026-133868](https://www.cve.org/CVERecord?id=CVE-2026-133868): when an HTTP/2 stream fails during asynchronous processing, Tomcat doesn't release the stream processor. A client can repeat this until memory runs out. The Zeebe REST API handles requests asynchronously, so it can be reached this way.
+- [CVE-2026-135103](https://www.cve.org/CVERecord?id=CVE-2026-135103): Tomcat doesn't time out while it waits for the connection preface of a cleartext HTTP/2 (h2c) connection. An unauthenticated client can open connections and keep them idle until the server has no free connections left.
+
+Both attacks need HTTP/2 enabled on the embedded server. The default configuration is not exploitable, because Camunda doesn't enable HTTP/2 on the embedded server. An installation is only affected if `server.http2.enabled` is set to `true`. CVE-2026-135103 applies when the embedded server runs without TLS, which is when HTTP/2 runs as h2c.
+
+If HTTP/2 terminates at an ingress or load balancer that forwards HTTP/1.1 to Camunda, the embedded server never sees HTTP/2 and isn't affected. The gRPC API runs on a different server (Netty) and isn't affected.
+
+Camunda 8 SaaS is not affected: the SaaS ingress terminates HTTP/2 and forwards HTTP/1.1 to the Zeebe REST gateway, so the embedded server never receives HTTP/2.
+
+Camunda isn't aware of any exploitation of these vulnerabilities.
+
+### How to determine if the installation is affected
+
+Your installation is affected if both of these are true:
+
+- You are using one of these component versions:
+  - Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+  - Camunda Zeebe, Operate, and Tasklist ≤ 8.7.48 or ≤ 8.6.45
+- You enabled HTTP/2 on the embedded server, with `server.http2.enabled: true` or the environment variable `SERVER_HTTP2_ENABLED=true`.
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Zeebe, Operate, and Tasklist 8.7.49, 8.6.46
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- Don't enable HTTP/2 on the embedded server. Leave `server.http2.enabled` unset or `false`, and unset `SERVER_HTTP2_ENABLED`.
+- Or terminate HTTP/2 at your ingress or load balancer, and forward HTTP/1.1 to Camunda.
+
 ## Notice 112
 
 ### Publication date
