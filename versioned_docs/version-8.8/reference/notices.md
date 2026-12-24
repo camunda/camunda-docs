@@ -340,9 +340,11 @@ You are using one of these component versions with HTTP/2 enabled as described a
 
 Camunda has provided the following releases which contain the fix:
 
-- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50, 8.11.0-alpha3
-- Camunda Optimize 8.10.14, 8.9.32, 8.8.50, 8.11.0-alpha3
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Optimize 8.10.14, 8.9.32, 8.8.50
 - Camunda Zeebe, Operate, and Tasklist 8.7.49, 8.6.46
+
+The fix will also be part of the next 8.11 alpha release.
 
 These releases ship Apache Tomcat 11.0.30 (8.9 and later) or 10.1.63 (8.8 and earlier), which contain the fix.
 
