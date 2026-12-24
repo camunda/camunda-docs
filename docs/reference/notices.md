@@ -290,7 +290,7 @@ Camunda has provided the following releases which contain the fix:
 - Camunda Optimize 8.10.14, 8.9.32, 8.8.50
 - Camunda Zeebe, Operate, and Tasklist 8.7.49, 8.6.46
 
-The fix will also be part of 8.11.0-alpha3.
+The fix will also be part of the next 8.11 alpha release.
 
 These releases ship Apache Tomcat 10.1.63 or 11.0.30, which contain the fix.
 
