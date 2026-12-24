@@ -329,6 +329,8 @@ The default configuration of Camunda is not affected, because Camunda doesn’t 
 
 The gRPC API of the Zeebe gateway is not affected, because it does not use Tomcat. Optimize 8.7 and earlier is not affected, because it runs on Jetty. Camunda 8 SaaS is not affected: SaaS clusters do not enable HTTP/2 on the embedded server, and the SaaS ingress terminates HTTP/2 and forwards HTTP/1.1.
 
+Camunda isn't aware of any exploitation of this vulnerability.
+
 ### How to determine if the installation is affected
 
 You are using one of these component versions with HTTP/2 enabled as described above:
