@@ -44,6 +44,69 @@ Search or filter security notices to find those that affect your components and 
 
 </NoticesFilter>
 
+## Notice 111
+
+### Publication date
+
+December 23, 2026
+
+### Products affected
+
+- Camunda 8 Self-Managed: Identity (Management Identity) 8.6, 8.7, 8.8, 8.9, and 8.10
+
+### Impact
+
+The embedded Apache Tomcat server of Identity is vulnerable to three denial-of-service flaws in its HTTP/2 implementation:
+
+- [CVE-2026-137918](https://www.cve.org/CVERecord?id=CVE-2026-137918): A client opens HTTP/2 streams and resets them while they wait in the queue for a worker thread. Tomcat doesn't remove these streams from the queue. Memory use grows until the Java virtual machine runs out of memory.
+- [CVE-2026-116830](https://www.cve.org/CVERecord?id=CVE-2026-116830): A client sends an HTTP/2 frame with a payload larger than the read buffer. Tomcat then reads in an endless loop and blocks the connection thread.
+- [CVE-2026-135103](https://www.cve.org/CVERecord?id=CVE-2026-135103): A client sends an h2c upgrade request and then no connection preface. Tomcat keeps the connection open with no timeout. Many such connections use up the connection limit.
+
+The vulnerabilities are in Apache Tomcat, not in Camunda code.
+
+Identity enables HTTP/2 by default (`server.http2.enabled: true`). Spring Boot then also accepts cleartext HTTP/2 (h2c) on the plain HTTP port. An attacker who can reach the Identity port can make Identity unavailable. The attacker needs no Camunda account, and the installation doesn't need to be misconfigured.
+
+A reverse proxy or Ingress that forwards only HTTP/1.1 and doesn't forward the h2c upgrade blocks the attack, but only for connections through it. Clients that reach the Identity port directly can still attack Identity. Examples are other workloads in the cluster, or external clients when the Identity service is of type `LoadBalancer` or `NodePort`.
+
+Camunda isn't aware of any exploitation of these vulnerabilities.
+
+### How to determine if the installation is affected
+
+You are using one of these Identity versions, with HTTP/2 enabled (the default):
+
+| Vulnerability   | Affected Identity versions                       |
+| --------------- | ------------------------------------------------ |
+| CVE-2026-137918 | ≤ 8.6.37, ≤ 8.7.32, ≤ 8.8.25, ≤ 8.9.17, ≤ 8.10.7 |
+| CVE-2026-116830 | ≤ 8.6.37, ≤ 8.7.30, ≤ 8.8.22, ≤ 8.9.14, ≤ 8.10.4 |
+| CVE-2026-135103 | ≤ 8.6.37, ≤ 8.7.32, ≤ 8.8.25, ≤ 8.9.17, ≤ 8.10.7 |
+
+Each bound applies only to its own minor version. For example, Identity 8.7.33 isn't affected, although it is lower than 8.8.25.
+
+Check the version of the Identity image that runs, not only the chart version. For example, run `kubectl get pod <identity-pod-name> -o jsonpath='{.spec.containers[*].image}'`. If the output shows a digest instead of a tag, find the tag of that digest in your image registry.
+
+The installation isn't affected if you set `SERVER_HTTP2_ENABLED=false` (or `server.http2.enabled: false`) for Identity.
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+| Vulnerability   | Fixed Identity versions                |
+| --------------- | -------------------------------------- |
+| CVE-2026-137918 | 8.6.38, 8.7.33, 8.8.26, 8.9.18, 8.10.8 |
+| CVE-2026-116830 | 8.6.38, 8.7.31, 8.8.23, 8.9.15, 8.10.5 |
+| CVE-2026-135103 | 8.6.38, 8.7.33, 8.8.26, 8.9.18, 8.10.8 |
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+For 8.6, no Helm chart release contains the fix. If you deploy 8.6 with the Helm chart, set `identity.image.tag` to `8.6.38` or a later 8.6 patch, and upgrade the Helm release.
+
+A chart upgrade doesn't change a pinned Identity image. If you set `identity.image.tag`, set it to a fixed version. If you pin the image by digest with `identity.image.digest` or `global.image.digest`, the digest takes precedence over the tag. In that case, set `identity.image.digest` to the digest of the fixed image.
+
+**Interim mitigation**: Use this measure only if you can't update right away, and only until you update.
+
+- Set the environment variable `SERVER_HTTP2_ENABLED=false` on the Identity container. Then recreate the container, because a restart alone doesn't apply a changed environment. Identity then accepts only HTTP/1.1.
+- In the Helm chart, add the variable to `identity.env`. Keep the entries that you already set there, because a new list replaces the existing list. Then run `helm upgrade` with the changed values.
+
 ## Notice 110
 
 ### Publication date
