@@ -258,9 +258,11 @@ An attacker who can send HTTP requests to an affected component can use a single
 
 Camunda reproduced the issue on the Zeebe gateway of Camunda 8.7.48 with the context path `/zeebe`. One unauthenticated request of 4 KB used 24 seconds of CPU time.
 
-The issue affects only components that run under a context path other than the root path. In the Helm chart, the `contextPath` values set this path, for example in the combined Ingress setup that serves all web applications under one domain. When a context path is set, the management port (`9600`) of the Zeebe gateway, Operate, and Tasklist uses the same path and is affected too. The Helm chart default, the root path, isn't affected.
+The issue affects only components that run under a context path other than the root path. In the Helm chart, the `contextPath` values set this path, for example in the combined Ingress setup that serves all web applications under one domain. When a context path is set, the management port (`9600`) of the Orchestration Cluster (8.8 and later), Zeebe gateway, Operate, and Tasklist uses the same path and is affected too. The Helm chart default, the root path, isn't affected.
 
 Optimize 8.7 and earlier runs on Jetty and isn't affected.
+
+Camunda 8 SaaS is also affected, because these components run under a cluster-specific context path. The fix is in generations 8.7+gen48, 8.8+gen50, 8.9+gen32, and 8.10+gen13.1. Update clusters without automatic patch updates in Console.
 
 Camunda isn't aware of any exploitation of this vulnerability.
 
