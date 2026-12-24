@@ -380,6 +380,8 @@ If HTTP/2 terminates at an ingress or load balancer that forwards HTTP/1.1 to Ca
 
 Camunda 8 SaaS is not affected: the SaaS ingress terminates HTTP/2 and forwards HTTP/1.1 to the Zeebe REST gateway, so the embedded server never receives HTTP/2.
 
+Camunda isn't aware of any exploitation of these vulnerabilities.
+
 ### How to determine if the installation is affected
 
 Your installation is affected if both of these are true:
@@ -395,6 +397,8 @@ Camunda has provided the following releases which contain the fix:
 
 - Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
 - Camunda Zeebe, Operate, and Tasklist 8.7.49, 8.6.46
+
+The fix will also be part of the next 8.11 alpha release.
 
 **Recommendation**: Update to the latest available patch version of your minor version.
 
