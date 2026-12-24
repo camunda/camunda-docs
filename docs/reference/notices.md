@@ -45,6 +45,41 @@ Search or filter security notices to find those that affect your components and 
 
 </NoticesFilter>
 
+## Notice 112
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe (REST API) (8.7 and earlier)
+
+### Impact
+
+The embedded Apache Tomcat is vulnerable to [CVE-2026-137115](https://www.cve.org/CVERecord?id=CVE-2026-137115), a memory and connection leak in `AsyncContext.dispatch()`. The leak is caused by incorrect processing of the request URL during an asynchronous dispatch. A remote client can make the component keep memory and connections that it never releases, until it runs out of resources (denial of service).
+
+The Zeebe REST API handles requests asynchronously, so a default installation is affected. The attack doesn't require authentication or any special configuration. The vulnerability doesn't allow data access or code execution.
+
+On Camunda 8 SaaS, clusters on generations 8.7+gen47 and earlier, 8.8+gen49 and earlier, 8.9+gen31 and earlier, and 8.10+gen13 and earlier run an affected version. The fix is in generation 8.8+gen50 [rollout/auto-update date: to confirm]. [Fix generations for 8.7, 8.9 and 8.10: to be announced, dates to confirm.]
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+- Camunda Zeebe ≤ 8.7.48 or ≤ 8.6.45
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Zeebe 8.7.49, 8.6.46
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
 ## Notice 111
 
 ### Publication date
