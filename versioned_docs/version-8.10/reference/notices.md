@@ -167,7 +167,7 @@ The REST API, Operate, Tasklist, Optimize, and Identity are not affected.
 
 This issue affects Camunda 8 Self-Managed installations where clients can open HTTP/2 connections to the gateway's gRPC port directly, or through a load balancer that forwards the connection without terminating HTTP/2 (for example, an L4 load balancer or TLS passthrough).
 
-[SaaS: to confirm. Proposed: Camunda 8 SaaS is not affected: the ingress in front of the gateway terminates HTTP/2 and rejects invalid header names, so they don't reach the gateway.]
+Camunda 8 SaaS is not affected: the ingress in front of the gateway terminates HTTP/2 and rejects invalid header names, so they don't reach the gateway.
 
 ### How to determine if the installation is affected
 
@@ -213,8 +213,6 @@ The gRPC API of the Zeebe gateway uses this allocator, so the default configurat
 Exploiting the vulnerability is difficult. It depends on very rare thread timing that an attacker can't control directly. The reporter of the vulnerability only reproduced it by forcing that timing with special tooling, not under regular load.
 
 Camunda Zeebe, Operate, and Tasklist 8.7 and earlier are not affected, because the Netty version they use doesn't enable this allocator by default. The same applies to Orchestration Cluster 8.8.42 and earlier.
-
-[SaaS: to confirm. State the fixed generations and rollout date.]
 
 ### How to determine if the installation is affected
 
