@@ -45,6 +45,62 @@ Search or filter security notices to find those that affect your components and 
 
 </NoticesFilter>
 
+## Notice 118
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster 8.9 and 8.10, and 8.11 alpha releases, with the MCP server enabled
+
+### Impact
+
+The [Orchestration Cluster MCP Server](/apis-tools/orchestration-cluster-api-mcp/orchestration-cluster-api-mcp-overview.md) uses a version of the Spring AI MCP transport that is vulnerable to [CVE-2026-59493](https://www.cve.org/CVERecord?id=CVE-2026-59493). The transport reads the whole body of a request into memory without a size limit. An attacker can send a very large request to an MCP endpoint and make the Orchestration Cluster run out of heap memory (denial of service). The vulnerability is in Spring AI, not in Camunda code. It doesn't allow data access or code execution.
+
+The attacker must be able to reach an MCP endpoint. The MCP server uses the same authentication as the Orchestration Cluster REST API:
+
+- If the API requires authentication, the attacker needs valid credentials.
+- If the API is unprotected (`camunda.security.authentication.unprotected-api: true`), the attacker needs no credentials.
+
+The MCP server is disabled by default, except in Camunda 8 Run and Docker Compose, where it is enabled by default. In Camunda 8 Run, the API also doesn't require authentication by default.
+
+A reverse proxy or ingress that limits the size of request bodies blocks the attack, but only for connections through it.
+
+[CONFIRM: This issue affects Camunda 8 Self-Managed, and Camunda 8 SaaS clusters with **MCP Support** enabled.]
+
+Camunda 8.8 and earlier don't include the MCP server and are not affected. Optimize and Identity are not affected.
+
+Camunda isn't aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.14, ≤ 8.9.31, 8.11.0-alpha1, or 8.11.0-alpha2
+
+and the MCP server is enabled (`camunda.mcp.enabled: true`).
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.15, 8.9.32
+
+With the fix, the MCP server rejects requests larger than 16 MiB with the HTTP status `413`.
+
+The fix will also be part of an upcoming 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+[CONFIRM: On Camunda 8 SaaS, the fix is in generations 8.9+gen32 and 8.10+gen14.]
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- If you don't need the MCP server, disable it with `camunda.mcp.enabled: false`.
+- If you need it, require authentication for the API, and limit the size of request bodies in the reverse proxy or ingress. Make sure that clients can't bypass the proxy.
+
 ## Notice 117
 
 ### Publication date
