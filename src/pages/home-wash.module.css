@@ -1,0 +1,75 @@
+/* A soft color wash on the right edge of the page, at the bottom above the
+   footer, behind the content: the brand's indigo grid fading through violet
+   and orange into the page. The sections have solid cards, so it shows beside
+   them and in the gaps. It is purely visual and ignores the pointer. */
+.main {
+  position: relative;
+  /* Keeps the wash behind the content but above the page background. */
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.wash {
+  --wash-a: #5b58e8;
+  --wash-b: #a56ad9;
+  --wash-c: #ff9a6a;
+  --wash-grid: rgba(30, 26, 140, 0.35);
+  position: absolute;
+  z-index: -1;
+  width: 40rem;
+  height: 52rem;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Gradient away from the edge, with the grid texture over it. */
+.wash::before,
+.wash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.wash::before {
+  background: linear-gradient(
+    var(--wash-dir),
+    var(--wash-a) 0%,
+    var(--wash-b) 45%,
+    var(--wash-c) 75%,
+    transparent 100%
+  );
+}
+
+.wash::after {
+  background:
+    linear-gradient(var(--wash-grid) 2px, transparent 2px) 0 0 / 14px 14px,
+    linear-gradient(90deg, var(--wash-grid) 2px, transparent 2px) 0 0 / 14px
+      14px;
+  /* The texture fades out sooner than the color. */
+  mask-image: linear-gradient(var(--wash-dir), #000 0%, transparent 60%);
+}
+
+.right {
+  --wash-dir: 270deg;
+  right: 0;
+  mask-image: radial-gradient(
+    ellipse at right center,
+    #000 15%,
+    transparent 70%
+  );
+}
+
+:global([data-theme="dark"]) .wash {
+  --wash-a: #3a38c0;
+  --wash-b: #7a3fa8;
+  --wash-c: #b9501f;
+  --wash-grid: rgba(0, 0, 0, 0.35);
+  opacity: 0.5;
+}
+
+/* Too little room beside the content on small screens. */
+@media (max-width: 996px) {
+  .wash {
+    display: none;
+  }
+}

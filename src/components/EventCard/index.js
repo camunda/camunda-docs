@@ -19,16 +19,18 @@ export default function EventCard() {
       <div className="container">
         <div className={styles.card}>
           <div className={styles.body}>
-            <span className={styles.tag}>Event</span>
-            <h2 id="event-card" className={styles.title}>
-              CamundaCon {YEAR}
-            </h2>
-            <p className={styles.date}>{EVENT_DATE}</p>
-            <p className={styles.intro}>
-              Explore how process re-engineering and agentic orchestration can
-              help enterprises rethink operations, connect AI agents with people
-              and systems, and turn AI ambition into business impact.
-            </p>
+            <div className={styles.text}>
+              <span className={styles.tag}>Event</span>
+              <h2 id="event-card" className={styles.title}>
+                CamundaCon {YEAR}
+              </h2>
+              <p className={styles.date}>{EVENT_DATE}</p>
+              <p className={styles.intro}>
+                Explore how process re-engineering and agentic orchestration can
+                help enterprises rethink operations, connect AI agents with
+                people and systems, and turn AI ambition into business impact.
+              </p>
+            </div>
             <Link
               className={styles.button}
               href={EVENT_URL}

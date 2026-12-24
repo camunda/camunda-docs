@@ -136,6 +136,127 @@
   box-shadow: 0 12px 32px -14px rgba(40, 38, 140, 0.45);
 }
 
+/* A single picture, centered in the frame and shown whole. */
+.still {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.still img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Rotating captions over the left of a still. Each one is shown for a slot of
+   --ao-slot; the loop is slot x count, and each is delayed by its place. */
+.captions {
+  --ao-slot: 7s;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: min(40%, 13.5rem);
+  pointer-events: none;
+}
+
+.caption {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--ao-bubble-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6px 18px -8px rgba(40, 38, 140, 0.4);
+  color: #171717;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  opacity: 0;
+  animation: aoCaption calc(var(--ao-slot) * var(--ao-count)) ease-in-out
+    infinite;
+  /* Half a slot early, so the first caption is already showing at time zero
+     (and when the animation is held at its start). */
+  animation-delay: calc(var(--ao-slot) * (var(--ao-i) - 0.5));
+}
+
+.captionNo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.captionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.captionBody span {
+  color: #4a4a52;
+}
+
+/* In for its slot (with a short fade at each end), out the rest of the loop. */
+@keyframes aoCaption {
+  0% {
+    opacity: 0;
+  }
+  2%,
+  18% {
+    opacity: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caption {
+    animation: none;
+  }
+
+  .caption:first-child {
+    opacity: 1;
+  }
+}
+
+/* Pushed right, so the captions over the left don't hide the markers. */
+.stillCaptioned {
+  padding-left: 80px;
+}
+
+/* Covers the whole frame, with no space around it. */
+.stillFill {
+  /* Space above the picture, in the picture's own background grey. */
+  padding: 20px 0 0;
+  background: #f6f6f6;
+}
+
+.stillFill img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  /* Crop from the bottom, so the picture sits as low as it can. */
+  object-position: center top;
+}
+
 /* The first screenshot, pinned to the top left of the frame. The stage has
    the picture's aspect ratio, and the ripple and cursor are placed in percent
    of it, so they follow the picture at every size. The variables are set per
@@ -155,6 +276,11 @@
   display: block;
   width: 100%;
   max-width: none;
+}
+
+/* The second screenshot is zoomed out like the first (100 fits the frame). */
+.next img {
+  width: calc(var(--ao-next-zoom, 100) * 1%);
 }
 
 /* Animation, as in the "What's new" card: the cursor moves to a point of the

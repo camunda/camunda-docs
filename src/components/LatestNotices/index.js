@@ -99,7 +99,7 @@ export default function LatestNotices() {
       </div>
       <div className={styles.stack}>
         <NoticeSearch action={allUrl} />
-        {notices.map((n) => (
+        {notices.slice(0, 1).map((n) => (
           <NoticeCard key={n.number} notice={n} />
         ))}
       </div>

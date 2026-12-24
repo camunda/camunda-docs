@@ -3,15 +3,17 @@ import clsx from "clsx";
 import Link from "@docusaurus/Link";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import styles from "./styles.module.css";
-import hubImg from "../../../docs/reference/img/whats-new-hub.png";
-import workspaceImg from "../../../docs/reference/img/whats-new-hub-workspace.png";
-import modelerImg from "../../../docs/components/hub/workspace/modeler/img/select-start-event.png";
+
+// Product screenshots from the Platform overview section on camunda.com. They
+// are in static/img/whats-new/ and fade into each other in turn.
+const SHOTS = ["operate-agents", "hub-dashboard", "hub-catalog"];
 
 // Update VERSION, BASE, and the links when a new version ships.
 const VERSION = "8.10";
 const BASE = "/docs/reference/announcements-release-notes/8100/";
 
 export default function WhatsNewVersion() {
+  const shotBase = useBaseUrl("/img/whats-new/");
   return (
     <section className={styles.section} aria-labelledby="whats-new-version">
       <div className="container">
@@ -39,33 +41,15 @@ export default function WhatsNewVersion() {
           </div>
           <div className={styles.heroShot} aria-hidden="true">
             <span className={styles.shotFrame}>
-              {/* The stage keeps the screenshot's aspect ratio, so the overlays
-                  stay on the same spot of the picture at every size. */}
-              <span className={styles.stage}>
-                <img src={hubImg} alt="" loading="lazy" />
-                <span className={styles.cardGlow} />
-                <span className={styles.press} />
-                <span className={styles.ripple} />
-                <span className={styles.next}>
-                  <img src={workspaceImg} alt="" loading="lazy" />
-                </span>
-                <span className={styles.rowGlow} />
-                <span className={clsx(styles.ripple, styles.rippleRow)} />
-                <span className={clsx(styles.next, styles.modeler)}>
-                  <img src={modelerImg} alt="" loading="lazy" />
-                </span>
-                <span className={styles.cursor}>
-                  <svg viewBox="0 0 24 24" width="22" height="22">
-                    <path
-                      d="M5 3l13.5 8.2-6 1.4 3.6 6.6-2.5 1.4-3.6-6.7-4.3 4.3z"
-                      fill="#171717"
-                      stroke="#ffffff"
-                      strokeWidth="1.5"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-              </span>
+              {SHOTS.map((name) => (
+                <img
+                  key={name}
+                  className={styles.slide}
+                  src={`${shotBase}${name}.webp`}
+                  alt=""
+                  loading="lazy"
+                />
+              ))}
             </span>
           </div>
         </div>

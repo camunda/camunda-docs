@@ -5,6 +5,7 @@ import Link from "@docusaurus/Link";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import heroStyles from "./home-hero.module.css";
+import washStyles from "./home-wash.module.css";
 import BrowseProducts from "../components/BrowseProducts";
 import AgenticStart from "../components/AgenticStart";
 import WhatsNewVersion from "../components/WhatsNewVersion";
@@ -43,6 +44,29 @@ const QUICK_LINKS = [
 
 // Outline sparkle for the Ask AI button: a big and a small four-point star,
 // stroked thin in the button text color.
+// Robot head: antenna, rounded head, two eyes.
+function RobotIcon() {
+  return (
+    <svg
+      className={heroStyles.agentIcon}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3v3" />
+      <circle cx="12" cy="2.8" r="0.6" />
+      <rect x="4" y="6" width="16" height="13" rx="3" />
+      <circle cx="9" cy="12" r="1.2" />
+      <circle cx="15" cy="12" r="1.2" />
+      <path d="M9.5 16h5M2 11.5v3M22 11.5v3" />
+    </svg>
+  );
+}
+
 function AskAiIcon() {
   return (
     <svg
@@ -351,7 +375,10 @@ function AgentPrompt() {
   return (
     <>
       <div className={heroStyles.agentPill}>
-        <span className={heroStyles.agentLabel}>AI agent quick start</span>
+        <span className={heroStyles.agentLabel}>
+          <RobotIcon />
+          AI agent quick start
+        </span>
         <span className={heroStyles.agentSep} aria-hidden="true">
           →
         </span>
@@ -473,7 +500,12 @@ function Home() {
           </div>
         </div>
       </header>
-      <main>
+      <main className={washStyles.main}>
+        <div
+          className={`${washStyles.wash} ${washStyles.right}`}
+          style={{ bottom: 0 }}
+          aria-hidden="true"
+        />
         <section className={heroStyles.agentSection} aria-label="For AI agents">
           <div className="container">
             <AgentPrompt />

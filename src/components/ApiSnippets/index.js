@@ -6,6 +6,57 @@ import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import CodeBlock from "@theme/CodeBlock";
 import styles from "./styles.module.css";
+import IconJava from "@site/docs/apis-tools/img/icon-java.png";
+import IconSpring from "@site/docs/apis-tools/img/icon-spring.png";
+import IconTypescript from "@site/docs/apis-tools/img/icon-typescript.png";
+import IconCli from "@site/docs/apis-tools/img/icon-cli.png";
+import IconPython from "@site/docs/apis-tools/img/icon-python.png";
+import IconCsharp from "@site/docs/apis-tools/img/icon-csharp.png";
+import IconRust from "@site/docs/apis-tools/img/icon-rust.png";
+import IconGo from "@site/docs/apis-tools/img/icon-go.png";
+import IconPhp from "@site/docs/apis-tools/img/icon-php.png";
+
+// Official clients, as listed under "API clients" on the APIs and tools page.
+// Keep in step with clientCards in
+// docs/apis-tools/react-components/_apitools-card-data.js.
+const CLIENTS = [
+  {
+    name: "Java Client",
+    to: "/docs/apis-tools/java-client/getting-started/",
+    icon: IconJava,
+  },
+  {
+    name: "Spring Boot Starter",
+    to: "/docs/apis-tools/camunda-spring-boot-starter/getting-started/",
+    icon: IconSpring,
+  },
+  {
+    name: "TypeScript SDK",
+    to: "/docs/apis-tools/typescript/typescript-sdk/",
+    icon: IconTypescript,
+  },
+  {
+    name: "Camunda 8 CLI",
+    to: "/docs/apis-tools/c8ctl/getting-started/",
+    icon: IconCli,
+  },
+  { name: "Python SDK", to: "/docs/apis-tools/python-sdk/", icon: IconPython },
+  { name: "C# SDK", to: "/docs/apis-tools/csharp-sdk/", icon: IconCsharp },
+  { name: "Rust SDK", to: "/docs/apis-tools/rust-sdk/", icon: IconRust },
+  { name: "Go SDK", to: "/docs/apis-tools/go-sdk/", icon: IconGo },
+  { name: "PHP SDK", to: "/docs/apis-tools/php-sdk/", icon: IconPhp },
+];
+
+function ClientLink({ client }) {
+  return (
+    <li>
+      <Link className={styles.client} to={useBaseUrl(client.to)}>
+        <img src={client.icon} alt="" width="24" height="24" />
+        <span>{client.name}</span>
+      </Link>
+    </li>
+  );
+}
 
 // Each row on the left has its own code on the right. The card shows one row
 // at a time and moves down the list on a timer. The snippets are taken from
@@ -29,15 +80,17 @@ const ITEMS = [
     ],
   },
   {
-    title: "Official SDKs",
-    text: "Build applications and job workers in Java, TypeScript, or Python.",
-    to: "/docs/apis-tools/working-with-apis-tools/",
+    title: "Clients and SDKs",
+    text: "Build applications and job workers in your chosen language.",
+    to: "/docs/apis-tools/working-with-apis-tools/#api-clients",
     icon: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
     label: "Start a process instance with an SDK",
-    linkLabel: "APIs and tools",
+    linkLabel: "Clients and SDKs",
     snippets: [
       {
         value: "java",
+        to: "/docs/apis-tools/java-client/getting-started/",
+        linkLabel: "Java Client",
         tab: "Java",
         language: "java",
         code: `try (CamundaClient client = CamundaClient.newClientBuilder().build()) {
@@ -51,6 +104,8 @@ const ITEMS = [
       },
       {
         value: "typescript",
+        to: "/docs/apis-tools/typescript/typescript-sdk/",
+        linkLabel: "TypeScript SDK",
         tab: "TypeScript",
         language: "typescript",
         code: `import { createCamundaClient } from "@camunda8/orchestration-cluster-api";
@@ -69,6 +124,8 @@ console.log(\`Started process instance: \${result.processInstanceKey}\`);`,
       },
       {
         value: "python",
+        to: "/docs/apis-tools/python-sdk/",
+        linkLabel: "Python SDK",
         tab: "Python",
         language: "python",
         code: `from camunda_orchestration_sdk import CamundaClient, ProcessCreationByKey
@@ -83,6 +140,27 @@ with CamundaClient() as client:
         data=ProcessCreationByKey(process_definition_key=process_key)
     )
     print(f"Process instance key: {result.process_instance_key}")`,
+      },
+      {
+        value: "csharp",
+        tab: "C#",
+        to: "/docs/apis-tools/csharp-sdk/",
+        linkLabel: "C# SDK",
+        language: "csharp",
+        code: `using Camunda.Orchestration.Sdk;
+
+using var client = CamundaClient.Create();
+
+var deployment = await client.DeployResourcesFromFilesAsync(["process.bpmn"]);
+var processKey = deployment.Processes[0].ProcessDefinitionKey;
+
+var result = await client.CreateProcessInstanceAsync(
+    new ProcessInstanceCreationInstructionByKey
+    {
+        ProcessDefinitionKey = processKey,
+    });
+
+Console.WriteLine($"Process instance key: {result.ProcessInstanceKey}");`,
       },
     ],
   },
@@ -168,20 +246,46 @@ function Feature({ item, active, onSelect }) {
   );
 }
 
-// One snippet shows as a plain code block, several as tabs.
-function Code({ item }) {
-  if (item.snippets.length === 1) {
+// One snippet shows as a plain code block, several as tabs. The tabs keep
+// their own state (and remember the choice), so a change is read back from the
+// selected tab and reported, which lets the link below follow the language.
+function Code({ item, onLanguage }) {
+  const ref = useRef(null);
+  const multiple = item.snippets.length > 1;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!multiple || !el) return undefined;
+    const report = () => {
+      const tab = el.querySelector('[role="tab"][aria-selected="true"]');
+      const label = tab ? tab.textContent.trim() : "";
+      const match = item.snippets.find((s) => s.tab === label);
+      onLanguage(match ? match.value : null);
+    };
+    report();
+    const observer = new MutationObserver(report);
+    observer.observe(el, {
+      attributes: true,
+      attributeFilter: ["aria-selected"],
+      subtree: true,
+    });
+    return () => observer.disconnect();
+  }, [item, multiple, onLanguage]);
+
+  if (!multiple) {
     const [only] = item.snippets;
     return <CodeBlock language={only.language}>{only.code}</CodeBlock>;
   }
   return (
-    <Tabs groupId="home-api-language">
-      {item.snippets.map((s) => (
-        <TabItem key={s.value} value={s.value} label={s.tab}>
-          <CodeBlock language={s.language}>{s.code}</CodeBlock>
-        </TabItem>
-      ))}
-    </Tabs>
+    <div ref={ref}>
+      <Tabs groupId="home-api-language">
+        {item.snippets.map((s) => (
+          <TabItem key={s.value} value={s.value} label={s.tab}>
+            <CodeBlock language={s.language}>{s.code}</CodeBlock>
+          </TabItem>
+        ))}
+      </Tabs>
+    </div>
   );
 }
 
@@ -189,10 +293,15 @@ export default function ApiSnippets() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
+  const [language, setLanguage] = useState(null);
   const rootRef = useRef(null);
   const moreUrl = useBaseUrl("/docs/apis-tools/working-with-apis-tools/");
   const current = ITEMS[active];
-  const currentUrl = useBaseUrl(current.to);
+  // The selected tab can have its own page, such as the Java client.
+  const snippet = current.snippets.find((x) => x.value === language);
+  const target = snippet && snippet.to ? snippet : current;
+  const currentUrl = useBaseUrl(target.to || current.to);
+  const linkLabel = target.linkLabel || current.linkLabel;
 
   // Rotate only while the section is on screen.
   useEffect(() => {
@@ -237,7 +346,7 @@ export default function ApiSnippets() {
         >
           <div>
             <h2 id="api-snippets" className={styles.title}>
-              Build in your language
+              Build your way
             </h2>
             <p className={styles.intro}>
               Start a process instance with a few lines of code.
@@ -260,19 +369,25 @@ export default function ApiSnippets() {
               Explore APIs and tools <span aria-hidden="true">→</span>
             </Link>
           </div>
-          {/* The key restarts the fade-in each time the row changes. */}
-          <div className={styles.code} key={current.title}>
-            <p className={styles.codeLabel}>{current.label}</p>
-            <Code item={current} />
-            <p className={styles.source}>
-              <Link
-                to={currentUrl}
-                title={`Open the ${current.linkLabel} documentation`}
-              >
-                {current.linkLabel} documentation{" "}
-                <span aria-hidden="true">→</span>
-              </Link>
-            </p>
+          <div>
+            {/* The key restarts the fade-in each time the row changes. */}
+            <div className={styles.code} key={current.title}>
+              <p className={styles.codeLabel}>{current.label}</p>
+              <Code item={current} onLanguage={setLanguage} />
+              <p className={styles.source}>
+                <Link
+                  to={currentUrl}
+                  title={`Open the ${linkLabel} documentation`}
+                >
+                  {linkLabel} documentation <span aria-hidden="true">→</span>
+                </Link>
+              </p>
+            </div>
+            <ul className={styles.clients} aria-label="Official clients">
+              {CLIENTS.map((c) => (
+                <ClientLink key={c.name} client={c} />
+              ))}
+            </ul>
           </div>
         </div>
       </div>

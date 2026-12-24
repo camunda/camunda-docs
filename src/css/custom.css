@@ -475,8 +475,12 @@ a {
   margin: 0.75rem 0 0;
   color: var(--ifm-footer-link-color);
 }
+/* Same size, weight, and color as the footer section headers. */
 .footer__brand-text {
-  font-weight: 500;
+  color: var(--ifm-footer-title-color);
+  font-size: var(--ifm-h4-font-size);
+  font-weight: var(--ifm-font-weight-bold);
+  line-height: var(--ifm-heading-line-height);
 }
 .footer__brand-link {
   margin: 0.25rem 0 0;
@@ -484,7 +488,7 @@ a {
 }
 .footer__brand-link a {
   color: var(--ifm-footer-link-color);
-  text-decoration: underline;
+  text-decoration: none;
 }
 .footer__brand-link a:hover {
   color: var(--ifm-footer-title-color);

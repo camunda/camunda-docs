@@ -7,6 +7,7 @@
 /* The whole section sits in one card, like the "What's new" card. */
 .card {
   padding: clamp(1.5rem, 4vw, 3.5rem);
+  padding-top: clamp(1rem, 3vw, 2.5rem);
   border: 1px solid var(--rn-line);
   border-radius: 16px;
   background: var(--rn-panel);
@@ -36,14 +37,11 @@
   gap: 2rem;
 }
 
-/* One header row plus four card rows. Each panel is a subgrid across those
-   rows, so cards on the same row match in height across both columns. */
 @media (min-width: 997px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto repeat(4, 1fr);
+    align-items: start;
     column-gap: 4rem;
-    row-gap: 0.75rem;
   }
 }
 

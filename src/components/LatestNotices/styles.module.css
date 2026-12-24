@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.6rem;
+  margin-bottom: 1rem;
 }
 
 .panelTitle {
@@ -103,23 +103,6 @@
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.7rem;
   color: var(--ifm-color-emphasis-700);
-}
-
-@media (min-width: 997px) {
-  .panel {
-    display: grid;
-    grid-row: span 5;
-    grid-template-rows: subgrid;
-    row-gap: 0.75rem;
-  }
-
-  .panelHeader {
-    margin-bottom: 0;
-  }
-
-  .stack {
-    display: contents;
-  }
 }
 
 .head {

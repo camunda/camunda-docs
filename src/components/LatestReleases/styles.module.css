@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.6rem;
+  margin-bottom: 1rem;
 }
 
 .panelTitle {
@@ -52,32 +52,55 @@
 }
 
 .card {
-  display: block;
   color: var(--ifm-font-color-base);
-  text-decoration: none;
-  padding: 0.75rem 1rem;
+  padding: 0.6rem 1rem;
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 8px;
   background: var(--ifm-background-surface-color);
 }
 
-.card:hover {
+.card:hover,
+.card[open] {
   border-color: var(--ifm-color-emphasis-600);
-  color: var(--ifm-font-color-base);
-  text-decoration: none;
 }
 
-.cardHeader {
+.summary {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.4rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron, turned when the card is open. */
+.summary::after {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: 0.25rem;
+  border-right: 2px solid var(--ifm-color-emphasis-700);
+  border-bottom: 2px solid var(--ifm-color-emphasis-700);
+  transform: translateY(-0.15rem) rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.card[open] .summary::after {
+  transform: translateY(0.05rem) rotate(-135deg);
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 4px;
 }
 
 .cardTitle {
+  flex: 1;
   margin: 0;
   font-size: 1rem;
 }
@@ -92,6 +115,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem 1rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
   font-size: 0.8rem;
   color: var(--ifm-color-emphasis-700);
 }
@@ -104,19 +130,8 @@
   font-size: 0.75rem;
 }
 
-@media (min-width: 997px) {
-  .panel {
-    display: grid;
-    grid-row: span 5;
-    grid-template-rows: subgrid;
-    row-gap: 0.75rem;
-  }
-
-  .panelHeader {
-    margin-bottom: 0;
-  }
-
-  .stack {
-    display: contents;
-  }
+.details {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
 }

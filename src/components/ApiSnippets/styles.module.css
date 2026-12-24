@@ -169,3 +169,44 @@
     transition: none;
   }
 }
+
+/* Official clients, below the code block. */
+.clients {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.client {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--as-line);
+  border-radius: 8px;
+  background: var(--as-panel);
+  color: inherit;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  transition: border-color 0.15s ease;
+}
+
+.client:hover {
+  border-color: var(--ifm-color-emphasis-900);
+  color: inherit;
+  text-decoration: none;
+}
+
+.client img {
+  flex: none;
+  object-fit: contain;
+}
+
+.client:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 2px;
+}

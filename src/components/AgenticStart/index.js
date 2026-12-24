@@ -2,14 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import Link from "@docusaurus/Link";
 import useBaseUrl from "@docusaurus/useBaseUrl";
-import startShot from "@site/docs/components/connectors/img/ai-agent-subprocess.png";
-import startNext from "@site/docs/components/agentic-orchestration/img/seed-export-compliance-agent.png";
-import buildShot from "@site/docs/components/agentic-orchestration/img/add-element.png";
-import buildNext from "@site/docs/components/agentic-orchestration/img/tool-description.png";
+import startShot from "@site/docs/components/agentic-orchestration/img/compliance-check-agent.png";
+import buildShot from "@site/docs/components/agentic-orchestration/img/build-agent-process.png";
 import evaluateShot from "@site/docs/components/agentic-orchestration/img/process-instance-overview.png";
 import evaluateNext from "@site/docs/components/agentic-orchestration/img/agent-panel.png";
-import practicesShot from "@site/docs/components/agentic-orchestration/img/orchestrator-agent.png";
-import practicesNext from "@site/docs/components/agentic-orchestration/img/ao-workflow.png";
+import practicesShot from "@site/docs/components/agentic-orchestration/img/best-practices-agent.png";
 import styles from "./styles.module.css";
 
 // The four top-level pages of the agentic orchestration docs. The card on the
@@ -23,6 +20,10 @@ import styles from "./styles.module.css";
 // - zoom: its width in percent of the frame (100 fits the frame's width).
 // - up: how far it is moved up, in percent of its height.
 // - click: where the cursor clicks, in percent of the screenshot.
+// - still: instead of all of the above, one picture shown as is, with no
+//   cursor and no second screenshot. With fill, it covers the whole frame
+//   (and is cropped to do so) instead of being shown whole. captions: numbered
+//   headings (title, optional text) that rotate over the left of the picture.
 // - next: the screenshot that opens. center puts it in the middle of the
 //   frame, for a wide picture that would leave a gap below.
 const BASE = "/docs/components/agentic-orchestration/";
@@ -30,13 +31,7 @@ const BASE = "/docs/components/agentic-orchestration/";
 const ITEMS = [
   {
     title: "Get started",
-    scene: {
-      shot: startShot,
-      size: [1551, 1260],
-      click: [35.5, 22.5],
-      next: startNext,
-      center: true,
-    },
+    scene: { still: startShot },
     path: "agentic-orchestration-overview/",
     cardTitle: "Get started with agentic orchestration",
     cardText:
@@ -47,13 +42,7 @@ const ITEMS = [
   },
   {
     title: "Build",
-    scene: {
-      shot: buildShot,
-      size: [1148, 706],
-      up: 12,
-      click: [40, 64],
-      next: buildNext,
-    },
+    scene: { still: buildShot, fill: true },
     path: "build-agents/",
     cardTitle: "Build AI agents",
     cardText:
@@ -81,12 +70,31 @@ const ITEMS = [
   {
     title: "Best practices",
     scene: {
-      shot: practicesShot,
-      size: [2440, 1224],
-      zoom: 170,
-      click: [29, 15],
-      next: practicesNext,
-      center: true,
+      still: practicesShot,
+      // Numbered like the markers on the diagram. They show one at a time
+      // over the left of the picture and rotate.
+      captions: [
+        {
+          title: "Process flow within tools",
+          text: "Full BPMN control inside ad-hoc sub-processes for ultimate flexibility.",
+        },
+        {
+          title: "Agents pivot instantly with external messages and timers",
+          text: "During execution, agents can be influenced by events like external messages or timers, enabling on-the-fly adjustments.",
+        },
+        {
+          title: "Event-driven agent reconfiguration",
+          text: "Sub-workflows handle new data, guiding the next AI steps.",
+        },
+        {
+          title: "Agents orchestrate sub-workflow",
+          text: "A tool doesn't need to be a single tool - it can be a whole subprocess.",
+        },
+        {
+          title: "Multi-agent orchestration",
+          text: "Agents orchestrate other agents for streamlined, scalable solutions.",
+        },
+      ],
     },
     path: "best-practices-agentic/",
     cardTitle: "Agentic orchestration best practices",
@@ -99,23 +107,62 @@ const ITEMS = [
 ];
 
 const ROTATE_MS = 6000;
+// How long each caption shows. Keep in step with --ao-slot in the stylesheet.
+const CAPTION_MS = 7000;
 
 function Scene({ scene }) {
+  if (scene.still) {
+    return (
+      <span className={styles.shot}>
+        <span
+          className={clsx(
+            styles.still,
+            scene.fill && styles.stillFill,
+            scene.captions && styles.stillCaptioned
+          )}
+        >
+          <img src={scene.still} alt="" />
+        </span>
+        {scene.captions && (
+          <span
+            className={styles.captions}
+            style={{ "--ao-count": scene.captions.length }}
+          >
+            {scene.captions.map((c, i) => (
+              <span
+                key={c.title}
+                className={styles.caption}
+                style={{ "--ao-i": i }}
+              >
+                <span className={styles.captionNo}>{i + 1}</span>
+                <span className={styles.captionBody}>
+                  <strong>{c.title}</strong>
+                  {c.text && <span>{c.text}</span>}
+                </span>
+              </span>
+            ))}
+          </span>
+        )}
+      </span>
+    );
+  }
   const [width, height] = scene.size;
   const [x, y] = scene.click;
-  // Read by the stage and its keyframes in the stylesheet.
+  // Read by the stage, the second screenshot, and the keyframes.
   const vars = {
     "--ao-ratio": `${width} / ${height}`,
     "--ao-zoom": scene.zoom || 100,
+    // The second screenshot follows a zoom out, but is never zoomed in.
+    "--ao-next-zoom": Math.min(scene.zoom || 100, 100),
     "--ao-up": `${-(scene.up || 0)}%`,
     "--ao-x": `${x}%`,
     "--ao-y": `${y}%`,
   };
   return (
-    <span className={styles.shot}>
+    <span className={styles.shot} style={vars}>
       {/* The stage keeps the screenshot's aspect ratio, so the click stays on
           the same spot of the picture at every size. */}
-      <span className={styles.stage} style={vars}>
+      <span className={styles.stage}>
         <img src={scene.shot} alt="" />
         <span className={styles.ripple} />
         <span className={styles.cursor}>
@@ -174,6 +221,8 @@ function Row({ item, to, active, onSelect }) {
 export default function AgenticStart() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  // True while the pointer or focus is on the four rows; holds the rotation.
+  const [onRows, setOnRows] = useState(false);
   const [inView, setInView] = useState(false);
   const rootRef = useRef(null);
   const base = useBaseUrl(BASE);
@@ -197,16 +246,19 @@ export default function AgenticStart() {
   // pointer or keyboard focus is inside, and is off for reduced-motion users.
   // The timer restarts after any change, including a manual one.
   useEffect(() => {
-    if (paused || !inView) return undefined;
+    if (paused || onRows || !inView) return undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return undefined;
     }
+    // A scene with rotating captions stays long enough to show them all.
+    const { captions } = ITEMS[active].scene;
+    const dwell = captions ? captions.length * CAPTION_MS : ROTATE_MS;
     const timer = setTimeout(
       () => setActive((active + 1) % ITEMS.length),
-      ROTATE_MS
+      dwell
     );
     return () => clearTimeout(timer);
-  }, [active, paused, inView]);
+  }, [active, paused, onRows, inView]);
 
   const current = ITEMS[active];
 
@@ -223,12 +275,18 @@ export default function AgenticStart() {
         >
           <div>
             <h2 id="agentic-start" className={styles.title}>
-              New to agentic orchestration?
+              Agentic orchestration
             </h2>
             <p className={styles.intro}>
               Learn how to build, run, and improve AI agents in your processes.
             </p>
-            <ul className={styles.features}>
+            <ul
+              className={styles.features}
+              onMouseEnter={() => setOnRows(true)}
+              onMouseLeave={() => setOnRows(false)}
+              onFocus={() => setOnRows(true)}
+              onBlur={() => setOnRows(false)}
+            >
               {ITEMS.map((item, i) => (
                 <Row
                   key={item.title}

@@ -678,7 +678,12 @@ function Downloads() {
               )}
             >
               <h1 className={bwcStyles.terminalHeroTitle}>Camunda downloads</h1>
-              <p className={bwcStyles.terminalHeroSub}>
+              <p
+                className={clsx(
+                  bwcStyles.terminalHeroSub,
+                  styles.heroSubOneLine
+                )}
+              >
                 Download everything you need for local Camunda 8 development.
               </p>
             </div>

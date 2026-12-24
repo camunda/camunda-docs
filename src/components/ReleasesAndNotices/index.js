@@ -9,11 +9,11 @@ export default function ReleasesAndNotices() {
       <div className="container">
         <div className={styles.card}>
           <h2 id="releases-notices" className={styles.title}>
-            Latest release versions and security notices
+            Release versions and security notices
           </h2>
           <p className={styles.intro}>
-            Stay up-to-date with the newest versions of Camunda 8 and the latest
-            security notices published after fixes are made available.
+            Keep up to date with the latest Camunda 8 versions and security
+            notices.
           </p>
           <div className={styles.grid}>
             <LatestReleases />

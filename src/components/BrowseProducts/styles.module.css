@@ -8,6 +8,7 @@
 /* The whole section sits in one card, like the "What's new" card. */
 .panel {
   padding: clamp(1.5rem, 4vw, 3.5rem);
+  padding-top: clamp(1rem, 3vw, 2.5rem);
   border: 1px solid var(--bp-line);
   border-radius: 16px;
   background: var(--bp-panel);

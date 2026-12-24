@@ -581,7 +581,18 @@
 }
 
 .agentLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   color: var(--hh-muted);
+}
+
+/* Robot head before the label, in the accent color. */
+.agentIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--hh-glow);
 }
 
 .agentSep {

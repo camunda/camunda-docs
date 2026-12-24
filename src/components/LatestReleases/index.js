@@ -7,7 +7,7 @@ import styles from "./styles.module.css";
 
 const MAX_MINORS = 4;
 const RELEASE_VERSIONS_PATH = "/docs/reference/release-versions/";
-// Components shown on each card, in order. Names match the data file.
+// Components shown in the details, in order. Names match the data file.
 const COMPONENTS = ["Orchestration Cluster", "Connectors", "Optimize"];
 
 function minorOf({ trainName, version }) {
@@ -70,21 +70,20 @@ function Item({ label, value }) {
   );
 }
 
+// Collapsed, a card shows the version and date. Opening it shows the details.
 function ReleaseCard({ item }) {
   const to = useBaseUrl(
     `${RELEASE_VERSIONS_PATH}?camunda-version=${item.minor}#${item.date}`
   );
   return (
-    <Link
-      to={to}
-      className={styles.card}
-      title={`View Camunda ${item.minor} release versions`}
-      aria-label={`Camunda ${item.minor}, ${formatDate(item.date)}: view release versions`}
-    >
-      <div className={styles.cardHeader}>
+    <details className={styles.card}>
+      <summary
+        className={styles.summary}
+        title={`Show Camunda ${item.minor} release details`}
+      >
         <h4 className={styles.cardTitle}>Camunda {item.minor}</h4>
         <span className={styles.date}>{formatDate(item.date)}</span>
-      </div>
+      </summary>
       <div className={styles.items}>
         <Item label="SaaS" value={item.saas} />
         <Item label="Helm chart" value={item.helm} />
@@ -92,7 +91,14 @@ function ReleaseCard({ item }) {
           <Item key={name} label={name} value={item.components[name]} />
         ))}
       </div>
-    </Link>
+      <Link
+        className={styles.details}
+        to={to}
+        title={`View Camunda ${item.minor} release versions`}
+      >
+        View release versions <span aria-hidden="true">→</span>
+      </Link>
+    </details>
   );
 }
 
