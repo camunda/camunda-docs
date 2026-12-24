@@ -421,7 +421,9 @@ The embedded Apache Tomcat is vulnerable to [CVE-2026-137115](https://www.cve.or
 
 The Zeebe REST API handles requests asynchronously, so a default installation is affected. The attack doesn't require authentication or any special configuration. The vulnerability doesn't allow data access or code execution.
 
-On Camunda 8 SaaS, clusters on generations 8.7+gen47 and earlier, 8.8+gen49 and earlier, 8.9+gen31 and earlier, and 8.10+gen13 and earlier run an affected version. The fix is in generation 8.8+gen50 [rollout/auto-update date: to confirm]. [Fix generations for 8.7, 8.9 and 8.10: to be announced, dates to confirm.]
+Camunda 8 SaaS is also affected. Update clusters without automatic patch updates in Console.
+
+Camunda isn't aware of any exploitation of this vulnerability.
 
 ### How to determine if the installation is affected
 
@@ -436,6 +438,8 @@ Camunda has provided the following releases which contain the fix:
 
 - Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
 - Camunda Zeebe 8.7.49, 8.6.46
+
+The fix will also be part of the next 8.11 alpha release.
 
 **Recommendation**: Update to the latest available patch version of your minor version.
 
