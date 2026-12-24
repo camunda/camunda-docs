@@ -310,9 +310,9 @@ December 24, 2026
 
 ### Products affected
 
-- Camunda Orchestration Cluster (8.8 and later)
-- Camunda Optimize (8.8 and later)
-- Camunda Zeebe, Operate, and Tasklist (8.7 and earlier)
+- Camunda Orchestration Cluster (8.8 and later), when HTTP/2 is enabled on the embedded server
+- Camunda Optimize (8.8 and later), when HTTP/2 is enabled on the embedded server
+- Camunda Zeebe, Operate, and Tasklist (8.7 and earlier), when HTTP/2 is enabled on the embedded server
 
 ### Impact
 
