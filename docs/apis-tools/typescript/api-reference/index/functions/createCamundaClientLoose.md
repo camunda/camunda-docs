@@ -9,6 +9,87 @@ mdx:
 
 ```ts
 function createCamundaClientLoose(...args): WithSearchPagination<{
+  _leaseRegistry: {
+     disposed: boolean;
+     disposeSignal: {
+     };
+     armSendGate(...a): (...a) => void;
+     beginActivation(...a): {
+        jobType: string | undefined;
+        seq: number;
+        stream: boolean;
+     };
+     beginBatch(...a): {
+        jobKey?: string;
+        kind: "job" | "batch" | "unrecorded";
+        reason?: string;
+     };
+     beginUpdate(...a): {
+        jobKey?: string;
+        kind: "job" | "batch" | "unrecorded";
+        reason?: string;
+     };
+     confirmRemoved(...a): void;
+     dispose(...a): void;
+     endActivation(...a): void;
+     endUpdate(...a): void;
+     handleOf(...a):
+        | {
+        closed: boolean;
+        deadlineMs: number | undefined;
+        generation: number;
+        jobKey: string;
+        jobType: string | undefined;
+        receivedSeq: number;
+        registry: { setMaxPendingAgeMs: (ms: number) => void; dispose: () => void; readonly disposed: boolean; beginActivation: (jobType: string | undefined) => { readonly seq: number; readonly jobType: string | undefined; readonly stream: boolean; }; ... 19 more ...; sweepNow: () => void; };
+        requestSeq: number;
+      }
+       | undefined;
+     isBatchLowerable(...a): boolean;
+     isRetryFenced(...a): boolean;
+     keyJobType(...a): {
+        jobType: string | undefined;
+        known: boolean;
+     };
+     keyOnlyStatus(...a): "untracked" | "fenced" | "open";
+     mayRetryUnfenced(...a): boolean;
+     observeBatch(...a): "pending" | "sticky" | "lowered";
+     openStream(...a): {
+        attempt: {
+           jobType: string | undefined;
+           seq: number;
+           stream: boolean;
+        };
+        close: (...a) => void;
+     };
+     register(...a):
+        | {
+        closed: boolean;
+        deadlineMs: number | undefined;
+        generation: number;
+        jobKey: string;
+        jobType: string | undefined;
+        receivedSeq: number;
+        registry: { setMaxPendingAgeMs: (ms: number) => void; dispose: () => void; readonly disposed: boolean; beginActivation: (jobType: string | undefined) => { readonly seq: number; readonly jobType: string | undefined; readonly stream: boolean; }; ... 19 more ...; sweepNow: () => void; };
+        requestSeq: number;
+      }
+       | undefined;
+     release(...a): void;
+     sendGateWait(...a): Promise<void> | undefined;
+     setMaxPendingAgeMs(...a): void;
+     stats(...a): {
+        barrier: string[];
+        headers: number;
+        historyOverflow: boolean;
+        lostOverflow: boolean;
+        lostTypes: string[];
+        outstanding: number;
+        pending: number;
+        records: number;
+        tombstones: number;
+     };
+     sweepNow(...a): void;
+  };
   clock: {
      deadline(...a): {
         dispose: (...a) => void;
@@ -40,6 +121,14 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
            };
            username?: string;
         };
+        bearer?: {
+           token?: {
+              [toPrimitive](...a): string;
+              reveal(...a): string;
+              toJSON(...a): string;
+              toString(...a): string;
+           };
+        };
         strategy: AuthStrategy;
      };
      backpressure: {
@@ -62,11 +151,27 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      eventual?: {
         pollDefaultMs: number;
      };
+     falcon?: {
+        connectTimeoutMs?: number;
+        transport: "auto" | "falcon" | "rest";
+     };
+     httpPool: {
+        keepAliveTimeoutMs: number;
+        maxConnections: number;
+        maxWaitMs?: number;
+        overflow?: "BLOCK" | "FAIL_FAST";
+     };
      httpRetry: {
         baseDelayMs: number;
         maxAttempts: number;
         maxDelayMs: number;
      };
+     initiationLimiter: {
+        maxInFlight: number;
+        maxWaitMs: number;
+        overflow: "failFast" | "block";
+     };
+     initiationRetryBackpressure: boolean;
      jobCommandRetry: {
         leaseMarginMs: number;
         unfencedFailAndError: "off" | "within-lease";
@@ -111,6 +216,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      };
      restAddress: string;
      restAddressExact: boolean;
+     retryUnknownOutcome: boolean;
      supportLog?: {
         enabled: boolean;
         filePath: string;
@@ -119,6 +225,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
         correlation: boolean;
         log: boolean;
      };
+     tenantIds: string[];
      tokenAudience: string;
      userAgent?: string;
      validation: {
@@ -278,8 +385,11 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
   }>;
   createJobWorker(...a): {
      activeJobs: number;
+     completedJobs: number;
      name: string;
      stopped: boolean;
+     transport: WorkerTransportKind;
+     _onClientReconfigured(...a): void;
      start(...a): void;
      stop(...a): void;
      stopGracefully(...a): Promise<{
@@ -320,6 +430,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      processDefinitionKey: string;
      processDefinitionVersion: number;
      processInstanceKey: string;
+     processName: string;
      tags: string[];
      tenantId: string;
      variables: {
@@ -698,6 +809,20 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      startDate: string | null;
      state: BatchOperationStateEnum;
   }>;
+  getCase(...a): CancelablePromise<{
+     businessId:   | {
+      [key: number]: string;
+        __brand: "BusinessId";
+      }
+        | null;
+     caseKey: string;
+     processDefinitionId: string;
+     processInstanceKey: string;
+     stages: object[];
+     state: CaseStateEnum;
+     tenantId: string;
+     title: string | null;
+  }>;
   getClock(...a): CancelablePromise<{
      timestamp: string;
   }>;
@@ -759,6 +884,14 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
            };
            username?: string;
         };
+        bearer?: {
+           token?: {
+              [toPrimitive](...a): string;
+              reveal(...a): string;
+              toJSON(...a): string;
+              toString(...a): string;
+           };
+        };
         strategy: AuthStrategy;
      };
      backpressure: {
@@ -781,11 +914,27 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      eventual?: {
         pollDefaultMs: number;
      };
+     falcon?: {
+        connectTimeoutMs?: number;
+        transport: "auto" | "falcon" | "rest";
+     };
+     httpPool: {
+        keepAliveTimeoutMs: number;
+        maxConnections: number;
+        maxWaitMs?: number;
+        overflow?: "BLOCK" | "FAIL_FAST";
+     };
      httpRetry: {
         baseDelayMs: number;
         maxAttempts: number;
         maxDelayMs: number;
      };
+     initiationLimiter: {
+        maxInFlight: number;
+        maxWaitMs: number;
+        overflow: "failFast" | "block";
+     };
+     initiationRetryBackpressure: boolean;
      jobCommandRetry: {
         leaseMarginMs: number;
         unfencedFailAndError: "off" | "within-lease";
@@ -830,6 +979,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      };
      restAddress: string;
      restAddressExact: boolean;
+     retryUnknownOutcome: boolean;
      supportLog?: {
         enabled: boolean;
         filePath: string;
@@ -838,6 +988,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
         correlation: boolean;
         log: boolean;
      };
+     tenantIds: string[];
      tokenAudience: string;
      userAgent?: string;
      validation: {
@@ -977,7 +1128,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
         | "SCRIPT_TASK"
         | "SEND_TASK";
   }>;
-  getErrorMode(...a): "throw" | "result";
+  getErrorMode(...a): "result" | "throw";
   getExportingStatus(...a): CancelablePromise<{
      status: ExportingStatusCode;
   }>;
@@ -1420,6 +1571,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      customHeaders: {
       [key: string]: string;
      };
+     displayName: string | null;
      dueDate: string | null;
      elementId: string;
      elementInstanceKey: string;
@@ -1447,6 +1599,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      tags: string[];
      tenantId: string;
      userTaskKey: string;
+     variables: object[];
   }>;
   getUserTaskForm(...a): CancelablePromise<
      | void
@@ -1540,6 +1693,7 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      customHeaders: {
       [key: string]: string;
      };
+     displayName: string | null;
      dueDate: string | null;
      elementId: string;
      elementInstanceKey: string;
@@ -1579,6 +1733,22 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      batchOperationType: BatchOperationTypeEnum;
   }>;
   onAuthHeaders(...a): void;
+  openJobStream(...a): Promise<{
+     isOpen: boolean;
+     leaseSupported: boolean;
+     transport: JobStreamTransport;
+     unavailableReason?: string;
+     close(...a): void;
+     subscribe(...a): {
+        closed: boolean;
+        credits: number;
+        delivered: number;
+        type: string;
+        grant(...a): void;
+        revoke(...a): void;
+        unsubscribe(...a): void;
+     };
+  }>;
   pauseClusterExporting(...a): CancelablePromise<void>;
   pauseExporting(...a): CancelablePromise<void>;
   pinClock(...a): CancelablePromise<void>;
@@ -1727,6 +1897,23 @@ function createCamundaClientLoose(...args): WithSearchPagination<{
      };
   }>;
   searchBatchOperations(...a): CancelablePromise<{
+     items: object[];
+     page: {
+        endCursor:   | {
+         [key: number]: string;
+           __brand: "EndCursor";
+         }
+           | null;
+        hasMoreTotalItems: boolean;
+        startCursor:   | {
+         [key: number]: string;
+           __brand: "StartCursor";
+         }
+           | null;
+        totalItems: number;
+     };
+  }>;
+  searchCases(...a): CancelablePromise<{
      items: object[];
      page: {
         endCursor:   | {
@@ -2627,6 +2814,87 @@ signatures), matching the runtime wrappers the constructor installs.
 ## Returns
 
 [`WithSearchPagination`](../type-aliases/WithSearchPagination.md)\<\{
+`_leaseRegistry`: \{
+`disposed`: `boolean`;
+`disposeSignal`: \{
+\};
+`armSendGate`(...`a`): (...`a`) => `void`;
+`beginActivation`(...`a`): \{
+`jobType`: `string` \| `undefined`;
+`seq`: `number`;
+`stream`: `boolean`;
+\};
+`beginBatch`(...`a`): \{
+`jobKey?`: `string`;
+`kind`: `"job"` \| `"batch"` \| `"unrecorded"`;
+`reason?`: `string`;
+\};
+`beginUpdate`(...`a`): \{
+`jobKey?`: `string`;
+`kind`: `"job"` \| `"batch"` \| `"unrecorded"`;
+`reason?`: `string`;
+\};
+`confirmRemoved`(...`a`): `void`;
+`dispose`(...`a`): `void`;
+`endActivation`(...`a`): `void`;
+`endUpdate`(...`a`): `void`;
+`handleOf`(...`a`):
+\| \{
+`closed`: `boolean`;
+`deadlineMs`: `number` \| `undefined`;
+`generation`: `number`;
+`jobKey`: `string`;
+`jobType`: `string` \| `undefined`;
+`receivedSeq`: `number`;
+`registry`: \{ setMaxPendingAgeMs: (ms: number) =\> void; dispose: () =\> void; readonly disposed: boolean; beginActivation: (jobType: string \| undefined) =\> \{ readonly seq: number; readonly jobType: string \| undefined; readonly stream: boolean; \}; ... 19 more ...; sweepNow: () =\> void; \};
+`requestSeq`: `number`;
+\}
+\| `undefined`;
+`isBatchLowerable`(...`a`): `boolean`;
+`isRetryFenced`(...`a`): `boolean`;
+`keyJobType`(...`a`): \{
+`jobType`: `string` \| `undefined`;
+`known`: `boolean`;
+\};
+`keyOnlyStatus`(...`a`): `"untracked"` \| `"fenced"` \| `"open"`;
+`mayRetryUnfenced`(...`a`): `boolean`;
+`observeBatch`(...`a`): `"pending"` \| `"sticky"` \| `"lowered"`;
+`openStream`(...`a`): \{
+`attempt`: \{
+`jobType`: `string` \| `undefined`;
+`seq`: `number`;
+`stream`: `boolean`;
+\};
+`close`: (...`a`) => `void`;
+\};
+`register`(...`a`):
+\| \{
+`closed`: `boolean`;
+`deadlineMs`: `number` \| `undefined`;
+`generation`: `number`;
+`jobKey`: `string`;
+`jobType`: `string` \| `undefined`;
+`receivedSeq`: `number`;
+`registry`: \{ setMaxPendingAgeMs: (ms: number) =\> void; dispose: () =\> void; readonly disposed: boolean; beginActivation: (jobType: string \| undefined) =\> \{ readonly seq: number; readonly jobType: string \| undefined; readonly stream: boolean; \}; ... 19 more ...; sweepNow: () =\> void; \};
+`requestSeq`: `number`;
+\}
+\| `undefined`;
+`release`(...`a`): `void`;
+`sendGateWait`(...`a`): `Promise`\<`void`\> \| `undefined`;
+`setMaxPendingAgeMs`(...`a`): `void`;
+`stats`(...`a`): \{
+`barrier`: `string`[];
+`headers`: `number`;
+`historyOverflow`: `boolean`;
+`lostOverflow`: `boolean`;
+`lostTypes`: `string`[];
+`outstanding`: `number`;
+`pending`: `number`;
+`records`: `number`;
+`tombstones`: `number`;
+\};
+`sweepNow`(...`a`): `void`;
+\};
 `clock`: \{
 `deadline`(...`a`): \{
 `dispose`: (...`a`) => `void`;
@@ -2658,6 +2926,14 @@ signatures), matching the runtime wrappers the constructor installs.
 \};
 `username?`: `string`;
 \};
+`bearer?`: \{
+`token?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
+\};
 `strategy`: [`AuthStrategy`](../type-aliases/AuthStrategy.md);
 \};
 `backpressure`: \{
@@ -2680,11 +2956,27 @@ signatures), matching the runtime wrappers the constructor installs.
 `eventual?`: \{
 `pollDefaultMs`: `number`;
 \};
+`falcon?`: \{
+`connectTimeoutMs?`: `number`;
+`transport`: `"auto"` \| `"falcon"` \| `"rest"`;
+\};
+`httpPool`: \{
+`keepAliveTimeoutMs`: `number`;
+`maxConnections`: `number`;
+`maxWaitMs?`: `number`;
+`overflow?`: `"BLOCK"` \| `"FAIL_FAST"`;
+\};
 `httpRetry`: \{
 `baseDelayMs`: `number`;
 `maxAttempts`: `number`;
 `maxDelayMs`: `number`;
 \};
+`initiationLimiter`: \{
+`maxInFlight`: `number`;
+`maxWaitMs`: `number`;
+`overflow`: `"failFast"` \| `"block"`;
+\};
+`initiationRetryBackpressure`: `boolean`;
 `jobCommandRetry`: \{
 `leaseMarginMs`: `number`;
 `unfencedFailAndError`: `"off"` \| `"within-lease"`;
@@ -2729,6 +3021,7 @@ signatures), matching the runtime wrappers the constructor installs.
 \};
 `restAddress`: `string`;
 `restAddressExact`: `boolean`;
+`retryUnknownOutcome`: `boolean`;
 `supportLog?`: \{
 `enabled`: `boolean`;
 `filePath`: `string`;
@@ -2737,6 +3030,7 @@ signatures), matching the runtime wrappers the constructor installs.
 `correlation`: `boolean`;
 `log`: `boolean`;
 \};
+`tenantIds`: `string`[];
 `tokenAudience`: `string`;
 `userAgent?`: `string`;
 `validation`: \{
@@ -2896,8 +3190,11 @@ signatures), matching the runtime wrappers the constructor installs.
 \}\>;
 `createJobWorker`(...`a`): \{
 `activeJobs`: `number`;
+`completedJobs`: `number`;
 `name`: `string`;
 `stopped`: `boolean`;
+`transport`: [`WorkerTransportKind`](../type-aliases/WorkerTransportKind.md);
+`_onClientReconfigured`(...`a`): `void`;
 `start`(...`a`): `void`;
 `stop`(...`a`): `void`;
 `stopGracefully`(...`a`): `Promise`\<\{
@@ -2938,6 +3235,7 @@ signatures), matching the runtime wrappers the constructor installs.
 `processDefinitionKey`: `string`;
 `processDefinitionVersion`: `number`;
 `processInstanceKey`: `string`;
+`processName`: `string`;
 `tags`: `string`[];
 `tenantId`: `string`;
 `variables`: \{
@@ -3316,6 +3614,20 @@ signatures), matching the runtime wrappers the constructor installs.
 `startDate`: `string` \| `null`;
 `state`: [`BatchOperationStateEnum`](../type-aliases/BatchOperationStateEnum.md);
 \}\>;
+`getCase`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<\{
+`businessId`: \| \{
+\[`key`: `number`\]: `string`;
+`__brand`: `"BusinessId"`;
+\}
+\| `null`;
+`caseKey`: `string`;
+`processDefinitionId`: `string`;
+`processInstanceKey`: `string`;
+`stages`: `object`[];
+`state`: [`CaseStateEnum`](../type-aliases/CaseStateEnum.md);
+`tenantId`: `string`;
+`title`: `string` \| `null`;
+\}\>;
 `getClock`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<\{
 `timestamp`: `string`;
 \}\>;
@@ -3377,6 +3689,14 @@ signatures), matching the runtime wrappers the constructor installs.
 \};
 `username?`: `string`;
 \};
+`bearer?`: \{
+`token?`: \{
+`[toPrimitive]`(...`a`): `string`;
+`reveal`(...`a`): `string`;
+`toJSON`(...`a`): `string`;
+`toString`(...`a`): `string`;
+\};
+\};
 `strategy`: [`AuthStrategy`](../type-aliases/AuthStrategy.md);
 \};
 `backpressure`: \{
@@ -3399,11 +3719,27 @@ signatures), matching the runtime wrappers the constructor installs.
 `eventual?`: \{
 `pollDefaultMs`: `number`;
 \};
+`falcon?`: \{
+`connectTimeoutMs?`: `number`;
+`transport`: `"auto"` \| `"falcon"` \| `"rest"`;
+\};
+`httpPool`: \{
+`keepAliveTimeoutMs`: `number`;
+`maxConnections`: `number`;
+`maxWaitMs?`: `number`;
+`overflow?`: `"BLOCK"` \| `"FAIL_FAST"`;
+\};
 `httpRetry`: \{
 `baseDelayMs`: `number`;
 `maxAttempts`: `number`;
 `maxDelayMs`: `number`;
 \};
+`initiationLimiter`: \{
+`maxInFlight`: `number`;
+`maxWaitMs`: `number`;
+`overflow`: `"failFast"` \| `"block"`;
+\};
+`initiationRetryBackpressure`: `boolean`;
 `jobCommandRetry`: \{
 `leaseMarginMs`: `number`;
 `unfencedFailAndError`: `"off"` \| `"within-lease"`;
@@ -3448,6 +3784,7 @@ signatures), matching the runtime wrappers the constructor installs.
 \};
 `restAddress`: `string`;
 `restAddressExact`: `boolean`;
+`retryUnknownOutcome`: `boolean`;
 `supportLog?`: \{
 `enabled`: `boolean`;
 `filePath`: `string`;
@@ -3456,6 +3793,7 @@ signatures), matching the runtime wrappers the constructor installs.
 `correlation`: `boolean`;
 `log`: `boolean`;
 \};
+`tenantIds`: `string`[];
 `tokenAudience`: `string`;
 `userAgent?`: `string`;
 `validation`: \{
@@ -3595,7 +3933,7 @@ signatures), matching the runtime wrappers the constructor installs.
 \| `"SCRIPT_TASK"`
 \| `"SEND_TASK"`;
 \}\>;
-`getErrorMode`(...`a`): `"throw"` \| `"result"`;
+`getErrorMode`(...`a`): `"result"` \| `"throw"`;
 `getExportingStatus`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<\{
 `status`: [`ExportingStatusCode`](../type-aliases/ExportingStatusCode.md);
 \}\>;
@@ -4038,6 +4376,7 @@ signatures), matching the runtime wrappers the constructor installs.
 `customHeaders`: \{
 \[`key`: `string`\]: `string`;
 \};
+`displayName`: `string` \| `null`;
 `dueDate`: `string` \| `null`;
 `elementId`: `string`;
 `elementInstanceKey`: `string`;
@@ -4065,6 +4404,7 @@ signatures), matching the runtime wrappers the constructor installs.
 `tags`: `string`[];
 `tenantId`: `string`;
 `userTaskKey`: `string`;
+`variables`: `object`[];
 \}\>;
 `getUserTaskForm`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<
 \| `void`
@@ -4158,6 +4498,7 @@ signatures), matching the runtime wrappers the constructor installs.
 `customHeaders`: \{
 \[`key`: `string`\]: `string`;
 \};
+`displayName`: `string` \| `null`;
 `dueDate`: `string` \| `null`;
 `elementId`: `string`;
 `elementInstanceKey`: `string`;
@@ -4197,6 +4538,22 @@ signatures), matching the runtime wrappers the constructor installs.
 `batchOperationType`: [`BatchOperationTypeEnum`](../type-aliases/BatchOperationTypeEnum.md);
 \}\>;
 `onAuthHeaders`(...`a`): `void`;
+`openJobStream`(...`a`): `Promise`\<\{
+`isOpen`: `boolean`;
+`leaseSupported`: `boolean`;
+`transport`: [`JobStreamTransport`](../type-aliases/JobStreamTransport.md);
+`unavailableReason?`: `string`;
+`close`(...`a`): `void`;
+`subscribe`(...`a`): \{
+`closed`: `boolean`;
+`credits`: `number`;
+`delivered`: `number`;
+`type`: `string`;
+`grant`(...`a`): `void`;
+`revoke`(...`a`): `void`;
+`unsubscribe`(...`a`): `void`;
+\};
+\}\>;
 `pauseClusterExporting`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<`void`\>;
 `pauseExporting`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<`void`\>;
 `pinClock`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<`void`\>;
@@ -4345,6 +4702,23 @@ signatures), matching the runtime wrappers the constructor installs.
 \};
 \}\>;
 `searchBatchOperations`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<\{
+`items`: `object`[];
+`page`: \{
+`endCursor`: \| \{
+\[`key`: `number`\]: `string`;
+`__brand`: `"EndCursor"`;
+\}
+\| `null`;
+`hasMoreTotalItems`: `boolean`;
+`startCursor`: \| \{
+\[`key`: `number`\]: `string`;
+`__brand`: `"StartCursor"`;
+\}
+\| `null`;
+`totalItems`: `number`;
+\};
+\}\>;
+`searchCases`(...`a`): [`CancelablePromise`](../interfaces/CancelablePromise.md)\<\{
 `items`: `object`[];
 `page`: \{
 `endCursor`: \| \{

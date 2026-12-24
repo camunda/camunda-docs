@@ -8,7 +8,11 @@ mdx:
 # Type Alias: suspendProcessInstanceInput
 
 ```ts
-type suspendProcessInstanceInput = suspendProcessInstanceBody & object;
+type suspendProcessInstanceInput = (
+  | suspendProcessInstanceBody
+  | { [K in keyof suspendProcessInstanceBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

@@ -5,6 +5,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import createCamundaClient, {
+  BusinessId,
   createCamundaResultClient,
   createEngineClock,
   createTestClock,
@@ -12,6 +13,7 @@ import createCamundaClient, {
   isOk,
   isSdkError,
   type JobActionReceipt,
+  JobFailureError,
   type JobKey,
   type JobResult,
   type ProcessDefinitionId,
@@ -73,6 +75,24 @@ async function _readmeCustomFetch() {
     },
   });
   //#endregion ReadmeCustomFetch
+  void camunda;
+}
+
+// ---------------------------------------------------------------------------
+// Bring-your-own auth
+// ---------------------------------------------------------------------------
+
+async function _readmeCustomAuth(getMyToken: () => Promise<string>) {
+  //#region ReadmeCustomAuth
+  const camunda = createCamundaClient({
+    authProvider: {
+      // Called before every request; cache and refresh tokens here as needed.
+      async getAuthHeaders() {
+        return { Authorization: `Bearer ${await getMyToken()}` };
+      },
+    },
+  });
+  //#endregion ReadmeCustomAuth
   void camunda;
 }
 
@@ -209,6 +229,18 @@ async function _readmeJobWorkerJitter() {
   //#endregion ReadmeJobWorkerJitter
 }
 
+async function _readmeJobWorkerTenants() {
+  const client = createCamundaClient();
+  //#region ReadmeJobWorkerTenants
+  client.createJobWorker({
+    jobType: "process-order",
+    // Activate jobs for these tenants. Overrides CAMUNDA_TENANT_IDS / CAMUNDA_DEFAULT_TENANT_ID.
+    tenantIds: ["tenant-a", "tenant-b"],
+    jobHandler: async (job) => job.complete(),
+  });
+  //#endregion ReadmeJobWorkerTenants
+}
+
 // ---------------------------------------------------------------------------
 // Job Variables Are Untrusted Input
 // ---------------------------------------------------------------------------
@@ -324,6 +356,35 @@ async function _readmeJobCorrectionsDenial() {
     },
   });
   void worker;
+}
+
+async function _readmeJobFailureOptions() {
+  const client = createCamundaClient();
+  //#region ReadmeJobFailureOptions
+  const worker = client.createJobWorker({
+    jobType: "charge-card",
+    jobTimeoutMs: 30_000,
+    maxParallelJobs: 5,
+    jobHandler: async (job) => {
+      const paid = await chargeCard();
+      if (!paid) {
+        // Thrown: the worker fails the job with these options (retries default to retries - 1).
+        throw new JobFailureError("Payment provider unavailable", {
+          retryBackOff: 10_000,
+          variables: { paymentStatus: "unavailable" },
+        });
+      }
+      // Remaining JobCompletionRequest fields, such as businessId, go in the third argument.
+      return job.complete({ paid }, undefined, {
+        businessId: BusinessId.assumeExists("order-42"),
+      });
+    },
+  });
+  //#endregion ReadmeJobFailureOptions
+  void worker;
+}
+async function chargeCard(): Promise<boolean> {
+  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -647,6 +708,51 @@ async function _readmeWorkerDefaultsClient() {
   });
   //#endregion ReadmeWorkerDefaultsClient
   void client;
+}
+
+async function _readmeWorkerTransport() {
+  //#region ReadmeWorkerTransport
+  const client = createCamundaClient({
+    config: { CAMUNDA_WORKER_TRANSPORT: "auto" },
+  });
+  const worker = client.createJobWorker({
+    jobType: "payment",
+    jobHandler: async (job) => job.complete(),
+  });
+  // 'pending' until the server has been probed, then 'rest' or 'falcon'
+  console.log(worker.transport);
+  //#endregion ReadmeWorkerTransport
+}
+
+async function _readmeJobStream() {
+  const client = createCamundaClient();
+  //#region ReadmeJobStream
+  const stream = await client.openJobStream();
+  if (stream.transport === "unavailable") {
+    // No Falcon on this server: keep your own activateJobs loop.
+    console.log(stream.unavailableReason);
+  } else {
+    // One socket, several job types, one capacity the host schedules itself.
+    const payment = stream.subscribe({
+      type: "payment",
+      timeout: 30_000,
+      withLease: stream.leaseSupported,
+      onJob: async (job) => {
+        await job.complete({ paid: true });
+        payment.grant(1); // the freed slot goes back to 'payment'
+      },
+    });
+    const shipping = stream.subscribe({ type: "shipping", timeout: 30_000 });
+    payment.grant(2); // the server may push at most 2 'payment' jobs
+    shipping.grant(1);
+    for await (const job of shipping) {
+      await job.complete();
+      shipping.revoke(); // pause 'shipping' without closing the socket
+      break;
+    }
+    stream.close();
+  }
+  //#endregion ReadmeJobStream
 }
 
 // ---------------------------------------------------------------------------

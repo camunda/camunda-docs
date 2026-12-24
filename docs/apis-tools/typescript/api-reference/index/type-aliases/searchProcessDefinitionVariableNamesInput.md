@@ -8,8 +8,11 @@ mdx:
 # Type Alias: searchProcessDefinitionVariableNamesInput
 
 ```ts
-type searchProcessDefinitionVariableNamesInput =
-  searchProcessDefinitionVariableNamesBody & object;
+type searchProcessDefinitionVariableNamesInput = (
+  | searchProcessDefinitionVariableNamesBody
+  | { [K in keyof searchProcessDefinitionVariableNamesBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

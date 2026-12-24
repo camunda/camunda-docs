@@ -2,6 +2,7 @@
 // These examples are type-checked during build to guard against API regressions.
 
 import {
+  type CaseKey,
   createCamundaClient,
   type DecisionDefinitionKey,
   type DecisionEvaluationInstanceKey,
@@ -9,6 +10,7 @@ import {
   type DecisionRequirementsKey,
   type DocumentId,
   type JobKey,
+  type ProcessDefinitionId,
   type UserTaskKey,
 } from "@camunda8/orchestration-cluster-api";
 
@@ -182,6 +184,45 @@ async function searchJobsExample() {
 }
 //#endregion SearchJobs
 
+//#region GetCase
+async function getCaseExample(caseKey: CaseKey) {
+  const camunda = createCamundaClient();
+
+  const caseResult = await camunda.getCase(
+    { caseKey },
+    { consistency: { waitUpToMs: 0 } }
+  );
+
+  console.log(
+    `Case ${caseResult.caseKey}: ${caseResult.state} (${caseResult.processDefinitionId})`
+  );
+  for (const stage of caseResult.stages) {
+    console.log(`Stage ${stage.name || stage.elementId}: ${stage.state}`);
+  }
+}
+//#endregion GetCase
+
+//#region SearchCases
+async function searchCasesExample(processDefinitionId: ProcessDefinitionId) {
+  const camunda = createCamundaClient();
+
+  const result = await camunda.searchCases(
+    {
+      filter: { processDefinitionId },
+      sort: [{ field: "state", order: "ASC" }],
+      page: { limit: 10 },
+    },
+    { consistency: { waitUpToMs: 0 } }
+  );
+
+  for (const caseResult of result.items ?? []) {
+    console.log(
+      `${caseResult.caseKey}: ${caseResult.state} (${caseResult.processDefinitionId})`
+    );
+  }
+}
+//#endregion SearchCases
+
 //#region GetUserTask
 async function getUserTaskExample(userTaskKey: UserTaskKey) {
   const camunda = createCamundaClient();
@@ -343,6 +384,8 @@ void deleteDocumentExample;
 void throwJobErrorExample;
 void updateJobExample;
 void searchJobsExample;
+void getCaseExample;
+void searchCasesExample;
 void getUserTaskExample;
 void updateUserTaskExample;
 void getUserTaskFormExample;

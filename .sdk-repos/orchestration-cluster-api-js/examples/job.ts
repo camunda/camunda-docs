@@ -162,6 +162,28 @@ function stopAllWorkersExample() {
 }
 //#endregion StopAllWorkers
 
+//#region OpenJobStream
+async function openJobStreamExample() {
+  const camunda = createCamundaClient();
+
+  const stream = await camunda.openJobStream();
+  if (stream.transport === "unavailable") {
+    console.log(`No Falcon stream: ${stream.unavailableReason}`);
+    return;
+  }
+  // Nothing is pushed until the caller grants credits.
+  const sub = stream.subscribe({
+    type: "payment-processing",
+    timeout: 30000,
+    onJob: async (job) => {
+      await job.complete({ processed: true });
+      sub.grant(1); // hand the freed slot back
+    },
+  });
+  sub.grant(5);
+}
+//#endregion OpenJobStream
+
 //#region GetBackpressureState
 function getBackpressureStateExample() {
   const camunda = createCamundaClient();
@@ -202,5 +224,6 @@ void jobWorkerWithErrorHandlingExample;
 void createThreadedJobWorkerExample;
 void getWorkersExample;
 void stopAllWorkersExample;
+void openJobStreamExample;
 void getBackpressureStateExample;
 void clockExample;

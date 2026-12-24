@@ -8,8 +8,11 @@ mdx:
 # Type Alias: takeRuntimeBackupAsClusterAdminInput
 
 ```ts
-type takeRuntimeBackupAsClusterAdminInput =
-  takeRuntimeBackupAsClusterAdminBody & object;
+type takeRuntimeBackupAsClusterAdminInput = (
+  | takeRuntimeBackupAsClusterAdminBody
+  | { [K in keyof takeRuntimeBackupAsClusterAdminBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

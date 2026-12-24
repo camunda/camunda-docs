@@ -91,6 +91,19 @@ Custom headers for the user task.
 
 ---
 
+### displayName
+
+```ts
+displayName: string | null;
+```
+
+The display name of the user task, evaluated from the model when the user task was
+created. This is `null` when the model defines no display name, when its evaluation
+fails, and for user tasks created before version 8.11. An empty or failed evaluation
+leaves the field empty.
+
+---
+
 ### dueDate
 
 ```ts
@@ -275,3 +288,25 @@ userTaskKey: UserTaskKey;
 ```
 
 The key of the user task.
+
+---
+
+### variables
+
+```ts
+variables: VariableSearchResult[];
+```
+
+The variables of this user task named in `includeVariables`, one entry per name
+the user task has, with the value visible to the user task (the innermost scope wins).
+An empty array when `includeVariables` is not set or is empty, or when the user task
+has none of the named variables. Only Search user tasks reads `includeVariables`:
+Get user task always returns an empty array.
+
+Each `value` is the stored preview of the variable, at most 8,191 characters (4,000 on
+Oracle), and `isTruncated` is `true` when the full value is longer. There is no
+`truncateValues` parameter. A truncated object or array is not valid JSON, so do not
+parse it; to get the full value, call Search user task effective variables
+(`POST /v2/user-tasks/{userTaskKey}/effective-variables/search`) with
+`truncateValues=false`, filtered on the `name` of the entry. That endpoint resolves the
+innermost scope the same way.

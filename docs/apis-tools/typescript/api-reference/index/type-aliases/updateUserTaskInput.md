@@ -8,7 +8,10 @@ mdx:
 # Type Alias: updateUserTaskInput
 
 ```ts
-type updateUserTaskInput = updateUserTaskBody & object;
+type updateUserTaskInput = (
+  updateUserTaskBody | { [K in keyof updateUserTaskBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration
