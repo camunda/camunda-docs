@@ -262,7 +262,7 @@ The issue affects only components that run under a context path other than the r
 
 Optimize 8.7 and earlier runs on Jetty and isn't affected.
 
-Camunda 8 SaaS is also affected, because these components run under a cluster-specific context path. The fix is in generations 8.7+gen48, 8.8+gen50, 8.9+gen32, and 8.10+gen13.1. Update clusters without automatic patch updates in Console.
+Camunda 8 SaaS is also affected, because these components run under a cluster-specific context path. Update clusters without automatic patch updates in Console.
 
 Camunda isn't aware of any exploitation of this vulnerability.
 
