@@ -64,7 +64,7 @@ The Orchestration Cluster and Optimize use a version of Spring Framework that is
 
 Camunda and its Helm chart don't enable this feature, so default installations are not exploitable. An installation is only exposed if you enabled the feature yourself through Spring Boot configuration.
 
-[CONFIRM: Camunda 8 SaaS is not affected.] Identity is not affected.
+Camunda 8 SaaS is not affected. Identity is not affected.
 
 Camunda isn't aware of any exploitation of this vulnerability.
 
@@ -76,7 +76,7 @@ You are using one of these component versions:
 
 and you set `spring.web.resources.chain.strategy.content.enabled` to `true`, for example in a configuration file or with the environment variable `SPRING_WEB_RESOURCES_CHAIN_STRATEGY_CONTENT_ENABLED`.
 
-[DECIDE: Camunda 8.6, 8.7, and 8.8 also use an affected version of Spring Framework. No Camunda release with a fix is available for these versions yet. If you enabled the feature on one of them, apply the interim mitigation.]
+Camunda 8.6, 8.7, and 8.8 also use an affected version of Spring Framework. No Camunda release with a fix is available for these versions yet. If you enabled the feature on one of them, apply the interim mitigation.
 
 ### Solution
 
