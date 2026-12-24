@@ -2,7 +2,7 @@
 id: secret-api
 title: "Secret Api"
 sidebar_label: "Secret Api"
-sidebar_position: 34
+sidebar_position: 36
 mdx:
   format: md
 ---
