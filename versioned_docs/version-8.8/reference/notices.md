@@ -44,6 +44,51 @@ Search or filter security notices to find those that affect your components and 
 
 </NoticesFilter>
 
+## Notice 119
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster
+- Camunda Optimize
+
+Only installations that enable Spring's content-based versioning of static resources are affected. It is disabled by default.
+
+### Impact
+
+The Orchestration Cluster and Optimize use a version of Spring Framework that is vulnerable to [CVE-2026-59451](https://www.cve.org/CVERecord?id=CVE-2026-59451), a regular expression denial of service. When content-based versioning of static resources is enabled, a request with a crafted URL takes a disproportionate amount of CPU time. An unauthenticated attacker can send several such requests at the same time and degrade the availability of the component. The vulnerability is in Spring Framework, not in Camunda code. It doesn't allow data access or code execution.
+
+Camunda and its Helm chart don't enable this feature, so default installations are not exploitable. An installation is only exposed if you enabled the feature yourself through Spring Boot configuration.
+
+[CONFIRM: Camunda 8 SaaS is not affected.] Identity is not affected.
+
+Camunda isn't aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster and Optimize ≤ 8.10.14, ≤ 8.9.31, 8.11.0-alpha1, or 8.11.0-alpha2
+
+and you set `spring.web.resources.chain.strategy.content.enabled` to `true`, for example in a configuration file or with the environment variable `SPRING_WEB_RESOURCES_CHAIN_STRATEGY_CONTENT_ENABLED`.
+
+[DECIDE: Camunda 8.6, 8.7, and 8.8 also use an affected version of Spring Framework. No Camunda release with a fix is available for these versions yet. If you enabled the feature on one of them, apply the interim mitigation.]
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster and Optimize 8.10.15, 8.9.32
+
+The fix will also be part of an upcoming 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**: Remove `spring.web.resources.chain.strategy.content.enabled` from your configuration, or set it to `false`, and restart the component.
+
 ## Notice 118
 
 ### Publication date
