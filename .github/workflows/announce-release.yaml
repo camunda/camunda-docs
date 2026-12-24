@@ -7,6 +7,8 @@ on:
 jobs:
   slack-send:
     name: Send message to Slack
+    # Only announce 8.7.x releases, matching the tag filter in publish-prod.yaml
+    if: startsWith(github.event.release.tag_name, '8.7.')
     runs-on: ubuntu-latest
     permissions:
       contents: read
