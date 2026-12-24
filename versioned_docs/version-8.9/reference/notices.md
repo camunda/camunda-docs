@@ -45,6 +45,50 @@ Search or filter security notices to find those that affect your components and 
 
 </NoticesFilter>
 
+## Notice 116
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+
+### Impact
+
+The Orchestration Cluster uses a version of the Netty network library that is vulnerable to [CVE-2026-147409](https://www.cve.org/CVERecord?id=CVE-2026-147409). A race condition in Netty's default memory allocator can give a network buffer more memory than was reserved for it. Data written to that buffer can then overwrite other buffers, possibly those of other connections, or memory outside of Netty. This can corrupt data or crash the component (denial of service).
+
+The gRPC API of the Zeebe gateway uses this allocator, so the default configuration is affected. An attacker doesn't need a Camunda account to send network traffic to the gRPC port.
+
+Exploiting the vulnerability is difficult. It depends on very rare thread timing that an attacker can't control directly. The reporter of the vulnerability only reproduced it by forcing that timing with special tooling, not under regular load.
+
+Camunda Zeebe, Operate, and Tasklist 8.7 and earlier are not affected, because the Netty version they use doesn't enable this allocator by default. The same applies to Orchestration Cluster 8.8.42 and earlier.
+
+[SaaS: to confirm. State the fixed generations and rollout date.]
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or 8.8.43 to 8.8.49
+- Camunda Orchestration Cluster 8.11.0-alpha1 or 8.11.0-alpha2
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- Switch Netty to its other pooled allocator, which isn't vulnerable: add `-Dio.netty.allocator.type=pooled` to the `JDK_JAVA_OPTIONS` environment variable, and restart the component. Keep any value that is already set.
+- Use network policies to restrict access to the gRPC port to the clients that need it.
+
 ## Notice 115
 
 ### Publication date
