@@ -260,6 +260,12 @@ You cannot perform the purge operation if another cluster operation is already i
 
 Similarly, you cannot perform other cluster operations while the purge operation is in progress.
 
+### 3. Pending job activation requests fail
+
+In 8.9.1+, a purge cancels the [job activation requests](/apis-tools/orchestration-cluster-api-rest/specifications/activate-jobs.api.mdx) that are waiting for jobs on the REST API. Each of them fails with an error whose message contains `Cluster was purged; pending job activation requests have been cancelled. Please retry.`
+
+When the Camunda Java client's job workers poll over REST, they [poll again on their own after a backoff](/apis-tools/java-client/job-worker.md#backoff-configuration). If you call the endpoint directly or use another client, treat this error as retryable and send the request again.
+
 ## Troubleshooting
 
 The data purge operation is idempotent, meaning you can retry the operation if it fails.
