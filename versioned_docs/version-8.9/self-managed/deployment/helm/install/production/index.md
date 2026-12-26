@@ -406,6 +406,27 @@ Keep the following in mind when configuring topology spread constraints:
 
 For an overview of all pod scheduling values, see [configure pod scheduling](/self-managed/deployment/helm/configure/pod-scheduling.md).
 
+#### Avoid spot or preemptible nodes
+
+Spot and preemptible nodes aren't suitable for Elasticsearch/OpenSearch nodes or Orchestration Cluster brokers. Cloud providers can reclaim this capacity at short notice, and often reclaim several nodes at the same time. Because both Elasticsearch/OpenSearch and the Orchestration Cluster depend on a quorum of nodes, losing several nodes at once can leave either cluster without quorum. Run these workloads on on-demand or reserved capacity instead.
+
+When Elasticsearch/OpenSearch loses quorum, secondary storage becomes unavailable and the Orchestration Cluster can no longer export records. Brokers can't compact their logs until records are exported, so broker disk usage grows until disk monitoring pauses processing. For background, see [node type](/components/best-practices/architecture/sizing-self-managed.md#elasticsearch-scaling). If Elasticsearch/OpenSearch runs in a Kubernetes cluster that also contains spot node pools:
+
+- Schedule Elasticsearch/OpenSearch pods on on-demand nodes only. Use a `nodeSelector` or a required node affinity rule that matches your provider's capacity type label, or the label of a dedicated on-demand node pool.
+- Spread each node group across availability zones, with a separate constraint for each group, so a zonal outage can't take down two of the three nodes that hold the cluster quorum. Configure this in your Elasticsearch/OpenSearch chart or operator, because `orchestration.topologySpreadConstraints` applies to broker pods only.
+
+Zeebe brokers replicate each partition using the Raft protocol, which requires a majority of replicas to be available. With a replication factor of three, losing two brokers at the same time leaves the affected partitions without quorum, and processing stops until enough brokers rejoin.
+
+The default `podAntiAffinity` configuration ensures broker pods run on distinct nodes, but doesn't prevent them from being scheduled on spot nodes. With `orchestration.nodeSelector`, you can restrict broker pods to on-demand nodes. Use a label that only your on-demand nodes carry, such as your provider's capacity type label or a node pool label:
+
+```yaml
+orchestration:
+  nodeSelector:
+    node.example.com/capacity-type: on-demand
+```
+
+A `nodeSelector` applies in addition to the default anti-affinity rule. Before you apply it, verify that every zone holding a broker volume has enough matching on-demand nodes. Otherwise, broker pods remain `Pending`.
+
 #### Secondary storage index replicas
 
 :::warning Single point of failure without replicas
