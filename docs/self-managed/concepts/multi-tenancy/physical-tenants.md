@@ -2,7 +2,7 @@
 id: physical-tenants
 title: "Physical Tenants"
 sidebar_label: "Physical Tenants"
-description: "Physical Tenants enable strong data isolation and independent management within a single Camunda 8 cluster."
+description: "Physical Tenants separate secondary storage and support per-tenant backup and restore within a single Camunda 8 cluster."
 ---
 
 import PageDescription from '@site/src/components/PageDescription';
@@ -11,19 +11,19 @@ import PageDescription from '@site/src/components/PageDescription';
 
 ## About
 
-A Physical Tenant is an isolated execution unit within an Orchestration Cluster. Multiple Physical Tenants can run in a single cluster, each with fully isolated data, its own partition group, and independent lifecycle management.
+A Physical Tenant has its own Raft partition group and secondary-storage location within an Orchestration Cluster.
 
-Isolation covers data and management, not compute. Physical Tenants share the cluster's brokers and gateways, so runtime interference between tenants is reduced but not eliminated. See [what is not isolated](/self-managed/concepts/physical-tenants/index.md#what-is-not-isolated).
+Tenants on the same broker share its primary-storage volume, CPU, and memory. Gateways are also shared, so load from one tenant can affect another. See [what is not isolated](/self-managed/concepts/physical-tenants/index.md#what-is-not-isolated).
 
-Physical Tenants provide a balanced approach to multi-tenancy. They offer strong isolation without the operational complexity and cost of running separate clusters. See [multi-tenancy overview](index.md) to compare isolation models.
+See the [multi-tenancy overview](index.md) to compare Physical Tenants with Logical Tenants and separate clusters.
 
 ![Two Physical Tenants, payments and lending, each with its own database, identity provider, backup and restore, and web apps, running inside one Orchestration Cluster. Logical Tenants remain available inside each Physical Tenant.](./img/physical-tenant-summary.png)
 
 ## Why Physical Tenants
 
-**Strong isolation without complexity:** Run multiple teams or organizations on one cluster with complete data separation and independent operations, without the overhead of managing multiple orchestration clusters.
+**Separate secondary storage:** Give each team a distinct schema, database, or index prefix without operating a cluster for each team.
 
-**Independent operations:** Back up, restore, scale, and manage each Physical Tenant independently, without coordinating a window across every tenant in the cluster.
+**Backup and restore:** Back up or restore one Physical Tenant without restoring the entire cluster. All tenants still upgrade together.
 
 **Cost efficiency:** Share infrastructure while maintaining tenant autonomy, reducing operational overhead compared to multi-cluster deployments.
 
@@ -31,7 +31,7 @@ Physical Tenants provide a balanced approach to multi-tenancy. They offer strong
 
 ### Physical Tenant
 
-An isolated execution unit within an Orchestration Cluster. Each Physical Tenant has separate data storage, independent lifecycle management, and API access scoped to that tenant.
+An execution unit with its own Raft partition group, secondary-storage location, and tenant-scoped API access within an Orchestration Cluster.
 
 ### Default Physical Tenant
 
@@ -58,12 +58,12 @@ gRPC clients specify the Physical Tenant using the `Camunda-Physical-Tenant` cus
 
 ## Logical and Physical Tenants together
 
-Logical Tenants remain available within each Physical Tenant as a lightweight subdivision mechanism. You can use Logical Tenants for cost-efficient sub-division (for example, multiple departments within a team) while relying on Physical Tenants for strong isolation (for example, separate teams within an organization).
+Logical Tenants remain available within each Physical Tenant as a lightweight subdivision mechanism. You can use Logical Tenants for cost-efficient sub-division (for example, multiple departments within a team) while keeping secondary storage and backups separate for each Physical Tenant.
 
 See [Logical Tenants](logical-tenants.md) for details on the lightweight tenant-ID based model.
 
 :::warning
-There is no migration path from Logical Tenants to Physical Tenants. Logical Tenants created in a Physical Tenant remain associated with that tenant and cannot be migrated to another Physical Tenant.
+There is no migration path from Logical Tenants to Physical Tenants, and none is planned. Logical Tenants created in a Physical Tenant remain associated with that tenant and cannot be migrated to another Physical Tenant.
 :::
 
 ## Physical Tenants in Camunda Hub
@@ -88,5 +88,5 @@ When referencing Physical Tenants and Logical Tenants in documentation and code:
 - For how REST API requests are routed to Physical Tenants, including default tenant compatibility and HTTP status codes, see [API routing](/self-managed/concepts/physical-tenants/api-routing.md).
 - For identity deployment models, token routing, and per-tenant authorization, see [authentication and authorization](/self-managed/concepts/physical-tenants/authentication-authorization.md).
 - For how authorization is divided between cluster-wide and tenant-local operations, see [authorization model](/self-managed/concepts/physical-tenants/authorization-model.md).
-- For how Physical Tenant storage isolation works across primary storage, secondary storage, and document stores, see [storage isolation](/self-managed/concepts/physical-tenants/storage-isolation.md).
+- For configuration of secondary storage and document stores, see [storage isolation](/self-managed/concepts/physical-tenants/storage-isolation.md).
 - For how Physical Tenants map onto Helm releases, including the per-tenant Optimize release, index prefixes, and tenant lifecycle operations, see [configure Physical Tenants across releases](/self-managed/deployment/helm/install/topology/physical-tenants.md).
