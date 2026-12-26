@@ -10,6 +10,27 @@ import PageDescription from '@site/src/components/PageDescription';
 
 <PageDescription />
 
+## Agentic orchestration
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### More connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings {#connector-proxy-settings-connections}
+
+Starting with 8.11, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, A2A gRPC connections, and the Google Vertex AI and Azure AI Search calls of the Vector database connector. The same change is available in the Connectors 8.10.12 patch release.
+
+<!-- TODO: Add the Connectors 8.10.X and 8.9.X patch releases that contain the Google Vertex AI and Azure AI Search backports (camunda/connectors#11433, #11437) once they are released. Remove this comment. -->
+
+**Action:** If you use a proxy, make sure it allows these connections, or add their hosts to `CONNECTOR_HTTP_NON_PROXY_HOSTS`.
+
+<p className="link-arrow">[HTTP proxy configuration](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-customization.md#http-proxy-configuration)</p>
+
+</div>
+</div>
+
 ## APIs & tools
 
 <div className="release-announcement-row">
