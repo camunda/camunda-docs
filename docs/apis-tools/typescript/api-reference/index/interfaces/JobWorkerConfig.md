@@ -7,6 +7,10 @@ mdx:
 
 # Interface: JobWorkerConfig\<In, Out, Headers\>
 
+## Extends
+
+- `AuthFailureBackoffWorkerConfig`
+
 ## Type Parameters
 
 ### In
@@ -22,6 +26,62 @@ mdx:
 `Headers` _extends_ `z.ZodTypeAny` = `any`
 
 ## Properties
+
+### authFailureBackoffJitter?
+
+```ts
+authFailureBackoffJitter?: AuthBackoffJitter;
+```
+
+Jitter applied to the auth-failure backoff window. Default `'none'` (the kernel window as is).
+
+#### Inherited from
+
+`AuthFailureBackoffWorkerConfig.authFailureBackoffJitter`
+
+---
+
+### authFailureBackoffMaxMs?
+
+```ts
+authFailureBackoffMaxMs?: number;
+```
+
+Ceiling (ms) of the client-shared auth-failure backoff. Default `60000` (1 minute).
+
+#### Inherited from
+
+`AuthFailureBackoffWorkerConfig.authFailureBackoffMaxMs`
+
+---
+
+### authFailureBackoffMinMs?
+
+```ts
+authFailureBackoffMinMs?: number;
+```
+
+Floor (ms) of the client-shared backoff after activation is rejected with 401/403. Default `2000`.
+
+#### Inherited from
+
+`AuthFailureBackoffWorkerConfig.authFailureBackoffMinMs`
+
+---
+
+### authFailureReminderMs?
+
+```ts
+authFailureReminderMs?: number;
+```
+
+Minimum interval (ms) between "credentials still rejected" reminder logs. Default `300000`.
+
+#### Inherited from
+
+`AuthFailureBackoffWorkerConfig.authFailureReminderMs`
+
+---
 
 ### autoStart?
 
@@ -183,7 +243,7 @@ Zod schema for variables in the complete command
 pollBackoffMaxMs?: number;
 ```
 
-Ceiling (ms) of the between-failed-poll exponential backoff. Default `30000`.
+Ceiling (ms) of the between-failed-poll exponential backoff. Default `60000` (Ada `activate.error-backoff`).
 
 ---
 
@@ -197,7 +257,7 @@ Floor (ms) of the exponential backoff applied between _failed_ activation
 requests (connection refused, connect timeout, broker restart, LAN blip …).
 The first retry waits ≈ this/2–this ms; subsequent consecutive failures
 double the window up to [pollBackoffMaxMs](#pollbackoffmaxms), with jitter, and reset to
-zero on the first successful poll. Default `1000`. Set to `0` to disable backoff (failed polls then fall back to [pollIntervalMs](#pollintervalms) rather than retrying immediately).
+zero on the first successful (or empty) poll. Default `2000` (Ada `activate.error-backoff`). Set to `0` to disable backoff (failed polls then fall back to [pollIntervalMs](#pollintervalms) rather than retrying immediately).
 
 ---
 
@@ -207,7 +267,7 @@ zero on the first successful poll. Default `1000`. Set to `0` to disable backoff
 pollIntervalMs?: number;
 ```
 
-Backoff between polls - default 1ms
+Delay (ms) before re-polling after an empty activation (Ada `activate.empty-pacing`). Re-polls immediately after a batch with jobs. Default `100`.
 
 ---
 
@@ -233,6 +293,29 @@ Maximum random delay (in seconds) before the worker starts polling.
 When multiple application instances restart simultaneously, this spreads out
 initial activation requests to avoid saturating the server.
 `0` (the default) means no delay.
+
+---
+
+### tenantFilter?
+
+```ts
+tenantFilter?: TenantFilterEnum;
+```
+
+Tenant filtering strategy for activation. `PROVIDED` (server default) activates for
+`tenantIds`; `ASSIGNED` activates for the tenants assigned to the authenticated
+principal, and no `tenantIds` are sent.
+
+---
+
+### tenantIds?
+
+```ts
+tenantIds?: (string | TenantId)[];
+```
+
+Tenants this worker activates jobs for. Precedence: this field (when non-empty) →
+`CAMUNDA_TENANT_IDS` (comma-separated) → `[CAMUNDA_DEFAULT_TENANT_ID]`.
 
 ---
 
@@ -269,6 +352,9 @@ direct `activateJobs` client call; a worker `jobHandler` intentionally keeps
 the base `Job<...>` shape (`jobLeaseToken` remains optional/nullable) because the
 token is threaded back into fenced commands automatically — handlers do not
 need to read it.
+
+Over Falcon (Nano), a leased worker streams only when the server advertises lease
+support; otherwise it uses REST (`auto`) or fails to start (`falcon`).
 
 ---
 

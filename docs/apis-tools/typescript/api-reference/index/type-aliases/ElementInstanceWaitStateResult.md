@@ -85,6 +85,17 @@ Key of the root process instance.
 
 ---
 
+### startDate
+
+```ts
+startDate: string | null;
+```
+
+The date when the element instance entered this wait state. Can be null for wait
+states that were created before this property was introduced.
+
+---
+
 ### tenantId
 
 ```ts

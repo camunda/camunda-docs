@@ -8,7 +8,10 @@ mdx:
 # Type Alias: lookupUserTaskInput
 
 ```ts
-type lookupUserTaskInput = lookupUserTaskBody & object;
+type lookupUserTaskInput = (
+  lookupUserTaskBody | { [K in keyof lookupUserTaskBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

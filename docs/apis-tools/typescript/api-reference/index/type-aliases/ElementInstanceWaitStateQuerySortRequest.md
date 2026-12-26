@@ -20,7 +20,8 @@ field:
   | "elementInstanceKey"
   | "processInstanceKey"
   | "rootProcessInstanceKey"
-  | "elementId";
+  | "elementId"
+  | "startDate";
 ```
 
 The field to sort by.

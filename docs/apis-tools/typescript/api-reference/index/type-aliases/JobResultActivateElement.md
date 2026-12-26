@@ -15,10 +15,10 @@ Instruction to activate a single BPMN element within an ad‑hoc sub‑process, 
 
 ## Properties
 
-### elementId?
+### elementId
 
 ```ts
-elementId?: ElementId;
+elementId: ElementId;
 ```
 
 The element ID to activate.

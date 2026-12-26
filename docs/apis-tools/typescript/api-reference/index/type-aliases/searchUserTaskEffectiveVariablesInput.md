@@ -8,8 +8,11 @@ mdx:
 # Type Alias: searchUserTaskEffectiveVariablesInput
 
 ```ts
-type searchUserTaskEffectiveVariablesInput =
-  searchUserTaskEffectiveVariablesBody & object;
+type searchUserTaskEffectiveVariablesInput = (
+  | searchUserTaskEffectiveVariablesBody
+  | { [K in keyof searchUserTaskEffectiveVariablesBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration
