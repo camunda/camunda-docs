@@ -84,6 +84,10 @@ The second instance is blocked until the first instance has completed the migrat
 
 ## Rolling upgrades
 
-Camunda Hub database migrations are often backward compatible, meaning an old application version can temporarily continue working with the new database schema. Because of this, you can perform a rolling upgrade, where multiple instances of Hub are running in parallel and they migrate to the new version one after the other. With this strategy, instances continue serving traffic at all times.
+To upgrade Camunda Hub to a new minor version, stop all instances before you start the new version. Rolling upgrades are supported only between patch versions.
 
-The [component upgrade guide](/self-managed/upgrade/components/index.md) informs whether the Hub upgrade between two specific minor versions requires downtime or can be performed in a rolling fashion. Review the guide before performing an upgrade between minor versions. If your upgrade spans multiple minor versions, consult the guide for all minor versions. For example, if you upgrade from version 8.8 to 8.10, read the upgrade guide from version 8.8 to 8.9 and the guide from version 8.9 to 8.10.
+1. Stop all Camunda Hub instances.
+1. [Back up the database](/self-managed/operational-guides/backup-restore/modeler-backup-and-restore.md).
+1. Start the new version.
+
+If you deploy with Helm, follow the [Helm upgrade guide](/self-managed/upgrade/helm/8100-to-8110.md#upgrade-camunda-hub).
