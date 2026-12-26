@@ -41,8 +41,28 @@ Clients can be upgraded according to your requirements and environment, for exam
 
 For disaster recovery, you may want to take [backups](/self-managed/operational-guides/backup-restore/backup-and-restore.md) before the upgrade.
 
-If you plan to immediately upgrade again, wait to give all brokers a chance to take new snapshots.
+### Confirm brokers committed a snapshot
+
+Before you upgrade to the next minor version, confirm that every broker has committed a snapshot on the current version. Ready pods and completed migration jobs do not confirm this.
+
+After a broker starts on a new minor version, its partitions still hold snapshots from the previous version until the broker commits a new one. If you start the next minor upgrade before then, the upgraded brokers find snapshots from two minor versions back and fail with [`SkippedMinorVersion`](#snapshot-is-not-compatible-with-current-version-skippedminorversion).
+
+To confirm that a broker has committed a snapshot:
+
+1. Search the logs of each broker pod:
+
+   ```bash
+   kubectl logs <broker-pod> --namespace <namespace> | grep "Committed new snapshot"
+   ```
+
+1. Confirm the output has a line for every partition the broker hosts. The log context of each line shows the partition as `partitionId`.
+1. Count only lines that end with `isBoostrap: false`. The log spells it this way. Bootstrap snapshots (`isBoostrap: true`) do not count.
+1. Count only lines logged since the pod last started on the new version. `kubectl logs` returns the logs of the current container. If you collect logs elsewhere, filter to the time after the pod started.
+
+Repeat for every broker pod.
+
 The snapshot period is five minutes by default but is [configurable via `snapshotPeriod`](../configuration/broker.md#zeebebrokerdata).
+A broker can skip a snapshot when there is nothing new to snapshot, so waiting for the snapshot period is not enough. Use the log check.
 
 ### Using Helm
 
@@ -181,9 +201,11 @@ This normally occurs when attempting an upgrade from one minor version to a newe
 
 This is not supported and Zeebe refuses to run when detecting this. To recover, you may be able to roll back to the previous version and then upgrade to the next minor version first.
 
-Another much more unlikely cause may be that you upgraded multiple times before Zeebe brokers could take snapshots.
+This also occurs when you upgrade to the next minor version before every broker has committed a snapshot on the current version.
 
-For example, if you first upgrade from 8.5 to 8.6 and then immediately to 8.7, the upgraded brokers running 8.7 may find snapshots taken by 8.5 and refuse to run. You can recover from this manually.
+For example, if you first upgrade from 8.5 to 8.6 and then immediately to 8.7, the upgraded brokers running 8.7 can find snapshots taken by 8.5 and refuse to run.
+
+To prevent this, [confirm that every broker has committed a snapshot](#confirm-brokers-committed-a-snapshot) before each minor upgrade. If it already occurred, restore from a backup taken before the upgrade, or contact Camunda support.
 
 ##### Snapshot is not compatible with current version: `PatchDowngrade` or `MinorDowngrade`
 
