@@ -33,3 +33,6 @@ camunda-deployment-references
 camunda-deployment-references/**
 
 .claude/settings.local.json
+
+# Docs manifest of the pinned reference release that src/components/GuidedDeployment/release.js fetches for the build
+/static/guided-deployment/release/
