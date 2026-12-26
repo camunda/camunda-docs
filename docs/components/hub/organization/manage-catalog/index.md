@@ -14,6 +14,7 @@ In this section, you learn how to:
 - [Manage the asset lifecycle](/components/hub/organization/manage-catalog/manage-asset-lifecycle.md), including unpublishing and deleting assets.
 - [Track catalog asset usage](/components/hub/organization/manage-catalog/track-asset-usage.md) to find outdated assets and the projects that still use them.
 - [Publish assets](/components/hub/organization/manage-catalog/sync-multiple-repositories.md) from multiple repositories into the same catalog.
+- [Scope assets to workspaces](/components/hub/organization/manage-catalog/scope-assets-to-workspaces.md) so each asset is only offered to the workspaces that need it.
 
 Delivery teams [discover published assets and apply them](/components/hub/workspace/modeler/element-templates/use-catalog-assets.md) when modeling business processes.
 

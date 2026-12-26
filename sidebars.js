@@ -870,6 +870,7 @@ module.exports = {
                 "components/hub/organization/manage-catalog/manage-asset-lifecycle",
                 "components/hub/organization/manage-catalog/track-asset-usage",
                 "components/hub/organization/manage-catalog/sync-multiple-repositories",
+                "components/hub/organization/manage-catalog/scope-assets-to-workspaces",
               ],
             },
             "components/hub/organization/analyze-operations/business-value-dashboard",
