@@ -5,7 +5,7 @@ description: "Describes authentication options that can be used to access Zeebe 
 ---
 
 :::warning
-The Zeebe REST API is **deprecated**. While it continues to function, new development should use the Orchestration Cluster REST API by referencing the [Orchestration Cluster REST API migration documentation](/apis-tools/migration-manuals/migrate-to-camunda-api.md).
+The Zeebe REST API is removed in Camunda 8.11. Requests to its topology and user task endpoints are [redirected to `/v2`](/reference/announcements-release-notes/8110/8110-announcements.md#zeebe-rest-api-v1-redirect). Use the Orchestration Cluster REST API instead. See the [Orchestration Cluster REST API migration documentation](/apis-tools/migration-manuals/migrate-to-camunda-api.md).
 :::
 
 The Zeebe REST API uses the same authentication mechanism as the [Orchestration Cluster REST API](../orchestration-cluster-api-rest/orchestration-cluster-api-rest-authentication.md).

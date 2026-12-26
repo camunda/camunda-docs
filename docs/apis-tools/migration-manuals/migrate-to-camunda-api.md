@@ -21,6 +21,7 @@ This guide covers how to migrate to the V2 [Orchestration Cluster REST API](/api
 
 - Camunda is streamlining the developer experience by creating a unified REST API for Zeebe, Operate, Tasklist, and the Identity components with endpoint parity. This is the single Orchestration Cluster REST API.
 - Individual component APIs (starting with the former Operate and Tasklist APIs) were deprecated before their removal in 8.10. Use this guide to complete the migration before upgrading.
+- The Zeebe REST API is removed in 8.11. Requests to `/v1/topology` and the `/v1/user-tasks` endpoints are [redirected to the same path under `/v2`](/reference/announcements-release-notes/8110/8110-announcements.md#zeebe-rest-api-v1-redirect). Update your clients to call `/v2` directly.
 
 :::info
 To learn more about the unified REST API, see [the official blog announcement](https://camunda.com/blog/2024/12/api-changes-in-camunda-8-a-unified-and-streamlined-experience/).
