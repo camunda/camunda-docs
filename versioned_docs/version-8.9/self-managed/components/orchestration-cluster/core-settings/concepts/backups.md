@@ -23,6 +23,7 @@ See [application configurations](/self-managed/deployment/helm/configure/applica
 
 ## Configuration parameters
 
-| Configuration key                     | Description                      | Default value |
-| ------------------------------------- | -------------------------------- | ------------- |
-| `camunda.data.backup.repository-name` | ES / OS snapshot repository name | -             |
+| Configuration key                                                     | Description                            | Default value |
+| --------------------------------------------------------------------- | -------------------------------------- | ------------- |
+| `camunda.data.secondary-storage.elasticsearch.backup.repository-name` | Elasticsearch snapshot repository name | -             |
+| `camunda.data.secondary-storage.opensearch.backup.repository-name`    | OpenSearch snapshot repository name    | -             |
