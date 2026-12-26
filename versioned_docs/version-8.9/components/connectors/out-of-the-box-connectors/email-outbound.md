@@ -8,353 +8,139 @@ description: Connect your BPMN service to email using SMTP, POP3, or IMAP, and s
 import OutboundConnectorBasics from '../../../components/react-components/\_connector-outbound-basics.md'
 import ErrorHandling from '../../../components/react-components/\_connector-error-handling.md'
 
-The **Email outbound connector** allows your BPMN service to send and receive emails via an email server. It supports multiple email protocols, including SMTP for sending emails, and POP3 and IMAP for receiving and managing emails.
+Use the Email outbound connector to send emails with SMTP, and to read, search, move, and delete emails with POP3 or IMAP.
+
+## About this connector
+
+The **Email outbound connector** allows your BPMN service to send and receive emails via an email server. It supports multiple email protocols: SMTP for sending emails, and POP3 and IMAP for receiving and managing emails. Select the protocol in the **Email Protocol** property, then select the action for that protocol.
+
+| Protocol | Operations                                                       |
+| :------- | :--------------------------------------------------------------- |
+| SMTP     | Send email                                                       |
+| POP3     | List emails, read email, delete email, search emails             |
+| IMAP     | List emails, read email, delete email, search emails, move email |
+
+To consume emails as a start, intermediate, or boundary event, or as a receive task, use the [Email inbound connector](./email-inbound.md).
 
 ## Prerequisites
 
-To use the **Email connector**, you must have an SMTP, POP3 or IMAP server available to connect to.
+To use the **Email connector**, you must have an SMTP, POP3, or IMAP server available to connect to.
 
 :::note
-Use Camunda secrets to avoid exposing your sensitive data as plain text.
+Use secrets to avoid exposing your sensitive data as plain text.
 See [managing secrets](/components/console/manage-clusters/manage-secrets.md).
 :::
 
 <OutboundConnectorBasics />
 
-## Authentication
+## Configuration
 
-You can authenticate to a mail server as follows.
+### Authentication
 
-### Simple authentication
+Choose an authentication type and enter the authentication details on the element.
 
-This method allows the user to connect to any SMTP, POP3 or IMAP server using an email address and password.
+| Property       | Type     | Required                                 | Description                                                                                                                                                     | Example                  |
+| :------------- | :------- | :--------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------- |
+| Authentication | Dropdown | Yes                                      | The authentication strategy: **Simple** or **None**. The default is **Simple**. **None** is only supported for SMTP servers that do not require authentication. |                          |
+| Username       | String   | Yes, if **Authentication** is **Simple** | Your full email address or the username provided by your email service.                                                                                         | `user@example.com`       |
+| Email password | String   | Yes, if **Authentication** is **Simple** | The password for your email account. Keep your password secure and do not share it with others.                                                                 | `{{secrets.EMAIL_PASS}}` |
 
-| Parameter  | Description                                                                                                                                                                |
-| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `username` | Enter your full email address (for example, user@example.com) or the username provided by your email service. This is used to authenticate your access to the mail server. |
-| `password` | Enter the password for your email account. Keep your password secure and do not share it with others.                                                                      |
+### Email protocol
 
-### No authentication
+Select the protocol in the **Email Protocol** property. The server connection properties depend on the protocol.
 
-For SMTP servers that do not require authentication, select this option to connect without providing
-credentials.
+| Property       | Type     | Required | Description                                                                    | Example |
+| :------------- | :------- | :------- | :----------------------------------------------------------------------------- | :------ |
+| Email Protocol | Dropdown | Yes      | The protocol to use: **IMAP**, **POP3**, or **SMTP**. The default is **SMTP**. |         |
 
-## POP3
+#### POP3
 
 The Post Office Protocol version 3 (POP3) is an Internet standard protocol used by local email clients to retrieve
 emails from a remote server over a TCP/IP connection. POP3 allows users to download messages from their email server to
 their local computer, where they can be read, managed, or archived even without an internet connection. It operates on a
 simple download-and-delete model, meaning emails are typically removed from the server once they are retrieved.
 
-| Field                    | Description                                                                                            |
-| :----------------------- | :----------------------------------------------------------------------------------------------------- |
-| `POP3 host`              | The host URL of the POP3 server.                                                                       |
-| `POP3 port`              | The host port of the POP3 server.                                                                      |
-| `Cryptographic protocol` | Defines how the connection to the server is secured, `TLS`, `SSL` or `None`. Default is typically TLS. |
+| Property               | Type     | Required | Description                                                                                                                                                        | Example           |
+| :--------------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------- |
+| POP3 Host              | String   | Yes      | The address of the POP3 server.                                                                                                                                    | `pop.example.com` |
+| POP3 Port              | Number   | Yes      | The port for connecting to the POP3 server. The default is `995`. The standard port is 995 for secure connections with SSL/TLS, or 110 for non-secure connections. | `995`             |
+| Cryptographic protocol | Dropdown | Yes      | How the connection to the server is secured: **TLS**, **SSL**, or **None**. The default is **TLS**.                                                                |                   |
 
-### List Emails
-
-Allow users to fetch a list of emails from the `INBOX` folder, with customizable sorting and limitation options.
-
-#### Parameters
-
-| Parameter                             | Description                                                                                                                                                                                                                                       |
-| :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Maximum number of emails to be read` | Specify the maximum number of emails to retrieve. This parameter determines the cap on the number of emails the task will return.                                                                                                                 |
-| `Sort emails by`                      | <p>Choose the field by which to sort the emails. Supported sorting fields are:</p><p><ul><li>`Sent date`: Sorts emails by the date and time they were sent.</li><li>`Size`: Sorts emails by the size of the email.</li></ul></p>                  |
-| `Sort order`                          | <p>Define the sort order:</p><p><ul><li>`ASC`: Ascending order, from the oldest or smallest value to the most recent or largest.</li><li>`DESC`: Descending order, from the most recent or largest value to the oldest or smallest.</li></ul></p> |
-
-#### Sorting and Limiting Behavior
-
-Emails are initially sorted based on the specified sorting field and order. The list is then limited to the number of
-emails as defined by the **Maximum number of emails to be read** parameter. For example, if you sort by Sent date in descending order (DESC)
-with a limit of one email, the task will return the most recently sent email.
-
-#### Response Structure
-
-The task returns a list of emails in JSON format. Each email object contains the following information:
-
-- `messageId`: A unique identifier for the email message.
-- `fromAddress`: The email addresses of the sender.
-- `subject`: The subject line of the email.
-- `size`: The size of the email (in bytes).
-
-:::note
-As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
-:::
-
-#### Example Response
-
-Example of a returned JSON array:
-
-```json
-[
-  {
-    "messageId": "RandomId",
-    "fromAddress": "msa@communication.microsoft.com",
-    "subject": "Example",
-    "size": 99865
-  },
-  {
-    "messageId": "RandomId2",
-    "fromAddress": "example@camunda.com",
-    "subject": "Example",
-    "size": 48547
-  }
-]
-```
-
-### Read Email
-
-Retrieve the contents of an email, using the unique `messageId` associated with the email message.
-
-:::danger
-Reading an email using POP3 protocol will delete the email
-:::
-
-#### Parameters
-
-| Parameter   | Description                                                                                                 |
-| :---------- | :---------------------------------------------------------------------------------------------------------- |
-| `MessageId` | The identifier of the email message you wish to read. Provide this to locate and return the specific email. |
-
-#### Response Structure
-
-The task returns a JSON object containing detailed information about the email:
-
-- `messageId`: The unique identifier corresponding to the email message.
-- `fromAddress`: The email addresses of the sender.
-- `headers` : A list containing the email's headers
-- `subject`: The subject line of the email.
-- `size`: The size of the email in bytes.
-- `plainTextBody`: The plain text version of the email's content.
-- `htmlBody`: The HTML version of the email's content (if content exists).
-- `attachments`: A list of all the email's attachments, provided as a document reference.
-- `receivedDateTime`: The email's reception datetime
-
-:::note
-As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
-:::
-
-:::note
-Starting from version 8.7.0, the outbound email connector supports sending Camunda documents as attachments.
-
-For example, the **Attachment** field in the properties panel may look as `=[ document1, document2]`.
-
-See additional details and limitations in [document handling](/components/document-handling/getting-started.md).
-:::
-
-#### Example Response
-
-Below is an example of the JSON response returned when a specific email is read:
-
-```json
-{
-  "messageId": "MessageId",
-  "fromAddress": "example@camunda.com",
-  "subject": "Example Subject",
-  "size": 99865,
-  "plainTextBody": "Any text content",
-  "htmlBody": "<html>Any Html Content</html>",
-  "headers": [
-    {
-      "key": "header1",
-      "value": "example"
-    },
-    {
-      "key": "header2",
-      "value": "test"
-    }
-  ],
-  "attachments": [
-    {
-      "storeId": "in-memory",
-      "documentId": "20f1fd6a-d8ea-403b-813c-e281c1193495",
-      "metadata": {
-        "contentType": "image/webp; name=305a4816-b3df-4724-acd3-010478a54add.webp",
-        "size": 311032,
-        "fileName": "305a4816-b3df-4724-acd3-010478a54add.webp"
-      },
-      "documentType": "camunda"
-    }
-  ],
-  "receivedDateTime": "2024-08-19T06:54:28Z"
-}
-```
-
-### Delete Email
-
-Delete (remove) an email from the server, using the specific `messageId` assigned to the email message.
-
-#### Parameters
-
-| Parameter   | Description                                    |
-| :---------- | :--------------------------------------------- |
-| `MessageId` | The identifier of the email message to delete. |
-
-#### Response Structure
-
-After the deletion task is performed, a JSON object is returned to confirm the action:
-
-- `deleted`: A boolean value that indicates whether the deletion was successful (true) or not (false).
-- `messageId`: The identifier of the email message that was attempted to be deleted.
-
-:::note
-As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
-:::
-
-#### Example Response
-
-The following JSON response shows the result of a successful deletion request:
-
-```json
-{
-  "deleted": true,
-  "messageId": "MessageId"
-}
-```
-
-### Search Emails
-
-Enable users to perform advanced searches within an email inbox, by constructing a criteria-based query using a JSON
-object. Supports complex queries that can combine multiple conditions using logical operators.
-
-#### Parameters
-
-A search query is represented as a JSON object. The following is an example of a JSON object that represents a search
-criteria
-using an AND and OR operator to combine multiple conditions:
-
-```json
-{
-  "operator": "AND",
-  "criteria": [
-    {
-      "field": "FROM",
-      "value": "example@camunda.com"
-    },
-    {
-      "operator": "OR",
-      "criteria": [
-        {
-          "field": "SUBJECT",
-          "value": "urgent"
-        },
-        {
-          "field": "SUBJECT",
-          "value": "important"
-        }
-      ]
-    }
-  ]
-}
-```
-
-This example query returns emails from "example@camunda.com" with a subject containing either "urgent" or "important".
-
-A simpler query without logical operators might look like the following example:
-
-```json
-{
-  "field": "FROM",
-  "value": "example@camunda.com"
-}
-```
-
-Search supports the following logical operators:
-
-- **AND**: Returns emails that match **all** the specified criteria.
-- **OR**: Returns emails that match **any of** the specified criteria.
-
-The following email fields can be used to set search criteria:
-
-- **BODY**: The content of the email body.
-- **SUBJECT**: The subject line of the email.
-- **FROM**: The email address of the sender.
-
-:::note
-
-When using an operator such as AND or OR, you must also define a criteria array. This array contains the individual
-conditions that the search will evaluate against the emails. Each condition within the criteria array is itself a JSON
-object with a field and a value.
-
-- If an operator is set, the criteria array must also be defined.
-- Each criterion within the criteria array is applied to the specified field based on the value associated with it.
-
-:::
-
-#### Response Structure
-
-- `subject`: The email subject line.
-- `messageId`: The identifier of the email message that was attempted to be deleted.
-
-:::note
-As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
-:::
-
-#### Example Response
-
-The following is an example of a returned response:
-
-```json
-[
-  { "messageId": "MessageId", "subject": "Important" },
-  { "messageId": "MessageId2", "subject": "Urgent" }
-]
-```
-
-## SMTP
+#### SMTP
 
 Simple Mail Transfer Protocol (SMTP) is the standard communication protocol for sending emails across the Internet. It
 facilitates mail transfer from a client's email application to the outgoing mail server and between servers for relaying
 email messages to their final destination. SMTP operates on a push model, where the sending server pushes the message to
 the receiving server for delivery to the appropriate mailbox.
 
-| Field                    | Description                                                                                            |
-| :----------------------- | :----------------------------------------------------------------------------------------------------- |
-| `SMTP host`              | The host URL of the SMTP server.                                                                       |
-| `SMTP port`              | The host port of the SMTP server.                                                                      |
-| `Cryptographic protocol` | Defines how the connection to the server is secured, `TLS`, `SSL` or `None`. Default is typically TLS. |
+| Property               | Type     | Required | Description                                                                                                                                                                                       | Example            |
+| :--------------------- | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :----------------- |
+| SMTP Host              | String   | Yes      | The address of the SMTP server used for sending emails.                                                                                                                                           | `smtp.example.com` |
+| SMTP Port              | Number   | Yes      | The port for connecting to the SMTP server. The default is `587`. Typically, port 587 is used for secure connections with STARTTLS, port 465 for SSL/TLS, and port 25 for non-secure connections. | `587`              |
+| Cryptographic protocol | Dropdown | Yes      | How the connection to the server is secured: **TLS**, **SSL**, or **None**. The default is **TLS**.                                                                                               |                    |
 
-### Send Email
+#### IMAP
 
-Allow users to send an email from the connected email account.
+The Internet Message Access Protocol (IMAP) is a protocol used by email clients to access messages stored on a mail
+server, allowing users to view and manage their emails from multiple devices. Unlike POP3, IMAP supports both online and
+offline modes, synchronizes email across devices, and allows manipulation of mailboxes (create, delete, and rename) as
+well as messages (read, delete, or flag) directly on the server.
 
-#### Parameters
+| Property            | Type     | Required | Description                                                                                                                                                     | Example            |
+| :------------------ | :------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------- |
+| IMAP Host           | String   | Yes      | The address of the IMAP server used to retrieve your emails.                                                                                                    | `imap.example.com` |
+| IMAP Port           | Number   | Yes      | The port for connecting to the IMAP server. The default is `993`. Common ports are 993 for secure connections using SSL/TLS, or 143 for non-secure connections. | `993`              |
+| Encryption protocol | Dropdown | Yes      | How the connection to the server is secured: **TLS**, **SSL**, or **None**. The default is **TLS**.                                                             |                    |
 
-| Parameter            | Description                                                                                                                                                                                                                                                                                   |
-| :------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `From`               | Specify the sender's email address(es). This can be a single email address (for example, 'example@camunda.com'), a comma-separated list of addresses, or a Friendly Enough Expression Language (FEEL) expression returning a list of email addresses (for example, =["example@camunda.com"]). |
-| `To`                 | Defines the email recipient(s). Similar to the `From` parameter, this can be a single email address, a comma-separated list, or a FEEL expression (for example, =["example@camunda.com"]).                                                                                                    |
-| `Cc`                 | (Optional) Specify the email address(es) to include in the **Carbon Copy (CC)** field. The format is the same as the **From** and **To** fields, and can include a single address, a list, or a FEEL expression.                                                                              |
-| `Bcc`                | (Optional) Specify the email address(es) to include in the **Blind Carbon Copy (BCC)** field. It follows the same format as the **CC** field and ensures that BCC recipients are not visible to other recipients.                                                                             |
-| `Headers`            | Feel expression containing all the desired headers to be added to the email's headers. cf. `{ "customHeaders" : "new header value" }`                                                                                                                                                         |
-| `Subject`            | The email subject line.                                                                                                                                                                                                                                                                       |
-| `Content Type`       | The content type of the email.                                                                                                                                                                                                                                                                |
-| `Email Text Content` | The text content of the email. This must only be provided if the `Content Type` is `PLAIN` or `HTML & PlainText`.                                                                                                                                                                             |
-| `Html Text Content`  | The HTML content of the email. This must only be provided if the `Content Type` is `HTML` or `HTML & PlainText`.                                                                                                                                                                              |
-| `Attachment`         | The document reference, either for a single document or as a list for multiple documents.                                                                                                                                                                                                     |
+## Operations
 
-:::info
-To learn more about Friendly Enough Expression Language (FEEL) expression,
-see [what is FEEL?](/components/modeler/feel/what-is-feel.md).
-:::
+Select the protocol in the **Email Protocol** property, then select the action in the **IMAP action**, **POP3 action**, or **SMTP action** property.
 
-#### Response Structure
-
-Upon successfully sending the email, the following JSON response is returned:
-
-- `subject`: Echoes back the subject of the sent email.
-- `sent`: A boolean value indicating the success status of the email being sent (true for success, false for failure).
-- `messageId`: A unique identifier for the email message.
+| Property    | Type     | Required                               | Description                                                                                                                                          | Example |
+| :---------- | :------- | :------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| IMAP action | Dropdown | Yes, if **Email Protocol** is **IMAP** | The operation to run: **Delete an email**, **List emails**, **Move email**, **Read an email**, or **Search emails**. The default is **List emails**. |         |
+| POP3 action | Dropdown | Yes, if **Email Protocol** is **POP3** | The operation to run: **Delete Email**, **List Emails**, **Read Email**, or **Search emails**. The default is **List Emails**.                       |         |
+| SMTP action | Dropdown | Yes, if **Email Protocol** is **SMTP** | The operation to run: **Send Email**. It is the only SMTP operation.                                                                                 |         |
 
 :::note
 As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
 :::
 
-#### Example Response
+### Send email (SMTP)
 
-The following is an example of a successful send email operation:
+Sends an email from the connected email account.
+
+#### Input parameters
+
+| Property           | Type     | Required                                                     | Description                                                                                                                                                                                                  | Example                         |
+| :----------------- | :------- | :----------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------ |
+| From               | String   | Yes                                                          | The sender's email address or addresses. Use a single email address, a comma-separated list of addresses, or a Friendly Enough Expression Language (FEEL) expression that returns a list of email addresses. | `=["example@camunda.com"]`      |
+| To                 | String   | Yes                                                          | The email recipients. Use a single email address, a comma-separated list, or a FEEL expression, as in **From**.                                                                                              | `=["example@camunda.com"]`      |
+| Cc                 | String   | No                                                           | The addresses to include in the **Carbon Copy (CC)** field. The format is the same as for **From** and **To**.                                                                                               |                                 |
+| Bcc                | String   | No                                                           | The addresses to include in the **Blind Carbon Copy (BCC)** field. The format is the same as for **Cc**. BCC recipients are not visible to other recipients.                                                 |                                 |
+| Headers            | String   | No                                                           | A FEEL expression containing the headers to add to the email.                                                                                                                                                | `={ "customHeaders": "value" }` |
+| Subject            | String   | Yes                                                          | The email subject line.                                                                                                                                                                                      |                                 |
+| ContentType        | Dropdown | Yes                                                          | The format of the email body: **PLAIN** sends plain text only, **HTML** sends HTML only, and **HTML & Plaintext** sends both as a multipart message. The default is **PLAIN**.                               |                                 |
+| Email Text Content | Text     | Yes, if **ContentType** is **PLAIN** or **HTML & Plaintext** | The text content of the email. Provide it only if **ContentType** is **PLAIN** or **HTML & Plaintext**.                                                                                                      |                                 |
+| Email Html Content | Text     | Yes, if **ContentType** is **HTML** or **HTML & Plaintext**  | The HTML content of the email. Provide it only if **ContentType** is **HTML** or **HTML & Plaintext**.                                                                                                       |                                 |
+
+To learn more about FEEL expressions, see [what is FEEL?](/components/modeler/feel/what-is-feel.md).
+
+##### Attachments
+
+The outbound email connector supports sending Camunda documents as attachments.
+
+| Attachment | String | No | The document or documents to attach, as a FEEL expression. Provide a single document reference, or an array of documents. | `=[document1, document2]` |
+
+Learn more about sending documents in [document handling](/components/document-handling/getting-started.md).
+
+#### Output
+
+The connector returns the following JSON object after it sends the email:
+
+- `subject`: Echoes back the subject of the sent email.
+- `sent`: A boolean value indicating the success status of the email being sent (`true` for success, `false` for failure).
+- `messageId`: A unique identifier for the email message.
 
 ```json
 {
@@ -369,56 +155,28 @@ In this response:
 - `sent: true` confirms that the email with the specified subject "Example Subject" was successfully sent.
 - `sent: false` indicates the email failed to send.
 
-## IMAP
+### List emails (POP3)
 
-The Internet Message Access Protocol (IMAP) is a protocol used by email clients to access messages stored on a mail
-server, allowing users to view and manage their emails from multiple devices. Unlike POP3, IMAP supports both online and
-offline modes, synchronizes email across devices, and allows manipulation of mailboxes (create, delete, and rename) as
-well as messages (read, delete, or flag) directly on the server.
+Fetches a list of emails from the `INBOX` folder, with customizable sorting and limitation options.
 
-| Field                 | Description                                                                                            |
-| :-------------------- | :----------------------------------------------------------------------------------------------------- |
-| `IMAP host`           | The host URL of the IMAP server.                                                                       |
-| `IMAP port`           | The host port of the IMAP server.                                                                      |
-| `Encryption protocol` | Defines how the connection to the server is secured, `TLS`, `SSL` or `None`. Default is typically TLS. |
+#### Input parameters
 
-### List Emails
+| Property                            | Type     | Required | Description                                                                                                                                                                                  | Example |
+| :---------------------------------- | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Maximum number of emails to be read | Number   | Yes      | The maximum number of emails to retrieve. This limits the number of emails fetched to avoid performance issues with large mailboxes. The default is `100`.                                   | `100`   |
+| Sort emails by                      | Dropdown | Yes      | The field to sort the emails by: **Sent Date** (the default), which sorts by the date and time the emails were sent, or **Size**, which sorts by the size of the email.                      |         |
+| Sort order                          | Dropdown | Yes      | The sort order: **ASC** (the default) lists from the oldest or smallest value to the most recent or largest. **DESC** lists from the most recent or largest value to the oldest or smallest. |         |
 
-Allow users to fetch a list of emails from a specified folder, with customizable sorting and limitation options.
+Emails are sorted first, by the sorting field and order. The list is then limited to the number of emails defined by **Maximum number of emails to be read**. For example, if you sort by **Sent Date** in **DESC** order with a limit of `1`, the task returns the most recently sent email.
 
-#### Parameters
+#### Output
 
-| Parameter                             | Description                                                                                                                                                                                                                                                                                                               |
-| :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Maximum number of emails to be read` | Specify the maximum number of emails to retrieve. This parameter determines the cap on the number of emails the task will return.                                                                                                                                                                                         |
-| `Sort emails by`                      | <p>Choose the field by which to sort the emails. Supported sorting fields are:</p><p><ul><li>`Received Date` (default): Sorts emails by the date and time they were received.</li><li>`Sent Date`: Sorts emails by the date and time they were sent.</li><li>`Size`: Sorts emails by the size of the email.</li></ul></p> |
-| `Sort order`                          | <p>Define the sort order:</p><p><ul><li>`ASC`: Ascending order, from the oldest or smallest value to the most recent or largest.</li><li>`DESC`: Descending order, from the most recent or largest value to the oldest or smallest.</li></ul></p>                                                                         |
-| `Folder`                              | (Optional) the folder to list emails from, default is `INBOX`. For subfolders, use `.` or `/` separated path (for example, `inside/folder` or `inside.folder`)                                                                                                                                                            |
-
-#### Sorting and Limiting Behavior
-
-- Emails are initially sorted based on the specified sorting field and order.
-- The list is then limited to the number of emails as defined by the **Maximum number of emails to be read** parameter.
-
-For example, sort by Sent date in descending order (DESC) with a limit of one email, to return the most recently sent
-email.
-
-#### Response Structure
-
-The task returns a list of emails in JSON format. Each email object contains the following information:
+The connector returns a list of emails in JSON format. Each email object contains the following information:
 
 - `messageId`: A unique identifier for the email message.
-- `fromAddress`: the email addresses of the sender.
+- `fromAddress`: The email address of the sender.
 - `subject`: The subject line of the email.
 - `size`: The size of the email in bytes.
-
-:::note
-As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
-:::
-
-#### Example Response
-
-Example of a returned JSON array:
 
 ```json
 [
@@ -437,38 +195,37 @@ Example of a returned JSON array:
 ]
 ```
 
-### Read Email
+### Read email (POP3)
 
-Retrieve an email's details based on the specified `messageId`.
+Retrieves the contents of an email, using the unique `messageId` of the email message.
 
-#### Parameters
-
-| Parameter   | Description                                                                                                                                                                                                      |
-| :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageId` | The unique identifier of the email that must be read.                                                                                                                                                            |
-| `Folder`    | (Optional) Specifies the folder from which the email should be retrieved. If not provided, the default folder is `INBOX`. For subfolders, use `.` or `/` separated path (ex: `inside/folder` or `inside.folder`) |
-
-#### Response Structure
-
-The task returns a JSON object containing detailed information about the email:
-
-- `messageId`: The unique identifier of the email message.
-- `fromAddress`: The email addresses of the sender.
-- `headers` : A list of the email headers.
-- `subject`: The subject line of the email.
-- `size`: The size of the email (in bytes).
-- `plainTextBody`: The plain text version of the email content.
-- `htmlBody`: The HTML version of the email content, if it exists.
-- `attachments`: A list of all the email's attachments, provided as a document reference.
-- `receivedDateTime`: The date and time the email was received.
-
-:::note
-As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
+:::danger
+Reading an email using the POP3 protocol deletes the email.
 :::
 
-#### Example Response
+#### Input parameters
 
-The following JSON structure shows an expected response after a successful email retrieval:
+| Property   | Type   | Required | Description                                                                               | Example |
+| :--------- | :----- | :------- | :---------------------------------------------------------------------------------------- | :------ |
+| Message ID | String | Yes      | The identifier of the email message to read, typically returned by a previous email task. |         |
+
+<span id="response-structure-1"></span>
+
+#### Output
+
+The connector returns a JSON object containing detailed information about the email:
+
+- `messageId`: The unique identifier of the email message.
+- `fromAddress`: The email address of the sender.
+- `headers`: A list of the email headers.
+- `subject`: The subject line of the email.
+- `size`: The size of the email in bytes.
+- `plainTextBody`: The plain text version of the email content.
+- `htmlBody`: The HTML version of the email content, if it exists.
+- `attachments`: A list of all the email attachments, provided as document references.
+- `receivedDateTime`: The date and time the email was received.
+
+The connector stores attachments in the Camunda document store. See [document handling](/components/document-handling/getting-started.md) for details and limitations.
 
 ```json
 {
@@ -504,31 +261,22 @@ The following JSON structure shows an expected response after a successful email
 }
 ```
 
-### Delete Email
+### Delete email (POP3)
 
-Delete an email from a specified folder, using the email's unique `messageId`.
+Deletes an email from the server, using the `messageId` assigned to the email message.
 
-#### Parameters
+#### Input parameters
 
-| Parameter   | Description                                                                                                                                                                                                                                    |
-| :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageId` | The identifier of the email message to delete.                                                                                                                                                                                                 |
-| `Folder`    | (Optional) Specifies the folder from which the email should be deleted. If this parameter is not supplied, the default folder is assumed to be `INBOX`. For subfolders, use `.` or `/` separated path (ex: `inside/folder` or `inside.folder`) |
+| Property   | Type   | Required | Description                                                                                 | Example |
+| :--------- | :----- | :------- | :------------------------------------------------------------------------------------------ | :------ |
+| Message ID | String | Yes      | The identifier of the email message to delete, typically returned by a previous email task. |         |
 
-#### Response Structure
+#### Output
 
-The task provides a JSON object in the response, indicating the outcome of the deletion request:
+After the deletion, the connector returns a JSON object to confirm the action:
 
-- `deleted`: A boolean value that signifies whether the email was successfully deleted (true) or not (false).
-- `messageId`: Reiterates the `messageId` of the email that was targeted for deletion.
-
-:::note
-As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
-:::
-
-#### Example Response
-
-The following is an example of the JSON response confirming successful email deletion:
+- `deleted`: A boolean value that indicates whether the deletion was successful (`true`) or not (`false`).
+- `messageId`: The identifier of the email message that the connector attempted to delete.
 
 ```json
 {
@@ -537,20 +285,201 @@ The following is an example of the JSON response confirming successful email del
 }
 ```
 
-### Search Emails
+### Search emails (POP3)
 
-Enable users to perform advanced searches within an email inbox by constructing a criteria-based query using a JSON
-object. Search supports complex queries that can combine multiple conditions using logical operators.
+Searches the `INBOX` folder with a criteria-based query. Learn more about the [search criteria syntax](#search-criteria-syntax).
 
-#### Parameters
+#### Input parameters
 
-A search query is represented as a JSON object. Below is an example of a JSON object that represents a search criteria
-using an AND and OR operator to combine multiple conditions:
+| Property        | Type | Required | Description                                                                                                                   | Example                                                |
+| :-------------- | :--- | :------- | :---------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------- |
+| Search criteria | Text | No       | The search query, as a FEEL expression that returns a JSON object. See the [search criteria syntax](#search-criteria-syntax). | `={ "field": "FROM", "value": "example@camunda.com" }` |
 
-- `Folder`: (Optional) Specifies the folder from which the email should be deleted. If this parameter is not supplied,
-  the default folder is assumed to be `INBOX`. For subfolders, use `.` or `/` separated path (ex: `inside/folder` or
-  `inside.folder`)
-- `Criteria`: _See below_
+#### Output
+
+The connector returns a list of the matching emails:
+
+- `subject`: The email subject line.
+- `messageId`: The identifier of the email message.
+
+```json
+[
+  { "messageId": "MessageId", "subject": "Important" },
+  { "messageId": "MessageId2", "subject": "Urgent" }
+]
+```
+
+### List emails (IMAP)
+
+Fetches a list of emails from a folder, with customizable sorting and limitation options.
+
+#### Input parameters
+
+| Property                            | Type     | Required | Description                                                                                                                                                                                                                                     | Example         |
+| :---------------------------------- | :------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------- |
+| Maximum number of emails to be read | Number   | Yes      | The maximum number of emails to retrieve. This limits the number of emails fetched to avoid performance issues with large mailboxes. The default is `100`.                                                                                      | `100`           |
+| Folder                              | String   | No       | The folder to list emails from. If you leave it empty, the connector uses `INBOX`. For subfolders, use a `.` or `/` separated path.                                                                                                             | `inside/folder` |
+| Sort emails by                      | Dropdown | Yes      | The field to sort the emails by: **Received Date** (the default), which sorts by the date and time the emails were received, **Sent Date**, which sorts by the date and time they were sent, or **Size**, which sorts by the size of the email. |                 |
+| Sort order                          | Dropdown | Yes      | The sort order: **ASC** (the default) lists from the oldest or smallest value to the most recent or largest. **DESC** lists from the most recent or largest value to the oldest or smallest.                                                    |                 |
+
+Emails are sorted first, by the sorting field and order. The list is then limited to the number of emails defined by **Maximum number of emails to be read**. For example, if you sort by **Sent Date** in **DESC** order with a limit of `1`, the task returns the most recently sent email.
+
+#### Output
+
+The connector returns a list of emails in JSON format. Each email object contains the following information:
+
+- `messageId`: A unique identifier for the email message.
+- `fromAddress`: The email address of the sender.
+- `subject`: The subject line of the email.
+- `size`: The size of the email in bytes.
+
+```json
+[
+  {
+    "messageId": "RandomId",
+    "fromAddress": "msa@communication.microsoft.com",
+    "subject": "Example",
+    "size": 99865
+  },
+  {
+    "messageId": "RandomId2",
+    "fromAddress": "example@camunda.com",
+    "subject": "Example",
+    "size": 48547
+  }
+]
+```
+
+### Read email (IMAP)
+
+Retrieves an email's details based on the specified `messageId`.
+
+#### Input parameters
+
+| Property   | Type   | Required | Description                                                                                                                            | Example         |
+| :--------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------- | :-------------- |
+| Message ID | String | Yes      | The identifier of the email message to read, typically returned by a previous email task.                                              |                 |
+| Folder     | String | No       | The folder to read the email from. If you leave it empty, the connector uses `INBOX`. For subfolders, use a `.` or `/` separated path. | `inside/folder` |
+
+#### Output
+
+The connector returns a JSON object with the same structure as for [Read email (POP3)](#read-email-pop3), including the `attachments` as document references.
+
+```json
+{
+  "messageId": "MessageId",
+  "fromAddress": "example@camunda.com",
+  "subject": "Example Subject",
+  "size": 99865,
+  "plainTextBody": "Any text content",
+  "htmlBody": "<html>Any Html Content</html>",
+  "headers": [
+    {
+      "key": "header1",
+      "value": "example"
+    },
+    {
+      "key": "header2",
+      "value": "test"
+    }
+  ],
+  "attachments": [
+    {
+      "storeId": "in-memory",
+      "documentId": "20f1fd6a-d8ea-403b-813c-e281c1193495",
+      "metadata": {
+        "contentType": "image/webp; name=305a4816-b3df-4724-acd3-010478a54add.webp",
+        "size": 311032,
+        "fileName": "305a4816-b3df-4724-acd3-010478a54add.webp"
+      },
+      "documentType": "camunda"
+    }
+  ],
+  "receivedDateTime": "2024-08-19T06:54:28Z"
+}
+```
+
+### Delete email (IMAP)
+
+Deletes an email from a folder, using the unique `messageId` of the email.
+
+#### Input parameters
+
+| Property   | Type   | Required | Description                                                                                                                              | Example |
+| :--------- | :----- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Message ID | String | Yes      | The identifier of the email message to delete, typically returned by a previous email task.                                              |         |
+| Folder     | String | No       | The folder to delete the email from. If you leave it empty, the connector uses `INBOX`. For subfolders, use a `.` or `/` separated path. | `Trash` |
+
+#### Output
+
+The connector returns a JSON object that indicates the outcome of the deletion request:
+
+- `deleted`: A boolean value that signifies whether the email was successfully deleted (`true`) or not (`false`).
+- `messageId`: The `messageId` of the email that the connector attempted to delete.
+
+```json
+{
+  "deleted": true,
+  "messageId": "MessageId"
+}
+```
+
+### Search emails (IMAP)
+
+Searches a folder with a criteria-based query. Learn more about the [search criteria syntax](#search-criteria-syntax).
+
+#### Input parameters
+
+| Property        | Type   | Required | Description                                                                                                                   | Example                                                |
+| :-------------- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------- |
+| Search criteria | Text   | No       | The search query, as a FEEL expression that returns a JSON object. See the [search criteria syntax](#search-criteria-syntax). | `={ "field": "FROM", "value": "example@camunda.com" }` |
+| Folder          | String | No       | The folder to search. If you leave it empty, the connector uses `INBOX`. For subfolders, use a `.` or `/` separated path.     | `INBOX/Archives`                                       |
+
+#### Output
+
+The connector returns a list of the matching emails:
+
+- `subject`: The email subject line.
+- `messageId`: The identifier of the email message.
+
+```json
+[
+  { "messageId": "MessageId", "subject": "Important" },
+  { "messageId": "MessageId2", "subject": "Urgent" }
+]
+```
+
+### Move email (IMAP)
+
+Moves an email from one folder to another.
+
+#### Input parameters
+
+| Property      | Type   | Required | Description                                                                                                                                                                   | Example        |
+| :------------ | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- |
+| Message ID    | String | Yes      | The identifier of the email to move, typically returned by a previous email task.                                                                                             |                |
+| Source folder | String | Yes      | The folder to move the email from. For subfolders, use a `.` or `/` separated path.                                                                                           | `INBOX`        |
+| Target folder | String | Yes      | The destination folder. To specify a new folder or a nested hierarchy, use a `.` or `/` separated path. The connector automatically creates non-existent folders in the path. | `Archive/test` |
+
+#### Output
+
+After the move, the connector returns a JSON object with the following details:
+
+- `messageId`: The `messageId` of the email that was moved.
+- `from`: The source folder from which the email was moved.
+- `to`: The target folder to which the email was moved.
+
+```json
+{
+  "messageId": "<VE1P191MB1101730EEA31B2FEAB320143919A2@VE1P191MB1101.EURP191.PROD.OUTLOOK.COM>",
+  "from": "INBOX",
+  "to": "TEST"
+}
+```
+
+### Search criteria syntax
+
+The **Search criteria** property of the POP3 and IMAP search operations takes a search query as a JSON object. Because the property is a FEEL expression, you can also build the query from process variables. The following example uses an `AND` and an `OR` operator to combine multiple conditions:
 
 ```json
 {
@@ -599,71 +528,6 @@ The following email fields can be used to set search criteria:
 - **SUBJECT**: The subject line of the email.
 - **FROM**: The email address of the sender.
 
-:::note
-
-When using an operator such as AND or OR, you must also define a criteria array. This array contains the individual
-conditions that the search will evaluate against the emails. Each condition within the criteria array is itself a JSON
-object with a field and a value.
-
-- If an operator is set, the criteria array must also be defined.
-- Each criterion within the criteria array is applied to the specified field based on the value associated with it.
-
-:::
-
-#### Response Structure
-
-- `subject`: The email subject line.
-- `messageId`: The identifier of the email message that was attempted to be deleted.
-
-:::note
-As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
-:::
-
-#### Example Response
-
-The following is an example returned response:
-
-```json
-[
-  { "messageId": "MessageId", "subject": "Important" },
-  { "messageId": "MessageId2", "subject": "Urgent" }
-]
-```
-
-### Move Email
-
-Enable users to transfer an email from one folder to another, streamlining inbox organization.
-
-#### Parameters
-
-| Parameter       | Description                                                                                                                                                                                                                                                     |
-| :-------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MessageId`     | The identifier of the email that needs to be moved.                                                                                                                                                                                                             |
-| `Source folder` | The folder from which the email will be moved, for example, `INBOX`. For subfolders, use `.` or `/` separated path (for example, `inside/folder` or `inside.folder`)                                                                                            |
-| `Target folder` | The destination folder where the email is placed. To specify a new folder or a nested hierarchy, use `.` or `/` separated path (for example, 'Archive/test' or 'Projects.2023.January'). The system automatically creates any non-existent folders in the path. |
-
-#### Response Structure
-
-Upon successful completion of the move operation, the response contains a JSON object with the following details:
-
-- `messageId`: The `messageId` of the email that was moved.
-- `from`: The source folder from which the email was moved.
-- `to`: The target folder to which the email has been moved.
-
-:::note
-As of the 8.8 release, angle brackets (`<` and `>`) are no longer removed from the `messageId`.
-:::
-
-#### Example Response
-
-The example below shows the expected JSON response after an email has been successfully moved:
-
-```json
-{
-  "messageId": "<VE1P191MB1101730EEA31B2FEAB320143919A2@VE1P191MB1101.EURP191.PROD.OUTLOOK.COM>",
-  "from": "INBOX",
-  "to": "TEST"
-}
-```
+When you use an operator such as `AND` or `OR`, you must also define a `criteria` array. This array contains the individual conditions that the search evaluates against the emails. Each condition within the `criteria` array is itself a JSON object with a `field` and a `value`.
 
 <ErrorHandling />
