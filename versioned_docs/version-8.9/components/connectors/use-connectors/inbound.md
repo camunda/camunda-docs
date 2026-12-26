@@ -144,7 +144,7 @@ For example, given that your correlation key is defined with `requestIdValue` pr
 :::tip
 For all inbound connectors, the **Activation condition** is evaluated before the **Correlation key (payload)** expression. Use the activation condition as a fail-safe filter to confirm the incoming message has the expected shape before correlation runs.
 
-If an unexpected payload reaches the **Correlation key (payload)** expression instead, FEEL evaluation fails, and the outcome depends on the specific connector. For example, the [Kafka connector](/components/connectors/out-of-the-box-connectors/kafka.md#activation-condition) treats this as an unexpected error and does not commit the message offset, which can stop the subscription until the issue is resolved.
+If an unexpected payload reaches the **Correlation key (payload)** expression instead, FEEL evaluation fails, and the outcome depends on the specific connector. For example, the [Kafka connector](/components/connectors/out-of-the-box-connectors/kafka-inbound.md#activation) treats this as an unexpected error and does not commit the message offset, which can stop the subscription until the issue is resolved.
 :::
 
 See the [webhook documentation](/components/connectors/protocol/http-webhook.md) or the documentation of [other connector types](/components/connectors/out-of-the-box-connectors/available-connectors-overview.md) for more details.
