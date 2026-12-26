@@ -3759,6 +3759,42 @@
                   },
                   {
                     "type": "category",
+                    "label": "Credential",
+                    "items": [
+                      {
+                        "type": "doc",
+                        "id": "apis-tools/hub-api-saas/specifications/create-credential",
+                        "label": "Create a credential",
+                        "className": "api-method post"
+                      },
+                      {
+                        "type": "doc",
+                        "id": "apis-tools/hub-api-saas/specifications/get-credential",
+                        "label": "Get a credential",
+                        "className": "api-method get"
+                      },
+                      {
+                        "type": "doc",
+                        "id": "apis-tools/hub-api-saas/specifications/update-credential",
+                        "label": "Update a credential",
+                        "className": "api-method patch"
+                      },
+                      {
+                        "type": "doc",
+                        "id": "apis-tools/hub-api-saas/specifications/delete-credential",
+                        "label": "Delete a credential",
+                        "className": "api-method delete"
+                      },
+                      {
+                        "type": "doc",
+                        "id": "apis-tools/hub-api-saas/specifications/search-credentials",
+                        "label": "Search credentials",
+                        "className": "api-method post"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "category",
                     "label": "Environment",
                     "items": [
                       {
@@ -3775,8 +3811,8 @@
                       },
                       {
                         "type": "doc",
-                        "id": "apis-tools/hub-api-saas/specifications/update-workspace-environments",
-                        "label": "Update environments assigned to a workspace",
+                        "id": "apis-tools/hub-api-saas/specifications/replace-workspace-environments",
+                        "label": "Replace a workspace's assigned environments",
                         "className": "api-method put"
                       },
                       {
@@ -3784,6 +3820,24 @@
                         "id": "apis-tools/hub-api-saas/specifications/get-project-environments",
                         "label": "Get a project's available environments",
                         "className": "api-method get"
+                      },
+                      {
+                        "type": "doc",
+                        "id": "apis-tools/hub-api-saas/specifications/get-project-default-environment",
+                        "label": "Get a project's default environment",
+                        "className": "api-method get"
+                      },
+                      {
+                        "type": "doc",
+                        "id": "apis-tools/hub-api-saas/specifications/set-project-default-environment",
+                        "label": "Set a project's default environment",
+                        "className": "api-method put"
+                      },
+                      {
+                        "type": "doc",
+                        "id": "apis-tools/hub-api-saas/specifications/remove-project-default-environment",
+                        "label": "Remove a project's default environment",
+                        "className": "api-method delete"
                       }
                     ]
                   },
@@ -4258,8 +4312,8 @@
                       },
                       {
                         "type": "doc",
-                        "id": "apis-tools/hub-api-sm/specifications/update-workspace-environments",
-                        "label": "Update environments assigned to a workspace",
+                        "id": "apis-tools/hub-api-sm/specifications/replace-workspace-environments",
+                        "label": "Replace a workspace's assigned environments",
                         "className": "api-method put"
                       },
                       {
