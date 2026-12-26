@@ -252,6 +252,10 @@ global:
 | `tokenUrl`         | Token endpoint (must be accessible from pods)             | `https://login.example.com/oauth/token`                                 |
 | `jwksUrl`          | JWKS endpoint for token signature verification            | `https://login.example.com/.well-known/jwks.json`                       |
 
+:::important Required for non-Keycloak providers
+For any provider other than Keycloak, set `publicIssuerUrl` and `issuerBackendUrl` under `global.identity.auth`. The chart derives `issuerBackendUrl` only for Keycloak, so for other providers an unset value renders as an empty string. Also set `jwksUrl`. The chart has no fallback for it on non-Keycloak providers, and it passes the value to the Orchestration Cluster and Web Modeler REST API for token signature verification.
+:::
+
 :::warning Network accessibility
 For generic OIDC providers, the **Issuer URL** must be accessible from both:
 
