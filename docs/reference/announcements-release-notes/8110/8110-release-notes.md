@@ -73,6 +73,18 @@ To keep the agent context accurate, send a change set with a correction or new d
 
 <p class="link-arrow">[AWS Context connector](/components/connectors/out-of-the-box-connectors/aws-context.md)</p>
 
+#### PagerDuty connector
+
+Issue: https://github.com/camunda/connectors/issues/10930
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The new PagerDuty connector creates, finds, and updates PagerDuty incidents from your processes. You can also add notes, post status updates, request more responders, and find who is on call.
+
+Authenticate with a reusable PagerDuty credential or with a REST API key on the task, and choose the US or EU service region.
+
+<p class="link-arrow">[PagerDuty connector](/components/connectors/out-of-the-box-connectors/pagerduty.md)</p>
+
 ### Orchestration Cluster
 
 #### Resolve secrets from Azure Key Vault
