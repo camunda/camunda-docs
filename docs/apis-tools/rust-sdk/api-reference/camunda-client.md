@@ -12,7 +12,7 @@ The primary entry point of the SDK.
 A `CamundaClient` is cheap to clone — clones share the same configuration,
 HTTP client, OAuth token cache, and worker registry.
 
-`CamundaClient` exposes **274** methods covering the full Orchestration Cluster REST API surface, with authentication, retries, and backpressure applied automatically.
+`CamundaClient` exposes **278** methods covering the full Orchestration Cluster REST API surface, with authentication, retries, and backpressure applied automatically.
 
 ## Methods
 
@@ -67,6 +67,7 @@ HTTP client, OAuth token cache, and worker registry.
 | [`create_mapping_rule`](#create_mapping_rule)                                                                       | Create mapping rule (`POST /mapping-rules`).                                                                                                                                                                                                                                                 |
 | [`create_probe`](#create_probe)                                                                                     | Create probe (alpha) (`POST /probes`).                                                                                                                                                                                                                                                       |
 | [`create_process_instance`](#create_process_instance)                                                               | Create (start) a process instance. The configured default tenant id is applied when the instruction does not already specify one.                                                                                                                                                            |
+| [`create_process_instance_with_options`](#create_process_instance_with_options)                                     | `Self::create_process_instance` with per-call options; a per-call `retry_unknown_outcome` or `retry_initiation_backpressure` wins over the client setting and the environment.                                                                                                               |
 | [`create_role`](#create_role)                                                                                       | Create role (`POST /roles`).                                                                                                                                                                                                                                                                 |
 | [`create_tenant`](#create_tenant)                                                                                   | Create tenant (`POST /tenants`).                                                                                                                                                                                                                                                             |
 | [`create_tenant_cluster_variable`](#create_tenant_cluster_variable)                                                 | Create a tenant-scoped cluster variable (`POST /cluster-variables/tenants/{tenantId}`).                                                                                                                                                                                                      |
@@ -106,6 +107,7 @@ HTTP client, OAuth token cache, and worker registry.
 | [`get_authentication`](#get_authentication)                                                                         | Get current user (`GET /authentication/me`).                                                                                                                                                                                                                                                 |
 | [`get_authorization`](#get_authorization)                                                                           | Get authorization (`GET /authorizations/{authorizationKey}`).                                                                                                                                                                                                                                |
 | [`get_batch_operation`](#get_batch_operation)                                                                       | Get batch operation (`GET /batch-operations/{batchOperationKey}`).                                                                                                                                                                                                                           |
+| [`get_case`](#get_case)                                                                                             | Get case (`GET /cases/{caseKey}`).                                                                                                                                                                                                                                                           |
 | [`get_clock`](#get_clock)                                                                                           | Get internal clock (`GET /clock`).                                                                                                                                                                                                                                                           |
 | [`get_cluster_exporting_status`](#get_cluster_exporting_status)                                                     | Get exporting status of the whole cluster (`GET /cluster/v2/exporting`).                                                                                                                                                                                                                     |
 | [`get_cluster_rebalance`](#get_cluster_rebalance)                                                                   | Report the cluster's current leadership balance (`GET /cluster/v2/rebalance`).                                                                                                                                                                                                               |
@@ -168,6 +170,7 @@ HTTP client, OAuth token cache, and worker registry.
 | [`get_variable`](#get_variable)                                                                                     | Get variable (`GET /variables/{variableKey}`).                                                                                                                                                                                                                                               |
 | [`get_variable_history_item`](#get_variable_history_item)                                                           | Get variable history item (`GET /variables/history/{variableHistoryItemKey}`).                                                                                                                                                                                                               |
 | [`init_logging`](#init_logging)                                                                                     | Install a formatting `tracing` subscriber filtered to the configured `CAMUNDA_SDK_LOG_LEVEL`. No-op if a global subscriber is already set or logging is off. Returns `true` if this call installed the subscriber.                                                                           |
+| [`initiation_limit`](#initiation_limit)                                                                             | The resolved client-side initiation limit (`CAMUNDA_SDK_INITIATION_*`).                                                                                                                                                                                                                      |
 | [`list_history_backups`](#list_history_backups)                                                                     | List history backups (`GET /backups/history`).                                                                                                                                                                                                                                               |
 | [`list_history_backups_as_cluster_admin`](#list_history_backups_as_cluster_admin)                                   | List history backups across physical tenants (`GET /cluster/v2/backups/history`).                                                                                                                                                                                                            |
 | [`list_runtime_backups`](#list_runtime_backups)                                                                     | List runtime backups (`GET /backups/runtime`).                                                                                                                                                                                                                                               |
@@ -264,6 +267,7 @@ HTTP client, OAuth token cache, and worker registry.
 | [`take_runtime_backup_as_cluster_admin`](#take_runtime_backup_as_cluster_admin)                                     | Take a runtime backup on one or every physical tenant (`POST /cluster/v2/backups/runtime`).                                                                                                                                                                                                  |
 | [`throw_job_error`](#throw_job_error)                                                                               | Throw a BPMN error from a job.                                                                                                                                                                                                                                                               |
 | [`topology`](#topology)                                                                                             | Fetch the cluster topology.                                                                                                                                                                                                                                                                  |
+| [`transport_pool_stats`](#transport_pool_stats)                                                                     | A snapshot of this client's HTTP transport pool: the in-flight cap, calls and connections in use, reconnects, and the last call's `queued_ms` / `server_ms`.                                                                                                                                 |
 | [`trigger_cluster_rebalance`](#trigger_cluster_rebalance)                                                           | Trigger a cluster-wide leadership rebalance (`POST /cluster/v2/rebalance`).                                                                                                                                                                                                                  |
 | [`unassign_client_from_group`](#unassign_client_from_group)                                                         | Unassign a client from a group (`DELETE /groups/{groupId}/clients/{clientId}`).                                                                                                                                                                                                              |
 | [`unassign_client_from_tenant`](#unassign_client_from_tenant)                                                       | Unassign a client from a tenant (`DELETE /tenants/{tenantId}/clients/{clientId}`).                                                                                                                                                                                                           |
@@ -907,6 +911,10 @@ pub async fn broadcast_signal(&self, request: models::SignalBroadcastRequest) ->
 
 Broadcast a signal. The configured default tenant id is applied when unset.
 
+An initiating call: a 429 / 503 is sent once and fails with
+`CamundaError::ServerBackpressure` unless
+`CamundaOptions::with_retry_initiation_backpressure` is on.
+
 **Example**
 
 ```rust
@@ -1352,6 +1360,10 @@ when the params carry no `tenant_id`.
 This is the params-struct twin of `CamundaClient::deploy_resources`, kept so the
 generated-facade surface applies the default tenant like the sibling SDKs do.
 
+An initiating call: a 429 / 503 is sent once and fails with
+`CamundaError::ServerBackpressure` unless
+`CamundaOptions::with_retry_initiation_backpressure` is on.
+
 **Example**
 
 ```rust
@@ -1680,6 +1692,16 @@ pub async fn create_process_instance(&self, instruction: models::ProcessInstance
 Create (start) a process instance. The configured default tenant id is applied when
 the instruction does not already specify one.
 
+A **429 / 503** is not retried by default: the call is sent once and fails with
+`CamundaError::ServerBackpressure`. Opt in to retrying it with
+`CamundaOptions::with_retry_initiation_backpressure`,
+`CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE`, or per call. A connect failure before
+sending is retried. An **unknown outcome** (500/502/504, or a timeout or reset after sending) is not
+resent, since the instance may already exist: the call fails with
+`CamundaError::OutcomeUnknown`. Opt in to resending with
+`CamundaOptions::with_retry_unknown_outcome`, `CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME`,
+or per call with `Self::create_process_instance_with_options`.
+
 **Example**
 
 ```rust
@@ -1709,6 +1731,16 @@ async fn create_process_instance() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 ```
+
+### create_process_instance_with_options
+
+```rust
+pub async fn create_process_instance_with_options(&self, instruction: models::ProcessInstanceCreationInstruction, options: CreateProcessInstanceOptions) -> Result<models::CreateProcessInstanceResult>
+```
+
+`Self::create_process_instance` with per-call options; a per-call
+`retry_unknown_outcome` or `retry_initiation_backpressure` wins over the client
+setting and the environment.
 
 ### create_role
 
@@ -2354,6 +2386,10 @@ pub async fn deploy_resources(&self, resources: Vec<PathBuf>, tenant_id: Option<
 Deploy one or more resources (BPMN, DMN, forms) from local file paths. The
 configured default tenant id is applied when `tenant_id` is `None`.
 
+An initiating call: a 429 / 503 is sent once and fails with
+`CamundaError::ServerBackpressure` unless
+`CamundaOptions::with_retry_initiation_backpressure` is on.
+
 ### evaluate_conditionals
 
 ```rust
@@ -2654,6 +2690,38 @@ async fn get_batch_operation(
         })
         .await?;
     println!("{}", result.batch_operation_key);
+
+    Ok(())
+}
+```
+
+### get_case
+
+```rust
+pub async fn get_case(&self, params: GetCaseParams) -> Result<models::CaseResult>
+```
+
+Get case (`GET /cases/{caseKey}`).
+
+**Example**
+
+```rust
+async fn get_case(case_key: String) -> Result<(), Box<dyn std::error::Error>> {
+    let client = CamundaClient::from_env()?;
+
+    let case = client.get_case(GetCaseParams { case_key }).await?;
+    println!(
+        "{}: {} ({})",
+        case.case_key,
+        case.title.as_deref().unwrap_or("untitled"),
+        case.state
+    );
+    for stage in case.stages {
+        println!("{}: {} ({})", stage.element_id, stage.name, stage.state);
+        for next_stage_id in stage.next_stage_ids {
+            println!("  next: {next_stage_id}");
+        }
+    }
 
     Ok(())
 }
@@ -4219,6 +4287,14 @@ Events emitted during construction (such as the weak mTLS key warning) happen
 before this can run. To see them, call `crate::logging::try_init` with the
 configured level (or install your own subscriber) before `CamundaClient::new`.
 
+### initiation_limit
+
+```rust
+pub fn initiation_limit(&self) -> InitiationLimitConfig
+```
+
+The resolved client-side initiation limit (`CAMUNDA_SDK_INITIATION_*`).
+
 ### list_history_backups
 
 ```rust
@@ -4612,6 +4688,10 @@ pub async fn publish_message(&self, request: models::MessagePublicationRequest) 
 
 Publish a message (no correlation key matching against active subscriptions only —
 buffered). The configured default tenant id is applied when unset.
+
+An initiating call: a 429 / 503 is sent once and fails with
+`CamundaError::ServerBackpressure` unless
+`CamundaOptions::with_retry_initiation_backpressure` is on.
 
 **Example**
 
@@ -6444,7 +6524,8 @@ pub async fn search_variables_as<T>(&self, request: models::VariableSearchQuery)
 Search variables and deserialize each variable's JSON `value` into a typed `T`.
 
 Returns the deserialized values in result order; variables whose `value` is absent
-are skipped.
+are skipped. A server that predates `value` omits it, and it then deserializes to
+an empty string, which is never valid JSON; such variables are skipped too.
 
 ### search_variables_with_options
 
@@ -6823,6 +6904,15 @@ async fn get_topology() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 ```
+
+### transport_pool_stats
+
+```rust
+pub fn transport_pool_stats(&self) -> TransportPoolStats
+```
+
+A snapshot of this client's HTTP transport pool: the in-flight cap, calls and
+connections in use, reconnects, and the last call's `queued_ms` / `server_ms`.
 
 ### trigger_cluster_rebalance
 
@@ -7617,21 +7707,46 @@ later additions here are not breaking changes for callers.
 
 ### Fields
 
-| Field               | Type                            | Description                                                                                                                                                 |
-| ------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config`            | `HashMap<String, String>`       | Programmatic overrides for `CAMUNDA_*` configuration keys. These take precedence over environment variables.                                                |
-| `http_client`       | `Option<Client>`                | A pre-built `reqwest::Client` to use for all requests (including OAuth token fetches). When `None`, a default client is created.                            |
-| `clock`             | `Option<Arc<dyn Clock>>`        | The clock the client's cadence resolves through. When `None`, real time is used.                                                                            |
-| `random`            | `Option<Arc<dyn Random>>`       | The source jitter is drawn from. When `None`, `LiveRandom` is used.                                                                                         |
-| `job_command_retry` | `Option<JobCommandRetryConfig>` | Job-command retry rule. When set, it overrides `CAMUNDA_JOB_COMMAND_RETRY_*` from the environment (and from `config`); a worker's own setting overrides it. |
+| Field                           | Type                            | Description                                                                                                                                                                                                   |
+| ------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config`                        | `HashMap<String, String>`       | Programmatic overrides for `CAMUNDA_*` configuration keys. These take precedence over environment variables.                                                                                                  |
+| `http_client`                   | `Option<Client>`                | A pre-built `reqwest::Client` to use for all requests (including OAuth token fetches). When `None`, a default client is created.                                                                              |
+| `clock`                         | `Option<Arc<dyn Clock>>`        | The clock the client's cadence resolves through. When `None`, real time is used.                                                                                                                              |
+| `random`                        | `Option<Arc<dyn Random>>`       | The source jitter is drawn from. When `None`, `LiveRandom` is used.                                                                                                                                           |
+| `job_command_retry`             | `Option<JobCommandRetryConfig>` | Job-command retry rule. When set, it overrides `CAMUNDA_JOB_COMMAND_RETRY_*` from the environment (and from `config`); a worker's own setting overrides it.                                                   |
+| `retry_unknown_outcome`         | `Option<bool>`                  | Whether non-idempotent calls are resent after an unknown outcome. When set, it overrides `CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME`; a per-call `CreateProcessInstanceOptions::retry_unknown_outcome` overrides it.  |
+| `retry_initiation_backpressure` | `Option<bool>`                  | Whether initiating calls are retried on 429 / 503. When set, it overrides `CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE`; a per-call `CreateProcessInstanceOptions::retry_initiation_backpressure` overrides it. |
+| `falcon_link`                   | `Option<FalconLinkConfig>`      | Reconnect / give-up policy of the FALCON command-stream links (the create producer and every stream worker). When `None`, `FalconLinkConfig::default` applies.                                                |
 
 ### Methods
 
-| Method                   | Description                                                                                                                                                          |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new`                    | Create empty options.                                                                                                                                                |
-| `with`                   | Add a single `CAMUNDA_*` configuration override.                                                                                                                     |
-| `with_clock`             | Resolve the client's cadence through `clock` instead of real time.                                                                                                   |
-| `with_http_client`       | Use a custom `reqwest::Client`. See `http_client` for the header a custom client must carry under the `BEARER` auth strategy.                                        |
-| `with_job_command_retry` | Set the job-command retry rule for unfenced fail / throw-error explicitly. Takes precedence over `CAMUNDA_JOB_COMMAND_RETRY_*`; a worker's own setting overrides it. |
-| `with_random`            | Draw jitter (retry backoff, worker startup delay, FALCON endpoint selection) from `random`. Pass a `SeededRandom` to make it reproducible.                           |
+| Method                               | Description                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new`                                | Create empty options.                                                                                                                                                                                                                                                                                                                               |
+| `with`                               | Add a single `CAMUNDA_*` configuration override.                                                                                                                                                                                                                                                                                                    |
+| `with_clock`                         | Resolve the client's cadence through `clock` instead of real time.                                                                                                                                                                                                                                                                                  |
+| `with_falcon_link`                   | Set the reconnect / give-up policy of the FALCON command-stream links (backoff, failure limit, re-probe interval, stable-link threshold). `reprobe_ms: 0` stops a link from re-probing once it gives up.                                                                                                                                            |
+| `with_http_client`                   | Use a custom `reqwest::Client`. See `http_client` for the header a custom client must carry under the `BEARER` auth strategy.                                                                                                                                                                                                                       |
+| `with_job_command_retry`             | Set the job-command retry rule for unfenced fail / throw-error explicitly. Takes precedence over `CAMUNDA_JOB_COMMAND_RETRY_*`; a worker's own setting overrides it.                                                                                                                                                                                |
+| `with_random`                        | Draw jitter (retry backoff, worker startup delay, FALCON endpoint selection) from `random`. Pass a `SeededRandom` to make it reproducible.                                                                                                                                                                                                          |
+| `with_retry_initiation_backpressure` | Retry initiating calls (`createProcessInstance`, `deployResource`, `publishMessage`, `broadcastSignal`) when the server answers 429 / 503, with the normal retry backoff and budget. Off by default: such a call is sent once and fails with `CamundaError::ServerBackpressure`. Takes precedence over `CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE`. |
+| `with_retry_unknown_outcome`         | Resend non-idempotent calls (`createProcessInstance`) after an unknown outcome (500/502/504, or a reset after sending). Off by default: such a call fails with `CamundaError::OutcomeUnknown`. Takes precedence over `CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME`.                                                                                           |
+
+## CreateProcessInstanceOptions
+
+Per-call options for `CamundaClient::create_process_instance_with_options`.
+
+### Fields
+
+| Field                           | Type           | Description                                                                                                                                        |
+| ------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `retry_unknown_outcome`         | `Option<bool>` | Resend after an unknown outcome. `None` uses the client setting (`CamundaConfig::retry_unknown_outcome`); `Some` wins over it and the environment. |
+| `retry_initiation_backpressure` | `Option<bool>` | Retry on 429 / 503. `None` uses the client setting (`CamundaConfig::retry_initiation_backpressure`); `Some` wins over it and the environment.      |
+
+### Methods
+
+| Method                               | Description                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------ |
+| `new`                                | Create empty options (the client settings apply).                        |
+| `with_retry_initiation_backpressure` | Override whether this call is retried when the server answers 429 / 503. |
+| `with_retry_unknown_outcome`         | Override whether this call is resent after an unknown outcome.           |
