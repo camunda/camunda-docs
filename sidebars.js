@@ -234,6 +234,7 @@ module.exports = {
             "components/concepts/process-instance-migration",
             "components/concepts/process-instance-deletion",
             "components/concepts/process-instance-suspension",
+            "components/concepts/process-definition-suspension",
             "components/concepts/incidents",
           ],
         },

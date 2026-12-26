@@ -94,6 +94,8 @@ These operations belong to the category `DEPLOYED_RESOURCES`. The following oper
 | Complete       | Job              | –                               |
 | Create         | Resource         | –                               |
 | Delete         | Resource         | –                               |
+| Suspend        | Resource         | INVALID_STATE                   |
+| Resume         | Resource         | INVALID_STATE                   |
 | Create         | Batch            | –                               |
 | Suspend        | Batch            | INVALID_STATE                   |
 | Resume         | Batch            | INVALID_STATE                   |
@@ -101,6 +103,8 @@ These operations belong to the category `DEPLOYED_RESOURCES`. The following oper
 | Create         | Decision         | –                               |
 | Delete         | Decision         | –                               |
 | Evaluate       | Decision         | –                               |
+
+Suspending or resuming a process definition records one `Suspend` or `Resume` entry for each version that changes. The audit log also tracks suspend and resume requests that are rejected with `INVALID_STATE`, for example for a version that is being deleted.
 
 For tasks with output mappings, the audit log shows changes made by those mappings. Unchanged variables aren't included. Variable audit entries don't include variable values.
 

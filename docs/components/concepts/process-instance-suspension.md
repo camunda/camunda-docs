@@ -8,6 +8,8 @@ Process instance suspension lets you temporarily freeze a running process instan
 
 Suspension is not a substitute for cancellation or deletion. The instance continues to occupy cluster resources during suspension, including storage for any commands that accumulate while suspended.
 
+To stop new instances from being created from a process definition, see [process definition suspension](./process-definition-suspension.md).
+
 Common use cases include:
 
 - Pausing execution while an upstream or downstream system is unavailable or misconfigured.
@@ -111,6 +113,10 @@ You can resume a suspended process instance.
 **Inbound connectors** publish messages to correlate with waiting process instances. Because message correlation is suppressed during suspension, data from an inbound connector that arrives while the instance is suspended is permanently lost for that instance.
 
 **Outbound connectors** run as service task jobs. Job handout is suppressed during suspension, so new outbound connector jobs aren't activated. A connector job already running in a worker when suspension occurs is not interrupted, but any completion or failure during suspension is rejected and the job re-executes on resume. If the connector action is not idempotent (for example, sending a message or charging a card), it may run more than once.
+
+## Batch operations and secondary storage
+
+Batch operations select instances from secondary storage. Process instances that haven't been exported yet, or whose state in secondary storage is stale, can be missed or selected based on an outdated state. A batch suspend or resume therefore might not change every instance that matches your filter. Check the [batch operation status](./batch-operations.md) after it finishes.
 
 ## In-flight batch operations
 

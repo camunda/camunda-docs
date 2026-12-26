@@ -92,6 +92,23 @@ Read each reference from its own Key Vault secret, or switch to container mode t
   <li><span class="link-arrow">[Set up Azure workload identity on AKS](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#set-up-azure-workload-identity-on-aks)</span></li>
   <li><span class="link-arrow">[Filter secrets by status](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-secrets.md#filter-by-status)</span></li>
 </ul>
+
+#### Suspend and resume process definitions
+
+<!-- https://github.com/camunda/camunda/issues/65668 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
+
+You can now suspend a process definition version to stop it from receiving new process instances, and resume it later. Select a single version by key, or all versions of a process definition ID. Optionally, also suspend or resume the running instances of the affected versions in the same request.
+
+Running instances of a suspended version continue to run unless you include them. Start events that create instances, such as timer and message start events, move to the latest active version while a version is suspended, and you can't migrate instances to a suspended version.
+
+The new `SUSPEND_PROCESS_DEFINITION` permission on the `PROCESS_DEFINITION` resource controls access, and suspend and resume operations appear in the audit log.
+
+<ul>
+  <li><span class="link-arrow">[Process definition suspension](/components/concepts/process-definition-suspension.md)</span></li>
+  <li><span class="link-arrow">[Suspend process definitions API](/apis-tools/orchestration-cluster-api-rest/specifications/suspend-process-definitions.api.mdx)</span></li>
+</ul>
 -->
 
 ## 8.11.0-alpha2
