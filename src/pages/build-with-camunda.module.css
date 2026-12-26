@@ -296,6 +296,131 @@
   max-width: 620px;
 }
 
+/* ─── Hero: single self-managed path with terminal visual ─── */
+.heroSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 4rem;
+  align-items: center;
+  padding: 2rem 0 0;
+}
+
+.heroCopy .terminalHeroTitle {
+  max-width: 14ch;
+  margin-bottom: 1rem;
+}
+
+.heroCopy .terminalHeroSub {
+  margin: 0;
+  max-width: 34rem;
+}
+
+.heroBullets {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.heroBullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.heroCtaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.heroCtaRow .heroCardCta {
+  padding: 0.85rem 1.75rem;
+  font-size: 1rem;
+}
+
+.heroCtaRow .heroCardCta:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Solid brand chip so the text keeps its contrast where the hero fades */
+.heroSupport {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--camunda-brand-purple);
+  font-size: 0.88rem;
+  color: #ffffff;
+}
+
+.heroSaasLine {
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.5rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--page-bg);
+  font-size: 0.9rem;
+  color: var(--page-color);
+}
+
+/* .page p a sets the link colour and removes underlines, so raise specificity */
+.page .heroSaasLine a {
+  color: var(--heading-color);
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+.heroSaasNote {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--muted-color);
+}
+
+.heroTerminal .terminalWindow {
+  max-width: none;
+  box-shadow: 0 24px 60px rgba(16, 12, 64, 0.35);
+}
+
+.heroTerminal .terminalBody {
+  padding: 1.25rem 1.25rem 4.5rem;
+}
+
+.heroTerminal .terminalPre {
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+@media (max-width: 996px) {
+  .heroSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 3rem;
+  }
+  .heroCopy .terminalHeroTitle {
+    max-width: none;
+  }
+  .heroTerminal .terminalBody {
+    padding-bottom: 1.5rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .heroTerminal .terminalPre {
+    font-size: 0.85rem;
+  }
+}
+
 /* Copy an agent setup prompt, sits in the local setup section header */
 .promptRow {
   display: flex;
@@ -359,23 +484,6 @@
   align-items: stretch;
 }
 
-/* ─── Hero: 2-card layout ─── */
-.heroLayoutTwo {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 2.5rem;
-  align-items: stretch;
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-@media (max-width: 996px) {
-  .heroLayoutTwo {
-    grid-template-columns: 1fr;
-    max-width: 540px;
-  }
-}
-
 @media (max-width: 996px) {
   .heroLayout {
     grid-template-columns: 1fr;
@@ -436,117 +544,6 @@
   }
 }
 
-.saasColumn {
-  display: flex;
-  flex-direction: column;
-}
-
-.saasColumn > .heroCard {
-  flex: 1;
-}
-
-.cardTag {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  padding: 0.2rem 0.65rem;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-radius: 999px;
-  margin-bottom: 0.85rem;
-}
-
-.cardTagLocal {
-  background: rgba(252, 93, 13, 0.12);
-  color: #fc5d0d;
-}
-
-.cardTagCloud {
-  background: rgba(120, 169, 255, 0.15);
-  color: #2f5cb8;
-}
-
-.heroCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
-  border: 1px solid var(--card-border);
-  border-radius: 14px;
-  padding: 2rem 1.5rem 1.5rem;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s,
-    border-color 0.2s;
-}
-
-[data-theme="dark"] .heroCard {
-  background: #ffffff;
-  border-color: #d9d9d9;
-}
-
-[data-theme="dark"] .heroCard .heroCardTitle {
-  color: #1a1f36;
-}
-
-[data-theme="dark"] .heroCard .heroCardMeta {
-  color: #666;
-}
-
-[data-theme="dark"] .heroCard .heroCardDesc,
-[data-theme="dark"] .heroCard .heroCardChecks li {
-  color: #3c4257;
-}
-
-.heroCard:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-}
-
-.heroCardPriority {
-  border: 2px solid #ffffff;
-  padding: 3rem 2rem 2rem;
-  background:
-    linear-gradient(
-      155deg,
-      var(--camunda-brand-purple-tint) 0%,
-      transparent 60%
-    ),
-    #ffffff;
-  box-shadow:
-    0 20px 50px rgba(16, 12, 64, 0.35),
-    0 0 0 6px rgba(255, 255, 255, 0.12);
-}
-
-.heroCardPriority:hover {
-  transform: translateY(-4px);
-  box-shadow:
-    0 24px 60px rgba(16, 12, 64, 0.45),
-    0 0 0 6px rgba(255, 255, 255, 0.18);
-}
-
-[data-theme="dark"] .heroCardPriority {
-  background:
-    linear-gradient(
-      155deg,
-      var(--camunda-brand-purple-tint) 0%,
-      transparent 60%
-    ),
-    #ffffff;
-  border-color: #ffffff;
-}
-
-.heroCardPriority .heroCardTitle {
-  font-size: 1.45rem;
-}
-
-.heroCardPriority .heroCardCta {
-  padding: 0.85rem 1.5rem;
-  font-size: 1rem;
-}
-
 /* Outside the always-white hero cards, invert in dark mode like
    .button--primary does */
 [data-theme="dark"] .heroCardCta:not(.heroCard .heroCardCta) {
@@ -557,55 +554,6 @@
 [data-theme="dark"] .heroCardCta:not(.heroCard .heroCardCta):hover {
   background: #e5e5e5;
   color: #171717 !important;
-}
-
-/* Brand line icons (as on the docs banners). Cards stay white in both
-   themes, so the stroke is always near-black. */
-.heroCardIcon {
-  display: inline-flex;
-  color: #171717;
-  margin-bottom: 0.75rem;
-}
-
-.heroCardTitle {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--heading-color);
-  margin: 0 0 0.25rem;
-  padding: 0;
-  border-bottom: none;
-  line-height: 1.25;
-}
-
-.heroCardMeta {
-  font-size: 0.82rem;
-  color: var(--muted-color);
-  margin: 0 0 0.85rem;
-}
-
-.heroCardDesc {
-  font-size: 0.92rem;
-  color: var(--page-color);
-  line-height: 1.5;
-  margin: 0 0 1rem;
-}
-
-.heroCardChecks {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  flex: 1;
-}
-
-.heroCardChecks li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  font-size: 0.88rem;
-  color: var(--page-color);
 }
 
 .heroCardCta {
@@ -669,25 +617,6 @@
 [data-theme="dark"] .heroCardCtaAlt:not(.heroCard .heroCardCtaAlt):hover {
   background: #fafafa;
   color: #171717 !important;
-}
-
-/* The CTA is the card's only link; its overlay keeps the whole card
-   clickable while the link name stays short */
-.heroCardLink::after {
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-  content: "";
-}
-
-/* A transform would make the CTA the overlay's containing block */
-.heroCard .heroCardLink:hover {
-  transform: none;
-}
-
-.heroCardLink:focus-visible {
-  outline: 3px solid var(--camunda-brand-purple);
-  outline-offset: 3px;
 }
 
 /* ─── Install tabs ─── */
