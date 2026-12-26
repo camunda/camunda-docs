@@ -213,12 +213,16 @@ listens to (see CorrectUserTask and DenyUserTask), and how the job of an
 ad-hoc sub-process tells the engine which elements to activate next (see
 AdHocSubProcessJobResult). Leave Result nil for an ordinary job.
 
+BusinessID, when set, assigns a business id to the job's root process
+instance as part of completing it (see JobCompletionRequest.businessId).
+
 ### Fields
 
-| Field       | Type             | Description |
-| ----------- | ---------------- | ----------- |
-| `Variables` | `map[string]any` |             |
-| `Result`    | `*JobResult`     |             |
+| Field        | Type             | Description |
+| ------------ | ---------------- | ----------- |
+| `Variables`  | `map[string]any` |             |
+| `Result`     | `*JobResult`     |             |
+| `BusinessID` | `*BusinessId`    |             |
 
 ## JobCompletionHandler
 
@@ -241,11 +245,21 @@ JobHandler processes an activated job:
 
 - returning (variables, nil) completes the job with those variables;
 - returning a *BpmnError throws a BPMN error;
+- returning a *JobFailure fails the job with its retries, retry back-off and
+
+```go
+variables;
+```
+
 - returning any other error fails the job (decrementing its retries).
 
 To also complete the job with a job result (user task listener corrections or
 denial, or an ad-hoc sub-process result), write a JobCompletionHandler and adapt
 it with CompletionHandler.
+
+Job commands the handler sends itself must use the handler's ctx (or a context
+derived from it); only then does the worker recognise their outcome and avoid a
+second, automatic terminal command for the job.
 
 ### Functions
 
@@ -326,7 +340,8 @@ Max, then jittered by ±Jitter (a fraction of the delay) and clamped to Max
 again. Backoff applies only while the gRPC stream is open; while it is
 disconnected the poll runs at the poll interval. A poll that activates
 at least one job resets the delay to the poll interval (WithStreamPollInterval).
-A failed poll keeps the current delay.
+A failed poll waits the kernel retry delay (doubling from 100 ms, capped at
+2 s, jittered), never less than the current delay.
 
 A Multiplier <= 1 disables the backoff: the poll then runs at the fixed poll
 interval regardless of the result.
@@ -547,9 +562,34 @@ WithMaxConcurrentJobs caps the number of jobs handled concurrently.
 func WithPollInterval(d time.Duration) WorkerOption
 ```
 
-WithPollInterval sets the pause after an empty poll or an activation error. A
-worker at capacity does not wait this interval: it polls again as soon as
-enough slots free up.
+WithPollInterval sets the pause after a successful poll that returned no jobs.
+The interval applies to successful polls only: a poll that returns jobs
+re-polls at once, and a worker at capacity does not wait this interval
+either; it polls again as soon as enough slots free up.
+
+Failed activations do not follow this cadence; the wait depends on the
+failure class:
+
+- Other errors back off by the kernel RetryDelay: an exponential delay
+
+```go
+starting at 2s and capped at 60s, with equal jitter, floored at the poll
+interval. The backoff resets on the next successful poll.
+```
+
+- A backpressure answer holds for a fixed max(poll interval, 100ms); it
+
+```go
+does not grow the exponential backoff.
+```
+
+- An authentication failure (401/403) also opens the client-wide auth
+
+```go
+gate shared by all workers: a non-jittered window of 2s, 4s, 8s…
+capped at 60s. The worker waits the longer of that window and the poll
+interval, or less if a successful request elsewhere clears the gate.
+```
 
 #### WithRequestTimeout
 

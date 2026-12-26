@@ -34,6 +34,25 @@ Only transient failures are retried. A `400`, `403`, or `404` is returned to you
 immediately — retrying a request the server has definitively rejected wastes time
 and hides the real error.
 
+## Initiating calls on 429 / 503 (fail fast)
+
+Initiating calls — `CreateProcessInstance`, `CreateDeployment` (deployResource),
+`PublishMessage` and `BroadcastSignal` — **fail fast** on backpressure by default:
+a `429` or `503` answer is not retried. The call is sent once and returns a
+`*camunda.BackpressureError` (`errors.Is(err, camunda.ErrBackpressure)`), distinct
+from a terminal `*camunda.APIError` and from `*camunda.OutcomeUnknownError`. The
+server did not apply the request, so the application decides whether to slow
+down, shed or retry: the SDK keeps no hidden queue on the producer path.
+
+To have the SDK retry them with the normal retry backoff and budget, opt in with
+`CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE=true` (backoff and budget from
+`CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS`, `CAMUNDA_SDK_HTTP_RETRY_BASE_DELAY_MS` and
+`CAMUNDA_SDK_HTTP_RETRY_MAX_DELAY_MS`), `camunda.WithRetryInitiationBackpressure(true)`
+per client, or `camunda.ContextWithRetryInitiationBackpressure(ctx, true)` per call
+(the per-call override wins). When the budget is spent the call still returns a
+`*camunda.BackpressureError`. Other calls, job commands and the unknown-outcome
+rule for creates are unchanged.
+
 ## Job commands (complete, fail, throw error)
 
 Job commands are **not idempotent**: if a command was applied but its response
@@ -57,7 +76,8 @@ Failures fall into two classes:
   sent (connect refused, DNS, TLS handshake). Always retried.
 - **unknown**: `502`, `504`, a read timeout, or a connection reset after the
   request was sent. The command may have been applied. Any other `5xx`
-  except `503` (e.g. `500`) also counts as unknown, but is not retried.
+  except `503` (e.g. `500`) also counts as unknown and is retried the same way,
+  over REST, the gRPC stream and FALCON alike.
   A response whose body cannot be read (truncated or reset), whatever its
   status, is unknown too: the error is returned as a `*camunda.ResponseBodyError`
   (which also matches `*camunda.APIError` for its status) and is attributed to the
