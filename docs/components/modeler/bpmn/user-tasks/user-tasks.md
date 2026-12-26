@@ -105,6 +105,42 @@ To set the priority of a user task, specify the priority in the `priority` attri
 - A higher priority value indicates higher importance.
 - You can set the priority either as a static integer value or by using an [expression](/components/concepts/expressions.md). Expressions are evaluated when the user task is activated and must result in an integer within the specified range.
 
+### Define user task display name
+
+Use the `zeebe:displayNameDefinition` extension element to give a user task a display name that can contain process data, for example the customer or order a task is about. Set it in the `displayName` attribute:
+
+```xml
+<bpmn:userTask id="review-order" name="Review order">
+  <bpmn:extensionElements>
+    <zeebe:userTask />
+    <zeebe:displayNameDefinition displayName='="Review order " + orderId' />
+  </bpmn:extensionElements>
+</bpmn:userTask>
+```
+
+- You can set the display name as a literal text or as an [expression](/components/concepts/expressions.md). An expression starts with `=` and must result in a string.
+- The display name is evaluated once, when the user task is created, with the variables visible in the scope of the user task at that moment. It doesn't change if a variable changes later.
+- A display name longer than 256 characters is cut to 256 characters, and the last three are replaced with `...`.
+- The display name is returned in the `displayName` field of the user task, and you can [search for user tasks by display name](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-data-fetching.md#search-requests) with the `displayName` filter. User tasks created before version 8.11 have no display name.
+
+#### Invalid and failed display names
+
+The effect of an invalid display name depends on the kind of problem:
+
+| Problem                                                                               | Effect                                                                                          |
+| :------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------- |
+| An expression starting with `=` that can't be parsed, for example a FEEL syntax error | The deployment is rejected. The rejection names the element and the parse error.                |
+| A variable that doesn't exist in the scope of the user task                           | The process deploys and the user task is created without a display name. No incident is raised. |
+| A result that isn't a string, or an empty result                                      | The process deploys and the user task is created without a display name. No incident is raised. |
+| A FEEL function that fails when the expression is evaluated                           | The process deploys and the user task is created without a display name. No incident is raised. |
+| A literal display name (no leading `=`)                                               | Never validated. Any text deploys.                                                              |
+
+A failed evaluation doesn't stop the process instance, so you need to check the result to detect it. The user task's `displayName` is `null`, and the broker logs a warning that names the user task, the process, and the process instance:
+
+```
+Failed to evaluate the display name of user task '<id>' in process '<process id>' ... the user task is created without a display name.
+```
+
 ### Variable mappings
 
 By default, all variables submitted when the user task is completed are merged into the process instance. To propagate only selected variables, define an output mapping on the user task. If one or more output mappings are defined, only the mapped variables are propagated.
