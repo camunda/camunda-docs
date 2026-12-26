@@ -163,3 +163,49 @@ Increase the maximum allowed HTTP request header size for the Identity service.
    ```
 
 3. Upgrade or redeploy the release so the new environment variable takes effect.
+
+## Login redirect loop
+
+**Observed behavior:** After you sign in at your identity provider, the browser returns to the Camunda component and is sent back to the identity provider again, repeatedly, until the browser stops with an error such as `ERR_TOO_MANY_REDIRECTS`.
+
+**Why this happens:** Several different problems produce the same symptom. Work through the checks and causes below to identify which one applies to you.
+
+**How to fix:**
+
+1. Inspect the redirect in your browser. Open the developer tools, select the **Network** tab, enable **Preserve log**, and reproduce the loop. Find the request to your identity provider's authorization endpoint and read its `redirect_uri` query parameter. It must exactly match a redirect URI registered for the application at your identity provider, and it must start with the address users type into the browser.
+1. Check the `Location` header that the component returns. See the TLS cause below for an example.
+1. Raise the security log level for the Orchestration Cluster, reproduce the loop, and read the logs:
+
+   ```yaml
+   orchestration:
+     env:
+       - name: LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY
+         value: "DEBUG"
+   ```
+
+   From Camunda 8.9.12, you can also set `camunda.security.authentication.oidc.diagnostics.enabled` to `true` (environment variable `CAMUNDA_SECURITY_AUTHENTICATION_OIDC_DIAGNOSTICSENABLED`) and set the log level of `io.camunda.authentication.filters` to `DEBUG` (environment variable `LOGGING_LEVEL_IO_CAMUNDA_AUTHENTICATION_FILTERS`). Camunda then logs the redirect URI it sends and expects, and warns about a redirect URI mismatch or a callback without a valid session. Disable diagnostics when you finish.
+
+1. Check each of the following causes.
+
+   **The redirect URL doesn't match how users reach the component.** The `redirectUrl` in your Helm values, or the redirect URI registered at your identity provider, differs from the address users open in the browser, for example `http://localhost:8080` instead of `https://camunda.example.com/orchestration`. See [Invalid redirect_uri](#invalid-redirect_uri).
+
+   **Your Microsoft Entra app registration issues v1.0 tokens.** Entra then returns tokens Camunda can't validate, and the login starts again. Set `requestedAccessTokenVersion` to `2` in the app registration manifest. See [Create applications in Entra](./microsoft-entra.md#create-applications-in-entra).
+
+   **TLS is terminated at the ingress.** A request for the component's context path without a trailing slash, for example `https://camunda.example.com/orchestration`, can be redirected to `http://camunda.example.com/orchestration/`. The browser leaves HTTPS, and the login can fail to complete. Check the redirect:
+
+   ```bash
+   curl -sI https://camunda.example.com/orchestration
+   ```
+
+   If the `location` header starts with `http://`, you are affected. This is tracked in [camunda/camunda#74023](https://github.com/camunda/camunda/issues/74023) and has no fix in a patch release yet. Use one of these workarounds:
+
+   - Always open the component with a trailing slash, for example `https://camunda.example.com/orchestration/`.
+   - Set the Spring Boot property `server.tomcat.use-relative-redirects` to `true` (environment variable `SERVER_TOMCAT_USERELATIVEREDIRECTS`) on the affected component, so the redirect keeps the scheme of the original request.
+   - Or set `server.tomcat.redirect-context-root` to `false` (environment variable `SERVER_TOMCAT_REDIRECTCONTEXTROOT`) on the affected component.
+
+   Set the variable through the component's `env` Helm value, for example `orchestration.env`, and repeat the `curl` command to confirm the `location` header now keeps `https://` or is a relative path. The effect of each setting differs by component and version.
+
+   **The callback arrives without a valid session.** The identity provider returns the user to the component, but the session that the component created when the login started is missing, so the component starts a new login. Behind a reverse proxy, the usual reasons are:
+
+   - The proxy doesn't forward `X-Forwarded-Proto`, `X-Forwarded-Host`, and `X-Forwarded-Port`, so Camunda builds the external URL from the proxy-to-pod request instead of the one the browser used.
+   - The browser doesn't send the session cookie back on the callback. In your browser's developer tools, check the cookie's `SameSite`, `Secure`, and `Domain` attributes, and confirm the user reaches the login and the callback on the same external host name and scheme.

@@ -444,7 +444,7 @@ Do not set `tls.certCAFilename` on the bundled Bitnami PostgreSQL subchart. It s
 
 The chart sets both `SSL_CERT_FILE` and `NODE_EXTRA_CA_CERTS` on Node.js components automatically. Do not add `NODE_EXTRA_CA_CERTS` via `console.env` or `webModeler.websockets.env` — Kubernetes last-wins env semantics make the value undefined.
 
-## In-cluster transport (service mesh required)
+## Encrypt in-cluster transport {#in-cluster-transport-service-mesh-required}
 
 `global.tls.caBundle` covers component-to-datastore and component-to-IdP connections only.
 The following in-cluster connections are plaintext by default:
@@ -456,6 +456,13 @@ The following in-cluster connections are plaintext by default:
 | Spring Boot management / metrics (probes)       | HTTP     |
 
 Encrypt these at the pod level with a service mesh (Linkerd, Istio, or Cilium). See the [TLS coverage matrix](https://github.com/camunda/camunda-platform-helm/blob/main/docs/tls-coverage-810.md) for the full connection inventory.
+
+The chart has no Helm values for pod-level TLS in Camunda 8.8. To encrypt in-cluster traffic, use one of these options:
+
+- A service mesh, as described previously.
+- Application-level TLS on the Orchestration Cluster, configured through `orchestration.env` or `orchestration.extraConfiguration`. See [Secure cluster communication](/self-managed/components/orchestration-cluster/zeebe/security/secure-cluster-communication.md) and [Secure client communication](/self-managed/components/orchestration-cluster/zeebe/security/secure-client-communication.md). With the embedded gateway, which is the Helm default, gateway settings use the broker prefix: `zeebe.broker.gateway.*` and `ZEEBE_BROKER_GATEWAY_*` instead of `zeebe.gateway.*` and `ZEEBE_GATEWAY_*`.
+
+If you enable application-level TLS, other components that call the gateway, such as Connectors and Web Modeler, must also trust the certificate. Add the signing CA with [`global.tls.caBundle`](#how-it-works).
 
 ## Related
 
