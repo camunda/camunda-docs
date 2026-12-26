@@ -29,7 +29,13 @@ Generate a new plugin project from a TypeScript template:
 c8 init plugin my-plugin
 ```
 
-This creates a project directory with all necessary files, build configuration, and an `AGENTS.md` guide for autonomous plugin implementation.
+Add `--js` for a JavaScript plugin with no build step (`// @ts-check`):
+
+```bash
+c8 init plugin my-plugin --js
+```
+
+This creates a project directory with all necessary files, build configuration, and an `AGENTS.md` guide for autonomous plugin implementation. The project pins `@camunda8/cli` and `engines.c8ctl` to the c8ctl that created it, and `npm run typecheck` checks your SDK calls against the SDK that c8ctl ships.
 
 ## Install a plugin
 
@@ -47,6 +53,8 @@ c8 load plugin --from file:///path/to/local/plugin
 c8 load plugin --from git://github.com/user/plugin.git
 ```
 
+A local path given in place of a name (`c8 load plugin ./my-plugin`) is loaded like `--from file://…`: the plugin is registered under the name in its `package.json`, with the absolute `file://` URL as its source, and a package that is not a c8ctl plugin is refused and removed from the plugin store.
+
 After loading, plugin commands are immediately available.
 
 ## Manage plugins
@@ -61,7 +69,12 @@ Output shows version and sync status for each plugin:
 
 - `✓ Installed` — plugin is in the registry and installed.
 - `⚠ Not installed` — plugin is in the registry but missing from disk (run `sync`).
-- `⚠ Not in registry` — plugin is installed but not tracked in the registry.
+- `⚠ Not a c8ctl plugin` — the registered package is on disk but is not a c8ctl plugin (no `c8ctl-plugin.js` — a `c8ctl-plugin.ts` counts only for a plugin loaded from a directory — or no `c8ctl` or `c8ctl-plugin` keyword in its `package.json`). `sync` cannot fix it and reports it as failed; remove it with `c8ctl unload plugin <name>`. `load plugin` refuses such a package and does not register it.
+- `⚠ Not in registry (limbo)` — plugin is installed in the plugin store and loads, but is not tracked in the registry. `upgrade`, `downgrade` and `sync` adopt it: they register it with its npm package name as source and print `Adopted unregistered plugin <name> into the registry`. A limbo plugin that the store installed from a file, tarball, URL or git source (its spec in `<dataDir>/plugins/package.json`) is not adopted, so it is never replaced by an npm package of the same name; register it again by running `c8ctl unload plugin <name> --force` first (the store guard blocks `load --from` while the unregistered plugin is in the store), then `c8ctl load plugin --from <source>`.
+
+#### Store guard
+
+`load`, `unload`, `upgrade`, `downgrade` and `sync` run npm on the shared plugin store (`<dataDir>/plugins`), and npm may prune or replace packages it does not need. So c8ctl refuses to modify the store (`Not modifying the plugin store: …`) while it holds any unregistered (limbo) plugin other than the one the command acts on, and lists the plugins that block it. A plugin package that a registered plugin depends on (directly, or through the packages npm installed for it, nested ones included) does not block: npm keeps it. This does not hold for a plugin loaded from a directory (`--from file:///path/to/dir`): npm links it and keeps none of its dependencies, so they still block. The same holds for any dependency whose source c8ctl cannot positively classify as the npm registry or an archive (a `.tgz`/`.tar` file or URL): a directory, Git or unrecognised source is treated as unregistered and blocks. Only these destructive store changes are gated; loading plugins at startup is not. A source that does not name its package (`--from <url>`, or a path, tarball or Git shorthand given in place of a name) may replace any registered plugin, so then no dependency is exempt. To unblock it, register each one (`c8ctl load plugin <name>` or `c8ctl load plugin --from <source>`), or remove it with `c8ctl unload plugin <name> --force` (this only deletes its directory, so other plugins are untouched; it refuses when another package in the store depends on it, since deleting it would break that package). Pass `--force` to go ahead anyway; npm may then remove or replace the unregistered plugins.
 
 ### Upgrade a plugin
 
@@ -95,7 +108,7 @@ c8 unload plugin my-custom-plugin
 
 ### Synchronize plugins
 
-Synchronize all plugins from the registry. Rebuilds installed plugins and reinstalls any that are missing:
+Synchronize all plugins from the registry. First adopts any limbo plugin (installed but not registered) into the registry, then rebuilds installed plugins and reinstalls any that are missing:
 
 ```bash
 c8 sync plugins
@@ -149,6 +162,8 @@ To resolve a genuine incompatibility, either upgrade the CLI (`npm install -g @c
 
 A plugin is a regular Node.js module with a `c8ctl-plugin.js` (or `c8ctl-plugin.ts`) file in the root directory. The file must export a `commands` object and optionally a `metadata` object.
 
+A `c8ctl-plugin.ts` manifest works only for a plugin loaded from a directory (`c8ctl load plugin --from file:///path/to/dir`), which the plugin store links to rather than copies. A plugin installed from npm, a tarball, a URL or git is copied into the store's `node_modules`, where Node.js does not strip TypeScript types, so it must ship a `c8ctl-plugin.js`: `load plugin` refuses a package that has only a `c8ctl-plugin.ts` there, and `list plugins` shows it as `⚠ Not a c8ctl plugin`.
+
 ### Minimal example
 
 ```typescript
@@ -180,22 +195,22 @@ export const commands = {
 
 At runtime, the CLI injects a global object via `globalThis.c8ctl` that plugins can use to interact with the Camunda cluster and the CLI environment.
 
-| Method/field                         | Description                                                                                          |
-| :----------------------------------- | :--------------------------------------------------------------------------------------------------- |
-| `createClient(profile?, sdkConfig?)` | Create a Camunda SDK client. Optionally pass a profile name to use specific credentials.             |
-| `resolveTenantId(profile?)`          | Resolve the active tenant ID using the same fallback logic as built-in commands.                     |
-| `getLogger()`                        | Get the CLI logger instance (respects the current output mode).                                      |
-| `getUserDataDir()`                   | Absolute path of the CLI user data directory (honors `C8CTL_DATA_DIR`).                              |
-| `getModelerDataDir()`                | Absolute path of the Camunda Desktop Modeler user data directory (honors `C8CTL_MODELER_DIR`).       |
-| `npm({ args, stdout?, stdio? })`     | Run npm the way the CLI does, portably. See [Running npm from a plugin](#running-npm-from-a-plugin). |
-| `version`                            | CLI version string.                                                                                  |
-| `nodeVersion`                        | Node.js version.                                                                                     |
-| `platform`                           | Operating system (`linux`, `darwin`, `win32`).                                                       |
-| `arch`                               | CPU architecture.                                                                                    |
-| `cwd`                                | Current working directory.                                                                           |
-| `outputMode`                         | Current output mode (`text` or `json`).                                                              |
-| `activeProfile`                      | Name of the active profile.                                                                          |
-| `activeTenant`                       | Active tenant ID.                                                                                    |
+| Method/field                         | Description                                                                                                                 |
+| :----------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
+| `createClient(profile?, sdkConfig?)` | Create a Camunda SDK client. Without a profile, uses the invocation's `--profile`, then the session profile, then env vars. |
+| `resolveTenantId(profile?)`          | Resolve the active tenant ID using the same fallback logic as built-in commands.                                            |
+| `getLogger()`                        | Get the CLI logger instance (respects the current output mode).                                                             |
+| `getUserDataDir()`                   | Absolute path of the CLI user data directory (honors `C8CTL_DATA_DIR`).                                                     |
+| `getModelerDataDir()`                | Absolute path of the Camunda Desktop Modeler user data directory (honors `C8CTL_MODELER_DIR`).                              |
+| `npm({ args, stdout?, stdio? })`     | Run npm the way the CLI does, portably. See [Running npm from a plugin](#running-npm-from-a-plugin).                        |
+| `version`                            | CLI version string.                                                                                                         |
+| `nodeVersion`                        | Node.js version.                                                                                                            |
+| `platform`                           | Operating system (`linux`, `darwin`, `win32`).                                                                              |
+| `arch`                               | CPU architecture.                                                                                                           |
+| `cwd`                                | Current working directory.                                                                                                  |
+| `outputMode`                         | Current output mode (`text` or `json`).                                                                                     |
+| `activeProfile`                      | Name of the active profile.                                                                                                 |
+| `activeTenant`                       | Active tenant ID.                                                                                                           |
 
 ### Logger output
 
@@ -265,6 +280,35 @@ export const commands = {
 };
 ```
 
+### Receive jobs over Falcon (Nano push transport)
+
+The client from `createClient()` can stream jobs over Falcon, the WebSocket push transport of [Nano](https://github.com/jwulf/nano-sdk-js) servers, with any profile, including Basic auth and profiles with custom headers (they are sent on the Falcon connection as on REST requests). Falcon is off unless you select it:
+
+| Variable                            | Meaning                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `CAMUNDA_WORKER_TRANSPORT`          | `rest` (default), `auto` (Falcon when the server advertises it, else REST) or `falcon` (always Falcon) |
+| `CAMUNDA_FALCON_CONNECT_TIMEOUT_MS` | Bound on one connect + handshake attempt (default `30000`)                                             |
+
+Set them in the environment before the client is created (don't pass `config` in `sdkConfig`: it replaces the profile's connection settings instead of extending them):
+
+```typescript
+process.env.CAMUNDA_WORKER_TRANSPORT ??= "auto";
+const client = c8ctl.createClient();
+const worker = client.createJobWorker({ jobType: "my-job" /* … */ });
+// worker.transport: 'pending', then 'rest' or 'falcon'
+
+// Or schedule capacity across job types yourself:
+const stream = await client.openJobStream();
+if (stream.transport === "unavailable") {
+  // no Falcon: fall back to your own activateJobs loop
+}
+```
+
+A profile's client ignores every `CAMUNDA_*` variable of the shell except `CAMUNDA_SDK_LOG_LEVEL`, `CAMUNDA_WORKER_TRANSPORT` and `CAMUNDA_FALCON_CONNECT_TIMEOUT_MS`. Two SDK settings make the SDK skip Falcon:
+
+- **Response validation.** c8ctl leaves `CAMUNDA_SDK_VALIDATION` at the SDK default (`none`), and a profile's client never reads it from the shell. Don't pass a `res:` mode other than `none` in `sdkConfig` for a client that streams jobs.
+- **Custom TLS without `ws`.** c8ctl does not ship the optional `ws` package. Under a connection from `CAMUNDA_*` env vars with mTLS or a custom CA, Falcon needs `ws` installed (`npm install ws` next to c8ctl); otherwise workers use REST (`auto`) or fail to start (`falcon`).
+
 ## Help integration
 
 When plugins export a `metadata.commands` object with descriptions, those commands appear in the `c8 help` output under a **Plugin Commands** section:
@@ -283,6 +327,21 @@ Plugin Commands:
 ```
 
 Plugins without a `metadata` export still work — their commands appear in the help output without descriptions.
+
+### Context-dependent commands
+
+To answer `c8ctl help` and `c8ctl completion <shell>` quickly, c8ctl caches the commands every plugin exported in a plugin command manifest and reuses it until c8ctl, the installed plugins, the profile and tenant names or the `CAMUNDA_*`/`ZEEBE_*` environment variables change. It does not watch a profile's stored settings or the working directory.
+
+If your plugin builds its command set from such context (for example, from a profile's settings or from files in the current directory), declare it in your metadata:
+
+```typescript
+export const metadata = {
+  dynamicCommands: true,
+  commands: {/* ... */},
+};
+```
+
+Help and completion then load your plugin on every run instead of listing it from the cache; the other plugins stay cached. Keep loading such a plugin fast, as it now runs for every help and completion request.
 
 ## Command precedence
 
