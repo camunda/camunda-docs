@@ -2,7 +2,7 @@
 id: recovery-api
 title: "Recovery Api"
 sidebar_label: "Recovery Api"
-sidebar_position: 31
+sidebar_position: 33
 mdx:
   format: md
 ---

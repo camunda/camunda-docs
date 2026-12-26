@@ -17,7 +17,7 @@ The PHP SDK is a **technical preview**. Its API surface may still evolve and cha
 
 - PHP 8.2 or later
 - [Composer](https://getcomposer.org/)
-- `ext-json`; `ext-pcntl` is optional (enables forked job workers)
+- `ext-json`; `ext-pcntl` is optional (enables forked job workers); `ext-curl` is required (needed for post-quantum TLS, see below)
 
 ## Stable release (recommended for production)
 

@@ -2,7 +2,7 @@
 id: global-listener-api
 title: "Global Listener Api"
 sidebar_label: "Global Listener Api"
-sidebar_position: 21
+sidebar_position: 22
 mdx:
   format: md
 ---
