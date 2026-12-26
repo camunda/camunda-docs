@@ -245,6 +245,12 @@ RewriteRule ^docs/guides/update-guide/introduction/?$ /docs/self-managed/compone
 #   8.11 (next): add vNext redirects here while the docs live under /docs/next/.
 #---------------------------------------------------------------------------------
 
+# SaaS Help Center page renamed to Get help and share feedback
+RewriteRule ^docs/next/components/saas/camunda-help-center/?$ /docs/next/components/saas/get-help-and-share-feedback/ [R=301,L]
+RewriteRule ^docs/components/saas/camunda-help-center/?$ /docs/components/saas/get-help-and-share-feedback/ [R=301,L]
+RewriteRule ^docs/8.9/components/saas/camunda-help-center/?$ /docs/8.9/components/saas/get-help-and-share-feedback/ [R=301,L]
+RewriteRule ^docs/8.8/components/saas/camunda-help-center/?$ /docs/8.8/components/saas/get-help-and-share-feedback/ [R=301,L]
+
 # Task testing renamed to element validation
 RewriteRule ^docs/next/components/modeler/task-testing/?$ /docs/next/components/modeler/element-validation/ [R=301,L]
 RewriteRule ^docs/next/components/modeler/desktop-modeler/task-testing/?$ /docs/next/components/modeler/desktop-modeler/element-validation/ [R=301,L]
@@ -1300,7 +1306,7 @@ RewriteRule ^docs/components/concepts/encryption-at-rest/?$ /docs/components/saa
 RewriteRule ^docs/components/concepts/backups/?$ /docs/components/saas/backups/ [R=301,L]
 RewriteRule ^docs/reference/auto-updates/?$ /docs/components/saas/auto-updates/ [R=301,L]
 RewriteRule ^docs/components/concepts/data-retention/?$ /docs/components/saas/data-retention/ [R=301,L]
-RewriteRule ^docs/reference/camunda-help-center/?$ /docs/components/saas/camunda-help-center/ [R=301,L]
+RewriteRule ^docs/reference/camunda-help-center/?$ /docs/components/saas/get-help-and-share-feedback/ [R=301,L]
 RewriteRule ^docs/reference/status/?$ /docs/components/saas/status/ [R=301,L]
 RewriteRule ^docs/reference/saas-ip-addresses/?$ /docs/components/saas/saas-ip-addresses/ [R=301,L]
 
