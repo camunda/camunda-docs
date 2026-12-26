@@ -190,7 +190,10 @@ RewriteRule ^docs/components/connectors/out-of-the-box-connectors/kafka-inbound/
 RewriteRule ^docs/components/connectors/out-of-the-box-connectors/rabbitmq-inbound/?$ /docs/components/connectors/out-of-the-box-connectors/rabbitmq/?rabbitmq=inbound [R=301,L]
 RewriteRule ^docs/components/connectors/out-of-the-box-connectors/rest/?$ /docs/components/connectors/protocol/rest/ [R=301,L]
 RewriteRule ^docs/components/connectors/out-of-the-box-connectors/slack-inbound/?$ /docs/components/connectors/out-of-the-box-connectors/slack/?slack=inbound [R=301,L]
-RewriteRule ^docs/components/connectors/out-of-the-box-connectors/twilio-webhook/?$ /docs/components/connectors/out-of-the-box-connectors/twilio/?twilio=inbound [R=301,L]
+RewriteRule ^docs/components/connectors/out-of-the-box-connectors/twilio-webhook/?$ /docs/components/connectors/out-of-the-box-connectors/twilio-inbound/ [R=301,L]
+RewriteCond %{QUERY_STRING} twilio=inbound
+RewriteRule ^docs/((?:next|8\.(?:8|9|10))/)?components/connectors/out-of-the-box-connectors/twilio/?$ /docs/$1components/connectors/out-of-the-box-connectors/twilio-inbound/? [R=301,L]
+RewriteRule ^docs/((?:next|8\.(?:8|9|10))/)?components/connectors/out-of-the-box-connectors/twilio/?$ /docs/$1components/connectors/out-of-the-box-connectors/twilio-outbound/? [R=301,L]
 RewriteCond %{QUERY_STRING} awseventbridge=inbound
 RewriteRule ^docs/components/connectors/protocol/amazon-eventbridge/?$ /docs/components/connectors/out-of-the-box-connectors/amazon-eventbridge-inbound/ [R=301,L]
 RewriteCond %{QUERY_STRING} awseventbridge=outbound
