@@ -9,6 +9,10 @@ import TabItem from "@theme/TabItem";
 
 To deploy diagrams, start process instances, or validate elements, you must first connect Desktop Modeler to Camunda. Follow the steps below to set up a connection. To connect to **Camunda 8 SaaS**, visit the [Camunda 8 SaaS guide](../../../../components/modeler/desktop-modeler/connect-to-camunda-8.md).
 
+:::note
+Since Desktop Modeler 5.56, connections use the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md) only. [gRPC connections are not supported](/components/modeler/desktop-modeler/troubleshooting.md#grpc-connections-are-not-supported).
+:::
+
 1. Click the **Connection manager**. For new installations, this will show **No connection**. If you have previously selected a connection, it will show the name of that connection.
 
    ![Connection manager button](./img/connection-selector-offline.png)

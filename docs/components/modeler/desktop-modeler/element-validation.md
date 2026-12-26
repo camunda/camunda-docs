@@ -11,7 +11,6 @@ Element validation deploys the process and executes the selected element on the 
 ## Prerequisites
 
 Element validation requires a **REST connection** to a Camunda instance running 8.8.0+.
-gRPC connections are not supported.
 
 You can set up a connection by following the [Connect to Camunda 8](./connect-to-camunda-8.md) guide.
 
