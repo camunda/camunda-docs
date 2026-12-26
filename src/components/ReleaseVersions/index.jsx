@@ -217,7 +217,11 @@ function ReleaseEntry({ release }) {
         {formatDate(release.date)}
       </Heading>
       {multiVersion ? (
-        <Tabs groupId="camunda-version" defaultValue={tabs[0].value}>
+        <Tabs
+          groupId="camunda-version"
+          queryString="camunda-version"
+          defaultValue={tabs[0].value}
+        >
           {tabs.map(({ version, tabLabel, value }) => {
             const label = version.label
               ? `${tabLabel} ${version.label}`

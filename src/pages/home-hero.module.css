@@ -1,0 +1,878 @@
+/* Homepage hero: pixel-grid background with two cards (Ask AI, Start building).
+   Colors mirror the landing hero tokens (src/components/LandingHero) and the
+   neutral design system palette. */
+.hero,
+.agentSection {
+  --hh-glow: #7d7dff;
+  --hh-glow-soft: #c4c4ff;
+  --hh-glow-warm: #ffcdb3;
+  --hh-grid-cell: 16px;
+  --hh-page: var(--ifm-background-color);
+  --hh-card-bg: #ffffff;
+  --hh-card-line: #e0e0e3;
+  --hh-card-shadow:
+    0 1px 2px rgba(23, 23, 40, 0.05), 0 12px 32px -12px rgba(23, 23, 60, 0.18);
+  --hh-heading: #171717;
+  --hh-fg: #3f3f46;
+  --hh-muted: #6b6b73;
+  --hh-soft: #f4f4f5;
+  --hh-term: #171717;
+  --hh-term-fg: #f4f4f5;
+  --hh-focus: #171717;
+  --hh-agent: #6967ff;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 3.25rem 0 5rem;
+  background: var(--hh-page);
+  color: var(--hh-fg);
+}
+
+:global([data-theme="dark"]) .hero,
+:global([data-theme="dark"]) .agentSection {
+  --hh-glow: #4a4ad8;
+  --hh-glow-soft: #23234f;
+  --hh-glow-warm: #5a3220;
+  --hh-page: #0a0a0a;
+  --hh-card-bg: #151517;
+  --hh-card-line: #2c2c31;
+  --hh-card-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px -12px rgba(0, 0, 0, 0.7);
+  --hh-heading: #fafafa;
+  --hh-fg: #d4d4d4;
+  --hh-muted: #a1a1aa;
+  --hh-soft: #1f1f23;
+  --hh-term: #0a0a0a;
+  --hh-focus: #fafafa;
+  --hh-agent: #8785ff;
+}
+
+/* Background: a gradient dome image (periwinkle with orange and green rim on
+   warm off-white that was shifted to the site background, #fafafa), anchored to the bottom of the hero and fading in from the top. The
+   image has a light background, so dark mode uses a CSS version of the same
+   idea: a glow cut into pixels by a grid of lines in the page color. */
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--hh-bg);
+  background-repeat: no-repeat;
+  /* Pushed below the hero edge, so the dome sits lower behind the content. */
+  background-position: center calc(100% + 110px);
+  background-size: max(100%, 1280px) auto;
+}
+
+:global([data-theme="dark"]) .grid {
+  /* An orb like the light mode dome: a periwinkle core rising from the bottom
+     edge with an orange rim on the left and a green rim on the right, under a
+     faint pixel grid cut in the page color. */
+  background-image:
+    linear-gradient(rgba(10, 10, 10, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 10, 10, 0.35) 1px, transparent 1px),
+    radial-gradient(
+      ellipse 34% 62% at 22% 108%,
+      rgba(252, 93, 13, 0.4) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 34% 62% at 80% 108%,
+      rgba(120, 200, 40, 0.3) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 52% 88% at 50% 112%,
+      rgba(105, 103, 255, 0.62) 0%,
+      rgba(105, 103, 255, 0.4) 55%,
+      rgba(105, 103, 255, 0.16) 80%,
+      transparent 100%
+    );
+  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
+  background-size:
+    var(--hh-grid-cell) var(--hh-grid-cell),
+    var(--hh-grid-cell) var(--hh-grid-cell),
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  background-position:
+    -1px -1px,
+    -1px -1px,
+    0 0,
+    0 0,
+    0 0;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 30%,
+    #000 75%,
+    #000 100%
+  );
+  mask-image: linear-gradient(180deg, transparent 30%, #000 75%, #000 100%);
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 0;
+}
+
+.title {
+  margin: 0 auto 1.25rem;
+  text-wrap: balance;
+  padding: 0;
+  border: 0;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  color: var(--hh-heading);
+}
+
+.subtitle {
+  margin: 0 auto;
+  text-wrap: balance;
+  font-size: 1.3125rem;
+  line-height: 1.5;
+  color: var(--hh-fg);
+}
+
+/* Overflow visible, so the search results panel can hang below the hero. The
+   background (.grid) is cut to the hero's own box. The z-index keeps the panel
+   above the sections after the hero. */
+.hero {
+  overflow: visible;
+  z-index: 2;
+}
+
+@media (max-width: 800px) {
+  .hero {
+    padding: 2.25rem 0 3.5rem;
+  }
+}
+
+.askIcon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background-color: var(--hh-agent);
+  -webkit-mask: var(--ai-star) center / contain no-repeat;
+  mask: var(--ai-star) center / contain no-repeat;
+}
+
+/* Ask AI */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.4rem 0 0.9rem;
+  min-height: 52px;
+  background: var(--hh-card-bg);
+  border: 1px solid #d4d4d4;
+  border-radius: 10px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.field:hover {
+  border-color: #171717;
+}
+
+:global([data-theme="dark"]) .field {
+  border-color: #3f3f46;
+}
+
+:global([data-theme="dark"]) .field:hover {
+  border-color: #71717a;
+}
+
+.field:focus-within {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--hh-heading);
+}
+
+.field input::placeholder {
+  color: var(--hh-muted);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 1px solid var(--hh-heading);
+  border-radius: 8px;
+  background: var(--hh-heading);
+  color: var(--hh-page);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.button:hover {
+  opacity: 0.88;
+  color: var(--hh-page);
+  text-decoration: none;
+}
+
+.button:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--hh-heading);
+  border-color: var(--hh-card-line);
+  font-weight: 500;
+}
+
+.ghost:hover {
+  color: var(--hh-heading);
+  border-color: var(--hh-heading);
+  opacity: 1;
+}
+
+/* Dark mode: card buttons are outlines instead of filled. */
+:global([data-theme="dark"]) .button:not(.ghost) {
+  background: transparent;
+  border-color: var(--hh-heading);
+  color: var(--hh-heading);
+}
+
+:global([data-theme="dark"]) .button:not(.ghost):hover {
+  background: var(--hh-soft);
+  border-color: var(--hh-heading);
+  color: var(--hh-heading);
+  opacity: 1;
+}
+
+/* Quick links: buttons sized to their text that stretch to fill each row, so
+   the row lines up with both edges of the search bar. */
+.chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+}
+
+/* On small screens a single line is too tight: let the buttons wrap. */
+@media (max-width: 800px) {
+  .chips {
+    flex-wrap: wrap;
+  }
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--hh-card-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--hh-card-bg) 55%, transparent);
+  backdrop-filter: blur(4px);
+  color: var(--hh-heading);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chip:hover {
+  color: var(--hh-heading);
+  text-decoration: none;
+  border-color: var(--hh-heading);
+}
+
+/* Search bar under the subtitle. */
+.searchWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 920px;
+  margin: 3.5rem auto 0;
+}
+
+.searchRow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.searchRow .heroField {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Clear (X) button at the end of the text, before the Search button. */
+.clearButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--hh-muted);
+  cursor: pointer;
+}
+
+.clearButton:hover {
+  color: var(--hh-heading);
+  background: var(--hh-soft);
+}
+
+.clearButton:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+/* Search button inside the bar, shown once something is typed. In dark mode its
+   outline is a lighter grey, so it reads on the dark bar. */
+:global([data-theme="dark"]) .heroField .ghost {
+  border-color: #71717a;
+}
+
+:global([data-theme="dark"]) .heroField .ghost:hover {
+  border-color: var(--hh-heading);
+}
+
+/* Ask AI: outlined button the height of the search bar. */
+.searchRow .askButton {
+  min-height: 54px;
+  padding: 0 1.4rem;
+  border-radius: 14px;
+  font-size: 1.05rem;
+}
+
+/* Light mode: purple gradient fill with the gradient outline, as on the navbar
+   Ask AI button. Dark mode keeps the white outline, as the navbar button does. */
+:global([data-theme="light"]) .searchRow .askButton {
+  color: #ffffff;
+  background-image:
+    linear-gradient(135deg, #6967ff, #280892), var(--kapa-border-gradient);
+  background-size:
+    100% 100%,
+    600% 600%;
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  border: 3px solid transparent;
+}
+
+:global([data-theme="light"]) .searchRow .askButton:hover,
+:global([data-theme="light"]) .searchRow .askButton:focus-visible {
+  color: #ffffff;
+  opacity: 1;
+  border-color: #6967ff;
+}
+
+/* Hover: the button lifts, as the Get started button does. */
+.searchRow .askButton {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.searchRow .askButton:hover,
+.searchRow .askButton:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchRow .askButton {
+    transition: none;
+  }
+
+  .searchRow .askButton:hover,
+  .searchRow .askButton:focus-visible {
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .searchRow {
+    flex-direction: column;
+  }
+}
+
+.heroField {
+  min-height: 54px;
+  gap: 0.75rem;
+  padding: 0 0.75rem 0 1.25rem;
+  border-radius: 14px;
+  box-shadow: 0 6px 24px -10px rgba(23, 23, 60, 0.25);
+}
+
+.heroField input {
+  min-height: 46px;
+  font-size: 1.15rem;
+}
+
+.heroField .button {
+  min-height: 40px;
+  padding: 0 0.9rem;
+  font-size: 1rem;
+}
+
+.fieldIcon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.fieldIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--hh-muted);
+}
+
+.chipsCenter {
+  justify-content: center;
+}
+
+/* Ask AI button: the star icon follows the button text color. */
+.button .askIcon {
+  width: 20px;
+  height: 20px;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+}
+
+/* Buttons under the search bar. */
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 1.75rem;
+  margin-top: 5rem;
+}
+
+.heroActions .button {
+  gap: 0;
+  min-height: 64px;
+  padding: 0 2.25rem;
+  font-size: 1.2rem;
+}
+
+.buttonIcon {
+  flex: none;
+  margin-right: 10px;
+}
+
+/* On small screens the buttons stack and share the same width, centered. */
+@media (max-width: 700px) {
+  .heroActions {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .heroActions .button {
+    width: 80%;
+  }
+}
+
+/* Dark mode: Get started is a solid white button, so it stands out. */
+:global([data-theme="dark"]) .heroActions .button:not(.ghost) {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0a0a0a;
+}
+
+:global([data-theme="dark"]) .heroActions .button:not(.ghost):hover {
+  background: #e4e4e7;
+  border-color: #e4e4e7;
+  color: #0a0a0a;
+}
+
+/* Hover: the button lifts slightly. */
+.heroActions .button {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.heroActions .button:hover,
+.heroActions .button:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroActions .button {
+    transition: none;
+  }
+
+  .heroActions .button:hover,
+  .heroActions .button:focus-visible {
+    transform: none;
+  }
+}
+
+/* Arrow after the button text. It slides right on hover. */
+.buttonArrow {
+  flex: none;
+  margin-left: 10px;
+  transition: transform 0.3s;
+}
+
+.heroActions .button:hover .buttonArrow,
+.heroActions .button:focus-visible .buttonArrow {
+  transform: translateX(2px);
+}
+
+/* Start building: white text and a thick white outline, no fill. */
+.heroActions .ghost,
+.heroActions .ghost:hover {
+  border: 2px solid #ffffff;
+  color: #ffffff;
+}
+
+.heroActions .ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* "AI agent quick start" pill under the buttons. Clicking the code chip copies
+   the setup prompt. */
+.agentPill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2.5rem auto 0;
+  padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+  border: 1px solid var(--hh-card-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--hh-card-bg) 70%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: 0.95rem;
+}
+
+.agentLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--hh-muted);
+}
+
+/* Robot head before the label, in the accent color. */
+.agentIcon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--hh-glow);
+}
+
+:global([data-theme="dark"]) .agentIcon {
+  color: #fff;
+}
+
+.agentSep {
+  color: var(--hh-muted);
+}
+
+.agentCta {
+  font-weight: 500;
+  color: var(--hh-heading);
+}
+
+.agentCode {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 340px;
+  min-width: 0;
+  padding: 0.35rem 0.5rem 0.35rem 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--hh-soft);
+  color: var(--hh-heading);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.agentCode:hover {
+  background: color-mix(in srgb, var(--hh-soft) 80%, var(--hh-heading));
+}
+
+.agentCode:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+.agentCodeText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agentCopy {
+  flex: none;
+  padding: 0.15rem 0.6rem;
+  border-radius: 6px;
+  background: var(--hh-card-bg);
+  font-family: inherit;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .agentPill {
+    padding: 0.75rem;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Dialog showing prompt.md. It is in the top layer but still inherits the
+   hero's color variables from its place in the page. */
+.dialog {
+  white-space: normal;
+  width: min(760px, calc(100vw - 2rem));
+  max-height: calc(100vh - 4rem);
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--hh-card-bg);
+  color: var(--hh-fg);
+  border: 1px solid var(--hh-card-line);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.45);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dialog::backdrop {
+  background: rgba(10, 10, 10, 0.55);
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dialogHead h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--hh-heading);
+}
+
+.dialogClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--hh-muted);
+  cursor: pointer;
+}
+
+.dialogClose:hover {
+  background: var(--hh-soft);
+  color: var(--hh-heading);
+}
+
+.dialogClose:focus-visible,
+.dialogBody:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+.dialogText {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--hh-muted);
+}
+
+.dialogText a {
+  color: var(--hh-heading);
+  text-decoration: underline;
+}
+
+.dialogBody {
+  margin: 0;
+  min-height: 0;
+  padding: 0.9rem 1rem;
+  overflow: auto;
+  background: var(--hh-soft);
+  border: 1px solid var(--hh-card-line);
+  border-radius: 8px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--hh-heading);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dialogBody code {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+
+/* "View prompt.md": a text button at the end of the agent pill. */
+.agentLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hh-heading);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.agentLink:focus-visible {
+  outline: 2px solid var(--hh-agent);
+  outline-offset: 2px;
+}
+
+/* Legal note in the prompt.md dialog. */
+.legal {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--hh-muted);
+}
+
+.legal a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.legal a:hover {
+  color: var(--hh-heading);
+}
+
+/* Legal note under the agent pill: centered and narrow. */
+.agentPill + .legal {
+  max-width: none;
+  margin: 1rem auto 0;
+  text-align: center;
+}
+
+/* Strip between the hero and "Browse documentation" holding the agent pill. */
+.agentSection {
+  padding: 2.5rem 0 3.5rem;
+  background: var(--hh-page);
+  color: var(--hh-fg);
+}
+
+.agentSection .agentPill {
+  margin-top: 0;
+}
+
+/* Assistant logos at the start of the prompt chip. */
+.agentIcons {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.agentIcons svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* On wider screens keep the agent pill and its note on one line each. */
+@media (min-width: 701px) {
+  .agentPill {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .agentPill + .legal {
+    white-space: nowrap;
+  }
+}
+
+/* The strip must not clip the full-prompt tooltip. */
+.agentSection {
+  overflow: visible;
+}
+
+/* Full prompt, shown on hover or focus because the chip text is cut off. */
+.agentTip {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 10;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 2rem));
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--hh-card-line);
+  border-radius: 8px;
+  background: var(--hh-card-bg);
+  box-shadow: var(--hh-card-shadow);
+  color: var(--hh-fg);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease;
+}
+
+.agentCode:hover .agentTip,
+.agentCode:focus-visible .agentTip {
+  opacity: 1;
+  visibility: visible;
+}

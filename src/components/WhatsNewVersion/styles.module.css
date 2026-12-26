@@ -1,0 +1,239 @@
+.section {
+  --wn-surface: #ffffff;
+  --wn-panel: #cfcdff;
+  /* Card background: a purple gradient. --wn-panel is its color under the
+     screenshot, where the picture fades out. */
+  --wn-card: linear-gradient(135deg, #f1f0ff 0%, #dedcff 55%, #c6c4ff 100%);
+  --wn-eyebrow: #4b49d1;
+  --wn-line: #aeacf2;
+  --wn-soft: #ececf0;
+  --wn-ink: #171717;
+  --wn-task: #d6e6fb;
+  --wn-accent: #6b69f0;
+  --wn-warm: #f58a4b;
+  --wn-green: #3fae6a;
+  --wn-grid: rgba(23, 23, 23, 0.06);
+  --wn-loop: 25s;
+  padding: 0 0 5rem;
+}
+
+/* Header card: text and buttons on the left, a large screenshot on the right
+   that runs off the right and bottom edges. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--wn-line);
+  border-radius: 16px;
+  background: var(--wn-card);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.heroShot {
+  min-height: 320px;
+  padding: 2.5rem 0 0 1rem;
+}
+
+.heroShot .shotFrame {
+  border-top-left-radius: 12px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: var(--wn-eyebrow);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.intro {
+  max-width: 34rem;
+  margin: 0 0 1.75rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+/* The doubled selector beats the global h2 border (also in dark mode). */
+.title.title {
+  margin: 0 0 1rem;
+  padding: 0;
+  border-bottom: 0;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+@media (max-width: 966px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heroShot {
+    min-height: 0;
+    height: 240px;
+    padding: 0 0 0 1.5rem;
+  }
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 2px;
+}
+
+.shotFrame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 8px;
+  background: var(--wn-surface);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Fade the bottom into the panel. */
+.shotFrame::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(to bottom, transparent, var(--wn-panel));
+  pointer-events: none;
+}
+
+/* Five screenshots, stacked in the frame and pinned to its top left. They
+   crossfade one after another, each shown for a fifth of --wn-loop. */
+.slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: max(100cqw, 100cqh * 1800 / 976);
+  height: auto;
+  opacity: 0;
+  animation: wnSlide var(--wn-loop) ease-in-out infinite;
+}
+
+.slide:nth-child(2) {
+  animation-delay: calc(var(--wn-loop) / 5);
+}
+
+.slide:nth-child(3) {
+  animation-delay: calc(var(--wn-loop) * 2 / 5);
+}
+
+.slide:nth-child(4) {
+  animation-delay: calc(var(--wn-loop) * 3 / 5);
+}
+
+.slide:nth-child(5) {
+  animation-delay: calc(var(--wn-loop) * 4 / 5);
+}
+
+/* In for the first fifth (with a short fade at each end), then out. */
+@keyframes wnSlide {
+  0% {
+    opacity: 0;
+  }
+  3%,
+  17% {
+    opacity: 1;
+  }
+  23%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: a still picture, the first screenshot. */
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation: none;
+  }
+
+  .slide:first-child {
+    opacity: 1;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .links .button {
+    justify-content: center;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-900);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ifm-font-color-base);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.buttonPrimary,
+.buttonPrimary:hover {
+  background: var(--ifm-color-emphasis-900);
+  color: var(--ifm-background-color);
+}
+
+.buttonPrimary:hover {
+  opacity: 0.88;
+}
+
+:global([data-theme="dark"]) .section {
+  --wn-surface: #151517;
+  --wn-panel: #2b2972;
+  --wn-card: linear-gradient(135deg, #15142f 0%, #1f1d52 55%, #2e2b7a 100%);
+  --wn-eyebrow: #b3b2ff;
+  --wn-line: #4a48a8;
+  --wn-soft: #26262b;
+  --wn-ink: #fafafa;
+  --wn-task: #23344f;
+  --wn-accent: #8785ff;
+  --wn-grid: rgba(255, 255, 255, 0.05);
+}
+
+/* Dark mode: softer borders on the cards and dividers. */
+:global([data-theme="dark"]) .section {
+  --ifm-color-emphasis-300: #2c2c31;
+  --ifm-color-emphasis-600: #52525b;
+}

@@ -1,0 +1,134 @@
+/* A slim strip in the colors of the "What's new" card: tag, name, one line of
+   text, and a small button, on one row. */
+.section {
+  --ev-line: #cfcdf7;
+  --ev-card: linear-gradient(90deg, #f6f5ff 0%, #ecebff 100%);
+  --ev-tag: #4b49d1;
+  --ev-tag-bg: #e2e0ff;
+  padding: 0 0 5rem;
+}
+
+:global([data-theme="dark"]) .section {
+  --ev-line: #34327a;
+  --ev-card: linear-gradient(90deg, #131228 0%, #1a1942 100%);
+  --ev-tag: #b3b2ff;
+  --ev-tag-bg: #25235c;
+}
+
+.card {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--ev-line);
+  border-radius: 16px;
+  background: var(--ev-card);
+}
+
+/* Text on the left, the button centered vertically on the right. */
+.body {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  min-width: 0;
+  padding: 2rem 2rem 2rem 2.25rem;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 24rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  min-width: 0;
+}
+
+/* Event photos, flush with the end of the card and as tall as it is. */
+.photos {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.photos img {
+  display: block;
+  width: 120px;
+  /* No height of their own, so the text sets the card height. */
+  height: 0;
+  min-height: 100%;
+  object-fit: cover;
+}
+
+/* Less room: two photos, then none. */
+@media (max-width: 1200px) {
+  .photos img:first-child {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .photos {
+    display: none;
+  }
+}
+
+.tag {
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  background: var(--ev-tag-bg);
+  color: var(--ev-tag);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* The doubled selector beats the global h2 border (also in dark mode). */
+.title.title {
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.date {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.intro {
+  flex: 1 1 18rem;
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.button,
+.button:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-900);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ifm-font-color-base);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 2px;
+}

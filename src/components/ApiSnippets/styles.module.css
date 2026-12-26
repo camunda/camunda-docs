@@ -1,0 +1,223 @@
+.section {
+  --as-panel: #f4f4f7;
+  --as-line: #c4c4cc;
+  --as-tile: #6b69f0;
+  --as-tile-fg: #ffffff;
+  --as-on: #f3f2ff;
+  --as-on-line: #aeacf2;
+  padding: 0 0 5rem;
+}
+
+:global([data-theme="dark"]) .section {
+  --as-panel: #0f0f11;
+  --as-line: #3a3a40;
+  --as-tile: #8785ff;
+  --as-tile-fg: #0a0a0a;
+  --as-on: #17163a;
+  --as-on-line: #4a48a8;
+}
+
+/* Text on the left, code card on the right. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+
+/* The doubled selector beats the global h2 border (also in dark mode). */
+.title.title {
+  margin: 0 0 1rem;
+  padding: 0;
+  border-bottom: 0;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.intro {
+  max-width: 30rem;
+  margin: 0 0 1rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+/* Filled button, as in the "What's new" card. */
+.more,
+.more:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: 1.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-900);
+  border-radius: 6px;
+  background: var(--ifm-color-emphasis-900);
+  color: var(--ifm-background-color);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.more:hover {
+  opacity: 0.88;
+}
+
+.features {
+  display: grid;
+  gap: 0.5rem;
+  margin: 2rem 0 0 -0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each row is a box, so the one shown in the code card can be marked. */
+.feature {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.featureOn {
+  border-color: var(--as-on-line);
+  background: var(--as-on);
+}
+
+.tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--as-tile);
+  color: var(--as-tile-fg);
+}
+
+.featureTitle {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.featureTitle a {
+  color: var(--ifm-font-color-base);
+}
+
+.featureText {
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  line-height: 1.5;
+}
+
+/* Code card, in the style of the "What's new" card. */
+.code {
+  /* Room for the longest snippet, so the card keeps its height as it changes. */
+  min-height: 27rem;
+  padding: 1.25rem;
+  animation: asIn 0.35s ease;
+  border: 1px solid var(--as-line);
+  border-radius: 16px;
+  background: var(--as-panel);
+}
+
+.codeLabel {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+
+.source {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+}
+
+.more:focus-visible,
+.featureTitle a:focus-visible,
+.source a:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 2px;
+}
+
+@media (max-width: 996px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@keyframes asIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code {
+    animation: none;
+  }
+
+  .feature {
+    transition: none;
+  }
+}
+
+/* Official clients, below the code block. */
+.clients {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.client {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--as-line);
+  border-radius: 8px;
+  background: var(--as-panel);
+  color: inherit;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  transition: border-color 0.15s ease;
+}
+
+.client:hover {
+  border-color: var(--ifm-color-emphasis-900);
+  color: inherit;
+  text-decoration: none;
+}
+
+.client svg {
+  flex: none;
+  /* Single-color glyphs in the text color: dark in light mode, white in dark mode. */
+  color: var(--ifm-color-emphasis-900);
+}
+
+:global([data-theme="dark"]) .client svg {
+  color: #fff;
+}
+
+.client:focus-visible {
+  outline: 2px solid var(--ifm-color-emphasis-900);
+  outline-offset: 2px;
+}
+
+/* The global dark mode `li a` rule underlines links in lists; not on cards. */
+:global([data-theme="dark"]) .client,
+:global([data-theme="dark"]) .client:hover {
+  text-decoration: none;
+}
