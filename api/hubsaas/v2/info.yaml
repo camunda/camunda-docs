@@ -13,7 +13,8 @@ paths:
       summary: Get API info
       description: >
         Returns metadata about the V2 API, including the API version and the
-        organization authorized by the caller's credentials.
+        organization authorized by the caller's credentials. Accepts service
+        client and user tokens; no workspace role is needed.
       x-added-in-version: "8.10"
       tags:
         - Info
@@ -47,5 +48,7 @@ components:
           type: string
         authorizedOrganization:
           description: >
-            The organization ID that the caller's credentials are authorized for.
+            The organization ID that the caller's credentials are authorized for. Always `null` for a
+            user token, which can belong to several organizations.
           type: string
+          nullable: true

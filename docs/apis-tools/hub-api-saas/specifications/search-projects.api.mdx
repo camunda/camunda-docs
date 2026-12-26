@@ -1,11 +1,11 @@
 ---
 id: search-projects
 title: "Search projects"
-description: "Returns projects matching the given search criteria across all workspaces in the caller's organization."
+description: "Returns projects matching the given search criteria across all workspaces in the caller's organization. With a user token, the search spans all organizations of the user, which `filter.organizationId` narrows, and only projects in workspaces where the user has a role are returned, unless the user has elevated access in the organization."
 sidebar_label: "Search projects"
 hide_title: true
 hide_table_of_contents: true
-api: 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
+api: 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
 sidebar_class_name: "post api-method"
 info_path: docs/apis-tools/hub-api-saas/specifications/hub-api
 custom_edit_url: null
@@ -33,7 +33,7 @@ import Translate from "@docusaurus/Translate";
   context={"endpoint"}
 ></MethodEndpoint>
 
-Returns projects matching the given search criteria across all workspaces in the caller's organization.
+Returns projects matching the given search criteria across all workspaces in the caller's organization. With a user token, the search spans all organizations of the user, which `filter.organizationId` narrows, and only projects in workspaces where the user has a role are returned, unless the user has elevated access in the organization.
 
 <Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
   <Translate id="theme.openapi.request.title">Request</Translate>
@@ -190,6 +190,58 @@ Returns projects matching the given search criteria across all workspaces in the
                     workspaceKey: {
                       description: "Filter by workspace key.",
                       "x-semantic-type": "WorkspaceKey",
+                      allOf: [
+                        {
+                          description:
+                            "String property with basic advanced search capabilities.",
+                          oneOf: [
+                            {
+                              title: "Exact match",
+                              description: "Matches the value exactly.",
+                              type: "string",
+                            },
+                            {
+                              title: "Advanced filter",
+                              description: "Basic advanced string filter.",
+                              type: "object",
+                              properties: {
+                                $eq: {
+                                  description:
+                                    "Checks for equality with the provided value.",
+                                  type: "string",
+                                },
+                                $neq: {
+                                  description:
+                                    "Checks for inequality with the provided value.",
+                                  type: "string",
+                                },
+                                $exists: {
+                                  description:
+                                    "Checks if the current property exists.",
+                                  type: "boolean",
+                                },
+                                $in: {
+                                  description:
+                                    "Checks if the property matches any of the provided values.",
+                                  type: "array",
+                                  items: { type: "string" },
+                                },
+                                $notIn: {
+                                  description:
+                                    "Checks if the property matches none of the provided values.",
+                                  type: "array",
+                                  items: { type: "string" },
+                                },
+                              },
+                            },
+                          ],
+                          title: "BasicStringFilterProperty",
+                        },
+                      ],
+                    },
+                    organizationId: {
+                      description:
+                        "Filter by organization ID. Narrows the organizations a user token searches. A service client always searches its own organization.\n",
                       allOf: [
                         {
                           description:
@@ -611,6 +663,7 @@ Returns projects matching the given search criteria across all workspaces in the
                     projectKey: "28b47b0a-364c-4dbe-9836-41ab371c15b2",
                     name: "Payment Flow",
                     workspaceKey: "0108f0ef-5c76-4a75-a602-45a9f04554fd",
+                    organizationId: "org-mno-789",
                     created: "2025-02-01T08:00:00.000Z",
                     createdBy: {
                       name: "Jane Doe",
@@ -626,6 +679,7 @@ Returns projects matching the given search criteria across all workspaces in the
                     "projectKey",
                     "name",
                     "workspaceKey",
+                    "organizationId",
                     "created",
                     "createdBy",
                     "updated",
@@ -662,6 +716,11 @@ Returns projects matching the given search criteria across all workspaces in the
                           title: "WorkspaceKey",
                         },
                       ],
+                    },
+                    organizationId: {
+                      description:
+                        "The ID of the organization this project belongs to.",
+                      type: "string",
                     },
                     created: {
                       description:
