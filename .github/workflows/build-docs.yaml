@@ -80,8 +80,8 @@ jobs:
         env:
           # Renovate updates the version and the linux_amd64 tarball digest together.
           # renovate: datasource=github-release-attachments depName=cli/cli
-          GH_CLI_VERSION: v2.103.3
-          GH_CLI_SHA256: 4c806978ffce1cec70853302a56d70ac6da4f19bae7adca4e1a8ab00633dd91d
+          GH_CLI_VERSION: v2.108.0
+          GH_CLI_SHA256: 09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
         run: |
           cd "$RUNNER_TEMP"
           gh_dir="gh_${GH_CLI_VERSION#v}_linux_amd64"
