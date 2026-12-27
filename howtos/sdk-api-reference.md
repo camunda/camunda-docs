@@ -21,22 +21,48 @@ If you've made changes to an SDK's `main` branch but do not require urgent docum
 
 If you require urgent updates, trigger the workflow manually from the Actions tab with no `docs_version` input (or leave it empty).
 
+### Automatic synchronization (released versions, Python only)
+
+The scheduled run of the [Python workflow](../.github/workflows/sync-python-sdk-docs.yaml) also updates the released versions that have a matching stable branch in the SDK repo:
+
+| Docs version | SDK branch  | Docs directory                 |
+| ------------ | ----------- | ------------------------------ |
+| Next         | `main`      | `docs/`                        |
+| 8.10         | `stable/10` | `versioned_docs/version-8.10/` |
+| 8.9          | `stable/9`  | `versioned_docs/version-8.9/`  |
+
+Each version runs as a separate job and opens its own PR, only if its docs changed. There is no Python SDK branch for 8.8.
+
+The other SDK workflows update released versions only when you run them manually.
+
+### Update the synced versions for a new release
+
+When you release a new docs version (for example, 8.11), add it to the Python workflow's schedule:
+
+1. Confirm the SDK repo has the matching stable branch (for example, `stable/11`).
+2. Confirm `versioned_docs/version-8.11/` exists.
+3. Add the version to the `matrix.version` list in [sync-python-sdk-docs.yaml](../.github/workflows/sync-python-sdk-docs.yaml).
+4. Update the table of synced versions in this guide.
+5. Run the workflow manually with `docs_version` set to the new version and `dry_run` enabled to confirm the branch builds.
+
+When you archive a docs version, remove it from the list and the table.
+
 ### Updating a released version (backport)
 
-To update the API reference for a released docs version (e.g. 8.8):
+To update the API reference for a released docs version (e.g. 8.10):
 
 1. Go to the Actions tab and select the SDK sync workflow.
 2. Click **Run workflow**.
-3. Enter the version number in the `docs_version` field (e.g. `8.8`).
+3. Enter the version number in the `docs_version` field (e.g. `8.10`).
 4. The workflow will:
-   - Check out the SDK's `stable/8.8` branch.
+   - Check out the SDK's `stable/10` branch.
    - Generate the docs.
-   - Copy them into `versioned_docs/version-8.8/apis-tools/...` (not `docs/`).
+   - Copy them into `versioned_docs/version-8.10/apis-tools/...` (not `docs/`).
    - Open a PR against `main`.
 
-The PR branch is version-scoped (e.g. `update-ts-sdk-docs/8.8`), so a backport sync and a next-version sync can coexist without conflicts.
+The PR branch is version-scoped (e.g. `update-ts-sdk-docs-8.10`), so a backport sync and a next-version sync can coexist without conflicts.
 
-> **Note:** The `sdk_ref` input is available for advanced use (e.g. testing from a feature branch) but is ignored when `docs_version` is set, since the SDK branch is derived from the version (`stable/<version>`).
+> **Note:** The `sdk_ref` input is available for advanced use (e.g. testing from a feature branch) but is ignored when `docs_version` is set, since the SDK branch is derived from the version (`stable/<minor>`).
 
 ## Where the docs live
 

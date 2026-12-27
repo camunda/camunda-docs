@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       docs_version:
-        description: "Docs version to update (e.g. '8.8'). Leave empty for next (docs/)."
+        description: "Docs version to update (e.g. '8.10'). Leave empty for next (docs/)."
         required: false
         default: ""
       sdk_ref:
-        description: "Git ref of the Python SDK repo. Ignored when docs_version is set (uses stable/<version>)."
+        description: "Git ref of the Python SDK repo. Ignored when docs_version is set (uses stable/<minor>, e.g. stable/10 for 8.10)."
         required: false
         default: "main"
       dry_run:
@@ -22,8 +22,18 @@ on:
 jobs:
   sync-python-sdk-docs:
     runs-on: ubuntu-latest
+    strategy:
+      # A failure in one version must not block the others.
+      fail-fast: false
+      matrix:
+        # Versions synced on a schedule. Update this list when a docs version is released or archived.
+        # "next" syncs docs/ from the SDK's main branch; "X.Y" syncs versioned_docs/version-X.Y from
+        # stable/Y, which must exist in the SDK repo (there is no stable/8, so 8.8 is not listed).
+        # Manual runs sync only the requested version (docs_version, or next if it's empty).
+        version: ${{ github.event_name == 'schedule' && fromJSON('["next", "8.10", "8.9"]') || fromJSON(format('[{0}]', toJSON(github.event.inputs.docs_version || 'next'))) }}
     env:
-      DOCS_VERSION: ${{ github.event.inputs.docs_version || '' }}
+      # Empty for next.
+      DOCS_VERSION: ${{ matrix.version != 'next' && matrix.version || '' }}
     permissions:
       contents: read
       id-token: write # OIDC for the Vault JWT login
@@ -31,7 +41,7 @@ jobs:
       - name: Resolve refs and paths
         id: resolve
         run: |
-          VERSION="${{ github.event.inputs.docs_version }}"
+          VERSION="$DOCS_VERSION"
           if [ -n "$VERSION" ]; then
             if ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+$'; then
               echo "::error::docs_version must be in X.Y format (e.g. '8.9'), got: '$VERSION'"
@@ -79,7 +89,7 @@ jobs:
 
       - name: Copy SDK examples for code samples
         run: |
-          VERSION="${{ github.event.inputs.docs_version }}"
+          VERSION="$DOCS_VERSION"
           if [ -n "$VERSION" ]; then
             EXAMPLES_TARGET="docs/.sdk-repos/version-${VERSION}/orchestration-cluster-api-python/examples"
           else
@@ -125,7 +135,7 @@ jobs:
           npm ci
           DOCS_ROOT="${{ steps.resolve.outputs.docs_root }}"
           npx prettier --write "$DOCS_ROOT/apis-tools/python-sdk.md" "$DOCS_ROOT/apis-tools/python-sdk/"
-          VERSION="${{ github.event.inputs.docs_version }}"
+          VERSION="$DOCS_VERSION"
           npx prettier --write --ignore-unknown ".sdk-repos/${VERSION:+version-$VERSION/}orchestration-cluster-api-python/examples"
 
       - name: Verify SDK examples don't break docs generation
