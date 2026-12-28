@@ -210,7 +210,7 @@ Add a comment to an issue. Select **Issues** as the **Operation group**. GitHub 
 
 #### Output
 
-The connector returns the GitHub API response. The default **Result expression** is `={createdComment: response.body}`. To update the comment later, use `createdComment.id` as the **Comment ID** of the [Update an issue comment](#update-an-issue-comment) operation.
+The connector returns the GitHub API response. The default **Result expression** is `={createdComment: response.body}`. To update the comment later, use `createdComment.id` as the **Comment ID** of the [update an issue comment](#update-an-issue-comment) operation.
 
 ### Get an issue
 
@@ -287,7 +287,7 @@ The connector returns the GitHub API response. The default **Result expression**
 
 ### Update an issue comment
 
-Update the body of an existing issue comment. Select **Issues** as the **Operation group**. GitHub API: [Update an issue comment](https://docs.github.com/en/rest/issues/comments?apiVersion=2022-11-28#update-an-issue-comment).
+Update the body of an existing issue comment. Select **Issues** as the **Operation group**. For details about the GitHub API, see [update an issue comment](https://docs.github.com/en/rest/issues/comments?apiVersion=2022-11-28#update-an-issue-comment).
 
 #### Input parameters
 
