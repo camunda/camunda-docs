@@ -33,9 +33,7 @@ To use the PagerDuty connector, you need:
 | Service region         | The region that hosts your PagerDuty account, US or EU. Accounts in the EU service region sign in on a `.eu.pagerduty.com` address.                                                                       |
 | PagerDuty user         | The email address of a user on the account, for the operations with a **From** field. PagerDuty records the change as made by this user.                                                                  |
 
-:::note
-Use secrets to avoid exposing your PagerDuty API key as plain text. Refer to our documentation on [managing secrets](/components/saas/clusters/manage-secrets.md) to learn more.
-:::
+A read-only general access key works for **Get incident**, **List incidents**, and **List on-calls**. The other operations require write access. A user token is limited to the permissions of the user who created it.
 
 <OutboundConnectorBasics />
 
@@ -74,7 +72,7 @@ Some operations aren't safe to repeat. If PagerDuty returns a server error (HTTP
 | Create incident without an **Incident key**                  | No                                                                                               |
 | Add incident note, Post status update, Request responders    | No                                                                                               |
 
-If the connector doesn't retry, the job fails with an incident in Camunda. Check in PagerDuty if the request was applied before you retry the job.
+If the connector doesn't retry and you haven't handled the error, Camunda raises an incident. Check whether PagerDuty applied the request before you retry the job. For **Create incident**, use **List incidents** with the same **Incident key** to find the original incident: a duplicate-key rejection doesn't return a successful create result.
 
 ## Operations
 
@@ -149,7 +147,7 @@ Adds a note to an incident's timeline.
 
 ### Post status update
 
-Sends a status update to the stakeholders of an incident.
+Sends a status update to the incident's subscribers. Your PagerDuty plan must include [stakeholder communications](https://docs.pagerduty.com/incident-management/communicate/communicate-with-stakeholders).
 
 | Property      | Type   | Required | Description                                                                                  | Example                  |
 | :------------ | :----- | :------- | :------------------------------------------------------------------------------------------- | :----------------------- |
@@ -163,6 +161,8 @@ Sends a status update to the stakeholders of an incident.
 
 Asks more users or escalation policies to join an incident. Set **Users**, **Escalation policies**, or both.
 
+If PagerDuty returns `402` (Payment Required), the account doesn't have the `coordinated_responding` ability. Use an account with access to [responder requests](https://support.pagerduty.com/main/docs/add-responders).
+
 | Property            | Type   | Required    | Description                                                                               | Example                  |
 | :------------------ | :----- | :---------- | :---------------------------------------------------------------------------------------- | :----------------------- |
 | Incident ID         | String | Yes         | The ID or number of the incident.                                                         | `Q2LMA8KXL3DEQ5`         |
@@ -173,7 +173,7 @@ Asks more users or escalation policies to join an incident. Set **Users**, **Esc
 
 ### List on-calls
 
-Finds who is on call for a schedule, an escalation policy, or a user. To find who is on call now, leave **Since** and **Until** empty.
+Finds who is on call for a schedule, an escalation policy, or a user. To find who is on call now, leave **Since** and **Until** empty. PagerDuty returns shifts up to 90 days in the future.
 
 | Property              | Type    | Required | Description                                                                                                                                                              | Example                |
 | :-------------------- | :------ | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------- |
@@ -203,11 +203,11 @@ The following result expressions show common mappings:
 
 ## Example: open and resolve an incident
 
-The following process opens an incident for a failed order and resolves it after the order is fixed:
+Configure authentication on each task and set **From** to the email address of a PagerDuty user on the account. In this example, `orderId` is a string process variable.
 
-1. A **Create incident** task with **Title** `="Order " + orderId + " failed"`, **Incident key** `="order-" + orderId`, and the result expression `={incidentId: incident.id}`.
-2. An **Add incident note** task with **Incident ID** `=incidentId` and **Note** `Rollback started`.
-3. An **Update incident** task with **Incident ID** `=incidentId` and **Status** set to **Resolved**.
+1. When order processing fails, use **Create incident**. Set **Service ID** to your PagerDuty service ID, **Title** to `="Order " + orderId + " failed"`, and **Incident key** to `="order-" + orderId`. Set **Result expression** to `={incidentId: incident.id}` so later tasks can reference the incident.
+2. When rollback starts, use **Add incident note** with **Incident ID** `=incidentId` and **Note** `Rollback started`.
+3. After recovery, use **Update incident** with **Incident ID** `=incidentId` and **Status** set to **Resolved**.
 
 <ErrorHandling />
 
