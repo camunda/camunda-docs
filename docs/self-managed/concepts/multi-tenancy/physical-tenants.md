@@ -63,7 +63,7 @@ Logical Tenants remain available within each Physical Tenant as a lightweight su
 See [Logical Tenants](logical-tenants.md) for details on the lightweight tenant-ID based model.
 
 :::warning
-There is no migration path from Logical Tenants to Physical Tenants, and none is planned. Logical Tenants created in a Physical Tenant remain associated with that tenant and cannot be migrated to another Physical Tenant.
+There is no migration path from Logical Tenants to Physical Tenants. Logical Tenants created in a Physical Tenant remain associated with that tenant and cannot be migrated to another Physical Tenant.
 :::
 
 ## Physical Tenants in Camunda Hub

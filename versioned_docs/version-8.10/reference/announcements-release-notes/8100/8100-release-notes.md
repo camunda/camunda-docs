@@ -1316,13 +1316,13 @@ Camunda 8.10 adds an opt-in analytics exporter for Self-Managed clusters. It is 
 
 <!-- TODO: Add a link-arrow to the analytics exporter docs page (/self-managed/components/orchestration-cluster/zeebe/exporters/analytics-exporter.md) once https://github.com/camunda/camunda-docs/pull/9697 is merged. -->
 
-### Physical Tenants: separate secondary storage in one Orchestration Cluster {#physical-tenants-strong-tenant-isolation-in-one-orchestration-cluster}
+### Run tenants on separate partitions in one Orchestration Cluster {#physical-tenants-strong-tenant-isolation-in-one-orchestration-cluster}
 
 <!-- https://github.com/camunda/product-hub/issues/3430, https://github.com/camunda/product-hub/issues/3639, https://github.com/camunda/product-hub/issues/3600 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
 
-Self-Managed Orchestration Clusters can now host multiple Physical Tenants. Each tenant has its own Raft partitions, secondary-storage location, document store location, exporters, and identity provider assignments. Tenants share brokers and gateways. Separate partition groups do not provide dedicated broker volumes or compute resources.
+Self-Managed Orchestration Clusters can now host multiple Physical Tenants. Each tenant processes work on its own Raft partitions and writes to its own secondary-storage location. The [isolation model](/self-managed/concepts/physical-tenants/index.md#isolation-model) explains how the cluster keeps partition data separate on shared broker volumes.
 
 - **Operations:** Back up and restore each tenant on its own, manage its partitions, exporters, and scaling separately, and monitor it with its own metrics and logs.
 - **APIs and clients:** Clients pick a tenant through `/physical-tenants/{physicalTenantId}/v2/...` on REST or the `Camunda-Physical-Tenant` header on gRPC. `CamundaClient` supports tenant selection, and a single Java/Spring client or Connectors runtime can serve multiple tenants.

@@ -36,7 +36,7 @@ For example:
 - Choose **Physical Tenants** for teams that need separate secondary-storage schemas or index prefixes and independent restores, but can share brokers and upgrade together. For example, several project tenants with about 6,000 process instances per month combined can use separate secondary-storage schemas or index prefixes and back up and restore each project independently, without running a cluster per project. This fits when data separation, not throughput, is the driver; Physical Tenants don't provide dedicated broker compute or primary-storage volumes.
 - Choose **separate clusters** if a workload needs dedicated broker volumes or a different upgrade schedule. If you also need dedicated compute or database capacity, provision those resources separately.
 
-There is no migration path from Logical Tenants to Physical Tenants, and none is planned.
+There is no migration path from Logical Tenants to Physical Tenants.
 
 ## Logical Tenants
 

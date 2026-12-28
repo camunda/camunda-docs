@@ -22,12 +22,12 @@ New to Physical Tenants? Start with the [Physical Tenants overview](/self-manage
 
 ## Isolation model
 
-Isolation applies differently at each layer of the stack:
+Each Physical Tenant executes processes on its own Raft partitions. Tenant-scoped APIs and authorizations control access to its process data. The partition files are separate, but the partitions don't have dedicated disks or compute resources. A busy tenant can therefore slow requests for other tenants on the same broker.
 
 | Layer             | Isolation model                                                                                                            | Shared or isolated                             |
 | :---------------- | :------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------- |
 | Primary storage   | Each tenant has its own Raft partition group. Its partitions have separate logstreams, RocksDB directories, and snapshots. | Separate directories on a shared broker volume |
-| Brokers           | Brokers are co-located and can host more than one Physical Tenant.                                                         | Shared infrastructure                          |
+| Brokers           | A broker can host partitions from multiple Physical Tenants.                                                               | Shared infrastructure                          |
 | Gateways          | Gateways route requests to the targeted tenant.                                                                            | Shared                                         |
 | Secondary storage | Use a tenant-specific schema, index prefix, or separate backend, depending on the storage type.                            | Isolated                                       |
 | Document store    | Use a tenant-specific bucket, container, or subpath. The exact convention depends on the cloud provider.                   | Isolated                                       |

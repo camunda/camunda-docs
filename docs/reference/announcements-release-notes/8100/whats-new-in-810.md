@@ -42,7 +42,7 @@ Upgrading to Camunda 8.10 delivers significant benefits and keeps your installat
 
 - **[Multi-region resilience](#multi-region-resilience)**: Failure-domain-aware partition placement replicates process state synchronously across regions, so losing a region costs no committed data (RPO 0). The RDBMS secondary storage replicates asynchronously and catches up from the engine's event stream.
 
-- **[Separate secondary storage with Physical Tenants](#strong-tenant-isolation-via-physical-tenants)**: Physical Tenants have tenant-specific secondary storage, APIs, web apps, roles, and identity provider assignments. Logical multi-tenancy becomes officially supported on SaaS.
+- **[Physical Tenant isolation](#strong-tenant-isolation-via-physical-tenants)**: Teams can run processes on separate partitions and restore their data independently without operating separate clusters. Logical multi-tenancy becomes officially supported on SaaS.
 
 </div>
 
@@ -121,7 +121,7 @@ Important changes in Camunda 8.10 are summarized as follows:
 </tr>
 <tr>
     <td>[Physical Tenants](#strong-tenant-isolation-via-physical-tenants)</td>
-    <td>Physical Tenants separate secondary storage within one Orchestration Cluster.</td>
+    <td>Run each tenant's processes on its own partitions and back up each tenant independently.</td>
 </tr>
 <tr>
     <td>[Business ID](#business-id)</td>
@@ -732,9 +732,9 @@ Camunda 8.10 also adds the following capabilities to support multi-region deploy
 
 <p class="link-arrow">[Multi-region resilience](/self-managed/concepts/multi-region/resilience-tiers.md)</p>
 
-## Separate secondary storage with Physical Tenants {#strong-tenant-isolation-via-physical-tenants}
+## Physical Tenant isolation in one Orchestration Cluster {#strong-tenant-isolation-via-physical-tenants}
 
-Camunda 8.10 introduces Physical Tenants with separate Raft partition groups, secondary-storage locations, and backups within one Orchestration Cluster. Tenants on the same broker share its primary-storage volume, CPU, and memory.
+Choose Physical Tenants when teams need separate process data, access controls, and backups but can share brokers and upgrade together. Each tenant has its own Raft partition group and secondary-storage location. For the storage and performance implications of sharing brokers, see the [Physical Tenant isolation model](/self-managed/concepts/physical-tenants/index.md#isolation-model).
 
 - Physical Tenants and Logical Tenants can be used together. Each Physical Tenant can contain its own set of Logical Tenants, so teams can subdivide access by tenant ID within a Physical Tenant.
 
