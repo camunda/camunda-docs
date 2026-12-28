@@ -287,7 +287,7 @@ The connector returns the GitHub API response. The default **Result expression**
 
 ### Update an issue comment
 
-Update the body of an existing issue comment. Select **Issues** as the **Operation group**. For details about the GitHub API, see [update an issue comment](https://docs.github.com/en/rest/issues/comments?apiVersion=2022-11-28#update-an-issue-comment).
+To update the body of an existing issue comment, select **Issues** as the **Operation group**. For details about the GitHub API, see [update an issue comment](https://docs.github.com/en/rest/issues/comments?apiVersion=2022-11-28#update-an-issue-comment).
 
 #### Input parameters
 
