@@ -804,7 +804,7 @@ The connector runtime validates the host of every external document URL before i
 
 - Only `http` and `https` URLs are downloaded.
 - The runtime resolves the host name and checks every address it resolves to. If any address is a loopback, link-local, private, or other reserved or special-use address, the download is refused. This includes addresses such as `127.0.0.1`, `169.254.169.254`, `10.0.0.0/8`, `192.168.0.0/16`, and `fc00::/7`.
-- Redirects aren't followed. If the URL returns an HTTP 3xx response, the connector fails with a [redirect error](/components/document-handling/send-document-to-external-system.md#external-documents).
+- Redirects aren't followed. If the URL returns an `HTTP 3xx` response, the connector fails with a [redirect error](/components/document-handling/send-document-to-external-system.md#external-documents).
 
 When the download is refused, the connector fails with the error `The external document URL is not allowed`. The error doesn't say whether the host couldn't be resolved or resolved to a non-public address.
 
