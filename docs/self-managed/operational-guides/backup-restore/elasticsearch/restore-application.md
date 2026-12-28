@@ -71,7 +71,7 @@ Restore the Zeebe partitions by running the Restore Application on every node wh
 :::note
 During the restoration of the Elasticsearch / OpenSearch state, we had to temporarily deploy Zeebe. This will have resulted in persistent volumes on Kubernetes and a filled data directory on each Zeebe Broker in case of a manual deployment.
 
-In the case of Kubernetes to remove all related persistent volumes.
+On Kubernetes, remove all related persistent volumes with the following command:
 
 ```bash
 kubectl get pvc -o custom-columns=NAME:.metadata.name --no-headers \
