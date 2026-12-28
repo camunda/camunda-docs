@@ -239,4 +239,11 @@ components:
         A JWT access token obtained from your identity provider. For SaaS, use
         the OAuth 2.0 client-credentials flow with the client ID and secret
         created in Camunda Console. For Self-Managed, authenticate via your
-        configured OIDC provider (e.g., Keycloak, Entra ID).
+        configured OIDC provider (e.g., Keycloak, Entra ID). The
+        client-credentials flow works for service clients on all endpoints. User
+        OIDC tokens (with the internal API audience) are accepted only on
+        endpoints that say so. Access then follows the user's workspace roles;
+        organization owners and admins with elevated access bypass workspace
+        roles. All other endpoints answer 403 for user tokens. A user token is
+        also answered with 403 until the user has logged in to Hub once, because
+        Hub creates the user's account on first login.
