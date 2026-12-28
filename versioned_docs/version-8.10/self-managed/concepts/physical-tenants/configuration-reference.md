@@ -18,7 +18,7 @@ At startup, Camunda resolves tenant configuration using this model:
 1. Root-level `camunda.*` acts as the implicit base configuration.
 2. The `default` Physical Tenant is always present.
 3. Optional `camunda.physical-tenants.default.*` overrides the root-level values for the default Physical Tenant.
-4. Additional tenants are configured under `camunda.physical-tenants.<tenant-key>.*`.
+4. Additional tenants are configured under `camunda.physical-tenants.<physical-tenant-id>.*`.
 
 ## Section structure
 
@@ -78,7 +78,7 @@ camunda:
 
 ## Required and optional properties per tenant
 
-Each configured tenant under `camunda.physical-tenants.<tenant-key>` must assign at least one cluster-defined identity provider through `security.authentication.providers.assigned`. All other tenant-level properties are optional overrides of the root-level defaults.
+Each configured tenant under `camunda.physical-tenants.<physical-tenant-id>` must assign at least one cluster-defined identity provider through `security.authentication.providers.assigned`. All other tenant-level properties are optional overrides of the root-level defaults.
 
 Identity providers are defined at the cluster level, then assigned per tenant. Physical Tenants do not define tenant-local provider objects.
 
@@ -88,7 +88,7 @@ For the full list of available properties, see the [Orchestration Cluster config
 
 Use root-level `camunda.*` for shared defaults across all tenants.
 
-Use `camunda.physical-tenants.<tenant-key>.*` only for tenant-specific differences.
+Use `camunda.physical-tenants.<physical-tenant-id>.*` only for tenant-specific differences.
 
 Some properties are cluster-scoped and cannot be overridden per tenant. Per-tenant override behavior is indicated in the [Orchestration Cluster configuration properties](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md) reference.
 
@@ -108,7 +108,7 @@ At startup, configuration validation enforces tenant-level constraints. Any vali
 
 Known constraints and behavior:
 
-- Tenant keys in `camunda.physical-tenants.<tenant-key>` must be lowercase alphanumeric (`[a-z0-9]+`) with a maximum length of 64 characters.
+- Use lowercase alphanumeric Physical Tenant IDs (`[a-z0-9]+`) with a maximum length of 64 characters. Spring may normalize a configured ID containing uppercase letters, dashes, or underscores: for example, `tenant-a` is registered as `tenanta`. Clients must use the registered ID.
 - Validation rejects unsupported or colliding storage configurations across tenants.
 - For RDBMS-backed secondary storage, the combination of `camunda.data.secondary-storage.rdbms.url` and the effective table prefix must be unique per tenant.
 - For Elasticsearch and OpenSearch, the effective index prefix must be unique per tenant.
@@ -119,7 +119,7 @@ Known constraints and behavior:
   - Local filesystem: Path.
 - Validation failures are startup failures, not runtime warnings.
 - **Document store**: non-default tenants must declare `document.assigned`. Startup also fails if two tenants resolve to the same provider, bucket or container, and path. The error names the conflicting tenants.
-- **Secrets**: each physical tenant supports at most one secret store, and its ID must be `default`; any other ID is rejected. Camunda validates the cache settings per tenant. `ttl` must be at least `1m` and use whole minutes, and `max-size` must be at least `1`. To override the root-level `camunda.secrets.*` defaults for a physical tenant, use `camunda.physical-tenants.<tenant-key>.secrets.*`.
+- **Secrets**: each physical tenant supports at most one secret store, and its ID must be `default`; any other ID is rejected. Camunda validates the cache settings per tenant. `ttl` must be at least `1m` and use whole minutes, and `max-size` must be at least `1`. To override the root-level `camunda.secrets.*` defaults for a physical tenant, use `camunda.physical-tenants.<physical-tenant-id>.secrets.*`.
 
 ### Startup error message formats
 
@@ -178,7 +178,7 @@ File store 'default' for physical tenant 'riskprod' has no path configured
 ```
 
 The cache messages always report the canonical `camunda.secrets.cache.*` property path, even when the
-value came from a `camunda.physical-tenants.<tenant-key>.secrets.cache.*` override; the tenant name in
+value came from a `camunda.physical-tenants.<physical-tenant-id>.secrets.cache.*` override; the tenant name in
 the surrounding sentence is what identifies which tenant's override is at fault.
 
 ## Configuration examples
@@ -289,7 +289,7 @@ CAMUNDA_DATA_SECONDARYSTORAGE_RDBMS_URL=jdbc:postgresql://db/default
 CAMUNDA_PHYSICALTENANTS_RISKPROD_DATA_SECONDARYSTORAGE_RDBMS_URL=jdbc:postgresql://db/riskprod
 ```
 
-If YAML and environment variables are used together, use the same normalized tenant key in both forms.
+If YAML and environment variables are used together, use the same normalized Physical Tenant ID in both forms.
 
 :::note Related pages
 

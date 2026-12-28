@@ -34,7 +34,7 @@ description: "Apply storage changes and manage tenant availability through confi
 
 ## RDBMS storage
 
-Each Physical Tenant can have its own schema or database instance.
+Each Physical Tenant can use its own schema, database instance, or table prefix.
 
 ### Configuration models
 
@@ -66,12 +66,14 @@ tenanta:
         url: jdbc:postgresql://db-tenant-a.example.com:5432/camunda
 ```
 
+**Separate table prefixes**: Configure a distinct `data.secondary-storage.rdbms.prefix` for each tenant sharing a schema. Use prefixes that are unique regardless of case, and ensure the database user can access the tenant's tables.
+
 **Mixed vendors**: Different Physical Tenants can use PostgreSQL, MySQL, Oracle, etc. in the same cluster.
 
 ### Validation and operations
 
-- **Configuration**: Misconfiguration (duplicate schema/URL) causes a startup error with a clear message. For Oracle, schema isolation uses distinct authenticated users rather than URL differences, so set `database-vendor-id: oracle` on each tenant to avoid a false conflict on identical URLs.
-- **Pre-startup**: Ensure each tenant's schema exists, is empty, and has valid credentials
+- **Configuration**: A duplicate storage location causes a startup error. Use distinct database URLs, schemas, or table prefixes. For Oracle schema-per-user isolation, set `database-vendor-id: oracle` on each tenant to avoid a false conflict on identical URLs.
+- **Pre-startup**: Ensure each tenant's schema exists, its storage location is empty, and it has valid credentials
 - **Manual DDL**: If running Liquibase scripts separately, apply to every tenant's schema before each upgrade
 - **Resource scaling**: Each tenant gets its own JDBC datasource per cluster node; add memory/CPU for many tenants
 
@@ -660,13 +662,13 @@ For tenant-scoped and cluster-wide backup and restore endpoints, see [back up a 
 
 Storage isolation prevents data leakage structurally:
 
-- RDBMS: Each schema is logically separate
+- RDBMS: Each tenant uses a separate database, schema, or table prefix
 - ES/OS: Index prefixes are distinct boundaries
 - Document Store: Separate buckets or subpaths
 
 Risks to avoid:
 
-- Don't share JDBC connection URLs between tenants (for Oracle, two tenants can share the same URL while remaining isolated by distinct authenticated database users)
+- Don't reuse the same database location and table prefix for multiple tenants
 - Don't overlap index prefixes
 - Don't point two tenants to the same bucket or container without distinct sibling subpaths. Don't nest one tenant's subpath inside another's, and don't leave one tenant on the bucket or container root
 

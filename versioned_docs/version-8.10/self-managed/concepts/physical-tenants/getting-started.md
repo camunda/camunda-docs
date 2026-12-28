@@ -105,7 +105,7 @@ orchestration:
 </TabItem>
 <TabItem value="es-os" label="Elasticsearch/OpenSearch">
 
-This example uses `elasticsearch`; substitute `opensearch` if that's your secondary storage type. Use the same type `default` already uses, since a cluster can't mix secondary storage types across Physical Tenants.
+This example uses `elasticsearch`. You can use `opensearch` even if the default tenant uses Elasticsearch. If any tenant uses RDBMS or `none`, every tenant must use that type.
 
 ```yaml
 orchestration:

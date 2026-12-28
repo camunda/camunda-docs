@@ -70,6 +70,8 @@ If the check fails, the broker doesn't start and logs `Expected the allocated me
 
 For example, a broker with 4 GiB and the default fraction has a pool of about 410 MiB, enough for 12 replicas (~410 / 32). With three brokers and three partitions at replication factor three per tenant, each tenant adds three replicas to every broker, so four tenants fit (= 12 / 3) and the fifth stops the brokers from starting.
 
+With the same partition layout and 2 GiB per broker, five tenants need 480 MiB per broker (15 replicas × 32 MiB). The default fraction of `0.1` isn't enough: the minimum for this layout is `0.234375` (480 / 2048).
+
 To meet the minimum, raise broker memory, raise `camunda.data.primary-storage.rocksdb.memory-fraction`, change the RocksDB allocation strategy, or add brokers. A higher fraction leaves less memory for the heap and page cache, so raising broker memory is usually safer.
 
 See [memory](sizing-self-managed.md#memory) for how these budgets fit together. Disk is a separate budget, covered in [RocksDB](sizing-self-managed.md#rocksdb).
@@ -193,7 +195,7 @@ These limitations apply to Camunda 8.10.0:
 - Per-tenant RDBMS infrastructure on every broker: The Physical Tenant count is bounded by single-broker heap and database connections. Adding brokers doesn't add tenant capacity and increases total connections. See [camunda/camunda#61935](https://github.com/camunda/camunda/issues/61935).
 - Tested range: Sizing tests cover tens of Physical Tenants per cluster. Load test your own target if you plan for more.
 - No performance guarantee for each tenant: If one Physical Tenant needs high throughput or strict latency on its own, validate it with dedicated load tests or use a separate cluster.
-- Single secondary storage type: All tenants must use the same type. See [storage isolation](/self-managed/concepts/physical-tenants/storage-isolation.md#known-limitations).
+- Compatible secondary storage: Use RDBMS for every tenant, Elasticsearch and OpenSearch in any combination, or `none` for every tenant. See [storage isolation](/self-managed/concepts/physical-tenants/storage-isolation.md#known-limitations).
 
 ## Validate your configuration
 

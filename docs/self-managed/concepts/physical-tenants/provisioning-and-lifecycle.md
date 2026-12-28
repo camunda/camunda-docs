@@ -23,12 +23,14 @@ Dynamic runtime tenant creation and runtime tenant updates are not available.
 
 To add a tenant:
 
-1. Add a new `camunda.physical-tenants.<tenant-key>` section in configuration.
+1. Add a new `camunda.physical-tenants.<physical-tenant-id>` section in configuration.
 2. Define the tenant-specific initialization and required assignments.
 3. Ensure required storage and identity configuration is valid.
 4. Apply the change through a rolling restart.
 
 You can add multiple new Physical Tenants in the same configuration change and rolling restart. You do not need to add them one at a time.
+
+If the cluster rejects a tenant added through configuration, check `/actuator/cluster` for the rejection. File-based configuration doesn't return a change ID to track.
 
 ### Rolling restart expectations
 

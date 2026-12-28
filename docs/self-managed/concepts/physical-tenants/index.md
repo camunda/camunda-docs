@@ -101,7 +101,9 @@ Deploy Optimize separately for each Physical Tenant, as its own release, and poi
 ## What is not isolated
 
 - Tenants with partitions on the same broker share its primary-storage volume. In Kubernetes, the broker's persistent volume claim (PVC) is per broker, not per tenant.
-- Tenants share broker CPU, memory (including the JVM heap), and gateways. A busy tenant can affect other tenants' response times.
+- RocksDB doesn't provide authentication or authorization. Anyone with access to a broker's RocksDB directories can read the tenant data stored there. Restrict access to broker pods and PVCs using Kubernetes or OpenShift role-based access control. The internal directory layout isn't a supported or stable interface.
+- Tenants share broker CPU, memory (including the JVM heap), and gateways. A busy tenant can affect other tenants' response times, and a process-wide failure such as an out-of-memory error can affect multiple tenants.
+- There is no protection against runaway process instances.
 - Separate schemas or prefixes on one database instance still share its capacity, including its connection limit. Use separate database instances if you need independent capacity.
 
 ## Storage validation
@@ -126,7 +128,7 @@ The `/v2/status` endpoint is scoped to the default Physical Tenant. Use `/cluste
 
 When configuring Kubernetes readiness probes, point the probe at `/actuator/health/readiness` for node-level readiness. To check whether a specific Physical Tenant can accept work independently of the node probe, poll `/physical-tenants/{id}/v2/topology` from your own health-check logic.
 
-For Elasticsearch and OpenSearch deployments, the secondary-storage readiness check uses schema-initialization state. The check is `UP` while at least one Physical Tenant is serviceable and `DOWN` when none are serviceable, but the overall readiness group can still be `DOWN` because of other readiness contributors. If one tenant's secondary storage is unusable, that tenant is degraded on its own: its storage-dependent REST endpoints return `503` with a `Retry-After` header while every other serviceable tenant continues to serve traffic. Camunda retries the degraded tenant in the background, so it recovers without a restart once you repair the underlying cause.
+For Elasticsearch and OpenSearch deployments, the secondary-storage readiness check uses schema-initialization state. The check is `UP` while at least one Physical Tenant is serviceable and `DOWN` when none are serviceable, but the overall readiness group can still be `DOWN` because of other readiness contributors. If one tenant's secondary storage is unusable, its storage-dependent REST endpoints return `503` with a `Retry-After` header while other serviceable tenants continue to serve traffic. Camunda retries transient schema-initialization failures, not terminal ones.
 
 To see each tenant's schema-initialization state and the reason a tenant is degraded, inspect the `physicalTenantSchemaInitialization` contributor of `/actuator/health`. See [schema-initialization health](./storage-isolation.md#schema-initialization-health). For diagnosis steps, see [troubleshooting](./troubleshooting.md).
 

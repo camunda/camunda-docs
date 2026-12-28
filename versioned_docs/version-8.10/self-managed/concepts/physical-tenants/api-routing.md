@@ -24,7 +24,7 @@ GET  /physical-tenants/riskproduction/v2/process-definitions/search
 POST /physical-tenants/riskproduction/v2/process-instances
 ```
 
-The `physicalTenantId` in the path must match a configured Physical Tenant. The tenant segment comes **before** `/v2/`. Tenant-facing endpoints available at the standard `/v2/...` paths are also available at their tenant-prefixed equivalents.
+The `physicalTenantId` in the path must match a configured Physical Tenant. The tenant segment comes **before** `/v2/`. Tenant-facing endpoints available at the standard `/v2/...` paths are also available at their tenant-prefixed equivalents, except `/v2/status` as described below.
 
 ## Default tenant routing
 
@@ -69,9 +69,11 @@ A `404` for an unknown tenant does not indicate an authorization failure. The te
 
 ## Per-tenant endpoint reference
 
-There is no separate API specification for Physical Tenants. All endpoints in the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md) are available per Physical Tenant. To target a specific tenant, prepend `/physical-tenants/{physicalTenantId}` to the standard `/v2/...` path.
+There is no separate API specification for Physical Tenants. To target a specific Physical Tenant with the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md), prepend `/physical-tenants/{physicalTenantId}` to the standard `/v2/...` path, except for `/v2/status` as described above.
 
 For example, the standard `/v2/process-definitions/search` endpoint is available per tenant at `/physical-tenants/{physicalTenantId}/v2/process-definitions/search`. Replace `{physicalTenantId}` with the configured tenant ID (for example, `tenanta` or `default`).
+
+The tenants API manages Logical Tenants within the targeted Physical Tenant. It does not create or manage Physical Tenants.
 
 ## Cross-tenant queries
 
