@@ -34,6 +34,16 @@ AI agents now work with documents by reference. Instead of reading every documen
 
 <p class="link-arrow">[AI Agent document support](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents.md)</p>
 
+### APIs & tools
+
+#### Semantic versioning for Camunda Skills
+
+<!-- https://github.com/camunda/product-hub/issues/4029 -->
+
+Camunda Skills now support semantic versioning. Pin a skill to a specific `major.minor.patch` version with git tags and the SPM CLI. Breaking changes bump the major version, new capabilities bump the minor version, and patches only fix bugs.
+
+Consumers install the pinned skill versions at build time, so production deployments are deterministic and repeatable.
+
 ### Connectors
 
 #### Snowflake connector
@@ -74,7 +84,7 @@ To keep the agent context accurate, send a change set with a correction or new d
 
 #### PagerDuty connector
 
-Issue: https://github.com/camunda/connectors/issues/10930
+<!-- https://github.com/camunda/connectors/issues/10930 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -84,7 +94,36 @@ Authenticate with a reusable PagerDuty credential or with a REST API key on the 
 
 <p class="link-arrow">[PagerDuty connector](/components/connectors/out-of-the-box-connectors/pagerduty.md)</p>
 
+### Modeler
+
+#### Camunda projects with `camunda.json`
+
+<!-- https://github.com/camunda/product-hub/issues/3840 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span><span class="badge badge--medium" title="This feature affects Desktop Modeler">Desktop Modeler</span></div>
+
+Camunda projects replace process applications as the unit you build, test, and deploy together. A project is a folder with a `camunda.json` file, which Camunda Hub, Desktop Modeler, and c8ctl recognize. The file marks the project boundary and holds the optional Hub project link.
+
+Existing `.process-application` folders keep working during the transition, and the `--pa` flag remains as an alias.
+
+<ul>
+  <li><span class="link-arrow">[Projects](/components/concepts/projects.md)</span></li>
+  <li><span class="link-arrow">[camunda.json](/apis-tools/c8ctl/camunda-json.md)</span></li>
+</ul>
+
 ### Orchestration Cluster
+
+#### Support for PostgreSQL 19 and H2 2.5
+
+<!-- https://github.com/camunda/product-hub/issues/3827 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
+
+- Camunda 8.11 adds support for PostgreSQL 19. The supported PostgreSQL versions are now 15 to 19.
+- H2 2.5 is now supported for development and testing. H2 2.4 is no longer supported.
+- Amazon Aurora PostgreSQL support is unchanged (15 to 18).
+
+<p class="link-arrow">[RDBMS version support policy](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md)</p>
 
 #### Resolve secrets from Azure Key Vault
 
