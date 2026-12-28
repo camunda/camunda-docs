@@ -111,6 +111,12 @@ Deploy Optimize separately for each Physical Tenant, as its own release, and poi
 
 Camunda validates storage configuration at startup. If two tenants resolve to the same backend location, startup fails and the error names the conflicting tenants. For document stores, uniqueness is validated against the resolved provider, bucket or container, and path tuple.
 
+## Issues fixed in 8.10 patches
+
+- **No restorable backup (8.10.0–8.10.2).** If partitions completed different checkpoints, backup retention could delete the last checkpoint available on every partition of a Physical Tenant. A longer retention window doesn't guarantee a restorable backup. Upgrade to 8.10.3 or later to prevent this loss.
+- **REST returns `401` but gRPC accepts the same token (8.10.0–8.10.2).** When tenants used different identity providers, REST could look for the default tenant's username or client ID claim instead of the issuing provider's claim. Upgrade to 8.10.3 or later for the REST fix.
+- **A tenant's schema initialization fails but health still reports `UP` (8.10.0–8.10.1).** The node health response didn't report terminal schema failures per tenant. On these patches, check the broker logs for the affected tenant. In 8.10.2 and later, inspect `physicalTenantSchemaInitialization` in `/actuator/health` for the tenant's state and last error.
+
 ## Health and status endpoints
 
 Physical Tenants expose three distinct endpoints for health and status:
@@ -129,9 +135,9 @@ The `/v2/status` endpoint is scoped to the default Physical Tenant. Use `/cluste
 
 When configuring Kubernetes readiness probes, point the probe at `/actuator/health/readiness` for node-level readiness. To check whether a specific Physical Tenant can accept work independently of the node probe, poll `/physical-tenants/{id}/v2/topology` from your own health-check logic.
 
-For Elasticsearch and OpenSearch deployments, the secondary-storage readiness check uses schema-initialization state. The check is `UP` while at least one Physical Tenant is serviceable and `DOWN` when none are serviceable, but the overall readiness group can still be `DOWN` because of other readiness contributors. If one tenant's secondary storage is unusable, that tenant is degraded on its own: its storage-dependent REST endpoints return `503` with a `Retry-After` header while every other serviceable tenant continues to serve traffic. Camunda retries the degraded tenant in the background, so it recovers without a restart once you repair the underlying cause.
+For Elasticsearch and OpenSearch deployments, the secondary-storage readiness check uses schema-initialization state. The check is `UP` while at least one Physical Tenant is serviceable and `DOWN` when none are serviceable, but the overall readiness group can still be `DOWN` because of other readiness contributors. If one tenant's secondary storage is unusable, its storage-dependent REST endpoints return `503` with a `Retry-After` header while other serviceable tenants continue to serve traffic. Camunda retries transient schema-initialization failures, not terminal ones.
 
-To see each tenant's schema-initialization state and the reason a tenant is degraded, inspect the `physicalTenantSchemaInitialization` contributor of `/actuator/health`. See [schema-initialization health](./storage-isolation.md#schema-initialization-health). For diagnosis steps, see [troubleshooting](./troubleshooting.md).
+In 8.10.2 and later, inspect the `physicalTenantSchemaInitialization` contributor of `/actuator/health` to see each tenant's schema-initialization state and the reason a tenant is degraded. See [schema-initialization health](./storage-isolation.md#schema-initialization-health). For diagnosis steps, see [troubleshooting](./troubleshooting.md).
 
 ## Document store details
 

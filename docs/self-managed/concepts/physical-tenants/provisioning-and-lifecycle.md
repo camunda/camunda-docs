@@ -30,6 +30,8 @@ To add a tenant:
 
 You can add multiple new Physical Tenants in the same configuration change and rolling restart. You do not need to add them one at a time.
 
+If the cluster rejects a tenant added through configuration, check `/actuator/cluster` for the rejection. File-based configuration doesn't return a change ID to track.
+
 ### Rolling restart expectations
 
 Existing Physical Tenants keep running during a rolling restart to add a new tenant. Any interference they experience is the normal interference of a rolling restart itself, not something caused specifically by the new tenant's addition.

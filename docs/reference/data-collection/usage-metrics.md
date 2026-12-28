@@ -29,7 +29,7 @@ The number of **task users** (TU) that have served as assignees.
 ### Tenant
 
 A Logical Tenant is a logically isolated space within a shared Camunda 8 installation, with its own data, configurations, and user permissions.
-Usage metrics can report how many tenants were active in a period and, when available, a per-tenant breakdown of process, decision, and task-user usage.
+This metric counts active Logical Tenants, not Physical Tenants. When available, the breakdown shows process, decision, and task-user usage for each Logical Tenant.
 
 ## Retrieve metrics in SaaS
 

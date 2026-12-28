@@ -714,7 +714,7 @@ When a tenant is degraded because its schema has not initialized, REST query API
 
 #### Schema-initialization health
 
-The `physicalTenantSchemaInitialization` contributor of `/actuator/health` reports the schema-initialization state of every Physical Tenant on the node. Use it to find out which tenant is degraded, whether it recovers on its own, and why it failed.
+In 8.10.2 and later, the `physicalTenantSchemaInitialization` contributor of `/actuator/health` reports the schema-initialization state of every Physical Tenant on the node. Use it to find out which tenant is degraded, whether it recovers on its own, and why it failed.
 
 Each tenant reports one of the following states:
 
