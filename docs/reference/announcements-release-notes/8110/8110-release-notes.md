@@ -11,12 +11,11 @@ import PageDescription from '@site/src/components/PageDescription';
 
 <PageDescription />
 
-<!--
 ## 8.11.0-alpha3
 
 | Release date    | Changelog(s)                                                                                                                                                                                 |
 | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| To be announced | <ul><li>[ Camunda 8 core ](https://github.com/camunda/camunda/releases/tag/8.11.0-alpha3)</li><li>[ Connectors ](https://github.com/camunda/connectors/releases/tag/8.11.0-alpha3)</li></ul> |
+| 12 January 2027 | <ul><li>[ Camunda 8 core ](https://github.com/camunda/camunda/releases/tag/8.11.0-alpha3)</li><li>[ Connectors ](https://github.com/camunda/connectors/releases/tag/8.11.0-alpha3)</li></ul> |
 
 ### Agentic orchestration
 
@@ -104,7 +103,6 @@ Read each reference from its own Key Vault secret, or switch to container mode t
   <li><span class="link-arrow">[Set up Azure workload identity on AKS](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#set-up-azure-workload-identity-on-aks)</span></li>
   <li><span class="link-arrow">[Filter secrets by status](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-secrets.md#filter-by-status)</span></li>
 </ul>
--->
 
 ## 8.11.0-alpha2
 
