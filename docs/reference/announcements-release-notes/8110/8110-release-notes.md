@@ -21,7 +21,7 @@ import PageDescription from '@site/src/components/PageDescription';
 
 #### AI Agent connector: document references and document tools
 
-Issue: https://github.com/camunda/connectors/issues/7781
+<!-- https://github.com/camunda/connectors/issues/7781 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Agentic orchestration">Agentic orchestration</span><span class="badge badge--medium" title="This feature affects AI agents">AI agents</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -38,7 +38,7 @@ AI agents now work with documents by reference. Instead of reading every documen
 
 #### Snowflake connector
 
-Issue: https://github.com/camunda/connectors/issues/10897
+<!-- https://github.com/camunda/connectors/issues/10897 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -50,7 +50,7 @@ Authenticate with a reusable Snowflake credential, which holds the account URL a
 
 #### Notion connector
 
-Issue: https://github.com/camunda/connectors/issues/10929
+<!-- https://github.com/camunda/connectors/issues/10929 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -62,7 +62,7 @@ Authenticate with a reusable Notion credential or with an access token on the ta
 
 #### AWS Context connector
 
-Issue: https://github.com/camunda/connectors/issues/11444
+<!-- https://github.com/camunda/connectors/issues/11444 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -88,7 +88,7 @@ Authenticate with a reusable PagerDuty credential or with a REST API key on the 
 
 #### Resolve secrets from Azure Key Vault
 
-Issues: https://github.com/camunda/camunda/issues/67748, https://github.com/camunda/camunda/issues/67204
+<!-- https://github.com/camunda/camunda/issues/67748, https://github.com/camunda/camunda/issues/67204 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
 
