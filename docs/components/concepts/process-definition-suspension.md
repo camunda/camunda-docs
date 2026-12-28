@@ -43,6 +43,14 @@ A version that is being deleted (`DRAINING`) can't be suspended or resumed, and 
 
 A version stays in `DRAINING` until its running instances finish. Suspended instances don't finish, so they block the deletion until you resume them.
 
+With `includeProcessInstances` and a selection by `processDefinitionId` alone, the batch operation also suspends or resumes the instances of draining versions, although the version itself keeps its state.
+
+:::warning
+The response lists only the versions the deployment partition could resolve. A version the deployment partition has already finished deleting isn't listed, but the batch operation still includes its instances on the partitions that haven't finished deleting it.
+
+If no version can be resolved at all, the request is rejected with `404` and no batch operation is created. To suspend or resume the remaining instances, [suspend or resume the process instances](./process-instance-suspension.md) directly, filtered by `processDefinitionKey`.
+:::
+
 ### Timer start events
 
 When you suspend or resume a version, its timer start events behave as if they were deleted and re-created. When you suspend the latest version, its timer start event is re-created on the previous active version and starts a fresh cycle. The schedule can therefore shift by up to one interval. Missed occurrences aren't caught up.
