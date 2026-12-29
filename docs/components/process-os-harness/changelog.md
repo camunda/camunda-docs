@@ -49,6 +49,28 @@ Releases in each section are listed newest first. For installation instructions,
 ## Alpha
 
 <details>
+<summary>2.0.0-alpha.3 (2026-12-15)</summary>
+
+#### Features
+
+- Apply the agentic orchestration book as the modeling guideline across phases
+- Shared scripts fail the job on a hard error
+- Stage 3.1 - the derived decision record
+- Stage 3.2 - transformation.verdicts.check and the check subcommand
+- Stage 3.5 - transformation.criteria and the data subcommand
+- Stage 3.6 - the transformation.guidelines slot
+- Stage 3.3 - the findings record and discovery.findings.check
+
+#### Bug fixes
+
+- Lint with the ProcessOS recommended config
+- Raise token limit of generate-bpmn-extraction eval
+- Count level-four step headings in cdd-refresh scorer
+- Accept a paraphrase of the baseline reuse statement
+
+</details>
+
+<details>
 <summary>2.0.0-alpha.2 (2026-12-03)</summary>
 
 :::caution
@@ -89,6 +111,10 @@ To install ProcessOS Harness 2.0.0-alpha.2 or later, you need version 0.6.0 or l
 
 <details>
 <summary>2.0.0-alpha.1 (2026-11-19)</summary>
+
+#### Breaking changes
+
+- Remove the discovery plugin system. The `process-os-discovery-plugin` skill, discovery plugin specialists, and `plugin-model-<tier>` run configuration keys have been removed. Discovery now runs only its built-in specialists, and `run.config.yaml` removes the old keys the next time it is written. A new, more powerful plugin system will replace the previous one in the stable 2.x.x release.
 
 #### Features
 

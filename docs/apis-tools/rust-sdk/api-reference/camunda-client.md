@@ -12,7 +12,7 @@ The primary entry point of the SDK.
 A `CamundaClient` is cheap to clone — clones share the same configuration,
 HTTP client, OAuth token cache, and worker registry.
 
-`CamundaClient` exposes **273** methods covering the full Orchestration Cluster REST API surface, with authentication, retries, and backpressure applied automatically.
+`CamundaClient` exposes **274** methods covering the full Orchestration Cluster REST API surface, with authentication, retries, and backpressure applied automatically.
 
 ## Methods
 
@@ -173,7 +173,7 @@ HTTP client, OAuth token cache, and worker registry.
 | [`list_runtime_backups`](#list_runtime_backups)                                                                     | List runtime backups (`GET /backups/runtime`).                                                                                                                                                                                                                                               |
 | [`list_runtime_backups_as_cluster_admin`](#list_runtime_backups_as_cluster_admin)                                   | List runtime backups across physical tenants (`GET /cluster/v2/backups/runtime`).                                                                                                                                                                                                            |
 | [`list_secrets`](#list_secrets)                                                                                     | List secrets (`POST /secrets/list`).                                                                                                                                                                                                                                                         |
-| [`lookup_user_task`](#lookup_user_task)                                                                             | Look up an active user task (alpha) (`POST /user-tasks/{userTaskKey}/lookup`).                                                                                                                                                                                                               |
+| [`lookup_user_task`](#lookup_user_task)                                                                             | Look up an active user task (`POST /user-tasks/{userTaskKey}/lookup`).                                                                                                                                                                                                                       |
 | [`migrate_process_instance`](#migrate_process_instance)                                                             | Migrate process instance (`POST /process-instances/{processInstanceKey}/migration`).                                                                                                                                                                                                         |
 | [`migrate_process_instances_batch_operation`](#migrate_process_instances_batch_operation)                           | Migrate process instances (batch) (`POST /process-instances/migration`).                                                                                                                                                                                                                     |
 | [`modify_process_instance`](#modify_process_instance)                                                               | Modify process instance (`POST /process-instances/{processInstanceKey}/modification`).                                                                                                                                                                                                       |
@@ -205,6 +205,7 @@ HTTP client, OAuth token cache, and worker registry.
 | [`search_authorizations`](#search_authorizations)                                                                   | Search authorizations (`POST /authorizations/search`).                                                                                                                                                                                                                                       |
 | [`search_batch_operation_items`](#search_batch_operation_items)                                                     | Search batch operation items (`POST /batch-operation-items/search`).                                                                                                                                                                                                                         |
 | [`search_batch_operations`](#search_batch_operations)                                                               | Search batch operations (`POST /batch-operations/search`).                                                                                                                                                                                                                                   |
+| [`search_cases`](#search_cases)                                                                                     | Search cases (`POST /cases/search`).                                                                                                                                                                                                                                                         |
 | [`search_clients_for_group`](#search_clients_for_group)                                                             | Search group clients (`POST /groups/{groupId}/clients/search`).                                                                                                                                                                                                                              |
 | [`search_clients_for_role`](#search_clients_for_role)                                                               | Search role clients (`POST /roles/{roleId}/clients/search`).                                                                                                                                                                                                                                 |
 | [`search_clients_for_tenant`](#search_clients_for_tenant)                                                           | Search clients for tenant (`POST /tenants/{tenantId}/clients/search`).                                                                                                                                                                                                                       |
@@ -4214,6 +4215,10 @@ Install a formatting `tracing` subscriber filtered to the configured
 `CAMUNDA_SDK_LOG_LEVEL`. No-op if a global subscriber is already set or logging is
 off. Returns `true` if this call installed the subscriber.
 
+Events emitted during construction (such as the weak mTLS key warning) happen
+before this can run. To see them, call `crate::logging::try_init` with the
+configured level (or install your own subscriber) before `CamundaClient::new`.
+
 ### list_history_backups
 
 ```rust
@@ -4359,7 +4364,7 @@ async fn list_secrets() -> Result<(), Box<dyn std::error::Error>> {
 pub async fn lookup_user_task(&self, params: LookupUserTaskParams) -> Result<models::UserTaskLookupResult>
 ```
 
-Look up an active user task (alpha) (`POST /user-tasks/{userTaskKey}/lookup`).
+Look up an active user task (`POST /user-tasks/{userTaskKey}/lookup`).
 
 **Example**
 
@@ -5190,6 +5195,51 @@ async fn search_batch_operations() -> Result<(), Box<dyn std::error::Error>> {
         .await?;
     for item in result.items {
         println!("{}", item.batch_operation_key);
+    }
+
+    Ok(())
+}
+```
+
+### search_cases
+
+```rust
+pub async fn search_cases(&self, params: SearchCasesParams) -> Result<models::CaseSearchQueryResult>
+```
+
+Search cases (`POST /cases/search`).
+
+**Example**
+
+```rust
+async fn search_cases() -> Result<(), Box<dyn std::error::Error>> {
+    let client = CamundaClient::from_env()?;
+
+    let result = client
+        .search_cases(SearchCasesParams {
+            case_search_query: Some(CaseSearchQuery {
+                page: Some(Box::new(SearchQueryPageRequest::LimitPagination(Box::new(
+                    LimitPagination { limit: Some(20) },
+                )))),
+                filter: Some(Box::new(CaseFilter {
+                    state: Some(Box::new(CaseStateFilterProperty::CaseStateExactMatch(
+                        Box::new(CaseStateExactMatch::new(CaseStateEnum::Active)),
+                    ))),
+                    ..Default::default()
+                })),
+                ..Default::default()
+            }),
+        })
+        .await?;
+
+    for case in result.items {
+        println!(
+            "{}: {} ({}, {} stages)",
+            case.case_key,
+            case.title.as_deref().unwrap_or("untitled"),
+            case.state,
+            case.stages.len()
+        );
     }
 
     Ok(())
@@ -7582,6 +7632,6 @@ later additions here are not breaking changes for callers.
 | `new`                    | Create empty options.                                                                                                                                                |
 | `with`                   | Add a single `CAMUNDA_*` configuration override.                                                                                                                     |
 | `with_clock`             | Resolve the client's cadence through `clock` instead of real time.                                                                                                   |
-| `with_http_client`       | Use a custom `reqwest::Client`.                                                                                                                                      |
+| `with_http_client`       | Use a custom `reqwest::Client`. See `http_client` for the header a custom client must carry under the `BEARER` auth strategy.                                        |
 | `with_job_command_retry` | Set the job-command retry rule for unfenced fail / throw-error explicitly. Takes precedence over `CAMUNDA_JOB_COMMAND_RETRY_*`; a worker's own setting overrides it. |
 | `with_random`            | Draw jitter (retry backoff, worker startup delay, FALCON endpoint selection) from `random`. Pass a `SeededRandom` to make it reproducible.                           |

@@ -112,6 +112,24 @@ const sidebar: SidebarsConfig = {
           label: "Get a project's available environments",
           className: "api-method get",
         },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-saas/specifications/get-project-default-environment",
+          label: "Get a project's default environment",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-saas/specifications/set-project-default-environment",
+          label: "Set a project's default environment",
+          className: "api-method put",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/hub-api-saas/specifications/remove-project-default-environment",
+          label: "Remove a project's default environment",
+          className: "api-method delete",
+        },
       ],
     },
     {

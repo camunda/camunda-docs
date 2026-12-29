@@ -38,7 +38,3 @@ Learn about the [Camunda release policy](/reference/announcements-release-notes/
 Reference information including published security notices, licensing, supported environments, and source code access.
 
 <ReleasesGrid releases={securityCards} />
-
-## Support and feedback
-
-[Get support](contact.md) for Camunda or send us your feedback.

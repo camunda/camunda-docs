@@ -2,7 +2,7 @@
 id: job-workers
 title: "Job workers"
 sidebar_label: "Job workers"
-sidebar_position: 10
+sidebar_position: 11
 mdx:
   format: md
 ---
@@ -40,6 +40,45 @@ A handler returns a `JobAction`:
 - `JobAction::fail("message")` — fail the job (retries decremented by the engine).
 - `JobAction::error("ERROR_CODE")` — throw a catchable BPMN error.
 - `JobAction::leave()` — take no action; the job remains activated until timeout.
+
+To set every option of the request a job command sends, build the action with
+`JobFailure` (error message, retries, retry back-off, variables), `JobBpmnError` (error
+code, error message, variables) or `JobCompletion` (variables, job result, business id)
+and convert it with `.into()`. The worker adds the lease token itself. Variables must
+serialize to a JSON object; anything else fails the job with a message saying so. Every
+option is sent over REST. The Falcon command stream (nanobpmn gateways) cannot carry a job
+result or a business id on a completion, nor variables on a failure: a completion with a
+result or business id fails the job instead, and a failure with variables still fails the
+job but without them, with a message saying so. Both messages name
+`CAMUNDA_FORCE_REST=true`, which makes workers use REST.
+
+```rust
+use camunda_orchestration_sdk::{JobBpmnError, JobCompletion, JobFailure, JobWorkerConfig};
+
+let worker = client.create_job_worker(JobWorkerConfig::new("payment-service"));
+worker
+    .run(|job| async move {
+        match job.variables().get("amount").and_then(|a| a.as_i64()) {
+            // Throw a BPMN error carrying variables for the catching scope.
+            Some(amount) if amount > 10_000 => JobBpmnError::new("LIMIT_EXCEEDED")
+                .error_message("amount over limit")
+                .variables(serde_json::json!({ "limit": 10_000 }))
+                .into(),
+            // Complete with output variables and a business id.
+            Some(_) => JobCompletion::new()
+                .variables(serde_json::json!({ "paid": true }))
+                .business_id("order-4711")
+                .into(),
+            // Fail with explicit retries, a retry back-off and variables.
+            None => JobFailure::new("missing amount")
+                .retries(2)
+                .retry_backoff_ms(30_000)
+                .variables(serde_json::json!({ "lastError": "missing amount" }))
+                .into(),
+        }
+    })
+    .await?;
+```
 
 **Behaviour change:** if the handler has already sent a terminal command for its own job
 through the client (`complete_job`, `fail_job` or `throw_job_error` with the job's key), the

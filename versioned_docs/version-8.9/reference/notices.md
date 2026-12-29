@@ -7,12 +7,15 @@ toc_max_heading_level: 2
 
 import PageDescription from '@site/src/components/PageDescription';
 import NoticesFilter from '@site/src/components/NoticesFilter';
+import RssTip from '@site/src/components/ReleaseVersions/RssTip';
 
 <PageDescription />
 
-:::tip Subscribe to security notices
-Subscribe to the [RSS feed](pathname:///rss/security/notices.xml) for security updates and get automatic notifications when new security notices are published.
-:::
+<RssTip
+  feedUrl="pathname:///rss/security/notices.xml"
+  title="Subscribe to security notices"
+  description="security updates and get automatic notifications when new security notices are published"
+/>
 
 ## Report a security issue or vulnerability
 
@@ -41,6 +44,623 @@ To check whether your Helm deployment is affected:
 Search or filter security notices to find those that affect your components and versions. Notices are listed newest first.
 
 </NoticesFilter>
+
+## Notice 119
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster
+- Camunda Optimize
+
+Only installations that enable Spring's content-based versioning of static resources are affected. It is disabled by default.
+
+### Impact
+
+The Orchestration Cluster and Optimize use a version of Spring Framework that is vulnerable to [CVE-2026-59451](https://www.cve.org/CVERecord?id=CVE-2026-59451), a regular expression denial of service. When content-based versioning of static resources is enabled, a request with a crafted URL takes a disproportionate amount of CPU time. An unauthenticated attacker can send several such requests at the same time and degrade the availability of the component. The vulnerability is in Spring Framework, not in Camunda code. It doesn't allow data access or code execution.
+
+Camunda and its Helm chart don't enable this feature, so default installations are not exploitable. An installation is only exposed if you enabled the feature yourself through Spring Boot configuration.
+
+Camunda 8 SaaS is not affected. Identity is not affected.
+
+Camunda isn't aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster and Optimize ≤ 8.10.14, ≤ 8.9.31, 8.11.0-alpha1, or 8.11.0-alpha2
+
+and you set `spring.web.resources.chain.strategy.content.enabled` to `true`, for example in a configuration file or with the environment variable `SPRING_WEB_RESOURCES_CHAIN_STRATEGY_CONTENT_ENABLED`.
+
+Camunda 8.6, 8.7, and 8.8 also use an affected version of Spring Framework. No Camunda release with a fix is available for these versions yet. If you enabled the feature on one of them, apply the interim mitigation.
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster and Optimize 8.10.15, 8.9.32
+
+The fix will also be part of an upcoming 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**: Remove `spring.web.resources.chain.strategy.content.enabled` from your configuration, or set it to `false`, and restart the component.
+
+## Notice 118
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster 8.9 and 8.10, and 8.11 alpha releases, with the MCP server enabled
+
+### Impact
+
+The [Orchestration Cluster MCP Server](/apis-tools/orchestration-cluster-api-mcp/orchestration-cluster-api-mcp-overview.md) uses a version of the Spring AI MCP transport that is vulnerable to [CVE-2026-59493](https://www.cve.org/CVERecord?id=CVE-2026-59493). The transport reads the whole body of a request into memory without a size limit. An attacker can send a very large request to an MCP endpoint and make the Orchestration Cluster run out of heap memory (denial of service). The vulnerability is in Spring AI, not in Camunda code. It doesn't allow data access or code execution.
+
+The attacker must be able to reach an MCP endpoint. The MCP server uses the same authentication as the Orchestration Cluster REST API:
+
+- If the API requires authentication, the attacker needs valid credentials.
+- If the API is unprotected (`camunda.security.authentication.unprotected-api: true`), the attacker needs no credentials.
+
+The MCP server is disabled by default, except in Camunda 8 Run and Docker Compose, where it is enabled by default. In Camunda 8 Run, the API also doesn't require authentication by default.
+
+A reverse proxy or ingress that limits the size of request bodies blocks the attack, but only for connections through it.
+
+This issue affects Camunda 8 Self-Managed installations with the MCP server enabled and Camunda 8 SaaS clusters with **MCP Support** enabled.
+
+Camunda 8.8 and earlier don't include the MCP server and are not affected. Optimize and Identity are not affected.
+
+Camunda isn't aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.14, ≤ 8.9.31, 8.11.0-alpha1, or 8.11.0-alpha2
+
+and the MCP server is enabled (`camunda.mcp.enabled: true`).
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.15, 8.9.32
+
+With the fix, the MCP server rejects requests larger than 16 MiB with the HTTP status `413`.
+
+The fix will also be part of an upcoming 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+On Camunda 8 SaaS, the fix is in generations 8.9+gen32 and 8.10+gen14.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- If you don't need the MCP server, disable it with `camunda.mcp.enabled: false`.
+- If you need it, require authentication for the API, and limit the size of request bodies in the reverse proxy or ingress. Make sure that clients can't bypass the proxy.
+
+## Notice 117
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe (8.7 and earlier)
+
+### Impact
+
+The Zeebe gateway's gRPC API uses a version of the Netty HTTP/2 codec that is vulnerable to [CVE-2026-147423](https://www.cve.org/CVERecord?id=CVE-2026-147423). When a client sends an invalid HTTP/2 header name, Netty processes that name as a format pattern while it builds the error message. With a crafted header name of a few bytes, a client can make the gateway allocate a very large amount of memory and use a lot of CPU time. The connection stays open, so the client can repeat this until the gateway runs out of heap memory (denial of service).
+
+The default configuration is affected. The attack doesn't require authentication: it happens before any gRPC call is processed, so Camunda's authentication and authorization checks don't apply. TLS doesn't prevent it unless clients must present a certificate (mTLS). The vulnerability doesn't allow data access or code execution.
+
+The REST API, Operate, Tasklist, Optimize, and Identity are not affected.
+
+This issue affects Camunda 8 Self-Managed installations where clients can open HTTP/2 connections to the gateway's gRPC port directly, or through a load balancer that forwards the connection without terminating HTTP/2 (for example, an L4 load balancer or TLS passthrough).
+
+Camunda 8 SaaS is not affected: the ingress in front of the gateway terminates HTTP/2 and rejects invalid header names, so they don't reach the gateway.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+- Camunda Orchestration Cluster 8.11.0-alpha1 or 8.11.0-alpha2
+- Camunda Zeebe ≤ 8.7.47 or ≤ 8.6.44
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Zeebe 8.7.48, 8.6.45
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- Expose the gateway's gRPC port only through a reverse proxy or ingress that terminates HTTP/2 and rejects invalid header names, or keep it reachable only from the clients that need it.
+- Use network policies to restrict access to the gRPC port.
+- Require client certificates (mTLS) on the gRPC API.
+
+## Notice 116
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+
+### Impact
+
+The Orchestration Cluster uses a version of the Netty network library that is vulnerable to [CVE-2026-147409](https://www.cve.org/CVERecord?id=CVE-2026-147409). A race condition in Netty's default memory allocator can give a network buffer more memory than was reserved for it. Data written to that buffer can then overwrite other buffers, possibly those of other connections, or memory outside of Netty. This can corrupt data or crash the component (denial of service).
+
+The gRPC API of the Zeebe gateway uses this allocator, so the default configuration is affected. An attacker doesn't need a Camunda account to send network traffic to the gRPC port.
+
+Exploiting the vulnerability is difficult. It depends on very rare thread timing that an attacker can't control directly. The reporter of the vulnerability only reproduced it by forcing that timing with special tooling, not under regular load.
+
+Camunda Zeebe, Operate, and Tasklist 8.7 and earlier are not affected, because the Netty version they use doesn't enable this allocator by default. The same applies to Orchestration Cluster 8.8.42 and earlier.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or 8.8.43 to 8.8.49
+- Camunda Orchestration Cluster 8.11.0-alpha1 or 8.11.0-alpha2
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- Switch Netty to its other pooled allocator, which isn't vulnerable: add `-Dio.netty.allocator.type=pooled` to the `JDK_JAVA_OPTIONS` environment variable, and restart the component. Keep any value that is already set.
+- Use network policies to restrict access to the gRPC port to the clients that need it.
+
+## Notice 115
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Optimize (8.8 and later)
+- Camunda Zeebe, Operate, and Tasklist (8.7 and earlier)
+
+Only installations that serve these components under a context path other than the root path are affected.
+
+### Impact
+
+The embedded Apache Tomcat server of the affected components is vulnerable to [CVE-2026-137599](https://www.cve.org/CVERecord?id=CVE-2026-137599), a flaw in how Tomcat normalizes the context path of a request. When an application runs under a context path other than the root path `/`, Tomcat computes the context path from the raw request URI each time the application reads it. For a crafted request URI, this computation takes cubic time. The vulnerability is in Apache Tomcat, not in Camunda code.
+
+An attacker who can send HTTP requests to an affected component can use a single crafted request of a few kilobytes to keep one CPU core busy for tens of seconds. A steady stream of such requests exhausts the CPU and the request threads of the component, so its REST API and web interface stop responding (denial of service). The attack doesn't require authentication, because the context path is computed before Camunda's authentication and authorization checks run. The vulnerability doesn't allow data access or code execution.
+
+Camunda reproduced the issue on the Zeebe gateway of Camunda 8.7.48 with the context path `/zeebe`. One unauthenticated request of 4 KB used 24 seconds of CPU time.
+
+The issue affects only components that run under a context path other than the root path. In the Helm chart, the `contextPath` values set this path, for example in the combined Ingress setup that serves all web applications under one domain. When a context path is set, the management port (`9600`) of the Orchestration Cluster (8.8 and later), Zeebe gateway, Operate, and Tasklist uses the same path and is affected too. The Helm chart default, the root path, isn't affected.
+
+Optimize 8.7 and earlier runs on Jetty and isn't affected.
+
+Camunda 8 SaaS is also affected, because these components run under a cluster-specific context path. Update clusters without automatic patch updates in Console.
+
+Camunda isn't aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+Your installation is affected if both of these conditions apply:
+
+- You are using one of these component versions:
+  - Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+  - Camunda Optimize ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+  - Camunda Zeebe, Operate, and Tasklist ≤ 8.7.48 or ≤ 8.6.45
+- The component runs under a context path other than the root path.
+
+The context path is set by these settings:
+
+| Component                                  | Helm chart value                                                          | Application setting                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Orchestration Cluster (8.8 and later)      | `orchestration.contextPath`                                               | `server.servlet.context-path` property or `SERVER_SERVLET_CONTEXT_PATH` variable  |
+| Zeebe, Operate, Tasklist (8.7 and earlier) | `zeebeGateway.contextPath`, `operate.contextPath`, `tasklist.contextPath` | `server.servlet.context-path` property or `SERVER_SERVLET_CONTEXT_PATH` variable  |
+| Optimize (8.8 and later)                   | `optimize.contextPath`                                                    | `container.contextPath` configuration or `CAMUNDA_OPTIMIZE_CONTEXT_PATH` variable |
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Optimize 8.10.14, 8.9.32, 8.8.50
+- Camunda Zeebe, Operate, and Tasklist 8.7.49, 8.6.46
+
+The fix will also be part of the next 8.11 alpha release.
+
+These releases ship Apache Tomcat 10.1.63 or 11.0.30, which contain the fix.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- Serve the affected components under the root path, for example with host-based routing (a separate host name for each component) instead of path-based routing.
+- Restrict network access to the affected components and their management port to trusted clients.
+
+## Notice 114
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later), when HTTP/2 is enabled on the embedded server
+- Camunda Optimize (8.8 and later), when HTTP/2 is enabled on the embedded server
+- Camunda Zeebe, Operate, and Tasklist (8.7 and earlier), when HTTP/2 is enabled on the embedded server
+
+### Impact
+
+The embedded Apache Tomcat server is vulnerable to [CVE-2026-137918](https://www.cve.org/CVERecord?id=CVE-2026-137918), a memory leak in its HTTP/2 handling. When a client resets an HTTP/2 stream while the stream is queued for execution, Tomcat never removes it. A client that keeps opening and resetting streams can exhaust the heap memory and cause a denial of service. The attack happens at the protocol level, before any request reaches Camunda’s authentication, so it requires no Camunda account. The vulnerability doesn’t allow access to data or execution of code.
+
+The default configuration of Camunda is not affected, because Camunda doesn’t enable HTTP/2 on its HTTP port. An installation is only affected if **all** of the following apply:
+
+- HTTP/2 is explicitly enabled on the component:
+  - Orchestration Cluster, Zeebe, Operate, or Tasklist: `server.http2.enabled: true`
+  - Optimize: `container.http2Enabled: true` (or `CAMUNDA_OPTIMIZE_CONTAINER_HTTP2_ENABLED=true`)
+- Tomcat terminates the HTTP/2 connections itself. If an ingress or load balancer terminates HTTP/2 and forwards HTTP/1.1, Tomcat never sees HTTP/2 frames and the vulnerable code path isn’t executed.
+- Untrusted clients can reach the component’s HTTP port.
+
+The gRPC API of the Zeebe gateway is not affected, because it does not use Tomcat. Optimize 8.7 and earlier is not affected, because it runs on Jetty. Camunda 8 SaaS is not affected: SaaS clusters do not enable HTTP/2 on the embedded server, and the SaaS ingress terminates HTTP/2 and forwards HTTP/1.1.
+
+Camunda isn't aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions with HTTP/2 enabled as described above:
+
+- Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+- Camunda Optimize ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+- Camunda Zeebe, Operate, and Tasklist ≤ 8.7.48 or ≤ 8.6.45
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Optimize 8.10.14, 8.9.32, 8.8.50
+- Camunda Zeebe, Operate, and Tasklist 8.7.49, 8.6.46
+
+The fix will also be part of the next 8.11 alpha release.
+
+These releases ship Apache Tomcat 11.0.30 (8.9 and later) or 10.1.63 (8.8 and earlier), which contain the fix.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**:
+
+- Disable HTTP/2: set `server.http2.enabled: false`, or `container.http2Enabled: false` for Optimize.
+- Terminate HTTP/2 at an ingress or reverse proxy that forwards HTTP/1.1 to Camunda.
+- Use network policies to restrict access to the HTTP port.
+
+## Notice 113
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later), when HTTP/2 is enabled on the embedded server
+- Camunda Zeebe, Operate, and Tasklist (8.7 and earlier), when HTTP/2 is enabled on the embedded server
+
+### Impact
+
+The embedded Apache Tomcat is vulnerable to two denial-of-service vulnerabilities in its HTTP/2 handling. Neither allows data access or code execution.
+
+- [CVE-2026-133868](https://www.cve.org/CVERecord?id=CVE-2026-133868): when an HTTP/2 stream fails during asynchronous processing, Tomcat doesn't release the stream processor. A client can repeat this until memory runs out. The Zeebe REST API handles requests asynchronously, so it can be reached this way.
+- [CVE-2026-135103](https://www.cve.org/CVERecord?id=CVE-2026-135103): Tomcat doesn't time out while it waits for the connection preface of a cleartext HTTP/2 (h2c) connection. An unauthenticated client can open connections and keep them idle until the server has no free connections left.
+
+Both attacks need HTTP/2 enabled on the embedded server. The default configuration is not exploitable, because Camunda doesn't enable HTTP/2 on the embedded server. An installation is only affected if `server.http2.enabled` is set to `true`. CVE-2026-135103 applies when the embedded server runs without TLS, which is when HTTP/2 runs as h2c.
+
+If HTTP/2 terminates at an ingress or load balancer that forwards HTTP/1.1 to Camunda, the embedded server never sees HTTP/2 and isn't affected. The gRPC API runs on a different server (Netty) and isn't affected.
+
+Camunda 8 SaaS is not affected: the SaaS ingress terminates HTTP/2 and forwards HTTP/1.1 to the Zeebe REST gateway, so the embedded server never receives HTTP/2.
+
+Camunda isn't aware of any exploitation of these vulnerabilities.
+
+### How to determine if the installation is affected
+
+Your installation is affected if both of these are true:
+
+- You are using one of these component versions:
+  - Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+  - Camunda Zeebe, Operate, and Tasklist ≤ 8.7.48 or ≤ 8.6.45
+- You enabled HTTP/2 on the embedded server, with `server.http2.enabled: true` or the environment variable `SERVER_HTTP2_ENABLED=true`.
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Zeebe, Operate, and Tasklist 8.7.49, 8.6.46
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- Don't enable HTTP/2 on the embedded server. Leave `server.http2.enabled` unset or `false`, and unset `SERVER_HTTP2_ENABLED`.
+- Or terminate HTTP/2 at your ingress or load balancer, and forward HTTP/1.1 to Camunda.
+
+## Notice 112
+
+### Publication date
+
+December 24, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe (REST API) (8.7 and earlier)
+
+### Impact
+
+The embedded Apache Tomcat is vulnerable to [CVE-2026-137115](https://www.cve.org/CVERecord?id=CVE-2026-137115), a memory and connection leak in `AsyncContext.dispatch()`. The leak is caused by incorrect processing of the request URL during an asynchronous dispatch. A remote client can make the component keep memory and connections that it never releases, until it runs out of resources (denial of service).
+
+The Zeebe REST API handles requests asynchronously, so a default installation is affected. The attack doesn't require authentication or any special configuration. The vulnerability doesn't allow data access or code execution.
+
+Camunda 8 SaaS is also affected. Update clusters without automatic patch updates in Console.
+
+Camunda isn't aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.13, ≤ 8.9.31, or ≤ 8.8.49
+- Camunda Zeebe ≤ 8.7.48 or ≤ 8.6.45
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.14, 8.9.32, 8.8.50
+- Camunda Zeebe 8.7.49, 8.6.46
+
+The fix will also be part of the next 8.11 alpha release.
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+## Notice 111
+
+### Publication date
+
+December 23, 2026
+
+### Products affected
+
+- Camunda 8 Self-Managed: Identity (Management Identity) 8.6, 8.7, 8.8, 8.9, and 8.10
+
+### Impact
+
+The embedded Apache Tomcat server of Identity is vulnerable to three denial-of-service flaws in its HTTP/2 implementation:
+
+- [CVE-2026-137918](https://www.cve.org/CVERecord?id=CVE-2026-137918): A client opens HTTP/2 streams and resets them while they wait in the queue for a worker thread. Tomcat doesn't remove these streams from the queue. Memory use grows until the Java virtual machine runs out of memory.
+- [CVE-2026-116830](https://www.cve.org/CVERecord?id=CVE-2026-116830): A client sends an HTTP/2 frame with a payload larger than the read buffer. Tomcat then reads in an endless loop and blocks the connection thread.
+- [CVE-2026-135103](https://www.cve.org/CVERecord?id=CVE-2026-135103): A client sends an h2c upgrade request and then no connection preface. Tomcat keeps the connection open with no timeout. Many such connections use up the connection limit.
+
+The vulnerabilities are in Apache Tomcat, not in Camunda code.
+
+Identity enables HTTP/2 by default (`server.http2.enabled: true`). Spring Boot then also accepts cleartext HTTP/2 (h2c) on the plain HTTP port. An attacker who can reach the Identity port can make Identity unavailable. The attacker needs no Camunda account, and the installation doesn't need to be misconfigured.
+
+A reverse proxy or Ingress that forwards only HTTP/1.1 and doesn't forward the h2c upgrade blocks the attack, but only for connections through it. Clients that reach the Identity port directly can still attack Identity. Examples are other workloads in the cluster, or external clients when the Identity service is of type `LoadBalancer` or `NodePort`.
+
+Camunda isn't aware of any exploitation of these vulnerabilities.
+
+### How to determine if the installation is affected
+
+You are using one of these Identity versions, with HTTP/2 enabled (the default):
+
+| Vulnerability   | Affected Identity versions                       |
+| --------------- | ------------------------------------------------ |
+| CVE-2026-137918 | ≤ 8.6.37, ≤ 8.7.32, ≤ 8.8.25, ≤ 8.9.17, ≤ 8.10.7 |
+| CVE-2026-116830 | ≤ 8.6.37, ≤ 8.7.30, ≤ 8.8.22, ≤ 8.9.14, ≤ 8.10.4 |
+| CVE-2026-135103 | ≤ 8.6.37, ≤ 8.7.32, ≤ 8.8.25, ≤ 8.9.17, ≤ 8.10.7 |
+
+Each bound applies only to its own minor version. For example, Identity 8.7.33 isn't affected, although it is lower than 8.8.25.
+
+Check the version of the Identity image that runs, not only the chart version. For example, run `kubectl get pod <identity-pod-name> -o jsonpath='{.spec.containers[*].image}'`. If the output shows a digest instead of a tag, find the tag of that digest in your image registry.
+
+The installation isn't affected if you set `SERVER_HTTP2_ENABLED=false` (or `server.http2.enabled: false`) for Identity.
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+| Vulnerability   | Fixed Identity versions                |
+| --------------- | -------------------------------------- |
+| CVE-2026-137918 | 8.6.38, 8.7.33, 8.8.26, 8.9.18, 8.10.8 |
+| CVE-2026-116830 | 8.6.38, 8.7.31, 8.8.23, 8.9.15, 8.10.5 |
+| CVE-2026-135103 | 8.6.38, 8.7.33, 8.8.26, 8.9.18, 8.10.8 |
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+For 8.6, no Helm chart release contains the fix. If you deploy 8.6 with the Helm chart, set `identity.image.tag` to `8.6.38` or a later 8.6 patch, and upgrade the Helm release.
+
+A chart upgrade doesn't change a pinned Identity image. If you set `identity.image.tag`, set it to a fixed version. If you pin the image by digest with `identity.image.digest` or `global.image.digest`, the digest takes precedence over the tag. In that case, set `identity.image.digest` to the digest of the fixed image.
+
+**Interim mitigation**: Use this measure only if you can't update right away, and only until you update.
+
+- Set the environment variable `SERVER_HTTP2_ENABLED=false` on the Identity container. Then recreate the container, because a restart alone doesn't apply a changed environment. Identity then accepts only HTTP/1.1.
+- In the Helm chart, add the variable to `identity.env`. Keep the entries that you already set there, because a new list replaces the existing list. Then run `helm upgrade` with the changed values.
+
+## Notice 110
+
+### Publication date
+
+December 17, 2026
+
+### Products affected
+
+- Camunda 8 Self-Managed: Zeebe, Operate, and Tasklist 8.6, when run in the `camunda/zeebe` or `camunda/camunda` container image (the Operate and Tasklist applications are bundled in these images)
+
+### Impact
+
+The Java runtime in the affected container images is vulnerable to [CVE-2026-114940](https://www.cve.org/CVERecord?id=CVE-2026-114940), a flaw in the TLS implementation, the Java Secure Socket Extension (JSSE), of Oracle Java SE and OpenJDK (JDK-8393456). A TLS 1.2 client can complete a handshake with a server that sent no certificate, and then skips the checks of the server certificate and host name. The vulnerability is in the Java runtime, not in Camunda code.
+
+An attacker must be able to control the network path between a Camunda component and a server it connects to over HTTPS, for example through Domain Name System (DNS) or Address Resolution Protocol (ARP) spoofing inside your cluster or virtual private cloud (VPC), or through a malicious egress proxy. The attacker needs no Camunda account, and the installation doesn't need to be misconfigured.
+
+Camunda reproduced the attack on `camunda/zeebe:8.6.45`. When the Zeebe gateway uses Identity authentication, it fetches the signing keys of your identity provider over HTTPS. An attacker who answers that request gets their own key trusted, and the gateway then accepts a token that the attacker signed. With such a token, the attacker can call the gateway API as an authenticated client.
+
+Cached signing keys don't prevent the attack. A server that offers only TLS 1.3 doesn't prevent it either, because the attack uses TLS 1.2.
+
+Other outgoing HTTPS connections of the affected images use the same Java classes and can be exposed in the same way. Camunda tested these at the library level only, not end to end:
+
+- Connections to an identity provider from Operate and Tasklist
+- Connections from Operate and Tasklist to OpenSearch, except OpenSearch on AWS with IAM authentication
+- Backups to Google Cloud Storage
+- Incident notification webhooks
+
+The gRPC and cluster traffic of Zeebe, the connections to Amazon S3, Azure storage, and Elasticsearch, and inbound TLS connections aren't affected. The standalone `camunda/operate` and `camunda/tasklist` 8.6 images, Optimize, and Identity aren't affected, and neither are Camunda 8.7 and later.
+
+Camunda isn't aware of any exploitation of this vulnerability.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Zeebe, Operate, and Tasklist ≤ 8.6.45, run in the `camunda/zeebe` or `camunda/camunda` container image
+
+To check the Java runtime of a running installation, run `kubectl exec <pod-name> -c <container-name> -- java -version` (or `docker run --rm --entrypoint java camunda/zeebe:<tag> -version`). The installation is affected if the output shows a version older than `21.0.13.1`, and fixed if it shows `21.0.13.1+2` or later.
+
+If you run a distribution archive instead of a container image, the Java runtime is the one you supply. It is affected if it doesn't include the fix for JDK-8393456, which is in OpenJDK 21.0.13.1 and later. Check the release notes of your Java vendor, for example the [Eclipse Temurin releases](https://adoptium.net/temurin/releases/) and the [Oracle Critical Security Patch Update Advisory of November 2026](https://www.oracle.com/security-alerts/cspunov2026.html), which lists CVE-2026-114940.
+
+### Solution
+
+Camunda has provided the following release which contains the fix:
+
+- Camunda Zeebe, Operate, and Tasklist 8.6.46
+
+The container images of this release ship Eclipse Temurin 21.0.13.1+2, which contains the fix.
+
+If you run a distribution archive, update the Java runtime that you supply to OpenJDK 21.0.13.1 or later, or to the equivalent release of your Java vendor that lists JDK-8393456 as fixed.
+
+**Recommendation**: Update to the latest available patch version of 8.6.
+
+**Interim mitigation**: Use these measures only if you can't update right away, and only until you update.
+
+- Restrict your network so that no untrusted party can control the path between Camunda components and the servers they connect to over HTTPS, such as your identity provider or OpenSearch.
+- After you confirm that every TLS endpoint the component connects to supports TLS 1.3, add `-Djdk.tls.client.protocols=TLSv1.3` to the `JDK_JAVA_OPTIONS` environment variable of each Camunda container, and restart the container. This prevents the vulnerable TLS 1.2 handshake. Connections to endpoints that support only TLS 1.2 fail.
+- Keep any value that is already set. If you applied the manual mitigation from [Notice 83](#notice-83-solution), `JDK_JAVA_OPTIONS` contains `-XX:-UseBASE64Intrinsics`, and replacing it removes that mitigation. In that case, set the combined value:
+
+  ```
+  JDK_JAVA_OPTIONS=-XX:-UseBASE64Intrinsics -Djdk.tls.client.protocols=TLSv1.3
+  ```
+
+- In the Helm chart, merge the variable into the `env` entries that you already set, as Notice 83 describes.
+
+## Notice 109
+
+### Publication date
+
+December 16, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe (8.7 and earlier)
+
+### Impact
+
+The Zeebe gateway's gRPC API used a version of the Netty HTTP/2 codec that is vulnerable to [CVE-2026-142450](https://www.cve.org/CVERecord?id=CVE-2026-142450). A client can send many HTTP/2 SETTINGS frames that change the header table size while never sending a request. Netty buffered these updates without limit, so the gateway's memory use grew until it ran out of heap memory (denial of service).
+
+The attack doesn't require authentication: it happens before any gRPC call is made, so Camunda's authentication and authorization checks don't apply. TLS doesn't prevent it unless clients must present a certificate (mTLS). The vulnerability doesn't allow data access or code execution.
+
+The REST API, Operate, Tasklist, Optimize, and Identity are not affected.
+
+This issue affects Camunda 8 Self-Managed installations where clients can open HTTP/2 connections to the gateway's gRPC port directly, or through a load balancer that forwards the connection without terminating HTTP/2 (for example, an L4 load balancer or TLS passthrough). Installations behind a reverse proxy or ingress that terminates HTTP/2 are not reachable from outside. Camunda 8 SaaS is not affected: the ingress in front of the gateway terminates HTTP/2, so client SETTINGS frames don't reach the gateway.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.5, ≤ 8.9.24, or ≤ 8.8.42
+- Camunda Zeebe ≤ 8.7.47 or ≤ 8.6.44
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.6, 8.9.25, 8.8.43, 8.11.0-alpha1
+- Camunda Zeebe 8.7.48, 8.6.45
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**:
+
+- Expose the gateway's gRPC port only through a reverse proxy or ingress that terminates HTTP/2, or keep it reachable only from the clients that need it.
+- Use network policies to restrict access to the gRPC port.
+- Require client certificates (mTLS) on the gRPC API.
+
+## Notice 108
+
+### Publication date
+
+December 16, 2026
+
+### Products affected
+
+- Camunda Orchestration Cluster (8.8 and later)
+- Camunda Zeebe, Operate, and Tasklist (8.7 and earlier)
+
+### Impact
+
+The Orchestration Cluster (or Zeebe, Operate, and Tasklist) uses Netty's DNS resolver to resolve the hostnames of cluster members. It used a version of the Netty DNS codec that is vulnerable to [CVE-2026-142440](https://www.cve.org/CVERecord?id=CVE-2026-142440). The codec didn't limit the number of records in a DNS response, and processing a response with a very large number of records took quadratic time and memory. A crafted DNS response could block the thread that handles cluster communication and exhaust memory (denial of service).
+
+To exploit this, an attacker must be able to answer the DNS queries of the cluster: by controlling the DNS server it uses, or by spoofing DNS responses on the network path to it. It can't be triggered through Camunda's APIs. The vulnerability doesn't allow data access or code execution.
+
+Optimize, Identity, and Connectors are not affected.
+
+This issue affects Camunda 8 Self-Managed installations. Camunda 8 SaaS is not affected: clusters resolve the hostnames of cluster members through the Kubernetes DNS on Camunda's own nodes, which attackers can't control or reach.
+
+### How to determine if the installation is affected
+
+You are using one of these component versions:
+
+- Camunda Orchestration Cluster ≤ 8.10.5, ≤ 8.9.24, or ≤ 8.8.42
+- Camunda Zeebe, Operate, and Tasklist ≤ 8.7.47 or ≤ 8.6.44
+
+### Solution
+
+Camunda has provided the following releases which contain the fix:
+
+- Camunda Orchestration Cluster 8.10.6, 8.9.25, 8.8.43, 8.11.0-alpha1
+- Camunda Zeebe, Operate, and Tasklist 8.7.48, 8.6.45
+
+**Recommendation**: Update to the latest available patch version of your minor version.
+
+**Interim mitigation**:
+
+- Use a trusted DNS resolver that the cluster reaches over a trusted network, such as the Kubernetes cluster DNS.
+- Use network policies to restrict which DNS servers the cluster can send queries to and receive responses from.
 
 ## Notice 107
 
@@ -455,7 +1075,7 @@ December 1, 2026
 
 ### Impact
 
-The [Kafka connectors](/components/connectors/out-of-the-box-connectors/kafka.md) pass **Additional properties** to the Kafka client. In affected versions, the connector didn't check these properties. An attacker can set a property that turns on a Kafka config provider. The Kafka client then reads a file or an environment variable of the connector runtime and puts its value into the connection settings it sends to the Kafka broker or the schema registry. Other properties could make the client load arbitrary classes from the runtime's classpath. Both the Kafka producer (outbound) and the Kafka consumer (inbound) connector are affected.
+The Kafka [outbound](/components/connectors/out-of-the-box-connectors/kafka-outbound.md) and [inbound](/components/connectors/out-of-the-box-connectors/kafka-inbound.md) connectors pass **Additional properties** to the Kafka client. In affected versions, the connector didn't check these properties. An attacker can set a property that turns on a Kafka config provider. The Kafka client then reads a file or an environment variable of the connector runtime and puts its value into the connection settings it sends to the Kafka broker or the schema registry. Other properties could make the client load arbitrary classes from the runtime's classpath. Both the Kafka producer (outbound) and the Kafka consumer (inbound) connector are affected.
 
 On Self-Managed, this can expose any file that the connector runtime can read, and its environment variables. Examples include connector secrets, client credentials, and Kubernetes service account tokens.
 

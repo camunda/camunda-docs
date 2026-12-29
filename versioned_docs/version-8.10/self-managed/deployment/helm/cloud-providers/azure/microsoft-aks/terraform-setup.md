@@ -319,7 +319,7 @@ az account show --query "id" -o tsv
 
 ##### terraform_sp_app_id
 
-This is the Application (client) ID of the Azure Service Principal that Terraform uses to configure Role-Based Access Control (RBAC). By providing this ID, Terraform ensures that the Service Principal has the necessary access rights to manage and provision resources within your Azure subscription.
+This is the Application (client) ID of the Azure Service Principal that Terraform uses to configure role-based access control (RBAC). By providing this ID, Terraform ensures that the Service Principal has the necessary access rights to manage and provision resources within your Azure subscription.
 
 ##### dns_zone_id
 
@@ -349,7 +349,7 @@ az account show --query "id" -o tsv
 
 ##### terraform_sp_app_id
 
-This is the Application (client) ID of the Azure Service Principal that Terraform uses to configure Role-Based Access Control (RBAC). By providing this ID, Terraform ensures that the Service Principal has the necessary access rights to manage and provision resources within your Azure subscription.
+This is the Application (client) ID of the Azure Service Principal that Terraform uses to configure role-based access control (RBAC). By providing this ID, Terraform ensures that the Service Principal has the necessary access rights to manage and provision resources within your Azure subscription.
 
 </TabItem>
 

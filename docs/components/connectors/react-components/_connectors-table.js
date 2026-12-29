@@ -7,6 +7,7 @@ import AmazonEventbridgeImg from "../img/connector-amazon-eventbridge.png";
 import AmazonSnsImg from "../img/connector-amazon-sns.png";
 import AmazonSqsImg from "../img/connector-amazon-sqs.png";
 import AmazonLambdaImg from "../img/connector-aws-lambda.png";
+import AwsContextImg from "../img/connector-aws-context.png";
 import AmazonS3Img from "../img/connector-amazon-s3.png";
 import AppIntegrationsImg from "../img/connector-app-integrations.png";
 import AsanaImg from "../img/connector-asana.png";
@@ -38,6 +39,7 @@ import MicrosoftTeamsImg from "../img/connector-teams.png";
 import MixpanelImg from "../img/connector-mixpanel.png";
 import NotionImg from "../img/connector-notion.png";
 import OpenaiImg from "../img/connector-openai.png";
+import PagerDutyImg from "../img/connector-pagerduty.png";
 import RestImg from "../img/connector-rest.png";
 import RabbitmqImg from "../img/connector-rabbitmq.png";
 import SalesforceImg from "../img/connector-salesforce.png";
@@ -62,7 +64,7 @@ const SearchableTable = () => {
   const connectors = [
     {
       name: "AI Agent",
-      description: "Integrate Large Language Models (LLMs) with AI agents.",
+      description: "Integrate large language models (LLMs) with AI agents.",
       type: "Outbound",
       link: "../agentic-ai-aiagent",
       image: AiagentImg,
@@ -110,6 +112,14 @@ const SearchableTable = () => {
       type: "Inbound",
       link: "../amazon-eventbridge-inbound/",
       image: AmazonEventbridgeImg,
+    },
+    {
+      name: "AWS Context",
+      description:
+        "Search, traverse, and ask an AWS Context agent context, and send corrections back to it.",
+      type: "Outbound",
+      link: "../aws-context/",
+      image: AwsContextImg,
     },
     {
       name: "AWS Lambda",
@@ -360,14 +370,14 @@ const SearchableTable = () => {
       name: "Kafka Consumer",
       description: "Consume messages from Kafka from your processes.",
       type: "Inbound",
-      link: "../kafka/?kafka=inbound",
+      link: "../kafka-inbound/",
       image: KafkaImg,
     },
     {
       name: "Kafka Producer",
       description: "Produce messages to Kafka from your processes.",
       type: "Outbound",
-      link: "../kafka/?kafka=outbound",
+      link: "../kafka-outbound/",
       image: KafkaImg,
     },
     {
@@ -429,6 +439,14 @@ const SearchableTable = () => {
       type: "Outbound",
       link: "../orchestration-cluster-api/",
       image: CamundaImg,
+    },
+    {
+      name: "PagerDuty",
+      description:
+        "Create, find, and update PagerDuty incidents, and find who is on call from your processes.",
+      type: "Outbound",
+      link: "../pagerduty/",
+      image: PagerDutyImg,
     },
     {
       name: "Polling",
@@ -533,14 +551,14 @@ const SearchableTable = () => {
       description:
         "Send and get SMS messages with Twilio service from your processes.",
       type: "Outbound",
-      link: "../twilio/?twilio=outbound",
+      link: "../twilio-outbound/",
       image: TwilioImg,
     },
     {
       name: "Twilio Webhook",
       description: "Start a process instance triggered by a Twilio webhook.",
       type: "Inbound",
-      link: "../twilio/?twilio=inbound",
+      link: "../twilio-inbound/",
       image: TwilioImg,
     },
     {
@@ -553,7 +571,7 @@ const SearchableTable = () => {
     {
       name: "Vector database",
       description:
-        "Embed, store, and retrieve Large Language Model (LLM) embeddings.",
+        "Embed, store, and retrieve large language model (LLM) embeddings.",
       type: "Outbound",
       link: "../embeddings-vector-db/",
       image: VectorImg,

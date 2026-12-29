@@ -326,7 +326,7 @@ For generated task forms, use the [Camunda migration agent skill](./index.md#age
 
 ## Extend the conversion logic
 
-You can extend the conversion logic by implementing custom visitors and conversions using the Java Service Provider Interface (SPI). This lets you:
+You can extend the conversion logic by implementing custom visitors and conversions using the Java service provider interface (SPI). This lets you:
 
 - Add custom conversion rules for proprietary extensions
 - Modify how specific BPMN elements are transformed

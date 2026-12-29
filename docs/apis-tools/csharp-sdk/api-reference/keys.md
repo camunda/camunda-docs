@@ -20,6 +20,7 @@ Strongly-typed domain key types provide compile-time safety for entity identifie
 | `AuditLogKey`                   | System-generated key for an audit log entry.                                                                                                                                                                                   |
 | `AuthorizationKey`              | System-generated key for an authorization.                                                                                                                                                                                     |
 | `BatchOperationKey`             | System-generated key for an batch operation.                                                                                                                                                                                   |
+| `CaseKey`                       | System-generated key for a case.                                                                                                                                                                                               |
 | `ConditionalEvaluationKey`      | System-generated key for a conditional evaluation.                                                                                                                                                                             |
 | `DecisionDefinitionKey`         | System-generated key for a decision definition.                                                                                                                                                                                |
 | `DecisionEvaluationInstanceKey` | System-generated identifier for a decision evaluation instance. It is composed of the parent decision evaluation key and the 1-based index of the evaluated decision within that evaluation, joined by a hyphen (format: `-`). |
@@ -111,6 +112,14 @@ System-generated key for an batch operation.
 
 ```csharp
 public readonly record struct BatchOperationKey : ICamundaKey, IEquatable<BatchOperationKey>
+```
+
+### CaseKey
+
+System-generated key for a case.
+
+```csharp
+public readonly record struct CaseKey : ICamundaKey, IEquatable<CaseKey>
 ```
 
 ### ConditionalEvaluationKey

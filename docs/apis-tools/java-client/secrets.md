@@ -42,6 +42,32 @@ List<String> references = response.getReferences();
 
 `getReferences()` returns reference names only, never values, and only the references the caller holds `SECRET:READ` on.
 
+### Filter by status
+
+To list only references in a given state, pass a filter on `SecretStatus` (from `io.camunda.client.api.search.enums`):
+
+```java
+ListSecretsResponse expired =
+    client
+        .newListSecretsCommand()
+        .filter(f -> f.status(SecretStatus.EXPIRED))
+        .send()
+        .join();
+
+ListSecretsResponse unusable =
+    client
+        .newListSecretsCommand()
+        .filter(f -> f.status(s -> s.in(SecretStatus.DISABLED, SecretStatus.EXPIRED)))
+        .send()
+        .join();
+```
+
+`status(...)` also accepts `notIn(...)`. Each call to `filter(...)` replaces the previous filter. The response still contains reference names only, without their status.
+
+Only the Azure Key Vault store reports states other than `ACTIVE`. See [filter by status](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-secrets.md#filter-by-status) for what each status means and its caveats.
+
+The status filter requires Camunda 8.11 or later. Against an older cluster, the request is rejected with `400 Bad Request` and the command fails with a `ProblemException`.
+
 ## Physical-tenant scoping
 
 Both commands resolve and list against the secret stores of the client's own [Physical Tenant](./physical-tenants.md). Neither command takes a separate tenant parameter.

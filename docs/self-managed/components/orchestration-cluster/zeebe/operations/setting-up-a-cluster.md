@@ -63,7 +63,9 @@ To scale well, we will bootstrap five partitions with a replication factor of th
 
 The clustering setup will look like this:
 
-![cluster](assets/example-setup-cluster.png)
+<!-- Editable source: ./assets/example-setup-cluster.excalidraw -->
+
+![A Zeebe cluster of five nodes with five partitions and a replication factor of three. Each node hosts three partitions: Node 0 has partitions 0, 3, and 4; Node 1 has 0, 1, and 4; Node 2 has 0, 1, and 2; Node 3 has 1, 2, and 3; Node 4 has 2, 3, and 4. Each node leads one partition.](./assets/example-setup-cluster.svg)
 
 ## Configuration
 

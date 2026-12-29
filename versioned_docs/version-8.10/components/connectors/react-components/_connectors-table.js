@@ -58,7 +58,7 @@ const SearchableTable = () => {
   const connectors = [
     {
       name: "AI Agent",
-      description: "Integrate Large Language Models (LLMs) with AI agents.",
+      description: "Integrate large language models (LLMs) with AI agents.",
       type: "Outbound",
       link: "../agentic-ai-aiagent",
       image: AiagentImg,
@@ -348,14 +348,14 @@ const SearchableTable = () => {
       name: "Kafka Consumer",
       description: "Consume messages from Kafka from your processes.",
       type: "Inbound",
-      link: "../kafka/?kafka=inbound",
+      link: "../kafka-inbound/",
       image: KafkaImg,
     },
     {
       name: "Kafka Producer",
       description: "Produce messages to Kafka from your processes.",
       type: "Outbound",
-      link: "../kafka/?kafka=outbound",
+      link: "../kafka-outbound/",
       image: KafkaImg,
     },
     {
@@ -497,14 +497,14 @@ const SearchableTable = () => {
       description:
         "Send and get SMS messages with Twilio service from your processes.",
       type: "Outbound",
-      link: "../twilio/?twilio=outbound",
+      link: "../twilio-outbound/",
       image: TwilioImg,
     },
     {
       name: "Twilio Webhook",
       description: "Start a process instance triggered by a Twilio webhook.",
       type: "Inbound",
-      link: "../twilio/?twilio=inbound",
+      link: "../twilio-inbound/",
       image: TwilioImg,
     },
     {
@@ -517,7 +517,7 @@ const SearchableTable = () => {
     {
       name: "Vector database",
       description:
-        "Embed, store, and retrieve Large Language Model (LLM) embeddings.",
+        "Embed, store, and retrieve large language model (LLM) embeddings.",
       type: "Outbound",
       link: "../embeddings-vector-db/",
       image: VectorImg,

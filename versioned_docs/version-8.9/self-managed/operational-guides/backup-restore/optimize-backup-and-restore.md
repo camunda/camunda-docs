@@ -165,7 +165,7 @@ For the full API reference including response codes, see the [Optimize backup ma
 
 ### 2. Wait for the backup to complete
 
-Backup creation is asynchronous. Poll the following endpoint until the state is `COMPLETE`:
+Backup creation is asynchronous. Poll the following endpoint until the state is `COMPLETED`:
 
 ```bash
 curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups/$BACKUP_ID"
@@ -178,7 +178,7 @@ curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups/$BACKUP_ID"
 {
   "backupId": 1748937221,
   "failureReason": null,
-  "state": "COMPLETE",
+  "state": "COMPLETED",
   "details": [
     {
       "snapshotName": "camunda_optimize_1748937221_<optimize-version>_part_1_of_2",
@@ -201,7 +201,7 @@ curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups/$BACKUP_ID"
 Alternatively, use a loop to wait until completion:
 
 ```bash
-while [[ "$(curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups/$BACKUP_ID" | jq -r .state)" != "COMPLETE" ]]; do
+while [[ "$(curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups/$BACKUP_ID" | jq -r .state)" != "COMPLETED" ]]; do
   echo "Waiting..."
   sleep 5
 done
@@ -210,7 +210,7 @@ echo "Backup $BACKUP_ID complete"
 
 Possible backup states:
 
-- `COMPLETE`: The backup can be used to restore data.
+- `COMPLETED`: The backup can be used to restore data.
 - `IN_PROGRESS`: Backup creation is still in progress. Wait before using for restore.
 - `FAILED`: Something went wrong. Use the [Elasticsearch](https://www.elastic.co/guide/en/elasticsearch/reference/current/get-snapshot-status-api.html) or [OpenSearch](https://opensearch.org/docs/latest/api-reference/snapshots/get-snapshot-status/) get snapshot status API for each snapshot to investigate.
 - `INCOMPATIBLE`: The backup is incompatible with the current Elasticsearch/OpenSearch version.
@@ -279,7 +279,7 @@ curl -s "$OPTIMIZE_MANAGEMENT_API/actuator/backups"
 [
   {
     "backupId": 1748937221,
-    "state": "COMPLETE",
+    "state": "COMPLETED",
     "details": [
       {
         "snapshotName": "camunda_optimize_1748937221_<optimize-version>_part_1_of_2",

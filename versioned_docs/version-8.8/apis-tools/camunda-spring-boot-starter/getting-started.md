@@ -63,6 +63,10 @@ You should use this as a drop-in replacement for the default `camunda-spring-boo
 There is also a `camunda-spring-boot-3-starter` module available from the 8.8.15 patch release, which is an alias for `camunda-spring-boot-starter` in the 8.8 release. Use `camunda-spring-boot-3-starter` if you want to stay on Spring Boot 3 when upgrading to Camunda 8.9 or newer, where the default `camunda-spring-boot-starter` module will be based on Spring Boot 4.0.
 :::
 
+:::tip
+To run connectors in a Spring Boot 4 application, use [`spring-boot-4-starter-camunda-connectors`](/components/connectors/custom-built-connectors/connector-sdk.md#spring-boot-4-support) from the 8.8.33 patch release. It includes `camunda-spring-boot-4-starter`.
+:::
+
 For details on how Camunda handles major version transitions and end-of-support windows, see [Spring Boot/Framework/Security updates](/reference/announcements-release-notes/release-policy.md#spring-bootframeworksecurity-updates).
 
 ## Get started

@@ -93,14 +93,9 @@ All data shown is scoped to that one Physical Tenant. No cross-tenant data appea
 
 ### Access flow
 
-```mermaid
-flowchart LR
-    A[User navigates to\n/physical-tenants/tenantA/operate] --> B{Session cookie\nfor tenantA present?}
-    B -- Yes --> C[Operate loads\nTenant A data only]
-    B -- No --> D[OAuth redirect to\nTenant A IdP]
-    D --> E[Login and callback\nto /physical-tenants/tenantA/sso-callback]
-    E --> C
-```
+<!-- Editable source: ./img/api-routing-access-flow.excalidraw -->
+
+![A user navigates to the tenantA Operate path. If a session cookie for tenantA is present, Operate loads Tenant A data only. If not, the user is redirected to the Tenant A identity provider, logs in, and is returned through the tenantA sso-callback path, then Operate loads Tenant A data.](./img/api-routing-access-flow.svg)
 
 ### Session behavior
 

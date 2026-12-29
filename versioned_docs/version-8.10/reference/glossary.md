@@ -805,11 +805,11 @@ A record represents a command or an event. For example, a command to create a ne
 
 - [Internal processing](/components/zeebe/technical-concepts/internal-processing.md#events-and-commands)
 
-### Recovery Point Objective (RPO)
+### Recovery point objective (RPO)
 
 Multi-region resilience: Maximum tolerable amount of data loss, measured as the time between the last persisted consistent backup and the moment of failure.
 
-### Recovery Time Objective (RTO)
+### Recovery time objective (RTO)
 
 Multi-region resilience: Maximum tolerable time from failure detection to service restoration in a functional state.
 

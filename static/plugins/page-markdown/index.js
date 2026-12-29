@@ -13,6 +13,7 @@
 const { mkdir, readFile, writeFile } = require("node:fs/promises");
 const { dirname, join, resolve } = require("node:path");
 const { cleanMarkdownContent } = require("docusaurus-plugin-llms/lib/utils");
+const { expandReleaseVersions } = require("./release-versions-markdown");
 
 const BATCH_SIZE = 50;
 
@@ -213,6 +214,7 @@ module.exports = function pageMarkdownPlugin(context, opts = {}) {
         const rewrite = (text, fromPath) =>
           rewriteDocLinks(text, fromPath, linkContext);
         content = inlinePageDescription(content, doc.description);
+        content = await expandReleaseVersions(content, siteDir);
         content = await resolvePartialImports(content, sourcePath, rewrite);
         content = cleanMarkdownContent(content, true, true);
         content = rewrite(content, sourcePath);

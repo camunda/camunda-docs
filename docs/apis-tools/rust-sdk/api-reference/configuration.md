@@ -15,11 +15,12 @@ Authentication strategy.
 
 ### Variants
 
-| Variant | Payload | Description                         |
-| ------- | ------- | ----------------------------------- |
-| `OAuth` | —       | OAuth 2.0 client-credentials grant. |
-| `Basic` | —       | HTTP Basic authentication.          |
-| `None`  | —       | No authentication.                  |
+| Variant  | Payload | Description                                                                    |
+| -------- | ------- | ------------------------------------------------------------------------------ |
+| `OAuth`  | —       | OAuth 2.0 client-credentials grant.                                            |
+| `Basic`  | —       | HTTP Basic authentication.                                                     |
+| `Bearer` | —       | Static bearer token (`CAMUNDA_BEARER_TOKEN`), sent as `Authorization: Bearer`. |
+| `None`   | —       | No authentication.                                                             |
 
 ## Authentication
 
@@ -59,6 +60,7 @@ code and from anything that embeds a `CamundaConfig` in its own derived `Debug`.
 | `oauth_cache_dir`          | `Option<String>`        | Directory for the on-disk OAuth token cache (`CAMUNDA_OAUTH_CACHE_DIR`). When set, fetched tokens are persisted so they survive process restarts.                                                                                         |
 | `basic_auth_username`      | `Option<String>`        | Basic-auth username.                                                                                                                                                                                                                      |
 | `basic_auth_password`      | `Option<String>`        | Basic-auth password.                                                                                                                                                                                                                      |
+| `bearer_token`             | `Option<String>`        | Static bearer token (`CAMUNDA_BEARER_TOKEN`) for the `BEARER` strategy. Sent as `Authorization: Bearer <token>` on every request, including the topology probe and the Falcon WebSocket upgrade. Never refreshed.                         |
 | `default_tenant_id`        | `Option<String>`        | Default tenant id applied to operations that accept one.                                                                                                                                                                                  |
 | `backpressure_profile`     | `BackpressureProfile`   | Adaptive backpressure profile (`CAMUNDA_SDK_BACKPRESSURE_PROFILE`).                                                                                                                                                                       |
 | `log_level`                | `LogLevel`              | SDK log level (`CAMUNDA_SDK_LOG_LEVEL`).                                                                                                                                                                                                  |

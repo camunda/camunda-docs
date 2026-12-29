@@ -16,7 +16,7 @@ The Orchestration Cluster REST API lets you interact programmatically with proce
 - **Start and monitor processes from external systems** – Trigger process instances and track their progress from any application or service.
 
 :::tip
-Not sure whether to use REST or gRPC? See [choose between REST and gRPC](/apis-tools/choose-between-rest-and-grpc.md).
+Not sure whether to use REST or gRPC? See [choose REST or gRPC](/apis-tools/choose-between-rest-and-grpc.md).
 :::
 
 ## Key features
