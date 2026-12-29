@@ -42,7 +42,7 @@ Use [Maven](https://maven.apache.org/) to manage the build lifecycle of the appl
 
 #### IDE selection
 
-Select an Integrated Development Environment (IDE) that supports Java development, Maven, and Spring Boot. Frequently used options include Visual Studio Code, IntelliJ IDEA, or Eclipse.
+Select an integrated development environment (IDE) that supports Java development, Maven, and Spring Boot. Frequently used options include Visual Studio Code, IntelliJ IDEA, or Eclipse.
 
 #### Java runtime
 

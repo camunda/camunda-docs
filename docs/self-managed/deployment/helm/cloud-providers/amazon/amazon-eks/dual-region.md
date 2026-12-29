@@ -550,7 +550,7 @@ The Elasticsearch backup [bucket is tied to a specific region](https://docs.aws.
 
 #### Deploy the ECK operator and elasticsearch clusters
 
-Before deploying the Elasticsearch cluster, install the ECK operator and its Custom Resource Definitions (CRDs) in both clusters. The ECK operator manages the lifecycle of Elasticsearch resources in Kubernetes.
+Before deploying the Elasticsearch cluster, install the ECK operator and its custom resource definitions (CRDs) in both clusters. The ECK operator manages the lifecycle of Elasticsearch resources in Kubernetes.
 
 Run [deploy.sh](https://github.com/camunda/camunda-deployment-references/blob/main/generic/kubernetes/operator-based/elasticsearch/deploy.sh) from `generic/kubernetes/operator-based/elasticsearch/`:
 

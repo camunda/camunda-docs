@@ -17,7 +17,7 @@ import PageDescription from '@site/src/components/PageDescription';
 
 ## About
 
-Use Retrieval-Augmented Generation (RAG) with the [Vector Database connector](/components/connectors/out-of-the-box-connectors/embeddings-vector-db.md) to give your AI agents access to persistent, domain-specific knowledge that grows over time.
+Use retrieval-augmented generation (RAG) with the [Vector Database connector](/components/connectors/out-of-the-box-connectors/embeddings-vector-db.md) to give your AI agents access to persistent, domain-specific knowledge that grows over time.
 
 ## When to use long-term memory
 

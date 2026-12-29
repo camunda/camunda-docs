@@ -26,7 +26,7 @@ Specifically, you will:
 - Run your AI agent using [Camunda 8 SaaS](https://accounts.cloud.camunda.io/signup) or locally with [Camunda 8 Self-Managed](/self-managed/about-self-managed.md).
 - Use an [AI Agent connector](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent.md) to provide interaction and reasoning capabilities to the AI agent.
 - Use an [ad-hoc sub-process](/components/modeler/bpmn/ad-hoc-subprocesses/ad-hoc-subprocesses.md) to define the tools the AI agent should use.
-- Integrate a [Large Language Model (LLM)](/reference/glossary.md#large-language-model-llm) into your AI agent.
+- Integrate a [large language model (LLM)](/reference/glossary.md#large-language-model-llm) into your AI agent.
 
 After completing it, you will have an example AI agent running in Camunda 8.
 
@@ -42,7 +42,7 @@ To build your first AI agent, see the prerequisites below depending on:
 To run your agent, you must have Camunda 8 (version 8.8 or newer) running, using either:
 
 - [Camunda 8 SaaS](/components/saas/saas.md). For example, [sign up for a free SaaS trial account](https://accounts.cloud.camunda.io/signup).
-- [Camunda 8 Self-Managed](/self-managed/about-self-managed.md). For example, start [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md) locally by running `c8ctl cluster start` with the [Camunda CLI](/apis-tools/c8ctl/getting-started.md) (this requires [Node.js](https://nodejs.org/en/download) 22.18 or later).
+- [Camunda 8 Self-Managed](/self-managed/about-self-managed.md). For example, start [Camunda 8 Run](/self-managed/quickstart/developer-quickstart/c8run.md) locally by running `c8 cluster start` with the [Camunda 8 CLI (`c8ctl`)](/apis-tools/c8ctl/getting-started.md) (this requires [Node.js](https://nodejs.org/en/download) 22.18 or later).
 
 ### Supported models
 

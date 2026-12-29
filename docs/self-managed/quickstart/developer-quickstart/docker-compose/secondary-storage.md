@@ -13,7 +13,7 @@ Use this page to configure secondary storage for the Orchestration Cluster in th
 
 ## Choose a database configuration path
 
-Camunda 8.10 uses different application configuration files for the lightweight and full Docker Compose setups.
+The lightweight and full Docker Compose setups use different application configuration files.
 
 | Setup                             | Default secondary storage | Select another backend                                                                                                                                                                 |
 | :-------------------------------- | :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -323,7 +323,7 @@ services:
       - secondary-storage
 
   elasticsearch-secondary:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.11
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"

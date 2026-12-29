@@ -235,6 +235,8 @@ There is currently no built-in metric that directly reports the size of this bac
 
 Size the worker’s capacity according to its concurrency model and the job timeout. For the Java client’s fixed-thread-pool model, see [sizing `maxJobsActive` against execution threads](/components/best-practices/development/writing-good-workers.md#size-maxjobsactive-against-execution-threads). Other client SDKs implement worker capacity differently and are not covered by this formula.
 
+Size the gateway for the number of polling workers as well. Many idle polling workers, especially with short long-polling timeouts or over REST, can overwhelm a gateway. In [a Camunda 8.7 load test](https://camunda.github.io/zeebe-chaos/2026/11/19/Idle-workers-and-job-polling-load), idle REST workers exhausted the memory of a small gateway, while a larger gateway held up. Other versions weren't measured. See [idle workers and cost](/components/concepts/job-workers.md#understand-the-cost-of-idle-job-workers).
+
 ### Protocol: REST or gRPC
 
 Since Camunda 8.8, the Camunda Java Client uses the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md) by default. gRPC remains available. Both protocols reach the same engine, but they differ in cost on the brokers.
@@ -251,7 +253,7 @@ Camunda still recommends REST for most workloads:
 - **Fewer network requirements:** REST works over HTTP/1.1 and HTTP/2, while gRPC requires HTTP/2.
 - **Moderate cost:** the sizing recommendations are based on the [reference benchmark scenario](./sizing-benchmarks.md#reference-benchmark-scenario), whose resources have enough CPU headroom for both gRPC and REST at the benchmarked load.
 
-Consider gRPC for high-volume clients, such as job workers and applications that start many process instances, when your brokers run close to their CPU limit. gRPC is also the only protocol that supports [job streaming](/components/concepts/job-workers.md#how-job-streaming-and-polling-deliver-jobs). The effect depends on request mix and payload size, so validate it with your own workload. For guidance on choosing a protocol and between streaming and polling, see [choose between REST and gRPC](/apis-tools/choose-between-rest-and-grpc.md). To switch the protocol, see [REST vs gRPC selection](/apis-tools/migration-manuals/migrate-to-camunda-java-client.md#protocol-and-connection-rest-vs-grpc-selection).
+Consider gRPC for high-volume clients, such as job workers and applications that start many process instances, when your brokers run close to their CPU limit. gRPC is also the only protocol that supports [job streaming](/components/concepts/job-workers.md#how-job-streaming-and-polling-deliver-jobs). The effect depends on request mix and payload size, so validate it with your own workload. For guidance on choosing a protocol and between streaming and polling, see [choose REST or gRPC](/apis-tools/choose-between-rest-and-grpc.md). To switch the protocol, see [REST vs gRPC selection](/apis-tools/migration-manuals/migrate-to-camunda-java-client.md#protocol-and-connection-rest-vs-grpc-selection).
 
 See [REST API performance](https://camunda.github.io/zeebe-chaos/2025/07/02/Follow-up-REST-API-performance) and [REST data availability and the shared HTTP client](https://camunda.github.io/zeebe-chaos/2026/10/08/REST-Performance-validating-with-k6) for more details.
 

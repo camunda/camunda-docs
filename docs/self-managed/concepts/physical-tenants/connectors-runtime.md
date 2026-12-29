@@ -40,40 +40,9 @@ description: "Understand tenant-scoped REST paths and gRPC metadata.",
 
 ## Architecture
 
-```mermaid
-graph TD
-    runtime["Connectors Runtime\n(single instance)"]
+<!-- Editable source: ./img/connectors-runtime-architecture.excalidraw -->
 
-    subgraph ptA["Physical Tenant A"]
-        workerA["Job Worker\n(type, tenanta)"]
-        inboundA["Inbound Connector\n/inbound/tenanta/..."]
-    end
-
-    subgraph ptB["Physical Tenant B"]
-        workerB["Job Worker\n(type, tenantb)"]
-        inboundB["Inbound Connector\n/inbound/tenantb/..."]
-    end
-
-    subgraph ptDefault["Physical Tenant default"]
-        workerDefault["Job Worker\n(type, default)"]
-        inboundDefault["Inbound Connector\n/inbound/default/..."]
-    end
-
-    runtime --> workerA
-    runtime --> workerB
-    runtime --> workerDefault
-    runtime --> inboundA
-    runtime --> inboundB
-    runtime --> inboundDefault
-
-    classDef runtime fill:#e4eef8,stroke:#2272c9,color:#14082c,stroke-width:2px
-    classDef tenant fill:#fde8da,stroke:#fc5d0d,color:#14082c
-    classDef worker fill:#e8fdf1,stroke:#10c95d,color:#14082c
-
-    class runtime runtime
-    class ptA,ptB,ptDefault tenant
-    class workerA,workerB,workerDefault,inboundA,inboundB,inboundDefault worker
-```
+![A single Connectors Runtime instance serves three Physical Tenants: A, B, and default. Each tenant has its own job worker, identified by job type and tenant ID, and its own inbound connector under an /inbound/ path for that tenant.](./img/connectors-runtime-architecture.svg)
 
 ## How the runtime identifies the Physical Tenant
 

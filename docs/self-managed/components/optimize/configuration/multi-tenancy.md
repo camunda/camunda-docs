@@ -4,6 +4,8 @@ title: "Multi-tenancy"
 description: "Learn about the supported multi-tenancy scenarios."
 ---
 
+import ExpandableTable from "@site/src/components/ExpandableTable";
+
 <span class="badge badge--platform">Camunda 8 Self-Managed only</span>
 
 :::note
@@ -40,10 +42,14 @@ Set `CAMUNDA_OPTIMIZE_IDENTITY_BASE_URL` to the Management Identity service URL.
 
 If required, the tenant authorization cache in Optimize can also be configured via these optional settings:
 
+<ExpandableTable title="Cache">
+
 | YAML path                                           | Environment variable                                                             | Default value | Description                                                        |
 | --------------------------------------------------- | -------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------ |
 | `caches.cloudTenantAuthorizations.maxSize`          | `CAMUNDA_OPTIMIZE_CACHES_CLOUD_TENANT_AUTHORIZATIONS_MAX_SIZE`                   | 10000         | The maximum size of the Camunda 8 tenant authorizations cache.     |
 | `caches.cloudTenantAuthorizations.defaultTtlMillis` | `CAMUNDA_OPTIMIZE_CACHES_CLOUD_TENANT_AUTHORIZATIONS_MIN_FETCH_INTERVAL_SECONDS` | 300000        | The time in milliseconds the tenant authorizations will be cached. |
+
+</ExpandableTable>
 
 ### Troubleshooting
 

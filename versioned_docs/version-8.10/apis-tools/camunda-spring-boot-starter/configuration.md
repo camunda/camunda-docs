@@ -1328,6 +1328,8 @@ For all of those metrics, the following actions are recorded:
 - `failed`: The processing failed with some exception.
 - `bpmn-error`: The processing completed by throwing a BPMN error (which means there was no technical problem).
 
+To alert on job workers that stop activating jobs, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
+
 In a default setup, you can enable metrics to be served via http:
 
 ```yaml

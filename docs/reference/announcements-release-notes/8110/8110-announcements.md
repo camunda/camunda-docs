@@ -116,6 +116,48 @@ Then remove the property.
 
 <div className="release-announcement-row">
 <div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### New enum values for stubbed call activities {#stubbed-call-activity-enum-values}
+
+Starting with 8.11, the job kind enums contain the new value `CALL_ACTIVITY_STUB`, and the runtime instruction type enum contains the new value `STUB_CALL_ACTIVITIES`. A job of kind `CALL_ACTIVITY_STUB` stands in for the called process of a stubbed call activity, so the call activity can complete without starting a child process instance.
+
+Jobs of this kind exist only in process instances created with the `STUB_CALL_ACTIVITIES` runtime instruction. Their type is `io.camunda.zeebe:callActivityStub:<calledProcessId>`, and their element is the stubbed call activity.
+
+Adding a value to a public enum can break typed or exhaustive enum handling. For example, in Java, an exhaustive `switch` over the job kind without a `default` branch fails to compile when you rebuild against 8.11. Code compiled against an earlier version throws an exception at runtime when it meets the new value, a `MatchException` on Java 21 and later. A `switch` statement without a `default` branch skips the new value without an error.
+
+The new values are added to the following enums:
+
+| API or library             | Enum                                                            | New value                  |
+| :------------------------- | :-------------------------------------------------------------- | :------------------------- |
+| Orchestration Cluster API  | `JobKindEnum`, also used by `JobKindFilterProperty`             | `CALL_ACTIVITY_STUB`       |
+| Zeebe gRPC API             | `JobKind`                                                       | `CALL_ACTIVITY_STUB` (`4`) |
+| Camunda Java client        | `io.camunda.client.api.search.enums.JobKind`                    | `CALL_ACTIVITY_STUB`       |
+| Zeebe protocol (exporters) | `io.camunda.zeebe.protocol.record.value.JobKind`                | `CALL_ACTIVITY_STUB`       |
+| Zeebe protocol (exporters) | `io.camunda.zeebe.protocol.record.value.RuntimeInstructionType` | `STUB_CALL_ACTIVITIES`     |
+
+Custom exporters receive job records of kind `CALL_ACTIVITY_STUB`, and process instance creation records with `STUB_CALL_ACTIVITIES` runtime instructions.
+
+The items of `runtimeInstructions` in the create process instance request are now the `ProcessInstanceCreationRuntimeInstruction` union (terminate and stub call activities) instead of `ProcessInstanceCreationTerminateInstruction`. Code that builds these requests with generated REST clients, or with the Java client's `io.camunda.client.protocol.rest` model, may need to adapt to the new item type.
+
+**Action:** Take the following action for your integration type:
+
+| Integration type       | Action required                                                                                                                                   |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Official SDK users     | Update to the 8.11 SDK version, and add a case or a `default` branch to exhaustive switches over `JobKind`.                                       |
+| Generated-client users | Regenerate your client and add fallback or `default` handling for enum parsing and matching.                                                      |
+| Custom integrations    | Review exhaustive enum handling (for example, a `switch` over the job kind) and add a `default` branch or a new case.                             |
+| Custom exporters       | Review exhaustive handling of `JobRecordValue#getJobKind()` and `RuntimeInstructionType`, and add a `default` branch or cases for the new values. |
+
+<p className="link-arrow">[camunda/camunda#71968](https://github.com/camunda/camunda/issues/71968)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
 <span className="badge badge--change">Change</span>
 </div>
 <div className="release-announcement-content">
@@ -167,7 +209,7 @@ The runtime now rejects a non-blank `configuration.endpoint` by default. The job
 
 #### Kafka producer connector no longer converts Avro union values to the first record {#kafka-producer-avro-union-record-selection}
 
-Starting with 8.11, the [Kafka producer connector](/components/connectors/out-of-the-box-connectors/kafka.md) selects the record type of an Avro union value from the value itself, instead of always using the first record of the union.
+Starting with 8.11, the [Kafka producer connector](/components/connectors/out-of-the-box-connectors/kafka-outbound.md#avro-unions) selects the record type of an Avro union value from the value itself, instead of always using the first record of the union.
 
 This change affects you only if you use the **Kafka producer connector** with the **Schema registry** schema strategy and the Avro schema type. The **No schema** and **Inline schema** strategies, JSON schemas in the schema registry, the **Kafka consumer connector**, and Avro schemas without union fields are not affected.
 
@@ -218,6 +260,21 @@ Processes you deployed earlier keep their current behavior until you update the 
 </div>
 </div>
 
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Some outbound connector templates drop the configured document {#connector-templates-drop-document}
+
+The 8.11 alpha releases share a known issue with Camunda 8.10: some outbound connector element templates, including Slack, Amazon S3, Email, and Microsoft Teams, drop the document set in a nested document field. The connector runs without the document, or Amazon S3 raises an incident with the error `action.document: must not be null`.
+
+**Action:** Update each affected task to the fixed template version in Modeler, and redeploy the process. See the [8.10 announcement](/reference/announcements-release-notes/8100/8100-announcements.md#connector-templates-drop-document) for the affected and fixed template versions.
+
+</div>
+</div>
+
 ## Deployment
 
 <div className="release-announcement-row">
@@ -252,6 +309,92 @@ Starting with Camunda 8.11, the Grafana dashboards published in [`monitor/grafan
 The dashboards of 8.11 require Grafana 13 or later. Earlier Grafana versions cannot import the v2 dashboard schema.
 
 **Action:** Before you move to the dashboards of 8.11, upgrade your Grafana instance to version 13 or later. To keep using the dashboards in the classic format, import them from the `stable/8.10` branch or from the branch of the release you run.
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Elasticsearch 8 no longer supported {#elasticsearch-8-no-longer-supported}
+
+Camunda 8.11 drops support for Elasticsearch 8. The minimum supported Elasticsearch version is now 9.6. Elasticsearch 8.19 reaches [end of life](https://www.elastic.co/support/eol) on July 15, 2027, shortly after the release of Camunda 8.11.
+
+**Action:** Upgrade Elasticsearch 8.19 clusters to Elasticsearch 9.6 or later before moving to Camunda 8.11. You can do this while you still run Camunda 8.10, which supports Elasticsearch 9.4 or later. If your cluster was first created with Elasticsearch 7 or earlier, reindex the indices that were created in those versions before you upgrade to Elasticsearch 9, because Elasticsearch 9 doesn't support normal use of them.
+
+<p className="link-arrow">[Supported environments](/reference/supported-environments.md)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Elasticsearch 9.4 and 9.5 no longer supported {#elasticsearch-94-95-no-longer-supported}
+
+Camunda 8.11 raises the minimum supported Elasticsearch 9.x version to 9.6. Elastic supports only the two most recent minor versions of Elasticsearch 9.
+
+**Action:** Upgrade Elasticsearch 9.4 or 9.5 clusters to 9.6 or later before moving to Camunda 8.11. You can do this while you still run Camunda 8.10.
+
+<p className="link-arrow">[Supported environments](/reference/supported-environments.md)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### OpenSearch 3.7 and 3.8 no longer supported {#opensearch-37-38-no-longer-supported}
+
+Camunda 8.11 supports OpenSearch 3.6, which is a long-term support (LTS) release, and OpenSearch 3.9 or later. OpenSearch 3.7 and 3.8 are no longer supported.
+
+On Amazon OpenSearch Service, Camunda 8.11 supports OpenSearch 2.19 and 3.9 or later. Amazon OpenSearch Service doesn't offer OpenSearch 3.6.
+
+**Action:** Upgrade OpenSearch 3.7 or 3.8 clusters to 3.9 or later before moving to Camunda 8.11. You can do this while you still run Camunda 8.10. On Amazon OpenSearch Service, upgrade your domain to OpenSearch 3.9 or later.
+
+<p className="link-arrow">[Supported environments](/reference/supported-environments.md)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### PostgreSQL 19 added {#postgresql-19-added}
+
+Camunda 8.11 adds support for PostgreSQL 19. Supported PostgreSQL versions are now 15, 16, 17, 18, and 19. Support for Amazon Aurora PostgreSQL is unchanged at versions 15, 16, 17, and 18, because Aurora doesn't offer PostgreSQL 19 yet.
+
+<p className="link-arrow">[RDBMS version support policy](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md)</p>
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### H2 2.4 no longer supported {#h2-24-no-longer-supported}
+
+Camunda 8.11 drops support for H2 2.4. Only H2 2.5 is now supported.
+
+- The bundled H2 driver in Camunda images is on the 2.5 line.
+- H2 remains supported for development, testing, and evaluation only. Production use is not recommended.
+
+<p className="link-arrow">[RDBMS version support policy](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md)</p>
 
 </div>
 </div>
@@ -318,6 +461,27 @@ Multi-instance activities, elements without output mappings, and job-based ad-ho
 Whether a process is affected depends on the variable values at runtime, so you can't reliably spot it in the BPMN diagram alone.
 
 <p className="link-arrow">[Variable propagation by BPMN element](/components/concepts/variables.md#variable-propagation-by-bpmn-element)</p>
+
+</div>
+</div>
+
+## Hub
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Git sync rejects Git provider hosts on private networks by default {#git-sync-private-ip-addresses}
+
+Git sync in Camunda Hub rejects Git provider URLs that resolve to private, loopback, or link-local IP addresses. Git sync requests to these hosts fail with a `400 Bad Request` error. Git sync with Azure DevOps keeps its existing checks.
+
+This affects Self-Managed installations that sync with a self-hosted GitLab, GitHub Enterprise, or Bitbucket Data Center instance on a private network. If you set the Java proxy properties `http.proxyHost`, `https.proxyHost`, or `socksProxyHost`, the proxy resolves hostnames and the connect-time check is disabled. Hostname protection then depends on the egress rules of your proxy.
+
+**Action:** If your Git provider runs on a private network, set `camunda.hub.git-sync.allow-private-ip-address` (environment variable `CAMUNDA_HUB_GITSYNC_ALLOWPRIVATEIPADDRESS`) to `true` before you upgrade.
+
+<p className="link-arrow">[Git sync configuration](/self-managed/components/hub/configuration/properties.md#git-sync)</p>
 
 </div>
 </div>

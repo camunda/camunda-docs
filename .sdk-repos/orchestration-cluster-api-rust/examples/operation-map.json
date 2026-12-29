@@ -1210,6 +1210,13 @@
       "label": "Search batch operations"
     }
   ],
+  "searchCases": [
+    {
+      "file": "case.rs",
+      "region": "SearchCases",
+      "label": "Search cases"
+    }
+  ],
   "searchClientsForGroup": [
     {
       "file": "group.rs",

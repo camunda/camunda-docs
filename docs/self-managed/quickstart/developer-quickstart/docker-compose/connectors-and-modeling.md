@@ -21,7 +21,7 @@ When you run Camunda locally with Docker Compose, some [connectors](/components/
 
 #### Use centralized secrets
 
-In Camunda 8.10, you can use centralized secrets from local files in both the lightweight and full Docker Compose setups.
+You can use centralized secrets from local files in both the lightweight and full Docker Compose setups.
 
 1. In the extracted distribution, open the included `secrets/` directory and create a file named `OPENAI_API_KEY`.
 1. Enter only the secret value, not `KEY=value`, and save the file as UTF-8 without a byte-order mark.

@@ -18,7 +18,7 @@ paths:
         The README should provide a description of the asset and can use Markdown syntax. It must contain a YAML
         frontmatter section with a `template` field that references the element template by its file name. Optionally,
         the frontmatter can specify a `category` and a list of `tags` that can be used to search and filter assets in
-        the catalog.
+        the catalog, and a list of `workspaces` that scopes the asset to those workspaces.
 
         ```
         ---
@@ -28,6 +28,9 @@ paths:
           - invoice
           - payment
           - transaction
+        workspaces:
+          - 0108f0ef-5c76-4a75-a602-45a9f04554fd
+          - 7c2a91bd-4e13-4a80-9f52-c1d8b6e07a31
         ---
         ## Description
         ...
@@ -35,6 +38,16 @@ paths:
         ## Usage
         ...
         ```
+
+        The `workspaces` frontmatter list references workspaces by their workspace key (the UUID exposed as
+        `workspaceKey` in the API), never by name — names are not unique within an organization and can be
+        renamed at any time. Omitting `workspaces` leaves the asset available to all workspaces of the
+        organization. A declared list scopes the asset to exactly those workspaces; declaring an empty list
+        makes it available to no workspace. Re-ingesting an asset replaces its scope with the declared scope.
+        Keys of soft-deleted workspaces remain valid. Restoring a workspace restores access to assets that
+        still list its key. Blank or unknown keys cause the entire request to fail with `400`. Keys of
+        permanently deleted workspaces are unknown. The error identifies all affected assets and reports
+        their blank or unknown keys.
 
         The files must be provided as `multipart/form-data` with the named parts `readme` and `template` (the part name
         is the same for each file of the respective type).
@@ -56,6 +69,12 @@ paths:
         Deprecation is lifecycle metadata that follows the latest ingestion while an asset is unpublished.
         Changing a published asset — including only its deprecation flag — requires a higher template version.
       x-added-in-version: "8.10"
+      x-semantic-establishes:
+        kind: CatalogAsset
+        shape: node
+        identifiedBy:
+          - in: body
+            name: template
       tags:
         - Catalog
       requestBody:
@@ -372,6 +391,8 @@ components:
         - tags
         - latestVersion
         - unpublished
+        - workspaceScope
+        - workspaces
         - created
         - updated
         - usage
@@ -406,6 +427,23 @@ components:
         unpublished:
           description: Whether the asset has been unpublished.
           type: boolean
+        workspaceScope:
+          description: |
+            `ALL` makes the asset available to all workspaces in the organization. This is the default
+            when the README omits `workspaces`. `SELECTED` limits the asset to the listed workspaces.
+          type: string
+          enum:
+            - ALL
+            - SELECTED
+        workspaces:
+          description: |
+            The assigned workspace keys, including keys of soft-deleted workspaces. When `workspaceScope`
+            is `SELECTED`, an empty array means the asset is available to no workspace. When `workspaceScope`
+            is `ALL`, this array is always empty.
+          type: array
+          items:
+            allOf:
+              - $ref: "keys.yaml#/components/schemas/WorkspaceKey"
         created:
           description: The timestamp when the asset was created.
           type: string

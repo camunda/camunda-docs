@@ -173,4 +173,4 @@ Include a version number property in your template (starting from 1) to support 
 
 ### Breaking changes
 
-Users can update their elements to a new template version in a single step. Only publish compatible changes as a new version. Ship breaking changes, such as a renamed binding or a removed choice, as a different template, and deprecate the previous one. See [publish breaking changes as a different template](/components/modeler/element-templates/evolving-templates.md#publish-breaking-changes-as-a-different-template).
+Users can update their elements to a new template version in a single step. Only publish compatible changes as a new version. [Update paths](/components/modeler/element-templates/template-metadata.md#guiding-updates-and-migrations-updatepaths) can preserve certain user input, making changes such as a renamed binding compatible. Ship other breaking changes, such as a removed choice, as a different template, and deprecate the previous one. See [publish breaking changes as a different template](/components/modeler/element-templates/evolving-templates.md#publish-breaking-changes-as-a-different-template).

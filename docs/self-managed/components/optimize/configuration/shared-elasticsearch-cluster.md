@@ -22,4 +22,6 @@ Changing the value of `*.settings.index.prefix` after an instance was already ru
 
 \* Elasticsearch index prefix settings path: `es.settings.index.prefix`<br/> \* OpenSearch index prefix settings path: `opensearch.settings.index.prefix`
 
-![Shared Elasticsearch Cluster Setup](img/shared-elasticsearch-cluster.png)
+<!-- Editable source: ./img/shared-elasticsearch-cluster.excalidraw -->
+
+![Two Optimize instances, each configured with its own index prefix, send HTTP(S) requests to one shared Elasticsearch/OpenSearch cluster that stores separate optimize-1 and optimize-2 indexes.](./img/shared-elasticsearch-cluster.svg)

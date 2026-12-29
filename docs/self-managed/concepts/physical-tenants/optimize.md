@@ -44,7 +44,7 @@ You do not need a separate Management Identity per Physical Tenant's Optimize in
 Isolation between Optimize instances is enforced by the role grant, not by the audience alone:
 
 - Every Optimize instance also accepts a cluster-wide shared audience (the Hub or Web Modeler client audience), so a user's Hub session token can authenticate against any Optimize instance in the deployment. This is intentional. It lets Hub's business value dashboard call Optimize's API on the user's behalf. Authentication alone does not grant access to Optimize data.
-- Management Identity stores permissions per audience. When an Optimize instance checks whether the current user may access it, it asks Management Identity for the permissions granted against its own configured audience, not the audience the token happened to authenticate with.
+- Management Identity stores permissions per audience. When an Optimize instance checks whether the current user may access it, it queries Management Identity over HTTP(S) for the permissions granted against its own configured audience, not the audience the token happened to authenticate with.
 - A user only sees data from an Optimize instance if they hold a role that grants `write:*` on that instance's specific audience. Holding the shared Hub audience in a token is not sufficient on its own.
 
 :::warning

@@ -326,6 +326,24 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Case",
+      items: [
+        {
+          type: "doc",
+          id: "apis-tools/orchestration-cluster-api-rest/specifications/search-cases",
+          label: "Search cases",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "apis-tools/orchestration-cluster-api-rest/specifications/get-case",
+          label: "Get case",
+          className: "api-method get",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Clock",
       items: [
         {

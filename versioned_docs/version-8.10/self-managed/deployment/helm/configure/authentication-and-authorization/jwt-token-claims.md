@@ -91,7 +91,7 @@ Notes on the table:
 
 ## Tell a user token from a client token
 
-A Camunda client application such as c8ctl or Desktop Modeler signs a user in itself, and then calls the API with the access token of that user. A machine client calls the same API with a token of the client credentials flow. Both arrive as `Authorization: Bearer <token>`, so Camunda reads the claims of the token to tell the two apart.
+A Camunda client application such as the Camunda 8 CLI (`c8ctl`) or Desktop Modeler signs a user in itself, and then calls the API with the access token of that user. A machine client calls the same API with a token of the client credentials flow. Both arrive as `Authorization: Bearer <token>`, so Camunda reads the claims of the token to tell the two apart.
 
 For the order in which the Orchestration Cluster reads those claims, what `preferUsernameClaim` changes, and which claim to check first, see [how principal identification works](/self-managed/components/orchestration-cluster/admin/connect-external-identity-provider.md#how-principal-identification-works). This page covers what that guide leaves to you: which claim to name for each provider.
 
