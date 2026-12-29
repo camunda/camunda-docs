@@ -204,13 +204,13 @@ Searches the items in your Box account.
 
 #### Input parameters
 
-| Property              | Type     | Required | Description                                                                            | Example       |
-| :-------------------- | :------- | :------- | :------------------------------------------------------------------------------------- | :------------ |
-| Search query          | String   | Yes      | The text to search for.                                                                | `inci`        |
-| Search sort column    | String   | Yes      | The column to sort the results by. The default is `modified_at`.                       | `modified_at` |
-| Search sort direction | Dropdown | No       | The sort order: **ASC** (ascending) or **DESC** (descending). The default is **DESC**. |               |
-| Search offset         | Number   | No       | The number of results to skip. The default is `0`.                                     | `10`          |
-| Search limit          | Number   | No       | The maximum number of results to return, from 1 to 200. The default is `30`.           | `50`          |
+| Property              | Type     | Required | Description                                                                                                                                                                                                                | Example       |
+| :-------------------- | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------ |
+| Search query          | String   | Yes      | The text to search for.                                                                                                                                                                                                    | `inci`        |
+| Search sort column    | String   | Yes      | The column to sort the results by. The default is `modified_at`.                                                                                                                                                           | `modified_at` |
+| Search sort direction | Dropdown | No       | The sort order: **ASC** (ascending) or **DESC** (descending). The default is **DESC**.                                                                                                                                     |               |
+| Search offset         | Number   | No       | The number of results to skip. The default is `0`.                                                                                                                                                                         | `10`          |
+| Search limit          | Number   | No       | The maximum number of results to return, from 1 to 200. The default is `30`. If a request does not include this field, for example when it is not built from the element template, the connector returns up to 50 results. | `50`          |
 
 #### Output
 
