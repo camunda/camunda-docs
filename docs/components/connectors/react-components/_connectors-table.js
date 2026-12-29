@@ -39,6 +39,7 @@ import MicrosoftTeamsImg from "../img/connector-teams.png";
 import MixpanelImg from "../img/connector-mixpanel.png";
 import NotionImg from "../img/connector-notion.png";
 import OpenaiImg from "../img/connector-openai.png";
+import PagerDutyImg from "../img/connector-pagerduty.png";
 import RestImg from "../img/connector-rest.png";
 import RabbitmqImg from "../img/connector-rabbitmq.png";
 import SalesforceImg from "../img/connector-salesforce.png";
@@ -438,6 +439,14 @@ const SearchableTable = () => {
       type: "Outbound",
       link: "../orchestration-cluster-api/",
       image: CamundaImg,
+    },
+    {
+      name: "PagerDuty",
+      description:
+        "Create, find, and update PagerDuty incidents, and find who is on call from your processes.",
+      type: "Outbound",
+      link: "../pagerduty/",
+      image: PagerDutyImg,
     },
     {
       name: "Polling",

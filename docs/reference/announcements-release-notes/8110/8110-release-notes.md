@@ -22,7 +22,7 @@ import PageDescription from '@site/src/components/PageDescription';
 
 #### AI Agent connector: document references and document tools
 
-<!-- https://github.com/camunda/connectors/issues/7781 -->
+Issue: https://github.com/camunda/connectors/issues/7781
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Agentic orchestration">Agentic orchestration</span><span class="badge badge--medium" title="This feature affects AI agents">AI agents</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -72,6 +72,18 @@ The new AWS Context connector reads from an AWS Context agent context and sends 
 To keep the agent context accurate, send a change set with a correction or new definition, then let a curator review, accept, or reject the curation proposal in a human-in-the-loop step. Authenticate with a saved AWS credential, an access key and secret key, or the default credentials chain in hybrid and Self-Managed setups.
 
 <p class="link-arrow">[AWS Context connector](/components/connectors/out-of-the-box-connectors/aws-context.md)</p>
+
+#### PagerDuty connector
+
+Issue: https://github.com/camunda/connectors/issues/10930
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The new PagerDuty connector creates, finds, and updates PagerDuty incidents from your processes. You can also add notes, post status updates, request more responders, and find who is on call.
+
+Authenticate with a reusable PagerDuty credential or with a REST API key on the task, and choose the US or EU service region.
+
+<p class="link-arrow">[PagerDuty connector](/components/connectors/out-of-the-box-connectors/pagerduty.md)</p>
 
 ### Orchestration Cluster
 
