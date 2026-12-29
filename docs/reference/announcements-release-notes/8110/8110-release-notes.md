@@ -85,6 +85,20 @@ Authenticate with a reusable PagerDuty credential or with a REST API key on the 
 
 <p class="link-arrow">[PagerDuty connector](/components/connectors/out-of-the-box-connectors/pagerduty.md)</p>
 
+#### Google Drive, Google Sheets, and Google Gemini connectors: application default credentials
+
+<!-- https://github.com/camunda/connectors/issues/10621 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+On a hybrid or Self-Managed connector runtime, the Google Drive, Google Sheets, and Google Gemini connectors can now authenticate with Google application default credentials. The connector uses the Google identity of the environment the runtime runs in, such as a GKE workload, so no secret is configured on the task. Select **Application default credentials (Hybrid/Self-Managed only)** as the authentication type on the task or in a reusable Google credential. This type is not available in SaaS.
+
+<ul>
+  <li><span class="link-arrow">[Google Drive connector](/components/connectors/out-of-the-box-connectors/googledrive.md#application-default-credentials)</span></li>
+  <li><span class="link-arrow">[Google Sheets connector](/components/connectors/out-of-the-box-connectors/google-sheets.md#google-authentication-types)</span></li>
+  <li><span class="link-arrow">[Google Gemini connector](/components/connectors/out-of-the-box-connectors/google-gemini.md#application-default-credentials)</span></li>
+</ul>
+
 ### Orchestration Cluster
 
 #### Resolve secrets from Azure Key Vault
