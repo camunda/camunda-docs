@@ -259,6 +259,55 @@ The following metrics are related to process processing:
 | `zeebe_pending_incidents_total`            | The number of currently pending incidents, that is, not resolved.                                                                                                                                                                  |
 | `zeebe_process_definitions_draining_count` | The number of process definitions currently draining, that is, deleted but retained until their running process instances finish. Metric type: gauge, reported on the partition leader.<br/>Labels: `physicalTenant`, `partition`. |
 
+### Baseline metrics
+
+Start with four rates to see whether a cluster is making progress. They use two counters and work in Prometheus and Grafana without extra configuration.
+
+| Baseline metric             | Counter                               | Label filter                           |
+| :-------------------------- | :------------------------------------ | :------------------------------------- |
+| Process instances created   | `zeebe_element_instance_events_total` | `type="PROCESS"`, `action="activated"` |
+| Process instances completed | `zeebe_element_instance_events_total` | `type="PROCESS"`, `action="completed"` |
+| Jobs created                | `zeebe_job_events_total`              | `action="created"`                     |
+| Jobs completed              | `zeebe_job_events_total`              | `action="completed"`                   |
+
+The `PROCESS` element type is the process instance itself. An activated `PROCESS` element is a created process instance. The counters also carry a `partition` label, and `zeebe_job_events_total` carries a `type` label with the job type, which differs for each application.
+
+The following example queries sum across partitions and job types, so the result is one rate for each metric. They sum every matching series, so if Prometheus collects more than one cluster, a healthy cluster can hide a stalled one. In that case, add selectors for the labels that distinguish your clusters, such as the ones you configure under [common tags](#common-tags), for example `{cluster="my-cluster", type="PROCESS", action="activated"}`. Use the label names from your own setup.
+
+```promql
+# Process instances created per second
+sum(rate(zeebe_element_instance_events_total{type="PROCESS", action="activated"}[5m]))
+
+# Process instances completed per second
+sum(rate(zeebe_element_instance_events_total{type="PROCESS", action="completed"}[5m]))
+
+# Jobs created per second
+sum(rate(zeebe_job_events_total{action="created"}[5m]))
+
+# Jobs completed per second
+sum(rate(zeebe_job_events_total{action="completed"}[5m]))
+```
+
+To break a rate down, use `sum by (type)` on the job queries or `sum by (partition)` on any query.
+
+#### Read the baseline metrics together
+
+- **Created and completed process instances are close to each other.** In steady state, the completion rate follows the creation rate. Long-running processes, such as those that wait for timers or messages, legitimately keep the completion rate below the creation rate.
+- **Jobs created and jobs completed are close to each other.** If created stays above completed, workers can be slow, missing, or failing jobs. Jobs that are canceled, for example when a process instance is canceled or a job's element is terminated, are never completed, so first compare with the `canceled` action of `zeebe_job_events_total`. Then compare `created` with `activated` and `pushed` to find out which.
+- **Rates drop to zero while load continues.** Check [health metrics](#health-metrics) and [backpressure](#performance-metrics) next.
+
+The rates depend on your processes. Jobs come from job-producing elements such as service tasks, send tasks, and script tasks with a job worker. A process without such elements creates no jobs, and a process with several of them creates several jobs per process instance. Compare against your own normal load rather than a fixed number. In a load test that started 10 process instances per second with one service task each, the rate of created process instances stayed within 50% of the start rate, and the other three rates were above zero.
+
+:::note
+The `terminated` action of `zeebe_element_instance_events_total` doesn't appear in this baseline, because it only occurs when element instances are canceled.
+:::
+
+#### Map the baseline to other monitoring systems
+
+Other monitoring systems receive the same counters through [OpenTelemetry export](#opentelemetry-protocol) or by scraping the Prometheus endpoint. Metric names can change depending on the integration, so look up the name in your tool first. For example, Datadog may rename or prefix imported metrics.
+
+In any tool, keep the same structure: filter the counter by the `type` and `action` labels listed above, sum across `partition` and job `type`, and display the result as a per-second rate (in Datadog, counters imported through the OpenMetrics integration are normally COUNT metrics, so sum them and apply `.as_rate()`; don't apply `per_second()` on top. If you ingest raw cumulative counters instead, convert them with a reset-aware rate function before you sum).
+
 ### Performance metrics
 
 The following metrics are related to performance. For example, Zeebe has a backpressure mechanism to reject requests when it receives more requests than it can handle without incurring high processing latency.
@@ -378,6 +427,16 @@ The `result` label uses different values depending on the meter:
 | `IDLE_BACKOFF`   | Neither of the above, and no store is in retry cooldown.                                                  |
 | `RETRY_COOLDOWN` | Neither of the above, and a store's retry cooldown deadline set the delay instead.                        |
 
+### Secret store sign-in metrics
+
+The [Azure Key Vault store](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#azure-key-vault-store) counts its failed sign-in attempts. It's the only store that emits this meter: the file, environment variable, AWS Secrets Manager, and GCP Secret Manager stores don't.
+
+| Metric name                            | Type    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Labels                                 |
+| -------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `camunda.secret.store.signin.failures` | Counter | Number of failed attempts of a secret store to obtain a sign-in token from its backend's identity provider. Every failed token request is counted, including a background refresh that fails while the previous token is still valid. That is the warning before resolutions start failing, so alert on any sustained increase rather than waiting for `camunda.secret.resolution.outcome` to report the store unavailable. The log names the sign-in method and the reason, once when sign-in starts failing and once when it recovers. | `store`, `storeType`, `physicalTenant` |
+
+The `store` label is the store ID, the same as on the cache and resolution meters, so a dashboard can join them. The `storeType` label is the store type, for example `azure`. The `physicalTenant` label is applied because each store publishes to a registry scoped to its physical tenant.
+
 ### Interpret secret cache metrics
 
 Each configured secret store uses an in-memory cache during resolution. Use these metrics to evaluate cache behavior and distinguish cache misses from store-level resolution failures.
@@ -437,6 +496,7 @@ a timer (plus `_count` and `_sum`; both timers here also declare fixed histogram
 | `camunda.secret.cache.result`           | `camunda_secret_cache_result_total`             |
 | `camunda.secret.cache.evictions`        | `camunda_secret_cache_evictions_total`          |
 | `camunda.secret.cache.size`             | `camunda_secret_cache_size`                     |
+| `camunda.secret.store.signin.failures`  | `camunda_secret_store_signin_failures_total`    |
 
 `camunda.secret.cache.size` is the one exception with no unit suffix at all, so it stays exactly
 `camunda_secret_cache_size`. For example, the cache hit rate described above becomes:
@@ -447,6 +507,18 @@ camunda_secret_cache_result_total{result="HIT"} / ignoring(result) sum without (
 
 For how the broker resolves secret references before job activation, see
 [Secret resolution and job activation](/components/concepts/secret-resolution-and-job-activation.md).
+
+## Job worker metrics
+
+The broker counts job events, and the Java client reports what each worker does. Use both to find workers that stopped activating jobs.
+
+| Metric                                                                               | Exposed by                                                        | Meaning                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zeebe_job_events_total`                                                             | Broker                                                            | Counts job events, labeled by `action` (for example `created`, `activated`, `pushed`) and job `type`. If `created` keeps rising while `activated` and `pushed` stay flat for a job type, no worker is taking that type's jobs. All `action` values are listed in [Process processing metrics](#process-processing-metrics). |
+| `camunda.client.worker.poll.in.flight`                                               | Your application, with the Java client or the Spring Boot starter | Age of the oldest job activation poll that has no response yet. A value far above the request timeout means a worker is stuck waiting.                                                                                                                                                                                      |
+| `executor_active_threads`, `executor_queued_tasks`, `executor_completed_tasks_total` | Your application, with the Spring Boot starter                    | Thread pool of the Camunda client, labeled `name="zeebe_client_thread_pool"`. All threads busy, a growing queue, and no completed tasks mean your job handlers are blocked or too slow.                                                                                                                                     |
+
+For alert rules and how to respond, see [detect stuck job workers](/apis-tools/java-client/job-worker.md#detect-stuck-job-workers).
 
 ## Grafana
 

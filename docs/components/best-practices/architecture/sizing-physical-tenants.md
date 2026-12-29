@@ -120,7 +120,9 @@ Camunda's tests used PgBouncer in transaction pooling mode with `prepareThreshol
 
 #### Reduce table row count metric queries
 
-The RDBMS table row count metric queries the database for each tenant on every broker, every `camunda.data.secondary-storage.rdbms.metrics.table-row-count-cache-duration` (default `5m`). Camunda issues one query per tenant per broker at this interval. If CPU spikes still match this interval, increase the duration.
+The RDBMS table row count metric (`zeebe.rdbms.table.row.count`) is disabled by default. To turn it on, set `camunda.data.secondary-storage.rdbms.metrics.table-row-count-enabled` to `true`. The setting is global, so you can't override it for a single tenant.
+
+While the metric is enabled, it queries the database for each tenant on every broker, every `camunda.data.secondary-storage.rdbms.metrics.table-row-count-cache-duration` (default `5m`). Camunda issues one query per tenant per broker at this interval. If CPU spikes match this interval, disable the metric, or increase the duration to run the queries less often.
 
 #### Spread tenants across database instances
 

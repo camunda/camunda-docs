@@ -83,6 +83,24 @@ Select **WSS signature** when the SOAP endpoint requires the message to be crypt
 | ----------------------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | Connection timeout in seconds | Number | No       | How long the connector waits to establish a connection with the SOAP service and to read its response. The default is 20 seconds. If you set this to 0 or leave it empty, the connector doesn't set a timeout. | `20`    |
 
+### Maximum response size
+
+The SOAP connector accepts SOAP responses up to 10 MB (10,485,760 bytes) by default. If a response is larger, the job fails with the error code `SOAP_MESSAGE_TOO_LARGE` and the following message:
+
+```text
+The SOAP response is larger than the maximum message size of <limit> bytes. Set CAMUNDA_CONNECTOR_SOAP_MAX_MESSAGE_SIZE on the connector runtime to change the limit.
+```
+
+To change the limit, set the `CAMUNDA_CONNECTOR_SOAP_MAX_MESSAGE_SIZE` environment variable on the connector runtime:
+
+| Value              | Example    | Limit                                          |
+| ------------------ | ---------- | ---------------------------------------------- |
+| A size with a unit | `20MB`     | 20 MB, calculated as 20 × 1,024 × 1,024 bytes. |
+| A number of bytes  | `20971520` | 20,971,520 bytes.                              |
+| `-1`               | `-1`       | No limit.                                      |
+
+If the value is `0` or can't be parsed, the job fails with an error that names the environment variable.
+
 ## Operations
 
 ### Send a SOAP request

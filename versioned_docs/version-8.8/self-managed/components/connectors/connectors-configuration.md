@@ -4,6 +4,7 @@ title: Configuration
 description: "Configure the connector runtime environment based on the Zeebe instance, the connector functions to run, and available secrets."
 ---
 
+import ExpandableTable from "@site/src/components/ExpandableTable";
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
@@ -670,9 +671,13 @@ When the download is refused, the connector fails with the error `The external d
 
 The check is enabled by default. Disable it if your connectors download external documents from hosts in your internal network, or if the connector runtime can't resolve external host names itself, for example because all outbound traffic goes through a forward proxy. To disable it, set the following property:
 
+<ExpandableTable title="Host validation">
+
 | Property                                                      | Environment variable                                         | Description                                                                         | Default |
 | ------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------- |
 | `camunda.connector.document.external.host-validation.enabled` | `CAMUNDA_CONNECTOR_DOCUMENT_EXTERNAL_HOSTVALIDATION_ENABLED` | Whether the runtime checks the host of an external document URL before downloading. | `true`  |
+
+</ExpandableTable>
 
 <Tabs groupId="configType" defaultValue="env" queryString values={[
 {label: 'Environment variables', value: 'env' },

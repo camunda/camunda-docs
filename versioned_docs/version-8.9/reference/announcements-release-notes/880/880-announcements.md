@@ -77,10 +77,12 @@ The following key changes were also released as part of an 8.8.x patch release.
 
 | Patch release                                                       | Artifact   | Type            | Key change                                                                                                                                            |
 | :------------------------------------------------------------------ | :--------- | :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [8.8.50](https://github.com/camunda/camunda/releases/tag/8.8.50)    | Core       | Breaking change | [Operate and Tasklist V1 OpenAPI documents corrected](#v1-openapi-documents-corrected)                                                                |
 | [8.8.49](https://github.com/camunda/camunda/releases/tag/8.8.49)    | Core       | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                                                            |
-| [8.8.38](https://github.com/camunda/camunda/releases/tag/8.8.38)    | Core       | Known issue     | [Process definition draining deletion requires an 8.9.19+ upgrade target](#draining-deletion-upgrade-constraint)                                      |
+| [8.8.39](https://github.com/camunda/camunda/releases/tag/8.8.39)    | Core       | Known issue     | [Process definition draining deletion requires an 8.9.19+ upgrade target](#draining-deletion-upgrade-constraint)                                      |
 | [8.8.34](https://github.com/camunda/camunda/releases/tag/8.8.34)    | Core       | Regression      | [Chained input mappings can silently drop FEEL temporal value types](#chained-input-mapping-temporal-type-loss)                                       |
 | [8.8.34](https://github.com/camunda/camunda/releases/tag/8.8.34)    | Core       | Regression      | [Nested input mappings can silently drop sibling fields](#nested-input-mapping-sibling-fields)                                                        |
+| [8.8.33](https://github.com/camunda/connectors/releases/tag/8.8.33) | Connectors | Change          | [Spring Boot 4 support for the Connectors Spring Boot Starter](#connectors-spring-boot-4-support)                                                     |
 | [8.8.29](https://github.com/camunda/camunda/releases/tag/8.8.29)    | Core       | Regression      | [Tasklist V1: candidate group task visibility](#tasklist-v1-candidate-group-task-visibility)                                                          |
 | [8.8.23](https://github.com/camunda/camunda/releases/tag/8.8.23)    | Core       | Regression      | [Multi-instance sub-process output mapping variable scope regression](#multi-instance-output-mapping-regression)                                      |
 | [8.8.23](https://github.com/camunda/camunda/releases/tag/8.8.23)    | Core       | Regression      | [Output mapping behavior change for object variables](#output-mapping-behavior-change)                                                                |
@@ -93,6 +95,39 @@ The following key changes were also released as part of an 8.8.x patch release.
 | [8.8.0](https://github.com/camunda/camunda/releases/tag/8.8.0)      | Core       | Regression      | [Spring SDK: workers with legacy `ActivatedJob` don't fetch all variables](#spring-legacy-activatedjob-fetch-variables)                               |
 
 ### APIs & tools
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Operate and Tasklist V1 OpenAPI documents corrected {#v1-openapi-documents-corrected}
+
+Starting with 8.8.50, the Operate V1 and Tasklist V1 OpenAPI documents describe these APIs correctly again.
+
+Because of a dependency version mismatch, Camunda 8.8.15 to 8.8.49 published incorrect documents at `/v3/api-docs/Operate-v1` and `/v3/api-docs/Tasklist-v1`. For the elements in the following table, the corrected documents match the ones published up to 8.8.14. The APIs themselves don't change: they accept the same requests and return the same responses as before. The Orchestration Cluster REST API isn't affected.
+
+| Document element                                                                     | Incorrect documents (8.8.15 to 8.8.49) | Corrected documents                           |
+| :----------------------------------------------------------------------------------- | :------------------------------------- | :-------------------------------------------- |
+| Operate V1 `key` path parameters, for example in `GET /v1/process-instances/{key}`   | `string`                               | `integer` (`int64`)                           |
+| Operate V1 search request bodies, for example in `POST /v1/process-instances/search` | `string`                               | Typed schemas, such as `QueryProcessInstance` |
+| `version` parameter of the Tasklist V1 `GET /v1/forms/{formId}` endpoint             | `string`                               | `integer` (`int64`)                           |
+| `204 No Content` response of `POST /v1/tasks/{taskId}/variables`                     | `string` schema                        | No schema                                     |
+| Default values                                                                       | Placeholders, such as `""` and `false` | No placeholders                               |
+| Schemas such as `UserTaskFilter` and `SearchQueryPageRequest`                        | Marked `nullable`                      | Not marked `nullable`                         |
+
+The documents also differ from 8.8.14 in ways that don't come from this mismatch: they use OpenAPI 3.0.1 instead of 3.1.0, include the `POST /v1/user-tasks/{userTaskKey}/effective-variables/search` endpoint, and type `FormResult.schema` as `string`. These changes already shipped in 8.8.49 or earlier, so updating to 8.8.50 doesn't change them.
+
+You're affected if you use these documents to generate API clients, validate requests or responses, run contract tests, or import the APIs into an API gateway. If you only call the APIs, no action is required.
+
+**Action:** After you update to 8.8.50 or later, take the following steps that apply to you:
+
+- If you generated clients from the documents published by 8.8.15 to 8.8.49, regenerate them from the corrected documents. Then adjust your code: pass keys as numbers (for example `Long`), and build search requests with the generated query classes.
+- If you validate requests or responses, run contract tests, or import the APIs into an API gateway, replace the documents you saved from 8.8.15 to 8.8.49 with the corrected ones.
+
+</div>
+</div>
 
 <div className="release-announcement-row">
 <div className="release-announcement-badge">
@@ -701,6 +736,25 @@ These changes do not introduce new fields or richer context, but instead ensure 
 </div>
 </div>
 
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Spring Boot 4 support for the Connectors Spring Boot Starter {#connectors-spring-boot-4-support}
+
+The Connectors 8.8.33 patch release adds the dedicated `spring-boot-4-starter-camunda-connectors` starter for the [Connectors Spring Boot Starter runtime](/versioned_docs/version-8.8/components/connectors/custom-built-connectors/connector-sdk.md#spring-boot-4-support). It is a drop-in replacement for the default `spring-boot-starter-camunda-connectors`. The default starter uses Spring Boot 3.5.x.
+
+You must use it if you want to migrate your connector runtime application to Spring Boot 4.
+
+:::note
+The `camunda/connectors` and `camunda/connectors-bundle` Docker images stay on Spring Boot 3.5 for all Camunda 8.8 patch releases. With Camunda 8.9, the default Connectors Spring Boot Starter uses Spring Boot 4.
+:::
+
+</div>
+</div>
+
 ### Data
 
 <div className="release-announcement-row">
@@ -1101,9 +1155,9 @@ You're affected if:
 
 #### Process definition draining deletion requires an 8.9.19+ upgrade target {#draining-deletion-upgrade-constraint}
 
-Before 8.8.38, deleting a process definition that still had running instances stalled the cluster-wide deployment distribution queue. No further process deployments or deletions were distributed until those instances finished running.
+Before 8.8.39, deleting a process definition that still had running instances stalled the cluster-wide deployment distribution queue. No further process deployments or deletions were distributed until those instances finished running.
 
-From 8.8.38, the definition drains asynchronously so deployments are no longer held up, as it is marked for deletion immediately and removed once its
+From 8.8.39, the definition drains asynchronously so deployments are no longer held up, as it is marked for deletion immediately and removed once its
 instances finish. As a result, this draining introduces new records that older 8.9 patches cannot replay.
 
 **Safe upgrade targets:** 8.9.19 or later.
@@ -1410,6 +1464,27 @@ You're affected if you use the Tasklist V1 API with user task access restriction
 :::note
 The Tasklist V1 API is deprecated and will be removed in Camunda 8.10. Consider [migrating to the Tasklist V2 API](/apis-tools/tasklist-api-rest/tasklist-api-rest-overview.md) to avoid disruption when upgrading to 8.10 or later.
 :::
+
+</div>
+</div>
+
+## Web Modeler
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--breaking-change">Breaking change</span>
+</div>
+<div className="release-announcement-content">
+
+#### Git sync rejects Git provider hosts on private networks by default {#git-sync-private-ip-addresses}
+
+Starting with Camunda 8.8.28, Git sync in Web Modeler rejects Git provider URLs that resolve to private, loopback, or link-local IP addresses. Git sync requests to these hosts fail with a `400 Bad Request` error. Git sync with Azure DevOps keeps its existing checks.
+
+This affects Self-Managed installations that sync with a self-hosted GitLab, GitHub Enterprise, or Bitbucket Data Center instance on a private network. If you set the Java proxy properties `http.proxyHost`, `https.proxyHost`, or `socksProxyHost`, the proxy resolves hostnames and the connect-time check is disabled. Hostname protection then depends on the egress rules of your proxy.
+
+**Action:** If your Git provider runs on a private network, set `CAMUNDA_MODELER_GITSYNC_ALLOWPRIVATEIPADDRESS` to `true` before you upgrade.
+
+<p className="link-arrow">[Git sync configuration](/self-managed/components/modeler/web-modeler/configuration/configuration.md#git-sync)</p>
 
 </div>
 </div>

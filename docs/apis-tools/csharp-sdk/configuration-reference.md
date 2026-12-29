@@ -15,7 +15,7 @@ The SDK uses environment variables for configuration, matching the [JS SDK](http
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
 | `CAMUNDA_REST_ADDRESS`                      | Cluster REST API address                                                                                                                      | —                    |
 | `CAMUNDA_REST_ADDRESS_EXACT`                | Use `CAMUNDA_REST_ADDRESS` verbatim, skipping the automatic `/v2` suffix (e.g. behind a gateway)                                              | `false`              |
-| `CAMUNDA_AUTH_STRATEGY`                     | `NONE`, `OAUTH`, or `BASIC`                                                                                                                   | Auto-detected        |
+| `CAMUNDA_AUTH_STRATEGY`                     | `NONE`, `OAUTH`, `BASIC`, or `BEARER`                                                                                                         | Auto-detected        |
 | `CAMUNDA_CLIENT_ID`                         | OAuth client ID                                                                                                                               | —                    |
 | `CAMUNDA_CLIENT_SECRET`                     | OAuth client secret                                                                                                                           | —                    |
 | `CAMUNDA_OAUTH_URL`                         | OAuth token endpoint                                                                                                                          | —                    |
@@ -27,6 +27,7 @@ The SDK uses environment variables for configuration, matching the [JS SDK](http
 | `CAMUNDA_OAUTH_RETRY_BASE_DELAY_MS`         | OAuth retry base delay (ms)                                                                                                                   | `1000`               |
 | `CAMUNDA_BASIC_AUTH_USERNAME`               | Basic auth username                                                                                                                           | —                    |
 | `CAMUNDA_BASIC_AUTH_PASSWORD`               | Basic auth password                                                                                                                           | —                    |
+| `CAMUNDA_BEARER_TOKEN`                      | Static bearer token (secret), sent as `Authorization: Bearer <token>`                                                                         | —                    |
 | `CAMUNDA_DEFAULT_TENANT_ID`                 | Default tenant ID                                                                                                                             | `<default>`          |
 | `CAMUNDA_TENANT_IDS`                        | Comma-separated tenant IDs for job activation (overrides `CAMUNDA_DEFAULT_TENANT_ID` for workers)                                             | —                    |
 | `CAMUNDA_SDK_LOG_LEVEL`                     | Log level (`error`, `warn`, `info`, `debug`, `trace`, `silent`)                                                                               | `error`              |
@@ -46,5 +47,6 @@ The SDK uses environment variables for configuration, matching the [JS SDK](http
 | `CAMUNDA_MTLS_KEY_PATH`                     | Path to client private key (PEM)                                                                                                              | —                    |
 | `CAMUNDA_MTLS_CA_PATH`                      | Path to CA bundle (PEM)                                                                                                                       | —                    |
 | `CAMUNDA_MTLS_KEY_PASSPHRASE`               | Passphrase for encrypted private key                                                                                                          | —                    |
+| `CAMUNDA_MTLS_REVOCATION_MODE`              | Revocation checking for server chains validated against the custom CA: `nocheck`, `online` or `offline`                                       | `nocheck`            |
 
 For backpressure configuration variables, see [Global Backpressure](resilience.md#global-backpressure-adaptive-concurrency).

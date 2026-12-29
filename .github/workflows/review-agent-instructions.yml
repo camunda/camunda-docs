@@ -1,14 +1,17 @@
 name: Review agent instructions
 
 on:
-  pull_request_target:
+  # GitHub blocks pull_request_target in public repositories since 2 December 2026.
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "howtos/**"
 
 jobs:
   label:
+    # On pull requests from forks, GITHUB_TOKEN is read-only, so the label and comment steps would fail.
     if: |
+      github.event.pull_request.head.repo.fork != true &&
       github.event.pull_request.draft == false &&
       startsWith(github.actor, 'renovate') == false &&
       startsWith(github.actor, 'dependabot') == false &&

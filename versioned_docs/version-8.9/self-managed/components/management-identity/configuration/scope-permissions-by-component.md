@@ -11,7 +11,7 @@ Without the flag, Management Identity returns every permission on the audience t
 
 The flag corrects permission mix-ups caused by a shared audience. It isn't an access-control boundary. See [known limitations](#known-limitations).
 
-The flag is off by default, and it only takes effect once components send a component ID. It applies when Management Identity connects to a generic OIDC provider or Microsoft Entra ID (the `oidc` Spring profile). It has no effect with the default Keycloak setup. Read [check what the flag would change](#check-what-the-flag-would-change) before you enable it.
+The flag is available in Management Identity 8.9.12+ and is off by default. It only takes effect once components send a component ID. It applies when Management Identity connects to a generic OIDC provider or Microsoft Entra ID (the `oidc` Spring profile). It has no effect with the default Keycloak setup. Read [check what the flag would change](#check-what-the-flag-would-change) before you enable it.
 
 ## Decide if components share an audience
 
@@ -25,7 +25,7 @@ Enable the flag only where components share an audience. With a distinct audienc
 
 For the flag to change anything, each component must name itself when it asks Management Identity for a user's permissions. Without a component ID, a component receives every permission on its audience, as it does when the flag is off.
 
-Components that support scoping ship with their component ID already set, so you don't need to configure it. To override the default, set the following on the component that asks for permissions:
+Optimize 8.9.27+ and Web Modeler 8.9.16+ send their component ID by default, so you don't need to configure it. Earlier versions don't send one. To override the default, set the following on the component that asks for permissions:
 
 | Environment variable           | Application property            | Description                                                      |
 | :----------------------------- | :------------------------------ | :--------------------------------------------------------------- |

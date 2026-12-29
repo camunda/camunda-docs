@@ -21,6 +21,8 @@ The following steps are executed if the governance process is at a builder task:
 
 Steps 1 and 5 are handled by the agent against Camunda. You handle step 3.
 
+When the job completes, ProcessOS Harness also records the token usage and approximate cost of the task. See [cost tracking](cost-tracking.md).
+
 ## How to work on a builder task?
 
 1. Clear agent context. Each builder task should be executed in a new coding session.

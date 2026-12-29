@@ -30,6 +30,13 @@ Refer to an example in the form of the [XML representation](#xml-representation)
 
 A service task can define an arbitrary number of `taskHeaders`; they are static metadata handed to workers along with the job. The headers can be used as configuration parameters for the worker.
 
+### Reserved header names
+
+The engine reserves some task header names for headers that it sets itself:
+
+- `io.camunda.zeebe:` prefix: the engine rejects the deployment if a task header name starts with this prefix.
+- `linkedResources`: the engine sets this header on the job from the task's `zeebe:linkedResources` extension element. If you define a task header with this name, the engine doesn't pass it to the job.
+
 ## Variable mappings
 
 By default, all job variables merge into the process instance. This behavior can be customized by defining an output mapping at the service task.

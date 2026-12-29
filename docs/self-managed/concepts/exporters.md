@@ -130,6 +130,10 @@ To reduce duplicates, the stream processor tracks the position of the last succe
 Although Zeebe minimizes duplicate record delivery, exporters must be designed to handle duplicates. Export operations must be idempotent. This can be implemented within the exporter, but if exporting to an external system, it's recommended to handle deduplication there to minimize load on Zeebe. Refer to the exporter-specific documentation for implementation details.
 :::
 
+Some commands, such as tenant creation or resource deployment, are [distributed to all partitions](/components/zeebe/technical-concepts/partitions.md#usage-examples). Each partition writes its own record for them, with the same [key](/components/zeebe/technical-concepts/partitions.md#record-keys) but its own `partitionId` and `position`. These are distinct records, not redeliveries of one record.
+
+To keep one copy of these records, keep the one with `partitionId` 1, because partition 1 always has a copy. Don't deduplicate on `valueType`, `intent`, and `key`, because the same entity can legitimately get the same event more than once, for example when a tenant is updated twice. To detect redelivery, compare `partitionId` and `position`, which together identify a record.
+
 ### Error handling
 
 If an error occurs during the `Exporter#open(Context)` phase, the stream processor fails and is restarted. This may resolve transient issues automatically. In the worst case, no exporters will run until the errors are resolved.

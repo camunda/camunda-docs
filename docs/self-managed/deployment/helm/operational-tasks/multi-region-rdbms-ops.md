@@ -30,15 +30,15 @@ First, use the [dry run](#1-confirm-the-quorum-is-intact) to check whether the s
 
 Secondary-storage recovery may affect processing throughput, depending on your flow-control configuration and available broker disk space. See [processing during secondary-storage recovery](/self-managed/concepts/multi-region/multi-region-rdbms-region-loss.md#processing-during-secondary-storage-recovery).
 
-<RegionLoss role="img" title="Side-by-side timelines of the same zone loss. A triangle marks an incident, a play icon an operator action, a check a healthy state, and a dash a step that does not exist. In a Dual-Region cluster with Elasticsearch, Zeebe loses quorum and processing stops until an operator force-removes the lost brokers and disables the exporter. Failback also requires a secondary storage snapshot and restore, for four operator steps in total. In a three-zone Multi-Region RDBMS cluster, quorum holds and Zeebe continues processing without operator intervention. Partitions whose leaders were in the lost region briefly pause to elect new leaders. Secondary-storage recovery may affect throughput, depending on flow-control configuration and available broker disk space. Three operator steps remain: promoting the database writer if it was in the lost zone, removing the lost zone, which is recommended but not needed for quorum, and redeploying the zone at failback." />
+<RegionLoss role="img" title="Side-by-side timelines of the same zone loss. A triangle marks an incident, a play icon an operator action, a check a healthy state, and a dash a step that does not exist. In a Dual-Region cluster with Elasticsearch, Zeebe loses quorum and processing stops until an operator force-removes the lost brokers and disables the exporter. Failback also requires a secondary storage snapshot and restore, for four operator steps in total. In a three-zone Multi-Region RDBMS cluster, quorum holds and Zeebe continues processing without operator intervention. Partitions whose leaders were in the lost region briefly pause to elect new leaders. Secondary-storage recovery may affect throughput, depending on flow-control configuration and available broker disk space. Three operator steps remain: promoting the database writer if it was in the lost zone, removing the lost zone, which is recommended but not needed for quorum and comes before any other cluster change, and redeploying the zone at failback." />
 
-| Step                             | Dual-region                             | Multi-Region RDBMS                              |
-| :------------------------------- | :-------------------------------------- | :---------------------------------------------- |
-| Restore processing               | Force-remove the lost brokers           | No operator action required.                    |
-| Secondary storage after failover | Disable the exporter to the lost region | Nothing, there is one exporter and one database |
-| Promote the database             | n/a                                     | Only if the writer was in the lost region       |
-| Remove the lost zone             | Same step as restoring processing       | Recommended, not needed for quorum              |
-| Failback                         | Snapshot and restore secondary storage  | Redeploy the region                             |
+| Step                             | Dual-region                             | Multi-Region RDBMS                                                        |
+| :------------------------------- | :-------------------------------------- | :------------------------------------------------------------------------ |
+| Restore processing               | Force-remove the lost brokers           | No operator action required.                                              |
+| Secondary storage after failover | Disable the exporter to the lost region | Nothing, there is one exporter and one database                           |
+| Promote the database             | n/a                                     | Only if the writer was in the lost region                                 |
+| Remove the lost zone             | Same step as restoring processing       | Recommended, not needed for quorum. Do it before any other cluster change |
+| Failback                         | Snapshot and restore secondary storage  | Redeploy the region                                                       |
 
 The [dual-region procedure](./dual-region-ops.md) takes 10 operator steps: two to fail over and eight to fail back. The diagram above counts three operator actions here: promote the writer if needed, remove the lost zone, and redeploy the region at failback. The runbook below adds confirmations around them, for five steps in total.
 
@@ -93,7 +93,7 @@ The surviving zones keep processing if they hold a majority of each partition's 
 
 A cluster with only two zones, such as `2-2` before you add the third region, has no such margin. Losing either zone leaves two replicas of four, and processing stops.
 
-Confirm this rather than assuming it. The script takes one lost slot and computes the surviving replicas without it. Its verdict only covers a single lost zone. If more than one zone is affected, the reference procedures don't cover the situation. Read the partition health of the surviving brokers from `GET /actuator/cluster` on a surviving region instead. Don't use `./check-cluster-topology.sh` here: it expects every active region to be up.
+Confirm this rather than assuming it. The script takes one lost slot and computes the surviving replicas without it. Its verdict only covers a single lost zone. If more than one zone is affected, the reference procedures don't cover the situation. Read the partition health of the surviving brokers from `GET /v2/topology` on a surviving region instead. `GET /actuator/cluster` can fail while a lost zone is still in the cluster, see [step 4](#4-remove-the-lost-zone). Don't use `./check-cluster-topology.sh` here: it expects every active region to be up.
 
 ```bash
 ./failover.sh <lost-region-slot> --dry-run
@@ -105,7 +105,7 @@ With `--dry-run`, the script reports the quorum state, prints the current cluste
 
 If the writer was in the lost region, promote a surviving member. The mode depends on whether the lost region is still reachable:
 
-<PromoteWriter role="img" title="If the writer was not in the lost region, no database action is needed. If it was, a reachable region allows a planned switchover with ./failover.sh and no data loss, while a lost region needs the AWS global database recovery, where the database loses its replication lag and Zeebe replays those records from its retained log. Either way, the JDBC URL resolves to the new writer, and Camunda needs no reconfiguration and no restart. Then raise the priority of the zone with the new writer, wait for COMPLETED, and run POST /cluster/v2/rebalance." />
+<PromoteWriter role="img" title="If the writer was not in the lost region, no database action is needed. If it was, a reachable region allows a planned switchover with ./failover.sh and no data loss, while a lost region needs the AWS global database recovery, where the database loses its replication lag and Zeebe replays those records from its retained log. Either way, the JDBC URL resolves to the new writer, and Camunda needs no reconfiguration and no restart. After you remove the lost zone in step 4, raise the priority of the zone with the new writer, wait for COMPLETED, and run POST /cluster/v2/rebalance." />
 
 <Tabs groupId="failover-mode" defaultValue="planned" queryString values={[{label: 'Planned', value: 'planned' }, {label: 'Unplanned', value: 'unplanned' }]}>
 
@@ -145,13 +145,7 @@ Camunda needs no reconfiguration and no restart, as long as the JDBC URL keeps r
 
 If the writer was not in the lost region, you need no database action.
 
-#### Move the Raft leaders to the new writer region
-
-Once the writer moves, the zone priorities still favor the region that hosted the old one. Partition leaders keep exporting across regions and pay the inter-region round trip on every flush. Move the leaders next to the new writer:
-
-1. Raise the priority of the zone that now hosts the writer. See [zone-aware clusters](/self-managed/components/orchestration-cluster/zeebe/configuration/zone-aware-clusters.md) for the priority property, and the [Partitioning API](/self-managed/components/orchestration-cluster/zeebe/operations/management-api.md#partitioning-api) for applying it to a running cluster.
-1. Wait until the change reports `COMPLETED`. Use the `changeId` from your request to [monitor the change](/self-managed/components/orchestration-cluster/zeebe/operations/management-api.md#monitor-a-configuration-change). The cluster rejects a new change while one is still in progress.
-1. Run a [rebalance](/self-managed/components/orchestration-cluster/zeebe/operations/rebalancing.md) with `POST /cluster/v2/rebalance`. Priorities apply at the next election and don't move existing leaders on their own.
+If you promoted a new writer, move the Raft leaders next to it once the lost zone is removed. See [move the Raft leaders to the new writer region](#move-the-raft-leaders-to-the-new-writer-region) in step 4.
 
 ### 3. Route client traffic away from the lost region
 
@@ -167,6 +161,14 @@ Remove the brokers of the lost zone. One atomic change evicts them. It also drop
 
 This issues [`DELETE /actuator/cluster/zones/<zone>?force=true`](/self-managed/components/orchestration-cluster/zeebe/operations/management-api.md#remove-a-zone) against a surviving region. Without `force=true`, the API tries a graceful drain, which fails when the zone is down. Only do this for a zone that is down and unreachable, and for one zone at a time. See the [cluster management API](/self-managed/components/orchestration-cluster/zeebe/operations/management-api.md).
 
+Remove the zone before you make any other cluster change, such as [moving the Raft leaders](#move-the-raft-leaders-to-the-new-writer-region). Every cluster management request except a forced removal goes to the cluster's coordinator. The coordinator is broker `0` of the zone whose name sorts first, for example `london_0` with the zones `london`, `paris`, and `stockholm`. While the coordinator's zone is lost and still in the cluster, these requests fail with HTTP 502. This includes `GET /actuator/cluster` and the Partitioning API. For example, `GET /actuator/cluster` answers:
+
+```text
+Expected to send a message with subject 'topology-query' to member 'london_0', but member is not known.
+```
+
+The forced removal goes to a broker outside the lost zone, so it works in this state. After the removal, a broker in a surviving zone becomes the coordinator.
+
 In a planned evacuation, the zone is still reachable, so don't force-remove it. Drain it gracefully instead: send `DELETE /actuator/cluster/zones/<zone>` without `force=true` through the [Remove a zone API](/self-managed/components/orchestration-cluster/zeebe/operations/management-api.md#remove-a-zone). The engine moves the zone's partitions to the remaining zones before it removes the brokers. The request is asynchronous. Wait until `GET /actuator/cluster` reports the change as `COMPLETED` before you shut down the zone's brokers.
 
 This step applies to a cluster with three or more zones. You must remove the zone when it held half the replicas or more. The replica count decides this, not the number of zones. See [step 1](#1-confirm-the-quorum-is-intact).
@@ -174,6 +176,14 @@ This step applies to a cluster with three or more zones. You must remove the zon
 Don't remove a zone from a cluster that still runs on its two-zone bootstrap. Bring the lost zone back instead, then add the third region. An evenly split [Dual-Region](/self-managed/concepts/multi-region/dual-region.md) cluster does need a force-removal, which is why it has its own failover runbook.
 
 The trade-off is failback cost. You must add a removed zone back when you bring the region back, and its brokers start empty.
+
+#### Move the Raft leaders to the new writer region
+
+If you promoted a new writer in [step 2](#2-promote-the-database-writer-if-needed), move the partition leaders next to it after you remove the lost zone. The zone priorities still favor the region that hosted the old writer. Partition leaders keep exporting across regions and pay the inter-region round trip on every flush. Move the leaders next to the new writer:
+
+1. Raise the priority of the zone that now hosts the writer. See [zone-aware clusters](/self-managed/components/orchestration-cluster/zeebe/configuration/zone-aware-clusters.md) for the priority property, and the [Partitioning API](/self-managed/components/orchestration-cluster/zeebe/operations/management-api.md#partitioning-api) for applying it to a running cluster.
+1. Wait until the change reports `COMPLETED`. Use the `changeId` from your request to [monitor the change](/self-managed/components/orchestration-cluster/zeebe/operations/management-api.md#monitor-a-configuration-change). The cluster rejects a new change while one is still in progress.
+1. Run a [rebalance](/self-managed/components/orchestration-cluster/zeebe/operations/rebalancing.md) with `POST /cluster/v2/rebalance`. Priorities apply at the next election and don't move existing leaders on their own.
 
 ### 5. Verify the degraded cluster
 

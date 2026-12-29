@@ -7,7 +7,7 @@ mdx:
 
 # Models
 
-Request and response model classes (770 types).
+Request and response model classes (787 types).
 
 ## Quick Reference
 
@@ -29,6 +29,9 @@ Request and response model classes (770 types).
 - [AdvancedBatchOperationItemStateFilter](#advancedbatchoperationitemstatefilter) — Advanced BatchOperationItemStateEnum filter
 - [AdvancedBatchOperationStateFilter](#advancedbatchoperationstatefilter) — Advanced BatchOperationStateEnum filter
 - [AdvancedBatchOperationTypeFilter](#advancedbatchoperationtypefilter) — Advanced BatchOperationTypeEnum filter
+- [AdvancedCaseKeyFilter](#advancedcasekeyfilter) — Advanced CaseKey filter
+- [AdvancedCaseStageStateFilter](#advancedcasestagestatefilter) — Advanced CaseStageStateEnum filter
+- [AdvancedCaseStateFilter](#advancedcasestatefilter) — Advanced CaseStateEnum filter
 - [AdvancedCategoryFilter](#advancedcategoryfilter) — Advanced AuditLogCategoryEnum filter
 - [AdvancedClusterVariableKindFilter](#advancedclustervariablekindfilter) — Advanced ClusterVariableKindEnum filter
 - [AdvancedClusterVariableScopeFilter](#advancedclustervariablescopefilter) — Advanced ClusterVariableScopeEnum filter
@@ -171,6 +174,7 @@ Request and response model classes (770 types).
 - [BatchOperationStateFilterProperty](#batchoperationstatefilterproperty) — BatchOperationStateEnum property with full advanced search capabilities
 - [BatchOperationTypeExactMatch](#batchoperationtypeexactmatch) — Matches the value exactly
 - [BatchOperationTypeFilterProperty](#batchoperationtypefilterproperty) — BatchOperationTypeEnum property with full advanced search capabilities
+- [BearerAuthConfig](#bearerauthconfig) — Static bearer token configuration (strategy BEARER)
 - [BpmnErrorException](#bpmnerrorexception) — Throw from a job handler to trigger a BPMN error boundary event on the job's task
 - [BrokerInfo](#brokerinfo) — Provides information on a broker node
 - [BusinessId](#businessid) — An optional, user-defined string identifier that identifies the process instance within the scope of a process definition (scoped by tenant)
@@ -185,6 +189,19 @@ Request and response model classes (770 types).
 - [CamundaUserResult](#camundauserresult) — CamundaUserResult
 - [CancelProcessInstanceRequest](#cancelprocessinstancerequest) — CancelProcessInstanceRequest
 - [CancelSdkException](#cancelsdkexception) — Thrown when a cancellable operation is cancelled
+- [CaseFilter](#casefilter) — Case search filter
+- [CaseKeyExactMatch](#casekeyexactmatch) — Matches the value exactly
+- [CaseKeyFilterProperty](#casekeyfilterproperty) — CaseKey property with full advanced search capabilities
+- [CaseResult](#caseresult) — CaseResult
+- [CaseSearchQuery](#casesearchquery) — Case search request
+- [CaseSearchQueryResult](#casesearchqueryresult) — Case search response
+- [CaseSearchQuerySortRequest](#casesearchquerysortrequest) — CaseSearchQuerySortRequest
+- [CaseStageFilter](#casestagefilter) — Case stage search filter
+- [CaseStageResult](#casestageresult) — A stage of a case
+- [CaseStageStateExactMatch](#casestagestateexactmatch) — Matches the value exactly
+- [CaseStageStateFilterProperty](#casestagestatefilterproperty) — CaseStageStateEnum property with full advanced search capabilities
+- [CaseStateExactMatch](#casestateexactmatch) — Matches the value exactly
+- [CaseStateFilterProperty](#casestatefilterproperty) — CaseStateEnum property with full advanced search capabilities
 - [CategoryExactMatch](#categoryexactmatch) — Matches the value exactly
 - [CategoryFilterProperty](#categoryfilterproperty) — AuditLogCategoryEnum property with full advanced search capabilities
 - [Changeset](#changeset) — JSON object with changed task attribute values
@@ -1100,6 +1117,52 @@ public sealed class AdvancedBatchOperationTypeFilter
 | `Exists` | `Nullable<Boolean>`                | Checks if the current property exists.                                                                                                                                                                                                                    |
 | `In`     | `List<BatchOperationTypeEnum>`     | Checks if the property matches any of the provided values.                                                                                                                                                                                                |
 | `Like`   | `Nullable<LikeFilter>`             | Checks if the property matches the provided like value. Supported wildcard characters are: * `*`: matches zero, one, or multiple characters. * `?`: matches one, single character. Wildcard characters can be escaped with backslash, for instance: `\*`. |
+
+## AdvancedCaseKeyFilter
+
+Advanced CaseKey filter.
+
+```csharp
+public sealed class AdvancedCaseKeyFilter
+```
+
+| Property | Type                | Description                                                 |
+| -------- | ------------------- | ----------------------------------------------------------- |
+| `Eq`     | `Nullable<CaseKey>` | Checks for equality with the provided value.                |
+| `Neq`    | `Nullable<CaseKey>` | Checks for inequality with the provided value.              |
+| `Exists` | `Nullable<Boolean>` | Checks if the current property exists.                      |
+| `In`     | `List<CaseKey>`     | Checks if the property matches any of the provided values.  |
+| `NotIn`  | `List<CaseKey>`     | Checks if the property matches none of the provided values. |
+
+## AdvancedCaseStageStateFilter
+
+Advanced CaseStageStateEnum filter.
+
+```csharp
+public sealed class AdvancedCaseStageStateFilter
+```
+
+| Property | Type                           | Description                                                |
+| -------- | ------------------------------ | ---------------------------------------------------------- |
+| `Eq`     | `Nullable<CaseStageStateEnum>` | Checks for equality with the provided value.               |
+| `Neq`    | `Nullable<CaseStageStateEnum>` | Checks for inequality with the provided value.             |
+| `Exists` | `Nullable<Boolean>`            | Checks if the current property exists.                     |
+| `In`     | `List<CaseStageStateEnum>`     | Checks if the property matches any of the provided values. |
+
+## AdvancedCaseStateFilter
+
+Advanced CaseStateEnum filter.
+
+```csharp
+public sealed class AdvancedCaseStateFilter
+```
+
+| Property | Type                      | Description                                                |
+| -------- | ------------------------- | ---------------------------------------------------------- |
+| `Eq`     | `Nullable<CaseStateEnum>` | Checks for equality with the provided value.               |
+| `Neq`    | `Nullable<CaseStateEnum>` | Checks for inequality with the provided value.             |
+| `Exists` | `Nullable<Boolean>`       | Checks if the current property exists.                     |
+| `In`     | `List<CaseStateEnum>`     | Checks if the property matches any of the provided values. |
 
 ## AdvancedCategoryFilter
 
@@ -3152,13 +3215,13 @@ Batch operation item filter request.
 public sealed class BatchOperationItemFilter
 ```
 
-| Property             | Type                               | Description                                            |
-| -------------------- | ---------------------------------- | ------------------------------------------------------ |
-| `BatchOperationKey`  | `BasicStringFilterProperty`        | The key (or operate legacy ID) of the batch operation. |
-| `ItemKey`            | `BasicStringFilterProperty`        | The key of the item, e.g. a process instance key.      |
-| `ProcessInstanceKey` | `ProcessInstanceKeyFilterProperty` | The process instance key of the processed item.        |
-| `State`              | `String`                           | The state of the batch operation.                      |
-| `OperationType`      | `BatchOperationTypeFilterProperty` | The type of the batch operation.                       |
+| Property             | Type                                    | Description                                            |
+| -------------------- | --------------------------------------- | ------------------------------------------------------ |
+| `BatchOperationKey`  | `BasicStringFilterProperty`             | The key (or operate legacy ID) of the batch operation. |
+| `ItemKey`            | `BasicStringFilterProperty`             | The key of the item, e.g. a process instance key.      |
+| `ProcessInstanceKey` | `ProcessInstanceKeyFilterProperty`      | The process instance key of the processed item.        |
+| `State`              | `BatchOperationItemStateFilterProperty` | The state of the batch operation.                      |
+| `OperationType`      | `BatchOperationTypeFilterProperty`      | The type of the batch operation.                       |
 
 ## BatchOperationItemResponse
 
@@ -3368,6 +3431,18 @@ public sealed class BatchOperationTypeFilterProperty
 | `In`         | `List<BatchOperationTypeEnum>`     | Checks if the property matches any of the provided values.                                                                                                                                                                                                |
 | `Like`       | `Nullable<LikeFilter>`             | Checks if the property matches the provided like value. Supported wildcard characters are: * `*`: matches zero, one, or multiple characters. * `?`: matches one, single character. Wildcard characters can be escaped with backslash, for instance: `\*`. |
 
+## BearerAuthConfig
+
+Static bearer token configuration (strategy BEARER). The token is a secret.
+
+```csharp
+public sealed class BearerAuthConfig
+```
+
+| Property | Type     | Description |
+| -------- | -------- | ----------- |
+| `Token`  | `String` |             |
+
 ## BpmnErrorException
 
 Throw from a job handler to trigger a BPMN error boundary event on the job's task. The error code is matched against error catch events in the process model.
@@ -3376,11 +3451,12 @@ Throw from a job handler to trigger a BPMN error boundary event on the job's tas
 public sealed class BpmnErrorException : Exception, ISerializable
 ```
 
-| Property       | Type     | Description                                               |
-| -------------- | -------- | --------------------------------------------------------- |
-| `ErrorCode`    | `String` | The error code matched against BPMN error catch events.   |
-| `ErrorMessage` | `String` | Optional additional context message.                      |
-| `Variables`    | `Object` | Optional variables to set at the error catch event scope. |
+| Property       | Type              | Description                                                                                                             |
+| -------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `ErrorCode`    | `String`          | The error code matched against BPMN error catch events.                                                                 |
+| `ErrorMessage` | `String`          | Optional additional context message.                                                                                    |
+| `Variables`    | `Object`          | Optional variables to set at the error catch event scope.                                                               |
+| `Request`      | `JobErrorRequest` | A copy of the request body the worker sends for this error (without the lease token, which the worker injects per job). |
 
 ## BrokerInfo
 
@@ -3547,6 +3623,199 @@ Thrown when a cancellable operation is cancelled.
 ```csharp
 public sealed class CancelSdkException : CamundaSdkException, ISerializable
 ```
+
+## CaseFilter
+
+Case search filter.
+
+```csharp
+public sealed class CaseFilter
+```
+
+| Property              | Type                                | Description                                                                                                                                                   |
+| --------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CaseKey`             | `CaseKeyFilterProperty`             | The unique key of the case.                                                                                                                                   |
+| `ProcessInstanceKey`  | `ProcessInstanceKeyFilterProperty`  | The key of the process instance the case runs in.                                                                                                             |
+| `ProcessDefinitionId` | `ProcessDefinitionIdFilterProperty` | The BPMN process id of the process definition the case belongs to.                                                                                            |
+| `TenantId`            | `StringFilterProperty`              | The tenant ID of the case.                                                                                                                                    |
+| `BusinessId`          | `StringFilterProperty`              | The business id of the case.                                                                                                                                  |
+| `Title`               | `StringFilterProperty`              | The title of the case.                                                                                                                                        |
+| `State`               | `CaseStateFilterProperty`           | The state of the case.                                                                                                                                        |
+| `Stages`              | `List<CaseStageFilter>`             | Filters cases by their stages. A case matches an entry when at least one of its stages matches all properties of that entry. The case must match all entries. |
+
+## CaseKeyExactMatch
+
+Matches the value exactly.
+
+```csharp
+public readonly record struct CaseKeyExactMatch : ICamundaKey, IEquatable<CaseKeyExactMatch>
+```
+
+| Property | Type     | Description                  |
+| -------- | -------- | ---------------------------- |
+| `Value`  | `String` | The underlying string value. |
+
+## CaseKeyFilterProperty
+
+CaseKey property with full advanced search capabilities.
+
+```csharp
+public sealed class CaseKeyFilterProperty
+```
+
+| Property     | Type                | Description                                                                                                                      |
+| ------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ExactMatch` | `Nullable<CaseKey>` | Matches the value exactly. Serialized as the bare value — the form servers that predate advanced filtering on this field accept. |
+| `Eq`         | `Nullable<CaseKey>` | Checks for equality with the provided value.                                                                                     |
+| `Neq`        | `Nullable<CaseKey>` | Checks for inequality with the provided value.                                                                                   |
+| `Exists`     | `Nullable<Boolean>` | Checks if the current property exists.                                                                                           |
+| `In`         | `List<CaseKey>`     | Checks if the property matches any of the provided values.                                                                       |
+| `NotIn`      | `List<CaseKey>`     | Checks if the property matches none of the provided values.                                                                      |
+
+## CaseResult
+
+CaseResult
+
+```csharp
+public sealed class CaseResult
+```
+
+| Property              | Type                    | Description                                                        |
+| --------------------- | ----------------------- | ------------------------------------------------------------------ |
+| `CaseKey`             | `CaseKey`               | The unique key of the case.                                        |
+| `ProcessInstanceKey`  | `ProcessInstanceKey`    | The key of the process instance the case runs in.                  |
+| `ProcessDefinitionId` | `ProcessDefinitionId`   | The BPMN process id of the process definition the case belongs to. |
+| `TenantId`            | `TenantId`              | The tenant ID of the case.                                         |
+| `BusinessId`          | `Nullable<BusinessId>`  | The business id of the case, or `null` if none was provided.       |
+| `Title`               | `String`                | The title of the case, or `null` if it has none.                   |
+| `State`               | `CaseStateEnum`         | The state of the case.                                             |
+| `Stages`              | `List<CaseStageResult>` | The stages of the case with their state and the stage graph.       |
+
+## CaseSearchQuery
+
+Case search request.
+
+```csharp
+public sealed class CaseSearchQuery
+```
+
+| Property | Type                               | Description              |
+| -------- | ---------------------------------- | ------------------------ |
+| `Sort`   | `List<CaseSearchQuerySortRequest>` | Sort field criteria.     |
+| `Filter` | `CaseFilter`                       | The case search filters. |
+| `Page`   | `SearchQueryPageRequest`           | Pagination criteria.     |
+
+## CaseSearchQueryResult
+
+Case search response.
+
+```csharp
+public sealed class CaseSearchQueryResult
+```
+
+| Property | Type                      | Description                                      |
+| -------- | ------------------------- | ------------------------------------------------ |
+| `Items`  | `List<CaseResult>`        | The matching cases.                              |
+| `Page`   | `SearchQueryPageResponse` | Pagination information about the search results. |
+
+## CaseSearchQuerySortRequest
+
+CaseSearchQuerySortRequest
+
+```csharp
+public sealed class CaseSearchQuerySortRequest
+```
+
+| Property | Type                              | Description                                   |
+| -------- | --------------------------------- | --------------------------------------------- |
+| `Field`  | `CaseSearchQuerySortRequestField` | The field to sort by.                         |
+| `Order`  | `Nullable<SortOrderEnum>`         | The order in which to sort the related field. |
+
+## CaseStageFilter
+
+Case stage search filter.
+
+```csharp
+public sealed class CaseStageFilter
+```
+
+| Property    | Type                           | Description                       |
+| ----------- | ------------------------------ | --------------------------------- |
+| `ElementId` | `ElementIdFilterProperty`      | The BPMN element id of the stage. |
+| `State`     | `CaseStageStateFilterProperty` | The state of the stage.           |
+
+## CaseStageResult
+
+A stage of a case.
+
+```csharp
+public sealed class CaseStageResult
+```
+
+| Property       | Type                 | Description                                                                         |
+| -------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `ElementId`    | `ElementId`          | The BPMN element id of the stage.                                                   |
+| `Name`         | `String`             | The name of the stage, or an empty string if it has none.                           |
+| `Start`        | `Boolean`            | Whether the case can start with this stage.                                         |
+| `Alternative`  | `Boolean`            | Whether the stage is marked as alternative, that is, off the main path of the case. |
+| `State`        | `CaseStageStateEnum` | The state of the stage.                                                             |
+| `NextStageIds` | `List<ElementId>`    | The element ids of the stages the case can enter directly after this stage.         |
+
+## CaseStageStateExactMatch
+
+Matches the value exactly.
+
+```csharp
+public readonly record struct CaseStageStateExactMatch : ICamundaKey, IEquatable<CaseStageStateExactMatch>
+```
+
+| Property | Type     | Description                  |
+| -------- | -------- | ---------------------------- |
+| `Value`  | `String` | The underlying string value. |
+
+## CaseStageStateFilterProperty
+
+CaseStageStateEnum property with full advanced search capabilities.
+
+```csharp
+public sealed class CaseStageStateFilterProperty
+```
+
+| Property     | Type                           | Description                                                                                                                      |
+| ------------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ExactMatch` | `Nullable<CaseStageStateEnum>` | Matches the value exactly. Serialized as the bare value — the form servers that predate advanced filtering on this field accept. |
+| `Eq`         | `Nullable<CaseStageStateEnum>` | Checks for equality with the provided value.                                                                                     |
+| `Neq`        | `Nullable<CaseStageStateEnum>` | Checks for inequality with the provided value.                                                                                   |
+| `Exists`     | `Nullable<Boolean>`            | Checks if the current property exists.                                                                                           |
+| `In`         | `List<CaseStageStateEnum>`     | Checks if the property matches any of the provided values.                                                                       |
+
+## CaseStateExactMatch
+
+Matches the value exactly.
+
+```csharp
+public readonly record struct CaseStateExactMatch : ICamundaKey, IEquatable<CaseStateExactMatch>
+```
+
+| Property | Type     | Description                  |
+| -------- | -------- | ---------------------------- |
+| `Value`  | `String` | The underlying string value. |
+
+## CaseStateFilterProperty
+
+CaseStateEnum property with full advanced search capabilities.
+
+```csharp
+public sealed class CaseStateFilterProperty
+```
+
+| Property     | Type                      | Description                                                                                                                      |
+| ------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ExactMatch` | `Nullable<CaseStateEnum>` | Matches the value exactly. Serialized as the bare value — the form servers that predate advanced filtering on this field accept. |
+| `Eq`         | `Nullable<CaseStateEnum>` | Checks for equality with the provided value.                                                                                     |
+| `Neq`        | `Nullable<CaseStateEnum>` | Checks for inequality with the provided value.                                                                                   |
+| `Exists`     | `Nullable<Boolean>`       | Checks if the current property exists.                                                                                           |
+| `In`         | `List<CaseStateEnum>`     | Checks if the property matches any of the provided values.                                                                       |
 
 ## CategoryExactMatch
 
@@ -4776,10 +5045,10 @@ The decision instance filter that defines which decision instances should be del
 public sealed class DecisionInstanceDeletionBatchOperationRequest
 ```
 
-| Property             | Type                           | Description                                                                                                                 |
-| -------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `Filter`             | `DecisionInstanceFilter`       | The decision instance filter.                                                                                               |
-| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided. |
+| Property             | Type                           | Description                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Filter`             | `DecisionInstanceFilter`       | The decision instance filter. A property whose `$in` or `$notIn` list contains `null`, or that has no usable value at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error rather than being silently ignored. An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is accepted and the empty list is ignored. |
+| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided.                                                                                                                                                                                                                                       |
 
 ## DecisionInstanceFilter
 
@@ -6925,11 +7194,11 @@ The filter and changeset for a batch job update operation. The filter defines wh
 public sealed class JobBatchUpdateRequest
 ```
 
-| Property             | Type                           | Description                                                                                                                 |
-| -------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `Filter`             | `JobFilter`                    | The job filter. At least one dimension must be set.                                                                         |
-| `Changeset`          | `JobChangeset`                 | The fields to update. At least one field must be non-null.                                                                  |
-| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided. |
+| Property             | Type                           | Description                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Filter`             | `JobFilter`                    | The job filter. At least one dimension must be set. A property whose `$in` or `$notIn` list contains `null`, or that has no usable value at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error rather than being silently ignored. An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is accepted and the empty list is ignored. |
+| `Changeset`          | `JobChangeset`                 | The fields to update. At least one field must be non-null.                                                                                                                                                                                                                                                                                                                              |
+| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided.                                                                                                                                                                                                                                                             |
 
 ## JobChangeset
 
@@ -7081,10 +7350,12 @@ Throw from a job handler to explicitly fail a job with custom retry settings.
 public sealed class JobFailureException : Exception, ISerializable
 ```
 
-| Property         | Type              | Description                                                              |
-| ---------------- | ----------------- | ------------------------------------------------------------------------ |
-| `Retries`        | `Nullable<Int32>` | How many retries the job should have remaining. `null` = server decides. |
-| `RetryBackOffMs` | `Nullable<Int64>` | Retry back-off in milliseconds. `null` = immediate retry.                |
+| Property         | Type              | Description                                                                                                               |
+| ---------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Retries`        | `Nullable<Int32>` | How many retries the job should have remaining. `null` = server decides.                                                  |
+| `RetryBackOffMs` | `Nullable<Int64>` | Retry back-off in milliseconds. `null` = immediate retry.                                                                 |
+| `Variables`      | `Object`          | Optional variables to set at the local scope of the job's element.                                                        |
+| `Request`        | `JobFailRequest`  | A copy of the request body the worker sends for this failure (without the lease token, which the worker injects per job). |
 
 ## JobFilter
 
@@ -9161,10 +9432,10 @@ The process instance filter that defines which process instances should be cance
 public sealed class ProcessInstanceCancellationBatchOperationRequest
 ```
 
-| Property             | Type                           | Description                                                                                                                 |
-| -------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `Filter`             | `ProcessInstanceFilter`        | The process instance filter.                                                                                                |
-| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided. |
+| Property             | Type                           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Filter`             | `ProcessInstanceFilter`        | The process instance filter. A property whose `$in` or `$notIn` list contains `null`, or that has no usable value at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error rather than being silently ignored. An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is accepted and the empty list is ignored. This also applies to the properties of each `$or` branch and to the `value` of each `variables` entry. |
+| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided.                                                                                                                                                                                                                                                                                                                                             |
 
 ## ProcessInstanceCreationInstruction
 
@@ -9304,10 +9575,10 @@ The process instance filter that defines which process instances should be delet
 public sealed class ProcessInstanceDeletionBatchOperationRequest
 ```
 
-| Property             | Type                           | Description                                                                                                                 |
-| -------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `Filter`             | `ProcessInstanceFilter`        | The process instance filter.                                                                                                |
-| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided. |
+| Property             | Type                           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Filter`             | `ProcessInstanceFilter`        | The process instance filter. A property whose `$in` or `$notIn` list contains `null`, or that has no usable value at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error rather than being silently ignored. An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is accepted and the empty list is ignored. This also applies to the properties of each `$or` branch and to the `value` of each `variables` entry. |
+| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided.                                                                                                                                                                                                                                                                                                                                             |
 
 ## ProcessInstanceElementStatisticsQueryResult
 
@@ -9402,10 +9673,10 @@ The process instance filter that defines which process instances should have the
 public sealed class ProcessInstanceIncidentResolutionBatchOperationRequest
 ```
 
-| Property             | Type                           | Description                                                                                                                 |
-| -------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `Filter`             | `ProcessInstanceFilter`        | The process instance filter.                                                                                                |
-| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided. |
+| Property             | Type                           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Filter`             | `ProcessInstanceFilter`        | The process instance filter. A property whose `$in` or `$notIn` list contains `null`, or that has no usable value at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error rather than being silently ignored. An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is accepted and the empty list is ignored. This also applies to the properties of each `$or` branch and to the `value` of each `variables` entry. |
+| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided.                                                                                                                                                                                                                                                                                                                                             |
 
 ## ProcessInstanceKeyExactMatch
 
@@ -9457,11 +9728,11 @@ ProcessInstanceMigrationBatchOperationRequest
 public sealed class ProcessInstanceMigrationBatchOperationRequest
 ```
 
-| Property             | Type                                         | Description                                                                                                                 |
-| -------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `Filter`             | `ProcessInstanceFilter`                      | The process instance filter.                                                                                                |
-| `MigrationPlan`      | `ProcessInstanceMigrationBatchOperationPlan` | The migration plan.                                                                                                         |
-| `OperationReference` | `Nullable<OperationReference>`               | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided. |
+| Property             | Type                                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Filter`             | `ProcessInstanceFilter`                      | The process instance filter. A property whose `$in` or `$notIn` list contains `null`, or that has no usable value at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error rather than being silently ignored. An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is accepted and the empty list is ignored. This also applies to the properties of each `$or` branch and to the `value` of each `variables` entry. |
+| `MigrationPlan`      | `ProcessInstanceMigrationBatchOperationPlan` | The migration plan.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `OperationReference` | `Nullable<OperationReference>`               | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided.                                                                                                                                                                                                                                                                                                                                             |
 
 ## ProcessInstanceMigrationInstruction
 
@@ -9499,11 +9770,11 @@ The process instance filter to define on which process instances tokens should b
 public sealed class ProcessInstanceModificationBatchOperationRequest
 ```
 
-| Property             | Type                                                             | Description                                                                                                                 |
-| -------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `Filter`             | `ProcessInstanceFilter`                                          | The process instance filter.                                                                                                |
-| `MoveInstructions`   | `List<ProcessInstanceModificationMoveBatchOperationInstruction>` | Instructions for moving tokens between elements.                                                                            |
-| `OperationReference` | `Nullable<OperationReference>`                                   | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided. |
+| Property             | Type                                                             | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Filter`             | `ProcessInstanceFilter`                                          | The process instance filter. A property whose `$in` or `$notIn` list contains `null`, or that has no usable value at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error rather than being silently ignored. An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is accepted and the empty list is ignored. This also applies to the properties of each `$or` branch and to the `value` of each `variables` entry. |
+| `MoveInstructions`   | `List<ProcessInstanceModificationMoveBatchOperationInstruction>` | Instructions for moving tokens between elements.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `OperationReference` | `Nullable<OperationReference>`                                   | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided.                                                                                                                                                                                                                                                                                                                                             |
 
 ## ProcessInstanceModificationInstruction
 
@@ -9630,10 +9901,10 @@ The process instance filter that defines which process instances should be resum
 public sealed class ProcessInstanceResumptionBatchOperationRequest
 ```
 
-| Property             | Type                           | Description                                                                                                                 |
-| -------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `Filter`             | `ProcessInstanceFilter`        | The process instance filter.                                                                                                |
-| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided. |
+| Property             | Type                           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Filter`             | `ProcessInstanceFilter`        | The process instance filter. A property whose `$in` or `$notIn` list contains `null`, or that has no usable value at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error rather than being silently ignored. An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is accepted and the empty list is ignored. This also applies to the properties of each `$or` branch and to the `value` of each `variables` entry. |
+| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided.                                                                                                                                                                                                                                                                                                                                             |
 
 ## ProcessInstanceSearchQuery
 
@@ -9742,10 +10013,10 @@ The process instance filter that defines which process instances should be suspe
 public sealed class ProcessInstanceSuspensionBatchOperationRequest
 ```
 
-| Property             | Type                           | Description                                                                                                                 |
-| -------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `Filter`             | `ProcessInstanceFilter`        | The process instance filter.                                                                                                |
-| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided. |
+| Property             | Type                           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Filter`             | `ProcessInstanceFilter`        | The process instance filter. A property whose `$in` or `$notIn` list contains `null`, or that has no usable value at all (for example, `{"$in": []}`), is rejected with a `400 Bad Request` error rather than being silently ignored. An empty list next to another operator (for example, `{"$eq": "1", "$in": []}`) is accepted and the empty list is ignored. This also applies to the properties of each `$or` branch and to the `value` of each `variables` entry. |
+| `OperationReference` | `Nullable<OperationReference>` | A reference key chosen by the user that will be part of all records resulting from this operation. Must be > 0 if provided.                                                                                                                                                                                                                                                                                                                                             |
 
 ## ProcessInstanceWaitStateStatisticsQueryResult
 
@@ -10739,9 +11010,9 @@ Request body for taking a runtime backup.
 public sealed class TakeRuntimeBackupRequest
 ```
 
-| Property   | Type                 | Description                                                                                                                                    |
-| ---------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BackupId` | `Nullable<BackupId>` | The id of the backup to take. Must be omitted if continuous backups and/or a backup or checkpoint schedule is enabled for the physical tenant. |
+| Property   | Type                 | Description                                                                                                                                                                                                                                                               |
+| ---------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BackupId` | `Nullable<BackupId>` | The id of the backup to take. Must be omitted if continuous backups and/or a backup or checkpoint schedule is enabled for the physical tenant. Required for physical tenants with an Elasticsearch or OpenSearch secondary storage, even with continuous backups enabled. |
 
 ## TakeRuntimeBackupResponse
 
@@ -11089,15 +11360,16 @@ TLS / mTLS configuration for custom certificates.
 public sealed class TlsConfig
 ```
 
-| Property        | Type     | Description                                         |
-| --------------- | -------- | --------------------------------------------------- |
-| `Cert`          | `String` | Inline PEM client certificate (overrides CertPath). |
-| `CertPath`      | `String` | Path to PEM client certificate file.                |
-| `Key`           | `String` | Inline PEM client private key (overrides KeyPath).  |
-| `KeyPath`       | `String` | Path to PEM client private key file.                |
-| `Ca`            | `String` | Inline PEM CA bundle (overrides CaPath).            |
-| `CaPath`        | `String` | Path to PEM CA certificate bundle file.             |
-| `KeyPassphrase` | `String` | Passphrase for an encrypted private key.            |
+| Property         | Type                 | Description                                                                                                                                                                                                                                                                                          |
+| ---------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Cert`           | `String`             | Inline PEM client certificate (overrides CertPath).                                                                                                                                                                                                                                                  |
+| `CertPath`       | `String`             | Path to PEM client certificate file.                                                                                                                                                                                                                                                                 |
+| `Key`            | `String`             | Inline PEM client private key (overrides KeyPath).                                                                                                                                                                                                                                                   |
+| `KeyPath`        | `String`             | Path to PEM client private key file.                                                                                                                                                                                                                                                                 |
+| `Ca`             | `String`             | Inline PEM CA bundle (overrides CaPath).                                                                                                                                                                                                                                                             |
+| `CaPath`         | `String`             | Path to PEM CA certificate bundle file.                                                                                                                                                                                                                                                              |
+| `KeyPassphrase`  | `String`             | Passphrase for an encrypted private key.                                                                                                                                                                                                                                                             |
+| `RevocationMode` | `X509RevocationMode` | Revocation checking for server chains validated against the custom CA. Defaults to `X509RevocationMode.NoCheck` so that private CAs without CRL/OCSP endpoints keep working. Opt in with `Online` or `Offline` via `CAMUNDA_MTLS_REVOCATION_MODE` (environment variable or `CamundaOptions.Config`). |
 
 ## TopologyResponse
 
@@ -11423,6 +11695,7 @@ public sealed class UserTaskFilter
 | `Priority`                 | `IntegerFilterProperty`              | The priority of the user task.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `ElementId`                | `Nullable<ElementId>`                | The element ID of the user task.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `Name`                     | `StringFilterProperty`               | The task name. This only works for data created with 8.8 and onwards. Instances from prior versions don't contain this data and cannot be found.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `DisplayName`              | `StringFilterProperty`               | The display name of the user task. User tasks without a display name, because the model defines none or its evaluation failed, and user tasks created before version 8.11 have no value to match and cannot be found.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `CandidateGroup`           | `StringFilterProperty`               | The candidate group for this user task.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `CandidateUser`            | `StringFilterProperty`               | The candidate user for this user task.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `TenantId`                 | `StringFilterProperty`               | Tenant ID of this user task.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -11458,6 +11731,7 @@ public sealed class UserTaskFilterFields
 | `Priority`                 | `IntegerFilterProperty`              | The priority of the user task.                                                                                                                                                                                                                                                                                                                              |
 | `ElementId`                | `Nullable<ElementId>`                | The element ID of the user task.                                                                                                                                                                                                                                                                                                                            |
 | `Name`                     | `StringFilterProperty`               | The task name. This only works for data created with 8.8 and onwards. Instances from prior versions don't contain this data and cannot be found.                                                                                                                                                                                                            |
+| `DisplayName`              | `StringFilterProperty`               | The display name of the user task. User tasks without a display name, because the model defines none or its evaluation failed, and user tasks created before version 8.11 have no value to match and cannot be found.                                                                                                                                       |
 | `CandidateGroup`           | `StringFilterProperty`               | The candidate group for this user task.                                                                                                                                                                                                                                                                                                                     |
 | `CandidateUser`            | `StringFilterProperty`               | The candidate user for this user task.                                                                                                                                                                                                                                                                                                                      |
 | `TenantId`                 | `StringFilterProperty`               | Tenant ID of this user task.                                                                                                                                                                                                                                                                                                                                |
@@ -11518,6 +11792,7 @@ public sealed class UserTaskLookupResult
 | `Priority`                 | `Int32`                        | The priority of the user task. The higher the value the higher the priority.                                                                                                                                                                                                                      |
 | `Tags`                     | `List<Tag>`                    | List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.                                                                                                                                                                                          |
 | `BusinessId`               | `Nullable<BusinessId>`         | The business ID of the owning process instance, inherited when the user task was created. This is `null` for user tasks whose owning process instance has no business ID.                                                                                                                         |
+| `DisplayName`              | `String`                       | The display name of the user task, evaluated from the model when the user task was created. This is `null` when the model defines no display name or when its evaluation fails. An empty or failed evaluation leaves the field empty.                                                             |
 | `CreationDate`             | `DateTimeOffset`               | The creation date of the user task.                                                                                                                                                                                                                                                               |
 | `Variables`                | `Object`                       | The variables visible to the user task, as a JSON object of name and value. If a name exists in several scopes, the value of the innermost scope is returned. Values are never truncated.                                                                                                         |
 
@@ -11550,34 +11825,35 @@ UserTaskResult
 public sealed class UserTaskResult
 ```
 
-| Property                   | Type                           | Description                                                                                                                                                                                                                                 |
-| -------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Name`                     | `String`                       | The name for this user task.                                                                                                                                                                                                                |
-| `State`                    | `UserTaskStateEnum`            | The state of the user task. Note: FAILED state is only for legacy job-worker-based tasks.                                                                                                                                                   |
-| `Assignee`                 | `String`                       | The assignee of the user task.                                                                                                                                                                                                              |
-| `ElementId`                | `ElementId`                    | The element ID of the user task.                                                                                                                                                                                                            |
-| `CandidateGroups`          | `List<String>`                 | The candidate groups for this user task.                                                                                                                                                                                                    |
-| `CandidateUsers`           | `List<String>`                 | The candidate users for this user task.                                                                                                                                                                                                     |
-| `ProcessDefinitionId`      | `ProcessDefinitionId`          | The ID of the process definition.                                                                                                                                                                                                           |
-| `CreationDate`             | `DateTimeOffset`               | The creation date of a user task.                                                                                                                                                                                                           |
-| `CompletionDate`           | `Nullable<DateTimeOffset>`     | The completion date of a user task.                                                                                                                                                                                                         |
-| `FollowUpDate`             | `Nullable<DateTimeOffset>`     | The follow date of a user task.                                                                                                                                                                                                             |
-| `DueDate`                  | `Nullable<DateTimeOffset>`     | The due date of a user task.                                                                                                                                                                                                                |
-| `TenantId`                 | `TenantId`                     | The unique identifier of the tenant.                                                                                                                                                                                                        |
-| `ExternalFormReference`    | `String`                       | The external form reference.                                                                                                                                                                                                                |
-| `ProcessDefinitionVersion` | `Int32`                        | The version of the process definition.                                                                                                                                                                                                      |
-| `CustomHeaders`            | `Dictionary<String, String>`   | Custom headers for the user task.                                                                                                                                                                                                           |
-| `Priority`                 | `Int32`                        | The priority of a user task. The higher the value the higher the priority.                                                                                                                                                                  |
-| `IsSuspended`              | `Boolean`                      | Whether the user task is suspended because its owning process instance is suspended.                                                                                                                                                        |
-| `UserTaskKey`              | `UserTaskKey`                  | The key of the user task.                                                                                                                                                                                                                   |
-| `ElementInstanceKey`       | `ElementInstanceKey`           | The key of the element instance.                                                                                                                                                                                                            |
-| `ProcessName`              | `String`                       | The name of the process definition. This is `null` if the process has no name defined.                                                                                                                                                      |
-| `ProcessDefinitionKey`     | `ProcessDefinitionKey`         | The key of the process definition.                                                                                                                                                                                                          |
-| `ProcessInstanceKey`       | `ProcessInstanceKey`           | The key of the process instance.                                                                                                                                                                                                            |
-| `RootProcessInstanceKey`   | `Nullable<ProcessInstanceKey>` | The key of the root process instance. The root process instance is the top-level ancestor in the process instance hierarchy. This field is only present for data belonging to process instance hierarchies created in version 8.9 or later. |
-| `BusinessId`               | `Nullable<BusinessId>`         | The business ID of the owning process instance, inherited when the user task was created. This is `null` for user tasks created before version 8.10, and for user tasks whose owning process instance has no business ID.                   |
-| `FormKey`                  | `Nullable<FormKey>`            | The key of the form.                                                                                                                                                                                                                        |
-| `Tags`                     | `List<Tag>`                    | List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.                                                                                                                                    |
+| Property                   | Type                           | Description                                                                                                                                                                                                                                                                         |
+| -------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Name`                     | `String`                       | The name for this user task.                                                                                                                                                                                                                                                        |
+| `DisplayName`              | `String`                       | The display name of the user task, evaluated from the model when the user task was created. This is `null` when the model defines no display name, when its evaluation fails, and for user tasks created before version 8.11. An empty or failed evaluation leaves the field empty. |
+| `State`                    | `UserTaskStateEnum`            | The state of the user task. Note: FAILED state is only for legacy job-worker-based tasks.                                                                                                                                                                                           |
+| `Assignee`                 | `String`                       | The assignee of the user task.                                                                                                                                                                                                                                                      |
+| `ElementId`                | `ElementId`                    | The element ID of the user task.                                                                                                                                                                                                                                                    |
+| `CandidateGroups`          | `List<String>`                 | The candidate groups for this user task.                                                                                                                                                                                                                                            |
+| `CandidateUsers`           | `List<String>`                 | The candidate users for this user task.                                                                                                                                                                                                                                             |
+| `ProcessDefinitionId`      | `ProcessDefinitionId`          | The ID of the process definition.                                                                                                                                                                                                                                                   |
+| `CreationDate`             | `DateTimeOffset`               | The creation date of a user task.                                                                                                                                                                                                                                                   |
+| `CompletionDate`           | `Nullable<DateTimeOffset>`     | The completion date of a user task.                                                                                                                                                                                                                                                 |
+| `FollowUpDate`             | `Nullable<DateTimeOffset>`     | The follow date of a user task.                                                                                                                                                                                                                                                     |
+| `DueDate`                  | `Nullable<DateTimeOffset>`     | The due date of a user task.                                                                                                                                                                                                                                                        |
+| `TenantId`                 | `TenantId`                     | The unique identifier of the tenant.                                                                                                                                                                                                                                                |
+| `ExternalFormReference`    | `String`                       | The external form reference.                                                                                                                                                                                                                                                        |
+| `ProcessDefinitionVersion` | `Int32`                        | The version of the process definition.                                                                                                                                                                                                                                              |
+| `CustomHeaders`            | `Dictionary<String, String>`   | Custom headers for the user task.                                                                                                                                                                                                                                                   |
+| `Priority`                 | `Int32`                        | The priority of a user task. The higher the value the higher the priority.                                                                                                                                                                                                          |
+| `IsSuspended`              | `Boolean`                      | Whether the user task is suspended because its owning process instance is suspended.                                                                                                                                                                                                |
+| `UserTaskKey`              | `UserTaskKey`                  | The key of the user task.                                                                                                                                                                                                                                                           |
+| `ElementInstanceKey`       | `ElementInstanceKey`           | The key of the element instance.                                                                                                                                                                                                                                                    |
+| `ProcessName`              | `String`                       | The name of the process definition. This is `null` if the process has no name defined.                                                                                                                                                                                              |
+| `ProcessDefinitionKey`     | `ProcessDefinitionKey`         | The key of the process definition.                                                                                                                                                                                                                                                  |
+| `ProcessInstanceKey`       | `ProcessInstanceKey`           | The key of the process instance.                                                                                                                                                                                                                                                    |
+| `RootProcessInstanceKey`   | `Nullable<ProcessInstanceKey>` | The key of the root process instance. The root process instance is the top-level ancestor in the process instance hierarchy. This field is only present for data belonging to process instance hierarchies created in version 8.9 or later.                                         |
+| `BusinessId`               | `Nullable<BusinessId>`         | The business ID of the owning process instance, inherited when the user task was created. This is `null` for user tasks created before version 8.10, and for user tasks whose owning process instance has no business ID.                                                           |
+| `FormKey`                  | `Nullable<FormKey>`            | The key of the form.                                                                                                                                                                                                                                                                |
+| `Tags`                     | `List<Tag>`                    | List of tags. Tags need to start with a letter; then alphanumerics, `_`, `-`, `:`, or `.`; length ≤ 100.                                                                                                                                                                            |
 
 ## UserTaskSearchQuery
 
@@ -11828,8 +12104,8 @@ public sealed class VariableHistoryItemFilter
 | `ProcessInstanceKey`     | `ProcessInstanceKeyFilterProperty`                       | The key of the process instance of this variable.                                                                                                                                                                                                    |
 | `Name`                   | `StringFilterProperty`                                   | Name of the variable.                                                                                                                                                                                                                                |
 | `ScopeKey`               | `ScopeKeyFilterProperty`                                 | The key of the scope that defines where this variable is directly defined. This can be a process instance key (for process-level variables) or an element instance key (for local variables scoped to tasks, sub-processes, gateways, events, etc.). |
-| `ElementId`              | `ElementIdFilterProperty`                                | The model-defined id of the element that caused this change, if any.                                                                                                                                                                                 |
-| `ElementInstanceKey`     | `ElementInstanceKeyFilterProperty`                       | The key of the element instance that caused this change, if any.                                                                                                                                                                                     |
+| `ElementId`              | `ElementIdFilterProperty`                                | The model-defined id of the element that caused this change, if any. This can belong to a different process instance than the variable, for example the parent's call activity for `CALL_ACTIVITY_INPUT`.                                            |
+| `ElementInstanceKey`     | `ElementInstanceKeyFilterProperty`                       | The key of the element instance that caused this change, if any. This can belong to a different process instance than the variable, for example the parent's call activity for `CALL_ACTIVITY_INPUT`.                                                |
 | `VariableHistoryItemKey` | `VariableHistoryItemKeyFilterProperty`                   | The unique key of this variable history item.                                                                                                                                                                                                        |
 | `ProcessDefinitionKey`   | `ProcessDefinitionKeyFilterProperty`                     | The key of the process definition.                                                                                                                                                                                                                   |
 | `ProcessDefinitionId`    | `ProcessDefinitionIdFilterProperty`                      | The id of the process definition.                                                                                                                                                                                                                    |
@@ -11914,8 +12190,8 @@ public sealed class VariableHistoryItemResult
 | `VariableKey`            | `VariableKey`                                  | The key of the variable this history item belongs to.                                                                                                                                                                                       |
 | `Name`                   | `String`                                       | Name of the variable.                                                                                                                                                                                                                       |
 | `ScopeKey`               | `ScopeKey`                                     | The key of the scope where this variable is directly defined. For process-level variables, this is the process instance key. For local variables, this is the key of the specific element instance where the variable is directly defined.  |
-| `ElementInstanceKey`     | `Nullable<ElementInstanceKey>`                 | The key of the element instance that caused this change, if any.                                                                                                                                                                            |
-| `ElementId`              | `Nullable<ElementId>`                          | The model-defined id of the element that caused this change, if any.                                                                                                                                                                        |
+| `ElementInstanceKey`     | `Nullable<ElementInstanceKey>`                 | The key of the element instance that caused this change, if any. This can belong to a different process instance than the variable, for example the parent's call activity for `CALL_ACTIVITY_INPUT`.                                       |
+| `ElementId`              | `Nullable<ElementId>`                          | The model-defined id of the element that caused this change, if any. This can belong to a different process instance than the variable, for example the parent's call activity for `CALL_ACTIVITY_INPUT`.                                   |
 | `ProcessInstanceKey`     | `ProcessInstanceKey`                           | The key of the process instance of this variable.                                                                                                                                                                                           |
 | `RootProcessInstanceKey` | `Nullable<ProcessInstanceKey>`                 | The key of the root process instance. The root process instance is the top-level ancestor in the process instance hierarchy. This field is only present for data belonging to process instance hierarchies created in version 8.9 or later. |
 | `ProcessDefinitionKey`   | `ProcessDefinitionKey`                         | The key of the process definition.                                                                                                                                                                                                          |
@@ -11942,8 +12218,8 @@ public sealed class VariableHistoryItemResultBase
 | `VariableKey`            | `VariableKey`                                  | The key of the variable this history item belongs to.                                                                                                                                                                                       |
 | `Name`                   | `String`                                       | Name of the variable.                                                                                                                                                                                                                       |
 | `ScopeKey`               | `ScopeKey`                                     | The key of the scope where this variable is directly defined. For process-level variables, this is the process instance key. For local variables, this is the key of the specific element instance where the variable is directly defined.  |
-| `ElementInstanceKey`     | `Nullable<ElementInstanceKey>`                 | The key of the element instance that caused this change, if any.                                                                                                                                                                            |
-| `ElementId`              | `Nullable<ElementId>`                          | The model-defined id of the element that caused this change, if any.                                                                                                                                                                        |
+| `ElementInstanceKey`     | `Nullable<ElementInstanceKey>`                 | The key of the element instance that caused this change, if any. This can belong to a different process instance than the variable, for example the parent's call activity for `CALL_ACTIVITY_INPUT`.                                       |
+| `ElementId`              | `Nullable<ElementId>`                          | The model-defined id of the element that caused this change, if any. This can belong to a different process instance than the variable, for example the parent's call activity for `CALL_ACTIVITY_INPUT`.                                   |
 | `ProcessInstanceKey`     | `ProcessInstanceKey`                           | The key of the process instance of this variable.                                                                                                                                                                                           |
 | `RootProcessInstanceKey` | `Nullable<ProcessInstanceKey>`                 | The key of the root process instance. The root process instance is the top-level ancestor in the process instance hierarchy. This field is only present for data belonging to process instance hierarchies created in version 8.9 or later. |
 | `ProcessDefinitionKey`   | `ProcessDefinitionKey`                         | The key of the process definition.                                                                                                                                                                                                          |
@@ -12012,8 +12288,8 @@ public sealed class VariableHistoryItemSearchResult
 | `VariableKey`            | `VariableKey`                                  | The key of the variable this history item belongs to.                                                                                                                                                                                       |
 | `Name`                   | `String`                                       | Name of the variable.                                                                                                                                                                                                                       |
 | `ScopeKey`               | `ScopeKey`                                     | The key of the scope where this variable is directly defined. For process-level variables, this is the process instance key. For local variables, this is the key of the specific element instance where the variable is directly defined.  |
-| `ElementInstanceKey`     | `Nullable<ElementInstanceKey>`                 | The key of the element instance that caused this change, if any.                                                                                                                                                                            |
-| `ElementId`              | `Nullable<ElementId>`                          | The model-defined id of the element that caused this change, if any.                                                                                                                                                                        |
+| `ElementInstanceKey`     | `Nullable<ElementInstanceKey>`                 | The key of the element instance that caused this change, if any. This can belong to a different process instance than the variable, for example the parent's call activity for `CALL_ACTIVITY_INPUT`.                                       |
+| `ElementId`              | `Nullable<ElementId>`                          | The model-defined id of the element that caused this change, if any. This can belong to a different process instance than the variable, for example the parent's call activity for `CALL_ACTIVITY_INPUT`.                                   |
 | `ProcessInstanceKey`     | `ProcessInstanceKey`                           | The key of the process instance of this variable.                                                                                                                                                                                           |
 | `RootProcessInstanceKey` | `Nullable<ProcessInstanceKey>`                 | The key of the root process instance. The root process instance is the top-level ancestor in the process instance hierarchy. This field is only present for data belonging to process instance hierarchies created in version 8.9 or later. |
 | `ProcessDefinitionKey`   | `ProcessDefinitionKey`                         | The key of the process definition.                                                                                                                                                                                                          |

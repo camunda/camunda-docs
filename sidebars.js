@@ -185,6 +185,7 @@ module.exports = {
                 "components/process-os-harness/build/governance-process",
                 "components/process-os-harness/build/review-cycle",
                 "components/process-os-harness/build/builder-task",
+                "components/process-os-harness/build/cost-tracking",
                 {
                   type: "category",
                   label: "Phases",
@@ -248,7 +249,7 @@ module.exports = {
             require("./docs/components/modeler/forms/sidebar-schema"),
             require("./docs/components/modeler/element-templates/sidebar-schema"),
             "components/modeler/data-handling",
-            "components/modeler/task-testing",
+            "components/modeler/element-validation",
             require("./docs/components/modeler/reference/sidebar-schema"),
           ],
         },
@@ -1009,7 +1010,7 @@ module.exports = {
                     "components/hub/workspace/modeler/validation/test-your-process",
                     "components/hub/workspace/modeler/validation/test-files",
                     "components/hub/workspace/modeler/validation/token-simulation",
-                    "components/hub/workspace/modeler/validation/task-testing",
+                    "components/hub/workspace/modeler/validation/element-validation",
                   ],
                 },
                 "components/hub/workspace/modeler/modeler-settings",
@@ -1057,7 +1058,7 @@ module.exports = {
           ],
         },
         "components/modeler/desktop-modeler/settings/settings",
-        "components/modeler/desktop-modeler/task-testing",
+        "components/modeler/desktop-modeler/element-validation",
         "components/modeler/desktop-modeler/troubleshooting",
       ],
     },
@@ -1189,6 +1190,7 @@ module.exports = {
                     "components/connectors/out-of-the-box-connectors/amazon-eventbridge-outbound",
                   ],
                 },
+                "components/connectors/out-of-the-box-connectors/aws-context",
                 "components/connectors/out-of-the-box-connectors/aws-lambda",
                 "components/connectors/out-of-the-box-connectors/amazon-sagemaker",
                 {
@@ -1253,7 +1255,12 @@ module.exports = {
             "components/connectors/protocol/http-webhook",
             "components/connectors/out-of-the-box-connectors/hubspot",
             "components/connectors/out-of-the-box-connectors/hugging-face",
-            "components/connectors/out-of-the-box-connectors/kafka",
+            {
+              Kafka: [
+                "components/connectors/out-of-the-box-connectors/kafka-inbound",
+                "components/connectors/out-of-the-box-connectors/kafka-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/message-send",
             {
               Microsoft: [
@@ -1268,6 +1275,7 @@ module.exports = {
             "components/connectors/out-of-the-box-connectors/notion",
             "components/connectors/out-of-the-box-connectors/openai",
             "components/connectors/out-of-the-box-connectors/orchestration-cluster-api",
+            "components/connectors/out-of-the-box-connectors/pagerduty",
             "components/connectors/out-of-the-box-connectors/rabbitmq",
             "components/connectors/protocol/rest",
             "components/connectors/out-of-the-box-connectors/salesforce",
@@ -1276,7 +1284,12 @@ module.exports = {
             "components/connectors/out-of-the-box-connectors/snowflake",
             "components/connectors/protocol/soap",
             "components/connectors/out-of-the-box-connectors/sql",
-            "components/connectors/out-of-the-box-connectors/twilio",
+            {
+              Twilio: [
+                "components/connectors/out-of-the-box-connectors/twilio-inbound",
+                "components/connectors/out-of-the-box-connectors/twilio-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/uipath",
             "components/connectors/out-of-the-box-connectors/embeddings-vector-db",
             "components/connectors/out-of-the-box-connectors/whatsapp",
@@ -1871,6 +1884,7 @@ module.exports = {
       ],
     },
     "reference/announcements-release-notes/release-policy",
+    "reference/release-versions",
     "reference/notices",
     "reference/licenses",
     "reference/public-api",
@@ -2866,6 +2880,7 @@ module.exports = {
             id: "self-managed/upgrade/helm/index",
           },
           items: [
+            "self-managed/upgrade/helm/8100-to-8110",
             "self-managed/upgrade/helm/890-to-8100",
             "self-managed/upgrade/helm/combined-to-split-topology",
             "self-managed/upgrade/helm/connect-existing-clusters",
@@ -2878,7 +2893,10 @@ module.exports = {
             type: "doc",
             id: "self-managed/upgrade/components/index",
           },
-          items: ["self-managed/upgrade/components/890-to-8100"],
+          items: [
+            "self-managed/upgrade/components/8100-to-8110",
+            "self-managed/upgrade/components/890-to-8100",
+          ],
         },
       ],
     },

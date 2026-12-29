@@ -339,14 +339,14 @@ const SearchableTable = () => {
       name: "Kafka Consumer",
       description: "Consume messages from Kafka from your processes.",
       type: "Inbound",
-      link: "../kafka/?kafka=inbound",
+      link: "../kafka-inbound/",
       image: KafkaImg,
     },
     {
       name: "Kafka Producer",
       description: "Produce messages to Kafka from your processes.",
       type: "Outbound",
-      link: "../kafka/?kafka=outbound",
+      link: "../kafka-outbound/",
       image: KafkaImg,
     },
     {
@@ -480,14 +480,14 @@ const SearchableTable = () => {
       description:
         "Send and get SMS messages with Twilio service from your processes.",
       type: "Outbound",
-      link: "../twilio/?twilio=outbound",
+      link: "../twilio-outbound/",
       image: TwilioImg,
     },
     {
       name: "Twilio Webhook",
       description: "Start a process instance triggered by a Twilio webhook.",
       type: "Inbound",
-      link: "../twilio/?twilio=inbound",
+      link: "../twilio-inbound/",
       image: TwilioImg,
     },
     {

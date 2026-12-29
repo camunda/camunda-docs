@@ -85,7 +85,7 @@ This is the **recommended method for production environments**.
 Using OIDC provides several security benefits:
 
 - **Centralized user management:** Manage all users and their access from a single, central IdP.
-- **Single Sign-On (SSO):** Provide a seamless login experience for your users across multiple applications.
+- **Single sign-on (SSO):** Provide a seamless login experience for your users across multiple applications.
 - **Enhanced security:** Enforce MFA, password rotation policies, and other advanced security measures offered by your IdP.
 
 :::info
