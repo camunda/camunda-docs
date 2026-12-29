@@ -32,9 +32,9 @@ Configure the connector in the properties panel. Fill out the mandatory fields h
 
 Choose how the connector authenticates against the GraphQL endpoint.
 
-| Property | Type     | Required | Description                                                                                                                                                                       | Example |
-| :------- | :------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
-| Type     | Dropdown | Yes      | The authentication type. Options: **API key**, **Basic**, **Bearer token**, **None**, **OAuth 2.0**, **OAuth 2.0 Refresh Token**. The fields below depend on the type you choose. |         |
+| Property | Type     | Required | Description                                                                                                                                          | Example |
+| :------- | :------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Type     | Dropdown | Yes      | The authentication type. Options: **API key**, **Basic**, **Bearer token**, **None**, **OAuth 2.0**. The fields below depend on the type you choose. |         |
 
 #### API key
 
@@ -71,18 +71,6 @@ Use the OAuth 2.0 client credentials flow. Find more information in the [OAuth 2
 | Audience                 | String   | No       | The audience for the token. Whether you need it depends on your OAuth provider.                                  | `{{secrets.AUDIENCE}}`             |
 | Client authentication    | Dropdown | Yes      | How to send the client credentials. Options: **Send client credentials in body**, **Send as Basic Auth header**. |                                    |
 | Scopes                   | String   | No       | The scopes to request. Whether you need them depends on your OAuth provider.                                     | `read:clients`                     |
-
-#### OAuth 2.0 Refresh Token
-
-Use a refresh token to obtain a new access token. Find more information in the [OAuth 2.0 RFC](https://www.rfc-editor.org/rfc/rfc6749#section-6).
-
-| Property                 | Type   | Required | Description                                          | Example                            |
-| :----------------------- | :----- | :------- | :--------------------------------------------------- | :--------------------------------- |
-| OAuth 2.0 token endpoint | String | Yes      | The token endpoint of the authorization server.      | `{{secrets.OAUTH_TOKEN_ENDPOINT}}` |
-| Client ID                | String | Yes      | The client ID of your OAuth client.                  | `{{secrets.CLIENT_ID}}`            |
-| Client secret            | String | No       | The client secret of your OAuth client.              | `{{secrets.CLIENT_SECRET}}`        |
-| Refresh token            | String | Yes      | The refresh token used to obtain a new access token. | `{{secrets.REFRESH_TOKEN}}`        |
-| Scopes                   | String | No       | The scopes to request, separated by spaces.          | `read:clients`                     |
 
 ### HTTP endpoint
 
