@@ -95,7 +95,12 @@ Issue: https://github.com/camunda/camunda-hub/issues/31253
 
 On a cluster on 8.11.0-alpha3 or later, Camunda Hub validates a credential on the **Review** step through the cluster, so validation also reaches hybrid connector runtimes that Hub can't connect to. The check runs with your own identity and needs `PROBE:CREATE` and `SECRET:READ` on the cluster.
 
-<p class="link-arrow">[Validate a credential](/components/hub/organization/credentials/index.md#validate-a-credential)</p>
+The modeling interface runs the same check against the connected cluster. A credential selected on a connector task that fails shows a warning on its credential field, on the canvas, and in the **Problems** panel. The credential dialog shows whether the connection works as you enter values. Neither blocks saving or deployment.
+
+<ul>
+  <li><span class="link-arrow">[Validate a credential](/components/hub/organization/credentials/index.md#validate-a-credential)</span></li>
+  <li><span class="link-arrow">[Check whether a credential works in the modeling interface](/components/hub/organization/credentials/modeling-interface.md#check-whether-a-credential-works)</span></li>
+</ul>
 
 ### Orchestration Cluster
 

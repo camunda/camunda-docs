@@ -64,6 +64,35 @@ Editing a credential opens the same form, pre-filled with its current values. Sa
 
 Upgrading a credential opens the same form and shows the fields that the newer credential version adds. Fill them in and save to make the credential usable with the connector version you are modeling against.
 
+## Check whether a credential works
+
+When the connected environment runs Camunda 8.11.0-alpha3 or later, the modeling interface checks whether a credential's connection works, for example whether AWS accepts the access key. A connector runtime of the connected cluster runs the check as a [probe](/components/concepts/probes.md), with your identity and the secret values the cluster resolves. The check never blocks you: you can still save the credential, deploy, and test the task.
+
+Only some credential types can be checked. For a type the connector runtime can't validate, or when the check can't run, for example because you lack the [permissions to validate](./index.md#permissions) or the cluster doesn't answer in time, the modeling interface shows nothing.
+
+### On the connector task
+
+When you select a connector task, Camunda Hub checks the credential selected in each of its credential fields. A credential that works shows nothing. A credential that fails shows a warning on its credential field, on the task in the canvas, and in the [**Problems** panel](/components/hub/workspace/modeler/modeling/fix-problems-in-your-diagram.md). The warning gives the cluster's message, followed by `Edit the credential to fix it.`, or `Ask an administrator to fix it.` if you can't edit the diagram.
+
+A credential that works isn't checked again for 5 minutes, so a credential that stops working in that time shows no warning until then. To check a failed credential again, select the task again after at least 30 seconds. Saving a credential, or connecting to another environment, clears its result.
+
+### In the credential dialog
+
+When you create, edit, or upgrade a credential, the dialog checks the values you entered about a second after you stop typing. When you edit an existing credential, it checks the stored values as soon as the dialog opens. The result appears at the top of the dialog:
+
+| Notice                                                                                                | Meaning                                                                                                                                                                                     |
+| :---------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Checking connection`                                                                                 | The check is running.                                                                                                                                                                       |
+| `Connection works`                                                                                    | The connector runtime accepted the values.                                                                                                                                                  |
+| `Connection failed`, or the cluster's message                                                         | The connector runtime rejected the values, or a secret they reference can't be resolved. The message says why when the cluster gives a reason.                                              |
+| `Fill in all required fields to check whether the connection works.`                                  | A required field is empty or invalid.                                                                                                                                                       |
+| `Reference an existing secret in each secret field to check whether the connection works.`            | A secret field references a secret that doesn't exist on the cluster, or contains only `camunda.secrets.`.                                                                                  |
+| `The connection is not checked while a secret field contains plain text. Reference a secret instead.` | A secret field holds a plain value. The dialog never sends plain values for checking. See [store sensitive values as secrets](./index.md#store-sensitive-values-as-secrets-not-plain-text). |
+
+The dialog shows no notice when the connected environment uses Basic authentication or runs a version before 8.11.0-alpha3.
+
+A failure that a secret can cause ends with `If you changed a secret recently, the cluster can still use its previous value for up to 20 minutes.` For the messages on the **Credentials** page, which use the same check, see [validate a credential](./index.md#validate-a-credential).
+
 ## Additional resources
 
 - [Credentials](./index.md)

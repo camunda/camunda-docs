@@ -186,6 +186,8 @@ While the check runs, the **Credential configuration** panel shows **Validating 
 
 Validation doesn't block you: **Create** and **Save** stay enabled whatever the result.
 
+The modeling interface runs the same check on the credential selected on a connector task and in the credential dialog. See [check whether a credential works](./modeling-interface.md#check-whether-a-credential-works).
+
 How Hub validates depends on the cluster's version:
 
 - On a cluster on 8.11.0-alpha3 or later, Hub sends the check through the cluster as a [probe](/components/concepts/probes.md). This also reaches connector runtimes that Hub can't connect to, such as hybrid connector runtimes. The check runs with your own identity, so the cluster's [audit log](/components/audit-log/overview.md) shows you as the actor.
@@ -267,7 +269,7 @@ Hub reads from and writes to a cluster with your own identity. It does so when i
 
 - You can't find or open a credential on a cluster whose authorizations don't let you read its variables.
 - If a cluster refuses a deployment, Hub reports that environment as failed with the message `Not authorized to perform this operation on this cluster.`
-- To [validate a credential](#validate-a-credential) on a cluster on 8.11.0-alpha3 or later, you need `PROBE:CREATE` on the credential type's probe ID, such as `validate-configuration/io.camunda:aws-credential:1`, or on `*`, and `SECRET:READ` on every secret the credential references, such as `camunda.secrets.AWS_SECRET_KEY`, or on `*`.
+- To [validate a credential](#validate-a-credential) on a cluster on 8.11.0-alpha3 or later, here or [in the modeling interface](./modeling-interface.md#check-whether-a-credential-works), you need `PROBE:CREATE` on the credential type's probe ID, such as `validate-configuration/io.camunda:aws-credential:1`, or on `*`, and `SECRET:READ` on every secret the credential references, such as `camunda.secrets.AWS_SECRET_KEY`, or on `*`.
 - If a cluster refuses to remove a credential because you lack permission or its credentials are wrong, Hub keeps the credential, so you can resolve the problem and delete it again.
 - On a Self-Managed cluster that uses Basic authentication, Hub asks you for the cluster's username and password.
 

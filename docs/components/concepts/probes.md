@@ -24,7 +24,7 @@ Probes are an [alpha feature](/components/early-access/alpha/alpha-features.md) 
 
 A probe is a short request from a client to a worker that the client waits for in the same HTTP request. A probe has no process instance and is not a job.
 
-The first use of probes is credential validation: Camunda Hub asks a connector runtime whether a credential's configuration works, for example whether AWS accepts an access key. The client sends the probe to the Orchestration Cluster, and a worker collects it the same way a [job worker](job-workers.md) collects jobs: by long polling. The cluster never connects to a worker, so workers keep connecting out to the cluster, including hybrid and outbound-only connector runtimes.
+The first use of probes is credential validation: Camunda Hub asks a connector runtime whether a credential's configuration works, for example whether AWS accepts an access key. Hub runs this check on the [**Credentials** page](/components/hub/organization/credentials/index.md#validate-a-credential) and in the [modeling interface](/components/hub/organization/credentials/modeling-interface.md#check-whether-a-credential-works), on the credential selected on a connector task and in the credential dialog. The client sends the probe to the Orchestration Cluster, and a worker collects it the same way a [job worker](job-workers.md) collects jobs: by long polling. The cluster never connects to a worker, so workers keep connecting out to the cluster, including hybrid and outbound-only connector runtimes.
 
 Probes are available in SaaS and Self-Managed from 8.11.0-alpha3, with no feature flag. During a rolling update, a probe or a poll that reaches a broker on the previous version is rejected until every broker runs the new version.
 
