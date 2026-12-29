@@ -112,7 +112,7 @@ Provide variables as a list or a context. The connector supports three ways to u
 
 The response depends on **Return results**.
 
-When **Return results** is cleared, the response is an object with a `modifiedRows` property, the number of modified rows. This applies to `INSERT`, `UPDATE`, and `DELETE`. `CREATE TABLE` returns `0`, and `CREATE DATABASE` returns `0` except on MySQL, where it returns `1`.
+When **Return results** is cleared, the response is an object with a `modifiedRows` property, the number of modified rows. This applies to `INSERT`, `UPDATE`, and `DELETE`. `CREATE TABLE` returns `0`, and `CREATE DATABASE` returns `0` except on MySQL and MariaDB, where it returns `1`.
 
 ```json
 {
