@@ -109,6 +109,8 @@ Here we will describe a few ways the clients and gateway could be misconfigured 
 
 :::note
 `zbctl` is a [community-supported client](https://github.com/camunda-community-hub/zeebe-client-go/blob/main/cmd/zbctl/zbctl.md).
+
+`zbctl` is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
 :::
 
 ### TLS is enabled in `zbctl` but disabled in the gateway

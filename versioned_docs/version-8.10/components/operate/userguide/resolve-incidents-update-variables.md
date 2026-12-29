@@ -19,6 +19,10 @@ Let’s look at a case where `orderValue` is present and was set as a string, bu
 
 To follow this guide, install [`zbctl`](https://github.com/camunda-community-hub/zeebe-client-go/blob/main/cmd/zbctl/zbctl.md), a community-supported command line interface for interacting with Camunda 8.
 
+:::note
+`zbctl` is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
+:::
+
 ## Create a process instance
 
 Create a process instance with an `orderValue` of `"99"`:

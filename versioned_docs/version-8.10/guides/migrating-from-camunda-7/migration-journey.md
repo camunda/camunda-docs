@@ -233,6 +233,10 @@ You need to adjust the code of your solution during migration. There are two gen
 1. Keep existing code written for Camunda 7 and add an **adapter** to run it with Camunda 8. The [Camunda 7 Adapter](https://github.com/camunda-community-hub/camunda-7-to-8-migration/tree/main/camunda-7-adapter) is a starting point for doing this.
 2. **Refactor** your code to work with Camunda 8. The [code conversion part of this guide](./migration-tooling/code-conversion.md) will focus on this approach.
 
+:::note
+The Camunda 7 Adapter and Code Migration Detector are community-maintained projects outside the commercial Camunda product. Camunda's enterprise support doesn't cover these tools. Evaluate them against your requirements before use.
+:::
+
 We generally **recommend refactoring your code.** Let's briefly dive into both options.
 
 **Adapt existing code**

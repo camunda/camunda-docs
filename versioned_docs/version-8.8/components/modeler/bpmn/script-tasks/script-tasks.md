@@ -82,6 +82,8 @@ Review the [Zeebe Script Worker](https://github.com/camunda-community-hub/zeebe-
 community extension that provides a job worker to evaluate scripts. You can run it, or use it as a
 blueprint for your own job worker.
 
+Zeebe Script Worker is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
+
 :::
 
 ### XML representation

@@ -8,6 +8,10 @@ Camunda 8 Self-Managed Helm chart supports the addition of Zeebe exporters by us
 
 The following is an example to install the community-supported Zeebe [Hazelcast](https://github.com/camunda-community-hub/zeebe-hazelcast-exporter) exporter.
 
+:::note
+The Zeebe Hazelcast exporter is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
+:::
+
 ```yaml
 extraInitContainers:
   - name: init-exporters-hazelcast
