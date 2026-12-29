@@ -258,7 +258,11 @@ Full performance isolation is out of scope. Some infrastructure is shared, so he
 | Brokers         | Brokers are co-located and host partitions for more than one tenant.              |
 | Actor threads   | Partition processing threads are shared. There is no per-tenant thread isolation. |
 
-To identify a noisy neighbor, compare per-tenant throughput and latency over the same window and look for one tenant's load rising as others degrade. Scope every panel by the `physicalTenant` label so a single tenant's behavior is visible on its own.
+To investigate a slowdown:
+
+1. Compare each tenant's write rate, request latency, and export backlog over the same time window. Group by `physicalTenant`. For partition metrics, keep `partition` too: different tenants can have a partition with the same number.
+1. Look for a tenant whose write rate rises as others slow down. A growing backlog tells you which tenant is waiting, not which tenant caused the delay. If tenants share PostgreSQL, check whether they're waiting for connections in their application pools or at a shared pooler such as PgBouncer.
+1. Check broker CPU at the container or node level. Tenant-scoped metrics don't account for all broker CPU. In releases before 8.10.14, REST route lookup could consume substantial CPU before a request reached its handler. The 8.10.14 patch reduced that cost. gRPC doesn't use the REST handler.
 
 ## Monitor per tenant
 

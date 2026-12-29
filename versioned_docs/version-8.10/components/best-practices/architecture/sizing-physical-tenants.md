@@ -126,16 +126,9 @@ The RDBMS table row count metric queries the database for each tenant on every b
 
 #### Spread tenants across database instances
 
-Tenants that share one database compete for its capacity. If tenants run at high load together, give them separate [database instances](/self-managed/concepts/physical-tenants/storage-isolation.md#rdbms-storage).
+Tenants with separate tables or schemas on one database instance still compete for connections and query capacity. A busy tenant can leave others waiting for a connection even when broker CPU has headroom. PgBouncer can reuse database connections, but requests still queue when its server pools are full.
 
-In an internal test with 10 tenants at maximum load, one shared instance reached 69% of the throughput of 10 single-tenant clusters, unevenly spread across tenants. Two instances with five tenants each reached 88%, evenly spread.
-
-<details>
-  <summary>Database split test configuration</summary>
-
-10 tenants, three partitions each, replication factor three, 30 brokers. PostgreSQL behind PgBouncer. Optimize disabled.
-
-</details>
+Compare pending HikariCP connections by tenant with waiting clients at the pooler and active connections at the database. If the database is saturated during concurrent peaks, test whether moving competing tenants to separate [database instances](/self-managed/concepts/physical-tenants/storage-isolation.md#rdbms-storage) improves latency and throughput for your workload.
 
 ### Size Elasticsearch and OpenSearch
 
@@ -156,7 +149,7 @@ Five tenants, three partitions each, replication factor three. Three brokers wit
 
 ## Plan for noisy neighbors
 
-A busy tenant mainly costs tenants that share its brokers and secondary storage latency, not throughput.
+A busy tenant can increase latency or reduce throughput for other tenants that share its brokers or secondary storage. If requests slow down while broker CPU is low, check whether tenants are waiting for database connections.
 
 ### Understand the observed effects
 
@@ -175,18 +168,19 @@ Raising the noisy tenant from three to 12 partitions at 6 PI/s barely changed qu
 
 ### Limit tenant load with flow control
 
-Use [flow control](/self-managed/operational-guides/configure-flow-control/configure-flow-control.md) to limit what a tenant can write:
+In Self-Managed 8.10, [write flow control](/self-managed/operational-guides/configure-flow-control/configure-flow-control.md) is off by default. When a tenant reaches the write limit on a partition, all commands for that tenant on that partition must wait. This includes commands for unrelated process instances. You can't use flow control to contain a single runaway process instance.
 
-- Static configuration: Override `camunda.processing.flow-control.write.*` under `camunda.physical-tenants.<tenant-id>`.
-- Runtime change: Call `POST actuator/flowControl?physicalTenant=<tenant-id>`. Without the parameter, the change applies to every tenant. Runtime changes revert when the broker restarts.
+For a persistent limit, configure `camunda.processing.flow-control.write` or override it for one tenant under `camunda.physical-tenants.<physical-tenant-id>.processing.flow-control.write`:
 
-Flow control isn't a direct cap for each tenant:
+| Property  | What to set                                                      |
+| :-------- | :--------------------------------------------------------------- |
+| `enabled` | Set to `true` to enable write rate limiting.                     |
+| `limit`   | Maximum records written per second on each partition.            |
+| `ramp-up` | Time after startup to increase the rate to the configured limit. |
 
-- The write limit applies to each partition, so a tenant's ceiling is roughly the limit times its partition count.
-- Throttling reacts to each partition's export backlog. In the 10-tenant PostgreSQL test described earlier, one slow shared database throttled tenants unevenly.
-- Limits count records, not bytes or CPU time. Large payloads or expensive processing can use more shared resources at the same record rate.
+To change one tenant's limit temporarily, send `POST /actuator/flowControl?physicalTenant=<physical-tenant-id>` with the new settings. The request targets every partition of that tenant. If you omit `physicalTenant`, it targets every tenant in the cluster. When a broker restarts, its leader partitions revert to their configured settings.
 
-Runaway loops and large multi-instance elements are bounded by write limits. Expressions are canceled after [`camunda.expression.timeout`](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#expression) (default `5s`) and raise an incident.
+The limit counts records, not bytes, database connections, or CPU time. Two tenants writing at the same rate can still use different amounts of these resources. If you also enable dynamic throttling, each partition responds to its own export backlog: a slow shared database can throttle a quiet tenant as well as a busy one.
 
 ## Know the current limitations
 
