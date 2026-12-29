@@ -94,6 +94,23 @@ Authenticate with a reusable PagerDuty credential or with a REST API key on the 
 
 <p class="link-arrow">[PagerDuty connector](/components/connectors/out-of-the-box-connectors/pagerduty.md)</p>
 
+#### Reject job types in the connector runtime
+
+<!-- https://github.com/camunda/connectors/pull/11258 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The connector runtime can now reject a job type. Configure `camunda.connector.rejected-jobs` with a job type and a reason, and every job of that type fails at once with an incident that shows the reason. Before, a disabled connector left its jobs waiting for a worker that never came, and no incident showed the cause.
+
+A rejected job type wins over a connector that serves it, so one entry disables a connector and tells process users why. Rejection applies to outbound connectors only.
+
+On Camunda SaaS, the Camunda-managed connector runtime rejects the `io.camunda:managed-script:1` job type. To run managed scripts against a SaaS cluster, use a hybrid runtime with its own job type, set in both `CONNECTOR_MANAGED_SCRIPT_TYPE` and the hybrid element template.
+
+<ul>
+  <li><span class="link-arrow">[Reject job types with an incident](/self-managed/components/connectors/connectors-configuration.md#reject-job-types-with-an-incident)</span></li>
+  <li><span class="link-arrow">[Use connectors in hybrid mode](/components/connectors/use-connectors-in-hybrid-mode.md)</span></li>
+</ul>
+
 ### Modeler
 
 #### Camunda projects with `camunda.json`
