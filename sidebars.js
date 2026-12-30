@@ -1255,7 +1255,12 @@ module.exports = {
             "components/connectors/protocol/http-webhook",
             "components/connectors/out-of-the-box-connectors/hubspot",
             "components/connectors/out-of-the-box-connectors/hugging-face",
-            "components/connectors/out-of-the-box-connectors/kafka",
+            {
+              Kafka: [
+                "components/connectors/out-of-the-box-connectors/kafka-inbound",
+                "components/connectors/out-of-the-box-connectors/kafka-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/message-send",
             {
               Microsoft: [
@@ -1270,15 +1275,31 @@ module.exports = {
             "components/connectors/out-of-the-box-connectors/notion",
             "components/connectors/out-of-the-box-connectors/openai",
             "components/connectors/out-of-the-box-connectors/orchestration-cluster-api",
-            "components/connectors/out-of-the-box-connectors/rabbitmq",
+            "components/connectors/out-of-the-box-connectors/pagerduty",
+            {
+              RabbitMQ: [
+                "components/connectors/out-of-the-box-connectors/rabbitmq-inbound",
+                "components/connectors/out-of-the-box-connectors/rabbitmq-outbound",
+              ],
+            },
             "components/connectors/protocol/rest",
             "components/connectors/out-of-the-box-connectors/salesforce",
             "components/connectors/out-of-the-box-connectors/sendgrid",
-            "components/connectors/out-of-the-box-connectors/slack",
+            {
+              Slack: [
+                "components/connectors/out-of-the-box-connectors/slack-inbound",
+                "components/connectors/out-of-the-box-connectors/slack-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/snowflake",
             "components/connectors/protocol/soap",
             "components/connectors/out-of-the-box-connectors/sql",
-            "components/connectors/out-of-the-box-connectors/twilio",
+            {
+              Twilio: [
+                "components/connectors/out-of-the-box-connectors/twilio-inbound",
+                "components/connectors/out-of-the-box-connectors/twilio-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/uipath",
             "components/connectors/out-of-the-box-connectors/embeddings-vector-db",
             "components/connectors/out-of-the-box-connectors/whatsapp",

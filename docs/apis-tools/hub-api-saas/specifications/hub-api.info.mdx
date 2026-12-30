@@ -33,6 +33,9 @@ identity provider:
 - **Self-Managed** — authenticate against your configured OIDC provider
   (Keycloak, Entra ID, or another OpenID Connect-compatible IdP).
 
+Some endpoints also accept a user's login token instead of an API client's
+token. The endpoint's description says so where this applies.
+
 Include the token in every request:
 
 ```
@@ -76,7 +79,15 @@ for details.
       A JWT access token obtained from your identity provider. For SaaS, use the
       OAuth 2.0 client-credentials flow with the client ID and secret created in
       Camunda Console. For Self-Managed, authenticate via your configured OIDC
-      provider (e.g., Keycloak, Entra ID).
+      provider (e.g., Keycloak, Entra ID). The client-credentials flow works for
+      service clients on all endpoints, unless the endpoint's description says
+      otherwise. User OIDC tokens (with the internal API audience) are accepted
+      only on endpoints that say so. Access then follows the user's workspace
+      roles; organization owners and admins with elevated access bypass
+      workspace roles. Credential endpoints check only the user's access to the
+      organization. All other endpoints answer 403 for user tokens. A user token
+      is also answered with 403 until the user has logged in to Hub once,
+      because Hub creates the user's account on first login.
       <div>
         <table>
           <tbody>

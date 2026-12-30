@@ -11,7 +11,10 @@ paths:
     post:
       operationId: createProject
       summary: Create a project
-      description: Creates a new empty project in the specified workspace.
+      description: >
+        Creates a new empty project in the specified workspace. With a user
+        token, the user needs the Editor role or higher in that workspace and
+        is recorded as the creator; otherwise the request is rejected with `403`.
       x-added-in-version: "8.10"
       x-semantic-provider:
         - projectKey
@@ -43,7 +46,10 @@ paths:
     get:
       operationId: getProject
       summary: Get a project
-      description: Returns the project metadata and its content (child folders and files).
+      description: >
+        Returns the project metadata and its content (child folders and files).
+        With a user token, the user needs the Viewer role or higher in the
+        project's workspace; otherwise the request is rejected with `403`.
       x-added-in-version: "8.10"
       x-semantic-requires:
         kind: Project
@@ -74,7 +80,11 @@ paths:
     patch:
       operationId: updateProject
       summary: Update a project
-      description: Updates the name and/or workspace of an existing project.
+      description: >
+        Updates the name and/or workspace of an existing project. With a user
+        token, the user needs the Editor role or higher in the project's
+        workspace, and also in the target workspace when moving the project;
+        otherwise the request is rejected with `403`.
       x-added-in-version: "8.10"
       x-semantic-requires:
         kind: Project
@@ -126,7 +136,9 @@ paths:
         of its descendant folders and files. The project is moved to the
         recently deleted state and can be recovered during the retention
         window. To permanently and irreversibly remove a project, use
-        `DELETE /projects/{projectKey}/permanent` instead.
+        `DELETE /projects/{projectKey}/permanent` instead. With a user token,
+        the user needs the Editor role or higher in the project's workspace;
+        otherwise the request is rejected with `403`.
       x-added-in-version: "8.10"
       x-semantic-requires:
         kind: Project
@@ -202,7 +214,11 @@ paths:
     post:
       operationId: searchProjects
       summary: Search projects
-      description: Returns projects matching the given search criteria across all workspaces in the caller's organization.
+      description: >
+        Returns projects matching the given search criteria across all workspaces in the caller's organization.
+        With a user token, the search spans all organizations of the user, which `filter.organizationId` narrows,
+        and only projects in workspaces where the user has a role are returned, unless the user has elevated
+        access in the organization.
       x-added-in-version: "8.10"
       tags:
         - Project
@@ -390,6 +406,7 @@ components:
           projectKey: "28b47b0a-364c-4dbe-9836-41ab371c15b2"
           name: "Payment Flow"
           workspaceKey: "0108f0ef-5c76-4a75-a602-45a9f04554fd"
+          organizationId: "org-mno-789"
           created: "2025-02-01T08:00:00.000Z"
           createdBy:
             name: "Jane Doe"
@@ -467,6 +484,7 @@ components:
         projectKey: "28b47b0a-364c-4dbe-9836-41ab371c15b2"
         name: "Payment Flow"
         workspaceKey: "0108f0ef-5c76-4a75-a602-45a9f04554fd"
+        organizationId: "org-mno-789"
         created: "2025-02-01T08:00:00.000Z"
         createdBy:
           name: "Jane Doe"
@@ -479,6 +497,7 @@ components:
         - projectKey
         - name
         - workspaceKey
+        - organizationId
         - created
         - createdBy
         - updated
@@ -495,6 +514,9 @@ components:
           description: The key of the workspace this project belongs to.
           allOf:
             - $ref: "keys.yaml#/components/schemas/WorkspaceKey"
+        organizationId:
+          description: The ID of the organization this project belongs to.
+          type: string
         created:
           description: The timestamp when the project was created.
           type: string
@@ -562,6 +584,12 @@ components:
         workspaceKey:
           description: Filter by workspace key.
           x-semantic-type: WorkspaceKey
+          allOf:
+            - $ref: "filters.yaml#/components/schemas/BasicStringFilterProperty"
+        organizationId:
+          description: >
+            Filter by organization ID. Narrows the organizations a user token searches. A service client
+            always searches its own organization.
           allOf:
             - $ref: "filters.yaml#/components/schemas/BasicStringFilterProperty"
         name:
@@ -680,6 +708,7 @@ components:
       required:
         - projectKey
         - name
+        - organizationId
         - workspaceKey
         - deleted
         - deletedBy
@@ -690,6 +719,9 @@ components:
             - $ref: "keys.yaml#/components/schemas/ProjectKey"
         name:
           description: The name of the deleted project.
+          type: string
+        organizationId:
+          description: The ID of the organization this project belonged to.
           type: string
         workspaceKey:
           description: The key of the workspace the project belonged to.
