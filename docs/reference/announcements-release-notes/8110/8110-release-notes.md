@@ -89,7 +89,7 @@ Authenticate with a reusable PagerDuty credential or with a REST API key on the 
 
 #### Validate credentials through the cluster
 
-Issue: https://github.com/camunda/camunda-hub/issues/31253
+<!-- https://github.com/camunda/camunda-hub/issues/31253 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span></div>
 
@@ -124,7 +124,7 @@ Read each reference from its own Key Vault secret, or switch to container mode t
 
 #### Probes (alpha)
 
-Issue: https://github.com/camunda/product-hub/issues/3433
+<!-- https://github.com/camunda/product-hub/issues/3433 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster API">Orchestration Cluster API</span></div>
 
@@ -137,7 +137,6 @@ Connector runtimes use probes to answer credential validation from Camunda Hub.
   <li><span class="link-arrow">[Probes in the Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-probes.md)</span></li>
   <li><span class="link-arrow">[Probes in the Java client](/apis-tools/java-client/probes.md)</span></li>
 </ul>
--->
 
 ## 8.11.0-alpha2
 
