@@ -1276,7 +1276,12 @@ module.exports = {
             "components/connectors/out-of-the-box-connectors/openai",
             "components/connectors/out-of-the-box-connectors/orchestration-cluster-api",
             "components/connectors/out-of-the-box-connectors/pagerduty",
-            "components/connectors/out-of-the-box-connectors/rabbitmq",
+            {
+              RabbitMQ: [
+                "components/connectors/out-of-the-box-connectors/rabbitmq-inbound",
+                "components/connectors/out-of-the-box-connectors/rabbitmq-outbound",
+              ],
+            },
             "components/connectors/protocol/rest",
             "components/connectors/out-of-the-box-connectors/salesforce",
             "components/connectors/out-of-the-box-connectors/sendgrid",
