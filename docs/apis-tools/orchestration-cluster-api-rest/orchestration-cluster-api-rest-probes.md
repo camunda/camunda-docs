@@ -4,13 +4,15 @@ title: "Probes"
 description: "Learn about the request, timeout, and response contract of the probe endpoints: create, activate, and answer probes."
 ---
 
-The probe endpoints let a client send a short request to a worker through the Orchestration Cluster and wait for the answer in the same HTTP request.
+With the probe endpoints, you can send a short request, called a [probe](/reference/glossary.md#probe), to a worker through the Orchestration Cluster and wait for its answer in the same HTTP request.
 
 :::note
 The probe endpoints are an [alpha feature](/components/early-access/alpha/alpha-features.md) in Camunda 8.11 and may change in future releases.
 :::
 
 For what a probe is, how probe IDs, permissions, and secrets work, see [Probes](/components/concepts/probes.md). For the complete schema of each endpoint, see [Create probe](./specifications/create-probe.api.mdx), [Activate probes](./specifications/activate-probes.api.mdx), and [Answer probe](./specifications/answer-probe.api.mdx). For Java client usage, see [Probes in the Java client](../java-client/probes.md).
+
+## Probe endpoints
 
 | Endpoint                            | Caller | Permission                                                                                                  |
 | :---------------------------------- | :----- | :---------------------------------------------------------------------------------------------------------- |

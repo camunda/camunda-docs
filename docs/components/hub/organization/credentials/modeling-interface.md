@@ -66,7 +66,7 @@ Upgrading a credential opens the same form and shows the fields that the newer c
 
 ## Check whether a credential works
 
-When the connected environment runs Camunda 8.11.0-alpha3 or later, the modeling interface checks whether a credential's connection works, for example whether AWS accepts the access key. A connector runtime of the connected cluster runs the check as a [probe](/components/concepts/probes.md), with your identity and the secret values the cluster resolves. The check never blocks you: you can still save the credential, deploy, and test the task.
+When the connected environment runs Camunda 8.11.0-alpha3 or later, the modeling interface checks whether a credential's connection works, for example whether AWS accepts the access key. A connector runtime of the connected cluster runs the check as a [probe](/reference/glossary.md#probe), with your identity and the secret values the cluster resolves. The check never blocks you: you can still save the credential, deploy, and test the task.
 
 Only some credential types can be checked. For a type the connector runtime can't validate, or when the check can't run, for example because you lack the [permissions to validate](./index.md#permissions) or the cluster doesn't answer in time, the modeling interface shows nothing.
 

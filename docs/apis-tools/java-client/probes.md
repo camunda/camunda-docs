@@ -5,7 +5,7 @@ description: "Create probes and answer them with a probe worker from the Camunda
 keywords: ["probe", "probes", "probe worker", "connection validation"]
 ---
 
-Use the Java client to send a probe to a worker and wait for its answer, or to open a probe worker that answers probes.
+Use the Java client to send a [probe](/reference/glossary.md#probe) to a worker and wait for its answer, or to open a probe worker that answers probes.
 
 :::note
 Probes are an [alpha feature](/components/early-access/alpha/alpha-features.md) in Camunda 8.11. `newCreateProbeCommand()` and `newProbeWorker()` are marked `@ExperimentalApi` and may change in future releases.

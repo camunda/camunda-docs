@@ -190,7 +190,7 @@ The modeling interface runs the same check on the credential selected on a conne
 
 How Hub validates depends on the cluster's version:
 
-- On a cluster on 8.11.0-alpha3 or later, Hub sends the check through the cluster as a [probe](/components/concepts/probes.md). This also reaches connector runtimes that Hub can't connect to, such as hybrid connector runtimes. The check runs with your own identity, so the cluster's [audit log](/components/audit-log/overview.md) shows you as the actor.
+- On a cluster on 8.11.0-alpha3 or later, Hub sends the check through the cluster as a [probe](/reference/glossary.md#probe). This also reaches connector runtimes that Hub can't connect to, such as hybrid connector runtimes. The check runs with your own identity, so the cluster's [audit log](/components/audit-log/overview.md) shows you as the actor.
 - On an older cluster, Hub sends the check to the cluster's connector runtime directly.
 
 On a credential's edit page, Hub checks an unchanged, deployed credential as it is deployed on the cluster, and a credential you changed as the values you entered.
