@@ -75,8 +75,6 @@ To authenticate with a service account key, take the following steps:
 
 The connector requests the access scope it needs and renews its access token automatically. You can also select **Service account key** in a reusable Google credential.
 
-To authenticate with [application default credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials), configure them in the environment of your connector runtime, share each spreadsheet with the identity they belong to, and set **Type** to **Application default credentials (Hybrid/Self-Managed only)**. No secret is configured on the task, and you can also select this type in a reusable Google credential. Application default credentials are not available in SaaS: the connector refuses them when it runs on a Camunda-hosted runtime.
-
 Google supports multiple ways to obtain a bearer token and a refresh token. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) for current instructions, or see the following examples.
 
 ##### Example 1: Obtain a JWT bearer token with a service account
@@ -136,6 +134,16 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+
+##### Application default credentials
+
+Starting from version 8.11.0-alpha3, a connector runtime that you run in a hybrid or Self-Managed setup can authenticate with Google [application default credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials). The connector uses the Google identity of the environment the connector runtime runs in, such as a [Google Kubernetes Engine (GKE)](https://cloud.google.com/kubernetes-engine) workload, so no secret is configured on the task. Where the runtime finds the credentials depends on that environment. Refer to the Google documentation to find out more.
+
+1. Configure application default credentials in the environment of your connector runtime.
+2. Share each spreadsheet the connector must access with the identity that the credentials belong to.
+3. In the **Authentication** section, set **Type** to **Application default credentials (Hybrid/Self-Managed only)**.
+
+You can also select this type in a reusable Google credential. Application default credentials are not available in SaaS: the connector refuses them when it runs on a Camunda-hosted runtime.
 
 ### Operation
 

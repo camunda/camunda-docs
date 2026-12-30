@@ -133,7 +133,7 @@ A single BPMN element, or a flow of BPMN elements, inside an [ad-hoc sub-process
 
 ### Application default credentials
 
-A Google Cloud method for finding Google credentials in the environment a program runs in, so no secret is configured in the program. The credentials come, for example, from a key file named by an environment variable, or from the identity of the GKE, Compute Engine, or Cloud Run workload the program runs on.
+A Google Cloud method for finding Google credentials in the environment a program runs in, so no secret is configured in the program. The credentials come, for example, from a key file named by an environment variable, or from the identity of the Google Kubernetes Engine (GKE), Compute Engine, or Cloud Run workload the program runs on.
 
 Connectors that support application default credentials, such as the Google Drive, Google Sheets, and Google Gemini connectors, use the Google identity of the environment the connector runtime runs in. They only work on a hybrid or Self-Managed connector runtime.
 

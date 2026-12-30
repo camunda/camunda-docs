@@ -56,7 +56,7 @@ The **Google Gemini connector** supports four methods for authentication and aut
 - A refresh token.
 - Application default credentials, on a hybrid or Self-Managed connector runtime only.
 
-Google supports multiple ways to obtain both types of token. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) for current instructions, or see the following examples.
+Google supports multiple ways to obtain a bearer token and a refresh token. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) for current instructions, or see the following examples.
 
 ##### Service account key
 
@@ -71,7 +71,7 @@ You can also select **Service account key** in a reusable Google credential.
 
 ##### Application default credentials
 
-Starting from version 8.11.0-alpha3, a connector runtime that you run in a hybrid or Self-Managed setup can authenticate with Google [application default credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials). The connector uses the Google identity of the environment the connector runtime runs in, so no secret is configured on the task.
+Starting from version 8.11.0-alpha3, a connector runtime that you run in a hybrid or Self-Managed setup can authenticate with Google [application default credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials). The connector uses the Google identity of the environment the connector runtime runs in, such as a [Google Kubernetes Engine (GKE)](https://cloud.google.com/kubernetes-engine) workload, so no secret is configured on the task. Where the runtime finds the credentials depends on that environment. Refer to the Google documentation to find out more.
 
 1. Configure application default credentials in the environment of your connector runtime.
 2. Give the identity that the credentials belong to an IAM role on the project that allows it to call Vertex AI, such as **Vertex AI User** (`roles/aiplatform.user`).
