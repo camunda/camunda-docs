@@ -25,7 +25,7 @@ Your process can also listen. When someone writes to the Camunda app, a process 
 
 Use this connector if your organization uses [Camunda app integrations](/components/camunda-integrations/app-integrations/app-integrations.md), the Camunda apps for Microsoft Teams and Slack. Messages sent from a process travel through the same integration your users already have, so they arrive in the same channels and chats, alongside the task notifications those users already receive, rather than through a separate bot with its own identity.
 
-If you do not use app integrations, and you would rather register your own app and supply its credentials in the process model, use the [Slack](./slack.md) or [Microsoft Teams](./microsoft-teams.md) connector instead.
+If you do not use app integrations, and you would rather register your own app and supply its credentials in the process model, use the [Slack](./slack-outbound.md) or [Microsoft Teams](./microsoft-teams.md) connector instead.
 
 ## Prerequisites
 

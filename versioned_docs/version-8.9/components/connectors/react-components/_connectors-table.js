@@ -397,14 +397,14 @@ const SearchableTable = () => {
       name: "RabbitMQ Consumer",
       description: "Receive messages from RabbitMQ in your processes.",
       type: "Inbound",
-      link: "../rabbitmq/?rabbitmq=inbound",
+      link: "../rabbitmq-inbound/",
       image: RabbitmqImg,
     },
     {
       name: "RabbitMQ Producer",
       description: "Send messages to RabbitMQ from your processes.",
       type: "Outbound",
-      link: "../rabbitmq/?rabbitmq=outbound",
+      link: "../rabbitmq-outbound/",
       image: RabbitmqImg,
     },
     {
@@ -448,7 +448,7 @@ const SearchableTable = () => {
       description:
         "Trigger a Slack bot to start a process with an event or slash command.",
       type: "Inbound",
-      link: "../slack/?slack=inbound",
+      link: "../slack-inbound/",
       image: SlackImg,
     },
     {
@@ -456,7 +456,7 @@ const SearchableTable = () => {
       description:
         "Send messages to Slack workspace channels or users from your processes.",
       type: "Outbound",
-      link: "../slack/?slack=outbound",
+      link: "../slack-outbound/",
       image: SlackImg,
     },
     {
