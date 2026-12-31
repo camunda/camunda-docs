@@ -1537,7 +1537,7 @@ module.exports = {
         },
         "components/saas/auto-updates",
         "components/saas/data-retention",
-        "components/saas/camunda-help-center",
+        "components/saas/get-help-and-share-feedback",
         "components/saas/status",
         "components/saas/saas-ip-addresses",
       ],
