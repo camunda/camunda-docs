@@ -131,6 +131,16 @@ A single BPMN element, or a flow of BPMN elements, inside an [ad-hoc sub-process
 - [Add tools to an AI agent](/components/agentic-orchestration/add-tool-to-ai-agent.md)
 - [AI agent tool definitions](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-tool-definitions.md)
 
+### Application default credentials
+
+A Google Cloud method for finding Google credentials in the environment a program runs in, so no secret is configured in the program. The credentials come, for example, from a key file named by an environment variable, or from the identity of the Google Kubernetes Engine (GKE), Compute Engine, or Cloud Run workload the program runs on.
+
+Connectors that support application default credentials, such as the Google Drive, Google Sheets, and Google Gemini connectors, use the Google identity of the environment the connector runtime runs in. They only work on a hybrid or Self-Managed connector runtime.
+
+- [How Application Default Credentials works](https://docs.cloud.google.com/docs/authentication/application-default-credentials)
+- [Google Drive connector](/components/connectors/out-of-the-box-connectors/googledrive.md#application-default-credentials)
+- [Use connectors in hybrid mode](/components/connectors/use-connectors-in-hybrid-mode.md)
+
 ### Artificial intelligence (AI)
 
 A broad field of computer science focused on creating machines that can perform tasks requiring human-like intelligence. In practice, AI involves programming computers to learn, reason, and self-correct when solving problems. For example, AI applications include language understanding, image recognition, decision-making, and automation of complex tasks.

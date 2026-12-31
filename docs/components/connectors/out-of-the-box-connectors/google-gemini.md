@@ -21,7 +21,7 @@ The connector supports system instructions, grounding with a Vertex AI data stor
 To use the **Google Gemini connector**, you need:
 
 - A Google Cloud project with access to Vertex AI. You enter the project ID and region in the connector.
-- Credentials for Google Cloud: the JSON key of a service account, a short-lived JWT bearer token, or an OAuth client ID, client secret, and refresh token. See [Google authentication types](#google-authentication-types).
+- Credentials for Google Cloud: the JSON key of a service account, a short-lived JWT bearer token, an OAuth client ID, client secret, and refresh token, or application default credentials on a hybrid or Self-Managed connector runtime. See [Google authentication types](#google-authentication-types).
 - (Optional) A Vertex AI data store, if you want to use grounding.
 
 :::note
@@ -40,7 +40,7 @@ Select a reusable Google credential, or choose an authentication type and enter 
 | Property                   | Type          | Required                                     | Description                                                                                                                                                                                                                                                                             | Example                                  |
 | :------------------------- | :------------ | :------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------- |
 | Google credential          | Configuration | No                                           | A reusable Google credential. Available from Camunda 8.11. If you select a credential, it supplies the authentication details and the **Type** property and the properties below are hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                                          |
-| Type                       | Dropdown      | Yes, if no **Google credential** is selected | The authentication type: **Service account key**, **Bearer token**, or **Refresh token**. The default is **Refresh token**. See [Google authentication types](#google-authentication-types).                                                                                            |                                          |
+| Type                       | Dropdown      | Yes, if no **Google credential** is selected | The authentication type: **Service account key**, **Bearer token**, **Refresh token**, or **Application default credentials (Hybrid/Self-Managed only)**. The default is **Refresh token**. See [Google authentication types](#google-authentication-types).                            |                                          |
 | Service account key (JSON) | String        | Yes, if **Type** is **Service account key**  | The full JSON key of a Google service account. Available from Camunda 8.11.0-alpha2.                                                                                                                                                                                                    | `{{secrets.GEMINI_SERVICE_ACCOUNT_KEY}}` |
 | Bearer token               | String        | Yes, if **Type** is **Bearer token**         | A short-lived JWT bearer token with access to Vertex AI.                                                                                                                                                                                                                                | `{{secrets.GOOGLE_BEARER_TOKEN}}`        |
 | Client ID                  | String        | Yes, if **Type** is **Refresh token**        | The client ID of your OAuth client.                                                                                                                                                                                                                                                     |                                          |
@@ -49,13 +49,14 @@ Select a reusable Google credential, or choose an authentication type and enter 
 
 #### Google authentication types
 
-The **Google Gemini connector** supports three methods for authentication and authorization:
+The **Google Gemini connector** supports four methods for authentication and authorization:
 
 - The JSON key of a service account.
 - A short-lived JWT bearer token.
 - A refresh token.
+- Application default credentials, on a hybrid or Self-Managed connector runtime only.
 
-Google supports multiple ways to obtain both types of token. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) for current instructions, or see the following examples.
+Google supports multiple ways to obtain a bearer token and a refresh token. Refer to the [official Google OAuth documentation](https://developers.google.com/identity/protocols/oauth2) for current instructions, or see the following examples.
 
 ##### Service account key
 
@@ -67,6 +68,16 @@ Starting from version 8.11.0-alpha2, you can authenticate with the JSON key of a
 4. In the **Authentication** section, set **Type** to **Service account key**, and set **Service account key (JSON)** to the secret. For example, `{{secrets.GEMINI_SERVICE_ACCOUNT_KEY}}`.
 
 You can also select **Service account key** in a reusable Google credential.
+
+##### Application default credentials
+
+Starting from version 8.11.0-alpha3, a connector runtime that you run in a hybrid or Self-Managed setup can authenticate with Google [application default credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials). The connector uses the Google identity of the environment the connector runtime runs in, such as a [Google Kubernetes Engine (GKE)](https://cloud.google.com/kubernetes-engine) workload, so no secret is configured on the task. Where the runtime finds the credentials depends on that environment. Refer to the Google documentation to find out more.
+
+1. Configure application default credentials in the environment of your connector runtime.
+2. Give the identity that the credentials belong to an IAM role on the project that allows it to call Vertex AI, such as **Vertex AI User** (`roles/aiplatform.user`).
+3. In the **Authentication** section, set **Type** to **Application default credentials (Hybrid/Self-Managed only)**.
+
+You can also select this type in a reusable Google credential. Application default credentials are not available in SaaS: the connector refuses them when it runs on a Camunda-hosted runtime.
 
 ##### Example 1: Obtain a JWT bearer token with a service account
 

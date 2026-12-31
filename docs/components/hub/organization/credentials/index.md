@@ -131,6 +131,8 @@ Camunda provides a credential type for each family of connectors that supports c
 | UiPath Authentication               | `serviceAuthenticationConfiguration` | UiPath Outbound Connector                                                                                                                                                               |
 | WhatsApp Authentication             | `serviceAuthenticationConfiguration` | WhatsApp Business Outbound Connector                                                                                                                                                    |
 
+A **Google Credential** can use **Application default credentials (Hybrid/Self-Managed only)**. Such a credential holds no secret: the connector uses the Google identity of the environment the connector runtime runs in, so it only works on a hybrid or Self-Managed runtime. Hub shows no validation result for it on the **Review** step. See the [Google Drive connector](/components/connectors/out-of-the-box-connectors/googledrive.md#application-default-credentials).
+
 More connectors gain credential support over time, so this list grows. Each credential type card in the **Create a credential** wizard lists the connectors that currently use that type under **Used by**.
 
 ## Manage credentials in Hub

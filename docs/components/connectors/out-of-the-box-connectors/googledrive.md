@@ -20,12 +20,12 @@ For example, use this connector to generate a personalized letter from a templat
 
 The following prerequisites are required to use this connector:
 
-| Prerequisite                         | Description                                                                                                                                                                                                                                                                                       |
-| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Google Drive API and Google Docs API | Enable both APIs for every client that uses the connector. You can do this on the [Google Cloud API Library](https://console.cloud.google.com/apis/library) page.                                                                                                                                 |
-| Service account key or OAuth token   | The JSON key of a Google service account, a bearer token, or a client ID, client secret, and refresh token. The service account or token must have permission to read and create folders and files in the Google Drive you want to use. Store it as a secret in your cluster, not in the diagram. |
+| Prerequisite                         | Description                                                                                                                                                                                                                                                                                                                                                                                           |
+| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Google Drive API and Google Docs API | Enable both APIs for every client that uses the connector. You can do this on the [Google Cloud API Library](https://console.cloud.google.com/apis/library) page.                                                                                                                                                                                                                                     |
+| Service account key or OAuth token   | The JSON key of a Google service account, a bearer token, or a client ID, client secret, and refresh token. The service account or token must have permission to read and create folders and files in the Google Drive you want to use. Store it as a secret in your cluster, not in the diagram. On a hybrid or Self-Managed connector runtime, you can instead use application default credentials. |
 
-For instructions to create a service account key, see [service account key](#service-account-key). To obtain a token, see [obtain an OAuth token](#obtain-an-oauth-token).
+For instructions to create a service account key, see [service account key](#service-account-key). To obtain a token, see [obtain an OAuth token](#obtain-an-oauth-token). To use the Google identity of the environment the connector runtime runs in, see [application default credentials](#application-default-credentials).
 
 <OutboundConnectorBasics />
 
@@ -38,7 +38,7 @@ Choose a reusable credential, or enter the authentication details in the task.
 | Property                   | Type          | Required    | Description                                                                                                                                                                                                                                                                                             | Example                                  |
 | :------------------------- | :------------ | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------- |
 | Google credential          | Configuration | No          | A reusable Google credential. Available from Camunda 8.11. If you select a credential, its authentication details take precedence and the **Type** property and the properties that depend on it are hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |                                          |
-| Type                       | Dropdown      | Conditional | The authentication method: **Service account key**, **Bearer token**, or **Refresh token** (default). Required if you do not select a **Google credential**.                                                                                                                                            | Refresh token                            |
+| Type                       | Dropdown      | Conditional | The authentication method: **Service account key**, **Bearer token**, **Refresh token** (default), or **Application default credentials (Hybrid/Self-Managed only)**. Required if you do not select a **Google credential**.                                                                            | Refresh token                            |
 | Service account key (JSON) | String        | Conditional | The full JSON key of a Google service account. Shown when **Type** is **Service account key**. Available from Camunda 8.11.0-alpha2. Use a secret to avoid exposing the value.                                                                                                                          | `{{secrets.GDRIVE_SERVICE_ACCOUNT_KEY}}` |
 | Bearer token               | String        | Conditional | A valid Google API bearer token, which is short-lived. Shown when **Type** is **Bearer token**. Use a secret to avoid exposing the token.                                                                                                                                                               | `{{secrets.GOOGLE_BEARER_TOKEN}}`        |
 | Client ID                  | String        | Conditional | The Google API client ID. Shown when **Type** is **Refresh token**.                                                                                                                                                                                                                                     |                                          |
@@ -195,6 +195,18 @@ A service account behaves differently from a user:
 - A folder shared with the service account is not a Google Workspace shared drive. For where a service account can create files, see the Google [shared drives overview](https://developers.google.com/workspace/drive/api/guides/about-shareddrives).
 - When you create a folder, set the **Parent folder ID** to a folder that is shared with the service account.
 - Domain-wide delegation, which lets a service account act as a user, is not supported.
+
+### Application default credentials
+
+Starting from version 8.11.0-alpha3, a connector runtime that you run in a hybrid or Self-Managed setup can authenticate with Google [application default credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials) (ADC). The connector uses the Google identity of the environment the connector runtime runs in, such as a [Google Kubernetes Engine (GKE)](https://cloud.google.com/kubernetes-engine) workload, so no secret is configured on the task. Where the runtime finds the credentials depends on that environment. Refer to the Google documentation to find out more.
+
+1. Configure application default credentials in the environment of your connector runtime.
+2. Share each folder or file the connector must access with the identity that the credentials belong to.
+3. In the **Authentication** section, set **Type** to **Application default credentials (Hybrid/Self-Managed only)**.
+
+You can also select **Application default credentials (Hybrid/Self-Managed only)** in a reusable Google credential. Hub does not show a validation result for such a credential, because the credentials belong to the connector runtime, not to the credential.
+
+Application default credentials are not available in SaaS. The connector refuses them when it runs on a Camunda-hosted runtime. If the identity is a service account, the notes in [service account key](#service-account-key) about storage and sharing apply too.
 
 ### Obtain an OAuth token
 

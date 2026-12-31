@@ -47,23 +47,24 @@ See [managing secrets](/components/saas/clusters/manage-secrets.md).
 
 Select a reusable Google credential, or choose an authentication type and enter the authentication details on the element.
 
-| Property                   | Type          | Required                                    | Description                                                                                                                                                                                                                                                                              |
-| :------------------------- | :------------ | :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Google credential          | Configuration | No                                          | A reusable Google credential. Available from Camunda 8.11. If you select a credential, it supplies the authentication details, and the **Type** property and the properties below are hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials). |
-| Type                       | Dropdown      | Conditional                                 | The authentication type: **Bearer token**, **Refresh token**, or **Service account key**. The default is **Refresh token**. Required if you don't select a **Google credential**. See [Google authentication types](#google-authentication-types).                                       |
-| Bearer token               | String        | Yes, if **Type** is **Bearer token**        | A short-lived JWT bearer token with access to Google Drive and Google Sheets.                                                                                                                                                                                                            |
-| Client ID                  | String        | Yes, if **Type** is **Refresh token**       | The client ID of your OAuth client.                                                                                                                                                                                                                                                      |
-| Client secret              | String        | Yes, if **Type** is **Refresh token**       | The client secret of your OAuth client.                                                                                                                                                                                                                                                  |
-| Refresh token              | String        | Yes, if **Type** is **Refresh token**       | The refresh token of your OAuth client.                                                                                                                                                                                                                                                  |
-| Service account key (JSON) | String        | Yes, if **Type** is **Service account key** | The JSON key of a Google service account. Share the files or folders the connector uses with the email address of the service account. Domain-wide delegation is not supported.                                                                                                          |
+| Property                   | Type          | Required                                    | Description                                                                                                                                                                                                                                                                                                        |
+| :------------------------- | :------------ | :------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Google credential          | Configuration | No                                          | A reusable Google credential. Available from Camunda 8.11. If you select a credential, it supplies the authentication details, and the **Type** property and the properties below are hidden. See [using credentials](/components/connectors/use-connectors/index.md#using-credentials).                           |
+| Type                       | Dropdown      | Conditional                                 | The authentication type: **Bearer token**, **Refresh token**, **Service account key**, or **Application default credentials (Hybrid/Self-Managed only)**. The default is **Refresh token**. Required if you don't select a **Google credential**. See [Google authentication types](#google-authentication-types). |
+| Bearer token               | String        | Yes, if **Type** is **Bearer token**        | A short-lived JWT bearer token with access to Google Drive and Google Sheets.                                                                                                                                                                                                                                      |
+| Client ID                  | String        | Yes, if **Type** is **Refresh token**       | The client ID of your OAuth client.                                                                                                                                                                                                                                                                                |
+| Client secret              | String        | Yes, if **Type** is **Refresh token**       | The client secret of your OAuth client.                                                                                                                                                                                                                                                                            |
+| Refresh token              | String        | Yes, if **Type** is **Refresh token**       | The refresh token of your OAuth client.                                                                                                                                                                                                                                                                            |
+| Service account key (JSON) | String        | Yes, if **Type** is **Service account key** | The JSON key of a Google service account. Share the files or folders the connector uses with the email address of the service account. Domain-wide delegation is not supported.                                                                                                                                    |
 
 #### Google authentication types
 
-The **Google Sheets connector** supports three methods for authentication and authorization:
+The **Google Sheets connector** supports four methods for authentication and authorization:
 
 - A short-lived JWT bearer token.
 - A refresh token.
 - A service account key. Available from Camunda 8.11.
+- Application default credentials, on a hybrid or Self-Managed connector runtime only. Available from Camunda 8.11.0-alpha3.
 
 To authenticate with a service account key, take the following steps:
 
@@ -133,6 +134,16 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+
+##### Application default credentials
+
+Starting from version 8.11.0-alpha3, a connector runtime that you run in a hybrid or Self-Managed setup can authenticate with Google [application default credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials). The connector uses the Google identity of the environment the connector runtime runs in, such as a [Google Kubernetes Engine (GKE)](https://cloud.google.com/kubernetes-engine) workload, so no secret is configured on the task. Where the runtime finds the credentials depends on that environment. Refer to the Google documentation to find out more.
+
+1. Configure application default credentials in the environment of your connector runtime.
+2. Share each spreadsheet the connector must access with the identity that the credentials belong to.
+3. In the **Authentication** section, set **Type** to **Application default credentials (Hybrid/Self-Managed only)**.
+
+You can also select this type in a reusable Google credential. Application default credentials are not available in SaaS: the connector refuses them when it runs on a Camunda-hosted runtime.
 
 ### Operation
 
