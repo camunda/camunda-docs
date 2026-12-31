@@ -32,6 +32,7 @@ import GoogleSheetsImg from "../img/connector-google-sheets.png";
 import GraphqlImg from "../img/connector-graphql.png";
 import HubSpotImg from "../img/connector-hubspot.png";
 import HuggingFaceImg from "../img/connector-hugging-face.png";
+import IntercomImg from "../img/connector-intercom.png";
 import KafkaImg from "../img/connector-kafka.png";
 import MessageSendImg from "../img/connector-message-send.png";
 import Microsoft365Img from "../img/connector-365.png";
@@ -365,6 +366,14 @@ const SearchableTable = () => {
       type: "Outbound",
       link: "../hugging-face/",
       image: HuggingFaceImg,
+    },
+    {
+      name: "Intercom",
+      description:
+        "Manage Intercom contacts, conversations, messages, and tickets from your processes.",
+      type: "Outbound",
+      link: "../intercom/",
+      image: IntercomImg,
     },
     {
       name: "Kafka Consumer",
