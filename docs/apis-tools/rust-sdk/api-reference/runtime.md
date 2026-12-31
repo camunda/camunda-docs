@@ -19,17 +19,21 @@ Initiating operations call `acquire` before issuing a request and
 `record_backpressure` on a backpressure signal. Drain
 operations (job completion / failure) bypass the gate entirely.
 
+The decisions come from the contract kernel's HTTP gate
+(`contract::HttpGate`, replayed by
+`tests/contract/traces/http_gate.json`); this type is its adapter.
+
 ### Methods
 
-| Method                | Description                                                                     |
-| --------------------- | ------------------------------------------------------------------------------- |
-| `acquire`             | Acquire a permit, awaiting until one is available.                              |
-| `new`                 | Create a manager for the given profile, resolving its cadence through `clock`.  |
-| `record_backpressure` | Record a backpressure signal from the server.                                   |
-| `record_healthy_hint` | Record a successful (non-backpressure) completion, triggering passive recovery. |
-| `release`             | Release a permit and wake one waiter. In the `Legacy` profile this is a no-op.  |
-| `severity`            | The current severity level.                                                     |
-| `state`               | A snapshot of the manager's internal state, for observability.                  |
+| Method                | Description                                                                                                |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `acquire`             | Acquire a permit, awaiting until one is available.                                                         |
+| `new`                 | Create a manager for the given profile, resolving its cadence through `clock`.                             |
+| `record_backpressure` | Record a backpressure signal from the server (kernel `On_Http_Backpressure`).                              |
+| `record_healthy_hint` | Record a successful (non-backpressure) completion, triggering passive recovery (kernel `On_Http_Healthy`). |
+| `release`             | Release a permit and wake one waiter. In the `Legacy` profile this is a no-op.                             |
+| `severity`            | The current severity level.                                                                                |
+| `state`               | A snapshot of the manager's internal state, for observability.                                             |
 
 ## BackpressureProfile
 
@@ -78,24 +82,28 @@ are not a breaking change.
 
 ### Variants
 
-| Variant                      | Payload                                           | Description                                                                                                               |
-| ---------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `Config`                     | `(String)`                                        | Configuration was invalid or incomplete (e.g. missing OAuth credentials).                                                 |
-| `Auth`                       | `(String)`                                        | Failed to obtain or refresh an authentication token.                                                                      |
-| `Network`                    | `(Error)`                                         | A network-level failure occurred (connection, TLS, timeout).                                                              |
-| `Io`                         | `(Error)`                                         | An I/O failure occurred (e.g. while streaming a multipart upload).                                                        |
-| `Api`                        | `{ status: u16, body: Option<String> }`           | The server returned a non-success HTTP status.                                                                            |
-| `Serialization`              | `(Error)`                                         | A response payload could not be (de)serialized.                                                                           |
-| `Validation`                 | `(String)`                                        | A domain-type or input constraint was violated before sending the request.                                                |
-| `Backpressure`               | `(String)`                                        | The client-side backpressure controller rejected the request to avoid unbounded memory growth (waiter queue at capacity). |
-| `EventualConsistencyTimeout` | `{ elapsed_ms: u64 }`                             | An eventual-consistency polling helper timed out before its predicate was met.                                            |
-| `LeaseNotHonored`            | `{ job_key: String, request_flag: &'static str }` | A worker activated jobs with a lease but the server returned a job carrying no lease token.                               |
+| Variant                      | Payload                                           | Description                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Config`                     | `(String)`                                        | Configuration was invalid or incomplete (e.g. missing OAuth credentials).                                                                                                                                                                                                                                                                                                                                                            |
+| `Auth`                       | `(String)`                                        | Failed to obtain or refresh an authentication token.                                                                                                                                                                                                                                                                                                                                                                                 |
+| `Network`                    | `(Error)`                                         | A network-level failure occurred (connection, TLS, timeout).                                                                                                                                                                                                                                                                                                                                                                         |
+| `Io`                         | `(Error)`                                         | An I/O failure occurred (e.g. while streaming a multipart upload).                                                                                                                                                                                                                                                                                                                                                                   |
+| `Api`                        | `{ status: u16, body: Option<String> }`           | The server returned a non-success HTTP status.                                                                                                                                                                                                                                                                                                                                                                                       |
+| `OutcomeUnknown`             | `{ source: Box<CamundaError> }`                   | A **non-idempotent** call (`createProcessInstance`) failed after the request was sent, so it may or may not have been applied: HTTP 500/502/504, or a timeout or connection reset after sending. The SDK does not resend it (unless `retry_unknown_outcome` is on), because a resend could apply it twice. Reconcile before trying again, e.g. by searching for the process instance.                                                |
+| `ServerBackpressure`         | `{ source: Box<CamundaError> }`                   | The server rejected an **initiating call** (`createProcessInstance`, `deployResource`, `publishMessage`, `broadcastSignal`) with backpressure: HTTP 429 or 503. The call was not applied. By default the SDK sends it once and does not retry, so it keeps no hidden queue on the producer path: back off and try again, or shed the load. With `retry_initiation_backpressure` on, this is returned once the retry budget is spent. |
+| `Serialization`              | `(Error)`                                         | A response payload could not be (de)serialized.                                                                                                                                                                                                                                                                                                                                                                                      |
+| `Validation`                 | `(String)`                                        | A domain-type or input constraint was violated before sending the request.                                                                                                                                                                                                                                                                                                                                                           |
+| `Backpressure`               | `(String)`                                        | The client-side backpressure controller rejected the request to avoid unbounded memory growth (waiter queue at capacity).                                                                                                                                                                                                                                                                                                            |
+| `EventualConsistencyTimeout` | `{ elapsed_ms: u64 }`                             | An eventual-consistency polling helper timed out before its predicate was met.                                                                                                                                                                                                                                                                                                                                                       |
+| `LeaseNotHonored`            | `{ job_key: String, request_flag: &'static str }` | A worker activated jobs with a lease but the server returned a job carrying no lease token.                                                                                                                                                                                                                                                                                                                                          |
 
 ### Methods
 
-| Method   | Description                                                   |
-| -------- | ------------------------------------------------------------- |
-| `status` | The HTTP status code, if this is a `CamundaError::Api` error. |
+| Method                   | Description                                                   |
+| ------------------------ | ------------------------------------------------------------- |
+| `is_outcome_unknown`     | Whether this is a `CamundaError::OutcomeUnknown` error.       |
+| `is_server_backpressure` | Whether this is a `CamundaError::ServerBackpressure` error.   |
+| `status`                 | The HTTP status code, if this is a `CamundaError::Api` error. |
 
 ## Clock
 
@@ -212,3 +220,23 @@ nondeterministic order.
 | `from_env` | Seeds from `CAMUNDA_TEST_SEED` when it is set, otherwise from a fresh seed. Either way the source reports its seed through `seed` and its `Display` form, so a failing test can be replayed. |
 | `new`      | A source that replays the sequence for `seed`.                                                                                                                                               |
 | `seed`     | The seed this source was created with.                                                                                                                                                       |
+
+## TransportPoolStats
+
+A snapshot of a client's transport pool.
+
+### Fields
+
+| Field                | Type  | Description                                                                                      |
+| -------------------- | ----- | ------------------------------------------------------------------------------------------------ |
+| `max_in_flight`      | `u32` | The in-flight cap (`CAMUNDA_SDK_HTTP_MAX_IN_FLIGHT`).                                            |
+| `max_connections`    | `u32` | The most connections the pool opens (sized from the cap).                                        |
+| `in_flight`          | `u32` | REST calls on the wire now.                                                                      |
+| `open_connections`   | `u32` | Connections the kernel counts as open.                                                           |
+| `reconnects`         | `u64` | Connections opened to replace a lost one.                                                        |
+| `connects_granted`   | `u64` | Connects the kernel granted (a new connection for a call that found every open connection busy). |
+| `connects_ungranted` | `u64` | Connects that went ahead without a grant (a kept-alive connection closed unseen).                |
+| `waited`             | `u64` | Calls that waited for room (`block`).                                                            |
+| `rejected`           | `u64` | Calls rejected at the cap (`fail-fast`, or `block` past its deadline).                           |
+| `last_queued_ms`     | `u64` | The last finished call's admission-to-wire time, in milliseconds.                                |
+| `last_server_ms`     | `u64` | The last finished call's wire-to-response time, in milliseconds.                                 |
