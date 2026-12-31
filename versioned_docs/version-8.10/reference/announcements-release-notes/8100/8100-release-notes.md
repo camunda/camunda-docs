@@ -1670,10 +1670,11 @@ New supported versions include Amazon Aurora PostgreSQL 18, MariaDB 12.3, Micros
 
 <!-- https://github.com/camunda/product-hub/issues/2702 -->
 
-You can now perform rolling upgrades of self-managed Camunda 8 between patch and minor versions with zero downtime across all supported secondary storage backends, including Elasticsearch, OpenSearch, and relational databases.
+You can now perform rolling upgrades of the self-managed Orchestration Cluster between patch and minor versions with zero downtime across all supported secondary storage backends, including Elasticsearch, OpenSearch, and relational databases.
 
 - The cluster stays operational during a rolling upgrade: workflows continue executing, and Operate remains accessible for monitoring and incident response.
 - Schema changes between versions are strictly backwards-compatible and applied transparently.
+- Camunda Hub isn't included: it doesn't support [rolling upgrades between minor versions](/self-managed/components/hub/version-upgrade.md#rolling-upgrades).
 
 <p class="link-arrow">[Rolling upgrades](/self-managed/deployment/helm/configure/database/rdbms-schema-management.md#rolling-upgrades)</p>
 
@@ -2312,10 +2313,11 @@ Physical Tenants now support independent per-tenant authorization.
 
 <div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
 
-You can now perform rolling upgrades of self-managed Camunda 8 between patch and minor versions with zero downtime across all supported secondary storage backends, including Elasticsearch, OpenSearch, and relational databases.
+You can now perform rolling upgrades of the self-managed Orchestration Cluster between patch and minor versions with zero downtime across all supported secondary storage backends, including Elasticsearch, OpenSearch, and relational databases.
 
 - The cluster stays operational during a rolling upgrade: workflows continue executing, and Operate remains accessible for monitoring and incident response.
 - Schema changes between versions are strictly backwards-compatible and applied transparently.
+- Camunda Hub isn't included: it doesn't support [rolling upgrades between minor versions](/self-managed/components/hub/version-upgrade.md#rolling-upgrades).
 
 <p class="link-arrow">[Rolling upgrades](/self-managed/deployment/helm/configure/database/rdbms-schema-management.md#rolling-upgrades)</p>
 
