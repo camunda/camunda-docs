@@ -334,6 +334,12 @@ const sidebar: SidebarsConfig = {
           label: "Search cases",
           className: "api-method post",
         },
+        {
+          type: "doc",
+          id: "apis-tools/orchestration-cluster-api-rest/specifications/get-case",
+          label: "Get case",
+          className: "api-method get",
+        },
       ],
     },
     {

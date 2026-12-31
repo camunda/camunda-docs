@@ -13,7 +13,10 @@ paths:
       summary: Create a version
       description: >
         Creates a new version by taking a snapshot of the current content of the
-        specified file.
+        specified file. An element template without a version number is
+        published as version 1 if none of its versions is published yet, and
+        version 1 is written into the file as well. In that case the file's
+        revision changes, so read the file again before updating it.
       x-added-in-version: "8.10"
       x-semantic-provider:
         - versionKey

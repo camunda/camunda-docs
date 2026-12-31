@@ -185,6 +185,7 @@ module.exports = {
                 "components/process-os-harness/build/governance-process",
                 "components/process-os-harness/build/review-cycle",
                 "components/process-os-harness/build/builder-task",
+                "components/process-os-harness/build/cost-tracking",
                 {
                   type: "category",
                   label: "Phases",
@@ -287,6 +288,7 @@ module.exports = {
             "components/concepts/secret-resolution-incidents",
           ],
         },
+        "components/concepts/probes",
         "components/concepts/element-templates",
         {
           Listeners: [
@@ -1189,6 +1191,7 @@ module.exports = {
                     "components/connectors/out-of-the-box-connectors/amazon-eventbridge-outbound",
                   ],
                 },
+                "components/connectors/out-of-the-box-connectors/aws-context",
                 "components/connectors/out-of-the-box-connectors/aws-lambda",
                 "components/connectors/out-of-the-box-connectors/amazon-sagemaker",
                 {
@@ -1253,7 +1256,12 @@ module.exports = {
             "components/connectors/protocol/http-webhook",
             "components/connectors/out-of-the-box-connectors/hubspot",
             "components/connectors/out-of-the-box-connectors/hugging-face",
-            "components/connectors/out-of-the-box-connectors/kafka",
+            {
+              Kafka: [
+                "components/connectors/out-of-the-box-connectors/kafka-inbound",
+                "components/connectors/out-of-the-box-connectors/kafka-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/message-send",
             {
               Microsoft: [
@@ -1268,15 +1276,31 @@ module.exports = {
             "components/connectors/out-of-the-box-connectors/notion",
             "components/connectors/out-of-the-box-connectors/openai",
             "components/connectors/out-of-the-box-connectors/orchestration-cluster-api",
-            "components/connectors/out-of-the-box-connectors/rabbitmq",
+            "components/connectors/out-of-the-box-connectors/pagerduty",
+            {
+              RabbitMQ: [
+                "components/connectors/out-of-the-box-connectors/rabbitmq-inbound",
+                "components/connectors/out-of-the-box-connectors/rabbitmq-outbound",
+              ],
+            },
             "components/connectors/protocol/rest",
             "components/connectors/out-of-the-box-connectors/salesforce",
             "components/connectors/out-of-the-box-connectors/sendgrid",
-            "components/connectors/out-of-the-box-connectors/slack",
+            {
+              Slack: [
+                "components/connectors/out-of-the-box-connectors/slack-inbound",
+                "components/connectors/out-of-the-box-connectors/slack-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/snowflake",
             "components/connectors/protocol/soap",
             "components/connectors/out-of-the-box-connectors/sql",
-            "components/connectors/out-of-the-box-connectors/twilio",
+            {
+              Twilio: [
+                "components/connectors/out-of-the-box-connectors/twilio-inbound",
+                "components/connectors/out-of-the-box-connectors/twilio-outbound",
+              ],
+            },
             "components/connectors/out-of-the-box-connectors/uipath",
             "components/connectors/out-of-the-box-connectors/embeddings-vector-db",
             "components/connectors/out-of-the-box-connectors/whatsapp",
@@ -1519,6 +1543,7 @@ module.exports = {
             "apis-tools/java-client/job-worker",
             "apis-tools/java-client/physical-tenants",
             "apis-tools/java-client/secrets",
+            "apis-tools/java-client/probes",
             "apis-tools/java-client/logging",
           ],
         },

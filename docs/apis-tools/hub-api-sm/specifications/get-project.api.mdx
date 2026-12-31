@@ -1,11 +1,11 @@
 ---
 id: get-project
 title: "Get a project"
-description: "Returns the project metadata and its content (child folders and files)."
+description: "Returns the project metadata and its content (child folders and files). With a user token, the user needs the Viewer role or higher in the project's workspace; otherwise the request is rejected with `403`."
 sidebar_label: "Get a project"
 hide_title: true
 hide_table_of_contents: true
-api: eJztXOty2ziWfhUU50fbPaRE3XxRzWXdSWfGPTUTl+PuVE3sKoHkoYSYBNgAaFvrUtU+xD7hPsnUAcCLJPoSJ53J7upHUpYIAufy4cMH8Ij3nihAUs0EP028qTcHfSbFR4i153sJqFiyAi96U+8cdCm5InoBpLBtSA6aJlRTQnlCmFYkFlwD12QvXrAsIanIEpDKXE5ZBmq/5/neXUCTBJKA8eAGpLLdH/UGobmmIKdcsziQ8GvJJChveu9dM47mNbZF5ot7z1nyN1jip1SK3Jt6BdULz/c4zQE/NU1Wq5XvaTpX3vRD3dmV7xVU0hw0SLxw33Gj7zHedOwsS7ypliVsBupiAaTk7NcSyDUsCUuAa5YuGZ+3Y4eBUPECcoqGr/fwbqk05MEcOOYGEtNPKiSh7bv1skArlZaMzz3fS4XMqW6iZO1uBdTdsHYZ7mheZPj18CgaH0YhDUYH4zgYJxEEx0ejg2A8oNHocBAPJtEQR2U62+hltbrCmKhCcGXTNQzDba8uWsC5pYpI0JLBDSRElXEMSqVlli3RM4ci7IIWRcZiA9D+R4X93LfC5jwSUSdiT5rhmF4YfK4B9llgrQNUY20Tds+NnEPVGV3mOOqbTNx6vncr5LUqaAy2r3AQHqUhpMEkPjwIxvRwEtCDcBiMJ/Q4DceTyThNMEISEBg4eDicBOEwCAcX4dE0DKdh2AvD8J9Nox/M1HCj/0Q5kNcC0LOcssybeh8ph14i4D+cq71Y5N7K98oiWRvjIBiEF4PxdDhsjeEavWyM1VqqXfzNDLR/25BEcRxNwsE4GIT0MBgfJWkQRZOD4GgQR8Ojg8nxOI7XZjtiCZTnvyhLBZXA9ZvW+CM4PkoOD6Pg8Pg4CsbpaBBEaTwOxvHkaHicxocJQEdKRsFgcjEIp6PfMCWdY3xeSq58z4DfpoFlDpcDoEl0OJkEBwfDNBiPoiQ4GiSDIE5HB+nomIY0HDVJEDIBGbhUvDARL4CAYujIGZK0s0H1azz014zqRUXOMSGUC85imrm7npPs/jPNkXDD7Oo2qNm6GraCvfeHP9/lGXHr4B+/G/TC7wjwWCSMz//43c8Xb4Kj7/78p16v92+C2G8w669w4jdr6IeaWJu4XBnMFCA1sytKi3sfXlUqdsdY0Sx7mxoQby4S24y+o/HPpfGObFp9YfraCE/jd9u5xtK2OQ8BwQm+T1BeTLXFUwOP/93S62pVIbIrGHiFiHRTd66bv9pEb1dPGAbXUd14LagkgkzwuSJavDC+db+PRvj9OpK2Y7zRoInyM+dkFeW1fkyc69naFSDNclCa5gW5XQBf2yWh2HX3PuoaYj7AfrzVxqzvgLkCSW4Xoup4M8UP09+mRpaQggSO6RSEmo573vqMdpPYssDWjHwYfglTRUaXazCs+t/CoOOYrn7MJUKTRIJS7Y58IiThZZY1QTeBWVBFuOBABCcSYiEfD7wd2vewJxph9nFfZ/aKDgw/K5DnVaAsGmpefQEaMqo0cR08HxJrJP0IJNq973DxdXGx2qLpc1Blph2DNLudbW+q7eg6Xz++O31uOjf6rxczn2RMaVwgcXecMIkjmgEl8M10Vxu0aoewlfF6B9fp3pobuCNnfGtZdl5QKak5dNGQq66NfkvD7baK34bsa/JQq741JbgZrc9Sga2kf6oItLe+UKM0Nz9IGm0Pt9VJ+2ojTZ6Jm4pZmk4+Qf89ZPrKf1JTt8RfxUqtUH6+8vtmlfXWDH8qOqZ9FWryD1yBWDv8hClCdR1FKYTxen2B+b+DzE9VzC5IX00wd3HBThd9G3q5hYWvLJd3qPg3qGXLHJVYXtWn0F2emEtfUkLWx9xhcjwehHQUjCbDcTAOR8fB0eBwHBwmyWg8SQ8GUTzZHXM/dMw92h1zPyyPHca6xXFbPLfSu5m4VrBdqJsYf56ermbAJ6tplsFLtbS79WG9UoesQ63U1xqt8sxnVDXjuC4+RUN3mvw5Cppl0NbPVjIKnrWDZB9fc0HELcfA1ycD0Jv3COXk9PUZ7u45xFpIoiEvMqoBheb6eS3Kzf3eJf8yivObVe1PbA6fqdcx8P+/1Hp7XekK3KLMKQ8k0AS9J1gM054Y1YKMJ0mPPWzYWIs6z4qqJmTv9HUQUQXJ/ovHa9anzqFKaTBQtSK8zCPURKWCxGRLFJrleEoWk0zE14zPHyO8R/q0J29o+pO9OycY1zAH2YYF43o0fJASz1vLQ4vm6q9Nnm37Thm+LJ7gOt8DXua4oLklPjH/o3l4LQN8KBpUFIQLVkE938upvE7ErbELlDZiaakXggfWBM/3PtIbaj9U333qiamxmJxJUPgl40QxPs8gMGCp65PI3hy077aBvhP++yQqtdXAeB9QGS/wljLTyqSpAGlSgApfAlWCK0ukm+HZUL8v2AMbaH+1HfDW+r3b6Xwj+98KB19797tDxFff+xqKdjvf7SdIrxwHdj5eeg2asqy5e+V743DQHQXMCChNMhpfK3JDM5YQWuoFanpbY4ncYCQ+zRQ6vABaPdF5//59cNI0hs5KzCoZG6V97SrOQooog/z329Wcm7g6sy1JYlwkFn+EKmIbRpAgWX84f/OKHI8nh1d7C60LNe33b29vezKNA0iYFrIn5Lwv0xj/Ybv9HrlYgASS0yWJAFHBcEyakQaWRBUQs5TFiGkn240x6Oga89fToo13tzezufI9pakulZk62gKFcaVxMdmeDNXq/CDWSsk6JuHP56ddpcaNzeaelCJMph6NRKmnUUb59ZqArCKYiFj1YpqXPKE9Jvq0YP2bYS+ssmc0h+pHNAkcqLwGmtu2bxqryjynsr0lWrOzsecHmpDzZgAXx2aERwTSNvz/enFxRmwXJBYJmIW9Oj5CA9bGHoeh7+WMsxz1jv1E7+yngzBc1cl82l9O4K7IKLdTbMNpxkkuJDiUr7vvXK9wuSQfcnr3k4jUhTiJNbuhGtQVqmUusAAH9zMKEoxUja8nkBTU5P0Apozq3gSWkGzONj1ZN71/M+x/FJHqU2uoUZ/r9IU3Wfoy7N2cx1VHeGsgrYmUI2UJyf7THGpUkBiHgyYjJt2qRNaBLYpjyOyaNL2YZctUoFs0SFCilLYOqYmj5yZB3x5MVlQ72mauN0JGLEmAG6KpWbcaN8vErV3Jdwy5Y8gdQ+4Y8gszZM0/a/Q4atHj2+pHX2uMRH7kqpRAlqKU5OTstC0GyYLegPGlmsS4Jc6ZwmMF9RhT9p91LFvR6fhR5QpJTc5ma4TWp6LkOzbdsemOTXds+luw6T+EJm+QY9bYdLwhNp9DUF+CISddv6w84QSBKZFSQEo8VY7NGXRCbhd4jOSeBlfhdMbuSHNHmjvS3JHmb0CapxUdvQN5A5L8iKzUItAJZqom0BNOSg53BcRIoE8xmJGnFYWRswyoAqLlktA5ZZzgcyf55Nbd+KKBG/lqTrmvTQlOx7sJfO+GZiVU7yhY+U3b7XcV1I2/5DsL8Ee5OeiFcK9oMNXUpo6n7xqq/n1zywoDbeJuPSslBvnecvhq2u/fL4TSq+l9IaReudgYyyXDw2szd7GJ5fuKjjIR08x83TVv8UL7lP6vZWT2ENaQnimSEHKjy6Pw6KizN2z6SE/t5ajqC1mxsy/b+MHeTHQVxKVkemniFQGVIPGs25t+uGpffodd2fi0G9WTwdlgRjRlUKYRpt788aaa0z+9v+iYyT+9v6jPocQ1cCIiTRnHB8VS5Bb3dpLrJU6IG2aqFt4ISd5R+s48VDY+vkWzyLAXkjhj+Dy2vZFLM3FrK0qwqW1ATl+bH5YoiCXo+gEh4+SVXV7IK8GVwMerZjTI0uDvlNM5JH77eA3IDaPW0FjwlM1LnMFvT1+/qu21VSs++Rss40zQa5/8yLWk5PS1qUxZGVpMhQmqIxOXsu7lwqUzA61wYJIbs5qiF+VXxQHKt4WDfvUjFP+SuzmufJIDPqJXvn0zRCterSDgYIUUc0nznKLD+L6KS37Jf/c7crJ2yIhfnmQZAZ4UgnGtqm0zoe65CybbosImu0femmwT6pJf5/ySbyV9iv0H5PvvMe/ff0/+57/+2yXN7tttUje8wHRvpBOdveSEwF28oHxu0JO7EhVrBebzWZDqOYNa0HCGreHDcLTSj2METdrbBoh5Vke50AuQ5G0B/PQ1OoJlT0Es8oJqhnUpp8nZvsnKKY+zMrFTwnrDOIEbkMtq+Zhe8tlsdslP3Fmwyd2U/GDz8gc0MjB3/sk1NKk2i5nCD+avVmlBNQErtVurY7uCEruom9l3yWfuuV5wsSxgSh6S37MeeQe229naejxzzHbJrUQClE08oRJ/IAZZoipontE54zUs39nihgaZSDmFJpTMCjqHWSXhDUXMEIUzsifSVIHeN5NjlrGc6dkl18JUYEiRuVIJcst4Im6xhoWc10FhLg1dA1zymRaaZqdYpTurDD5HpJhRTJTb8zwRYHdVrsYmWxJA/2PA86jAIV82HfTIK/OduuRqIcosIabKKbf1OVjIYYqZIhpfByJNjYf4ZpolURq7meM+QwuyoDzJ4BKhyJUZxOgURfaMYh0PjxGdk3C0X3nxy4AkUEhoGAEd+WVg/Nib2XV30J/t45OBqiU+rjAPqFFrGGNuWZahbJSQixtDypf8qDcY9sjf2dw4qgX5ZYiFamZSAZUZQz0aC34DnJkH8zgPlUXRJf+QmxtR5s5LlkCzJ9vcUeDnPoc7jcaqQAuRqX59d5BTXtL6GwgQLMEtREEuEsgA506wKKMAPd23MLWaz9XONG9/GvbCXui2o9S+5sEpIcdYWL5qZMwDpqIqyFgMXEHr5jMpCslAU7k0K0shlM4pb7X4C+imlHFzhblvFTB/uddfOa2gMaxFRhk35RrS7FGsrKvfoYB6ctrSgle+02UfvPt7LIv7WWarFX79awkS1ctVI+NscRpT+HfiTVOaqc13VbUd3Dt3W+N98vw3WHX6Uu0M+LKlnT3fqeZio1rTlhi0JPiJ4aPWrVvvgFrTw3/58cJbrf4F0HoD4g==
+api: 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
 sidebar_class_name: "get api-method"
 info_path: docs/apis-tools/hub-api-sm/specifications/hub-api
 custom_edit_url: null
@@ -33,7 +33,7 @@ import Translate from "@docusaurus/Translate";
   context={"endpoint"}
 ></MethodEndpoint>
 
-Returns the project metadata and its content (child folders and files).
+Returns the project metadata and its content (child folders and files). With a user token, the user needs the Viewer role or higher in the project's workspace; otherwise the request is rejected with `403`.
 
 <Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
   <Translate id="theme.openapi.request.title">Request</Translate>
@@ -77,6 +77,7 @@ Returns the project metadata and its content (child folders and files).
                 projectKey: "28b47b0a-364c-4dbe-9836-41ab371c15b2",
                 name: "Payment Flow",
                 workspaceKey: "0108f0ef-5c76-4a75-a602-45a9f04554fd",
+                organizationId: "org-mno-789",
                 created: "2025-02-01T08:00:00.000Z",
                 createdBy: { name: "Jane Doe", email: "jane.doe@example.com" },
                 updated: "2025-06-10T14:22:00.000Z",
@@ -138,6 +139,7 @@ Returns the project metadata and its content (child folders and files).
                       projectKey: "28b47b0a-364c-4dbe-9836-41ab371c15b2",
                       name: "Payment Flow",
                       workspaceKey: "0108f0ef-5c76-4a75-a602-45a9f04554fd",
+                      organizationId: "org-mno-789",
                       created: "2025-02-01T08:00:00.000Z",
                       createdBy: {
                         name: "Jane Doe",
@@ -153,6 +155,7 @@ Returns the project metadata and its content (child folders and files).
                       "projectKey",
                       "name",
                       "workspaceKey",
+                      "organizationId",
                       "created",
                       "createdBy",
                       "updated",
@@ -190,6 +193,11 @@ Returns the project metadata and its content (child folders and files).
                             title: "WorkspaceKey",
                           },
                         ],
+                      },
+                      organizationId: {
+                        description:
+                          "The ID of the organization this project belongs to.",
+                        type: "string",
                       },
                       created: {
                         description:
@@ -427,6 +435,7 @@ Returns the project metadata and its content (child folders and files).
                           example: {
                             fileKey: "0d9410a3-3524-4039-8174-7dd345f61bc5",
                             name: "order-process",
+                            organizationId: "org-mno-789",
                             projectKey: "28b47b0a-364c-4dbe-9836-41ab371c15b2",
                             folderKey: "bccb5014-10a7-48df-bb56-81cb286594cc",
                             simplePath: "orders/processes/order-process.bpmn",
@@ -450,6 +459,7 @@ Returns the project metadata and its content (child folders and files).
                           required: [
                             "fileKey",
                             "name",
+                            "organizationId",
                             "projectKey",
                             "folderKey",
                             "simplePath",
@@ -481,6 +491,11 @@ Returns the project metadata and its content (child folders and files).
                             },
                             name: {
                               description: "The name of the file.",
+                              type: "string",
+                            },
+                            organizationId: {
+                              description:
+                                "The ID of the organization this file belongs to.",
                               type: "string",
                             },
                             projectKey: {

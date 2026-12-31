@@ -101,11 +101,11 @@ Listing is different by design. What a store's cache holds is the values it has 
 
 The following features are not currently supported:
 
-| Unsupported feature                                        | Details                                                                                                                                                                    |
-| :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| More than one secret store per physical tenant             | A reference always addresses the `default` store.                                                                                                                          |
-| Pinning a secret to a non-current version                  | AWS Secrets Manager secrets cannot be pinned to a version stage other than `AWSCURRENT`, and GCP Secret Manager secrets cannot be pinned to a version other than `latest`. |
-| Filtering or paginating a `POST /v2/secrets/list` response | See [secrets](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-secrets.md#list-secrets).                                                          |
+| Unsupported feature                            | Details                                                                                                                                                                                                                                     |
+| :--------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| More than one secret store per physical tenant | A reference always addresses the `default` store.                                                                                                                                                                                           |
+| Pinning a secret to a non-current version      | AWS Secrets Manager secrets cannot be pinned to a version stage other than `AWSCURRENT`, GCP Secret Manager secrets cannot be pinned to a version other than `latest`, and Azure Key Vault secrets are always read at their latest version. |
+| Paginating a `POST /v2/secrets/list` response  | See [secrets](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-secrets.md#list-secrets).                                                                                                                           |
 
 ## Testing
 

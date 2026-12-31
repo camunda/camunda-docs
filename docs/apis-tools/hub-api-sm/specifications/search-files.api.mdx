@@ -1,11 +1,11 @@
 ---
 id: search-files
 title: "Search files"
-description: "Returns files matching the given search criteria."
+description: "Returns files matching the given search criteria. With a user token, the search spans all organizations of the user, which `filter.organizationId` narrows, and only files in workspaces where the user has a role are returned, unless the user has elevated access in the organization."
 sidebar_label: "Search files"
 hide_title: true
 hide_table_of_contents: true
-api: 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
+api: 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
 sidebar_class_name: "post api-method"
 info_path: docs/apis-tools/hub-api-sm/specifications/hub-api
 custom_edit_url: null
@@ -33,7 +33,7 @@ import Translate from "@docusaurus/Translate";
   context={"endpoint"}
 ></MethodEndpoint>
 
-Returns files matching the given search criteria.
+Returns files matching the given search criteria. With a user token, the search spans all organizations of the user, which `filter.organizationId` narrows, and only files in workspaces where the user has a role are returned, unless the user has elevated access in the organization.
 
 <Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
   <Translate id="theme.openapi.request.title">Request</Translate>
@@ -252,6 +252,58 @@ Returns files matching the given search criteria.
                             },
                           ],
                           title: "StringFilterProperty",
+                        },
+                      ],
+                    },
+                    organizationId: {
+                      description:
+                        "Filter by organization ID. Narrows the organizations a user token searches. A service client always searches its own organization.\n",
+                      allOf: [
+                        {
+                          description:
+                            "String property with basic advanced search capabilities.",
+                          oneOf: [
+                            {
+                              title: "Exact match",
+                              description: "Matches the value exactly.",
+                              type: "string",
+                            },
+                            {
+                              title: "Advanced filter",
+                              description: "Basic advanced string filter.",
+                              type: "object",
+                              properties: {
+                                $eq: {
+                                  description:
+                                    "Checks for equality with the provided value.",
+                                  type: "string",
+                                },
+                                $neq: {
+                                  description:
+                                    "Checks for inequality with the provided value.",
+                                  type: "string",
+                                },
+                                $exists: {
+                                  description:
+                                    "Checks if the current property exists.",
+                                  type: "boolean",
+                                },
+                                $in: {
+                                  description:
+                                    "Checks if the property matches any of the provided values.",
+                                  type: "array",
+                                  items: { type: "string" },
+                                },
+                                $notIn: {
+                                  description:
+                                    "Checks if the property matches none of the provided values.",
+                                  type: "array",
+                                  items: { type: "string" },
+                                },
+                              },
+                            },
+                          ],
+                          title: "BasicStringFilterProperty",
                         },
                       ],
                     },
@@ -714,6 +766,7 @@ Returns files matching the given search criteria.
                   example: {
                     fileKey: "0d9410a3-3524-4039-8174-7dd345f61bc5",
                     name: "order-process",
+                    organizationId: "org-mno-789",
                     projectKey: "28b47b0a-364c-4dbe-9836-41ab371c15b2",
                     folderKey: "bccb5014-10a7-48df-bb56-81cb286594cc",
                     simplePath: "orders/processes/order-process.bpmn",
@@ -736,6 +789,7 @@ Returns files matching the given search criteria.
                   required: [
                     "fileKey",
                     "name",
+                    "organizationId",
                     "projectKey",
                     "folderKey",
                     "simplePath",
@@ -764,6 +818,11 @@ Returns files matching the given search criteria.
                     },
                     name: {
                       description: "The name of the file.",
+                      type: "string",
+                    },
+                    organizationId: {
+                      description:
+                        "The ID of the organization this file belongs to.",
                       type: "string",
                     },
                     projectKey: {

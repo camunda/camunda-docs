@@ -151,6 +151,109 @@ paths:
         "500":
           $ref: "common-responses.yaml#/components/responses/InternalServerError"
 
+  /projects/{projectKey}/default-environment:
+    get:
+      operationId: getProjectDefaultEnvironment
+      summary: Get a project's default environment
+      description: >-
+        Returns the id of the project's default environment, or `null` when the project has none or
+        the environment is no longer assigned to the project's workspace.
+      x-added-in-version: "8.11"
+      x-semantic-requires:
+        kind: Project
+        bind:
+          projectKey:
+            from: path
+            name: projectKey
+      tags:
+        - Environment
+      parameters:
+        - $ref: "projects.yaml#/components/parameters/ProjectKeyPathParam"
+      responses:
+        "200":
+          description: The default environment was retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDefaultEnvironmentResult"
+        "401":
+          $ref: "common-responses.yaml#/components/responses/Unauthorized"
+        "403":
+          $ref: "common-responses.yaml#/components/responses/Forbidden"
+        "404":
+          $ref: "common-responses.yaml#/components/responses/NotFound"
+        "500":
+          $ref: "common-responses.yaml#/components/responses/InternalServerError"
+    put:
+      operationId: setProjectDefaultEnvironment
+      summary: Set a project's default environment
+      description: >-
+        Sets the project's default environment. The environment must be assigned to the project's
+        workspace. Setting the value the project already has succeeds and changes nothing.
+        Requires the `update` permission for the organization.
+      x-added-in-version: "8.11"
+      x-semantic-requires:
+        kind: Project
+        bind:
+          projectKey:
+            from: path
+            name: projectKey
+      tags:
+        - Environment
+      parameters:
+        - $ref: "projects.yaml#/components/parameters/ProjectKeyPathParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetProjectDefaultEnvironmentRequest"
+      responses:
+        "200":
+          description: The default environment was set successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDefaultEnvironmentResult"
+        "400":
+          $ref: "common-responses.yaml#/components/responses/InvalidData"
+        "401":
+          $ref: "common-responses.yaml#/components/responses/Unauthorized"
+        "403":
+          $ref: "common-responses.yaml#/components/responses/Forbidden"
+        "404":
+          $ref: "common-responses.yaml#/components/responses/NotFound"
+        "500":
+          $ref: "common-responses.yaml#/components/responses/InternalServerError"
+    delete:
+      operationId: removeProjectDefaultEnvironment
+      summary: Remove a project's default environment
+      description: >-
+        Removes the project's default environment. Succeeds when the project has none.
+        Requires the `update` permission for the organization.
+      x-added-in-version: "8.11"
+      x-semantic-requires:
+        kind: Project
+        bind:
+          projectKey:
+            from: path
+            name: projectKey
+      tags:
+        - Environment
+      parameters:
+        - $ref: "projects.yaml#/components/parameters/ProjectKeyPathParam"
+      responses:
+        "204":
+          description: The default environment was removed successfully.
+        "401":
+          $ref: "common-responses.yaml#/components/responses/Unauthorized"
+        "403":
+          $ref: "common-responses.yaml#/components/responses/Forbidden"
+        "404":
+          $ref: "common-responses.yaml#/components/responses/NotFound"
+        "500":
+          $ref: "common-responses.yaml#/components/responses/InternalServerError"
+
 components:
   schemas:
     # --- Request schemas ---
@@ -172,7 +275,29 @@ components:
             minLength: 1
             maxLength: 255
 
+    SetProjectDefaultEnvironmentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - environmentId
+      properties:
+        environmentId:
+          description: The id of the environment to set as the project's default.
+          type: string
+          minLength: 1
+          maxLength: 255
+
     # --- Response schemas ---
+
+    ProjectDefaultEnvironmentResult:
+      type: object
+      required:
+        - environmentId
+      properties:
+        environmentId:
+          description: The id of the project's default environment, or `null` when there is none.
+          type: string
+          nullable: true
 
     EnvironmentListResult:
       type: object

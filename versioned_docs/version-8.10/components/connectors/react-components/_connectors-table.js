@@ -348,14 +348,14 @@ const SearchableTable = () => {
       name: "Kafka Consumer",
       description: "Consume messages from Kafka from your processes.",
       type: "Inbound",
-      link: "../kafka/?kafka=inbound",
+      link: "../kafka-inbound/",
       image: KafkaImg,
     },
     {
       name: "Kafka Producer",
       description: "Produce messages to Kafka from your processes.",
       type: "Outbound",
-      link: "../kafka/?kafka=outbound",
+      link: "../kafka-outbound/",
       image: KafkaImg,
     },
     {
@@ -414,14 +414,14 @@ const SearchableTable = () => {
       name: "RabbitMQ Consumer",
       description: "Receive messages from RabbitMQ in your processes.",
       type: "Inbound",
-      link: "../rabbitmq/?rabbitmq=inbound",
+      link: "../rabbitmq-inbound/",
       image: RabbitmqImg,
     },
     {
       name: "RabbitMQ Producer",
       description: "Send messages to RabbitMQ from your processes.",
       type: "Outbound",
-      link: "../rabbitmq/?rabbitmq=outbound",
+      link: "../rabbitmq-outbound/",
       image: RabbitmqImg,
     },
     {
@@ -465,7 +465,7 @@ const SearchableTable = () => {
       description:
         "Trigger a Slack bot to start a process with an event or slash command.",
       type: "Inbound",
-      link: "../slack/?slack=inbound",
+      link: "../slack-inbound/",
       image: SlackImg,
     },
     {
@@ -473,7 +473,7 @@ const SearchableTable = () => {
       description:
         "Send messages to Slack workspace channels or users from your processes.",
       type: "Outbound",
-      link: "../slack/?slack=outbound",
+      link: "../slack-outbound/",
       image: SlackImg,
     },
     {
@@ -497,14 +497,14 @@ const SearchableTable = () => {
       description:
         "Send and get SMS messages with Twilio service from your processes.",
       type: "Outbound",
-      link: "../twilio/?twilio=outbound",
+      link: "../twilio-outbound/",
       image: TwilioImg,
     },
     {
       name: "Twilio Webhook",
       description: "Start a process instance triggered by a Twilio webhook.",
       type: "Inbound",
-      link: "../twilio/?twilio=inbound",
+      link: "../twilio-inbound/",
       image: TwilioImg,
     },
     {

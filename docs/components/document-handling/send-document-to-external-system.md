@@ -123,6 +123,8 @@ To use an external document, set a process variable to the following structure:
 | `url`                   | Yes      | The URL the file is downloaded from.                                                                                                                          |
 | `name`                  | No       | The filename. If omitted, the name is taken from the `content-type` and `content-disposition` HTTP response headers, with a random UUID used as the fallback. |
 
+Redirects aren't followed. If the URL returns an `HTTP 3xx` response, the connector fails with an error that includes the status code, for example `External document download failed with HTTP 302 redirect to 'https://www.example.com/new-location.pdf'. Redirects are not followed for external documents.` To fix this error, set `url` to the final address of the file.
+
 ### List of documents
 
 Connectors that accept a list of documents (for example, email, Slack, or SendGrid attachments) add a **Single/Multiple** toggle above the source dropdown:
@@ -162,7 +164,7 @@ The exact response variable differs per connector (for example, S3 returns `elem
 | [Microsoft Teams](/components/connectors/out-of-the-box-connectors/microsoft-teams.md)           | Supports sending documents to channels.                                                                                                                                                                                        |
 | [REST](/components/connectors/protocol/rest.md)                                                  | Supports storing the response as a document.                                                                                                                                                                                   |
 | [SendGrid](/components/connectors/out-of-the-box-connectors/sendgrid.md)                         | Provides attachment support.                                                                                                                                                                                                   |
-| [Slack](/components/connectors/out-of-the-box-connectors/slack.md)                               | Supports adding attachments and increasing template versions.                                                                                                                                                                  |
+| [Slack](/components/connectors/out-of-the-box-connectors/slack-outbound.md)                      | Supports adding attachments and increasing template versions.                                                                                                                                                                  |
 
 ## Additional resources
 
