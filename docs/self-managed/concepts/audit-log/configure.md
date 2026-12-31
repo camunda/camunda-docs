@@ -88,6 +88,8 @@ If you disable the audit log, new operations are no longer recorded. Changing th
 
 ## Configure variable history
 
+See [variable history](/components/audit-log/overview/variable-history.md) for how to interpret a recorded change and when the actor can be missing or misleading.
+
 In Camunda 8.11 Self-Managed, variable history is on by default. With the default audit log settings, Camunda records variable changes and their values when a user sets a variable directly, starts or modifies a process instance with variables, or completes a user task with variables.
 
 To include changes made by job workers that authenticate as clients, enable client recording. Examples include completing or failing jobs, throwing errors, and completing task listener jobs with variables. To include changes made by the engine, such as output mappings, enable engine recording. Recording more changes increases storage usage.

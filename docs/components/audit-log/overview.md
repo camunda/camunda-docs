@@ -10,18 +10,19 @@ import DocsIcon from "@site/docs/components/assets/icon-docs.png";
 import PlayIcon from "@site/docs/components/assets/icon-play.png";
 import AoGrid from '../react-components/\_ao-card';
 
-View and audit a comprehensive record of operations across process, identity, and user task domains.
+Use the audit log to investigate operations on process instances, identities, and user tasks.
 
 ## About
 
-The audit log provides a record of operations, including who performed an operation (a user, client, or [AI agent](/reference/glossary.md#ai-agent)), when it was performed, and on which entities the operation was performed.
+An audit entry identifies the operation, when it took place, the affected entity, and the actor when known. Which operations appear depends on your audit log configuration.
 
 Use the audit log to:
 
-- **Prove compliance:** Produce defensible evidence of operation ownership and history during internal and external audits.
-- **Meet governance and regulatory requirements:** Validate if required steps were followed during case handling, and investigate unauthorized access to sensitive process data.
-- **Maintain operational integrity and transparency:** See a complete record of actions taken to resolve disputes and investigate SLA breaches.
-- **Troubleshoot issues:** Review user and client actions that modified or influenced process instances to confirm the sequence of actions that led to a process failure.
+- Check who modified a process instance during an incident.
+- Review task assignments and completions to verify that required steps took place.
+- Identify the recorded operations that preceded a failure.
+
+For example, an audit entry can tell you who set a variable. To see the value they wrote, use [variable history](./overview/variable-history.md).
 
 ## Impact on secondary storage
 
@@ -84,7 +85,13 @@ title: "Operation data structure",
 image: DocsIcon,
 description: "Learn how operation data from the audit log is presented in different contexts.",
 },
-]} columns={3}/>
+{
+link: "variable-history",
+title: "Variable history",
+image: DocsIcon,
+description: "See how a value changed and when the history can have gaps.",
+},
+]} columns={2} className="ao-grid ao-grid-cols-2"/>
 
 ## Explore further resources
 

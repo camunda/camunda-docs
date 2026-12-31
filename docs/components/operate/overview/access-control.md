@@ -19,6 +19,8 @@ The following mandatory authorizations are required to work with Operate:
 | Component access for Operate                   | `Component`          | `operate` or `*` (for access to all web components).                               | `ACCESS`                                           |
 | View process definitions and process instances | `Process Definition` | ID of the respective BPMN process definition or `*` (for all process definitions). | `READ_PROCESS_DEFINITION`, `READ_PROCESS_INSTANCE` |
 
+The same `READ_PROCESS_INSTANCE` permission covers variables and their [history](/components/audit-log/overview/variable-history.md#access-variable-history). You don't need an additional audit log permission to read a variable's history.
+
 ## Optional authorizations
 
 The following optional authorizations can also be defined:
