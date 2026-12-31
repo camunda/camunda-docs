@@ -4,12 +4,23 @@ title: Encryption
 description: Learn how to configure AWS BYOK (Bring Your Own Key) for Camunda 8 SaaS clusters.
 ---
 
-Camunda 8 SaaS encrypts all cluster data at rest. By default, encryption uses cloud provider–managed keys. For stricter compliance or control, you can configure **Bring Your Own Key (BYOK)** with **AWS KMS**, available for clusters hosted in AWS Regions.
+import PageDescription from '@site/src/components/PageDescription';
+import TickImg from '/static/img/icon-list-tick.png';
 
-## Encryption overview
+<PageDescription />
 
-With BYOK, Camunda 8 SaaS uses your customer-managed key stored in your AWS account.  
-You control the key’s lifecycle—creation, access, rotation, and logging—while Camunda handles encryption and decryption operations.
+## About
+
+Camunda 8 SaaS encrypts all cluster data at rest, using one of the following key options:
+
+- **Default:** cloud provider–managed keys
+- **Bring Your Own Key (BYOK):** for stricter compliance or control, use your own **AWS KMS** key, available for clusters hosted in AWS Regions
+
+## What is encryption?
+
+With BYOK, Camunda 8 SaaS uses your customer-managed key stored in your AWS account.
+
+You control the key’s lifecycle, including creation, access, rotation, and logging, while Camunda handles encryption and decryption operations.
 
 | Category          | Details                                          |
 | ----------------- | ------------------------------------------------ |
@@ -19,10 +30,10 @@ You control the key’s lifecycle—creation, access, rotation, and logging—wh
 | Rotation          | Managed in AWS KMS (not through Camunda)         |
 | Logging           | Key usage visible in AWS CloudTrail              |
 
-<details>
-<summary>Encryption details for beginners</summary>
+## Encryption models
 
-**Encryption at rest** protects stored data from unauthorized access.  
+**Encryption at rest** protects stored data from unauthorized access.
+
 Camunda 8 SaaS supports three encryption models:
 
 | Type                    | Managed by | Description                                                |
@@ -31,20 +42,21 @@ Camunda 8 SaaS supports three encryption models:
 | AWS managed             | AWS        | Encryption in your account, but AWS controls key lifecycle |
 | Customer-managed (BYOK) | You        | You create, own, and manage the key in your AWS account    |
 
-Industries such as finance, healthcare, and government often require this level of control for compliance reasons.  
-With BYOK, you maintain visibility through **AWS CloudTrail** and **Amazon CloudWatch**, apply your own rotation policies, and centralize audit logs in your AWS account.
+Industries such as finance, healthcare, and government often require this level of control for compliance reasons.
 
-</details>
+With BYOK, you maintain visibility through **AWS CloudTrail** and **Amazon CloudWatch**, apply your own rotation policies, and centralize audit logs in your AWS account.
 
 ## Responsibilities
 
-| Owner    | Responsibility                                           |
-| -------- | -------------------------------------------------------- |
-| Customer | Create and manage the AWS KMS key                        |
-| Customer | Ensure the key and cluster are in the same AWS Region    |
-| Customer | Configure key policies granting Camunda access           |
-| Camunda  | Encrypt and decrypt customer data using the provided key |
-| Camunda  | Surface any key-related errors in Camunda Hub            |
+With BYOK, responsibility for encryption is shared between you and Camunda, as detailed in the following table:
+
+| Responsibility                                           |                            Customer                            |                            Camunda                             |
+| -------------------------------------------------------- | :------------------------------------------------------------: | :------------------------------------------------------------: |
+| Create and manage the AWS KMS key                        | <img src={TickImg} class="table-tick" alt="Yes" width="15px"/> |                                                                |
+| Ensure the key and cluster are in the same AWS Region    | <img src={TickImg} class="table-tick" alt="Yes" width="15px"/> |                                                                |
+| Configure key policies granting Camunda access           | <img src={TickImg} class="table-tick" alt="Yes" width="15px"/> |                                                                |
+| Encrypt and decrypt customer data using the provided key |                                                                | <img src={TickImg} class="table-tick" alt="Yes" width="15px"/> |
+| Surface any key-related errors in Camunda Hub            |                                                                | <img src={TickImg} class="table-tick" alt="Yes" width="15px"/> |
 
 :::warning Key management
 If your AWS KMS key is disabled, deleted, or permissions are revoked, your cluster and its data become inaccessible. For details on how Camunda responds when an external AWS KMS key becomes disabled, deleted, or misconfigured, see [key state behavior](/components/saas/byok/key-state-behavior.md).
