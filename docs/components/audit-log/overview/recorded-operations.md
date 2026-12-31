@@ -75,6 +75,11 @@ These operations belong to the category `ADMIN`. The following operations are re
 | Create         | Mapping rule  | –                  |
 | Update         | Mapping rule  | –                  |
 | Delete         | Mapping rule  | –                  |
+| Create         | Probe         | –                  |
+| Complete       | Probe         | –                  |
+| Cancel         | Probe         | –                  |
+
+[Probes](../../concepts/probes.md) get a `Create` entry when a client creates one, a `Complete` entry when a worker answers it, and a `Cancel` entry when it times out or a secret it references can't be resolved. The entity description is the probe ID. A `Cancel` entry, and a `Complete` entry whose answer has the outcome `ERROR`, have the result `FAIL`. Each entry belongs to the actor of the command that wrote it: the answer belongs to the worker, which is usually a client, and a timeout at the deadline has no actor. With the default configuration, which records only user operations, a probe that a user creates gets only its `Create` entry.
 
 ### `DEPLOYED_RESOURCES` operations
 
