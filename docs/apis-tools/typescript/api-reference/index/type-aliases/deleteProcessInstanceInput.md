@@ -8,7 +8,10 @@ mdx:
 # Type Alias: deleteProcessInstanceInput
 
 ```ts
-type deleteProcessInstanceInput = deleteProcessInstanceBody & object;
+type deleteProcessInstanceInput = (
+  deleteProcessInstanceBody | { [K in keyof deleteProcessInstanceBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

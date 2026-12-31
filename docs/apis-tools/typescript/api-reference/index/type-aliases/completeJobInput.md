@@ -8,7 +8,10 @@ mdx:
 # Type Alias: completeJobInput
 
 ```ts
-type completeJobInput = completeJobBody & object;
+type completeJobInput = (
+  completeJobBody | { [K in keyof completeJobBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

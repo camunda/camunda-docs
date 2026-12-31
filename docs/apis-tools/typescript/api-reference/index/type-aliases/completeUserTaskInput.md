@@ -8,7 +8,10 @@ mdx:
 # Type Alias: completeUserTaskInput
 
 ```ts
-type completeUserTaskInput = completeUserTaskBody & object;
+type completeUserTaskInput = (
+  completeUserTaskBody | { [K in keyof completeUserTaskBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

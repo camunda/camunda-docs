@@ -8,7 +8,11 @@ mdx:
 # Type Alias: searchAgentInstanceHistoryInput
 
 ```ts
-type searchAgentInstanceHistoryInput = searchAgentInstanceHistoryBody & object;
+type searchAgentInstanceHistoryInput = (
+  | searchAgentInstanceHistoryBody
+  | { [K in keyof searchAgentInstanceHistoryBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

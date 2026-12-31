@@ -41,6 +41,18 @@ password?: Secret;
 username?: string;
 ```
 
+#### bearer?
+
+```ts
+bearer?: object;
+```
+
+##### bearer.token?
+
+```ts
+token?: Secret;
+```
+
 #### strategy
 
 ```ts
@@ -163,6 +175,64 @@ pollDefaultMs: number;
 
 ---
 
+### falcon?
+
+```ts
+falcon?: object;
+```
+
+Job-worker transport selection (Falcon, issue #843).
+
+#### connectTimeoutMs?
+
+```ts
+connectTimeoutMs?: number;
+```
+
+#### transport
+
+```ts
+transport: "auto" | "falcon" | "rest";
+```
+
+---
+
+### httpPool
+
+```ts
+httpPool: object;
+```
+
+Node connection pool of the client's shared undici Agent (issue #1037).
+
+#### keepAliveTimeoutMs
+
+```ts
+keepAliveTimeoutMs: number;
+```
+
+#### maxConnections
+
+```ts
+maxConnections: number;
+```
+
+#### maxWaitMs?
+
+```ts
+maxWaitMs?: number;
+```
+
+#### overflow?
+
+```ts
+overflow?: "BLOCK" | "FAIL_FAST";
+```
+
+Over the in-flight cap: wait (BLOCK, up to maxWaitMs) or fail at once (issue #1071).
+
+---
+
 ### httpRetry
 
 ```ts
@@ -186,6 +256,46 @@ maxAttempts: number;
 ```ts
 maxDelayMs: number;
 ```
+
+---
+
+### initiationLimiter
+
+```ts
+initiationLimiter: object;
+```
+
+Initiation limiter knobs (CAMUNDA_SDK_INITIATION_MAX_IN_FLIGHT / _OVERFLOW / _MAX_WAIT_MS).
+maxInFlight 0 (default) disables the limiter; invalid values fall back to the defaults.
+
+#### maxInFlight
+
+```ts
+maxInFlight: number;
+```
+
+#### maxWaitMs
+
+```ts
+maxWaitMs: number;
+```
+
+#### overflow
+
+```ts
+overflow: "failFast" | "block";
+```
+
+---
+
+### initiationRetryBackpressure
+
+```ts
+initiationRetryBackpressure: boolean;
+```
+
+Retry initiating calls on 429/503 (CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE, default
+false: fail fast with a BackpressureSdkError).
 
 ---
 
@@ -353,6 +463,17 @@ restAddressExact: boolean;
 
 ---
 
+### retryUnknownOutcome
+
+```ts
+retryUnknownOutcome: boolean;
+```
+
+Retry non-idempotent creates after an unknown outcome (CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME,
+default false: no retry, OutcomeUnknownSdkError).
+
+---
+
 ### supportLog?
 
 ```ts
@@ -390,6 +511,17 @@ correlation: boolean;
 ```ts
 log: boolean;
 ```
+
+---
+
+### tenantIds
+
+```ts
+tenantIds: string[];
+```
+
+Tenants job workers activate for: CAMUNDA_TENANT_IDS split on commas, untrimmed (workers
+trim entries and drop blanks). Empty when unset.
 
 ---
 

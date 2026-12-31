@@ -8,7 +8,10 @@ mdx:
 # Type Alias: searchMappingRulesForTenantInput
 
 ```ts
-type searchMappingRulesForTenantInput = searchMappingRulesForTenantBody &
+type searchMappingRulesForTenantInput = (
+  | searchMappingRulesForTenantBody
+  | { [K in keyof searchMappingRulesForTenantBody]?: never }
+) &
   object;
 ```
 

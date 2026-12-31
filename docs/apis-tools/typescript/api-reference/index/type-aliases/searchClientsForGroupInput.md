@@ -8,7 +8,10 @@ mdx:
 # Type Alias: searchClientsForGroupInput
 
 ```ts
-type searchClientsForGroupInput = searchClientsForGroupBody & object;
+type searchClientsForGroupInput = (
+  searchClientsForGroupBody | { [K in keyof searchClientsForGroupBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

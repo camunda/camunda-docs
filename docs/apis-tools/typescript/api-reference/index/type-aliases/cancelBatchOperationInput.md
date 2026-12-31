@@ -8,7 +8,10 @@ mdx:
 # Type Alias: cancelBatchOperationInput
 
 ```ts
-type cancelBatchOperationInput = cancelBatchOperationBody & object;
+type cancelBatchOperationInput = (
+  cancelBatchOperationBody | { [K in keyof cancelBatchOperationBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

@@ -8,7 +8,10 @@ mdx:
 # Type Alias: searchVariableHistoryInput
 
 ```ts
-type searchVariableHistoryInput = searchVariableHistoryBody & object;
+type searchVariableHistoryInput = (
+  searchVariableHistoryBody | { [K in keyof searchVariableHistoryBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

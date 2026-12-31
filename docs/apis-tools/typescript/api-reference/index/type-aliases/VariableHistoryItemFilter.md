@@ -52,7 +52,9 @@ of an ad-hoc sub-process, if any.
 elementId?: ElementIdFilterProperty;
 ```
 
-The model-defined id of the element that caused this change, if any.
+The model-defined id of the element that caused this change, if any. This can
+belong to a different process instance than the variable, for example the parent's
+call activity for `CALL_ACTIVITY_INPUT`.
 
 ---
 
@@ -62,7 +64,9 @@ The model-defined id of the element that caused this change, if any.
 elementInstanceKey?: ElementInstanceKeyFilterProperty;
 ```
 
-The key of the element instance that caused this change, if any.
+The key of the element instance that caused this change, if any. This can belong to
+a different process instance than the variable, for example the parent's call
+activity for `CALL_ACTIVITY_INPUT`.
 
 ---
 

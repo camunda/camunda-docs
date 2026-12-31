@@ -8,7 +8,10 @@ mdx:
 # Type Alias: suspendBatchOperationInput
 
 ```ts
-type suspendBatchOperationInput = suspendBatchOperationBody & object;
+type suspendBatchOperationInput = (
+  suspendBatchOperationBody | { [K in keyof suspendBatchOperationBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

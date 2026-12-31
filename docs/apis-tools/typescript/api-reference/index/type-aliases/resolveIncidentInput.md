@@ -8,7 +8,10 @@ mdx:
 # Type Alias: resolveIncidentInput
 
 ```ts
-type resolveIncidentInput = resolveIncidentBody & object;
+type resolveIncidentInput = (
+  resolveIncidentBody | { [K in keyof resolveIncidentBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

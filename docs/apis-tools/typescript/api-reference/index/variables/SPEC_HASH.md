@@ -8,5 +8,5 @@ mdx:
 # Variable: SPEC\_HASH
 
 ```ts
-const SPEC_HASH: "sha256:d7ccaafb971131271da216b26f55d85ef7766309f590ced8ba6eefbf6d087cf6";
+const SPEC_HASH: "sha256:220ec9cf380405bc1f7279cc09a8e7f398134def20601a9b75262ba6f69def85";
 ```
