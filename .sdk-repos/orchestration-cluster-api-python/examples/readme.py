@@ -9,6 +9,11 @@ Edit these examples to update the corresponding README code blocks.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from camunda_orchestration_sdk import ProcessInstanceKey
+
 
 # ---------- Using the SDK ----------
 
@@ -120,6 +125,22 @@ def readme_basic_auth() -> None:
     # endregion ReadmeBasicAuth
 
 
+def readme_bearer_auth() -> None:
+    # region ReadmeBearerAuth
+    import os
+
+    from camunda_orchestration_sdk import CamundaClient
+
+    client = CamundaClient(
+        configuration={
+            "CAMUNDA_REST_ADDRESS": "http://nano.example:8080/v2",
+            "CAMUNDA_AUTH_STRATEGY": "BEARER",
+            "CAMUNDA_BEARER_TOKEN": os.environ["NANOBPM_API_TOKEN"],
+        }
+    )
+    # endregion ReadmeBearerAuth
+
+
 # ---------- Deploying Resources ----------
 
 
@@ -156,6 +177,28 @@ def readme_create_process_instance() -> None:
     # endregion ReadmeCreateProcessInstance
 
 
+def readme_initiation_backpressure() -> None:
+    # region ReadmeInitiationBackpressure
+    from camunda_orchestration_sdk import (
+        BackpressureError,
+        CamundaClient,
+        ProcessCreationById,
+    )
+    from camunda_orchestration_sdk.semantic_types import ProcessDefinitionId
+
+    with CamundaClient() as client:
+        try:
+            client.create_process_instance(
+                data=ProcessCreationById(
+                    process_definition_id=ProcessDefinitionId("order-process")
+                )
+            )
+        except BackpressureError as exc:
+            # Not applied: safe to send again later, or shed the load.
+            print(f"Backpressure (HTTP {exc.status_code}) after {exc.attempts} attempt(s)")
+    # endregion ReadmeInitiationBackpressure
+
+
 def readme_create_from_storage() -> None:
     # region ReadmeCreateFromStorage
     from camunda_orchestration_sdk import CamundaClient, ProcessCreationByKey, ProcessDefinitionKey
@@ -167,6 +210,35 @@ def readme_create_from_storage() -> None:
         )
         print(f"Process instance key: {result.process_instance_key}")
     # endregion ReadmeCreateFromStorage
+
+
+# ---------- Searching Variables ----------
+
+
+def readme_variable_dict(process_instance_key: ProcessInstanceKey) -> None:
+    # region ReadmeVariableDict
+    from camunda_orchestration_sdk import (
+        CamundaClient,
+        VariableSearchQuery,
+        VariableSearchQueryFilter,
+    )
+
+    with CamundaClient() as client:
+        result = client.search_variables(
+            data=VariableSearchQuery(
+                filter_=VariableSearchQueryFilter(
+                    process_instance_key=process_instance_key,
+                    # Process-level variables only: their scope is the process instance.
+                    scope_key=process_instance_key,
+                )
+            ),
+            # Long values are truncated by default; request them in full.
+            truncate_values=False,
+        )
+
+        variables = result.to_variable_dict()
+        print(variables.get("orderId"))
+    # endregion ReadmeVariableDict
 
 
 # ---------- Job Workers ----------
@@ -397,6 +469,33 @@ async def readme_worker_defaults_client() -> None:
     # endregion ReadmeWorkerDefaultsClient
 
 
+async def readme_worker_tenants() -> None:
+    from camunda_orchestration_sdk import CamundaAsyncClient, ConnectedJobContext, WorkerConfig
+
+    async def handle_payment(job: ConnectedJobContext) -> dict[str, object]:
+        return {"status": "paid"}
+
+    async with CamundaAsyncClient() as client:
+        # region ReadmeWorkerTenants
+        client.create_job_worker(
+            config=WorkerConfig(
+                job_type="payment-service",
+                job_timeout_milliseconds=30_000,
+                tenant_ids=["tenant-a"],
+            ),
+            callback=handle_payment,
+        )
+        client.create_job_worker(
+            config=WorkerConfig(
+                job_type="payment-service",
+                job_timeout_milliseconds=30_000,
+                tenant_ids=["tenant-b", "tenant-c"],
+            ),
+            callback=handle_payment,
+        )
+        # endregion ReadmeWorkerTenants
+
+
 # ---------- Job Corrections ----------
 
 
@@ -439,6 +538,23 @@ async def readme_job_corrections_denied() -> None:
             ),
         )
     # endregion ReadmeJobCorrectionsDenied
+
+
+async def readme_job_completion_business_id() -> None:
+    # region ReadmeJobCompletionRequest
+    from camunda_orchestration_sdk import BusinessId, ConnectedJobContext
+    from camunda_orchestration_sdk.models import (
+        JobCompletionRequest,
+        JobCompletionRequestVariables,
+    )
+
+    async def create_order(job: ConnectedJobContext) -> JobCompletionRequest:
+        order_id = "order-42"
+        return JobCompletionRequest(
+            variables=JobCompletionRequestVariables.from_dict({"orderId": order_id}),
+            business_id=BusinessId(order_id),
+        )
+    # endregion ReadmeJobCompletionRequest
 
 
 # ---------- Job Logger ----------
@@ -621,3 +737,39 @@ async def readme_handler_wait() -> None:
         return {"result": "processed"}
 
     # endregion ReadmeHandlerWait
+
+
+# ---------- Scaling Throughput ----------
+
+
+def readme_bounded_concurrency() -> None:
+    # region ReadmeBoundedConcurrency
+    import asyncio
+
+    from camunda_orchestration_sdk import CamundaAsyncClient, ProcessCreationById
+    from camunda_orchestration_sdk.semantic_types import ProcessDefinitionId
+
+    MAX_IN_FLIGHT = 25
+
+    async def create_instances(count: int) -> None:
+        in_flight = asyncio.Semaphore(MAX_IN_FLIGHT)
+
+        async with CamundaAsyncClient() as client:
+
+            async def create_one() -> None:
+                async with in_flight:
+                    await client.create_process_instance(
+                        data=ProcessCreationById(
+                            process_definition_id=ProcessDefinitionId("order-process")
+                        )
+                    )
+
+            results = await asyncio.gather(
+                *(create_one() for _ in range(count)), return_exceptions=True
+            )
+
+        failed = [result for result in results if isinstance(result, BaseException)]
+        print(f"{count - len(failed)} created, {len(failed)} failed")
+
+    asyncio.run(create_instances(1_000))
+    # endregion ReadmeBoundedConcurrency
