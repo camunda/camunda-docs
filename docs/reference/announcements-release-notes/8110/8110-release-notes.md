@@ -11,18 +11,17 @@ import PageDescription from '@site/src/components/PageDescription';
 
 <PageDescription />
 
-<!--
 ## 8.11.0-alpha3
 
 | Release date    | Changelog(s)                                                                                                                                                                                 |
 | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| To be announced | <ul><li>[ Camunda 8 core ](https://github.com/camunda/camunda/releases/tag/8.11.0-alpha3)</li><li>[ Connectors ](https://github.com/camunda/connectors/releases/tag/8.11.0-alpha3)</li></ul> |
+| 12 January 2027 | <ul><li>[ Camunda 8 core ](https://github.com/camunda/camunda/releases/tag/8.11.0-alpha3)</li><li>[ Connectors ](https://github.com/camunda/connectors/releases/tag/8.11.0-alpha3)</li></ul> |
 
 ### Agentic orchestration
 
 #### AI Agent connector: document references and document tools
 
-Issue: https://github.com/camunda/connectors/issues/7781
+<!-- https://github.com/camunda/connectors/issues/7781 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Agentic orchestration">Agentic orchestration</span><span class="badge badge--medium" title="This feature affects AI agents">AI agents</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -35,11 +34,21 @@ AI agents now work with documents by reference. Instead of reading every documen
 
 <p class="link-arrow">[AI Agent document support](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-documents.md)</p>
 
+### APIs & tools
+
+#### Semantic versioning for Camunda Skills
+
+<!-- https://github.com/camunda/product-hub/issues/4029 -->
+
+Camunda Skills now support semantic versioning. Pin a skill to a specific `major.minor.patch` version with git tags and the SPM CLI. Breaking changes bump the major version, new capabilities bump the minor version, and patches only fix bugs.
+
+Consumers install the pinned skill versions at build time, so production deployments are deterministic and repeatable.
+
 ### Connectors
 
 #### Snowflake connector
 
-Issue: https://github.com/camunda/connectors/issues/10897
+<!-- https://github.com/camunda/connectors/issues/10897 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -51,7 +60,7 @@ Authenticate with a reusable Snowflake credential, which holds the account URL a
 
 #### Notion connector
 
-Issue: https://github.com/camunda/connectors/issues/10929
+<!-- https://github.com/camunda/connectors/issues/10929 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -63,7 +72,7 @@ Authenticate with a reusable Notion credential or with an access token on the ta
 
 #### AWS Context connector
 
-Issue: https://github.com/camunda/connectors/issues/11444
+<!-- https://github.com/camunda/connectors/issues/11444 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -75,7 +84,7 @@ To keep the agent context accurate, send a change set with a correction or new d
 
 #### PagerDuty connector
 
-Issue: https://github.com/camunda/connectors/issues/10930
+<!-- https://github.com/camunda/connectors/issues/10930 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
 
@@ -85,11 +94,57 @@ Authenticate with a reusable PagerDuty credential or with a REST API key on the 
 
 <p class="link-arrow">[PagerDuty connector](/components/connectors/out-of-the-box-connectors/pagerduty.md)</p>
 
+#### Reject job types in the connector runtime
+
+<!-- https://github.com/camunda/connectors/pull/11258 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The connector runtime can now reject a job type. Configure `camunda.connector.rejected-jobs` with a job type and a reason, and every job of that type fails at once with an incident that shows the reason. Before, a disabled connector left its jobs waiting for a worker that never came, and no incident showed the cause.
+
+A rejected job type wins over a connector that serves it, so one entry disables a connector and tells process users why. Rejection applies to outbound connectors only.
+
+On Camunda SaaS, the Camunda-managed connector runtime rejects the `io.camunda:managed-script:1` job type. To run managed scripts against a SaaS cluster, use a hybrid runtime with its own job type, set in both `CONNECTOR_MANAGED_SCRIPT_TYPE` and the hybrid element template.
+
+<ul>
+  <li><span class="link-arrow">[Reject job types with an incident](/self-managed/components/connectors/connectors-configuration.md#reject-job-types-with-an-incident)</span></li>
+  <li><span class="link-arrow">[Use connectors in hybrid mode](/components/connectors/use-connectors-in-hybrid-mode.md)</span></li>
+</ul>
+
+### Modeler
+
+#### Camunda projects with `camunda.json`
+
+<!-- https://github.com/camunda/product-hub/issues/3840 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span><span class="badge badge--medium" title="This feature affects Desktop Modeler">Desktop Modeler</span></div>
+
+Camunda projects replace process applications as the unit you build, test, and deploy together. A project is a folder with a `camunda.json` file, which Camunda Hub, Desktop Modeler, and c8ctl recognize. The file marks the project boundary and holds the optional Hub project link.
+
+Existing `.process-application` folders keep working during the transition, and the `--pa` flag remains as an alias.
+
+<ul>
+  <li><span class="link-arrow">[Projects](/components/concepts/projects.md)</span></li>
+  <li><span class="link-arrow">[camunda.json](/apis-tools/c8ctl/camunda-json.md)</span></li>
+</ul>
+
 ### Orchestration Cluster
+
+#### Support for PostgreSQL 19 and H2 2.5
+
+<!-- https://github.com/camunda/product-hub/issues/3827 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
+
+- Camunda 8.11 adds support for PostgreSQL 19. The supported PostgreSQL versions are now 15 to 19.
+- H2 2.5 is now supported for development and testing. H2 2.4 is no longer supported.
+- Amazon Aurora PostgreSQL support is unchanged (15 to 18).
+
+<p class="link-arrow">[RDBMS version support policy](/self-managed/concepts/databases/relational-db/rdbms-support-policy.md)</p>
 
 #### Resolve secrets from Azure Key Vault
 
-Issues: https://github.com/camunda/camunda/issues/67748, https://github.com/camunda/camunda/issues/67204
+<!-- https://github.com/camunda/camunda/issues/67748, https://github.com/camunda/camunda/issues/67204 -->
 
 <div class="release"><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span></div>
 
@@ -104,7 +159,6 @@ Read each reference from its own Key Vault secret, or switch to container mode t
   <li><span class="link-arrow">[Set up Azure workload identity on AKS](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#set-up-azure-workload-identity-on-aks)</span></li>
   <li><span class="link-arrow">[Filter secrets by status](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-secrets.md#filter-by-status)</span></li>
 </ul>
--->
 
 ## 8.11.0-alpha2
 
