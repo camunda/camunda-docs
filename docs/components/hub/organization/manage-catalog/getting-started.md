@@ -80,11 +80,12 @@ Only the README and element template file are published to the catalog. The asse
 
 The README is the asset's metadata file. Camunda Hub detects an asset by the presence of a README with valid frontmatter:
 
-| Field      | Type            | Required | Description                                                                                                              |
-| ---------- | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `template` | string          | Yes      | File name of the element template in the same directory. If the file is missing, the submission fails.                   |
-| `category` | string          | No       | Groups the asset under a single category for filtering in the catalog. If omitted, the asset won't belong to a category. |
-| `tags`     | list of strings | No       | Tags used to search and filter assets in the catalog. If omitted, the asset will have no tags.                           |
+| Field        | Type            | Required | Description                                                                                                                                                                          |
+| ------------ | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `template`   | string          | Yes      | File name of the element template in the same directory. If the file is missing, the submission fails.                                                                               |
+| `category`   | string          | No       | Groups the asset under a single category for filtering in the catalog. If omitted, the asset won't belong to a category.                                                             |
+| `tags`       | list of strings | No       | Tags used to search and filter assets in the catalog. If omitted, the asset will have no tags.                                                                                       |
+| `workspaces` | list of strings | No       | Workspace keys of the workspaces the asset is available to. If omitted, the asset is available to all workspaces. See [Scope assets to workspaces](./scope-assets-to-workspaces.md). |
 
 Other information about the asset, such as its name, short description, and icon are _not_ set in the frontmatter. They come from the `name`, `description`, and `icon` fields of the element template file.
 
@@ -275,4 +276,5 @@ When you publish a new version of an asset, an **Update** option is displayed in
 
 - [Manage the asset lifecycle](/components/hub/organization/manage-catalog/manage-asset-lifecycle.md) — unpublish and delete catalog assets.
 - [Sync assets from multiple repositories](/components/hub/organization/manage-catalog/sync-multiple-repositories.md) — publish assets from several repositories into the same catalog.
+- [Scope assets to workspaces](/components/hub/organization/manage-catalog/scope-assets-to-workspaces.md) — make an asset available only to the workspaces that need it.
 - [Use catalog assets in Hub](/components/hub/workspace/modeler/element-templates/use-catalog-assets.md) — learn how delivery teams discover and apply published assets while modeling.
