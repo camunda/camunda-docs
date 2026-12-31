@@ -244,13 +244,19 @@ global:
 
 #### Parameter descriptions
 
-| Parameter          | Description                                               | Example                                                                 |
-| ------------------ | --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `publicIssuerUrl`  | Issuer URL accessible from users' browsers                | `https://login.example.com`                                             |
-| `issuerBackendUrl` | Issuer URL accessible from Kubernetes pods                | `https://login.example.com` or `http://oidc-internal.svc.cluster.local` |
-| `authUrl`          | Authorization endpoint (must be accessible from browsers) | `https://login.example.com/oauth/authorize`                             |
-| `tokenUrl`         | Token endpoint (must be accessible from pods)             | `https://login.example.com/oauth/token`                                 |
-| `jwksUrl`          | JWKS endpoint for token signature verification            | `https://login.example.com/.well-known/jwks.json`                       |
+| Parameter          | Description                                               | Example                                           |
+| ------------------ | --------------------------------------------------------- | ------------------------------------------------- |
+| `publicIssuerUrl`  | Issuer URL accessible from users' browsers                | `https://login.example.com`                       |
+| `issuerBackendUrl` | Issuer URL accessible from Kubernetes pods                | `https://login.example.com`                       |
+| `authUrl`          | Authorization endpoint (must be accessible from browsers) | `https://login.example.com/oauth/authorize`       |
+| `tokenUrl`         | Token endpoint (must be accessible from pods)             | `https://login.example.com/oauth/token`           |
+| `jwksUrl`          | JWKS endpoint for token signature verification            | `https://login.example.com/.well-known/jwks.json` |
+
+For non-Keycloak providers, set `publicIssuerUrl`, `issuerBackendUrl`, and `jwksUrl` under `global.identity.auth`. The chart can't derive the backend issuer or signing-key endpoint for these providers.
+
+The Web Modeler REST API, Optimize, and Console use `jwksUrl` for token verification. If you enable Optimize with OIDC, the chart fails to render unless you supply a signing-key endpoint globally or in the Optimize configuration.
+
+The Orchestration Cluster uses `jwksUrl` only when no `issuer` is configured. With an `issuer`, it discovers the signing-key endpoint from the provider's OIDC metadata instead.
 
 :::warning Network accessibility
 For generic OIDC providers, the **Issuer URL** must be accessible from both:
