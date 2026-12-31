@@ -696,6 +696,14 @@ Primary storage is not a search or analytics backend, and it is not configured a
 
 See also: [Orchestration Cluster](#orchestration-cluster), [Log](#log), [Partition](#partition), [Snapshot](#snapshot), [Secondary storage](#secondary-storage)
 
+### Probe
+
+A short request from a client to a worker, sent through the Orchestration Cluster, that the client waits for in the same HTTP request. A probe has no process instance and is not a [job](#job). A worker collects a probe by long polling, as a job worker collects jobs, so workers keep connecting out to the cluster. Camunda Hub uses probes to ask a [connector runtime](#connector-runtime) whether a [credential](#credential)'s configuration works.
+
+Probes are an alpha feature in Camunda 8.11.
+
+- [Probes](/components/concepts/probes.md)
+
 ### Process
 
 The general business construct: what you want to automate.  
