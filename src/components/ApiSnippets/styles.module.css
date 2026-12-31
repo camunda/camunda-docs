@@ -113,6 +113,22 @@
   color: var(--ifm-font-color-base);
 }
 
+/* In a clickable row the title link covers the whole row. */
+.featureLink {
+  position: relative;
+}
+
+.featureLink .featureTitle a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+.featureLink:hover .featureTitle a {
+  text-decoration: underline;
+}
+
 .featureText {
   margin: 0;
   color: var(--ifm-color-emphasis-700);
@@ -128,6 +144,17 @@
   border: 1px solid var(--as-line);
   border-radius: 16px;
   background: var(--as-panel);
+}
+
+/* Language tabs in the code card: a little tighter than the site default. */
+.code :global(.tabs__item) {
+  padding: 6px 12px;
+}
+
+/* Dark mode: the selected tab border uses the section's purple, not the site's
+   blue. */
+:global([data-theme="dark"]) .code :global(.tabs__item--active) {
+  border-color: var(--as-tile);
 }
 
 .codeLabel {
@@ -165,8 +192,15 @@
     animation: none;
   }
 
-  .feature {
+  .feature,
+  .client,
+  .client svg,
+  .clientArrow {
     transition: none;
+  }
+
+  .client:hover {
+    transform: none;
   }
 }
 
@@ -192,23 +226,65 @@
   color: inherit;
   font-size: 0.85rem;
   line-height: 1.25;
-  transition: border-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.2s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
+/* Hover: lift the box and give it the section's purple border. */
 .client:hover {
-  border-color: var(--ifm-color-emphasis-900);
+  border-color: var(--as-on-line);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   color: inherit;
   text-decoration: none;
+  transform: translateY(-2px);
+}
+
+/* The client shown in the code card, marked like the active row. */
+.clientOn {
+  border-color: var(--as-on-line);
+  background: var(--as-on);
 }
 
 .client svg {
   flex: none;
   /* Single-color glyphs in the text color: dark in light mode, white in dark mode. */
   color: var(--ifm-color-emphasis-900);
+  transition: color 0.15s ease;
 }
 
 :global([data-theme="dark"]) .client svg {
   color: #fff;
+}
+
+/* On hover and when marked, the glyph takes its brand color. */
+.client:hover svg,
+.clientOn svg {
+  color: var(--as-brand, var(--ifm-color-emphasis-900));
+}
+
+:global([data-theme="dark"]) .client:hover svg,
+:global([data-theme="dark"]) .clientOn svg {
+  color: var(--as-brand-dark, #fff);
+}
+
+/* An arrow slides in on hover to show the box is a link. */
+.clientArrow {
+  margin-left: auto;
+  color: var(--ifm-color-emphasis-700);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.client:hover .clientArrow,
+.client:focus-visible .clientArrow {
+  opacity: 1;
+  transform: none;
 }
 
 .client:focus-visible {

@@ -5,13 +5,14 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import styles from "./styles.module.css";
 
 // Product screenshots from the Platform overview section on camunda.com. They
-// are in static/img/whats-new/ and fade into each other in turn.
+// are in static/img/whats-new/ and fade into each other in turn, each with a
+// caption that names what it shows.
 const SHOTS = [
-  "operate-agents",
-  "hub-dashboard",
-  "hub-catalog",
-  "hub-workspaces",
-  "hub-credentials",
+  { name: "operate-agents", caption: "Agent visibility in Operate" },
+  { name: "hub-dashboard", caption: "Business value dashboard" },
+  { name: "hub-catalog", caption: "Organization catalog" },
+  { name: "hub-workspaces", caption: "Camunda Hub workspaces" },
+  { name: "hub-credentials", caption: "Credentials manager" },
 ];
 
 // Update VERSION, BASE, and the links when a new version ships.
@@ -47,7 +48,7 @@ export default function WhatsNewVersion() {
           </div>
           <div className={styles.heroShot} aria-hidden="true">
             <span className={styles.shotFrame}>
-              {SHOTS.map((name) => (
+              {SHOTS.map(({ name }) => (
                 <img
                   key={name}
                   className={styles.slide}
@@ -55,6 +56,13 @@ export default function WhatsNewVersion() {
                   alt=""
                   loading="lazy"
                 />
+              ))}
+            </span>
+            <span className={styles.captions}>
+              {SHOTS.map(({ name, caption }) => (
+                <span key={name} className={styles.caption}>
+                  {caption}
+                </span>
               ))}
             </span>
           </div>

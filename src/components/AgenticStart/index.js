@@ -278,7 +278,7 @@ export default function AgenticStart() {
               Agentic orchestration
             </h2>
             <p className={styles.intro}>
-              Learn how to build, run, and improve AI agents in your processes.
+              Learn how to build, run, and monitor AI agents in your processes.
             </p>
             <ul
               className={styles.features}

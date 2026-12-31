@@ -1,4 +1,6 @@
 .panel {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
@@ -49,6 +51,15 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+/* Side by side with the security notices, spread the cards over the full
+   panel height so the last card ends level with the notice card. */
+@media (min-width: 997px) {
+  .stack {
+    flex: 1;
+    justify-content: space-between;
+  }
 }
 
 .card {

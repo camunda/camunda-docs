@@ -5,6 +5,7 @@
      screenshot, where the picture fades out. */
   --wn-card: linear-gradient(135deg, #f1f0ff 0%, #dedcff 55%, #c6c4ff 100%);
   --wn-eyebrow: #4b49d1;
+  --wn-caption: #f1f0ff;
   --wn-line: #aeacf2;
   --wn-soft: #ececf0;
   --wn-ink: #171717;
@@ -36,6 +37,7 @@
 }
 
 .heroShot {
+  position: relative;
   min-height: 320px;
   padding: 2.5rem 0 0 1rem;
 }
@@ -128,19 +130,47 @@
   animation: wnSlide var(--wn-loop) ease-in-out infinite;
 }
 
-.slide:nth-child(2) {
+/* A caption over the bottom left of the screenshot names what it shows. The
+   captions are stacked like the slides and share their timing. */
+.captions {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 2rem;
+  z-index: 1;
+  display: grid;
+}
+
+.caption {
+  grid-area: 1 / 1;
+  justify-self: start;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: var(--wn-caption);
+  color: var(--wn-eyebrow);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  animation: wnSlide var(--wn-loop) ease-in-out infinite;
+}
+
+.slide:nth-child(2),
+.caption:nth-child(2) {
   animation-delay: calc(var(--wn-loop) / 5);
 }
 
-.slide:nth-child(3) {
+.slide:nth-child(3),
+.caption:nth-child(3) {
   animation-delay: calc(var(--wn-loop) * 2 / 5);
 }
 
-.slide:nth-child(4) {
+.slide:nth-child(4),
+.caption:nth-child(4) {
   animation-delay: calc(var(--wn-loop) * 3 / 5);
 }
 
-.slide:nth-child(5) {
+.slide:nth-child(5),
+.caption:nth-child(5) {
   animation-delay: calc(var(--wn-loop) * 4 / 5);
 }
 
@@ -161,11 +191,13 @@
 
 /* Reduced motion: a still picture, the first screenshot. */
 @media (prefers-reduced-motion: reduce) {
-  .slide {
+  .slide,
+  .caption {
     animation: none;
   }
 
-  .slide:first-child {
+  .slide:first-child,
+  .caption:first-child {
     opacity: 1;
   }
 }
@@ -224,6 +256,7 @@
   --wn-panel: #2b2972;
   --wn-card: linear-gradient(135deg, #15142f 0%, #1f1d52 55%, #2e2b7a 100%);
   --wn-eyebrow: #b3b2ff;
+  --wn-caption: #1f1d52;
   --wn-line: #4a48a8;
   --wn-soft: #26262b;
   --wn-ink: #fafafa;

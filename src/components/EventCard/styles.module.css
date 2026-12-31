@@ -16,6 +16,7 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   overflow: hidden;
   border: 1px solid var(--ev-line);
@@ -124,8 +125,17 @@
   white-space: nowrap;
 }
 
-.button:hover {
+.button:hover,
+.card:hover .button {
   background: var(--ifm-color-emphasis-100);
+}
+
+/* The button's link covers the whole card, so the card is clickable. */
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
 }
 
 .button:focus-visible {

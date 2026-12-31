@@ -19,40 +19,100 @@ import IconPhp from "./icons/php.svg";
 // Official clients, as listed under "API clients" on the APIs and tools page.
 // Keep in step with clientCards in
 // docs/apis-tools/react-components/_apitools-card-data.js.
+// `id` matches the `client` of a code card row, or the `value` of a snippet
+// tab, so the box of the client shown in the code card can be marked.
+// `color` is the brand color the icon takes on hover and when marked, and
+// `dark` an alternative with enough contrast in dark mode.
 const CLIENTS = [
   {
+    id: "java",
     name: "Java Client",
     to: "/docs/apis-tools/java-client/getting-started/",
     icon: IconJava,
+    color: "#e76f00",
   },
   {
+    id: "spring",
     name: "Spring Boot Starter",
     to: "/docs/apis-tools/camunda-spring-boot-starter/getting-started/",
     icon: IconSpring,
+    color: "#6db33f",
   },
   {
+    id: "typescript",
     name: "TypeScript SDK",
     to: "/docs/apis-tools/typescript/typescript-sdk/",
     icon: IconTypescript,
+    color: "#3178c6",
+    dark: "#5a9be6",
   },
   {
+    id: "cli",
     name: "Camunda 8 CLI",
     to: "/docs/apis-tools/c8ctl/getting-started/",
     icon: IconCli,
+    color: "#6b69f0",
+    dark: "#8785ff",
   },
-  { name: "Python SDK", to: "/docs/apis-tools/python-sdk/", icon: IconPython },
-  { name: "C# SDK", to: "/docs/apis-tools/csharp-sdk/", icon: IconCsharp },
-  { name: "Rust SDK", to: "/docs/apis-tools/rust-sdk/", icon: IconRust },
-  { name: "Go SDK", to: "/docs/apis-tools/go-sdk/", icon: IconGo },
-  { name: "PHP SDK", to: "/docs/apis-tools/php-sdk/", icon: IconPhp },
+  {
+    id: "python",
+    name: "Python SDK",
+    to: "/docs/apis-tools/python-sdk/",
+    icon: IconPython,
+  },
+  {
+    id: "csharp",
+    name: "C# SDK",
+    to: "/docs/apis-tools/csharp-sdk/",
+    icon: IconCsharp,
+    color: "#512bd4",
+    dark: "#9b7bff",
+  },
+  {
+    id: "rust",
+    name: "Rust SDK",
+    to: "/docs/apis-tools/rust-sdk/",
+    icon: IconRust,
+    color: "#ce422b",
+    dark: "#f0684f",
+  },
+  {
+    id: "go",
+    name: "Go SDK",
+    to: "/docs/apis-tools/go-sdk/",
+    icon: IconGo,
+    color: "#00add8",
+  },
+  {
+    id: "php",
+    name: "PHP SDK",
+    to: "/docs/apis-tools/php-sdk/",
+    icon: IconPhp,
+    color: "#777bb4",
+    dark: "#a3a6e0",
+  },
 ];
 
-function ClientLink({ client }) {
+function ClientLink({ client, active }) {
+  const brand = client.color
+    ? {
+        "--as-brand": client.color,
+        "--as-brand-dark": client.dark || client.color,
+      }
+    : undefined;
   return (
     <li>
-      <Link className={styles.client} to={useBaseUrl(client.to)}>
+      <Link
+        className={clsx(styles.client, active && styles.clientOn)}
+        to={useBaseUrl(client.to)}
+        style={brand}
+        aria-current={active ? "true" : undefined}
+      >
         <client.icon width="24" height="24" aria-hidden="true" />
         <span>{client.name}</span>
+        <span className={styles.clientArrow} aria-hidden="true">
+          →
+        </span>
       </Link>
     </li>
   );
@@ -171,6 +231,7 @@ Console.WriteLine($"Process instance key: {result.ProcessInstanceKey}");`,
     icon: "M12 3v9M7.5 6.5a7 7 0 1 0 9 0",
     label: "Deploy a process and add a job worker",
     linkLabel: "Spring Boot Starter",
+    client: "spring",
     snippets: [
       {
         language: "java",
@@ -193,6 +254,7 @@ public class MySpringBootApplication {
     icon: "M5 7l5 5-5 5M12 17h7",
     label: "Run a local cluster from the command line",
     linkLabel: "Camunda 8 CLI (c8ctl)",
+    client: "cli",
     snippets: [
       {
         language: "bash",
@@ -215,7 +277,13 @@ const ROTATE_MS = 7000;
 function Feature({ item, active, onSelect }) {
   return (
     <li
-      className={clsx(styles.feature, active && styles.featureOn)}
+      className={clsx(
+        styles.feature,
+        active && styles.featureOn,
+        // Rows with one snippet are clickable as a whole. The "Clients and
+        // SDKs" row is not: it has language tabs to choose from.
+        item.snippets.length === 1 && styles.featureLink
+      )}
       onMouseEnter={onSelect}
       onFocus={onSelect}
       onClick={onSelect}
@@ -302,6 +370,10 @@ export default function ApiSnippets() {
   const target = snippet && snippet.to ? snippet : current;
   const currentUrl = useBaseUrl(target.to || current.to);
   const linkLabel = target.linkLabel || current.linkLabel;
+  // The client shown in the code card: the row's own client, or the selected
+  // tab's language. The REST API row has none.
+  const activeClient =
+    current.snippets.length > 1 ? snippet && snippet.value : current.client;
 
   // Rotate only while the section is on screen.
   useEffect(() => {
@@ -385,7 +457,11 @@ export default function ApiSnippets() {
             </div>
             <ul className={styles.clients} aria-label="Official clients">
               {CLIENTS.map((c) => (
-                <ClientLink key={c.name} client={c} />
+                <ClientLink
+                  key={c.name}
+                  client={c}
+                  active={c.id === activeClient}
+                />
               ))}
             </ul>
           </div>

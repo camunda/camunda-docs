@@ -65,6 +65,7 @@
 
 /* Each row is a box, so the one shown in the card can be marked. */
 .feature {
+  position: relative;
   display: flex;
   gap: 1rem;
   align-items: flex-start;
@@ -100,6 +101,18 @@
 
 .featureTitle a {
   color: var(--ifm-font-color-base);
+}
+
+/* The title link covers the whole row, so the row is clickable. */
+.featureTitle a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+.feature:hover .featureTitle a {
+  text-decoration: underline;
 }
 
 .featureText {

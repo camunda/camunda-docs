@@ -40,7 +40,9 @@
 @media (min-width: 997px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    /* Both panels take the height of the taller one, so the release cards
+       can spread out and end level with the security notice card. */
+    align-items: stretch;
     column-gap: 4rem;
   }
 }
