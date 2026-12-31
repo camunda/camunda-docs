@@ -93,7 +93,7 @@ AWS_RESPONSE_CHECKSUM_CALCULATION=WHEN_REQUIRED
 This will disable automated creation of checksums. If you are still encountering issues with MD5 checksums required by your provider, enable legacy support for the AWS S3 client by setting:
 
 ```
-ZEEBE_BROKER_DATA_BACKUP_S3_SUPPORTLEGACYMD5=true
+CAMUNDA_DATA_PRIMARYSTORAGE_BACKUP_S3_SUPPORTLEGACYMD5=true
 ```
 
 **Backups to IBM COS fail with 403 Access Denied**
