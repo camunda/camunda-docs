@@ -510,6 +510,15 @@ module.exports = {
             version: "0.1.0",
             label: "Unused but required field",
             baseUrl: "Unused but required field",
+            versions: {
+              "8.10": {
+                specPath: "api/hubsm/version-8.10/camunda-openapi.yaml",
+                outputDir:
+                  "versioned_docs/version-8.10/apis-tools/hub-api-sm/specifications",
+                label: "Unused but required field",
+                baseUrl: "Unused but required field",
+              },
+            },
           },
         },
       },
@@ -531,6 +540,15 @@ module.exports = {
             version: "0.1.0",
             label: "Unused but required field",
             baseUrl: "Unused but required field",
+            versions: {
+              "8.10": {
+                specPath: "api/hubsaas/version-8.10/camunda-openapi.yaml",
+                outputDir:
+                  "versioned_docs/version-8.10/apis-tools/hub-api-saas/specifications",
+                label: "Unused but required field",
+                baseUrl: "Unused but required field",
+              },
+            },
           },
         },
       },

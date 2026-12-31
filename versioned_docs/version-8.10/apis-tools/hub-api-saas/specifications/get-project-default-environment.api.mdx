@@ -1,12 +1,12 @@
 ---
-id: remove-cluster-registration
-title: "Remove a cluster registration"
-description: "Removes a cluster registration from Camunda Hub. This does not delete or deprovision the actual cluster infrastructure — it only removes the cluster registration from Hub. This endpoint requires dynamic cluster management to be enabled."
-sidebar_label: "Remove a cluster registration"
+id: get-project-default-environment
+title: "Get a project's default environment"
+description: "Returns the id of the project's default environment, or `null` when the project has none or the environment is no longer assigned to the project's workspace."
+sidebar_label: "Get a project's default environment"
 hide_title: true
 hide_table_of_contents: true
-api: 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
-sidebar_class_name: "delete api-method"
+api: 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
+sidebar_class_name: "get api-method"
 info_path: docs/apis-tools/hub-api-saas/specifications/hub-api
 custom_edit_url: null
 hide_send_button: true
@@ -24,16 +24,16 @@ import Translate from "@docusaurus/Translate";
 <Heading
   as={"h1"}
   className={"openapi__heading"}
-  children={"Remove a cluster registration"}
+  children={"Get a project's default environment"}
 ></Heading>
 
 <MethodEndpoint
-  method={"delete"}
-  path={"/clusters/{clusterId}"}
+  method={"get"}
+  path={"/projects/{projectKey}/default-environment"}
   context={"endpoint"}
 ></MethodEndpoint>
 
-Removes a cluster registration from Camunda Hub. This does not delete or deprovision the actual cluster infrastructure — it only removes the cluster registration from Hub. This endpoint requires dynamic cluster management to be enabled.
+Returns the id of the project's default environment, or `null` when the project has none or the environment is no longer assigned to the project's workspace.
 
 <Heading id={"request"} as={"h2"} className={"openapi-tabs__heading"}>
   <Translate id="theme.openapi.request.title">Request</Translate>
@@ -42,11 +42,18 @@ Removes a cluster registration from Camunda Hub. This does not delete or deprovi
 <ParamsDetails
   parameters={[
     {
-      name: "clusterId",
+      name: "projectKey",
       in: "path",
       required: true,
-      description: "The unique ID identifying the cluster.",
-      schema: { type: "string" },
+      description: "The unique key identifying the project.",
+      schema: {
+        description: "System-generated key for a project.",
+        type: "string",
+        format: "ProjectKey",
+        "x-semantic-type": "ProjectKey",
+        example: "28b47b0a-364c-4dbe-9836-41ab371c15b2",
+        title: "ProjectKey",
+      },
     },
   ]}
 ></ParamsDetails>
@@ -57,8 +64,25 @@ Removes a cluster registration from Camunda Hub. This does not delete or deprovi
   id={undefined}
   label={undefined}
   responses={{
-    "204": {
-      description: "The cluster registration was removed successfully.",
+    "200": {
+      description: "The default environment was retrieved successfully.",
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["environmentId"],
+            properties: {
+              environmentId: {
+                description:
+                  "The id of the project's default environment, or `null` when there is none.",
+                type: "string",
+                nullable: true,
+              },
+            },
+            title: "ProjectDefaultEnvironmentResult",
+          },
+        },
+      },
     },
     "401": {
       description: "The request lacks valid authentication credentials.",

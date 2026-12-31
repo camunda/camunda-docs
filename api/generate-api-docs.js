@@ -1,4 +1,5 @@
 const { execSync } = require("child_process");
+const { syncVersionedSidebar } = require("./sync-versioned-sidebar");
 
 // Each API has a custom strategy, for modifying the schema or generated docs.
 const operate = require("./operate/generation-strategy");
@@ -67,6 +68,10 @@ const steps = [
   // Run any custom steps after generation
   () => strategy.postGenerateDocs(apiConfig),
 
+  // A numbered version has a static sidebar file. Update it to match the
+  //   generated docs. The next version doesn't need this.
+  () => updateVersionedSidebar(apiConfig),
+
   // Run prettier against the generated docs. Twice. Yes, twice.
   //   I don't know why, but the first run always leaves an extra blank line,
   //   which the second execution removes.
@@ -83,6 +88,15 @@ steps.forEach((step) => step());
 function runCommand(command) {
   const result = execSync(command, { stdio: "inherit" });
   return result;
+}
+
+// Update the sidebar file of a numbered version, and format it.
+function updateVersionedSidebar(apiConfig) {
+  const sidebarsFile = syncVersionedSidebar(apiConfig.outputDir);
+  if (sidebarsFile !== null) {
+    console.log(`Updated ${sidebarsFile}`);
+    runCommand(`prettier --write ${sidebarsFile}`);
+  }
 }
 
 // Load the API configs from the docusaurus.config.js file.

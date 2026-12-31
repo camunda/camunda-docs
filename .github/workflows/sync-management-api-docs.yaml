@@ -205,7 +205,7 @@ jobs:
 
             ## Reviewer notes
 
-            - The 8.10 pages are regenerated from `stable/8.10`, but `versioned_sidebars/version-8.10-sidebars.json` lists every operation ID statically. If operations were added or renamed in 8.10, update that file manually. A missing ID hides a new page, and a stale ID breaks the build.
+            - The 8.10 pages are regenerated from `stable/8.10`. The generation also updates `versioned_sidebars/version-8.10-sidebars.json`, so operations that were added, removed, or renamed in 8.10 show up as sidebar changes in this PR.
 
             ## When should this change go live?
 

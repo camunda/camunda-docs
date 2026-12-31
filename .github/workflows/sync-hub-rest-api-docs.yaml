@@ -18,6 +18,11 @@ jobs:
         with:
           repository: camunda/camunda-docs
           path: docs
+          # Don't save the token of this checkout. Git sends a saved token with every
+          # request that runs inside docs/, also with the requests to the Camunda Hub
+          # repository. That token has no access to the Camunda Hub repository, so the
+          # maintenance branch checks below fail with "Repository not found".
+          persist-credentials: false
 
       - name: Import Secrets
         id: secrets
@@ -94,6 +99,9 @@ jobs:
       - name: Sync next Self-Managed documentation
         run: |
           cd docs
+
+          # Clear previously synced specs so files removed or renamed upstream don't linger
+          rm -f api/hubsm/v2/*.yaml
           mv ../rest-spec/restapi/public-api/src/main/resources/openapi/v2/* api/hubsm/v2
 
           # Format spec files
@@ -106,6 +114,69 @@ jobs:
           # Generate modifies the yaml files
           npx prettier --write *.yaml
 
+      - name: Sync Self-Managed documentation for released versions
+        env:
+          HUB_TOKEN: ${{ steps.generate_token.outputs.token }}
+        run: |
+          # The docs of a released version are generated from the maintenance branch
+          # of that version, self-managed/8.x. A version is synced if it is listed in
+          # versions.json and has a spec directory in the docs repo.
+          cd docs
+          hub_repo="https://x-access-token:${HUB_TOKEN}@github.com/camunda/camunda-hub"
+          spec_path="restapi/public-api/src/main/resources/openapi/v2"
+
+          for version in $(jq -r '.[]' versions.json); do
+            version_dir="api/hubsm/version-$version"
+
+            # Skip versions that don't have a directory in the docs repo
+            if [ ! -d "$version_dir" ]; then
+              echo "No version directory for $version, skipping..."
+              continue
+            fi
+
+            maintenance_branch="self-managed/$version"
+
+            # Skip if no maintenance branch exists in camunda/camunda-hub. Exit status 2
+            # means that the branch doesn't exist. Any other failure, for example a
+            # login problem, stops the step, so that a version is never skipped
+            # without an error.
+            ls_remote_status=0
+            git ls-remote --exit-code --heads "$hub_repo" "refs/heads/$maintenance_branch" > /dev/null || ls_remote_status=$?
+            if [ "$ls_remote_status" -eq 2 ]; then
+              echo "No maintenance branch for version $version, skipping..."
+              continue
+            elif [ "$ls_remote_status" -ne 0 ]; then
+              echo "::error::The check of the branch $maintenance_branch in camunda/camunda-hub failed. git ls-remote ended with exit status $ls_remote_status."
+              exit 1
+            fi
+
+            echo "Syncing Hub API spec from $maintenance_branch..."
+
+            # Clone only the spec from the maintenance branch using sparse checkout
+            rm -rf "../rest-spec-$version"
+            git clone --depth 1 --branch "$maintenance_branch" --no-checkout "$hub_repo" "../rest-spec-$version"
+            pushd "../rest-spec-$version"
+            git sparse-checkout set "$spec_path"
+            git checkout
+            popd
+
+            spec_source="../rest-spec-$version/$spec_path"
+            if [ -d "$spec_source" ]; then
+              # Clear previously synced specs so files removed or renamed upstream don't linger
+              rm -f "$version_dir"/*.yaml
+              cp "$spec_source"/*.yaml "$version_dir/"
+              mv "$version_dir/rest-api.yaml" "$version_dir/camunda-openapi.yaml"
+              npm run api:generate -- hubsm "$version"
+
+              # Generate modifies the yaml files
+              npx prettier --write "$version_dir"/*.yaml
+            else
+              echo "Spec directory not found for version $version at expected path, skipping..."
+            fi
+
+            rm -rf "../rest-spec-$version"
+          done
+
       - name: Upload Self-Managed changes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -113,6 +184,7 @@ jobs:
           path: |
             docs/api/hubsm
             docs/docs/apis-tools/hub-api-sm
+            docs/versioned_docs/version-*/apis-tools/hub-api-sm
 
   sync-saas:
     runs-on: ubuntu-latest
@@ -162,7 +234,12 @@ jobs:
       - name: Sync next SaaS documentation
         run: |
           cd docs
-          mv ../rest-spec/restapi/public-api/src/main/resources/openapi/v2/* api/hubsaas/v2
+
+          # Clear previously synced specs so files removed or renamed upstream don't linger
+          rm -f api/hubsaas/v2/*.yaml
+          # Copy the spec files and keep them in ../rest-spec. The next step generates
+          # the SaaS docs of the released versions from the same files.
+          cp -R ../rest-spec/restapi/public-api/src/main/resources/openapi/v2/* api/hubsaas/v2
 
           # Format spec files
           npm ci
@@ -174,6 +251,38 @@ jobs:
           # Generate modifies the yaml files
           npx prettier --write *.yaml
 
+      - name: Sync SaaS documentation for released versions
+        run: |
+          # SaaS isn't versioned like Self-Managed. SaaS users get the changes on the
+          # main branch, whichever docs version they read. So the SaaS docs of a
+          # released version are generated from main, like the SaaS docs of the next
+          # version, and not from a maintenance branch. The generation keeps only the
+          # operations that are available in SaaS. A version is synced if it is listed
+          # in versions.json and has a spec directory in the docs repo.
+          cd docs
+          spec_source="../rest-spec/restapi/public-api/src/main/resources/openapi/v2"
+
+          for version in $(jq -r '.[]' versions.json); do
+            version_dir="api/hubsaas/version-$version"
+
+            # Skip versions that don't have a directory in the docs repo
+            if [ ! -d "$version_dir" ]; then
+              echo "No version directory for $version, skipping..."
+              continue
+            fi
+
+            echo "Syncing Hub API spec from main for version $version..."
+
+            # Clear previously synced specs so files removed or renamed upstream don't linger
+            rm -f "$version_dir"/*.yaml
+            cp "$spec_source"/*.yaml "$version_dir/"
+            mv "$version_dir/rest-api.yaml" "$version_dir/camunda-openapi.yaml"
+            npm run api:generate -- hubsaas "$version"
+
+            # Generate modifies the yaml files
+            npx prettier --write "$version_dir"/*.yaml
+          done
+
       - name: Upload SaaS changes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -181,6 +290,7 @@ jobs:
           path: |
             docs/api/hubsaas
             docs/docs/apis-tools/hub-api-saas
+            docs/versioned_docs/version-*/apis-tools/hub-api-saas
 
   create-pr:
     runs-on: ubuntu-latest
@@ -196,6 +306,19 @@ jobs:
           repository: camunda/camunda-docs
           path: docs
 
+      - name: Remove previously generated files
+        run: |
+          # Downloading the artifacts only adds and overwrites files. Remove the
+          # synced specs and the generated docs first, so that files removed or
+          # renamed upstream don't linger. The artifacts contain all of them again.
+          cd docs
+          rm -f api/hubsm/v2/*.yaml api/hubsm/version-*/*.yaml
+          rm -f api/hubsaas/v2/*.yaml api/hubsaas/version-*/*.yaml
+          rm -rf docs/apis-tools/hub-api-sm/specifications
+          rm -rf docs/apis-tools/hub-api-saas/specifications
+          rm -rf versioned_docs/version-*/apis-tools/hub-api-sm/specifications
+          rm -rf versioned_docs/version-*/apis-tools/hub-api-saas/specifications
+
       - name: Download Self-Managed changes
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -207,6 +330,30 @@ jobs:
         with:
           name: saas-changes
           path: docs/
+
+      - name: Check that the generated docs are back
+        run: |
+          # Stop here if an artifact didn't bring back the generated docs that were
+          # removed above. Otherwise the pull request would delete them.
+          cd docs
+          for sidebar in $(git ls-files '*/apis-tools/hub-api-sm/specifications/sidebar.ts' '*/apis-tools/hub-api-saas/specifications/sidebar.ts'); do
+            if [ ! -f "$sidebar" ]; then
+              echo "::error::$sidebar is missing. The artifacts didn't restore the generated docs."
+              exit 1
+            fi
+          done
+
+      - name: Update versioned sidebars
+        run: |
+          # Both sync jobs regenerate docs of released versions, but a released
+          # version has a single sidebar file. Update it here, when the docs from
+          # both jobs are in place.
+          cd docs
+          for output_dir in versioned_docs/version-*/apis-tools/hub-api-{sm,saas}/specifications; do
+            if [ -f "$output_dir/sidebar.ts" ]; then
+              node api/sync-versioned-sidebar.js "$output_dir"
+            fi
+          done
 
       - name: Import Secrets
         id: secrets
@@ -266,8 +413,12 @@ jobs:
             ## Description
 
             This is an autogenerated PR by the [sync-hub-rest-api-docs workflow](https://github.com/camunda/camunda-docs/tree/main/.github/workflows/sync-hub-rest-api-docs.yaml).
-            This includes changes from the next camunda hub version (`main` branch).
-            This PR contains also all the generated OpenAPI files related to the changes.
+            This includes changes from the `main` branch of camunda hub, for the next version and for the SaaS docs of the released versions, and from the maintenance branches, for the Self-Managed docs of the released versions.
+            This PR contains also all the generated OpenAPI files related to the changes, and the sidebar changes for the released versions.
+
+            ## Reviewer notes
+
+            - This PR can delete or rename pages of a released version in `/versioned_docs`. If it does, add a redirect for each old address to `static/.htaccess`.
 
             ## When should this change go live?
 
@@ -275,7 +426,7 @@ jobs:
 
             ## PR Checklist
 
-            - My changes are for the **next minor** and are in `/docs` directory (aka `/next/`).
+            - My changes are for the **next minor** in the `/docs` directory (aka `/next/`), and for released versions in the `/versioned_docs` directories.
             - My changes require a [technical writer review](https://github.com/camunda/camunda-docs/blob/main/howtos/documentation-guidelines.md#review-process), and I've assigned @camunda/tech-writers as a reviewer.
 
           commit-message: "docs: update Camunda Hub REST API spec"
