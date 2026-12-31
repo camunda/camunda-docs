@@ -2,7 +2,7 @@
 id: reliability-convenience-features
 title: "Reliability & convenience features"
 sidebar_label: "Reliability & convenience features"
-sidebar_position: 10
+sidebar_position: 11
 mdx:
   format: md
 ---
@@ -15,9 +15,28 @@ The Rust SDK is a **technical preview**. Its API surface may still evolve and ch
 
 The runtime mirrors the JS/Python/C# SDKs:
 
-- **Transient HTTP retry** — initiating operations retry `429`/`502`/`503`/`504` and network
+- **Transient HTTP retry** — operations retry `429`/`502`/`503`/`504` and network
   errors with full-jitter backoff (`CAMUNDA_SDK_HTTP_RETRY_*`). Drain operations are never
   retried blindly.
+- **Initiating calls fail fast on backpressure** — `create_process_instance`,
+  `deploy_resources` / `create_deployment`, `publish_message` and `broadcast_signal` are
+  sent **once** when the server answers `429`/`503`: the call fails with
+  `CamundaError::ServerBackpressure` (check with `err.is_server_backpressure()`; distinct
+  from `OutcomeUnknown` and other API errors), so the SDK keeps no hidden queue on the
+  producer path. Back off and try again, or shed the load. Opt in to retrying with the normal
+  backoff and budget with `CamundaOptions::with_retry_initiation_backpressure(true)` or
+  `CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE=on` (and per create with
+  `CreateProcessInstanceOptions::with_retry_initiation_backpressure`); a spent budget still
+  fails with `ServerBackpressure`. Other statuses keep their retry rules.
+- **No resend after an unknown outcome** — `create_process_instance` is not idempotent. A
+  `500`/`502`/`504`, or a timeout or reset after the request was sent, may already have
+  created the instance, so it is not resent: the call fails with
+  `CamundaError::OutcomeUnknown` (check with `err.is_outcome_unknown()`) and you reconcile,
+  e.g. by searching for the instance. Failures before sending are still retried (`429`/`503`
+  only with the opt-in above). Opt in to resending (within the normal attempt budget) with
+  `CamundaOptions::with_retry_unknown_outcome(true)`, `CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME=true`,
+  or per call with `create_process_instance_with_options(.., CreateProcessInstanceOptions::new().with_retry_unknown_outcome(true))`,
+  which wins over both.
 - **Job-command retry** — `complete_job`, `fail_job` and `throw_job_error` retry by whether
   the command is fenced by a job lease token; see
   [Job-command retry](https://github.com/camunda/orchestration-cluster-api-rust/blob/main/job-workers.md#job-command-retry). No job-command error ever turns into a `failJob`.

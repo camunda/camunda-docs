@@ -552,6 +552,13 @@
       "label": "Get batch operation"
     }
   ],
+  "getCase": [
+    {
+      "file": "case.rs",
+      "region": "GetCase",
+      "label": "Get a case"
+    }
+  ],
   "getClusterExportingStatus": [
     {
       "file": "exporting.rs",
