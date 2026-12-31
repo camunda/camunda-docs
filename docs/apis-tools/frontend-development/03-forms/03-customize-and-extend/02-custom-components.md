@@ -40,3 +40,64 @@ Learn more in the build your own form editor guide.
 - **Data visualization:** build components that visualize data directly within the form. This could include charts, graphs, or other visual representations of information relevant to the form's purpose.
 - **Geolocation services:** create components that leverage geolocation services to capture or display location-based information. This can be helpful for forms that require location-specific data.
 - **Payment processing:** develop secure components that integrate with payment gateways to handle financial transactions within a form.
+
+## Fix bundling errors in custom components
+
+A custom component can fail in the browser because of how your bundler processes form-js. This section covers two such errors and how to fix them.
+
+### `Cannot read properties of undefined (reading 'context')`
+
+You see this error in the browser console when you select a component in the form editor, and the properties panel stays empty. Depending on the version, the error can name another property, for example `'__H'`.
+
+The error happens because `@bpmn-io/properties-panel` ships with its own copy of Preact. If you use its components, such as `NumberFieldEntry` or `TextFieldEntry`, in your own properties panel group, your bundle contains two Preact instances, and hooks don't work across them.
+
+To fix the error, configure your bundler to use a single Preact instance:
+
+- **webpack:** replace the imports with `NormalModuleReplacementPlugin`, as shown in the [webpack configuration of the custom components example](https://github.com/bpmn-io/form-js-examples/blob/main/custom-components/webpack.config.js).
+- **Vite:** add aliases for the relative imports, and exclude the package from dependency pre-bundling, which runs before the aliases apply:
+
+```js
+// vite.config.js
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  resolve: {
+    alias: [
+      { find: /^\.\.\/preact$/, replacement: "preact" },
+      {
+        find: /^\.\.\/preact\/(hooks|jsx-runtime|compat)$/,
+        replacement: "preact/$1",
+      },
+    ],
+    dedupe: ["preact"],
+  },
+  optimizeDeps: {
+    exclude: ["@bpmn-io/properties-panel"],
+    include: [
+      "preact",
+      "preact/hooks",
+      "preact/compat",
+      "preact/jsx-runtime",
+      "@bpmn-io/properties-panel > classnames",
+    ],
+  },
+});
+```
+
+### `No provider for "e"!`
+
+You see this error when the form works in development but not in the production build. The letter can be a different one.
+
+The error happens because form-js injects services by the name of the constructor argument, and your bundler shortens these names when it minifies the code.
+
+To fix the error, list the services in a static `$inject` property:
+
+```js
+class CustomFormFields {
+  constructor(formFields) {
+    formFields.register("range", RangeRenderer);
+  }
+}
+
+CustomFormFields.$inject = ["formFields"];
+```
