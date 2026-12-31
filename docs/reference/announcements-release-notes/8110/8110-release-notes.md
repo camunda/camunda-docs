@@ -12,6 +12,28 @@ import PageDescription from '@site/src/components/PageDescription';
 <PageDescription />
 
 <!--
+## 8.11.0-alpha4
+
+| Release date    | Changelog(s)                                                                                                                                                                                 |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| To be announced | <ul><li>[ Camunda 8 core ](https://github.com/camunda/camunda/releases/tag/8.11.0-alpha4)</li><li>[ Connectors ](https://github.com/camunda/connectors/releases/tag/8.11.0-alpha4)</li></ul> |
+
+### Connectors
+
+#### Intercom connector
+
+Issue: https://github.com/camunda/connectors/issues/10928
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Connectors">Connectors</span></div>
+
+The new Intercom connector manages Intercom contacts, conversations, messages, and tickets from your processes. For example, register a customer, read a conversation and pass it to an AI agent, reply or route it to a team, or open a ticket for back-office work and set its state as the process moves on.
+
+Authenticate with a reusable Intercom credential, which holds the access token and the region of your workspace, or with an access token on the task.
+
+<p class="link-arrow">[Intercom connector](/components/connectors/out-of-the-box-connectors/intercom.md)</p>
+-->
+
+<!--
 ## 8.11.0-alpha3
 
 | Release date    | Changelog(s)                                                                                                                                                                                 |
