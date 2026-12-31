@@ -71,9 +71,9 @@ When designing a reference architecture, it's essential to understand the differ
 
 #### Management plane {#camunda-hub}
 
-<!-- Source: https://miro.com/app/board/uXjVL-6SrPc=/?moveToWidget=3458764670398265451&cot=14 -->
+<!-- Diagram source: img/management-cluster.excalidraw. Open and edit at https://excalidraw.com -->
 
-![Camunda Hub](./img/management-cluster.jpg)
+![Camunda Hub](./img/management-cluster.svg)
 
 The management plane can connect to multiple Orchestration Clusters across environments, such as development, integration, and production. It consists of:
 
@@ -86,7 +86,7 @@ Camunda Hub uses a separate Management Identity deployment, distinct from the em
 
 #### Orchestration Cluster
 
-![Orchestration Cluster](./img/orchestration-cluster.jpg)
+![Orchestration Cluster](./img/orchestration-cluster.svg)
 
 The Orchestration Cluster is the core of Camunda.
 
