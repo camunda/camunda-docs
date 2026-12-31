@@ -37,6 +37,25 @@ public static class ProcessInstanceExamples
     // </CreateProcessInstanceByKey>
     #endregion CreateProcessInstanceByKey
 
+    #region CreateProcessInstanceWithUnknownOutcomeRetry
+    // <CreateProcessInstanceWithUnknownOutcomeRetry>
+    public static async Task CreateProcessInstanceWithUnknownOutcomeRetryExample(ProcessDefinitionId processDefinitionId)
+    {
+        using var client = CamundaClient.Create();
+
+        // Opt in to resending this call if its outcome is unknown (it may create a duplicate).
+        var result = await client.CreateProcessInstanceWithUnknownOutcomeRetryAsync(
+            new ProcessInstanceCreationInstructionById
+            {
+                ProcessDefinitionId = processDefinitionId,
+            },
+            retryUnknownOutcome: true);
+
+        Console.WriteLine($"Process instance key: {result.ProcessInstanceKey}");
+    }
+    // </CreateProcessInstanceWithUnknownOutcomeRetry>
+    #endregion CreateProcessInstanceWithUnknownOutcomeRetry
+
     #region GetProcessInstance
 
     // <GetProcessInstance>
