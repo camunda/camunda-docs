@@ -64,7 +64,9 @@ You try to connect (i.e., to deploy) to a remote orchestration cluster, and Desk
 If you run against a Camunda 8 SaaS free-trial cluster, ensure it is [not paused](../../concepts/clusters.md#auto-pause).
 :::
 
-To resolve this issue, check if you can connect to Zeebe through another client, for example, community-supported [`zbctl`](https://github.com/camunda-community-hub/zeebe-client-go/blob/main/cmd/zbctl/zbctl.md). If that works, [further debug your Zeebe connection](#debug-zeebe-connection-issues). If that does not work, resolve the [general connection issue](#resolve-a-general-zeebe-connection-issue) first.
+If Desktop Modeler tells you "No Camunda 8 REST API found at this URL." or "gRPC connections are not supported.", see [no Camunda 8 REST API found at this URL](#no-camunda-8-rest-api-found) or [gRPC connections are not supported](#grpc-connections-are-not-supported).
+
+Otherwise, check if you can connect to the cluster through another client, for example, [c8ctl](/apis-tools/c8ctl/getting-started.md) with `c8ctl get topology`. If that works, [further debug your Zeebe connection](#debug-zeebe-connection-issues). If that does not work, resolve the [general connection issue](#resolve-a-general-zeebe-connection-issue) first.
 
 Additionally, if authorizations are enabled, ensure that your [client](/components/admin/client.md) credentials have the required permissions. These differ from [user](/components/admin/user.md) credentials and are evaluated separately.
 
@@ -103,20 +105,28 @@ See [control access to your local network](https://support.apple.com/en-gb/guide
 
 ## How to configure a REST connection
 
-You try out [task testing](./task-testing.md) and Desktop Modeler tells you "Configure a REST connection to Camunda 8."
-
-Some features of Desktop Modeler, such as task testing, require a REST connection to Camunda 8. Orchestration clusters from version 8.6 support connections with gRPC or the newer [Orchestration Cluster REST API](../../../apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md). Depending on the provided URL, the corresponding client will be used. Ensure you use the REST URL in your deployment configuration:
+Desktop Modeler connects to Camunda 8 through the [Orchestration Cluster REST API](../../../apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md), available in orchestration clusters from version 8.6. Use the REST URL of your orchestration cluster as the connection URL:
 
 - If you are using Camunda 8 SaaS clusters, create an [API client](../../console/manage-clusters/manage-api-clients.md) and use the value of `Camunda REST API`.
 - If you are using [Camunda 8 Run](../../../self-managed/quickstart/developer-quickstart/c8run.md), you should use the value of `Orchestration Cluster API`.
 
-:::tip
-Even if the URL starts with `http://`, it may still be a gRPC endpoint. Ensure you use the correct URL provided by your orchestration cluster.
-:::
+## gRPC connections are not supported {#grpc-connections-are-not-supported}
+
+Desktop Modeler shows "gRPC connections are not supported. Use the REST API URL of your Camunda 8 instance." when the connection URL points to a gRPC endpoint.
+
+Desktop Modeler 5.56 and later don't support gRPC connections. A connection URL is a gRPC endpoint if it starts with `grpc://` or `grpcs://`, is a Camunda 8 SaaS gRPC URL, or uses port `26500`. Even if the URL starts with `http://`, it may still be a gRPC endpoint.
+
+To fix this, replace the connection URL with the REST URL of your orchestration cluster, as described in [how to configure a REST connection](#how-to-configure-a-rest-connection).
+
+## No Camunda 8 REST API found at this URL {#no-camunda-8-rest-api-found}
+
+Desktop Modeler shows "No Camunda 8 REST API found at this URL." when the connection URL answers, but doesn't serve the Orchestration Cluster REST API, for example on the management port `9600`.
+
+To fix this, use the REST URL of your orchestration cluster, as described in [how to configure a REST connection](#how-to-configure-a-rest-connection).
 
 ## Resolve a general Zeebe connection issue
 
-You try to connect to Zeebe from both Desktop Modeler _and_ community-supported [`zbctl`](https://github.com/camunda-community-hub/zeebe-client-go/blob/main/cmd/zbctl/zbctl.md), and neither of them works. General connection failures can have a couple of reasons:
+You try to connect to the cluster from both Desktop Modeler _and_ another client, for example, [c8ctl](/apis-tools/c8ctl/getting-started.md), and neither of them works. General connection failures can have a couple of reasons:
 
 ### The (remote) orchestration cluster is not reachable {#the-remote-zeebe-instance-is-not-reachable}
 
@@ -128,9 +138,13 @@ If you run against a Camunda 8 SaaS free-trial cluster, ensure it is [not paused
 
 ### The connection to Zeebe happens through a proxy
 
+Desktop Modeler connects through the proxy set in the `HTTPS_PROXY` environment variable, or `HTTP_PROXY` for `http://` URLs. Start Desktop Modeler with the variable set, in the same way as `NO_PROXY` in [the next section](#the-connection-to-zeebe-should-not-happen-through-a-proxy).
+
+If your proxy inspects TLS traffic, Desktop Modeler must trust the certificate authority of the proxy. See [how to provide a custom SSL certificate](#how-can-i-provide-a-custom-ssl-certificate).
+
 [Inspect the connection](#how-can-i-get-details-about-a-secure-remote-connection) to understand if it can be established.
 
-Secure connections to Zeebe require [HTTP/2 over TLS with protocol negotiation via ALPN](/self-managed/operational-guides/troubleshooting.md#zeebe-ingress-grpc). Ensure your proxy supports these features and does not forcefully downgrade the connection to HTTP/1.
+Desktop Modeler 5.55 and earlier use a proxy only for gRPC connections. These also read `grpc_proxy` and require [HTTP/2 over TLS with protocol negotiation via ALPN](/self-managed/operational-guides/troubleshooting.md#zeebe-ingress-grpc). Ensure your proxy supports these features and does not forcefully downgrade the connection to HTTP/1.
 
 ### The connection to Zeebe should not happen through a proxy
 
@@ -171,7 +185,7 @@ NO_PROXY=localhost,127.0.0.1,some.intranet.host camunda-modeler
 
 ## Debug Zeebe connection issues
 
-You can connect to Zeebe via community-supported [`zbctl`](https://github.com/camunda-community-hub/zeebe-client-go/blob/main/cmd/zbctl/zbctl.md) or another API client. However, connecting through Desktop Modeler fails.
+You can connect to the cluster through another client, for example, [c8ctl](/apis-tools/c8ctl/getting-started.md). However, connecting through Desktop Modeler fails.
 
 ### Secure connection to Zeebe fails
 
@@ -234,6 +248,10 @@ SSL-Session:
 ```
 
 ## How can I debug log gRPC / Zeebe communication?
+
+:::note Desktop Modeler 5.55 and earlier
+This section applies only to gRPC connections. Desktop Modeler 5.56 and later don't support [gRPC connections](#grpc-connections-are-not-supported).
+:::
 
 You can also start Desktop Modeler with gRPC logging turned on to get detailed [logging output](#how-to-obtain-desktop-modeler-logs) on communication to Zeebe:
 
