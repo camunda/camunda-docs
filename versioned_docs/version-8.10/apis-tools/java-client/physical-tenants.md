@@ -7,20 +7,20 @@ description: "Target Physical Tenants from the Camunda Java client, and understa
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
-**Physical Tenants are strongly isolated execution units within a single Orchestration Cluster**, distinct from the [logical tenant](./job-worker.md#multi-tenancy) mechanism. This page covers how the Java client targets a Physical Tenant, and how to work with multiple Physical Tenants from a single application.
+Configure the Java client to target the Physical Tenant whose partitions should handle its requests. This is separate from selecting a [logical tenant](./job-worker.md#multi-tenancy) on a job worker or API call.
 
-For the server-side isolation model, see [Physical Tenant isolation model](/self-managed/concepts/physical-tenants/index.md). For API routing details, see [API routing for Physical Tenants](/self-managed/concepts/physical-tenants/api-routing.md).
+See the [Physical Tenant isolation model](/self-managed/concepts/physical-tenants/index.md#isolation-model) for how the cluster separates tenant data on shared brokers. For API routing details, see [API routing for Physical Tenants](/self-managed/concepts/physical-tenants/api-routing.md).
 
 ## Physical Tenants vs. logical tenants
 
 These two mechanisms are independent and can be combined:
 
-|                         | Logical tenant                                  | Physical Tenant                                                      |
-| ----------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
-| **Configured on**       | Job worker or API call (`tenantId`/`tenantIds`) | The client itself (`physicalTenantId`)                               |
-| **Scope**               | A subdivision within one Physical Tenant        | A separate, isolated execution unit within the Orchestration Cluster |
-| **Isolation**           | Logical only — shared engine, shared storage    | Strong — separate primary/secondary storage, separate authorization  |
-| **Targeting mechanism** | API parameter, per call or per worker           | gRPC header and REST path prefix, per client instance                |
+|                         | Logical tenant                                   | Physical Tenant                                                                  |
+| ----------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------- |
+| **Configured on**       | Job worker or API call (`tenantId`/`tenantIds`)  | The client itself (`physicalTenantId`)                                           |
+| **Scope**               | A subdivision within one Physical Tenant         | A separate, isolated execution unit within the Orchestration Cluster             |
+| **Isolation**           | Tenant IDs distinguish records in shared storage | Tenant-specific Raft partitions, secondary-storage locations, and authorizations |
+| **Targeting mechanism** | API parameter, per call or per worker            | gRPC header and REST path prefix, per client instance                            |
 
 A Physical Tenant can have its own set of logical tenants. For example, Physical Tenant `teama` and Physical Tenant `teamb` can each have a logical tenant called `foo` — `teama`'s `foo` and `teamb`'s `foo` are completely isolated from each other.
 

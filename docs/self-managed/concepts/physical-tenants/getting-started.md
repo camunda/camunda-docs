@@ -2,7 +2,7 @@
 id: getting-started
 title: "Set up two isolated Physical Tenants"
 sidebar_label: "Getting started"
-description: "A hands-on walkthrough for adding a strongly isolated second team to a Self-Managed cluster with Helm."
+description: "A hands-on walkthrough for adding a second team with separate secondary storage to a Self-Managed cluster with Helm."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -13,9 +13,9 @@ import PageDescription from '@site/src/components/PageDescription';
 
 ## About
 
-Set up a second, strongly isolated Physical Tenant on an existing Camunda 8 Self-Managed cluster, with its own storage, identity, and backups.
+Set up a second Physical Tenant on an existing Camunda 8 Self-Managed cluster, with separate secondary storage, identity provider settings, and backups.
 
-In this scenario, a bank runs its day-to-day operations on one Camunda 8 cluster today, the always-present `default` Physical Tenant. Its Risk team is now onboarding, and compliance requires Risk's process data, identity provider, and backups to be fully separate from Operations, without a second cluster to operate. This is the internal-domain pattern from [Physical Tenants](/self-managed/concepts/multi-tenancy/physical-tenants.md): strong isolation for teams that must not blur, on one platform.
+In this scenario, a bank runs Operations on the `default` Physical Tenant. Its Risk team needs a separate database schema, identity provider settings, and backups, but can share broker volumes and compute resources with Operations. The bank can meet those requirements with two [Physical Tenants](/self-managed/concepts/multi-tenancy/physical-tenants.md) on one cluster.
 
 This guide assumes Kubernetes with the Camunda Helm chart and a shared Keycloak or external OIDC provider.
 
@@ -199,7 +199,7 @@ Deploy your process to `riskprod` from Desktop Modeler by targeting its tenant U
 3. In a second browser tab, open `https://your-cluster/physical-tenants/default/operate`. Confirm the `riskprod` instance does **not** appear, and that `default`'s own instances are unaffected. Each tenant has its own path-scoped session, so you can be logged into both at once without one logout affecting the other. See [session behavior](./api-routing.md#session-behavior).
 4. Try opening `riskprod`'s Operate with a user who only has a role in `default`. Expect a `403`, not a redirect to `default`'s data, confirming the two tenants don't fall back to each other on authorization failure.
 
-This confirms the isolation the rest of the guide assumes: two tenants, one cluster, no visibility across the boundary.
+These checks confirm that Operate shows the instance only in `riskprod` and that a role in `default` does not grant access to `riskprod`.
 
 ## API walkthrough
 
@@ -288,7 +288,7 @@ For issues beyond this specific setup flow, see [troubleshoot Physical Tenants](
 - **Start with one shared identity provider.** Connecting a second tenant to its own separate identity provider is supported, but it's a second thing to get wrong on your first rollout. Prove the pattern with a shared provider first, then split identity later if compliance requires it.
 - **Storage isolation errors happen at startup, not at runtime.** Getting the schema, database, or prefix wrong fails the rollout immediately and names both conflicting tenants. It doesn't silently share data. Treat a failed rollout here as the isolation check working, not a bug.
 - **Authorization doesn't compose across tenants, budget for it.** Every explicitly configured tenant needs its own complete `security.initialization` block. For two tenants this is a few extra lines; for ten, template it rather than hand-writing each one.
-- **Add tenants for isolation boundaries, not for scale.** If Risk just needs more throughput on the same data and identity as Operations, that's a partition-count or broker-count change within one tenant, not a new tenant. Reach for a new Physical Tenant when a team needs its own storage, identity, or backup, not just more capacity.
+- **Add tenants for separation, not for scale.** Use a new Physical Tenant when a team needs separate secondary storage, access settings, or backups. If Risk only needs more throughput, review the partition and broker counts instead.
 
 ## Related pages
 

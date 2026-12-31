@@ -619,7 +619,7 @@ Manual tasks are part of [human task orchestration](/guides/getting-started-orch
 
 ### Multi-tenancy
 
-Multi-tenancy allows a single Camunda 8 installation to serve multiple [Logical Tenants](#logical-tenant) while keeping each tenant's data, configurations, and access logically isolated. For strong physical isolation of separate teams or organizations within a single cluster, see [Physical Tenant](#physical-tenant).
+Multi-tenancy allows a single Camunda 8 installation to serve multiple [Logical Tenants](#logical-tenant) while keeping each tenant's data, configurations, and access logically isolated. For separate secondary storage and backups per tenant within one cluster, see [Physical Tenant](#physical-tenant).
 
 - [Multi-tenancy](/components/concepts/multi-tenancy.md)
 - [Logical Tenant](#logical-tenant)
@@ -665,7 +665,7 @@ A partition represents a logical grouping of data in a [Zeebe Broker](#zeebe-bro
 
 ### Physical Tenant
 
-An isolated execution unit within an [Orchestration Cluster](#orchestration-cluster). Each Physical Tenant has separate data storage, independent lifecycle management, and API access scoped to that tenant. Multiple [logical tenants](#logical-tenant) can coexist within a single Physical Tenant.
+An isolated execution unit within an [Orchestration Cluster](#orchestration-cluster). Each Physical Tenant has its own Raft partition group, secondary-storage location, and tenant-scoped API access. Tenants on the same broker share its compute resources and primary-storage volume. Multiple [logical tenants](#logical-tenant) can coexist within a single Physical Tenant.
 
 - [Physical Tenants](/self-managed/concepts/multi-tenancy/physical-tenants.md)
 - [Logical Tenant](#logical-tenant)
@@ -965,7 +965,7 @@ The former name of [element validation](#element-validation), used before Camund
 
 ### Tenant
 
-A [Logical Tenant](#logical-tenant) is a logically isolated space within a shared Camunda 8 installation, with its own data, configurations, and user permissions. For strong physical isolation, see [Physical Tenant](#physical-tenant).
+A [Logical Tenant](#logical-tenant) is a logically isolated space within a shared Camunda 8 installation, with its own data, configurations, and user permissions. For tenant-specific secondary storage, see [Physical Tenant](#physical-tenant).
 
 - [Tenant management](/components/admin/tenant.md)
 - [Multi-tenancy](/components/concepts/multi-tenancy.md)

@@ -26,7 +26,6 @@ import HubOverview from '../../img/whats-new-hub.png';
 import CredentialsImg from '../../../components/hub/organization/credentials/img/credentials-choose-credential.png';
 import DesignSystem from '../../img/whats-new-design.png';
 import SecretsOverviewImg from '../../../components/concepts/assets/secrets-overview.png';
-import TenantImg from '../../../self-managed/concepts/multi-tenancy/img/tenancy-models-comparison.png';
 
 <PageDescription />
 
@@ -44,7 +43,7 @@ Upgrading to Camunda 8.10 delivers significant benefits and keeps your installat
 
 - **[Multi-region resilience](#multi-region-resilience)**: Failure-domain-aware partition placement replicates process state synchronously across regions, so losing a region costs no committed data (RPO 0). The RDBMS secondary storage replicates asynchronously and catches up from the engine's event stream.
 
-- **[Strong tenant isolation via physical tenants](#strong-tenant-isolation-via-physical-tenants)**: Enterprise-grade physical isolation with per-tenant APIs, web apps, roles and identity provider selection. Logical multi-tenancy becomes officially supported on SaaS.
+- **[Physical Tenant isolation](#strong-tenant-isolation-via-physical-tenants)**: Teams can run processes on separate partitions and restore their data independently without operating separate clusters. Logical multi-tenancy becomes officially supported on SaaS.
 
 </div>
 
@@ -124,8 +123,8 @@ Important changes in Camunda 8.10 are summarized as follows:
     <td>Multi-region resilience framework for Self-Managed Orchestration Cluster deployments.</td>
 </tr>
 <tr>
-    <td>[Strong tenant isolation](#strong-tenant-isolation-via-physical-tenants)</td>
-    <td>Physical Tenants provide strong physical data isolation within a single cluster.</td>
+    <td>[Physical Tenants](#strong-tenant-isolation-via-physical-tenants)</td>
+    <td>Run each tenant's processes on its own partitions and back up each tenant independently.</td>
 </tr>
 <tr>
     <td>[Business ID](#business-id)</td>
@@ -736,15 +735,11 @@ Camunda 8.10 also adds the following capabilities to support multi-region deploy
 
 <p class="link-arrow">[Multi-region resilience](/self-managed/concepts/multi-region/resilience-tiers.md)</p>
 
-## Strong tenant isolation via Physical tenants
+## Physical Tenant isolation in one Orchestration Cluster {#strong-tenant-isolation-via-physical-tenants}
 
-Camunda 8.10 introduces Physical Tenants for strong physical data isolation within a single cluster with separate data storage and independent operations per tenant. Physical Tenants still share cluster compute resources such as CPU and memory, so runtime interference is reduced but not fully eliminated.
+Choose Physical Tenants when teams need separate process data, access controls, and backups but can share brokers and upgrade together. Each tenant has its own Raft partition group and secondary-storage location. For the storage and performance implications of sharing brokers, see the [Physical Tenant isolation model](/self-managed/concepts/physical-tenants/index.md#isolation-model).
 
-<img src={TenantImg} alt="Three tenancy models compared: Logical Tenant with lightweight isolation and one shared data store per cluster, Physical Tenant with strong isolation and multiple isolated data stores in one cluster, and Multi-Cluster with maximum isolation across separate clusters." class="img-noborder"/>
-
-- Physical Tenant isolation is best for multiple teams or organizations needing strong isolation without the cost and complexity of separate clusters.
-
-- Physical Tenants and Logical Tenants can be used together. Each Physical Tenant can contain its own set of Logical Tenants, providing two independent layers of isolation: physical separation between top-level tenant groups, and logical separation within each group.
+- Physical Tenants and Logical Tenants can be used together. Each Physical Tenant can contain its own set of Logical Tenants, so teams can subdivide access by tenant ID within a Physical Tenant.
 
 - **Per-tenant APIs and web apps**: The REST API and gRPC API are exposed per Physical Tenant, and Operate, Tasklist, and Admin are available at `<baseurl>/physical-tenants/<physicalTenantId>/<webapp>`.
 - **Per-tenant authorization**: Each Physical Tenant enforces its own roles, mapping rules, and permissions, so a user can have a different role on each Physical Tenant.

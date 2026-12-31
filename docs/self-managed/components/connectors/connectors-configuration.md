@@ -979,7 +979,7 @@ The Connector Runtime supports multiple [logical tenants](/self-managed/concepts
 A single Connector Runtime can serve one or more logical tenants. By default, it uses the tenant ID `<default>` for all Zeebe-related operations, such as handling jobs and publishing messages.
 
 :::note Logical vs. physical tenants
-This section covers only logical tenants. [Physical tenants](/self-managed/concepts/multi-tenancy/physical-tenants.md) are a separate concept: strongly isolated execution units within a single Orchestration Cluster that are configured differently. One Connector Runtime can serve multiple physical tenants, each with its own client, job workers, and secrets. See [connectors runtime: Physical Tenant support](/self-managed/concepts/physical-tenants/connectors-runtime.md).
+This section covers only logical tenants. [Physical tenants](/self-managed/concepts/multi-tenancy/physical-tenants.md) are a separate concept: execution units with separate secondary storage within a single Orchestration Cluster that are configured differently. One Connector Runtime can serve multiple physical tenants, each with its own client, job workers, and secrets. See [connectors runtime: Physical Tenant support](/self-managed/concepts/physical-tenants/connectors-runtime.md).
 :::
 
 :::info
