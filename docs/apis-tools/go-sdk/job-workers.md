@@ -43,6 +43,24 @@ if err := worker.Run(ctx); err != nil {
 }
 ```
 
+`WithPollInterval` paces successful polls that return no jobs; a poll that
+returns jobs, or a worker freeing capacity, re-polls at once. While activations
+fail, the worker does not poll at that interval; the wait depends on the failure:
+
+- Most errors, including backpressure (429, or a 503 `RESOURCE_EXHAUSTED`),
+  back off by `RetryDelay` (exponential from 2s, capped at 60s, jittered,
+  never below the poll interval), returning to the poll interval after the
+  next successful poll.
+- Authentication failures (401/403) open a client-wide auth gate shared by all
+  workers: a non-jittered window of 2s, 4s, 8s… capped at 60s. The worker waits
+  the longer of that window and the poll interval, and resumes early if a
+  successful request clears the gate.
+
+A poll interval of zero or less is treated as one second. This is a declared
+divergence from the cross-SDK worker contract, where a zero interval re-polls
+at once after an empty poll: the Go worker keeps the guard so that a zero
+interval cannot spin the poll loop against an idle cluster.
+
 For high-throughput, low-latency work, use the gRPC streaming worker
 (`NewStreamJobWorker`) — a capability unique to this SDK among the Camunda
 Orchestration Cluster SDKs:
@@ -230,6 +248,38 @@ saying so, rather than completing it without the result — which would, for
 example, approve a task the listener denied. To use job results against such a
 gateway, set `CAMUNDA_FORCE_REST=true` (or `camunda.WithForceREST(true)`) so the
 worker polls over REST.
+
+## Failing a job with retries, back-off and variables
+
+Any error a handler returns fails the job with its message and the job's retries
+decremented by one. To control the failure, return a `*camunda.JobFailure`
+(it may also be wrapped). It carries every field of `JobFailRequest` except the
+lease token, which the SDK sends. The FALCON command stream's failJob frame has
+no variables field (https://github.com/nanobpm/nano-bpm/issues/2614), so on
+FALCON a failure with `Variables` is sent over REST instead, with every field:
+
+```go
+retries := int32(0)
+return nil, &camunda.JobFailure{
+	Message:      "payment service rejected the card",
+	Retries:      &retries,         // nil: decrement the job's retries
+	RetryBackOff: 30 * time.Second, // sent in milliseconds
+	Variables:    map[string]any{"declined": true},
+	Cause:        err, // returned by Unwrap
+}
+```
+
+`FailActivatedJob` accepts a `*JobFailure` cause the same way. A `*BpmnError`
+likewise carries every `JobErrorRequest` field (`Code`, `Message`, `Variables`).
+
+## Completing a job with a business id
+
+`JobCompletion.BusinessID` assigns a business id to the job's root process
+instance as part of the completion (`JobCompletionRequest.businessId`). Return it
+from a `CompletionHandler`, or pass a whole `JobCompletion` to
+`CompleteActivatedJobWith` when you hold the `*Job`. All three transports (REST,
+gRPC streaming and FALCON) send it, as they do the `JobFailure` fields
+(on FALCON, a failure with `Variables` goes over REST, see above).
 
 ## Panicking handlers
 

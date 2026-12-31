@@ -28,6 +28,9 @@ const (
 	AuthNone AuthStrategy = iota
 	AuthBasic
 	AuthOAuth
+	// AuthBearer sends a static, pre-issued bearer token (CAMUNDA_BEARER_TOKEN)
+	// as "Authorization: Bearer <token>" on every request. It is never refreshed.
+	AuthBearer
 )
 ```
 
@@ -94,39 +97,44 @@ Config is the resolved SDK configuration.
 
 ### Fields
 
-| Field                       | Type                    | Description                                                                                                                                                                                                                                                                                                                                                                 |
-| --------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RestAddress`               | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
-| `GrpcAddress`               | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
-| `ExactRestAddress`          | `bool`                  | ExactRestAddress opts out of the automatic /v2 suffix normally appended to RestAddress (CAMUNDA_REST_ADDRESS_EXACT). When true, the SDK targets RestAddress exactly as provided — useful behind an API gateway / reverse proxy that mounts the REST API under a prefix that does not follow the .../v2 convention.                                                          |
-| `AuthStrategy`              | `AuthStrategy`          |                                                                                                                                                                                                                                                                                                                                                                             |
-| `ClientID`                  | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
-| `ClientSecret`              | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
-| `OAuthURL`                  | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
-| `TokenAudience`             | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
-| `OAuthScope`                | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
-| `OAuthCacheDir`             | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
-| `BasicAuthUsername`         | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
-| `BasicAuthPassword`         | `string`                |                                                                                                                                                                                                                                                                                                                                                                             |
-| `DefaultTenantID`           | `string`                | DefaultTenantID is the tenant id tenant-scoped commands (deploy, create process instance, publish/correlate message, broadcast signal, evaluate decision/expression/conditionals, activate jobs) address when the caller does not pass one explicitly. When empty, the effective default tenant is DefaultTenantIdentifier ("<default>"), matching the Camunda Java client. |
-| `UserAgent`                 | `string`                | UserAgent is an application identifier (e.g. "my-app/1.2", CAMUNDA_USER_AGENT) appended after the SDK's own camunda-orchestration-sdk-go/<version> token on every REST, OAuth and gRPC request. It never replaces the SDK token.                                                                                                                                            |
-| `Falcon`                    | `bool`                  | Falcon enables the FALCON (nanobpmn command-stream) transport upgrade when the gateway advertises it (CAMUNDA_FALCON, default true). ForceREST forces the pure-REST path even when FALCON is advertised (CAMUNDA_FORCE_REST), e.g. where WebSockets are blocked. Use FalconEnabled for the resolved state.                                                                  |
-| `ForceREST`                 | `bool`                  |                                                                                                                                                                                                                                                                                                                                                                             |
-| `BackpressureProfile`       | `BackpressureProfile`   |                                                                                                                                                                                                                                                                                                                                                                             |
-| `LogLevel`                  | `LogLevel`              |                                                                                                                                                                                                                                                                                                                                                                             |
-| `EventualPollDefault`       | `time.Duration`         |                                                                                                                                                                                                                                                                                                                                                                             |
-| `Retry`                     | `RetryConfig`           |                                                                                                                                                                                                                                                                                                                                                                             |
-| `JobCommandRetry`           | `JobCommandRetryConfig` | JobCommandRetry configures retries of complete/fail/throw-error.                                                                                                                                                                                                                                                                                                            |
-| `TLS`                       | `TLSConfig`             |                                                                                                                                                                                                                                                                                                                                                                             |
-| `WorkerDefaults`            | `WorkerDefaults`        |                                                                                                                                                                                                                                                                                                                                                                             |
-| `MaxIdleConns`              | `int`                   | MaxIdleConns and MaxIdleConnsPerHost size the SDK's own HTTP connection pool (CAMUNDA_SDK_HTTP_MAX_IDLE_CONNS / CAMUNDA_SDK_HTTP_MAX_IDLE_CONNS_PER_HOST, or WithMaxIdleConns / WithMaxIdleConnsPerHost). They apply only when the SDK builds the base transport itself — a user-supplied HTTPClient or Transport is used as-is.                                            |
-| `MaxIdleConnsPerHost`       | `int`                   |                                                                                                                                                                                                                                                                                                                                                                             |
-| `MaxIdleConnsPinned`        | `bool`                  | MaxIdleConnsPinned / MaxIdleConnsPerHostPinned pin the corresponding pool dimension, disabling automatic growth from worker capacity. They are set when the value comes from WithMaxIdleConns(PerHost) or CAMUNDA_SDK_HTTP_MAX_IDLE_CONNS(_PER_HOST).                                                                                                                       |
-| `MaxIdleConnsPerHostPinned` | `bool`                  |                                                                                                                                                                                                                                                                                                                                                                             |
-| `HTTPClient`                | `*http.Client`          | HTTPClient, when set (WithHTTPClient), is used for all REST calls as-is: the SDK's retry, backpressure, auth, and TLS layers are bypassed, and the MaxIdleConns(PerHost) settings do not apply. Mutually exclusive with Transport.                                                                                                                                          |
-| `Transport`                 | `http.RoundTripper`     | Transport, when set (WithTransport), replaces the base RoundTripper at the bottom of the SDK's chain (backpressure -> retry -> auth -> Transport). TLS material is not applied to it, and the MaxIdleConns(PerHost) settings do not apply. Mutually exclusive with HTTPClient.                                                                                              |
-| `Clock`                     | `Clock`                 | Clock resolves runtime cadence. Nil selects `LiveClock`.                                                                                                                                                                                                                                                                                                                    |
-| `Random`                    | `Random`                | Random is the source jitter is drawn from. Nil selects `LiveRandom`.                                                                                                                                                                                                                                                                                                        |
+| Field                         | Type                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `RestAddress`                 | `string`                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `GrpcAddress`                 | `string`                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `ExactRestAddress`            | `bool`                  | ExactRestAddress opts out of the automatic /v2 suffix normally appended to RestAddress (CAMUNDA_REST_ADDRESS_EXACT). When true, the SDK targets RestAddress exactly as provided — useful behind an API gateway / reverse proxy that mounts the REST API under a prefix that does not follow the .../v2 convention.                                                                                                                                                       |
+| `AuthStrategy`                | `AuthStrategy`          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `ClientID`                    | `string`                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `ClientSecret`                | `string`                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `OAuthURL`                    | `string`                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `TokenAudience`               | `string`                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `OAuthScope`                  | `string`                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `OAuthCacheDir`               | `string`                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `BasicAuthUsername`           | `string`                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `BasicAuthPassword`           | `string`                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `BearerToken`                 | `string`                | BearerToken is the static token sent when AuthStrategy == AuthBearer.                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `DefaultTenantID`             | `string`                | DefaultTenantID is the tenant id tenant-scoped commands (deploy, create process instance, publish/correlate message, broadcast signal, evaluate decision/expression/conditionals, activate jobs) address when the caller does not pass one explicitly. When empty, the effective default tenant is DefaultTenantIdentifier ("<default>"), matching the Camunda Java client.                                                                                              |
+| `UserAgent`                   | `string`                | UserAgent is an application identifier (e.g. "my-app/1.2", CAMUNDA_USER_AGENT) appended after the SDK's own camunda-orchestration-sdk-go/<version> token on every REST, OAuth and gRPC request. It never replaces the SDK token.                                                                                                                                                                                                                                         |
+| `Falcon`                      | `bool`                  | Falcon enables the FALCON (nanobpmn command-stream) transport upgrade when the gateway advertises it (CAMUNDA_FALCON, default true). ForceREST forces the pure-REST path even when FALCON is advertised (CAMUNDA_FORCE_REST), e.g. where WebSockets are blocked. Use FalconEnabled for the resolved state.                                                                                                                                                               |
+| `ForceREST`                   | `bool`                  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `BackpressureProfile`         | `BackpressureProfile`   |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `LogLevel`                    | `LogLevel`              |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `EventualPollDefault`         | `time.Duration`         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `Retry`                       | `RetryConfig`           |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `RetryUnknownOutcome`         | `bool`                  | RetryUnknownOutcome resends a non-idempotent create (process instance) after an unknown outcome (500, 502, 504, or a timeout or reset after send), within Retry.MaxAttempts. Off by default (CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME). A per-call override (ContextWithRetryUnknownOutcome) wins.                                                                                                                                                                              |
+| `RetryInitiationBackpressure` | `bool`                  | RetryInitiationBackpressure retries initiating calls (CreateProcessInstance, CreateDeployment, PublishMessage, BroadcastSignal) answered 429 or 503, with the Retry backoff and budget. Off by default: such a call is sent once and fails with a *BackpressureError (CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE). A per-call override (ContextWithRetryInitiationBackpressure) wins.                                                                                     |
+| `JobCommandRetry`             | `JobCommandRetryConfig` | JobCommandRetry configures retries of complete/fail/throw-error.                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `TLS`                         | `TLSConfig`             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `WorkerDefaults`              | `WorkerDefaults`        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `MaxIdleConns`                | `int`                   | MaxIdleConns and MaxIdleConnsPerHost size the SDK's own HTTP connection pool (CAMUNDA_SDK_HTTP_MAX_IDLE_CONNS / CAMUNDA_SDK_HTTP_MAX_IDLE_CONNS_PER_HOST, or WithMaxIdleConns / WithMaxIdleConnsPerHost). They apply only when the SDK builds the base transport itself — a user-supplied HTTPClient or Transport is used as-is.                                                                                                                                         |
+| `MaxIdleConnsPerHost`         | `int`                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `MaxIdleConnsPinned`          | `bool`                  | MaxIdleConnsPinned / MaxIdleConnsPerHostPinned pin the corresponding pool dimension, disabling automatic growth from worker capacity. They are set when the value comes from WithMaxIdleConns(PerHost) or CAMUNDA_SDK_HTTP_MAX_IDLE_CONNS(_PER_HOST).                                                                                                                                                                                                                    |
+| `MaxIdleConnsPerHostPinned`   | `bool`                  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `PoolOverflow`                | `PoolOverflow`          | PoolOverflow decides what happens to a REST call when the kernel transport pool (contract transport.pool-overflow) is at its cap: the in-flight cap is MaxIdleConnsPerHost (grown with job workers unless pinned). PoolOverflowFailFast (the default) fails the call at once with ErrTransportPoolFull; PoolOverflowBlock waits in the kernel up to PoolMaxWait and then fails (CAMUNDA_SDK_HTTP_POOL_OVERFLOW, CAMUNDA_SDK_HTTP_POOL_MAX_WAIT_MS, or WithPoolOverflow). |
+| `PoolMaxWait`                 | `time.Duration`         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `HTTPClient`                  | `*http.Client`          | HTTPClient, when set (WithHTTPClient), is used for all REST calls as-is: the SDK's retry, backpressure, auth, and TLS layers are bypassed, and the MaxIdleConns(PerHost) settings do not apply. Mutually exclusive with Transport.                                                                                                                                                                                                                                       |
+| `Transport`                   | `http.RoundTripper`     | Transport, when set (WithTransport), replaces the base RoundTripper at the bottom of the SDK's chain (backpressure -> retry -> auth -> Transport). TLS material is not applied to it, and the MaxIdleConns(PerHost) settings do not apply. Mutually exclusive with HTTPClient.                                                                                                                                                                                           |
+| `Clock`                       | `Clock`                 | Clock resolves runtime cadence. Nil selects `LiveClock`.                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `Random`                      | `Random`                | Random is the source jitter is drawn from. Nil selects `LiveRandom`.                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ### Functions
 
@@ -279,6 +287,17 @@ func WithBasicAuth(username, password string) Option
 
 WithBasicAuth selects HTTP Basic authentication with the given credentials.
 
+#### WithBearerToken
+
+```go
+func WithBearerToken(token string) Option
+```
+
+WithBearerToken selects the static bearer-token strategy: every request (REST,
+the Falcon topology probe and WebSocket upgrade, and gRPC streaming) carries
+"Authorization: Bearer <token>". The token is never refreshed. Unlike the other
+strategies it is also applied on top of a `WithHTTPClient` client.
+
 #### WithClock
 
 ```go
@@ -359,7 +378,7 @@ func WithHTTPClient(client *http.Client) Option
 
 WithHTTPClient supplies the *http.Client used for all REST calls. The client
 is used as-is: the SDK's retry, backpressure, auth, and TLS layers are
-bypassed, so the supplied client must carry everything the deployment needs.
+bypassed (except a static `WithBearerToken` token, which is still added), so the supplied client must carry everything the deployment needs.
 The SDK only wraps a copy of it in a passive job-command trace (no retries,
 no headers), so workers can attribute job-command errors and truncated
 responses to the command rather than to the handler, and enforce at most one terminal job command per
@@ -470,6 +489,18 @@ func WithOAuthScope(scope string) Option
 
 WithOAuthScope sets the OAuth token scope.
 
+#### WithPoolOverflow
+
+```go
+func WithPoolOverflow(o PoolOverflow, maxWait time.Duration) Option
+```
+
+WithPoolOverflow sets what a REST call does when the transport pool is at its
+in-flight cap (the per-host pool size): `PoolOverflowFailFast` fails it at
+once with `ErrTransportPoolFull`; `PoolOverflowBlock` waits up to maxWait for
+a slot, then fails it. It overrides CAMUNDA_SDK_HTTP_POOL_OVERFLOW and
+CAMUNDA_SDK_HTTP_POOL_MAX_WAIT_MS.
+
 #### WithRandom
 
 ```go
@@ -499,6 +530,32 @@ func WithRetry(rc RetryConfig) Option
 
 WithRetry sets the transient-error retry policy.
 
+#### WithRetryInitiationBackpressure
+
+```go
+func WithRetryInitiationBackpressure(on bool) Option
+```
+
+WithRetryInitiationBackpressure sets the client-wide
+retryInitiationBackpressure setting, overriding
+CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE. When on, an initiating call
+(CreateProcessInstance, CreateDeployment, PublishMessage, BroadcastSignal)
+answered 429 or 503 is retried with the Retry backoff and budget; a spent
+budget still returns a *BackpressureError. Off by default: the call is sent
+once. ContextWithRetryInitiationBackpressure overrides it per call.
+
+#### WithRetryUnknownOutcome
+
+```go
+func WithRetryUnknownOutcome(on bool) Option
+```
+
+WithRetryUnknownOutcome sets the client-wide retryUnknownOutcome setting,
+overriding CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME. When on, a process-instance
+create is resent after an unknown outcome (500, 502, 504, or a timeout or
+reset after send) within the retry budget; it may then create a duplicate
+instance. Off by default. ContextWithRetryUnknownOutcome overrides it per call.
+
 #### WithTransport
 
 ```go
@@ -512,6 +569,13 @@ user-supplied transport — configure it on the transport itself. Mutually
 exclusive with `WithHTTPClient`; setting both fails `New` with a
 configuration error.
 
+If rt is an *http.Transport with MaxConnsPerHost set, the SDK bounds the
+pool's admission cap by it, but it neither clones nor wraps the transport's
+dialer. The bound is therefore best-effort: while a cancelled dial is still
+finishing, net/http can briefly count it against MaxConnsPerHost, so a call
+may queue inside net/http rather than follow the pool overflow policy. The
+SDK-owned default transport keeps the strict guarantee.
+
 #### WithUserAgent
 
 ```go
@@ -521,6 +585,36 @@ func WithUserAgent(ua string) Option
 WithUserAgent names the calling application (e.g. "my-app/1.2"). The value is
 appended after the SDK's camunda-orchestration-sdk-go/<version> token in the
 User-Agent of every REST, OAuth and gRPC request; it never replaces it.
+
+## PoolOverflow
+
+```go
+type PoolOverflow int
+```
+
+PoolOverflow is the transport pool's overflow policy (contract
+transport.pool-overflow).
+
+### Constants
+
+```go
+const (
+	// PoolOverflowFailFast fails a call over the cap at once.
+	PoolOverflowFailFast PoolOverflow = iota
+	// PoolOverflowBlock waits in the kernel for a slot, up to the max wait.
+	PoolOverflowBlock
+)
+```
+
+Transport pool overflow policies.
+
+### Methods
+
+#### String
+
+```go
+func (o PoolOverflow) String() string
+```
 
 ## RetryConfig
 
