@@ -94,7 +94,7 @@ Do these steps once for each new project.
    /process-os-governance-start
    ```
 
-   The agent asks for the type of the governance cluster, connects to it with the `c8ctl` profile you created, and starts the governance process. If other builders join the project later, share the process instance key of the governance process with them.
+   The agent asks for the type of the governance cluster, connects to it with the CLI profile you created, and starts the governance process. If other builders join the project later, share the process instance key of the governance process with them.
 
 ### Keep an installation up to date
 

@@ -71,7 +71,7 @@ The AI coding agent runs on the builder's own computer.
 
 | Requirement                   | Details                                                                                            |
 | ----------------------------- | -------------------------------------------------------------------------------------------------- |
-| Camunda 8 CLI                 | Used to deploy and manage Camunda resources and clusters. Available as `c8ctl` and its alias `c8`. |
+| Camunda 8 CLI                 | Used to deploy and manage Camunda resources and clusters. Available as `c8` and its alias `c8ctl`. |
 | Operating system              | Windows (via WSL), macOS, or Unix.                                                                 |
 | AI coding agent               | Installed locally.                                                                                 |
 | Camunda                       | A local cluster started with `c8run`, used to validate generated solutions.                        |

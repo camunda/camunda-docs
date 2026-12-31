@@ -807,7 +807,7 @@ $ c8 skills list`}
 $ claude plugin install camunda-skills@camunda-skills`}
                   </TerminalWindow>
                   <TerminalWindow title="Available skills" copyable={false}>
-                    {`  /camunda-c8ctl                    — install and configure c8ctl
+                    {`  /camunda-c8ctl                    — install and configure the CLI
   /camunda-ai-agents                — build AI agents in BPMN
   /camunda-bpmn                     — create and edit BPMN 2.0 processes
   /camunda-connectors               — configure pre-built connectors

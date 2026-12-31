@@ -73,7 +73,7 @@ Each additional builder completes these steps:
 1. Clones the Git repository shared by the first builder.
 1. Launches their AI coding agent in the project folder and selects a smart model, for example Opus or a similar model.
 1. Runs `/process-os-governance-start`.
-1. Enters the cluster type and the `c8ctl` profile name when the agent asks.
+1. Enters the cluster type and the Camunda 8 CLI profile name when the agent asks.
 1. Selects the process instance with the shared key.
 
 All builders share files through Git. Pull before you start working, and push what you change, with your team's normal branch and review process.

@@ -39,7 +39,7 @@ const SETUP_HERO_CARDS = [
   {
     kind: "code",
     title: "Camunda 8 CLI",
-    meta: "c8ctl",
+    meta: "c8",
     float: true,
     code: "# Inspect your process instance\n$ c8 get process-instance \\\n    2251800272160253 --profile local",
   },
@@ -193,8 +193,8 @@ function Guided() {
   Process instance is running on the local cluster.
   Watch it:   http://localhost:8080/operate/processes/2251799813685249
               (login using demo / demo as username / password)
-  Inspect it: c8ctl get process-instance 2251799813685249 --profile local
-  Run again:  c8ctl run "/Users/you/rocket-launch/rocket-launch.bpmn" --profile local --variables '{"missionName":"Apollo","fuelLevel":80}'
+  Inspect it: c8 get process-instance 2251799813685249 --profile local
+  Run again:  c8 run "/Users/you/rocket-launch/rocket-launch.bpmn" --profile local --variables '{"missionName":"Apollo","fuelLevel":80}'
   Project: /Users/you/rocket-launch
   Guide: https://docs.camunda.io/docs/guides/getting-started-hello-world/
   Operate: http://localhost:8080/operate (demo/demo)

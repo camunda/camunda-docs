@@ -79,7 +79,7 @@ The AI coding agent runs on the builder's own computer (Windows, macOS, or Unix)
 | Node.js            | Used as scripting language by ProcessOS Harness skills.                                            | Before [installation](../installation.md#install-processos-harness) |
 | Git and GitHub CLI | `git`, and the `gh` CLI for the GitHub discovery specialist.                                       | Before [installation](../installation.md#install-processos-harness) |
 | Maven              | For Java workers only.                                                                             | Before [installation](../installation.md#install-processos-harness) |
-| Camunda 8 CLI      | Used to deploy and manage Camunda resources and clusters. Available as `c8ctl` and its alias `c8`. | During [installation](../installation.md#install-processos-harness) |
+| Camunda 8 CLI      | Used to deploy and manage Camunda resources and clusters. Available as `c8` and its alias `c8ctl`. | During [installation](../installation.md#install-processos-harness) |
 | Camunda c8run      | A local cluster started with `c8run`, used to validate generated solutions.                        | During ProcessOS run                                                |
 
 ## Generated solutions
