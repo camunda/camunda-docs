@@ -41,9 +41,9 @@ c8 list users
 ### Search users
 
 ```bash
-c8 search users --name=John
-c8 search users --email='john@example.com'
-c8 search users --name=John --email='john@example.com'
+c8 list users --name=John
+c8 list users --email='john@example.com'
+c8 list users --name=John --email='john@example.com'
 ```
 
 ### Get a user
@@ -172,7 +172,7 @@ c8 list authorizations
 ### Search authorizations
 
 ```bash
-c8 search auth --ownerId=john --resourceType=process-definition
+c8 search auth --ownerId=john --resourceType=PROCESS_DEFINITION
 ```
 
 Use `--own` to search only your own authorizations: those of the authenticated user or client, including authorizations granted through a group, role, or mapping rule. It needs no admin permission and requires Camunda 8.10 or later.
@@ -186,8 +186,10 @@ If the cluster does not check authorizations, the command says so: every request
 ### Create an authorization
 
 ```bash
-c8 create auth --ownerId=john --ownerType=USER --resourceType=process-definition --resourceId='*' --permissions=READ,CREATE
+c8 create auth --ownerId=john --ownerType=USER --resourceType=PROCESS_DEFINITION --resourceId='*' --permissions=READ_PROCESS_DEFINITION,CREATE_PROCESS_INSTANCE
 ```
+
+`--ownerType`, `--resourceType` and `--permissions` take the upper-case values of the Orchestration Cluster API. An invalid value fails with the list of valid ones; the cluster rejects a permission that does not apply to the resource type.
 
 ### Delete an authorization
 
@@ -224,7 +226,16 @@ c8 delete mr my-rule
 
 ## Assign and unassign
 
-The `assign` and `unassign` verbs manage membership between identity resources. You can assign users to roles, groups, or tenants, and assign groups to tenants.
+The `assign` and `unassign` verbs manage membership between identity resources. Each resource accepts these targets:
+
+| Resource       | `--to-*` / `--from-*` targets             |
+| :------------- | :---------------------------------------- |
+| `role`         | `user`, `group`, `tenant`, `mapping-rule` |
+| `user`         | `group`, `tenant`                         |
+| `group`        | `tenant`                                  |
+| `mapping-rule` | `group`, `tenant`                         |
+
+Pass exactly one target; any other target fails with the list of allowed ones.
 
 ### Assign a user to a role
 
