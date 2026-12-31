@@ -86,6 +86,8 @@ To create the new versions:
       },
       ```
 
+   3. Add the new version to the scheduled Python SDK docs sync. See [Update the synced versions for a new release](./sdk-api-reference.md#update-the-synced-versions-for-a-new-release).
+
 8. Fix cross-version links.
 
    Cross-version linking will often break when a new version is cut. All but the first in this need to be corrected:
