@@ -1027,6 +1027,12 @@ A variable stores data for a [process instance](#process-instance) or a local sc
 
 - [Variables](/components/concepts/variables.md)
 
+### Variable history
+
+Variable history records changes to a [variable](#variable), including its new value, when the change occurred, and who decided the value when known. The audit log configuration determines which changes appear in the history.
+
+- [Variable history](/components/audit-log/overview/variable-history.md)
+
 ### Version
 
 In Camunda 8, version is an overloaded term. Depending on context, it can refer to a [process definition version](#process-definition-version), a [version tag](#version-tag), a [file version](#version-file) or [project snapshot](#snapshot-project), an [execution platform version](#execution-platform-version), or a SaaS [generation](#generation).

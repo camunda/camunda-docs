@@ -484,6 +484,7 @@ module.exports = {
             "components/audit-log/overview/access-control",
             "components/audit-log/overview/recorded-operations",
             "components/audit-log/overview/operation-structure",
+            "components/audit-log/overview/variable-history",
           ],
         },
         {

@@ -19,3 +19,5 @@ To access entries in the audit log, you must have the relevant authorizations to
 | View operations related to specific tasks the user has access to based on task properties. This provides access to task history records in Tasklist.                                                     | `USER_TASK`          | A user task property (assignee, candidateUsers, candidateGroups).                                 | `READ`                  |
 
 Learn more about the operation categories in [Recorded operations](./recorded-operations.md).
+
+To read [variable history](./variable-history.md#access-variable-history), you need `READ_PROCESS_INSTANCE` on the process definition. Permission to read an audit log category alone doesn't grant access to variable values.
