@@ -35,6 +35,10 @@ executor_seconds_max{name="camundaClientExecutor"}
 Use Prometheus to scrape the metrics and visualize them. While no official Grafana dashboard is provided for connectors,
 you can use the [connectors community Grafana dashboard](https://github.com/camunda-community-hub/connectors-grafana-dashboard) as a starting point.
 
+:::note
+The linked Grafana dashboard is maintained by the community and is not part of the commercial Camunda product. Camunda does not support community extensions as part of its commercial services to enterprise customers. Evaluate it against your requirements before use.
+:::
+
 ## Identify the bottleneck
 
 To better understand what adjustments you need, verify where the bottleneck is:

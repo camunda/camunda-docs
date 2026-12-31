@@ -52,6 +52,8 @@ Review the [Kafka Connect Zeebe](https://github.com/camunda-community-hub/kafka-
 community extension that provides a job worker to publish messages to a Kafka topic. You can run it,
 or use it as a blueprint for your own job worker.
 
+Kafka Connect Zeebe is maintained by the community and is not part of the commercial Camunda product. Camunda does not support community extensions as part of its commercial services to enterprise customers. Evaluate it against your requirements before use.
+
 :::
 
 ### XML representation
