@@ -9,8 +9,6 @@ import PageDescription from '@site/src/components/PageDescription';
 
 <PageDescription />
 
-<span class="badge badge--cloud">Camunda 8 SaaS only</span>
-
 Camunda 8 SaaS hostnames and IP addresses for inbound and outbound connections.
 
 ## Static outbound IP addresses
