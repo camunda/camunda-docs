@@ -36,7 +36,7 @@ Use Prometheus to scrape the metrics and visualize them. While no official Grafa
 you can use the [connectors community Grafana dashboard](https://github.com/camunda-community-hub/connectors-grafana-dashboard) as a starting point.
 
 :::note
-The linked Grafana dashboard is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
+The linked Grafana dashboard is maintained by the community and is not part of the commercial Camunda product. Camunda does not support community extensions as part of its commercial services to enterprise customers. Evaluate it against your requirements before use.
 :::
 
 ## Identify the bottleneck

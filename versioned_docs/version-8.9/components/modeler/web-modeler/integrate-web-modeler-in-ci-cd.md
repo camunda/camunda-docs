@@ -169,7 +169,7 @@ For local preview environments, you can deploy a comprehensive [Zeebe](https://g
 If you don't need to spawn all apps such as Operate or Tasklist, you can use the lightweight [embedded Zeebe engine](https://github.com/camunda-community-hub/eze), which is a community-maintained project, to set up a cost-effective solution with an in-memory database. Together with the [Zeebe Hazelcast exporter](https://github.com/camunda-community-hub/zeebe-hazelcast-exporter) (community-maintained as well), you can consume data generated from your process for reporting or testing.
 
 :::note
-The embedded Zeebe engine, Zeebe Hazelcast exporter, and Zeebe Simple Monitor are community-maintained projects outside the commercial Camunda product. Camunda's enterprise support doesn't cover these tools. Evaluate them against your requirements before use.
+The embedded Zeebe engine, Zeebe Hazelcast exporter, and Zeebe Simple Monitor are maintained by the community and are not part of the commercial Camunda product. Camunda does not support community extensions as part of its commercial services to enterprise customers. Evaluate them against your requirements before use.
 :::
 
 In the build stage, deploy your process or project to a cluster or embedded engine. Post-pipeline completion, such as deployment to staging or production, preview environments can be discarded.

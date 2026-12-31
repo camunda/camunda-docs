@@ -21,7 +21,7 @@ This guide provides a comprehensive walkthrough for installing the Camunda 8 Hel
 - A namespace to host Camunda; in this guide we will reference `camunda` as the target namespace.
 
 :::note
-`zbctl` is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
+`zbctl` is maintained by the community and is not part of the commercial Camunda product. Camunda does not support community extensions as part of its commercial services to enterprise customers. Evaluate it against your requirements before use.
 :::
 
 For the tool versions used, check the [.tool-versions](https://github.com/camunda/camunda-deployment-references/blob/stable/8.8/.tool-versions) file in the related repository. This contains an up-to-date list of versions we also use for testing.

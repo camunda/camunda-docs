@@ -17,7 +17,7 @@ In case of errors, Operate API returns an error object.
 :::note
 Work with this API in our [Postman collection](https://www.postman.com/camundateam/workspace/camunda-8-postman/collection/20317927-9d9314a2-4cff-40ab-90ea-98e28ca1f81c?action=share&creator=11465105), and check it out in [GitHub](https://github.com/camunda-community-hub/camunda-8-api-postman-collection).
 
-This Postman collection is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
+This Postman collection is maintained by the community and is not part of the commercial Camunda product. Camunda does not support community extensions as part of its commercial services to enterprise customers. Evaluate it against your requirements before use.
 :::
 
 ## Context paths

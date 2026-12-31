@@ -25,7 +25,7 @@ Lastly you'll verify that the connection to your Self-Managed Camunda 8 environm
 - A namespace to host Camunda.
 
 :::note
-`zbctl` is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
+`zbctl` is maintained by the community and is not part of the commercial Camunda product. Camunda does not support community extensions as part of its commercial services to enterprise customers. Evaluate it against your requirements before use.
 :::
 
 For the tool versions used, check the [.tool-versions](https://github.com/camunda/camunda-deployment-references/blob/stable/8.8/.tool-versions) file in the repository. It contains an up-to-date list of versions that we also use for testing.

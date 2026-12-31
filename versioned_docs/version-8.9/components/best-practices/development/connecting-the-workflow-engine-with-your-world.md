@@ -253,7 +253,7 @@ A good reason to use connectors is if you need to solve complex integrations whe
 Good use of connectors are also scenarios where you don’t need custom glue code. For example, when orchestrating serverless functions on AWS with the [AWS Lambda connector](https://github.com/camunda-community-hub/zeebe-lambda-worker). This connector can be operated once and used in different processes.
 
 :::note
-The linked AWS Lambda connector is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
+The linked AWS Lambda connector is maintained by the community and is not part of the commercial Camunda product. Camunda does not support community extensions as part of its commercial services to enterprise customers. Evaluate it against your requirements before use.
 :::
 
 Some use cases also allow you to create a **reusable generic adapter**; for example, to send status events to your business intelligence system.

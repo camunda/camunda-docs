@@ -782,7 +782,7 @@ To add another orchestration cluster, install the Helm chart again in a differen
 If you would like to run benchmarks on the platform, refer to the Camunda 8 benchmark [community project](https://github.com/camunda-community-hub/camunda-8-benchmark).
 
 :::note
-The Camunda 8 Benchmark tool is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
+The Camunda 8 Benchmark tool is maintained by the community and is not part of the commercial Camunda product. Camunda does not support community extensions as part of its commercial services to enterprise customers. Evaluate it against your requirements before use.
 :::
 
 ### Reference architectures

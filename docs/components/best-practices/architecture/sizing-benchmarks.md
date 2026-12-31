@@ -25,7 +25,7 @@ The official sizing numbers on this page are produced using the [load-tester](ht
 Use the [Camunda 8 Benchmark project (c8b)](https://github.com/camunda-community-hub/camunda-8-benchmark), a Spring Boot application, to run load tests against your cluster.
 
 :::note
-The Camunda 8 Benchmark tool is a community-maintained project outside the commercial Camunda product. Camunda's enterprise support doesn't cover this tool. Evaluate it against your requirements before use.
+The Camunda 8 Benchmark tool is maintained by the community and is not part of the commercial Camunda product. Camunda does not support community extensions as part of its commercial services to enterprise customers. Evaluate it against your requirements before use.
 :::
 
 ### Key features
