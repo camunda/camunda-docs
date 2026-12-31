@@ -846,6 +846,56 @@ public class MyProcessTest {
 
 </Tabs>
 
+### Run tests on a physical tenant
+
+With a [physical tenant](/self-managed/concepts/physical-tenants/index.md), you can isolate your test runs from other data on the remote runtime, for example, the data of your local development cluster.
+
+By default, CPT deletes the data of the whole cluster after each test, including the data of all physical tenants. If the remote runtime uses physical tenants, set the physical tenant for your tests to avoid deleting the data of other tenants. CPT then scopes the data deletion to this physical tenant, and the data of all other physical tenants, including the default one, stays untouched.
+
+CPT also configures the Camunda client it creates to use this physical tenant, so you don't need to configure it on the client again.
+
+<Tabs groupId="client" defaultValue="spring-sdk" queryString values={[
+{label: 'Camunda Spring Boot Starter', value: 'spring-sdk' },
+{label: 'Java client', value: 'java-client' }
+]}>
+
+<TabItem value='spring-sdk'>
+
+In your `application.yml` (or `application.properties`):
+
+```yaml
+camunda:
+  process-test:
+    runtime-mode: remote
+    remote:
+      # The physical tenant to run the tests on
+      physical-tenant-id: moonmission
+```
+
+</TabItem>
+
+<TabItem value='java-client'>
+
+In your `/camunda-container-runtime.properties` file:
+
+```properties
+runtimeMode=remote
+# The physical tenant to run the tests on
+remote.physicalTenantId=moonmission
+```
+
+</TabItem>
+
+</Tabs>
+
+Keep the following in mind:
+
+- The physical tenant must already exist on the remote runtime. CPT doesn't create it.
+- The physical tenant ID must consist of lowercase letters and digits only (`[a-z0-9]+`) and be at most 64 characters long. Learn more about the [validation and constraints](/self-managed/concepts/physical-tenants/configuration-reference.md#validation-and-constraints).
+- If you also configure a physical tenant on the Camunda client, it must have the same value. Otherwise, CPT fails before it runs the tests.
+- If you don't set the property, CPT deletes the data of the whole cluster, even if you configure a physical tenant on the Camunda client. To keep the data, set the [data deletion mode](#test-cleanup-settings) to `none`.
+- The managed and shared runtimes ignore this property because they start their own runtime.
+
 ### Debugging of test cases
 
 You can use a remote runtime to debug your test cases on your local machine. Set breakpoints in your test case and run
