@@ -2,6 +2,11 @@
 title: Configure Camunda 8 Run
 sidebar_label: Configuration
 description: Configure startup options, authentication, APIs, connectors, TLS, metrics, and environment variables for Camunda 8 Run.
+prior-knowledge:
+  - linux-shell
+  - java-jvm
+  - tls-certificates
+  - identity-oidc
 ---
 
 import Tabs from "@theme/Tabs";
@@ -10,6 +15,8 @@ import TabItem from "@theme/TabItem";
 <!-- markdownlint-disable MD033 -->
 
 Use this page to configure Camunda 8 Run beyond the default local quickstart.
+
+<PriorKnowledge />
 
 ## Configuration options
 

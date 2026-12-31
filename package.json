@@ -21,6 +21,7 @@
     "format:check": "prettier --check .",
     "prettier": "prettier",
     "prepare": "husky",
+    "prior-knowledge:validate": "node prior-knowledge/validate.js",
     "test": "jest",
     "test:regression": "playwright test spec/",
     "test:watch": "jest --watch",

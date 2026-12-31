@@ -2,11 +2,17 @@
 title: Install and start with Docker Compose
 sidebar_label: Install and start
 description: Download the Docker Compose distribution, start Camunda 8 locally, and stop the environment when you are done.
+prior-knowledge:
+  - linux-shell
+  - docker
+  - docker-compose
 ---
 
 import {DockerCompose} from "@site/src/components/CamundaDistributions";
 
 Use this page to install the Docker Compose distribution locally, start Camunda 8, and stop the environment cleanly.
+
+<PriorKnowledge />
 
 ## Prerequisites
 

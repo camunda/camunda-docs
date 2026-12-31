@@ -1,0 +1,361 @@
+# Prior-knowledge definitions (proof of concept).
+#
+# A prior-knowledge topic is a modular skill set or body of prerequisite
+# knowledge, such as "Kubernetes" or "AWS". Self-Managed docs list the topics
+# they assume in frontmatter:
+#
+#   prior-knowledge:
+#     - kubernetes
+#     - helm
+#
+# The union of the listed topics defines the reader persona the page is written
+# for, and what that reader is EXPECTED to know. Anything a document needs that
+# is outside that union must be explained in the document or linked to;
+# otherwise it is a gap.
+#
+# Schema (all fields required unless marked optional):
+#   id:           kebab-case key used in frontmatter. Must be unique.
+#   name:         Display name.
+#   summary:      One sentence describing what a reader with this knowledge can do.
+#   knows:        What a reader with this knowledge can do without instruction.
+#   does_not_know: Adjacent topics a reader with ONLY this knowledge should not
+#                 be assumed to know. Docs that rely on these need to cover
+#                 them or add the relevant topic. (Use to catch gaps.)
+#   related:      (optional) Topic ids that often pair with this one.
+#
+# Keep entries concrete and testable. "Understands VPCs" is vague; "Can
+# explain the difference between public and private subnets" is checkable.
+
+version: 1
+
+topics:
+  # ---------------------------------------------------------------------------
+  # Foundations
+  # ---------------------------------------------------------------------------
+  - id: linux-shell
+    name: Linux and shell
+    summary: Comfortable working in a Unix-like terminal and running shell scripts.
+    knows:
+      - Navigate the filesystem, edit files, and set file permissions
+      - Set and export environment variables
+      - Run multi-line Bash commands, pipes, and command substitution
+      - Use curl to call an HTTP endpoint
+      - Use jq and basic text tools to read command output
+      - Download and extract .tgz and .zip archives
+    does_not_know:
+      - systemd unit authoring and journald troubleshooting
+      - Windows PowerShell or WSL equivalents of the shell snippets
+      - Kernel tuning such as ulimits, vm.max_map_count, and file descriptor limits
+    related: [docker, java-jvm]
+
+  - id: networking-basics
+    name: Networking basics
+    summary: Understands IP networking, ports, and DNS at a working level.
+    knows:
+      - Explain TCP ports, CIDR notation, and private versus public addresses
+      - Explain how DNS records (A, CNAME) resolve to a service
+      - Explain what a load balancer and a reverse proxy do
+      - Use port forwarding and curl to test connectivity
+    does_not_know:
+      - Cloud-specific constructs such as VPCs, subnets, security groups, and peering
+      - HTTP/2 and gRPC specifics (for example, why gRPC needs end-to-end HTTP/2)
+      - TLS certificate issuance and rotation
+    related: [tls-certificates, aws-core, kubernetes]
+
+  - id: tls-certificates
+    name: TLS and certificates
+    summary: Knows how to obtain, install, and rotate TLS certificates.
+    knows:
+      - Explain certificate chains, CAs, and SANs
+      - Create a keystore or truststore (PEM, PKCS12, JKS)
+      - Recognize and diagnose common certificate errors
+    does_not_know:
+      - Automated issuance tooling such as cert-manager or ACM, unless paired with that topic
+      - Mutual TLS design between services
+    related: [networking-basics]
+
+  - id: java-jvm
+    name: Java and JVM operations
+    summary: Can run and tune Java applications, without being a Java developer.
+    knows:
+      - Check the installed JDK version and set JAVA_HOME
+      - Set JVM options such as heap size
+      - Read a Java stack trace and application log
+      - Configure Spring Boot style application.yaml and environment variable overrides
+    does_not_know:
+      - Writing Java code or building Maven projects
+      - Garbage collector tuning
+    related: [linux-shell]
+
+  # ---------------------------------------------------------------------------
+  # Containers and orchestration
+  # ---------------------------------------------------------------------------
+  - id: docker
+    name: Docker
+    summary: Runs containers locally and understands images, volumes, and ports.
+    knows:
+      - Pull an image and run a container with port mappings and environment variables
+      - Mount volumes and bind mounts
+      - Read container logs and exec into a running container
+      - Explain the difference between an image and a container
+    does_not_know:
+      - Writing production-grade Dockerfiles or multi-stage builds
+      - Container registry authentication and air-gapped image mirroring
+      - Container runtime security hardening (rootless, seccomp, read-only filesystems)
+    related: [docker-compose, linux-shell]
+
+  - id: docker-compose
+    name: Docker Compose
+    summary: Runs multi-container local environments with Compose files.
+    knows:
+      - Start, stop, and inspect a stack with docker compose up, down, and ps
+      - Read and override Compose files, profiles, and .env files
+      - Explain Compose networks, volumes, and service dependencies
+    does_not_know:
+      - Production orchestration, scaling, or high availability
+      - Differences between Compose v1 and the v2 plugin
+    related: [docker]
+
+  - id: kubernetes
+    name: Kubernetes
+    summary: Operates workloads on an existing Kubernetes cluster.
+    knows:
+      - Use kubectl to inspect pods, logs, services, and events
+      - Explain namespaces, Deployments, StatefulSets, Services, ConfigMaps, and Secrets
+      - Explain PersistentVolumeClaims and StorageClasses
+      - Explain readiness and liveness probes
+      - Configure resource requests and limits
+      - Use port-forward to reach a service
+    does_not_know:
+      - Provisioning or upgrading a cluster
+      - Cloud-provider-specific integrations (IAM roles for service accounts, load balancer controllers)
+      - Writing operators or custom resource definitions
+    related: [helm, kubernetes-ingress]
+
+  - id: kubernetes-ingress
+    name: Kubernetes ingress and exposure
+    summary: Exposes Kubernetes services outside the cluster.
+    knows:
+      - Explain Ingress resources, ingress controllers, and the Gateway API
+      - Configure host and path routing and TLS termination at an ingress
+      - Explain the difference between ClusterIP, NodePort, and LoadBalancer services
+    does_not_know:
+      - Controller-specific annotations beyond the documented defaults
+      - Service mesh configuration
+    related: [kubernetes, tls-certificates, networking-basics]
+
+  - id: helm
+    name: Helm
+    summary: Installs and upgrades applications with Helm charts.
+    knows:
+      - Run helm install, upgrade, rollback, and uninstall
+      - Provide overrides with values files and --set
+      - Use helm template and helm get values to inspect a release
+      - Explain chart repositories and chart versions versus app versions
+    does_not_know:
+      - Authoring charts or Go templates
+      - Differences between Helm 3 and Helm 4 behavior, unless stated
+    related: [kubernetes]
+
+  - id: openshift
+    name: Red Hat OpenShift
+    summary: Operates workloads on OpenShift clusters.
+    knows:
+      - Use the oc CLI and explain Projects, Routes, and Security Context Constraints
+      - Explain how OpenShift assigns arbitrary user IDs to containers
+    does_not_know:
+      - Provisioning ROSA or self-managed OpenShift clusters
+    related: [kubernetes, helm]
+
+  # ---------------------------------------------------------------------------
+  # Infrastructure as code
+  # ---------------------------------------------------------------------------
+  - id: terraform
+    name: Terraform
+    summary: Provisions infrastructure with Terraform.
+    knows:
+      - Run terraform init, plan, apply, and destroy
+      - Explain providers, modules, variables, outputs, and tfvars files
+      - Explain remote state backends and state locking
+      - Recognize drift and read a plan diff
+    does_not_know:
+      - Writing custom modules or providers
+      - State surgery (import, state mv, state rm)
+    related: [aws-core]
+
+  # ---------------------------------------------------------------------------
+  # Cloud providers
+  # ---------------------------------------------------------------------------
+  - id: aws-core
+    name: AWS fundamentals
+    summary: Works in an AWS account with IAM, networking, and the CLI.
+    knows:
+      - Configure AWS CLI credentials, profiles, and regions
+      - Explain IAM users, roles, and policies, and read a policy document
+      - Explain VPCs, public and private subnets, route tables, NAT gateways, and security groups
+      - Explain Availability Zones versus regions
+      - Explain service quotas and how to request an increase
+      - Use S3 buckets and KMS keys at a basic level
+      - Read the AWS cost model for the services used
+    does_not_know:
+      - Service-specific configuration for ECS, EKS, Aurora, or OpenSearch Service
+      - Multi-account organization design or SCPs
+      - Cross-region networking such as VPC peering or Transit Gateway
+    related: [terraform, aws-ecs, aws-eks, aws-aurora-rds]
+
+  - id: aws-ecs
+    name: Amazon ECS and Fargate
+    summary: Runs containerized services on Amazon ECS.
+    knows:
+      - Explain clusters, task definitions, services, and tasks
+      - Explain Fargate versus EC2 launch types
+      - Explain task roles versus execution roles
+      - Explain awsvpc networking and service discovery (Cloud Map)
+      - Explain how ALB or NLB target groups route to tasks
+      - Read task logs in CloudWatch
+      - Use ECS Exec to access a running task
+    does_not_know:
+      - Kubernetes concepts (pods, StatefulSets) and how they map to ECS
+      - Persistent storage patterns beyond EFS basics
+    related: [aws-core, docker]
+
+  - id: aws-eks
+    name: Amazon EKS
+    summary: Runs Kubernetes on Amazon EKS.
+    knows:
+      - Create and access an EKS cluster with eksctl or Terraform
+      - Explain managed node groups and the EBS CSI driver
+      - Explain IAM Roles for Service Accounts (IRSA) and EKS Pod Identity
+      - Explain the AWS Load Balancer Controller
+    does_not_know:
+      - General Kubernetes concepts, unless paired with the kubernetes topic
+    related: [aws-core, kubernetes, terraform]
+
+  - id: aws-aurora-rds
+    name: Amazon RDS and Aurora PostgreSQL
+    summary: Provisions and connects to managed PostgreSQL on AWS.
+    knows:
+      - Explain RDS versus Aurora, writer and reader endpoints, and Multi-AZ
+      - Explain Aurora Global Database and replication lag at a high level
+      - Create database users and grants, and connect with psql
+      - Explain IAM database authentication and Secrets Manager credentials
+    does_not_know:
+      - Query tuning and vacuum management
+      - Camunda-specific schema management
+    related: [aws-core, relational-databases]
+
+  - id: azure
+    name: Microsoft Azure and AKS
+    summary: Works in an Azure subscription and operates AKS.
+    knows:
+      - Use the az CLI, resource groups, and subscriptions
+      - Explain virtual networks, Azure DNS, and managed identities
+      - Create and access an AKS cluster
+    does_not_know:
+      - Azure Database for PostgreSQL configuration specifics
+    related: [kubernetes, terraform]
+
+  - id: gcp
+    name: Google Cloud and GKE
+    summary: Works in a GCP project and operates GKE.
+    knows:
+      - Use gcloud, projects, and service accounts
+      - Explain VPC networks and Workload Identity
+      - Create and access a GKE cluster
+    does_not_know:
+      - Cloud SQL configuration specifics
+    related: [kubernetes]
+
+  # ---------------------------------------------------------------------------
+  # Data stores
+  # ---------------------------------------------------------------------------
+  - id: relational-databases
+    name: Relational databases
+    summary: Administers a relational database that backs an application.
+    knows:
+      - Create a database, user, and grants
+      - Explain JDBC connection URLs and driver JARs
+      - Explain connection pooling and basic backup and restore
+      - Explain schema migrations at a conceptual level
+    does_not_know:
+      - Engine-specific tuning
+      - Camunda RDBMS schema and Liquibase usage
+    related: [java-jvm, aws-aurora-rds]
+
+  - id: elasticsearch-opensearch
+    name: Elasticsearch and OpenSearch
+    summary: Operates an Elasticsearch or OpenSearch cluster.
+    knows:
+      - Explain indices, shards, replicas, and cluster health states
+      - Explain index templates and index lifecycle or retention policies
+      - Check cluster health and disk watermarks using the REST API
+      - Configure basic authentication and TLS for the cluster
+    does_not_know:
+      - Cluster capacity planning and shard sizing
+      - Camunda index naming, prefixes, and exporter behavior
+    related: [networking-basics]
+
+  # ---------------------------------------------------------------------------
+  # Identity and security
+  # ---------------------------------------------------------------------------
+  - id: identity-oidc
+    name: OIDC and identity providers
+    summary: Integrates applications with an OpenID Connect identity provider.
+    knows:
+      - Explain OAuth 2.0 client credentials and authorization code flows
+      - Explain issuer URLs, client IDs and secrets, redirect URIs, scopes, and audiences
+      - Read the claims in a JWT
+      - Register an application in an IdP such as Keycloak, Microsoft Entra ID, or Okta
+    does_not_know:
+      - Camunda authorization model (roles, groups, mapping rules)
+      - IdP administration beyond application registration
+    related: [tls-certificates]
+
+  - id: secrets-management
+    name: Secrets management
+    summary: Handles credentials and secrets for deployed applications.
+    knows:
+      - Explain why secrets stay out of values files and version control
+      - Create and reference Kubernetes Secrets, AWS Secrets Manager, or Vault entries
+      - Rotate a credential without downtime at a conceptual level
+    does_not_know:
+      - Setting up external secret operators
+    related: [kubernetes, aws-core]
+
+  # ---------------------------------------------------------------------------
+  # Camunda
+  # ---------------------------------------------------------------------------
+  - id: camunda-architecture
+    name: Camunda 8 architecture
+    summary: Understands Camunda 8 components and how a cluster fits together.
+    knows:
+      - Explain the Orchestration Cluster, Connectors, Optimize, Identity, and Hub, and how they relate
+      - Explain brokers, partitions, replication factor, and Raft at a high level
+      - Explain primary versus secondary storage and exporters
+      - Explain ports and protocols (gRPC 26500, REST 8080)
+    does_not_know:
+      - Cluster sizing for a specific workload
+      - Multi-region failure semantics, unless the document covers them
+    related: [bpmn-modeling]
+
+  - id: bpmn-modeling
+    name: BPMN and Camunda modeling
+    summary: Builds and deploys process models.
+    knows:
+      - Model a simple BPMN process in Modeler
+      - Deploy a process and start an instance
+      - Explain service tasks, job workers, and connectors at a basic level
+    does_not_know:
+      - Cluster operations
+    related: [camunda-architecture]
+
+  - id: observability
+    name: Monitoring and observability
+    summary: Monitors deployed services with metrics, logs, and alerts.
+    knows:
+      - Explain Prometheus scraping and Grafana dashboards
+      - Explain log aggregation and health endpoints
+      - Set up basic alerts on resource saturation
+    does_not_know:
+      - Camunda-specific metrics and what thresholds matter
+    related: [camunda-architecture]
