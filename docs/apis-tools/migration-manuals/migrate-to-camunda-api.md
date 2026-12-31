@@ -12,15 +12,16 @@ import PageDescription from '@site/src/components/PageDescription';
 <PageDescription />
 
 :::note Have you already migrated?
-You do not need to perform this migration again if you already did this when upgrading to version 8.8. This guide is retained to help customers migrate before upgrading from 8.9 to 8.10. See [API and SDK changes to migrate before Camunda 8.10](../migration-manuals/migrate-to-810.md#api-and-sdk-changes-to-migrate-before-camunda-810).
+If all your clients already call the V2 Orchestration Cluster REST API directly, you don't need to repeat this migration.
 :::
 
 ## About
 
-This guide covers how to migrate to the V2 [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md) before upgrading to Camunda 8.10, where the V1 component REST APIs are removed. It covers all public endpoints in the component REST APIs and their Orchestration Cluster API counterparts or required migration changes.
+Use this guide to migrate from the V1 component REST APIs to the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md).
 
-- Camunda is streamlining the developer experience by creating a unified REST API for Zeebe, Operate, Tasklist, and the Identity components with endpoint parity. This is the single Orchestration Cluster REST API.
-- Individual component APIs (starting with the former Operate and Tasklist APIs) were deprecated before their removal in 8.10. Use this guide to complete the migration before upgrading.
+Camunda 8.10 removed the Operate and Tasklist V1 REST APIs. If you're upgrading from 8.9, see [API and SDK changes to migrate before Camunda 8.10](../migration-manuals/migrate-to-810.md#api-and-sdk-changes-to-migrate-before-camunda-810).
+
+Camunda 8.11 removes the Zeebe REST API. Update clients that call the [listed topology and user task endpoints](/reference/announcements-release-notes/8110/8110-announcements.md#zeebe-rest-api-v1-redirect) to call the same paths under `/v2` directly. The old endpoints return `308 Permanent Redirect`. Other well-formed Zeebe `/v1` paths return `404 Not Found`.
 
 :::info
 To learn more about the unified REST API, see [the official blog announcement](https://camunda.com/blog/2024/12/api-changes-in-camunda-8-a-unified-and-streamlined-experience/).

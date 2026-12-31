@@ -251,6 +251,10 @@ RewriteRule ^docs/guides/update-guide/introduction/?$ /docs/self-managed/compone
 #   8.11 (next): add vNext redirects here while the docs live under /docs/next/.
 #---------------------------------------------------------------------------------
 
+# Removed in 8.11: Zeebe REST API
+RewriteRule ^docs/next/apis-tools/zeebe-api-rest/zeebe-api-rest-authentication/?$ /docs/next/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-authentication/ [R=301,L]
+RewriteRule ^docs/next/apis-tools/zeebe-api-rest/(.*)$ /docs/next/apis-tools/migration-manuals/migrate-to-camunda-api/ [R=301,L]
+
 # Task testing renamed to element validation
 RewriteRule ^docs/next/components/modeler/task-testing/?$ /docs/next/components/modeler/element-validation/ [R=301,L]
 RewriteRule ^docs/next/components/modeler/desktop-modeler/task-testing/?$ /docs/next/components/modeler/desktop-modeler/element-validation/ [R=301,L]
