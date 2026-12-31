@@ -38,6 +38,7 @@ Every key type exposes the same surface, shown here for `AgentDefinitionKey`:
 | `AuthorizationKey`              | `string`   | Identifier for an authorization.                                                                                                                             |
 | `BatchOperationKey`             | `string`   | Identifier for a batch operation.                                                                                                                            |
 | `BusinessId`                    | `string`   | Identifier for a business.                                                                                                                                   |
+| `CaseKey`                       | `string`   | Identifier for a case.                                                                                                                                       |
 | `ClientId`                      | `string`   | Identifier for a client.                                                                                                                                     |
 | `ClusterVariableName`           | `string`   | Name of a cluster variable.                                                                                                                                  |
 | `ConditionalEvaluationKey`      | `string`   | Identifier for a conditional evaluation.                                                                                                                     |
