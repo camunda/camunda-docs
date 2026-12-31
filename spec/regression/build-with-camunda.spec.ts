@@ -13,8 +13,15 @@ test("guided setup is primary and manual downloads stay optional", async ({
   });
   await page.goto("/build-with-camunda/", { waitUntil: "domcontentloaded" });
   await expect(
-    page.getByRole("heading", { name: "Free SaaS trial", exact: true })
+    page.getByRole("heading", {
+      level: 1,
+      name: "Run Camunda locally in minutes",
+    })
   ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Request a trial" })
+  ).toHaveAttribute("href", "https://camunda.com/request-trial-cluster/");
+  await expect(page.getByText("Create free account")).toHaveCount(0);
 
   const setup = page.locator("#self-managed");
   await expect(setup.getByRole("heading", { level: 3 })).toHaveText([
