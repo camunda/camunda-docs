@@ -211,16 +211,20 @@ Camunda 8.10 adds support for MySQL 9.7 LTS. Supported versions are now 8.4 and 
 
 The following key changes were also released as part of an 8.10.x patch release or a Camunda 8 SaaS generation update.
 
-| Patch release                                                      | Artifact | Type            | Key change                                                                                                                                |
-| :----------------------------------------------------------------- | :------- | :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
-| [8.10.13](https://github.com/camunda/camunda/releases/tag/8.10.13) | Core     | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                                                |
-| [8.10.12](https://github.com/camunda/camunda/releases/tag/8.10.12) | Core     | Regression      | [Camunda Spring Boot Starter now uses the application's Jackson 2 `ObjectMapper` by default](#spring-boot-starter-jackson2-object-mapper) |
-| [8.10.11](https://github.com/camunda/camunda/releases/tag/8.10.11) | Core     | Breaking change | [Rejections and engine commands contain only the actor in the authorization data](#event-authorization-actor-only)                        |
-| [8.10.10](https://github.com/camunda/camunda/releases/tag/8.10.10) | Core     | Breaking change | [Events contain only the actor in the authorization data](#event-authorization-actor-only)                                                |
-| [8.10.9](https://github.com/camunda/camunda/releases/tag/8.10.9)   | Core     | Breaking change | [`GET /v2/authentication/me` answers a caller without credentials on an unprotected API](#anonymous-current-user)                         |
-| [8.10.9](https://github.com/camunda/camunda/releases/tag/8.10.9)   | Core     | Regression      | [Batch suspend and resume narrow and validate the `state` filter](#batch-suspend-resume-state-filter)                                     |
-| [8.10.7](https://github.com/camunda/camunda/releases/tag/8.10.7)   | Core     | Regression      | [Batch cancellation filtered by parent process instance cancels all root process instances](#batch-cancel-parent-process-instance-filter) |
-| [8.10.1](https://github.com/camunda/camunda/releases/tag/8.10.1)   | Core     | Regression      | [Batch cancellation narrows and validates the `state` filter](#batch-cancel-state-filter)                                                 |
+<!-- TODO: Replace both 8.10.X placeholders in the first row of this table with the Connectors patch release that contains camunda/connectors#11433 and #11437, and replace 8.10.X in the "More connections" entry. Remove this comment. -->
+
+| Patch release                                                         | Artifact   | Type            | Key change                                                                                                                                |
+| :-------------------------------------------------------------------- | :--------- | :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| [8.10.X](https://github.com/camunda/connectors/releases/tag/8.10.X)   | Connectors | Change          | [More connections use the connector proxy settings](#connector-proxy-settings-connections)                                                |
+| [8.10.13](https://github.com/camunda/camunda/releases/tag/8.10.13)    | Core       | Breaking change | [Schema location hints in BPMN and DMN models are ignored](#schema-location-hints-ignored)                                                |
+| [8.10.12](https://github.com/camunda/camunda/releases/tag/8.10.12)    | Core       | Regression      | [Camunda Spring Boot Starter now uses the application's Jackson 2 `ObjectMapper` by default](#spring-boot-starter-jackson2-object-mapper) |
+| [8.10.12](https://github.com/camunda/connectors/releases/tag/8.10.12) | Connectors | Change          | [More connections use the connector proxy settings](#connector-proxy-settings-connections)                                                |
+| [8.10.11](https://github.com/camunda/camunda/releases/tag/8.10.11)    | Core       | Breaking change | [Rejections and engine commands contain only the actor in the authorization data](#event-authorization-actor-only)                        |
+| [8.10.10](https://github.com/camunda/camunda/releases/tag/8.10.10)    | Core       | Breaking change | [Events contain only the actor in the authorization data](#event-authorization-actor-only)                                                |
+| [8.10.9](https://github.com/camunda/camunda/releases/tag/8.10.9)      | Core       | Breaking change | [`GET /v2/authentication/me` answers a caller without credentials on an unprotected API](#anonymous-current-user)                         |
+| [8.10.9](https://github.com/camunda/camunda/releases/tag/8.10.9)      | Core       | Regression      | [Batch suspend and resume narrow and validate the `state` filter](#batch-suspend-resume-state-filter)                                     |
+| [8.10.7](https://github.com/camunda/camunda/releases/tag/8.10.7)      | Core       | Regression      | [Batch cancellation filtered by parent process instance cancels all root process instances](#batch-cancel-parent-process-instance-filter) |
+| [8.10.1](https://github.com/camunda/camunda/releases/tag/8.10.1)      | Core       | Regression      | [Batch cancellation narrows and validates the `state` filter](#batch-cancel-state-filter)                                                 |
 
 ## Agentic orchestration
 
@@ -268,6 +272,23 @@ Camunda 8.10 changes the Java APIs that [custom AI Agent extensions](/components
 Only custom implementations are affected. The built-in providers and stores need no changes.
 
 **Action:** If you maintain a custom `ConversationStore`, a custom chat model factory, or code that uses the message and tool model classes, update it to the new APIs. See the [breaking changes for custom extensions](https://github.com/camunda/connectors/blob/main/connectors/agentic-ai/docs/breaking-changes.md) for the changes and replacements.
+
+</div>
+</div>
+
+<div className="release-announcement-row">
+<div className="release-announcement-badge">
+<span className="badge badge--change">Change</span>
+</div>
+<div className="release-announcement-content">
+
+#### More connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings {#connector-proxy-settings-connections}
+
+Starting with Connectors 8.10.12, more connections of the AI Agent, MCP Client, A2A Client, and Vector database connectors use the connector proxy settings. This includes LLM calls to Anthropic, OpenAI, Google Gemini, and Mistral AI, and A2A gRPC connections. Starting with Connectors 8.10.X, this also includes the Google Vertex AI and Azure AI Search calls of the Vector database connector.
+
+**Action:** If you use a proxy, make sure it allows these connections, or add their hosts to `CONNECTOR_HTTP_NON_PROXY_HOSTS`.
+
+<p className="link-arrow">[HTTP proxy configuration](/components/connectors/out-of-the-box-connectors/agentic-ai-aiagent-customization.md#http-proxy-configuration)</p>
 
 </div>
 </div>
