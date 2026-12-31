@@ -11,6 +11,19 @@ Per-call options for individual SDK method invocations.
 
 ## Properties
 
+### headers?
+
+```ts
+headers?: Record<string, string>;
+```
+
+Extra HTTP headers sent with this call (every attempt). Intended for request-scoped
+metadata such as a W3C `traceparent`; the `/effect` client uses it to propagate the
+active span. Do not use it to set `Authorization` or `Content-Type`: the SDK
+manages those itself.
+
+---
+
 ### jobCommandRetry?
 
 ```ts

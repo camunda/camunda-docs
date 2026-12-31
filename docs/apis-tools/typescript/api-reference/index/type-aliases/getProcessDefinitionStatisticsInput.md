@@ -8,7 +8,10 @@ mdx:
 # Type Alias: getProcessDefinitionStatisticsInput
 
 ```ts
-type getProcessDefinitionStatisticsInput = getProcessDefinitionStatisticsBody &
+type getProcessDefinitionStatisticsInput = (
+  | getProcessDefinitionStatisticsBody
+  | { [K in keyof getProcessDefinitionStatisticsBody]?: never }
+) &
   object;
 ```
 

@@ -8,7 +8,10 @@ mdx:
 # Type Alias: searchVariablesInput
 
 ```ts
-type searchVariablesInput = searchVariablesBody & object;
+type searchVariablesInput = (
+  searchVariablesBody | { [K in keyof searchVariablesBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

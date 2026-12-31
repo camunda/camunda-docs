@@ -1143,6 +1143,20 @@
       "label": "Search jobs"
     }
   ],
+  "getCase": [
+    {
+      "file": "additional-operations.ts",
+      "region": "GetCase",
+      "label": "Get a case"
+    }
+  ],
+  "searchCases": [
+    {
+      "file": "additional-operations.ts",
+      "region": "SearchCases",
+      "label": "Search cases"
+    }
+  ],
   "getUserTask": [
     {
       "file": "additional-operations.ts",

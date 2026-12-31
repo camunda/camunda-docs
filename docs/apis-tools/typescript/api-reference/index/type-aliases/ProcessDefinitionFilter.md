@@ -8,22 +8,39 @@ mdx:
 # Type Alias: ProcessDefinitionFilter
 
 ```ts
-type ProcessDefinitionFilter = object;
+type ProcessDefinitionFilter = ProcessDefinitionFilterFields & object;
 ```
 
 Process definition search filter.
 
-## Properties
+## Type Declaration
 
-### hasStartForm?
+### $or?
 
 ```ts
-hasStartForm?: boolean;
+$or?: ProcessDefinitionFilterFields[];
 ```
 
-Indicates whether the start event of the process has an associated Form Key.
+Defines a list of alternative filter groups combined using OR logic. Each object in the array is evaluated independently, and the filter matches if any one of them is satisfied.
+Each group must contain at least one field.
 
----
+Top-level fields and the `$or` clause are combined using AND logic, meaning (top-level filters) AND (any of the `$or` filters) must match.
+
+When used together with `isLatestVersion`, the filters are applied first and the latest version is then picked among the matching process definitions.
+
+_Example:_
+
+```json
+{
+  "isLatestVersion": true,
+  "$or": [
+    { "processDefinitionId": { "$like": "*invoice*" } },
+    { "name": { "$like": "*invoice*" } }
+  ]
+}
+```
+
+This matches process definitions whose `processDefinitionId` or `name` contains _invoice_.
 
 ### isLatestVersion?
 
@@ -35,90 +52,3 @@ Whether to only return the latest version of each process definition.
 When using this filter, pagination functionality is limited, you can only paginate forward using `after` and `limit`.
 The response contains no `startCursor` in the `page`, and requests ignore the `from` and `before` in the `page`.
 When using this filter, sorting is limited to `processDefinitionId` and `tenantId` fields only.
-
----
-
-### name?
-
-```ts
-name?: StringFilterProperty;
-```
-
-Name of this process definition.
-
----
-
-### processDefinitionId?
-
-```ts
-processDefinitionId?: StringFilterProperty;
-```
-
-Process definition ID of this process definition.
-
----
-
-### processDefinitionKey?
-
-```ts
-processDefinitionKey?: ProcessDefinitionKey;
-```
-
-The key for this process definition.
-
----
-
-### resourceName?
-
-```ts
-resourceName?: string;
-```
-
-Resource name of this process definition.
-
----
-
-### state?
-
-```ts
-state?: "ACTIVE" | "DRAINING" | "DELETED" | "SUSPENDED";
-```
-
-Filter by the process definition's state.
-When not set, process definitions in any state are returned.
-Set to `ACTIVE` to exclude draining, deleted, and suspended definitions (recommended for most use cases).
-Set to `DRAINING` to return only definitions that are being deleted but still have
-active process instances draining.
-Set to `DELETED` to return only definitions that have been deleted but are still
-retained in secondary storage.
-Set to `SUSPENDED` to return only definitions that are suspended: no new process instances can be created from them.
-
----
-
-### tenantId?
-
-```ts
-tenantId?: TenantId;
-```
-
-Tenant ID of this process definition.
-
----
-
-### version?
-
-```ts
-version?: number;
-```
-
-Version of this process definition.
-
----
-
-### versionTag?
-
-```ts
-versionTag?: string;
-```
-
-Version tag of this process definition.

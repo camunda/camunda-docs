@@ -8,7 +8,10 @@ mdx:
 # Type Alias: searchRolesForTenantInput
 
 ```ts
-type searchRolesForTenantInput = searchRolesForTenantBody & object;
+type searchRolesForTenantInput = (
+  searchRolesForTenantBody | { [K in keyof searchRolesForTenantBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

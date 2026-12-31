@@ -8,7 +8,11 @@ mdx:
 # Type Alias: searchGroupIdsForTenantInput
 
 ```ts
-type searchGroupIdsForTenantInput = searchGroupIdsForTenantBody & object;
+type searchGroupIdsForTenantInput = (
+  | searchGroupIdsForTenantBody
+  | { [K in keyof searchGroupIdsForTenantBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

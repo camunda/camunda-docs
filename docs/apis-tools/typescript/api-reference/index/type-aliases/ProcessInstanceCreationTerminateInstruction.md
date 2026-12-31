@@ -31,4 +31,6 @@ The id of the element that, once completed or terminated, will cause the process
 type?: string;
 ```
 
-The type of the runtime instruction
+The type of the runtime instruction. Optional since 8.9: an instruction without `type`
+is treated as `TERMINATE_PROCESS_INSTANCE`. The discriminator cannot express this
+default.

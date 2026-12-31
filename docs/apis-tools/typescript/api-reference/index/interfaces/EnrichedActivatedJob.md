@@ -380,8 +380,15 @@ cancelWorkflow(): Promise<"JOB_ACTION_RECEIPT">;
 ### complete()
 
 ```ts
-complete(variables?, result?): Promise<"JOB_ACTION_RECEIPT">;
+complete(
+   variables?,
+   result?,
+   options?
+): Promise<"JOB_ACTION_RECEIPT">;
 ```
+
+Complete the job. `options` carries the remaining `JobCompletionRequest` fields, such
+as `businessId`.
 
 #### Parameters
 
@@ -394,6 +401,10 @@ complete(variables?, result?): Promise<"JOB_ACTION_RECEIPT">;
 ##### result?
 
 [`JobResult`](../type-aliases/JobResult.md)
+
+##### options?
+
+[`JobCompletionOptions`](../type-aliases/JobCompletionOptions.md)
 
 #### Returns
 

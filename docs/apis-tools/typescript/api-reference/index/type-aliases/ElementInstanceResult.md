@@ -180,4 +180,4 @@ type:
   | "UNKNOWN";
 ```
 
-Type of element as defined set of values.
+Type of element as defined set of values. `SEQUENCE_FLOW` is deprecated and is never returned, because sequence flows are not element instances. Use `GET /v2/process-instances/{processInstanceKey}/sequence-flows` to get sequence flows.

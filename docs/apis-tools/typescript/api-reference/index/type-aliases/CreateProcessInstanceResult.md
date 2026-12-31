@@ -65,6 +65,17 @@ needs a process instance key (e.g. CancelProcessInstanceRequest).
 
 ---
 
+### processName
+
+```ts
+processName: string;
+```
+
+The name of the process which this instance was created for, as defined in the BPMN.
+Returns an empty string if no name was defined in the BPMN.
+
+---
+
 ### tags
 
 ```ts

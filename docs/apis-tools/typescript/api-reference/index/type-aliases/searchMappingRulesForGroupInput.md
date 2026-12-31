@@ -8,7 +8,11 @@ mdx:
 # Type Alias: searchMappingRulesForGroupInput
 
 ```ts
-type searchMappingRulesForGroupInput = searchMappingRulesForGroupBody & object;
+type searchMappingRulesForGroupInput = (
+  | searchMappingRulesForGroupBody
+  | { [K in keyof searchMappingRulesForGroupBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

@@ -8,7 +8,11 @@ mdx:
 # Type Alias: triggerClusterRebalanceInput
 
 ```ts
-type triggerClusterRebalanceInput = triggerClusterRebalanceBody & object;
+type triggerClusterRebalanceInput = (
+  | triggerClusterRebalanceBody
+  | { [K in keyof triggerClusterRebalanceBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

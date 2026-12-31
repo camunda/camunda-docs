@@ -8,7 +8,10 @@ mdx:
 # Type Alias: resumeBatchOperationInput
 
 ```ts
-type resumeBatchOperationInput = resumeBatchOperationBody & object;
+type resumeBatchOperationInput = (
+  resumeBatchOperationBody | { [K in keyof resumeBatchOperationBody]?: never }
+) &
+  object;
 ```
 
 ## Type Declaration

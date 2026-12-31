@@ -13,16 +13,18 @@
 import {
   CamundaEffect,
   type CamundaEffectClient,
+  CamundaMetrics,
   createCamundaEffectClient,
   createCamundaEffectWorker,
   type EventualConsistencyTimeout,
   eventually,
   layer,
   RetryableJobError,
+  sampleBackpressure,
   TerminalJobError,
   workerLayer,
 } from "@camunda8/orchestration-cluster-api/effect";
-import { Context, Effect, Layer, Schedule, Stream } from "effect";
+import { Context, Effect, Layer, Metric, Schedule, Stream } from "effect";
 
 // ---------------------------------------------------------------------------
 // Effect client
@@ -216,6 +218,38 @@ const _threadsHandlerRequirements: Layer.Layer<
 > = paymentWorker;
 
 void _readmeEffectClient;
+// ---------------------------------------------------------------------------
+// Observability
+// ---------------------------------------------------------------------------
+
+async function _readmeEffectObservability() {
+  //#region ReadmeEffectObservability
+  const program = Effect.gen(function* () {
+    const camunda = yield* CamundaEffect;
+    // Runs in a `camunda.getTopology` client span (child of `startup` below); the span's
+    // context goes out as a W3C `traceparent` header. SDK logs go to the Effect Logger.
+    yield* camunda.getTopology();
+
+    // Keep the backpressure gauges current while the client is otherwise idle.
+    yield* Effect.forkChild(
+      Effect.repeat(sampleBackpressure(camunda), Schedule.spaced("5 seconds"))
+    );
+
+    // Every SDK metric is a plain Effect `Metric`: read it, or export the registry.
+    const attempts = yield* Metric.value(
+      Metric.withAttributes(CamundaMetrics.httpRequests, {
+        method: "GET",
+        status_class: "2xx",
+      })
+    );
+    yield* Effect.logInfo(`successful GETs: ${attempts.count}`);
+  }).pipe(Effect.withSpan("startup"), Effect.provide(layer()));
+
+  await Effect.runPromise(program);
+  //#endregion ReadmeEffectObservability
+}
+
+void _readmeEffectObservability;
 void _readmeEffectPaginate;
 void _readmeEffectWorker;
 void liveWorker;
