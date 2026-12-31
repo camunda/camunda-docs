@@ -16,13 +16,18 @@ import TabItem from '@theme/TabItem';
 
 ### `camunda.data.audit-log`
 
-| Property                                   | Description                                                                                                      | Default value                             | Overridable per Physical Tenant |
-| :----------------------------------------- | :--------------------------------------------------------------------------------------------------------------- | :---------------------------------------- | :------------------------------ |
-| `camunda.data.audit-log.enabled`           | Enable or disable the audit log.                                                                                 | `true`                                    | Yes                             |
-| `camunda.data.audit-log.user.categories`   | List of audit log categories to include for user-initiated actions.                                              | `[ADMIN, DEPLOYED_RESOURCES, USER_TASKS]` | Yes                             |
-| `camunda.data.audit-log.user.excludes`     | List of [audit log entity types](#audit-log-entity-types) to exclude for user-initiated actions.                 | `[]`                                      | Yes                             |
-| `camunda.data.audit-log.client.categories` | List of audit log categories to include for client-initiated actions (API clients).                              | `[]`                                      | Yes                             |
-| `camunda.data.audit-log.client.excludes`   | List of [audit log entity types](#audit-log-entity-types) to exclude for client-initiated actions (API clients). | `[]`                                      | Yes                             |
+| Property                                          | Description                                                                                                      | Default value                             | Overridable per Physical Tenant |
+| :------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------- | :---------------------------------------- | :------------------------------ |
+| `camunda.data.audit-log.enabled`                  | Enable or disable the audit log.                                                                                 | `true`                                    | Yes                             |
+| `camunda.data.audit-log.user.categories`          | List of audit log categories to include for user-initiated actions.                                              | `[ADMIN, DEPLOYED_RESOURCES, USER_TASKS]` | Yes                             |
+| `camunda.data.audit-log.user.excludes`            | List of [audit log entity types](#audit-log-entity-types) to exclude for user-initiated actions.                 | `[]`                                      | Yes                             |
+| `camunda.data.audit-log.client.categories`        | List of audit log categories to include for client-initiated actions (API clients).                              | `[]`                                      | Yes                             |
+| `camunda.data.audit-log.client.excludes`          | List of [audit log entity types](#audit-log-entity-types) to exclude for client-initiated actions (API clients). | `[]`                                      | Yes                             |
+| `camunda.data.audit-log.engine.categories`        | List of audit log categories to include for engine-initiated actions.                                            | `[]`                                      | Yes                             |
+| `camunda.data.audit-log.engine.excludes`          | List of [audit log entity types](#audit-log-entity-types) to exclude for engine-initiated actions.               | `[]`                                      | Yes                             |
+| `camunda.data.audit-log.unknown.categories`       | List of audit log categories to include for actions without a known actor.                                       | `[]`                                      | Yes                             |
+| `camunda.data.audit-log.unknown.excludes`         | List of [audit log entity types](#audit-log-entity-types) to exclude for actions without a known actor.          | `[]`                                      | Yes                             |
+| `camunda.data.audit-log.variable-history-enabled` | Enable or disable variable history recording. Has no effect when the audit log is disabled.                      | `true`                                    | Yes                             |
 
 ### `camunda.data.wait-states`
 
@@ -43,13 +48,18 @@ import TabItem from '@theme/TabItem';
 
 ### `CAMUNDA_DATA_AUDITLOG`
 
-| Property                                    | Description                                                                                                      | Default value                                                                                                                                                               | Overridable per Physical Tenant |
-| :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------ |
-| `CAMUNDA_DATA_AUDITLOG_ENABLED`             | Enable or disable the audit log.                                                                                 | `true`                                                                                                                                                                      | Yes                             |
-| `CAMUNDA_DATA_AUDITLOG_USER_CATEGORIES_0`   | List of audit log categories to include for user-initiated actions.                                              | `CAMUNDA_DATA_AUDITLOG_USER_CATEGORIES_0=ADMIN`<br />`CAMUNDA_DATA_AUDITLOG_USER_CATEGORIES_1=DEPLOYED_RESOURCES`<br />`CAMUNDA_DATA_AUDITLOG_USER_CATEGORIES_2=USER_TASKS` | Yes                             |
-| `CAMUNDA_DATA_AUDITLOG_USER_EXCLUDES_0`     | List of [audit log entity types](#audit-log-entity-types) to exclude for user-initiated actions.                 |                                                                                                                                                                             | Yes                             |
-| `CAMUNDA_DATA_AUDITLOG_CLIENT_CATEGORIES_0` | List of audit log categories to include for client-initiated actions (API clients).                              |                                                                                                                                                                             | Yes                             |
-| `CAMUNDA_DATA_AUDITLOG_CLIENT_EXCLUDES_0`   | List of [audit log entity types](#audit-log-entity-types) to exclude for client-initiated actions (API clients). |                                                                                                                                                                             | Yes                             |
+| Property                                       | Description                                                                                                      | Default value                                                                                                                                                               | Overridable per Physical Tenant |
+| :--------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------ |
+| `CAMUNDA_DATA_AUDITLOG_ENABLED`                | Enable or disable the audit log.                                                                                 | `true`                                                                                                                                                                      | Yes                             |
+| `CAMUNDA_DATA_AUDITLOG_USER_CATEGORIES_0`      | List of audit log categories to include for user-initiated actions.                                              | `CAMUNDA_DATA_AUDITLOG_USER_CATEGORIES_0=ADMIN`<br />`CAMUNDA_DATA_AUDITLOG_USER_CATEGORIES_1=DEPLOYED_RESOURCES`<br />`CAMUNDA_DATA_AUDITLOG_USER_CATEGORIES_2=USER_TASKS` | Yes                             |
+| `CAMUNDA_DATA_AUDITLOG_USER_EXCLUDES_0`        | List of [audit log entity types](#audit-log-entity-types) to exclude for user-initiated actions.                 |                                                                                                                                                                             | Yes                             |
+| `CAMUNDA_DATA_AUDITLOG_CLIENT_CATEGORIES_0`    | List of audit log categories to include for client-initiated actions (API clients).                              |                                                                                                                                                                             | Yes                             |
+| `CAMUNDA_DATA_AUDITLOG_CLIENT_EXCLUDES_0`      | List of [audit log entity types](#audit-log-entity-types) to exclude for client-initiated actions (API clients). |                                                                                                                                                                             | Yes                             |
+| `CAMUNDA_DATA_AUDITLOG_ENGINE_CATEGORIES_0`    | List of audit log categories to include for engine-initiated actions.                                            |                                                                                                                                                                             | Yes                             |
+| `CAMUNDA_DATA_AUDITLOG_ENGINE_EXCLUDES_0`      | List of [audit log entity types](#audit-log-entity-types) to exclude for engine-initiated actions.               |                                                                                                                                                                             | Yes                             |
+| `CAMUNDA_DATA_AUDITLOG_UNKNOWN_CATEGORIES_0`   | List of audit log categories to include for actions without a known actor.                                       |                                                                                                                                                                             | Yes                             |
+| `CAMUNDA_DATA_AUDITLOG_UNKNOWN_EXCLUDES_0`     | List of [audit log entity types](#audit-log-entity-types) to exclude for actions without a known actor.          |                                                                                                                                                                             | Yes                             |
+| `CAMUNDA_DATA_AUDITLOG_VARIABLEHISTORYENABLED` | Enable or disable variable history recording. Has no effect when the audit log is disabled.                      | `true`                                                                                                                                                                      | Yes                             |
 
 ### `CAMUNDA_DATA_WAITSTATES`
 
@@ -62,18 +72,22 @@ import TabItem from '@theme/TabItem';
 
 ### Audit log entity types
 
-Here is a complete list of audit log entity types you can use to configure `camunda.data.audit-log.(user|client).excludes` or `CAMUNDA_DATA_AUDITLOG_(USER|CLIENT)_EXCLUDES`:
+Here is a complete list of audit log entity types you can use to configure `camunda.data.audit-log.(user|client|engine|unknown).excludes` or `CAMUNDA_DATA_AUDITLOG_(USER|CLIENT|ENGINE|UNKNOWN)_EXCLUDES`:
 
 - `AUTHORIZATION`
 - `BATCH`
+- `CLIENT`
 - `DECISION`
 - `GROUP`
 - `INCIDENT`
+- `JOB`
 - `MAPPING_RULE`
 - `PROCESS_INSTANCE`
+- `PROBE`
 - `RESOURCE`
 - `ROLE`
 - `TENANT`
+- `UNKNOWN`
 - `USER_TASK`
 - `USER`
 - `VARIABLE`
