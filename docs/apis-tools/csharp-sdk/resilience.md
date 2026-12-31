@@ -13,6 +13,16 @@ mdx:
 
 Automatic retry with exponential backoff and jitter for transient failures: 429, 502, 503, 504, a 500 carrying `RESOURCE_EXHAUSTED`, timeouts and transport errors. Other statuses, including a plain 500, fail fast. The retry decision is the shared Camunda SDK contract kernel (`Camunda.Orchestration.Sdk.Contract.Kernel.Step`), replayed in the tests against the golden traces from orchestration-cluster-api-ada.
 
+### Initiating calls: fail fast on backpressure
+
+Initiating calls start new work on the cluster: `CreateProcessInstanceAsync`, `CreateDeploymentAsync` (and the `DeployResourcesFromFilesAsync` helpers), `PublishMessageAsync` and `BroadcastSignalAsync`. When the cluster answers one of them with backpressure (`429`, `503`, or a `500` carrying `RESOURCE_EXHAUSTED`), the SDK sends it **once** and throws `BackpressureException` (with `Attempts`, `Status` and `OperationId`). The call was not applied. There is no hidden SDK queue on the producer path: your code decides whether and when to try again.
+
+`BackpressureException` is distinct from a terminal failure (`HttpSdkException`) and from `OutcomeUnknownException`. If an earlier attempt had an unknown outcome (for example a 504 or a timeout on a retried deployment, message or signal, or any unknown outcome of `CreateProcessInstanceAsync` with `CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME`), a later 429/503 raises `OutcomeUnknownException` instead, because the earlier attempt may have landed.
+
+"No hidden queue" means the SDK does not retry backpressure rejections. Admission control is separate: with an adaptive backpressure profile (the default `BALANCED`), initiating calls still take a permit from the shared concurrency gate and their 429/503 responses tighten it, so a call can wait for a permit before it is sent. Use `CAMUNDA_SDK_BACKPRESSURE_PROFILE=LEGACY` to disable that gate.
+
+To retry them instead, set `CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE=true` (or `HttpRetry:RetryInitiationBackpressure`). A 429/503 is then retried with the backoff and budget above (`CAMUNDA_SDK_HTTP_RETRY_*`); once the budget is spent the call still throws `BackpressureException`. This is the Camunda SDK contract decision `initiate.retry-backpressure` ([orchestration-cluster-api-ada#99](https://github.com/camunda/orchestration-cluster-api-ada/issues/99)). To override the setting for specific calls (in either direction), wrap them in `using (CamundaClient.OverrideInitiationBackpressureRetry(true)) { ... }`; the override applies to initiating calls in the current async flow until disposed. Other statuses, job commands and all non-initiating calls are unchanged.
+
 ### Job commands
 
 Job commands (`CompleteJobAsync`, `FailJobAsync`, `ThrowJobErrorAsync`) are not idempotent: if a command was applied but the response was lost, a retry gets `404 Job not found`, or acts on a later activation of the job. Whether they are retried depends on the error class and on whether the command is **fenced by a job lease token**.
@@ -76,11 +86,27 @@ client.CreateJobWorker(new JobWorkerConfig
 
 All other operations keep the retry policy above.
 
-| Variable                               | Default | Description                        |
-| -------------------------------------- | ------- | ---------------------------------- |
-| `CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS`  | `3`     | Total attempts (initial + retries) |
-| `CAMUNDA_SDK_HTTP_RETRY_BASE_DELAY_MS` | `100`   | Base backoff delay (ms)            |
-| `CAMUNDA_SDK_HTTP_RETRY_MAX_DELAY_MS`  | `2000`  | Maximum backoff cap (ms)           |
+| Variable                                    | Default | Description                                                                                                                                                                                                                                                         |
+| ------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS`       | `3`     | Total attempts (initial + retries)                                                                                                                                                                                                                                  |
+| `CAMUNDA_SDK_HTTP_RETRY_BASE_DELAY_MS`      | `100`   | Base backoff delay (ms)                                                                                                                                                                                                                                             |
+| `CAMUNDA_SDK_HTTP_RETRY_MAX_DELAY_MS`       | `2000`  | Maximum backoff cap (ms)                                                                                                                                                                                                                                            |
+| `CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME`         | `false` | Resend non-idempotent `createProcessInstance` after an unknown outcome (500/502/504, timeout or reset after send). Off: one attempt, then `OutcomeUnknownException`. Per call: `CreateProcessInstanceWithUnknownOutcomeRetryAsync(body, retryUnknownOutcome: true)` |
+| `CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE` | `false` | Retry initiating calls (`createProcessInstance`, `createDeployment`, `publishMessage`, `broadcastSignal`) on 429/503 within the budget above. Off: one attempt, then `BackpressureException`.                                                                       |
+
+## Transport pool
+
+Every REST call is admitted through the client's transport pool before it is sent (Camunda SDK contract decisions `transport.pool-overflow`, `transport.capacity` and `transport.reuse`, [orchestration-cluster-api-ada#108](https://github.com/camunda/orchestration-cluster-api-ada/issues/108)). At most `CAMUNDA_SDK_HTTP_MAX_IN_FLIGHT` requests (default `256`) are on the wire at once, and the client's HTTP connection pool is sized to carry exactly that many, so an admitted request never waits in the HTTP library's own queue. The pool sizes the HTTP library's connection limit; the HTTP library itself opens, reuses and closes the connections, and the SDK does not observe those closes.
+
+A call over the cap waits in the SDK (`CAMUNDA_SDK_HTTP_OVERFLOW=BLOCK`, the default) for up to `CAMUNDA_SDK_HTTP_MAX_WAIT_MS` (default `30000`), or raises at once (`FAIL_FAST`). Either way a refused call throws `TransportPoolExhaustedException` (with `Cap` and `WaitedMs`); it was never sent. With a caller-supplied `HttpMessageHandler` or `HttpClient`, admission still applies but the connection pool is yours to configure.
+
+A terminal job command (complete, fail, throw error) the pool refuses is not given up at once (contract decision `transport.pool-rejected-command`, [orchestration-cluster-api-ada#124](https://github.com/camunda/orchestration-cluster-api-ada/issues/124)): it is retried with the HTTP retry backoff (`CAMUNDA_SDK_HTTP_RETRY_BASE_DELAY_MS` / `CAMUNDA_SDK_HTTP_RETRY_MAX_DELAY_MS`) while the retry would still be sent before the job's lease deadline, so a pending activation long poll cannot make a finished handler's command fail unsent. Only then, or when the job's deadline is unknown, does it throw `TransportPoolExhaustedException`. Every other request keeps the fail-fast behaviour above.
+
+| Variable                         | Default | Description                               |
+| -------------------------------- | ------- | ----------------------------------------- |
+| `CAMUNDA_SDK_HTTP_MAX_IN_FLIGHT` | `256`   | REST requests in flight at once (1–10000) |
+| `CAMUNDA_SDK_HTTP_OVERFLOW`      | `BLOCK` | `BLOCK` or `FAIL_FAST`                    |
+| `CAMUNDA_SDK_HTTP_MAX_WAIT_MS`   | `30000` | Longest `BLOCK` wait for a slot (ms)      |
 
 ## Global Backpressure (Adaptive Concurrency)
 
