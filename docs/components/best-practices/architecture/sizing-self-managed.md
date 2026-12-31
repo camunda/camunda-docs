@@ -237,7 +237,9 @@ eventLogSize = [event log size for duration of snapshotPeriod]
 ```
 
 - `eventLogSize` scales with the throughput of your system.
-- `totalSnapshotSize` scales with the number of in-flight process instances.
+- `totalSnapshotSize` scales with the number of in-flight process instances. See [state size and
+  active process instances](#state-size-and-active-process-instances) to estimate
+  `singleSnapshotSize`.
 - `reserveForPartialSystemFailure` is a reserve to account for partial system failure, such as loss of quorum inside the cluster or loss of connection to an external system. See [effects on disk growth](#effects-on-disk-growth) below.
 
 The relevant configuration settings are:
@@ -322,6 +324,47 @@ The snapshot interval was tested in a Zeebe Chaos experiment. Learn more in the 
 The leader of a partition processes commands and applies committed events to its RocksDB state. Followers continuously replay the same committed events into their local RocksDB state without processing commands, keeping them warm and ready for fast failover if the leader changes.
 
 In practice, the RocksDB state of a partition grows to around 2 GB under heavy load with long-running processes. Snapshot replication brings new or lagging followers fully up to date; it is not how followers normally maintain their state.
+
+### State size and active process instances
+
+The state of a partition grows with the number of its active process instances and the size of their
+payload. Use the following formula to estimate the snapshot size of a partition:
+
+```
+singleSnapshotSize = average(payloadSize) * activeProcessInstancesPerPartition
+```
+
+Each broker stores the snapshots and the log segments of every partition it hosts, as leader or
+follower. See [disk space](#disk-space) for the formula of the disk usage.
+
+A large number of active process instances has the following consequences:
+
+- **Recovery time:** A broker that starts with an empty disk, for example after the loss of its
+  volume, gets the state of each partition from the leader through snapshot replication. The time
+  until the broker is ready scales about linearly with the snapshot size.
+- **Disk growth during a backlog:** Each processed command writes several events to the log. When
+  job workers restart after an outage, they work through the jobs of the waiting process instances
+  at their maximum rate, and the brokers can write records faster than the exporters can export
+  them. The brokers delete a log segment only after the exporters export its records, so the log
+  grows until the exporters catch up.
+- **CPU usage during a backlog:** The brokers can be CPU throttled while the job workers work
+  through this backlog, which increases the latency of API requests.
+- **Query latency:** Queries to secondary storage that match many active process instances get
+  slower as their number grows.
+
+For example, a [Camunda test](https://camunda.github.io/zeebe-chaos/2026/12/17/large-state/) with
+three brokers, three partitions, a replication factor of three, and a payload of about 0.5 KB:
+
+- 600,000 active process instances per partition gave a snapshot of about 350 MB, and each broker
+  used about 4 GiB of disk. 1.2 million active process instances per partition gave a snapshot of
+  about 600 MB.
+- After the loss of its disk, a broker was ready after about two minutes with snapshots of 250 MB,
+  and after more than four minutes with snapshots twice as large.
+- The latency of a search for active process instances grew from under 50 ms to over 200 ms.
+
+These results use a small payload. If your payload is larger, [run your own
+benchmarks](sizing-benchmarks.md#when-to-benchmark) with your payload and number of active process
+instances.
 
 ### Effects on disk growth
 
