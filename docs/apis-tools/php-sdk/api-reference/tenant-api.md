@@ -2,7 +2,7 @@
 id: tenant-api
 title: "Tenant Api"
 sidebar_label: "Tenant Api"
-sidebar_position: 38
+sidebar_position: 40
 mdx:
   format: md
 ---

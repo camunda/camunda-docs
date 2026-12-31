@@ -2,7 +2,7 @@
 id: decision-instance-api
 title: "Decision Instance Api"
 sidebar_label: "Decision Instance Api"
-sidebar_position: 14
+sidebar_position: 15
 mdx:
   format: md
 ---

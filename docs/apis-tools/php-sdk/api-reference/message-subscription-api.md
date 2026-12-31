@@ -2,7 +2,7 @@
 id: message-subscription-api
 title: "Message Subscription Api"
 sidebar_label: "Message Subscription Api"
-sidebar_position: 28
+sidebar_position: 29
 mdx:
   format: md
 ---
