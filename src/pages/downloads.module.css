@@ -53,25 +53,48 @@
 
 /* ─── Hero overrides (tighter than build-with-camunda hero) ─── */
 .heroSectionTight {
-  padding-bottom: 2rem !important;
+  /* Room below the text, so the fade finishes after it. */
+  padding-bottom: 5rem !important;
+}
+
+/* The subtitle fits on one line when there is room; it wraps on small screens. */
+@media (min-width: 700px) {
+  .heroSubOneLine {
+    max-width: none !important;
+    white-space: nowrap;
+  }
 }
 
 .heroIntroTight {
-  padding: 4rem 0 2.5rem !important;
+  padding: 3.25rem 0 2.5rem !important;
   margin-bottom: 0 !important;
 }
 
+/* Fade the purple into the page over the lower half of the hero, in small steps (an
+   eased curve), so no edge shows. */
 .downloadsHero::after {
-  top: calc(100% - 4.5rem);
+  top: 50%;
   height: auto;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--page-bg) 4%, transparent) 12%,
+    color-mix(in srgb, var(--page-bg) 14%, transparent) 25%,
+    color-mix(in srgb, var(--page-bg) 30%, transparent) 38%,
+    color-mix(in srgb, var(--page-bg) 52%, transparent) 52%,
+    color-mix(in srgb, var(--page-bg) 74%, transparent) 66%,
+    color-mix(in srgb, var(--page-bg) 90%, transparent) 80%,
+    color-mix(in srgb, var(--page-bg) 98%, transparent) 92%,
+    var(--page-bg) 100%
+  );
 }
 
-/* Dark mode: drop the purple hero field, stripe, grid and fade */
+/* Dark mode: the orb background comes from build-with-camunda.module.css; the
+   fade and grid overlays are off. */
 [data-theme="dark"] .downloadsHero {
   background-color: transparent;
 }
 
-[data-theme="dark"] .downloadsHero::before,
 [data-theme="dark"] .downloadsHero::after,
 [data-theme="dark"] .downloadsHeroGlow {
   display: none;
@@ -344,4 +367,20 @@
 /* The page styles remove link underlines; mark links like the onboarding does */
 .downloadCardNote a {
   border-bottom: 1px solid currentColor;
+}
+
+/* Dark mode: the hero is short, so fade the orb out at the bottom too. */
+[data-theme="dark"] .downloadsHero::before {
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 55%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 55%,
+    transparent 100%
+  );
 }

@@ -252,12 +252,12 @@
 .terminalHeroIntro {
   margin-bottom: 2.5rem;
   text-align: center;
-  padding: 4rem 0 1.5rem;
+  padding: 3.25rem 0 1.5rem;
 }
 
 @media (max-width: 768px) {
   .terminalHeroIntro {
-    padding: 3rem 0 2rem;
+    padding: 2.25rem 0 2rem;
   }
 }
 
@@ -272,28 +272,29 @@
 }
 
 .terminalHeroTitle {
-  font-size: 3.6rem;
-  font-weight: 800;
-  line-height: 1.1;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
   color: #ffffff;
   margin: 0 0 1.2rem;
   padding: 0;
   border-bottom: none;
 }
 
-@media (max-width: 768px) {
-  .terminalHeroTitle {
-    font-size: 2.4rem;
-  }
-}
-
 .terminalHeroSub {
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.3125rem;
+  font-weight: 400;
   color: rgba(255, 255, 255, 0.9);
   line-height: 1.5;
   margin: 0 auto;
   max-width: 620px;
+  text-wrap: balance;
+}
+
+/* Dark mode: same color as the home page subtitle. */
+[data-theme="dark"] .terminalHeroSub {
+  color: #d4d4d4;
 }
 
 /* Copy an agent setup prompt, sits in the local setup section header */
@@ -2587,4 +2588,72 @@
   color: var(--muted-color);
   margin: 0;
   line-height: 1.5;
+}
+
+/* Dark mode: replace the purple field with the orb used on the home page. A
+   periwinkle core rises from the bottom edge, with an orange rim on the left
+   and a green rim on the right, under a faint pixel grid. */
+[data-theme="dark"] .heroWrapper {
+  background-color: transparent;
+}
+
+[data-theme="dark"] .heroWrapper::before {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+  background-image:
+    linear-gradient(rgba(10, 10, 10, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 10, 10, 0.35) 1px, transparent 1px),
+    radial-gradient(
+      ellipse 34% 62% at 22% 108%,
+      rgba(252, 93, 13, 0.4) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 34% 62% at 80% 108%,
+      rgba(120, 200, 40, 0.3) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 52% 88% at 50% 112%,
+      rgba(105, 103, 255, 0.62) 0%,
+      rgba(105, 103, 255, 0.4) 55%,
+      rgba(105, 103, 255, 0.16) 80%,
+      transparent 100%
+    );
+  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
+  background-size:
+    16px 16px,
+    16px 16px,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  background-position:
+    -1px -1px,
+    -1px -1px,
+    0 0,
+    0 0,
+    0 0;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 15%,
+    #000 55%,
+    #000 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 15%,
+    #000 55%,
+    #000 78%,
+    transparent 100%
+  );
+}
+
+[data-theme="dark"] .heroWrapper::after,
+[data-theme="dark"] .heroGlow {
+  display: none;
 }

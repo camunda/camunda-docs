@@ -10,12 +10,9 @@ import IconMcpImg from "../img/icon-mcp.png";
 import IconCliImg from "../img/icon-cli.png";
 import IconPythonImg from "../img/icon-python.png";
 import IconCsharpImg from "../img/icon-csharp.png";
-// TODO: replace with a dedicated icon-php.png once the asset is available.
-import IconPhpImg from "../img/icon-earlyaccess.png";
-// TODO: replace with a dedicated icon-rust.png once the asset is available.
-import IconRustImg from "../img/icon-earlyaccess.png";
-// TODO: replace with a dedicated icon-go.png once the asset is available.
-import IconGoImg from "../img/icon-earlyaccess.png";
+import IconPhpImg from "../img/icon-php.png";
+import IconRustImg from "../img/icon-rust.png";
+import IconGoImg from "../img/icon-go.png";
 
 export const apiCards = [
   {
