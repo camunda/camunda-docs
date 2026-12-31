@@ -3,13 +3,14 @@ id: connect-multiple-identity-providers
 title: Connect to multiple identity providers
 sidebar_label: Connect to multiple identity providers
 description: Learn how to connect Camunda 8 Orchestration Cluster Identity to multiple external identity providers (IdPs) using OpenID Connect (OIDC) for authentication and user management.
-unlisted: true
 ---
 
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
 Camunda 8 Orchestration Cluster supports multiple OpenID Connect (OIDC) identity providers (IdPs). This lets users from different organizations authenticate using their preferred provider.
+
+This feature is Self-Managed only in Camunda 8.8 and 8.9. SaaS support starts with Camunda 8.10, where you can connect one external identity provider to a cluster.
 
 With multiple IdPs configured:
 
@@ -111,7 +112,7 @@ You can repeat these variables for any number of OIDC IdPs by using a unique `<p
 
 ### Configure global OIDC claims
 
-The following OIDC-related properties are shared by all configured providers and must be the same for every IdP:
+Set the shared OIDC properties under `camunda.security.authentication.oidc`:
 
 <Tabs groupId="optionsType" defaultValue="env" queryString values={[{label: 'Application.yaml', value: 'yaml' }, {label: 'Environment variables', value: 'env' }]}>
 <TabItem value="yaml">
@@ -140,7 +141,43 @@ These define:
 - The claim containing group information (if applicable)
 - The claim for organization or tenant assignment
 
-All IdPs must use the same claims for these purposes.
+All providers must use the same client ID and username claim names. The organization claim is also shared.
+
+### Set the groups claim for each provider
+
+In 8.8.50 and later, Camunda uses the groups claim configured for the provider that issued the token. On earlier 8.8 patches, use the same groups claim for every provider.
+
+Set `groups-claim` for a provider:
+
+<Tabs groupId="optionsType" defaultValue="env" queryString values={[{label: 'Application.yaml', value: 'yaml' }, {label: 'Environment variables', value: 'env' }]}>
+<TabItem value="yaml">
+
+```yaml
+camunda.security.authentication.providers.oidc.<provider-id>.groups-claim: <YOUR_GROUPSCLAIM>
+```
+
+</TabItem>
+<TabItem value="env">
+```
+CAMUNDA_SECURITY_AUTHENTICATION_PROVIDERS_OIDC_<provider-id>_GROUPSCLAIM=
+```
+</TabItem>
+</Tabs>
+
+A provider without its own `groups-claim` uses the shared `camunda.security.authentication.oidc.groups-claim`. The groups of its users depend on the provider that issued their token:
+
+| Provider setting                                                    | Where the groups of its users come from                       |
+| ------------------------------------------------------------------- | ------------------------------------------------------------- |
+| The provider has a groups claim, its own or the shared one          | The token. Camunda doesn't manage these groups.               |
+| The provider has no groups claim, and no shared groups claim is set | Camunda. You manage these groups in Identity or with the API. |
+
+If some providers have a groups claim and others don't:
+
+- Identity and the Groups API remain available for managing Camunda groups. The group memberships you manage there apply only to the users whose groups come from Camunda.
+- Camunda doesn't check that a group you assign to a role, tenant, or authorization exists. Camunda can't tell a mistyped group ID from a group of an identity provider, so it accepts a typo without an error.
+- Identity offers only existing Camunda groups when you assign groups. To assign a group of an identity provider, use the API.
+
+Several providers with the same issuer are not supported for groups. Camunda assigns the tokens of an issuer to the first provider configured for it, so the groups claim of that provider applies to every token of the issuer. This includes logins through the later providers of the same issuer.
 
 ### Login page behavior
 
@@ -156,7 +193,7 @@ If an access token’s issuer is not configured, the request is denied.
 
 - Each IdP should use a unique and meaningful `<provider-id>`.
 - Ensure the `issuer URI` is present and correct for each provider.
-- Set up claims (clientId, username, groups) consistently across all IdPs.
+- Use the same client ID and username claim names across providers.
 
 ### Overall workflow
 

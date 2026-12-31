@@ -23,7 +23,7 @@ Use external IdP groups if:
 
 Do not use external IdP groups if:
 
-- You need to manage groups through the Orchestration Cluster REST API or Identity UI.
+- You want Camunda, rather than the IdP, to manage group membership for these users.
 - You need Camunda to list or browse IdP-managed groups.
 - You are running Camunda 8 SaaS.
 
@@ -56,7 +56,9 @@ CAMUNDA_SECURITY_AUTHENTICATION_OIDC_GROUPSCLAIM=<YOUR_GROUPS_CLAIM>
 </TabItem>
 </Tabs>
 
-See the [`groupsClaim` configuration reference](../core-settings/configuration/properties.md) for the full property definition. For multi-IdP setups where each provider may use a different claim name, see [connect multiple identity providers](./connect-multiple-identity-providers.md).
+See the [`groupsClaim` configuration reference](../core-settings/configuration/properties.md) for the full property definition.
+
+In 8.9.32 and later, you can choose the group source per identity provider. To use both sources, leave the shared `camunda.security.authentication.oidc.groups-claim` unset and set `groups-claim` only for providers that supply groups in their tokens. Users of other providers use Camunda-managed groups. Camunda does not combine the two sources for the same user. See [connect multiple identity providers](./connect-multiple-identity-providers.md).
 
 ## Use IdP groups in Camunda
 
@@ -77,9 +79,9 @@ Add IdP groups to tenants so that every member of that group gains access to the
 ## Limitations and behavior
 
 - Self-Managed only. The feature is not available in Camunda 8 SaaS.
-- No group sync or listing. Groups exist only at the moment a token is evaluated. They are not persisted in Camunda and are not browsable in the Identity UI or the REST API.
-- REST group management is disabled while the claim is set. When `groups-claim` is set, the `/v2/groups/**` endpoints return HTTP 403 with a problem detail stating that the Groups API is disabled in group claim mode. This is a hard switch, not a merge — you cannot manage some groups via REST and others via the claim at the same time.
-- Per-token evaluation. Group membership is re-read from every token. Changes in your IdP take effect on the next sign-in or token refresh; they do not propagate to already-active sessions.
+- No IdP group sync or listing. IdP groups exist only at the moment a token is evaluated. They are not persisted in Camunda and are not browsable in the Identity UI or the REST API.
+- When every provider uses a groups claim, the Groups API (`/v2/groups/**`) returns HTTP 403. With a mix of group sources, the API remains available for Camunda-managed groups. You still manage IdP group memberships in the IdP. Before 8.9.32, setting the shared groups claim disables the Groups API for all providers.
+- Per-token evaluation. Camunda reads IdP group membership from each token. Changes in your IdP take effect on the next sign-in or token refresh; they do not propagate to already-active sessions.
 - Array shape required. The claim value must always be a JSON array, even for users who belong to a single group.
 - Clients use the same claim. Machine-to-machine tokens resolve their groups through the same `groups-claim` configuration as user tokens.
 
