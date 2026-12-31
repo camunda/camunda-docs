@@ -176,7 +176,7 @@ orchestration:
           - orchestration-api
 ```
 
-On the 8.10 chart, `backwardsCompatibleAudiences` is deprecated. List the old audience with the full default set in `camunda.security.authentication.oidc.audiences`. See [backwards-compatible audiences replace the audience list](/self-managed/upgrade/helm/890-to-8100.md#backwards-compatible-audiences-replace-the-audience-list).
+On the 8.10 chart, `backwardsCompatibleAudiences` is deprecated. List the old audience with the full default set in `camunda.security.authentication.oidc.audiences`. See [backwards-compatible audiences replace the audience list](/self-managed/upgrade/helm/890-to-8100.md#backwards-compatible-audiences-replace-the-audience-list). To let the cluster accept tokens that Hub forwards, see [accept tokens that Camunda Hub forwards](/self-managed/deployment/helm/install/topology/orchestration-release.md#accept-tokens-that-camunda-hub-forwards).
 
 ## Moving a cluster to a different release, namespace, or Kubernetes cluster
 
