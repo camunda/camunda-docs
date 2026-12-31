@@ -14,7 +14,7 @@ Configure the [audit log](/reference/glossary.md#audit-log) in Camunda 8 Self-Ma
 
 The audit log is an important feature with which you can meet regulatory requirements and maintain operational integrity by accessing a record of operations. These records include who performed the operations, when, and on which entities.
 
-The audit log is enabled by default, and the storage it requires may result in increased costs. To mitigate these resource costs, only user operations are tracked by default, not [client](../../../components/zeebe/technical-concepts/architecture.md#clients) or unknown actor operations.
+The audit log is enabled by default. To limit storage costs, it records only user operations unless you also enable recording for [clients](../../../components/zeebe/technical-concepts/architecture.md#clients), the engine, or unknown actors.
 
 To change the default behavior in Camunda 8 Self-Managed, such as to disable the audit log or configure recorded operations, you must configure your deployment:
 
@@ -88,9 +88,11 @@ If you disable the audit log, new operations are no longer recorded. Changing th
 
 ## Configure variable history
 
-Variable history records variable changes and their values according to the audit log actor configuration. With the default configuration, user changes are recorded without additional configuration. Client and engine changes are opt-in, as shown in the examples above. Recording more changes increases storage and resource usage.
+In Camunda 8.11 Self-Managed, variable history is on by default. With the default audit log settings, Camunda records variable changes and their values when a user sets a variable directly, starts or modifies a process instance with variables, or completes a user task with variables.
 
-In current 8.11 development builds, Elasticsearch and OpenSearch store variable history in a `variable-history` index. You can [search variable history](/apis-tools/orchestration-cluster-api-rest/specifications/search-variable-history.api.mdx) through the API. Relational databases also record history, but reading it is not yet supported.
+To include changes made by job workers that authenticate as clients, enable client recording. Examples include completing or failing jobs, throwing errors, and completing task listener jobs with variables. To include changes made by the engine, such as output mappings, enable engine recording. Recording more changes increases storage usage.
+
+In current 8.11 development builds, you can [search variable history](/apis-tools/orchestration-cluster-api-rest/specifications/search-variable-history.api.mdx) on Elasticsearch and OpenSearch, which store it in a `variable-history` index. Relational databases write entries to the `VARIABLE_HISTORY` table, but the API doesn't yet support reading them.
 
 Variable changes belong to the `DEPLOYED_RESOURCES` category, which also includes other entity types. For example, to record client and engine variable changes without other entities in that category for those actors, configure:
 
@@ -106,11 +108,11 @@ camunda:
         excludes: [BATCH, DECISION, INCIDENT, JOB, PROCESS_INSTANCE, RESOURCE]
 ```
 
-The client settings also affect client audit log entries. These settings don't change the default recording of user operations. The `unknown` actor section is also opt-in: you can configure `unknown.categories` to include `DEPLOYED_RESOURCES` to record changes without a known actor. Anonymous requests are not recorded, even if `unknown` is enabled.
+These filters also apply to audit log entries for the selected actors. They don't change which user operations Camunda records. To record changes without a known actor, include `DEPLOYED_RESOURCES` in `unknown.categories`. This doesn't enable recording for anonymous requests: Camunda doesn't record them when authentication is disabled.
 
-To stop recording variable history while keeping audit log entries, set `camunda.data.audit-log.variable-history-enabled` to `false`, or set `CAMUNDA_DATA_AUDITLOG_VARIABLEHISTORYENABLED=false`. By contrast, adding `VARIABLE` to an actor's `excludes` also excludes that actor's variable entries from the audit log. A period with recording disabled or an actor type excluded can leave gaps in the history of running instances.
+To stop recording history without losing variable audit log entries, set `camunda.data.audit-log.variable-history-enabled` to `false` (environment variable: `CAMUNDA_DATA_AUDITLOG_VARIABLEHISTORYENABLED=false`) and restart the Orchestration Cluster. The corresponding exporter setting is `variableHistoryEnabled`. By contrast, adding `VARIABLE` to an actor's `excludes` stops both history and variable audit log entries for that actor.
 
-Variable history follows the retention of the root process instance under the cluster's secondary storage retention policy.
+Disabling recording doesn't delete existing history. It follows the retention of the root process instance under the cluster's secondary storage retention policy. If you resume recording, changes made during the gap aren't backfilled, including for instances that were already running.
 
 ### Authentication and recorded actors
 
