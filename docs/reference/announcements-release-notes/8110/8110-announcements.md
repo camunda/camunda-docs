@@ -42,9 +42,9 @@ The redirect behaves as follows:
 - The `Location` header contains the `/v2` address as a relative URL and keeps the query string. The response has no body.
 - Clients must repeat the request with the same HTTP method and body. Clients that don't follow redirects receive the `308` response instead of a result.
 - The redirect is returned without checking credentials. The `/v2` endpoint checks them, so a request with invalid credentials receives `401 Unauthorized` after following the redirect.
-- All other `/v1` paths return `404 Not Found`.
+- Other well-formed Zeebe `/v1` paths return `404 Not Found`.
 
-**Action:** Replace `/v1` with `/v2` in clients, scripts, and health checks that call these endpoints. Until you do, make sure your HTTP client follows `308` redirects. Browser applications should call `/v2` directly. If you use a Zeebe Java client older than 8.6, upgrade it, because it always calls `/v1`.
+**Action:** Update clients, scripts, and health checks that call the listed REST endpoints to use `/v2` directly. Until you do, make sure your HTTP client follows `308` redirects. Browser applications should call `/v2` directly rather than rely on redirects. This change doesn't affect gRPC calls.
 
 <p className="link-arrow">[Migrate to the Orchestration Cluster REST API](/apis-tools/migration-manuals/migrate-to-camunda-api.md)</p>
 
