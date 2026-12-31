@@ -172,7 +172,7 @@ Intercom developer workspaces can't send email: Intercom returns HTTP `400` with
 
 Returns a conversation with its parts. Uses the Intercom API operation **Retrieve a conversation**.
 
-The first message is in `response.body.source.body`, and the replies and notes are in `response.body.conversation_parts.conversation_parts`.
+The first message is in `response.body.source.body`, and the replies and notes are in `response.body.conversation_parts.conversation_parts`. The response holds the 500 most recent conversation parts. Older parts are left out.
 
 #### Input parameters
 
@@ -257,7 +257,7 @@ Opens a ticket. Uses the Intercom API operation **Create a ticket**.
 For example, where `orderId` and `reason` are process variables:
 
 ```feel
-={"_default_title_": "Refund for order " + orderId, "_default_description_": reason}
+={"_default_title_": "Refund for order " + string(orderId), "_default_description_": reason}
 ```
 
 ### Get ticket
@@ -335,9 +335,9 @@ The following result expressions show common mappings:
 The following process finds a customer, opens a ticket, and moves it on:
 
 1. A **Search contacts** task with the query `={field: "email", operator: "=", value: customerEmail}` and the result expression `={contactId: response.body.data[1].id}`.
-2. A **Create ticket** task with **Contacts** `=[{id: contactId}]`, the ticket attributes `={"_default_title_": "Refund for order " + orderId}`, and the result expression `={ticketId: response.body.id}`.
+2. A **Create ticket** task with **Contacts** `=[{id: contactId}]`, the ticket attributes `={"_default_title_": "Refund for order " + string(orderId)}`, and the result expression `={ticketId: response.body.id}`.
 3. An **Update ticket** task with **Ticket ID** `=ticketId` and the **Ticket state ID** of the in-progress state.
-4. An **Add contact note** task with **Contact ID** `=contactId` and the note `="Refund requested for order " + orderId`.
+4. An **Add contact note** task with **Contact ID** `=contactId` and the note `="Refund requested for order " + string(orderId)`.
 
 <ErrorHandling />
 
