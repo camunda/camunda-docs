@@ -2,7 +2,7 @@
 id: message-api
 title: "Message Api"
 sidebar_label: "Message Api"
-sidebar_position: 27
+sidebar_position: 28
 mdx:
   format: md
 ---

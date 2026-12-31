@@ -2,7 +2,7 @@
 id: setup-api
 title: "Setup Api"
 sidebar_label: "Setup Api"
-sidebar_position: 35
+sidebar_position: 37
 mdx:
   format: md
 ---

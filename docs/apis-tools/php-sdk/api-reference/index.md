@@ -13,7 +13,7 @@ mdx:
 The PHP SDK is a **technical preview**. Its API surface may still evolve and changes may not follow semantic versioning. Pin an exact version if you need stability.
 :::
 
-The SDK exposes **249 operations** across **41 API groups**. Every operation is available directly on the client (the flat facade) and through the typed `api()` accessor:
+The SDK exposes **255 operations** across **43 API groups**. Every operation is available directly on the client (the flat facade) and through the typed `api()` accessor:
 
 ```php
 $client = CamundaClient::fromEnvironment();
@@ -35,6 +35,7 @@ $jobs = $client->api(\Camunda\Orchestration\Api\Api\JobApi::class);
 | [Authorization Api](authorization-api.md)                 | 5          |
 | [Backup Api](backup-api.md)                               | 22         |
 | [Batch Operation Api](batch-operation-api.md)             | 6          |
+| [Case Api](case-api.md)                                   | 1          |
 | [Clock Api](clock-api.md)                                 | 4          |
 | [Cluster Api](cluster-api.md)                             | 8          |
 | [Cluster Variable Api](cluster-variable-api.md)           | 9          |
@@ -55,6 +56,7 @@ $jobs = $client->api(\Camunda\Orchestration\Api\Api\JobApi::class);
 | [Mapping Rule Api](mapping-rule-api.md)                   | 5          |
 | [Message Api](message-api.md)                             | 2          |
 | [Message Subscription Api](message-subscription-api.md)   | 2          |
+| [Probe Api](probe-api.md)                                 | 3          |
 | [Process Definition Api](process-definition-api.md)       | 11         |
 | [Process Instance Api](process-instance-api.md)           | 23         |
 | [Recovery Api](recovery-api.md)                           | 5          |
@@ -67,5 +69,5 @@ $jobs = $client->api(\Camunda\Orchestration\Api\Api\JobApi::class);
 | [Tenant Api](tenant-api.md)                               | 20         |
 | [User Api](user-api.md)                                   | 5          |
 | [User Task Api](user-task-api.md)                         | 11         |
-| [Variable Api](variable-api.md)                           | 2          |
+| [Variable Api](variable-api.md)                           | 4          |
 | [Domain type system](domain-type-system.md)               | —          |
