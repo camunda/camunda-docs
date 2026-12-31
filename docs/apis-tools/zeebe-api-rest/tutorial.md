@@ -4,6 +4,10 @@ title: Tutorial
 description: "New to the Zeebe API? Step through our tutorial to assign and unassign a user to and from a Zeebe user task."
 ---
 
+:::warning
+The Zeebe REST API is removed in Camunda 8.11. Requests to its topology and user task endpoints are [redirected to `/v2`](/reference/announcements-release-notes/8110/8110-announcements.md#zeebe-rest-api-v1-redirect). Use the [Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview.md) instead. See the [migration guide](/apis-tools/migration-manuals/migrate-to-camunda-api.md) for details.
+:::
+
 In this tutorial, we'll step through examples to highlight the capabilities of the Zeebe API, such as assigning and unassigning a user to and from a Zeebe user task.
 
 ## Prerequisites

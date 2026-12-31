@@ -13,6 +13,8 @@ import PageDescription from '@site/src/components/PageDescription';
 
 :::note Have you already migrated?
 You do not need to perform this migration again if you already did this when upgrading to version 8.8. This guide is retained to help customers migrate before upgrading from 8.9 to 8.10. See [API and SDK changes to migrate before Camunda 8.10](../migration-manuals/migrate-to-810.md#api-and-sdk-changes-to-migrate-before-camunda-810).
+
+The Zeebe REST API is removed later, in 8.11. Before you upgrade to 8.11, check that your clients no longer call `/v1/topology` or the `/v1/user-tasks` endpoints.
 :::
 
 ## About
