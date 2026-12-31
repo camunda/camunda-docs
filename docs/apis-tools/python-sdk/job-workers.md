@@ -2,7 +2,7 @@
 id: job-workers
 title: Job Workers
 sidebar_label: Job Workers
-sidebar_position: 12
+sidebar_position: 13
 mdx:
   format: md
 ---
@@ -214,6 +214,7 @@ The SDK's acceptance tests guard these properties (`tests/acceptance/test_proces
 | `with_lease`                                | `False`                             | Activate jobs with a lease; the worker then sends each job's lease token on complete, fail and throw-error                   |
 | `job_command_retry_unfenced_fail_and_error` | env / `"off"`                       | `"off"` or `"within-lease"`. See [Job Command Retries](#job-command-retries)                                                 |
 | `job_command_retry_lease_margin_ms`         | env / `2000`                        | With `within-lease`, unfenced fail / throw-error retries after an unknown outcome stop at the job deadline minus this margin |
+| `tenant_ids`                                | `None`                              | Tenants to activate jobs for. See [Worker Tenants](#worker-tenants)                                                          |
 
 The following are keyword-only arguments on `create_job_worker`, not part of `WorkerConfig`:
 
@@ -280,6 +281,33 @@ client.create_job_worker(
     callback=handle_shipping,
 )
 ```
+
+### Worker Tenants
+
+By default, every worker activates jobs for the client's tenants: `CAMUNDA_TENANT_IDS`, else `CAMUNDA_TENANT_ID`, else `<default>`. Set `tenant_ids` to replace that default for one worker, so that workers on the same client can serve different tenants:
+
+<!-- snippet-source: examples/readme.py | regions: ReadmeWorkerTenants -->
+
+```python
+client.create_job_worker(
+    config=WorkerConfig(
+        job_type="payment-service",
+        job_timeout_milliseconds=30_000,
+        tenant_ids=["tenant-a"],
+    ),
+    callback=handle_payment,
+)
+client.create_job_worker(
+    config=WorkerConfig(
+        job_type="payment-service",
+        job_timeout_milliseconds=30_000,
+        tenant_ids=["tenant-b", "tenant-c"],
+    ),
+    callback=handle_payment,
+)
+```
+
+An empty list means the same as `None`: the worker uses the client's tenants. It does not mean "no tenants" or "all tenants".
 
 ## Job Command Retries
 
@@ -354,8 +382,32 @@ async def handle_payment(job: ConnectedJobContext) -> dict[str, object]:
 | ------------ | ------------ | -------------------------------------------------------------- |
 | `error_code` | _(required)_ | The error code that is matched against BPMN error catch events |
 | `message`    | `""`         | An optional error message for logging/diagnostics              |
+| `variables`  | `None`       | Variables to set at the error event's scope                    |
 
 The `error_code` must match the error code defined on a BPMN error catch event in your process model. If no catch event matches, the job becomes an incident.
+
+## Completing with result or business id
+
+Returning a `dict` completes the job with those **variables only**. To set any other completion field — `result` (corrections, ad-hoc sub-process activation) or `business_id` (assigns a business id to the job's root process instance) — return a `JobCompletionRequest`. The worker sends it as-is and only adds the job lease token when the job was activated with a lease.
+
+<!-- snippet-source: examples/readme.py | regions: ReadmeJobCompletionRequest -->
+
+```python
+from camunda_orchestration_sdk import BusinessId, ConnectedJobContext
+from camunda_orchestration_sdk.models import (
+    JobCompletionRequest,
+    JobCompletionRequestVariables,
+)
+
+async def create_order(job: ConnectedJobContext) -> JobCompletionRequest:
+    order_id = "order-42"
+    return JobCompletionRequest(
+        variables=JobCompletionRequestVariables.from_dict({"orderId": order_id}),
+        business_id=BusinessId(order_id),
+    )
+```
+
+The server rejects the whole completion (the job stays open) when the business id cannot be assigned: the job belongs to a child process instance started by a call activity, the business id is empty, business id uniqueness enforcement is enabled, or the process instance already has a different business id. Assignment is single and irreversible; re-sending the same business id is a no-op. Only artifacts created after the assignment carry the business id.
 
 ## Job Corrections (User Task Listeners)
 

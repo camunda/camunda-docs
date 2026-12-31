@@ -142,6 +142,30 @@ def get_headers()
 - **Return type:**
   _Mapping_[str, str]
 
+## BearerTokenAuthProvider
+
+```python
+class BearerTokenAuthProvider(, token)
+```
+
+Bases: `object`
+
+Static bearer token auth provider (`Authorization: Bearer <token>`).
+
+The token is sent unchanged on every request; there is no refresh.
+
+- **Parameters:**
+  **token** (_str_)
+
+### get_headers()
+
+```python
+def get_headers()
+```
+
+- **Return type:**
+  _Mapping_[str, str]
+
 ## NullAuthProvider
 
 ```python
@@ -670,6 +694,24 @@ these with `fail_job`: the command may have landed, or the engine is unreachable
 - **Return type:**
   None
 
+### cause
+
+```python
+cause: BaseException
+```
+
+### command
+
+```python
+command: str
+```
+
+### job_key
+
+```python
+job_key: object
+```
+
 ### _exception_ JobCommandJobNotFound(command, job_key, cause)
 
 Bases: [`JobCommandError`](#jobcommanderror)
@@ -738,6 +780,12 @@ A job command was retried until its budget ran out without a definite outcome.
 
 - **Return type:**
   None
+
+### attempts
+
+```python
+attempts: int
+```
 
 ## JobContext
 
@@ -870,6 +918,24 @@ Raise this exception to throw a BPMN error.
 | `message`    | `str`                       |             |
 | `variables`  | dict [str , Any ] \| `None` |             |
 
+### error_code
+
+```python
+error_code: str
+```
+
+### message
+
+```python
+message: str
+```
+
+### variables
+
+```python
+variables: dict[str, Any] | None
+```
+
 ### _exception_ JobFailure(message, retries=None, retry_back_off=0, variables=None)
 
 Bases: `Exception`
@@ -884,6 +950,30 @@ Raise this exception to explicitly fail a job with custom retries/backoff.
 | `retries`        | `int` \| `None`             |             |
 | `retry_back_off` | `int`                       |             |
 | `variables`      | dict [str , Any ] \| `None` |             |
+
+### message
+
+```python
+message: str
+```
+
+### retries
+
+```python
+retries: int | None
+```
+
+### retry_back_off
+
+```python
+retry_back_off: int
+```
+
+### variables
+
+```python
+variables: dict[str, Any] | None
+```
 
 ## JobWorker
 
@@ -926,6 +1016,25 @@ exceptions.
 - **Return type:**
   None
 
+### _property_ active_jobs _: int_
+
+activated jobs not yet settled.
+
+- **Type:**
+  Activation slots held
+
+### callback
+
+```python
+callback: JobHandler
+```
+
+### client
+
+```python
+client: [CamundaAsyncClient](async-client.md#camunda_orchestration_sdk.CamundaAsyncClient)
+```
+
 ### close()
 
 ```python
@@ -953,6 +1062,24 @@ a closed JobWorker cannot be reused.
 - **Return type:**
   None
 
+### config
+
+```python
+config: \_ResolvedWorkerConfig
+```
+
+### lock
+
+```python
+lock: threading.Lock
+```
+
+### logger
+
+```python
+logger: [SdkLogger](#sdklogger)
+```
+
 ### poll_loop()
 
 ```python
@@ -961,7 +1088,25 @@ async def poll_loop()
 
 Background polling loop - always async
 
+### polling_task
+
+```python
+polling_task: asyncio.Task[None] | None
+```
+
 ### _property_ process_pool _: ProcessPoolExecutor_
+
+### running
+
+```python
+running: bool
+```
+
+### semaphore
+
+```python
+semaphore: asyncio.Semaphore
+```
 
 ### start()
 
@@ -1080,7 +1225,7 @@ alias of `Literal`[‘off’, ‘within-lease’]
 ## WorkerConfig
 
 ```python
-class WorkerConfig(job_type, job_timeout_milliseconds=None, request_timeout_milliseconds=None, max_concurrent_jobs=None, fetch_variables=None, worker_name=None, with_lease=False, job_command_retry_unfenced_fail_and_error=None, job_command_retry_lease_margin_ms=None)
+class WorkerConfig(job_type, job_timeout_milliseconds=None, request_timeout_milliseconds=None, max_concurrent_jobs=None, fetch_variables=None, worker_name=None, with_lease=False, job_command_retry_unfenced_fail_and_error=None, job_command_retry_lease_margin_ms=None, tenant_ids=None)
 ```
 
 Bases: `object`
@@ -1104,6 +1249,7 @@ falling back to the hardcoded SDK default when neither is set.
 | `with_lease`                                | `bool`                                       |             |
 | `job_command_retry_unfenced_fail_and_error` | Literal [ 'off' , 'within-lease' ] \| `None` |             |
 | `job_command_retry_lease_margin_ms`         | `int` \| `None`                              |             |
+| `tenant_ids`                                | list [str ] \| `None`                        |             |
 
 ### fetch_variables
 
@@ -1164,6 +1310,17 @@ request_timeout_milliseconds: int | None* *= None
 
 Long-poll request timeout in milliseconds. Falls back to
 `CAMUNDA_WORKER_REQUEST_TIMEOUT` env var, then `0`.
+
+### tenant_ids
+
+```python
+tenant_ids: list[str] | None* *= None
+```
+
+Tenants to activate jobs for. When set, replaces the client default for this worker
+only. `None` or an empty list uses the client default, as for a direct
+`activate_jobs` call: `CAMUNDA_TENANT_IDS`, then `[CAMUNDA_TENANT_ID]`, then
+`["<default>"]`.
 
 ### with_lease
 
@@ -1235,7 +1392,7 @@ Bases: `TypedDict`
 ### CAMUNDA_AUTH_STRATEGY
 
 ```python
-CAMUNDA_AUTH_STRATEGY: Literal['NONE', 'OAUTH', 'BASIC']
+CAMUNDA_AUTH_STRATEGY: Literal['NONE', 'OAUTH', 'BASIC', 'BEARER']
 ```
 
 ### CAMUNDA_BASIC_AUTH_PASSWORD
@@ -1248,6 +1405,12 @@ CAMUNDA_BASIC_AUTH_PASSWORD: str
 
 ```python
 CAMUNDA_BASIC_AUTH_USERNAME: str
+```
+
+### CAMUNDA_BEARER_TOKEN
+
+```python
+CAMUNDA_BEARER_TOKEN: str
 ```
 
 ### CAMUNDA_CLIENT_AUTH_CLIENTID
@@ -1278,6 +1441,18 @@ CAMUNDA_CLIENT_SECRET: str
 
 ```python
 CAMUNDA_HTTP_MAX_CONNECTIONS: str
+```
+
+### CAMUNDA_HTTP_POOL_OVERFLOW
+
+```python
+CAMUNDA_HTTP_POOL_OVERFLOW: str
+```
+
+### CAMUNDA_HTTP_POOL_WAIT_TIMEOUT_MS
+
+```python
+CAMUNDA_HTTP_POOL_WAIT_TIMEOUT_MS: str
 ```
 
 ### CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS
@@ -1364,10 +1539,46 @@ CAMUNDA_REST_ADDRESS_EXACT: str | bool
 CAMUNDA_SDK_BACKPRESSURE_PROFILE: str
 ```
 
+### CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS
+
+```python
+CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS: str
+```
+
+### CAMUNDA_SDK_INITIATION_MAX_IN_FLIGHT
+
+```python
+CAMUNDA_SDK_INITIATION_MAX_IN_FLIGHT: str
+```
+
+### CAMUNDA_SDK_INITIATION_MAX_WAIT_MS
+
+```python
+CAMUNDA_SDK_INITIATION_MAX_WAIT_MS: str
+```
+
+### CAMUNDA_SDK_INITIATION_OVERFLOW
+
+```python
+CAMUNDA_SDK_INITIATION_OVERFLOW: str
+```
+
+### CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE
+
+```python
+CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE: str
+```
+
 ### CAMUNDA_SDK_LOG_LEVEL
 
 ```python
 CAMUNDA_SDK_LOG_LEVEL: Literal['silent', 'error', 'warn', 'info', 'debug', 'trace', 'silly']
+```
+
+### CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME
+
+```python
+CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME: str
 ```
 
 ### CAMUNDA_TENANT_ID
@@ -1445,7 +1656,7 @@ ZEEBE_REST_ADDRESS: str
 ## CamundaSdkConfiguration
 
 ```python
-class CamundaSdkConfiguration(, ZEEBE_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS_EXACT=False, CAMUNDA_TOKEN_AUDIENCE='zeebe.camunda.io', CAMUNDA_OAUTH_URL='https://login.cloud.camunda.io/oauth/token', CAMUNDA_CLIENT_ID=None, CAMUNDA_CLIENT_SECRET=None, CAMUNDA_CLIENT_AUTH_CLIENTID=None, CAMUNDA_CLIENT_AUTH_CLIENTSECRET=None, CAMUNDA_AUTH_STRATEGY='NONE', CAMUNDA_BASIC_AUTH_USERNAME=None, CAMUNDA_BASIC_AUTH_PASSWORD=None, CAMUNDA_SDK_LOG_LEVEL='error', CAMUNDA_TOKEN_CACHE_DIR=None, CAMUNDA_TOKEN_DISK_CACHE_DISABLE=False, CAMUNDA_SDK_BACKPRESSURE_PROFILE='BALANCED', CAMUNDA_TENANT_ID=None, CAMUNDA_TENANT_IDS=None, CAMUNDA_WORKER_TIMEOUT=None, CAMUNDA_WORKER_MAX_CONCURRENT_JOBS=None, CAMUNDA_WORKER_REQUEST_TIMEOUT=None, CAMUNDA_WORKER_NAME=None, CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS=None, CAMUNDA_JOB_COMMAND_RETRY_UNFENCED=None, CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS=None, CAMUNDA_HTTP_MAX_CONNECTIONS=None, CAMUNDA_USER_AGENT=None, CAMUNDA_MTLS_CERT_PATH=None, CAMUNDA_MTLS_KEY_PATH=None, CAMUNDA_MTLS_CA_PATH=None, CAMUNDA_MTLS_CERT=None, CAMUNDA_MTLS_KEY=None, CAMUNDA_MTLS_CA=None, CAMUNDA_MTLS_KEY_PASSPHRASE=None)
+class CamundaSdkConfiguration(, ZEEBE_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS='http://localhost:8080/v2', CAMUNDA_REST_ADDRESS_EXACT=False, CAMUNDA_TOKEN_AUDIENCE='zeebe.camunda.io', CAMUNDA_OAUTH_URL='https://login.cloud.camunda.io/oauth/token', CAMUNDA_CLIENT_ID=None, CAMUNDA_CLIENT_SECRET=None, CAMUNDA_CLIENT_AUTH_CLIENTID=None, CAMUNDA_CLIENT_AUTH_CLIENTSECRET=None, CAMUNDA_AUTH_STRATEGY='NONE', CAMUNDA_BASIC_AUTH_USERNAME=None, CAMUNDA_BASIC_AUTH_PASSWORD=None, CAMUNDA_BEARER_TOKEN=None, CAMUNDA_SDK_LOG_LEVEL='error', CAMUNDA_TOKEN_CACHE_DIR=None, CAMUNDA_TOKEN_DISK_CACHE_DISABLE=False, CAMUNDA_SDK_BACKPRESSURE_PROFILE='BALANCED', CAMUNDA_TENANT_ID=None, CAMUNDA_TENANT_IDS=None, CAMUNDA_WORKER_TIMEOUT=None, CAMUNDA_WORKER_MAX_CONCURRENT_JOBS=None, CAMUNDA_WORKER_REQUEST_TIMEOUT=None, CAMUNDA_WORKER_NAME=None, CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS=None, CAMUNDA_JOB_COMMAND_RETRY_UNFENCED=None, CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS=None, CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS=None, CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE=False, CAMUNDA_SDK_INITIATION_MAX_IN_FLIGHT=0, CAMUNDA_SDK_INITIATION_OVERFLOW='FAIL_FAST', CAMUNDA_SDK_INITIATION_MAX_WAIT_MS=0, CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME=False, CAMUNDA_HTTP_MAX_CONNECTIONS=None, CAMUNDA_HTTP_POOL_OVERFLOW=None, CAMUNDA_HTTP_POOL_WAIT_TIMEOUT_MS=None, CAMUNDA_USER_AGENT=None, CAMUNDA_MTLS_CERT_PATH=None, CAMUNDA_MTLS_KEY_PATH=None, CAMUNDA_MTLS_CA_PATH=None, CAMUNDA_MTLS_CERT=None, CAMUNDA_MTLS_KEY=None, CAMUNDA_MTLS_CA=None, CAMUNDA_MTLS_KEY_PASSPHRASE=None)
 ```
 
 Bases: `BaseModel`
@@ -1463,9 +1674,10 @@ Bases: `BaseModel`
 | `CAMUNDA_CLIENT_SECRET`                     | `str` \| `None`                                                                |             |
 | `CAMUNDA_CLIENT_AUTH_CLIENTID`              | `str` \| `None`                                                                |             |
 | `CAMUNDA_CLIENT_AUTH_CLIENTSECRET`          | `str` \| `None`                                                                |             |
-| `CAMUNDA_AUTH_STRATEGY`                     | Literal [ 'NONE' , 'OAUTH' , 'BASIC' ]                                         |             |
+| `CAMUNDA_AUTH_STRATEGY`                     | Literal [ 'NONE' , 'OAUTH' , 'BASIC' , 'BEARER' ]                              |             |
 | `CAMUNDA_BASIC_AUTH_USERNAME`               | `str` \| `None`                                                                |             |
 | `CAMUNDA_BASIC_AUTH_PASSWORD`               | `str` \| `None`                                                                |             |
+| `CAMUNDA_BEARER_TOKEN`                      | `str` \| `None`                                                                |             |
 | `CAMUNDA_SDK_LOG_LEVEL`                     | Literal [ 'silent' , 'error' , 'warn' , 'info' , 'debug' , 'trace' , 'silly' ] |             |
 | `CAMUNDA_TOKEN_CACHE_DIR`                   | `str` \| `None`                                                                |             |
 | `CAMUNDA_TOKEN_DISK_CACHE_DISABLE`          | `bool`                                                                         |             |
@@ -1479,7 +1691,15 @@ Bases: `BaseModel`
 | `CAMUNDA_WORKER_STARTUP_JITTER_MAX_SECONDS` | `float` \| `None`                                                              |             |
 | `CAMUNDA_JOB_COMMAND_RETRY_UNFENCED`        | Literal [ 'off' , 'within-lease' ] \| `None`                                   |             |
 | `CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS` | `int` \| `None`                                                                |             |
+| `CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS`       | `int` \| `None`                                                                |             |
+| `CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE` | `bool`                                                                         |             |
+| `CAMUNDA_SDK_INITIATION_MAX_IN_FLIGHT`      | `int`                                                                          |             |
+| `CAMUNDA_SDK_INITIATION_OVERFLOW`           | Literal [ 'FAIL_FAST' , 'BLOCK' ]                                              |             |
+| `CAMUNDA_SDK_INITIATION_MAX_WAIT_MS`        | `int`                                                                          |             |
+| `CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME`         | `bool`                                                                         |             |
 | `CAMUNDA_HTTP_MAX_CONNECTIONS`              | `int` \| `None`                                                                |             |
+| `CAMUNDA_HTTP_POOL_OVERFLOW`                | Literal [ 'WAIT' , 'FAIL_FAST' ] \| `None`                                     |             |
+| `CAMUNDA_HTTP_POOL_WAIT_TIMEOUT_MS`         | `int` \| `None`                                                                |             |
 | `CAMUNDA_USER_AGENT`                        | `str` \| `None`                                                                |             |
 | `CAMUNDA_MTLS_CERT_PATH`                    | `str` \| `None`                                                                |             |
 | `CAMUNDA_MTLS_KEY_PATH`                     | `str` \| `None`                                                                |             |
@@ -1505,6 +1725,12 @@ CAMUNDA_BASIC_AUTH_PASSWORD: str | None
 
 ```python
 CAMUNDA_BASIC_AUTH_USERNAME: str | None
+```
+
+### CAMUNDA_BEARER_TOKEN
+
+```python
+CAMUNDA_BEARER_TOKEN: str | None
 ```
 
 ### CAMUNDA_CLIENT_AUTH_CLIENTID
@@ -1535,6 +1761,18 @@ CAMUNDA_CLIENT_SECRET: str | None
 
 ```python
 CAMUNDA_HTTP_MAX_CONNECTIONS: int | None
+```
+
+### CAMUNDA_HTTP_POOL_OVERFLOW
+
+```python
+CAMUNDA_HTTP_POOL_OVERFLOW: Literal['WAIT', 'FAIL_FAST'] | None
+```
+
+### CAMUNDA_HTTP_POOL_WAIT_TIMEOUT_MS
+
+```python
+CAMUNDA_HTTP_POOL_WAIT_TIMEOUT_MS: int | None
 ```
 
 ### CAMUNDA_JOB_COMMAND_RETRY_LEASE_MARGIN_MS
@@ -1615,10 +1853,46 @@ CAMUNDA_REST_ADDRESS_EXACT: bool
 CAMUNDA_SDK_BACKPRESSURE_PROFILE: CamundaBackpressureProfile
 ```
 
+### CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS
+
+```python
+CAMUNDA_SDK_HTTP_RETRY_MAX_ATTEMPTS: int | None
+```
+
+### CAMUNDA_SDK_INITIATION_MAX_IN_FLIGHT
+
+```python
+CAMUNDA_SDK_INITIATION_MAX_IN_FLIGHT: int
+```
+
+### CAMUNDA_SDK_INITIATION_MAX_WAIT_MS
+
+```python
+CAMUNDA_SDK_INITIATION_MAX_WAIT_MS: int
+```
+
+### CAMUNDA_SDK_INITIATION_OVERFLOW
+
+```python
+CAMUNDA_SDK_INITIATION_OVERFLOW: Literal['FAIL_FAST', 'BLOCK']
+```
+
+### CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE
+
+```python
+CAMUNDA_SDK_INITIATION_RETRY_BACKPRESSURE: bool
+```
+
 ### CAMUNDA_SDK_LOG_LEVEL
 
 ```python
 CAMUNDA_SDK_LOG_LEVEL: CamundaSdkLogLevel
+```
+
+### CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME
+
+```python
+CAMUNDA_SDK_RETRY_UNKNOWN_OUTCOME: bool
 ```
 
 ### CAMUNDA_TENANT_ID
@@ -1769,7 +2043,7 @@ explicit: [CamundaSdkConfigPartial](#camundasdkconfigpartial) | None
 ### SECRET_CONFIG_KEYS
 
 ```python
-SECRET_CONFIG_KEYS: frozenset[str]* *= frozenset({'CAMUNDA_BASIC_AUTH_PASSWORD', 'CAMUNDA_CLIENT_AUTH_CLIENTSECRET', 'CAMUNDA_CLIENT_SECRET', 'CAMUNDA_MTLS_KEY', 'CAMUNDA_MTLS_KEY_PASSPHRASE'})
+SECRET_CONFIG_KEYS: frozenset[str]* *= frozenset({'CAMUNDA_BASIC_AUTH_PASSWORD', 'CAMUNDA_BEARER_TOKEN', 'CAMUNDA_CLIENT_AUTH_CLIENTSECRET', 'CAMUNDA_CLIENT_SECRET', 'CAMUNDA_MTLS_KEY', 'CAMUNDA_MTLS_KEY_PASSPHRASE'})
 ```
 
 Configuration keys whose value is a credential. Configuration errors fire at client

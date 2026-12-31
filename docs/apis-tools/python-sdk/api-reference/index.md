@@ -29,6 +29,7 @@ mdx:
   - [`AuthorizationKey`](types.md#camunda_orchestration_sdk.semantic_types.AuthorizationKey)
   - [`BatchOperationKey`](types.md#camunda_orchestration_sdk.semantic_types.BatchOperationKey)
   - [`BusinessId`](types.md#camunda_orchestration_sdk.semantic_types.BusinessId)
+  - [`CaseKey`](types.md#camunda_orchestration_sdk.semantic_types.CaseKey)
   - [`ClientId`](types.md#camunda_orchestration_sdk.semantic_types.ClientId)
   - [`ClusterVariableName`](types.md#camunda_orchestration_sdk.semantic_types.ClusterVariableName)
   - [`ConditionalEvaluationKey`](types.md#camunda_orchestration_sdk.semantic_types.ConditionalEvaluationKey)
