@@ -90,7 +90,7 @@ Opens an incident on a PagerDuty service.
 | Service ID           | String   | Yes      | The ID of the PagerDuty service the incident is for. It's the last part of the service's URL in PagerDuty.                                                                   | `PWIXJZS`                     |
 | Title                | String   | Yes      | A short description of the incident. Responders see it in notifications.                                                                                                     | `Order processing is failing` |
 | Urgency              | Dropdown | Yes      | **Service default**, **High**, or **Low**. High urgency notifies responders right away. Defaults to **Service default**, which uses the urgency rules of the service.        | High                          |
-| Details              | String   | No       | Details for responders, shown in the incident's description.                                                                                                                 |                               |
+| Details              | Text     | No       | Details for responders, shown in the incident's description.                                                                                                                 |                               |
 | Incident key         | String   | No       | A key that identifies the incident. While an incident with the same key is open on the service, PagerDuty rejects a new one, so a repeated request doesn't open a duplicate. | `order-4711`                  |
 | Priority ID          | String   | No       | The ID of a priority, if priorities are enabled for the account. Enter the ID, not the priority name, such as P1.                                                            | `P53ZZH5`                     |
 | Escalation policy ID | String   | No       | The escalation policy to assign instead of the service's own. Leave empty if you set **Assignees**.                                                                          | `PT20YPA`                     |
@@ -131,7 +131,7 @@ Acknowledges, resolves, or reassigns an incident.
 | Incident ID                   | String   | Yes      | The ID or number of the incident.                                                                                                                                                                                                                                 | `Q2LMA8KXL3DEQ5`         |
 | From                          | String   | Yes      | The email address of a PagerDuty user on the account.                                                                                                                                                                                                             | `oncall-bot@example.com` |
 | Status                        | Dropdown | Yes      | **Unchanged**, **Acknowledged**, or **Resolved**. Defaults to **Unchanged**. **Acknowledged** stops the escalation and reopens a resolved incident. The service's acknowledgement timeout can return the incident to triggered. **Resolved** closes the incident. | Resolved                 |
-| Resolution                    | String   | No       | A resolution note, added to the incident's log when the incident is resolved.                                                                                                                                                                                     |                          |
+| Resolution                    | Text     | No       | A resolution note, added to the incident's log when the incident is resolved.                                                                                                                                                                                     |                          |
 | Reassign to users             | FEEL     | No       | A list of user IDs to reassign the incident to. Leave empty to keep the assignees.                                                                                                                                                                                | `["PXPGF42"]`            |
 | Reassign to escalation policy | String   | No       | The ID of an escalation policy to reassign the incident to.                                                                                                                                                                                                       | `PT20YPA`                |
 
@@ -143,7 +143,7 @@ Adds a note to an incident's timeline.
 | :---------- | :----- | :------- | :---------------------------------------------------- | :----------------------- |
 | Incident ID | String | Yes      | The ID or number of the incident.                     | `Q2LMA8KXL3DEQ5`         |
 | From        | String | Yes      | The email address of a PagerDuty user on the account. | `oncall-bot@example.com` |
-| Note        | String | Yes      | The note to add.                                      | `Rollback started`       |
+| Note        | Text   | Yes      | The note to add.                                      | `Rollback started`       |
 
 ### Post status update
 
@@ -153,9 +153,9 @@ Sends a status update to the incident's subscribers. Your PagerDuty plan must in
 | :------------ | :----- | :------- | :------------------------------------------------------------------------------------------- | :----------------------- |
 | Incident ID   | String | Yes      | The ID or number of the incident.                                                            | `Q2LMA8KXL3DEQ5`         |
 | From          | String | Yes      | The email address of a PagerDuty user on the account.                                        | `oncall-bot@example.com` |
-| Message       | String | Yes      | The status update.                                                                           | `Rollback in progress`   |
+| Message       | Text   | Yes      | The status update.                                                                           | `Rollback in progress`   |
 | Email subject | String | No       | The subject of a custom HTML email. Set it together with **HTML message**.                   |                          |
-| HTML message  | String | No       | The HTML body of a custom email to the stakeholders. Set it together with **Email subject**. |                          |
+| HTML message  | Text   | No       | The HTML body of a custom email to the stakeholders. Set it together with **Email subject**. |                          |
 
 ### Request responders
 
@@ -167,7 +167,7 @@ If PagerDuty returns `402` (Payment Required), the account doesn't have the `coo
 | :------------------ | :----- | :---------- | :---------------------------------------------------------------------------------------- | :----------------------- |
 | Incident ID         | String | Yes         | The ID or number of the incident.                                                         | `Q2LMA8KXL3DEQ5`         |
 | Requester ID        | String | Yes         | The ID of the PagerDuty user who asks for help. PagerDuty shows the request as theirs.    | `PL1JMK5`                |
-| Message             | String | Yes         | The message the responders receive, for example where to join.                            | `Join the incident call` |
+| Message             | Text   | Yes         | The message the responders receive, for example where to join.                            | `Join the incident call` |
 | Users               | FEEL   | Conditional | A list of the IDs of the users to ask. Required if you don't set **Escalation policies**. | `["PJ25ZYX"]`            |
 | Escalation policies | FEEL   | Conditional | A list of the IDs of the escalation policies to ask. Required if you don't set **Users**. | `["PT20YPA"]`            |
 
