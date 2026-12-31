@@ -11,7 +11,12 @@ paths:
     post:
       operationId: createFile
       summary: Create a file
-      description: Creates a new file in the specified project and folder.
+      description: >
+        Creates a new file in the specified project and folder. With a user
+        token, the user needs the Editor role or higher in the project's
+        workspace, and in the folder's workspace when `folderKey` is given,
+        and is recorded as the creator; otherwise the request is rejected
+        with `403`.
       x-added-in-version: "8.10"
       x-semantic-provider:
         - fileKey
@@ -44,7 +49,10 @@ paths:
     get:
       operationId: getFile
       summary: Get a file
-      description: Returns the file metadata and content for the given file key.
+      description: >
+        Returns the file metadata and content for the given file key. With a
+        user token, the user needs the Viewer role or higher in the file's
+        workspace; otherwise the request is rejected with `403`.
       x-added-in-version: "8.10"
       x-semantic-requires:
         kind: File
@@ -75,7 +83,12 @@ paths:
     patch:
       operationId: updateFile
       summary: Update a file
-      description: Updates the metadata and/or content of an existing file.
+      description: >
+        Updates the metadata and/or content of an existing file. With a user
+        token, the user needs the Editor role or higher in the file's
+        workspace, and also in the target workspace when moving the file;
+        otherwise the request is rejected with `403`. A file cannot be moved
+        to a workspace of another organization (`403`).
       x-added-in-version: "8.10"
       x-semantic-requires:
         kind: File
@@ -121,7 +134,11 @@ paths:
         recently deleted state and can be recovered until the retention period expires
         and the scheduled cleanup job runs.
         To permanently and irreversibly remove a file, use
-        `DELETE /files/{fileKey}/permanent` instead.
+        `DELETE /files/{fileKey}/permanent` instead. With a user token, the user
+        needs the Editor role or higher in the file's workspace; otherwise the
+        request is rejected with `403`. Deleting a connector template that
+        has organization-public versions additionally requires elevated access
+        (organization owner or admin) for a user token.
       x-added-in-version: "8.10"
       x-semantic-requires:
         kind: File
@@ -182,7 +199,11 @@ paths:
     post:
       operationId: searchFiles
       summary: Search files
-      description: Returns files matching the given search criteria.
+      description: >
+        Returns files matching the given search criteria.
+        With a user token, the search spans all organizations of the user, which `filter.organizationId` narrows,
+        and only files in workspaces where the user has a role are returned,
+        unless the user has elevated access in the organization.
       x-added-in-version: "8.10"
       tags:
         - File
@@ -442,6 +463,7 @@ components:
       example:
         fileKey: "0d9410a3-3524-4039-8174-7dd345f61bc5"
         name: "order-process"
+        organizationId: "org-mno-789"
         projectKey: "28b47b0a-364c-4dbe-9836-41ab371c15b2"
         folderKey: "bccb5014-10a7-48df-bb56-81cb286594cc"
         simplePath: "orders/processes/order-process.bpmn"
@@ -460,6 +482,7 @@ components:
       required:
         - fileKey
         - name
+        - organizationId
         - projectKey
         - folderKey
         - simplePath
@@ -478,6 +501,9 @@ components:
             - $ref: "keys.yaml#/components/schemas/FileKey"
         name:
           description: The name of the file.
+          type: string
+        organizationId:
+          description: The ID of the organization this file belongs to.
           type: string
         projectKey:
           description: >
@@ -605,6 +631,12 @@ components:
           description: Filter by file name.
           allOf:
             - $ref: "filters.yaml#/components/schemas/StringFilterProperty"
+        organizationId:
+          description: >
+            Filter by organization ID. Narrows the organizations a user token searches. A service client
+            always searches its own organization.
+          allOf:
+            - $ref: "filters.yaml#/components/schemas/BasicStringFilterProperty"
         projectKey:
           description: Filter by the key of the project the file belongs to.
           x-semantic-type: ProjectKey
@@ -733,6 +765,7 @@ components:
         - fileKey
         - name
         - type
+        - organizationId
         - projectKey
         - deleted
         - deletedBy
@@ -757,6 +790,9 @@ components:
             - tests
             - python-script
             - javascript-script
+        organizationId:
+          description: The ID of the organization this file belongs to.
+          type: string
         projectKey:
           description: The key of the project the file belonged to.
           allOf:

@@ -85,6 +85,23 @@ Authenticate with a reusable PagerDuty credential or with a REST API key on the 
 
 <p class="link-arrow">[PagerDuty connector](/components/connectors/out-of-the-box-connectors/pagerduty.md)</p>
 
+### Hub
+
+#### Validate credentials through the cluster
+
+<!-- https://github.com/camunda/camunda-hub/issues/31253 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Camunda Hub">Camunda Hub</span></div>
+
+On a cluster on 8.11.0-alpha3 or later, Camunda Hub validates a credential on the **Review** step through the cluster, so validation also reaches hybrid connector runtimes that Hub can't connect to. The check runs with your own identity and needs `PROBE:CREATE` and `SECRET:READ` on the cluster.
+
+The modeling interface runs the same check against the connected cluster. A credential selected on a connector task that fails shows a warning on its credential field, on the canvas, and in the **Problems** panel. The credential dialog shows whether the connection works as you enter values. Neither blocks saving or deployment.
+
+<ul>
+  <li><span class="link-arrow">[Validate a credential](/components/hub/organization/credentials/index.md#validate-a-credential)</span></li>
+  <li><span class="link-arrow">[Check whether a credential works in the modeling interface](/components/hub/organization/credentials/modeling-interface.md#check-whether-a-credential-works)</span></li>
+</ul>
+
 ### Orchestration Cluster
 
 #### Resolve secrets from Azure Key Vault
@@ -104,7 +121,22 @@ Read each reference from its own Key Vault secret, or switch to container mode t
   <li><span class="link-arrow">[Set up Azure workload identity on AKS](/self-managed/components/orchestration-cluster/core-settings/configuration/properties.md#set-up-azure-workload-identity-on-aks)</span></li>
   <li><span class="link-arrow">[Filter secrets by status](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-secrets.md#filter-by-status)</span></li>
 </ul>
--->
+
+#### Probes (alpha)
+
+<!-- https://github.com/camunda/product-hub/issues/3433 -->
+
+<div class="release"><span class="badge badge--long" title="This feature affects SaaS">SaaS</span><span class="badge badge--long" title="This feature affects Self-Managed">Self-Managed</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster">Orchestration Cluster</span><span class="badge badge--medium" title="This feature affects Orchestration Cluster API">Orchestration Cluster API</span></div>
+
+A probe sends a short request to a worker through the cluster and returns the worker's answer in the same HTTP request. Clients create probes with `POST /v2/probes`, and workers collect them by long polling with `POST /v2/probes/activation` and answer with `POST /v2/probes/{probeKey}/answer`. The cluster injects the secret values a probe's input references, as for jobs. The new `PROBE` resource type has the `CREATE` and `ANSWER` permissions, and the Java client adds `newCreateProbeCommand()` and `newProbeWorker()`.
+
+Connector runtimes use probes to answer credential validation from Camunda Hub.
+
+<ul>
+  <li><span class="link-arrow">[Probes](/components/concepts/probes.md)</span></li>
+  <li><span class="link-arrow">[Probes in the Orchestration Cluster REST API](/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-probes.md)</span></li>
+  <li><span class="link-arrow">[Probes in the Java client](/apis-tools/java-client/probes.md)</span></li>
+</ul>
 
 ## 8.11.0-alpha2
 
