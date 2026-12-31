@@ -69,7 +69,7 @@ for x in ["a","b","c"] return {value: x, index: count(partial) + 1}
 
 :::
 
-Instead of a list, the `for` loop can also iterate over a given range.
+You can also iterate over a range of numbers or dates. For dates, the loop moves forward or backward one day at a time and includes both dates.
 
 ```feel
 for x in 0..8 return 2 ** x
@@ -77,4 +77,7 @@ for x in 0..8 return 2 ** x
 
 for x in 3..1 return 2 * x
 // [6,4,2]
+
+for d in @"2024-03-01"..@"2024-02-28" return d
+// [@"2024-03-01", @"2024-02-29", @"2024-02-28"]
 ```

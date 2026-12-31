@@ -21,6 +21,16 @@ Creates a new numeric value. Leading zeros are valid.
 -0002
 ```
 
+To use scientific notation, append `e` or `E` and an integer exponent to the number without spaces. The exponent can include a `+` or `-` sign.
+
+```feel
+1.23e4
+// 12300
+
+1.23E-4
+// 0.000123
+```
+
 ### Addition
 
 Adds a value to another value.

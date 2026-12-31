@@ -18,7 +18,7 @@ null
 
 ### Number
 
-A whole or floating point number. The number can be negative.
+A whole or floating point number. The number can be negative. You can use scientific notation, such as `1e3` for `1000`.
 
 - not-a-number (NaN), positive/negative infinity are represented as `null`
 - Java Type: `java.math.BigDecimal`
