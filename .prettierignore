@@ -12,6 +12,11 @@ package-lock.json
 .docusaurus
 build
 
+# Generated from src/components/GuidedDeployment/model.js
+static/guided-deployment
+# Written by src/components/GuidedDeployment/release.js pin
+src/components/GuidedDeployment/release.pin.json
+
 # -------- To be removed -------- #
 # Ignore while prettier is being  #
 # enabled to assist gradual       #
